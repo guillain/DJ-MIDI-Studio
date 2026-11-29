@@ -1487,10 +1487,12 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
 
     def _on_startup_action(self, item: StartupItem) -> None:
         """Opens the tool that finishes `item`."""
+        _LOGGER.info("Startup check: %s for %s", item.action, item.controller or item.device)
+        tool: QWidget | None = None  # a window opened over the main window
         if item.action == startup_check.LEARN:
             self.left_tabs.setCurrentIndex(self._tab_indexes["setup"])
         elif item.action == startup_check.CHECK:
-            self.open_profile_check(item.controller)
+            tool = self.open_profile_check(item.controller)
         elif item.action in (startup_check.LEDS, startup_check.SCENE):
             if item.controller:
                 self.atelier_view.controller_combo.setCurrentText(item.controller)
@@ -1515,6 +1517,11 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             )
         self.raise_()
         self.activateWindow()
+        if tool is not None:
+            # Raising the main window last hid the window just opened behind
+            # it (macOS): "Check it" seemed to do nothing.
+            tool.raise_()
+            tool.activateWindow()
 
     def move_macro_trigger(self, item: StartupItem) -> bool:
         """Moves one macro trigger to the free pad the startup check found,

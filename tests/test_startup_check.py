@@ -134,6 +134,23 @@ def test_main_window_routes_actions_to_the_tools(monkeypatch):
     assert window.open_startup_check() is dialog
 
 
+
+def test_check_it_brings_the_check_window_in_front(monkeypatch):
+    from djmidi.gui import main_window as mw
+
+    monkeypatch.setattr(mw, "list_input_ports", lambda: ["DDJ-XP2"])
+    monkeypatch.setattr(mw, "list_output_ports", list)
+    window = mw.MainWindow()
+    raised = []
+    monkeypatch.setattr(window, "raise_", lambda: raised.append("main"))
+    opened = window.open_profile_check("DDJ-XP2")
+    monkeypatch.setattr(opened, "raise_", lambda: raised.append("check"))
+    check = sc.StartupItem("check:DDJ-XP2", "DDJ-XP2", sc.TODO, "never_checked", sc.CHECK, "DDJ-XP2")
+    window._on_startup_action(check)
+    # Raised last: the main window raised after it hid it ("nothing happens").
+    assert raised[-1] == "check" and opened.isVisible()
+
+
 # -- step 2: macro triggers that the DJ's Serato mapping uses too ---------------
 
 _SERATO = """<midi app=" 4.0.9.3040">
