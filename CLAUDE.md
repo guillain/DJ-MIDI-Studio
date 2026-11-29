@@ -251,7 +251,7 @@ overrides.
   monotonic `t` (+ `wall_offset`). `djmidi --record-live-set` starts it at launch. Studio lamps: `gui/on_air.OnAirLamps`
   (menu corner + Stage Mode), polled each second from `MainWindow.on_air_lamps` (live set, ● Rec, Mix Together recording).
   **Machines Power-On…** (Qt-free `power_on.PowerOnSession`, `gui/power_on_dialog.py`): machines switched on one at a time while recording,
-  settled after 3 s of silence, `machine_ready` notes with counts and SysEx headers (`LiveMonitorView.power_on`).
+  settled after 3 s of silence (15 s while silent: an XDJ-XZ opens its two ports 10 s apart), `machine_ready` notes with counts and SysEx headers (`LiveMonitorView.power_on`).
   **Analyse a set…**: Qt-free `set_analysis` (presses per control, jogs via `gui/jog.py` tables, sequences ≤1.5 s,
   activity per 10 min; reads the standalone `bytes`/`b` formats too; faders/knobs named by Qt-free `continuous_controls.py`, official MIDI lists only) → `gui/set_analysis_dialog.py`.
 - Deck layers (#550, Qt-free `deck_layers.DeckLayers`): reads each controller's deck-switch message (XDJ-XZ CC 102,
