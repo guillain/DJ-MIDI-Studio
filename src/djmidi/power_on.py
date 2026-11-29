@@ -19,6 +19,9 @@ from collections import Counter
 from dataclasses import dataclass, field
 
 QUIET_S = 3.0  # seconds without a message: the machine has finished starting
+# A machine that has sent nothing yet may still be opening its ports: an
+# XDJ-XZ showed its two inputs 10 s apart (2026-11-29), silent both times.
+SILENT_START_S = 15.0
 SYSEX_HEADER_BYTES = 6  # F0, manufacturer id, model: enough to tell messages apart
 _PORT_INDEX = re.compile(r"\s*\(\d+\)$")
 _SKIPPED = ("iac driver", "djmidi")  # virtual buses: not machines
@@ -39,6 +42,7 @@ class MachineInit:
     machine: str
     ports: list[str] = field(default_factory=list)
     appeared: float = 0.0  # monotonic time its first port showed up
+    port_added: float = 0.0  # its latest port
     last: float | None = None  # last message
     kinds: Counter = field(default_factory=Counter)
     sysex_headers: Counter = field(default_factory=Counter)
@@ -48,7 +52,9 @@ class MachineInit:
         return sum(self.kinds.values())
 
     def settled(self, now: float) -> bool:
-        return now - (self.last if self.last is not None else self.appeared) >= QUIET_S
+        if self.last is None:
+            return now - self.port_added >= SILENT_START_S
+        return now - max(self.last, self.port_added) >= QUIET_S
 
     def duration(self) -> float:
         return 0.0 if self.last is None else max(0.0, self.last - self.appeared)
@@ -80,6 +86,8 @@ class PowerOnSession:
             machine = self.machines[name] = MachineInit(name, appeared=now)
         if port not in machine.ports:
             machine.ports.append(port)
+            machine.port_added = now
+            self.reported.discard(name)  # listened to again, reported again
         return machine
 
     def feed(self, port: str, kind: str, data: bytes | list[int] | None, now: float) -> None:
@@ -102,4 +110,4 @@ class PowerOnSession:
         return [m for m in self.machines.values() if not m.settled(now)]
 
 
-__all__ = ["QUIET_S", "MachineInit", "PowerOnSession", "is_machine_port", "machine_of"]
+__all__ = ["QUIET_S", "SILENT_START_S", "MachineInit", "PowerOnSession", "is_machine_port", "machine_of"]
