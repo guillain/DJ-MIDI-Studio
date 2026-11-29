@@ -554,6 +554,20 @@ SET_ANALYSIS: HelpEntry = (
     "live-monitor.md",
 )
 
+POWER_ON: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "Machines power-on"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "What each machine sends when it is switched on, kept apart from the mix that follows.<ul>"
+        "<li>Turn the machines on one at a time: a new MIDI input is listened to from the moment it appears.</li>"
+        "<li>A machine silent for 3 s shows <b>✓ started</b>: turn on the next one.</li>"
+        "<li><b>SysEx</b>: the first bytes of each system-exclusive message, as received. Their meaning is not decoded.</li>"
+        "<li><b>Start the mix</b> closes the window; the live set recording goes on.</li></ul>"
+        "What a machine sends before its input opens (the first half second) can't be heard.",
+    ),
+    "live-monitor.md",
+)
+
 MIDI_ROUTING: HelpEntry = (
     QT_TRANSLATE_NOOP("HelpTexts", "MIDI Routing"),
     QT_TRANSLATE_NOOP(

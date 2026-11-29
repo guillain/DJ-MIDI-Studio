@@ -1186,6 +1186,9 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             ("_tests_record_action", self.tr("&Record a Live Set"),
              self.tr("Record every MIDI message from now on, to analyse the set afterwards."),
              lambda: self.open_test_tool(TOOL_RECORD_SET)),
+            ("_tests_power_on_action", self.tr("Machines &Power-On..."),
+             self.tr("Turn your machines on one at a time and record what each one sends as it starts, then mix."),
+             lambda: self.open_power_on()),
             ("_tests_analyse_action", self.tr("&Analyse a Set..."),
              self.tr("Which controls a recorded set used, how often and in which order."),
              lambda: self.open_test_tool(TOOL_ANALYSE_SET)),
@@ -1203,6 +1206,34 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             action.triggered.connect(lambda _checked=False, run=slot: run())
             menu.addAction(action)
             setattr(self, name, action)
+
+    def open_power_on(self):
+        """Tests → Machines Power-On…: records the live set (started if
+        needed) and listens to each machine as it is switched on."""
+        from djmidi.gui.power_on_dialog import PowerOnDialog
+
+        dialog = getattr(self, "_power_on_dialog", None)
+        if dialog is not None:
+            dialog.raise_()
+            dialog.activateWindow()
+            return dialog
+        monitor = self.live_monitor_view
+        if not monitor.is_recording and monitor.start_recording() is None:
+            self.statusBar().showMessage(self.tr("Couldn't start the live set recording: no MIDI input yet."), 8000)
+        dialog = PowerOnDialog(self, note=monitor.note_event)
+        monitor.power_on = dialog.session
+        dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+
+        def closed() -> None:
+            monitor.power_on = None
+            self._power_on_dialog = None
+
+        dialog.finishedPowerOn.connect(closed)
+        self._power_on_dialog = dialog
+        dialog.show()
+        dialog.raise_()
+        dialog.activateWindow()
+        return dialog
 
     def open_serato_learn(self) -> SeratoLearnDialog:
         """Tests → Serato MIDI Learn…: one non-modal window."""

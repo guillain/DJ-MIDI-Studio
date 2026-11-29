@@ -144,6 +144,16 @@ def _set_analysis():
     return SetAnalysisDialog(analyse(events))
 
 
+def _power_on():
+    from djmidi.gui.power_on_dialog import PowerOnDialog
+
+    dialog = PowerOnDialog()
+    dialog.session.port_seen("XDJ-XZ (1)", 0.0)
+    dialog.session.feed("XDJ-XZ (1)", "sysex", [0xF0, 0x00, 0x40, 0x05, 0x00, 0x01, 0xF7], 0.1)
+    dialog.refresh()
+    return dialog
+
+
 def _live_ready():
     from djmidi.gui.live_ready_dialog import LiveReadyDialog
     from djmidi.live_ready import check_live_ready
@@ -497,6 +507,7 @@ def _list_report():
 WINDOWS = {
     "startup check": _startup_check,
     "set analysis": _set_analysis,
+    "machines power-on": _power_on,
     "first-run wizard": _wizard,
     "layer map": _layer_map,
     "ready for live": _live_ready,

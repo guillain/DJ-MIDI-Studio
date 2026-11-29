@@ -133,6 +133,8 @@ class LiveMonitorView(QWidget):
         # Unlimited recording of a live set, streamed to Logs/ (the log above
         # keeps the last _MAX_ROWS events only).
         self._recorder: SessionRecorder | None = None
+        # Tests → Machines Power-On: what each machine sends as it starts.
+        self.power_on = None  # power_on.PowerOnSession while that window is open
         # "Record all": the DJ software's history, read while recording.
         self._history_watcher = None
         self._history_timer = QTimer(self)
@@ -408,6 +410,8 @@ class LiveMonitorView(QWidget):
                 self._events.append(event)
                 if self._recorder is not None:
                     self._recorder.record(event)
+                if self.power_on is not None and event.direction == "in":
+                    self.power_on.feed(event.port, event.event_type, None, time.monotonic())
                 while len(self._events) > _MAX_ROWS:
                     self._events.pop(0)
                 self._append_event(event)
@@ -631,12 +635,18 @@ class LiveMonitorView(QWidget):
             self._show_recording_text(self.tr("Couldn't start recording: {error}").format(error=exc))
             return None
         self._recorder = recorder
-        self._monitor.raw_sink = recorder.record_raw
+        self._monitor.raw_sink = self._on_raw
         self._start_history_watch()
         self._ports_timer.start()
         self._record_button.setText(self.tr("Stop recording"))
         self._update_recording_label()
         return path
+
+    def _on_raw(self, port: str, direction: str, kind: str, data: list[int], timestamp: float) -> None:
+        if self._recorder is not None:
+            self._recorder.record_raw(port, direction, kind, data, timestamp)
+        if self.power_on is not None and direction == "in":
+            self.power_on.feed(port, kind, data, timestamp)
 
     def _recording_manifest(self) -> dict[str, object]:
         """What was plugged in and running, for the dataset (plain values)."""
@@ -704,6 +714,8 @@ class LiveMonitorView(QWidget):
                 continue
             _LOGGER.info("Recording: new MIDI input %r", name)
             self.note_event("port_added", port=name)
+            if self.power_on is not None:
+                self.power_on.port_seen(name, time.monotonic())
         for name in opened - set(names):
             self.note_event("port_gone", port=name)
             self._monitor.close_input(name)
