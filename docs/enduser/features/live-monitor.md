@@ -195,7 +195,8 @@ until the next launch. `djmidi --record-live-set` does the same once.
 
 **Tests → Machines Power-On…** starts the live set recording (if it isn't
 running) and listens to each machine as you switch it on. Turn them on **one
-at a time**: a machine shows **✓ started** after 3 s of silence, then turn
+at a time**: a machine shows **✓ started** after 3 s of silence (15 s while
+it has sent nothing, as its ports may still be appearing), then turn
 on the next one, then your DJ software. The table counts what each machine
 sent and lists the first bytes of its SysEx messages (not decoded). **Start
 the mix** closes the window; the recording goes on, and the events file keeps

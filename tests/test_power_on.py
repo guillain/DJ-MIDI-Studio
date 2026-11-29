@@ -1,6 +1,12 @@
 """Tests → Machines Power-On: each machine listened to as it starts."""
 
-from djmidi.power_on import QUIET_S, PowerOnSession, is_machine_port, machine_of
+from djmidi.power_on import (
+    QUIET_S,
+    SILENT_START_S,
+    PowerOnSession,
+    is_machine_port,
+    machine_of,
+)
 
 
 def test_ports_of_one_machine_and_virtual_buses():
@@ -27,11 +33,17 @@ def test_a_machine_settles_after_a_quiet_spell():
     assert summary["sysex_headers"] == {"F0 00 40 05 00 01": 1}
 
 
-def test_a_silent_machine_settles_too():
+def test_a_silent_machine_settles_later_and_a_late_port_listens_again():
     session = PowerOnSession()
-    session.port_seen("DDJ-XP2", 5.0)
-    [xp2] = session.newly_settled(5.0 + QUIET_S)
-    assert xp2.messages == 0
+    session.port_seen("XDJ-XZ (2)", 5.0)
+    assert session.newly_settled(5.0 + QUIET_S) == []  # silent: maybe still opening ports
+    session.port_seen("XDJ-XZ (1)", 15.0)  # 10 s later, as a real XDJ-XZ did
+    assert session.newly_settled(5.0 + SILENT_START_S) == []
+    [xz] = session.newly_settled(15.0 + SILENT_START_S)
+    assert xz.messages == 0 and xz.ports == ["XDJ-XZ (2)", "XDJ-XZ (1)"]
+    session.port_seen("XDJ-XZ (3)", 40.0)
+    session.feed("XDJ-XZ (3)", "Note On", None, 40.5)
+    assert session.newly_settled(40.5 + QUIET_S) == [xz]  # reported again, with its new port
 
 
 def test_the_window_notes_each_machine_in_the_recording():
@@ -45,7 +57,7 @@ def test_the_window_notes_each_machine_in_the_recording():
     dialog.session.feed("DDJ-XP2", "Note On", None, 0.5)
     dialog.refresh()
     assert "Listening to DDJ-XP2" in dialog.next_step.text()
-    now[0] = 4.0
+    now[0] = 3.6
     dialog.refresh()
     assert "next machine" in dialog.next_step.text()
     assert dialog.table.item(0, 2).text() == "1"
