@@ -16,6 +16,7 @@
 - [Which deck each controller is on](#which-deck-each-controller-is-on)
 - [See what Serato sends back (LED feedback)](#see-what-serato-sends-back-led-feedback)
 - [Record a whole live set](#record-a-whole-live-set)
+- [Record your machines' power-on](#record-your-machines-power-on)
 - [Analyse a recorded set](#analyse-a-recorded-set)
 - [Limits](#limits)
 - [Related](#related)
@@ -189,6 +190,16 @@ To record every set without thinking about it, tick **Record every live set
 from launch** in Preferences: recording starts when the app opens, or as
 soon as a controller is plugged in. Stopping it by hand keeps it stopped
 until the next launch. `djmidi --record-live-set` does the same once.
+
+## Record your machines' power-on
+
+**Tests → Machines Power-On…** starts the live set recording (if it isn't
+running) and listens to each machine as you switch it on. Turn them on **one
+at a time**: a machine shows **✓ started** after 3 s of silence, then turn
+on the next one, then your DJ software. The table counts what each machine
+sent and lists the first bytes of its SysEx messages (not decoded). **Start
+the mix** closes the window; the recording goes on, and the events file keeps
+a `machine_ready` row per machine so the power-on stays apart from the mix.
 
 ## Analyse a recorded set
 
