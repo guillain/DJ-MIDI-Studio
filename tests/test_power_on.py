@@ -77,3 +77,21 @@ def test_main_window_feeds_the_live_monitor_into_the_window(monkeypatch):
     window.live_monitor_view._on_raw("DDJ-XP2", "in", "sysex", [0xF0, 0xF7], 1.0)  # not seen: ignored
     dialog.close()
     assert window.live_monitor_view.power_on is None
+
+
+def test_a_kill_closes_the_window_as_a_click_would(monkeypatch):
+    import signal
+
+    from PySide6.QtWidgets import QWidget
+
+    from djmidi.gui import app as gui_app
+
+    handlers = {}
+    monkeypatch.setattr(signal, "signal", lambda signum, handler: handlers.setdefault(signum, handler))
+    window = QWidget()
+    window.show()
+    wake = gui_app.install_quit_on_signals(window)
+    assert set(handlers) == {signal.SIGTERM, signal.SIGINT} and wake.isActive()
+    handlers[signal.SIGTERM](signal.SIGTERM, None)
+    assert not window.isVisible()
+    wake.stop()

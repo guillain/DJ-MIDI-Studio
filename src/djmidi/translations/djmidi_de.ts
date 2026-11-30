@@ -2035,6 +2035,10 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>⚠ {first} auf Deck {a} · {second} auch?</translation>
     </message>
     <message>
+        <source>→ switch {lagging} to deck {deck}</source>
+        <translation>→ schalten Sie {lagging} auf Deck {deck}</translation>
+    </message>
+    <message>
         <source>⚠ {side} side: {first} is on deck {a}, {second} on deck {b}: switch one so both play the same deck.</source>
         <translation>⚠ Seite {side}: {first} ist auf Deck {a}, {second} auf Deck {b}: Wechseln Sie bei einem, damit beide dasselbe Deck spielen.</translation>
     </message>

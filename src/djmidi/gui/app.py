@@ -176,10 +176,31 @@ def run(argv: list[str] | None = None) -> int:
     # before a native crash says which widget it happened in.
     click_trail = install_click_trail(app)  # noqa: F841 -- kept alive with run()
     app.aboutToQuit.connect(lambda: logger.info("Qt is quitting: the last window closed or a quit was asked"))
+    signal_wake = install_quit_on_signals(window)  # noqa: F841 -- kept alive with run()
     result = app.exec()
     watchdog.stop()
     logger.info("DJ MIDI Studio stopped with exit code %s; log file: %s", result, log_path)
     return result
+
+
+def install_quit_on_signals(window) -> QTimer:
+    """SIGTERM / SIGINT (``kill``, Ctrl+C in a terminal) close the window as
+    a click would, so a live set recording ends cleanly with its counts
+    (a plain kill left the manifest unfinished, 2026-11-30). Qt runs no
+    Python while idle: a timer wakes the interpreter to handle the signal."""
+    import signal
+
+    def close(signum: int, _frame: object) -> None:
+        logging.getLogger("djmidi.gui.app").info("Signal %s received: closing the window", signum)
+        window.close()
+        QApplication.instance().quit()
+
+    for signum in (signal.SIGTERM, signal.SIGINT):
+        signal.signal(signum, close)
+    wake = QTimer()
+    wake.timeout.connect(lambda: None)
+    wake.start(250)
+    return wake
 
 
 if __name__ == "__main__":

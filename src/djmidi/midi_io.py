@@ -92,7 +92,9 @@ def list_input_ports() -> list[str]:
         _LOGGER.debug("MIDI probing disabled (DJMIDI_DISABLE_MIDI=1); returning no input ports")
         return []
     try:
-        ports = mido.get_input_names()
+        # CoreMIDI can list every port twice for a while (seen 2026-11-30
+        # after re-plugging a USB hub): one entry per name.
+        ports = list(dict.fromkeys(mido.get_input_names()))
     except Exception as exc:  # noqa: BLE001 - MIDI availability is optional at startup
         _LOGGER.warning("Unable to enumerate MIDI input ports: %s", exc)
         return []
@@ -105,7 +107,9 @@ def list_output_ports() -> list[str]:
         _LOGGER.debug("MIDI probing disabled (DJMIDI_DISABLE_MIDI=1); returning no output ports")
         return []
     try:
-        ports = mido.get_output_names()
+        # CoreMIDI can list every port twice for a while (seen 2026-11-30
+        # after re-plugging a USB hub): one entry per name.
+        ports = list(dict.fromkeys(mido.get_output_names()))
     except Exception as exc:  # noqa: BLE001 - MIDI availability is optional at startup
         _LOGGER.warning("Unable to enumerate MIDI output ports: %s", exc)
         return []

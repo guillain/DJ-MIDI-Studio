@@ -61,13 +61,17 @@ def test_the_right_side_and_the_short_alert():
     layers = DeckLayers()
     _feed(layers, [("DDJ-XP2", "Note On", "8", "68", "127")])
     _feed(layers, XZ_RIGHT_TO_4)
-    assert layers.alert() == "⚠ XDJ-XZ on deck 4 · DDJ-XP2 too?"
+    assert layers.alert() == "⚠ XDJ-XZ on deck 4 · DDJ-XP2 too?\n→ switch DDJ-XP2 to deck 4"
     _feed(layers, XP2_RIGHT_TO_4)
     assert layers.decks == {"XDJ-XZ": {"right": 4}, "DDJ-XP2": {"right": 4}} and layers.alert() == ""
     _feed(layers, XZ_TO_3)
     _feed(layers, XP2_TO_3)
     _feed(layers, XZ_TO_1)
-    assert layers.alert() == "⚠ DDJ-XP2 on deck 3 · XDJ-XZ on deck 1"
+    # The XZ switched last: the XP2 has to follow it.
+    assert layers.alert() == "⚠ DDJ-XP2 on deck 3 · XDJ-XZ on deck 1\n→ switch DDJ-XP2 to deck 1"
+    _feed(layers, XZ_TO_3)
+    _feed(layers, [("DDJ-XP2", "Note On", "1", "60", "127")])
+    assert layers.alert().endswith("→ switch XDJ-XZ to deck 1")
 
 
 def test_the_alert_reaches_stage_mode_and_a_window_over_other_apps(monkeypatch):
@@ -83,9 +87,13 @@ def test_the_alert_reaches_stage_mode_and_a_window_over_other_apps(monkeypatch):
     assert monitor.deck_alert == ""  # both on deck 3
     for port, kind, channel, data1, data2 in XZ_TO_1:
         monitor._append_event(MidiEvent("in", channel, kind, data1, data2, 0.0, port))
-    assert monitor.deck_alert == "⚠ DDJ-XP2 on deck 3 · XDJ-XZ on deck 1"
+    assert monitor.deck_alert == "⚠ DDJ-XP2 on deck 3 · XDJ-XZ on deck 1\n→ switch DDJ-XP2 to deck 1"
     toast = window._deck_alert_toast
     assert toast is not None and toast.isVisible() and toast.label.text() == monitor.deck_alert
+    # Red and blinking: it can't be missed during a mix.
+    first = toast.styleSheet()
+    window._blink_deck_alert()
+    assert toast.styleSheet() != first and window._deck_alert_blink.isActive()
     for port, kind, channel, data1, data2 in [("DDJ-XP2", "Note On", "3", "60", "0"), ("DDJ-XP2", "Note On", "1", "60", "127")]:
         monitor._append_event(MidiEvent("in", channel, kind, data1, data2, 0.0, port))
-    assert monitor.deck_alert == "" and not toast.isVisible()
+    assert monitor.deck_alert == "" and not toast.isVisible() and not window._deck_alert_blink.isActive()
