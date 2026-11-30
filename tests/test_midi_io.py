@@ -66,3 +66,15 @@ def test_port_defaults_to_empty_and_can_be_set():
     event = mido_message_to_event(msg, "in", timestamp=0.0, port="IAC Driver Bus 1")
     assert event is not None
     assert event.port == "IAC Driver Bus 1"
+
+
+def test_port_lists_name_each_port_once(monkeypatch):
+    import mido
+
+    from djmidi import midi_io
+
+    monkeypatch.delenv("DJMIDI_DISABLE_MIDI", raising=False)
+    monkeypatch.setattr(mido, "get_input_names", lambda: ["DDJ-XP2", "XDJ-XZ (1)", "DDJ-XP2", "XDJ-XZ (1)"])
+    monkeypatch.setattr(mido, "get_output_names", lambda: ["DDJ-XP2", "DDJ-XP2"])
+    assert midi_io.list_input_ports() == ["DDJ-XP2", "XDJ-XZ (1)"]
+    assert midi_io.list_output_ports() == ["DDJ-XP2"]

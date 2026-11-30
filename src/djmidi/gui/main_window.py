@@ -2385,22 +2385,45 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         included, until they agree (#550)."""
         if self._stage_window is not None:
             self._stage_window.set_deck_alert(text)
+        blink = getattr(self, "_deck_alert_blink", None)
+        if blink is None:
+            blink = self._deck_alert_blink = QTimer(self)
+            blink.setInterval(500)
+            blink.timeout.connect(self._blink_deck_alert)
         if not text:
+            blink.stop()
             if self._deck_alert_toast is not None:
                 self._deck_alert_toast.hide()
             return
-        from djmidi.gui import theme
         from djmidi.gui.remote_mix_signals import SignalToast
 
         if self._deck_alert_toast is None:
             self._deck_alert_toast = SignalToast(self)
-        c = theme.colors()
-        self._deck_alert_toast.show_text(
-            text,
-            f"QFrame#remoteSignalToast {{ background: {c['panel_bg']}; border: 3px solid {c['accent']}; border-radius: 12px; }}"
-            f"QLabel#remoteSignal {{ font-size: 26px; font-weight: 700; color: {c['title']}; padding: 12px 20px; "
-            f"background: transparent; border: none; }}",
+        self._deck_alert_lit = True
+        self._deck_alert_toast.show_text(text, self._deck_alert_style())
+        blink.start()
+
+    def _deck_alert_style(self) -> str:
+        """Red, like the REC lamps: filled when lit, outlined when not."""
+        from djmidi.gui import theme
+        from djmidi.gui.on_air import _RED
+
+        red = _RED.get(theme.current_mode(), _RED["dark"])
+        lit = getattr(self, "_deck_alert_lit", True)
+        background, colour = (red, "#ffffff") if lit else (theme.colors()["panel_bg"], red)
+        return (
+            f"QFrame#remoteSignalToast {{ background: {background}; border: 4px solid {red}; border-radius: 12px; }}"
+            f"QLabel#remoteSignal {{ font-size: 30px; font-weight: 800; color: {colour}; padding: 14px 24px; "
+            f"background: transparent; border: none; }}"
         )
+
+    def _blink_deck_alert(self) -> None:
+        toast = self._deck_alert_toast
+        if toast is None or not toast.isVisible():
+            self._deck_alert_blink.stop()
+            return
+        self._deck_alert_lit = not getattr(self, "_deck_alert_lit", True)
+        toast.setStyleSheet(self._deck_alert_style())
 
     def _on_stage_window_closed(self) -> None:
         window = self._stage_window

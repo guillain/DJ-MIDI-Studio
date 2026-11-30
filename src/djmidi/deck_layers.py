@@ -46,6 +46,7 @@ _UNSEEN = QT_TRANSLATE_NOOP(
 )
 _ALERT = QT_TRANSLATE_NOOP("DeckLayers", "⚠ {first} on deck {a} · {second} on deck {b}")
 _ALERT_UNSEEN = QT_TRANSLATE_NOOP("DeckLayers", "⚠ {first} on deck {a} · {second} too?")
+_FIX = QT_TRANSLATE_NOOP("DeckLayers", "→ switch {lagging} to deck {deck}")
 _DIFFER = QT_TRANSLATE_NOOP(
     "DeckLayers", "⚠ {side} side: {first} is on deck {a}, {second} on deck {b}: switch one so both play the same deck."
 )
@@ -67,6 +68,8 @@ class DeckLayers:
     decks: dict[str, dict[str, int]] = field(default_factory=dict)
     # controllers (of SWITCH_MESSAGES) heard at all
     present: set[str] = field(default_factory=set)
+    # the controller that switched last: the other one has to follow it
+    last_switched: str = ""
 
     def feed(self, port: str, direction: str, event_type: str, channel: str, data1: str, data2: str) -> bool:
         """Reads one live event; True when a deck layer changed."""
@@ -84,6 +87,7 @@ class DeckLayers:
         if sides.get(side_of(deck)) == deck:
             return False
         sides[side_of(deck)] = deck
+        self.last_switched = controller
         return True
 
     def differences(self) -> list[tuple[str, str, int, str, int]]:
@@ -116,9 +120,12 @@ class DeckLayers:
         """One short line for a big warning (Stage Mode, over other apps):
         the first side where two controllers differ, "" when none does."""
         for _side, first, a, second, b in self.differences():
-            return translate(_ALERT).format(first=first, a=a, second=second, b=b)
+            line = translate(_ALERT).format(first=first, a=a, second=second, b=b)
+            lagging, deck = (first, b) if second == self.last_switched else (second, a)
+            return f"{line}\n{translate(_FIX).format(lagging=lagging, deck=deck)}"
         for _side, first, deck, second in self.unseen():
-            return translate(_ALERT_UNSEEN).format(first=first, a=deck, second=second)
+            line = translate(_ALERT_UNSEEN).format(first=first, a=deck, second=second)
+            return f"{line}\n{translate(_FIX).format(lagging=second, deck=deck)}"
         return ""
 
     def summary(self, translate: Translate = untranslated) -> str:

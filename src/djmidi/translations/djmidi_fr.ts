@@ -2035,6 +2035,10 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>⚠ {first} sur le deck {a} · {second} aussi ?</translation>
     </message>
     <message>
+        <source>→ switch {lagging} to deck {deck}</source>
+        <translation>→ passez {lagging} sur le deck {deck}</translation>
+    </message>
+    <message>
         <source>⚠ {side} side: {first} is on deck {a}, {second} on deck {b}: switch one so both play the same deck.</source>
         <translation>⚠ Côté {side} : {first} est sur le deck {a}, {second} sur le deck {b} : changez l&apos;un des deux pour qu&apos;ils jouent le même deck.</translation>
     </message>
