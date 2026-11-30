@@ -130,16 +130,19 @@ when two controllers play different decks on the same side, or when one
 moved to deck 3 or 4 while the other hasn't switched since the app started.
 
 While they differ, the warning also shows big in **Stage Mode** and in a
-small window at the top of the screen, over Serato and every other app
-(`⚠ DDJ-XP2 on deck 3 · XDJ-XZ on deck 1`). It goes away by itself as soon
-as both play the same deck again.
+red, blinking window at the top of the screen, over Serato and every other
+app. It says which controller to switch: the one that didn't move last
+(`⚠ DDJ-XP2 on deck 1 · XDJ-XZ on deck 3` / `→ switch DDJ-XP2 to deck 3`).
+It goes away by itself as soon as both play the same deck again.
 
 It reads the messages the controllers send when they switch: CC 102 from the
 XDJ-XZ (SHIFT pressed twice, as its official MIDI list says) and Note 60 from
 the DDJ-XP2 (captured with Serato running). The app sends nothing: neither
 controller documents a message that switches its deck from outside, and
 neither switched when sent its own messages back (test of 2026-11-28,
-issue #550).
+issue #550). Routing the DDJ-XP2 through the app so its pads follow the
+XDJ-XZ works for its buttons, but Serato keeps lighting its pads natively
+for the deck it is really on (test of 2026-11-30), so the app doesn't offer it.
 
 ## See what Serato sends back (LED feedback)
 
