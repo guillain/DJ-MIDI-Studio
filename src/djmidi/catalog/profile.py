@@ -168,7 +168,7 @@ def save_controller_profile(definition: ControllerDefinition, path: str | Path) 
 # Data the app keeps beside the profiles, per controller, in the same folder:
 # verified LEDs (`atelier.led_data`) and guided-check captures
 # (`atelier.captures`). They are not profiles.
-SIDECAR_SUFFIXES = (".leds.json", ".captures.json")
+SIDECAR_SUFFIXES = (".leds.json", ".captures.json", ".surface.json")
 
 
 def is_sidecar_file(path: str | Path) -> bool:

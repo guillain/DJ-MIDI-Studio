@@ -554,6 +554,23 @@ SET_ANALYSIS: HelpEntry = (
     "live-monitor.md",
 )
 
+SURFACE_DESIGNER: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "Designer"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "Draw a controller and choose what each control does, without typing MIDI.<ul>"
+        "<li>Drag a pad, button, knob, encoder or fader onto a free cell (or click it: it goes on the first free cell). "
+        "Drag a control to move it; onto another one, they swap.</li>"
+        "<li>Click a control: give it a <b>Function</b> for the deck and layer shown at the top "
+        "(<b>Normal</b> or <b>SHIFT</b>, decks 1 to 4), and a colour for pads and buttons.</li>"
+        "<li>Each new control gets the next free MIDI message; change its <b>Number</b> or <b>Channel</b> to match "
+        "your controller. A red outline: two controls send the same message.</li>"
+        "<li>The functions are the Serato functions found in real mapping files. Colours are shown in the app only.</li></ul>"
+        "Every change is saved in the Controllers folder of your workspace.",
+    ),
+    "surface-designer.md",
+)
+
 POWER_ON: HelpEntry = (
     QT_TRANSLATE_NOOP("HelpTexts", "Machines power-on"),
     QT_TRANSLATE_NOOP(

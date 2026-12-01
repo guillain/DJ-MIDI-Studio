@@ -1,0 +1,647 @@
+"""Controller → Designer: draw a controller surface and give each control a
+function, by drag and drop and a settings panel. The model is Qt-free
+(`atelier/surface.py`); every change is saved at once in the workspace's
+Controllers folder."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from pathlib import Path
+
+from PySide6.QtCore import QMimeData, QPoint, QRectF, QSize, Qt, Signal
+from PySide6.QtGui import (
+    QColor,
+    QDrag,
+    QMouseEvent,
+    QPainter,
+    QPainterPath,
+    QPen,
+    QPixmap,
+)
+from PySide6.QtWidgets import (
+    QButtonGroup,
+    QComboBox,
+    QFormLayout,
+    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QScrollArea,
+    QSizePolicy,
+    QSpinBox,
+    QToolButton,
+    QVBoxLayout,
+    QWidget,
+)
+
+from djmidi import function_names, user_paths
+from djmidi.atelier import surface as model
+from djmidi.gui import help_texts
+from djmidi.gui.action_groups import FlowLayout, chip
+from djmidi.gui.help_button import help_button
+from djmidi.gui.theme import colors as theme_colors
+from djmidi.gui.theme import signals as theme_signals
+from djmidi.gui.translation import translator
+
+KIND_MIME = "application/x-djmidi-surface-kind"
+MOVE_MIME = "application/x-djmidi-surface-move"
+CELL = 72
+GAP = 8
+_STATUS_COLOURS = {"ok": "#1f8a5b", "todo": "#b7791f", "blocking": "#c53030"}
+
+
+def draw_glyph(painter: QPainter, kind: str, rect: QRectF, ink: QColor, fill: QColor | None) -> None:
+    """The control's shape, drawn inside `rect`."""
+    painter.save()
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    pen = QPen(ink, 2)
+    painter.setPen(pen)
+    painter.setBrush(fill if fill is not None else Qt.BrushStyle.NoBrush)
+    c = rect.center()
+    r = min(rect.width(), rect.height()) / 2 - 3
+    if kind == "pad":
+        painter.drawRoundedRect(QRectF(c.x() - r, c.y() - r, 2 * r, 2 * r), 5, 5)
+    elif kind == "button":
+        painter.drawEllipse(c, r * 0.8, r * 0.8)
+    elif kind in ("knob", "encoder"):
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        if kind == "encoder":
+            pen.setStyle(Qt.PenStyle.DashLine)
+            painter.setPen(pen)
+        painter.drawEllipse(c, r * 0.85, r * 0.85)
+        painter.setPen(QPen(ink, 2.5))
+        painter.drawLine(c, c + QPoint(int(r * 0.55), -int(r * 0.55)))
+    elif kind == "fader":
+        painter.drawLine(QPoint(int(c.x()), int(c.y() - r)), QPoint(int(c.x()), int(c.y() + r)))
+        painter.setBrush(fill if fill is not None else ink)
+        painter.drawRoundedRect(QRectF(c.x() - r * 0.45, c.y() - r * 0.2, r * 0.9, r * 0.4), 2, 2)
+    painter.restore()
+
+
+def function_text(function: model.Function, translate: Callable[[str], str]) -> str:
+    """"Hot cue 2", "Loop roll · slot 1", "Play" (slot 0 of a slotless function unsaid)."""
+    slot = str(function.slot) if function.slot or function.tag == "cue_point" else None
+    return function_names.function_label(function.tag, slot, translate)
+
+
+def kind_icon(kind: str, colour: str) -> QPixmap:
+    pixmap = QPixmap(32, 32)
+    pixmap.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(pixmap)
+    draw_glyph(painter, kind, QRectF(0, 0, 32, 32), QColor(colour), None)
+    painter.end()
+    return pixmap
+
+
+class PaletteButton(QToolButton):
+    """Drag it onto the surface, or click it to add one on the first free cell."""
+
+    def __init__(self, kind: str, label: str, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.kind = kind
+        self.setText(label)
+        self.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
+        self.setIconSize(QSize(32, 32))
+        self.setMinimumWidth(72)
+        self.setCursor(Qt.CursorShape.OpenHandCursor)
+        self._press: QPoint | None = None
+
+    def mousePressEvent(self, event: QMouseEvent) -> None:
+        self._press = event.position().toPoint()
+        super().mousePressEvent(event)
+
+    def mouseMoveEvent(self, event: QMouseEvent) -> None:
+        if self._press is not None and (event.position().toPoint() - self._press).manhattanLength() > 8:
+            self._press = None
+            self.setDown(False)
+            mime = QMimeData()
+            mime.setData(KIND_MIME, self.kind.encode())
+            drag = QDrag(self)
+            drag.setMimeData(mime)
+            drag.setPixmap(self.icon().pixmap(32, 32))
+            drag.exec(Qt.DropAction.CopyAction)
+            return
+        super().mouseMoveEvent(event)
+
+
+class SurfaceCanvas(QWidget):
+    """The grid. Drop a palette item on a free cell to add a control, drag
+    a control to move it (onto another one: they swap), click to select."""
+
+    selectionChanged = Signal(object)  # SurfaceControl | None
+    changed = Signal()
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.surface = model.Surface("")
+        self.layer = "normal"
+        self.deck = 1
+        self.selected: model.SurfaceControl | None = None
+        self._drop_cell: tuple[int, int] | None = None
+        self._press: tuple[QPoint, model.SurfaceControl] | None = None
+        self._tr = translator("SurfaceDesigner")
+        self.setAcceptDrops(True)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+
+    def set_surface(self, surface: model.Surface) -> None:
+        self.surface = surface
+        self.select(None)
+        self.updateGeometry()
+        self.update()
+
+    def sizeHint(self) -> QSize:
+        return QSize(
+            GAP + self.surface.columns * (CELL + GAP),
+            GAP + self.surface.rows * (CELL + GAP),
+        )
+
+    minimumSizeHint = sizeHint
+
+    def cell_rect(self, column: int, row: int) -> QRectF:
+        return QRectF(GAP + column * (CELL + GAP), GAP + row * (CELL + GAP), CELL, CELL)
+
+    def cell_at(self, point: QPoint) -> tuple[int, int] | None:
+        column = (point.x() - GAP) // (CELL + GAP)
+        row = (point.y() - GAP) // (CELL + GAP)
+        if self.surface.inside(column, row) and self.cell_rect(column, row).contains(point):
+            return column, row
+        return None
+
+    def select(self, control: model.SurfaceControl | None) -> None:
+        self.selected = control
+        self.selectionChanged.emit(control)
+        self.update()
+
+    def add(self, kind: str, cell: tuple[int, int] | None = None) -> model.SurfaceControl | None:
+        free = self.surface.free_cells()
+        if cell is None:
+            if not free:
+                return None
+            cell = free[0]
+        if cell not in free:
+            return None
+        control = self.surface.add(kind, *cell, translate=translator("Surface"))
+        self.changed.emit()
+        self.select(control)
+        return control
+
+    # painting
+    def paintEvent(self, _event) -> None:
+        c = theme_colors()
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.fillRect(self.rect(), QColor("#1d2128"))
+        conflicts = {id(x) for x in self.surface.conflicts()}
+        ink = QColor("#e9edf2")
+        for row in range(self.surface.rows):
+            for column in range(self.surface.columns):
+                rect = self.cell_rect(column, row)
+                control = self.surface.at(column, row)
+                if control is None:
+                    pen = QPen(QColor(c["accent"]) if self._drop_cell == (column, row) else QColor("#3a414c"), 1.5)
+                    pen.setStyle(Qt.PenStyle.DashLine)
+                    painter.setPen(pen)
+                    painter.setBrush(Qt.BrushStyle.NoBrush)
+                    painter.drawRoundedRect(rect, 8, 8)
+                    continue
+                painter.setPen(QPen(QColor("#3a414c"), 1))
+                painter.setBrush(QColor("#2a2f38"))
+                painter.drawRoundedRect(rect, 8, 8)
+                fill = QColor(control.colour) if control.colour else None
+                draw_glyph(painter, control.kind, rect.adjusted(18, 4, -18, -30), ink, fill)
+                function = control.function(self.layer, self.deck)
+                text = function_text(function, self._tr) if function else control.name
+                painter.setPen(ink if function else QColor("#8b95a3"))
+                font = painter.font()
+                font.setPointSizeF(8.5)
+                painter.setFont(font)
+                painter.drawText(
+                    QRectF(rect.left() + 2, rect.bottom() - 30, rect.width() - 4, 28),
+                    Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter | Qt.TextFlag.TextWordWrap,
+                    text,
+                )
+                if id(control) in conflicts:
+                    painter.setPen(QPen(QColor(_STATUS_COLOURS["blocking"]), 3))
+                    painter.setBrush(Qt.BrushStyle.NoBrush)
+                    painter.drawRoundedRect(rect.adjusted(2, 2, -2, -2), 7, 7)
+                if control is self.selected:
+                    path = QPainterPath()
+                    path.addRoundedRect(rect.adjusted(-3, -3, 3, 3), 10, 10)
+                    painter.setPen(QPen(QColor(c["accent"]), 2.5))
+                    painter.setBrush(Qt.BrushStyle.NoBrush)
+                    painter.drawPath(path)
+        painter.end()
+
+    # mouse
+    def mousePressEvent(self, event: QMouseEvent) -> None:
+        cell = self.cell_at(event.position().toPoint())
+        control = self.surface.at(*cell) if cell else None
+        self._press = (event.position().toPoint(), control) if control else None
+        self.select(control)
+
+    def mouseMoveEvent(self, event: QMouseEvent) -> None:
+        if self._press is None:
+            return
+        start, control = self._press
+        if (event.position().toPoint() - start).manhattanLength() < 8:
+            return
+        self._press = None
+        mime = QMimeData()
+        mime.setData(MOVE_MIME, f"{control.column},{control.row}".encode())
+        drag = QDrag(self)
+        drag.setMimeData(mime)
+        drag.exec(Qt.DropAction.MoveAction)
+
+    def mouseReleaseEvent(self, _event: QMouseEvent) -> None:
+        self._press = None
+
+    def keyPressEvent(self, event) -> None:
+        if event.key() in (Qt.Key.Key_Delete, Qt.Key.Key_Backspace) and self.selected is not None:
+            self.surface.remove(self.selected)
+            self.changed.emit()
+            self.select(None)
+            return
+        super().keyPressEvent(event)
+
+    # drag and drop
+    def _accepts(self, mime: QMimeData) -> bool:
+        return mime.hasFormat(KIND_MIME) or mime.hasFormat(MOVE_MIME)
+
+    def dragEnterEvent(self, event) -> None:
+        if self._accepts(event.mimeData()):
+            event.acceptProposedAction()
+
+    def dragMoveEvent(self, event) -> None:
+        cell = self.cell_at(event.position().toPoint())
+        if cell != self._drop_cell:
+            self._drop_cell = cell
+            self.update()
+        if cell is not None and self._accepts(event.mimeData()):
+            event.acceptProposedAction()
+        else:
+            event.ignore()
+
+    def dragLeaveEvent(self, _event) -> None:
+        self._drop_cell = None
+        self.update()
+
+    def dropEvent(self, event) -> None:
+        self._drop_cell = None
+        cell = self.cell_at(event.position().toPoint())
+        mime = event.mimeData()
+        if cell is None:
+            return
+        if mime.hasFormat(KIND_MIME):
+            if self.add(bytes(mime.data(KIND_MIME)).decode(), cell) is not None:
+                event.acceptProposedAction()
+        elif mime.hasFormat(MOVE_MIME):
+            column, row = (int(x) for x in bytes(mime.data(MOVE_MIME)).decode().split(","))
+            self.drop_move((column, row), cell)
+            event.acceptProposedAction()
+        self.update()
+
+    def drop_move(self, source: tuple[int, int], target: tuple[int, int]) -> None:
+        control = self.surface.at(*source)
+        if control is None or source == target:
+            return
+        self.surface.move(control, *target)
+        self.changed.emit()
+        self.select(control)
+
+
+class SurfaceDesigner(QWidget):
+    """The Designer page: palette | surface | settings of the selected control."""
+
+    def __init__(self, directory: Callable[[], Path] | None = None, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self._directory = directory or user_paths.controllers_dir
+        self._loading = False
+
+        # top bar: which surface, layer, deck
+        self.surface_combo = QComboBox()
+        self.surface_combo.setMinimumContentsLength(14)
+        self.surface_combo.activated.connect(lambda index: self._open(index))
+        self.name_edit = QLineEdit()
+        self.name_edit.setPlaceholderText(self.tr("Name of this surface"))
+        self.name_edit.editingFinished.connect(self._rename)
+        self.new_button = chip(QPushButton(self.tr("New surface")), "add")
+        self.new_button.clicked.connect(self.new_surface)
+        self.layer_group = QButtonGroup(self)
+        layer_row = QHBoxLayout()
+        for index, label in enumerate((self.tr("Normal"), self.tr("SHIFT"))):
+            pill = QPushButton(label)
+            pill.setCheckable(True)
+            pill.setObjectName("studioMode")
+            pill.setToolTip(self.tr("The layer whose functions you see and set"))
+            self.layer_group.addButton(pill, index)
+            layer_row.addWidget(pill)
+        self.layer_group.button(0).setChecked(True)
+        self.layer_group.idClicked.connect(self._on_layer)
+        self.deck_combo = QComboBox()
+        for deck in model.DECKS:
+            self.deck_combo.addItem(self.tr("Deck {deck}").format(deck=deck), deck)
+        self.deck_combo.currentIndexChanged.connect(self._on_deck)
+
+        top = FlowLayout()
+        top.addWidget(QLabel(self.tr("Surface")))
+        top.addWidget(self.surface_combo)
+        top.addWidget(self.name_edit)
+        top.addWidget(self.new_button)
+        layers = QWidget()
+        layers.setLayout(layer_row)
+        layer_row.setContentsMargins(0, 0, 0, 0)
+        top.addWidget(layers)
+        top.addWidget(self.deck_combo)
+        top.addWidget(help_button(self, *help_texts.SURFACE_DESIGNER))
+
+        # palette
+        palette_box = QGroupBox(self.tr("Drag onto the surface"))
+        palette_layout = FlowLayout(palette_box)
+        self.palette_buttons: list[PaletteButton] = []
+        kind_tr = translator("Surface")
+        for kind, (label, _type) in model.KINDS.items():
+            button = PaletteButton(kind, kind_tr(label))
+            button.setToolTip(self.tr("Drag onto a free cell, or click to add one"))
+            button.clicked.connect(lambda _checked=False, k=kind: self.canvas.add(k))
+            self.palette_buttons.append(button)
+            palette_layout.addWidget(button)
+
+        # surface
+        self.canvas = SurfaceCanvas()
+        self.canvas.selectionChanged.connect(self._show_control)
+        self.canvas.changed.connect(self._on_changed)
+        canvas_scroll = QScrollArea()
+        canvas_scroll.setWidget(self.canvas)
+        canvas_scroll.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        canvas_scroll.setMinimumHeight(200)
+        self.status_label = QLabel()
+        self.status_label.setWordWrap(True)
+        self.status_label.setTextFormat(Qt.TextFormat.RichText)
+
+        # settings of the selected control
+        self.settings_box = QGroupBox(self.tr("Selected control"))
+        form = QFormLayout(self.settings_box)
+        self.empty_hint = QLabel(self.tr("Click a control on the surface to give it a function and a colour."))
+        self.empty_hint.setWordWrap(True)
+        form.addRow(self.empty_hint)
+        self.control_name = QLineEdit()
+        self.control_name.editingFinished.connect(self._set_name)
+        self.function_combo = QComboBox()
+        self.function_combo.setMinimumContentsLength(16)
+        self.function_combo.activated.connect(lambda _index: self._set_function())
+        self.slot_spin = QSpinBox()
+        self.slot_spin.setRange(0, 15)
+        self.slot_spin.setToolTip(self.tr("Serato's slot number; for a hot cue, slot 0 is hot cue 1"))
+        self.slot_spin.valueChanged.connect(lambda _value: self._set_function())
+        self.message_label = QLabel()
+        self.number_spin = QSpinBox()
+        self.number_spin.setRange(0, 127)
+        self.number_spin.valueChanged.connect(self._set_message)
+        self.channel_spin = QSpinBox()
+        self.channel_spin.setRange(1, 16)
+        self.channel_spin.valueChanged.connect(self._set_message)
+        self.colour_row = QWidget()
+        colours = QHBoxLayout(self.colour_row)
+        colours.setContentsMargins(0, 0, 0, 0)
+        colours.setSpacing(4)
+        self.colour_buttons: list[QPushButton] = []
+        for colour in model.COLOURS:
+            swatch = QPushButton()
+            swatch.setFixedSize(24, 24)
+            swatch.setCheckable(True)
+            swatch.setProperty("swatch", colour)
+            swatch.setStyleSheet(
+                f"QPushButton{{background:{colour};border:2px solid transparent;border-radius:5px;padding:0}}"
+                "QPushButton:checked{border-color:palette(text)}"
+            )
+            swatch.setToolTip(self.tr("Colour {colour}").format(colour=colour))
+            swatch.clicked.connect(lambda _checked=False, value=colour: self._set_colour(value))
+            colours.addWidget(swatch)
+            self.colour_buttons.append(swatch)
+        colours.addStretch(1)
+        self.colour_note = QLabel(self.tr("Shown in the app only: no controller colour table is documented yet."))
+        self.colour_note.setWordWrap(True)
+        self.colour_note.setProperty("hint", True)
+        self.delete_button = chip(QPushButton(self.tr("Remove")), "delete")
+        self.delete_button.clicked.connect(self._remove)
+        self._fields: list[tuple[QLabel, QWidget]] = []
+        for label, field in (
+            (self.tr("Name"), self.control_name),
+            (self.tr("Function"), self.function_combo),
+            (self.tr("Slot"), self.slot_spin),
+            (self.tr("Message"), self.message_label),
+            (self.tr("Number"), self.number_spin),
+            (self.tr("Channel"), self.channel_spin),
+            (self.tr("Colour"), self.colour_row),
+            ("", self.colour_note),
+            ("", self.delete_button),
+        ):
+            title = QLabel(label)
+            form.addRow(title, field)
+            self._fields.append((title, field))
+        self._fill_functions()
+
+        body = QHBoxLayout()
+        middle = QVBoxLayout()
+        middle.addWidget(canvas_scroll, 1)
+        middle.addWidget(self.status_label)
+        body.addLayout(middle, 3)
+        side = QVBoxLayout()
+        side.addWidget(self.settings_box)
+        side.addStretch(1)
+        body.addLayout(side, 2)
+
+        layout = QVBoxLayout(self)
+        intro = QLabel(
+            self.tr(
+                "Draw your controller: drag pads, buttons, knobs and faders onto the surface, then click one to "
+                "choose what it does on each deck and layer. Every change is saved."
+            )
+        )
+        intro.setWordWrap(True)
+        layout.addWidget(intro)
+        layout.addLayout(top)
+        layout.addWidget(palette_box)
+        layout.addLayout(body, 1)
+
+        self._restyle()
+        theme_signals.themeChanged.connect(self._restyle)
+        self.reload()
+
+    # surfaces
+    def directory(self) -> Path:
+        return Path(self._directory())
+
+    def reload(self, select: str | None = None) -> None:
+        surfaces = model.load_all(self.directory())
+        if not surfaces:
+            surfaces = [model.Surface(self.tr("My controller"))]
+        self._surfaces = surfaces
+        self.surface_combo.clear()
+        for surface in surfaces:
+            self.surface_combo.addItem(surface.name)
+        names = [s.name for s in surfaces]
+        index = names.index(select) if select in names else 0
+        self.surface_combo.setCurrentIndex(index)
+        self._open(index)
+
+    def _open(self, index: int) -> None:
+        if not 0 <= index < len(self._surfaces):
+            return
+        surface = self._surfaces[index]
+        self.name_edit.setText(surface.name)
+        self.canvas.set_surface(surface)
+        self._refresh_status()
+
+    @property
+    def surface(self) -> model.Surface:
+        return self.canvas.surface
+
+    def new_surface(self) -> model.Surface:
+        taken = {s.name for s in self._surfaces}
+        base = self.tr("My controller")
+        name, n = base, 2
+        while name in taken:
+            name, n = f"{base} {n}", n + 1
+        surface = model.Surface(name)
+        model.save(surface, self.directory())
+        self.reload(select=name)
+        return surface
+
+    def _rename(self) -> None:
+        name = self.name_edit.text().strip()
+        surface = self.surface
+        if not name or name == surface.name:
+            self.name_edit.setText(surface.name)
+            return
+        old = model.path_for(self.directory(), surface.name)
+        surface.name = name
+        model.save(surface, self.directory())
+        if old != model.path_for(self.directory(), name) and old.exists():
+            old.unlink()
+        self.reload(select=name)
+
+    def _on_changed(self) -> None:
+        if self.surface.name:
+            model.save(self.surface, self.directory())
+        self._refresh_status()
+        self._show_control(self.canvas.selected)
+
+    def _refresh_status(self) -> None:
+        lines = self.surface.status(translator("Surface"))
+        self.status_label.setText(
+            "<br>".join(f"<span style='color:{_STATUS_COLOURS[level]}'>●</span> {text}" for level, text in lines)
+        )
+        self.canvas.update()
+
+    # layer / deck
+    def _on_layer(self, index: int) -> None:
+        self.canvas.layer = model.LAYERS[index]
+        self.canvas.update()
+        self._show_control(self.canvas.selected)
+
+    def _on_deck(self, _index: int) -> None:
+        self.canvas.deck = int(self.deck_combo.currentData())
+        self.canvas.update()
+        self._show_control(self.canvas.selected)
+
+    # settings panel
+    def _fill_functions(self) -> None:
+        self.function_combo.clear()
+        self.function_combo.addItem(self.tr("No function"), None)
+        for tag in sorted(function_names.FUNCTION_NAMES, key=lambda t: function_names.function_name(t).casefold()):
+            self.function_combo.addItem(function_names.function_name(tag), tag)
+            self.function_combo.setItemData(self.function_combo.count() - 1, tag, Qt.ItemDataRole.ToolTipRole)
+
+    def _show_control(self, control: model.SurfaceControl | None) -> None:
+        self._loading = True
+        try:
+            self.empty_hint.setVisible(control is None)
+            for title, field in self._fields:
+                visible = control is not None and (field not in (self.colour_row, self.colour_note) or control.lit)
+                title.setVisible(visible)
+                field.setVisible(visible)
+            if control is None:
+                return
+            self.control_name.setText(control.name)
+            function = control.function(self.canvas.layer, self.canvas.deck)
+            index = self.function_combo.findData(function.tag) if function else 0
+            self.function_combo.setCurrentIndex(max(0, index))
+            hot_cue = function is not None and function.tag == "cue_point"
+            self.slot_spin.setRange(1 if hot_cue else 0, 16 if hot_cue else 15)
+            self.slot_spin.setPrefix(self.tr("Hot cue ") if hot_cue else "")
+            self.slot_spin.setValue((function.slot + 1 if hot_cue else function.slot) if function else 0)
+            self.slot_spin.setEnabled(function is not None)
+            self.message_label.setText(
+                self.tr("Note") if control.event_type == model.NOTE else self.tr("Control Change")
+            )
+            self.number_spin.setValue(control.number)
+            self.channel_spin.setValue(control.channel)
+            for swatch in self.colour_buttons:
+                swatch.setChecked(swatch.property("swatch") == control.colour)
+        finally:
+            self._loading = False
+
+    def _selected(self) -> model.SurfaceControl | None:
+        return None if self._loading else self.canvas.selected
+
+    def _set_name(self) -> None:
+        control = self._selected()
+        if control is not None and self.control_name.text().strip():
+            control.name = self.control_name.text().strip()
+            self._on_changed()
+
+    def _set_function(self) -> None:
+        control = self._selected()
+        if control is None:
+            return
+        tag = self.function_combo.currentData()
+        previous = control.function(self.canvas.layer, self.canvas.deck)
+        value = self.slot_spin.value()
+        if previous is None or previous.tag != tag:
+            value = 0  # another function: its first slot
+        elif tag == "cue_point":
+            value -= 1  # shown as the hot cue number
+        function = model.Function(tag, value) if tag else None
+        control.set_function(self.canvas.layer, self.canvas.deck, function)
+        self._on_changed()
+
+    def _set_message(self, _value: int) -> None:
+        control = self._selected()
+        if control is None:
+            return
+        control.number = self.number_spin.value()
+        control.channel = self.channel_spin.value()
+        self._on_changed()
+
+    def _set_colour(self, colour: str) -> None:
+        control = self._selected()
+        if control is None:
+            return
+        control.colour = "" if control.colour == colour else colour
+        self._on_changed()
+
+    def _remove(self) -> None:
+        control = self._selected()
+        if control is None:
+            return
+        self.surface.remove(control)
+        self.canvas.select(None)
+        self._on_changed()
+
+    def _restyle(self) -> None:
+        c = theme_colors()
+        icon = c["icon"]
+        for pill in self.layer_group.buttons():
+            pill.setStyleSheet(
+                f"QPushButton:checked {{ background: {c['accent']}; color: {c['window_bg']};"
+                f" border-color: {c['accent']}; font-weight: 600; }}"
+            )
+        for button in self.palette_buttons:
+            button.setIcon(kind_icon(button.kind, icon))
+        self.canvas.update()
+
+
+__all__ = ["SurfaceCanvas", "SurfaceDesigner"]
