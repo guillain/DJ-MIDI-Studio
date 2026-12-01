@@ -322,6 +322,7 @@ def main() -> int:
         _capture_mix_together(app, window)
         _capture_first_run_wizard(app, window)
         _capture_midi_latency(app, window)
+        _capture_power_on(app, window)
         window.statusBar().clearMessage()
         _capture_music_library(app, window)
         _capture_traktor_mapping(app, window)
@@ -818,6 +819,30 @@ def _capture_midi_latency(app: QApplication, window: MainWindow) -> None:
     app.processEvents()
     _save(dialog, "midi-latency.png")
     dialog.close()
+    dialog.deleteLater()
+
+
+def _capture_power_on(app: QApplication, window: MainWindow) -> None:
+    """Tests → Machines Power-On…: one machine started, the next one listened
+    to. Made-up timings and counts, no MIDI port opened, nothing recorded."""
+    from djmidi.gui.power_on_dialog import PowerOnDialog
+
+    now = [0.0]
+    dialog = PowerOnDialog(window, note=lambda kind, **data: None, clock=lambda: now[0])
+    session = dialog.session
+    session.port_seen("XDJ-XZ (2)", 0.0)
+    session.port_seen("XDJ-XZ (1)", 10.0)
+    session.feed("XDJ-XZ (1)", "Control Change", None, 11.0)
+    now[0] = 40.0
+    dialog.refresh()
+    session.port_seen("DDJ-XP2", 41.0)
+    session.feed("DDJ-XP2", "Note On", None, 41.5)
+    now[0] = 42.0
+    dialog.refresh()
+    dialog.show()
+    app.processEvents()
+    _save(dialog, "power-on.png")
+    dialog.hide()
     dialog.deleteLater()
 
 
