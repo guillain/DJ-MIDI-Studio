@@ -205,6 +205,8 @@ sent and lists the first bytes of its SysEx messages (not decoded). **Start
 the mix** closes the window; the recording goes on, and the events file keeps
 a `machine_ready` row per machine so the power-on stays apart from the mix.
 
+![Machines Power-On: the XDJ-XZ started, the DDJ-XP2 being listened to](../../images/layout/power-on.png)
+
 ## Analyse a recorded set
 
 **Analyse a set…** opens a recording from the `Logs` folder and shows what
