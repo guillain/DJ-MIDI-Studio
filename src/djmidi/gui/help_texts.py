@@ -565,6 +565,8 @@ SURFACE_DESIGNER: HelpEntry = (
         "(<b>Normal</b> or <b>SHIFT</b>, decks 1 to 4), and a colour for pads and buttons.</li>"
         "<li>Each new control gets the next free MIDI message; change its <b>Number</b> or <b>Channel</b> to match "
         "your controller. A red outline: two controls send the same message.</li>"
+        "<li>With your controller plugged in: touching a control selects it here; <b>Learn from the controller</b> "
+        "takes the message of the next control you touch; <b>Add each control I touch</b> builds the surface as you play.</li>"
         "<li>The functions are the Serato functions found in real mapping files. Colours are shown in the app only.</li></ul>"
         "Every change is saved in the Controllers folder of your workspace.",
     ),

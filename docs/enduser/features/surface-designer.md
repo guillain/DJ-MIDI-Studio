@@ -11,6 +11,7 @@
 - [Draw the surface](#draw-the-surface)
 - [Give each control a function](#give-each-control-a-function)
 - [MIDI messages and conflicts](#midi-messages-and-conflicts)
+- [Use your real controller](#use-your-real-controller)
 - [Where it is kept](#where-it-is-kept)
 - [What comes next](#what-comes-next)
 - [Related](#related)
@@ -60,6 +61,24 @@ channel: the DJ software couldn't tell them apart.
 The line under the surface says what is left: conflicts, controls without a
 function on deck 1, or that the surface is complete.
 
+## Use your real controller
+
+With the Designer on screen, your controller drives it:
+
+- **Touch a control** on the controller: the control of the surface that
+  sends that message gets selected, ready to set.
+- **Learn from the controller** (in the settings of the selected control),
+  then press or turn the real control: the surface control now sends its
+  message. Nothing else to type.
+- **Add each control I touch** (under the surface): every control you press
+  or turn that isn't on the surface yet is added on the next free cell, a pad
+  for a note, a knob for a control change. Change its **Type** afterwards
+  (pad, button, knob, encoder, fader): it keeps its message.
+
+The MIDI inputs open the first time you use Learn or tick the box. If none
+is open, the line under the surface says so: plug in the controller and try
+again. A message no control sends is named there too.
+
 ## Where it is kept
 
 Every change is saved at once, one file per surface, in the **Controllers**
@@ -68,10 +87,8 @@ profiles in the same folder are not affected.
 
 ## What comes next
 
-The Designer is the first step of the WYSIWYG studio. Planned next: select a
-control by touching it on the real controller, export the surface as a Serato
-mapping (with its ten copies per control), as a Mixxx mapping and as a cheat
-sheet.
+Planned next: export the surface as a Serato mapping (with its ten copies
+per control), as a Mixxx mapping and as a cheat sheet.
 
 ## Related
 

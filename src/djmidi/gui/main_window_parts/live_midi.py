@@ -70,6 +70,8 @@ class LiveMidiMixin:
             event
         ):
             pass  # Mix Together's mixer: a Learn, or a fader assigned to it
+        elif self.surface_designer.feed_event(event):
+            pass  # the Designer on screen: Learn, select or add the control touched
         elif self._macro_dialog is not None:
             self._macro_dialog.feed_learn_event(event)
         elif not self.edit_panel.feed_learn_event(event):

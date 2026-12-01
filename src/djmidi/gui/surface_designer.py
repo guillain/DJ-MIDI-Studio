@@ -20,6 +20,7 @@ from PySide6.QtGui import (
 )
 from PySide6.QtWidgets import (
     QButtonGroup,
+    QCheckBox,
     QComboBox,
     QFormLayout,
     QGroupBox,
@@ -318,6 +319,8 @@ class SurfaceDesigner(QWidget):
         super().__init__(parent)
         self._directory = directory or user_paths.controllers_dir
         self._loading = False
+        # Opens the MIDI inputs (MainWindow: the Live Monitor); True when one is open.
+        self.listen: Callable[[], bool] = lambda: False
 
         # top bar: which surface, layer, deck
         self.surface_combo = QComboBox()
@@ -379,6 +382,16 @@ class SurfaceDesigner(QWidget):
         self.status_label = QLabel()
         self.status_label.setWordWrap(True)
         self.status_label.setTextFormat(Qt.TextFormat.RichText)
+        self.touch_checkbox = QCheckBox(self.tr("Add each control I touch"))
+        self.touch_checkbox.setToolTip(
+            self.tr("Press or turn the controls of your controller: each one not on the surface yet is added")
+        )
+        self.touch_checkbox.toggled.connect(self._on_touch_toggled)
+        self.touch_label = QLabel(
+            self.tr("Touch a control on your controller: the one sending that message gets selected here.")
+        )
+        self.touch_label.setWordWrap(True)
+        self.touch_label.setProperty("hint", True)
 
         # settings of the selected control
         self.settings_box = QGroupBox(self.tr("Selected control"))
@@ -395,7 +408,19 @@ class SurfaceDesigner(QWidget):
         self.slot_spin.setRange(0, 15)
         self.slot_spin.setToolTip(self.tr("Serato's slot number; for a hot cue, slot 0 is hot cue 1"))
         self.slot_spin.valueChanged.connect(lambda _value: self._set_function())
-        self.message_label = QLabel()
+        self.kind_combo = QComboBox()
+        kind_names = translator("Surface")
+        for kind, (label, _type) in model.KINDS.items():
+            self.kind_combo.addItem(kind_names(label), kind)
+        self.kind_combo.activated.connect(lambda _index: self._set_kind())
+        self.message_combo = QComboBox()
+        self.message_combo.addItem(self.tr("Note"), model.NOTE)
+        self.message_combo.addItem(self.tr("Control Change"), model.CC)
+        self.message_combo.activated.connect(lambda _index: self._set_message(0))
+        self.learn_button = chip(QPushButton(self.tr("Learn from the controller")), "auto")
+        self.learn_button.setCheckable(True)
+        self.learn_button.setToolTip(self.tr("Then press or turn the control on your controller: its message is taken"))
+        self.learn_button.toggled.connect(self._on_learn_toggled)
         self.number_spin = QSpinBox()
         self.number_spin.setRange(0, 127)
         self.number_spin.valueChanged.connect(self._set_message)
@@ -429,11 +454,13 @@ class SurfaceDesigner(QWidget):
         self._fields: list[tuple[QLabel, QWidget]] = []
         for label, field in (
             (self.tr("Name"), self.control_name),
+            (self.tr("Type"), self.kind_combo),
             (self.tr("Function"), self.function_combo),
             (self.tr("Slot"), self.slot_spin),
-            (self.tr("Message"), self.message_label),
+            (self.tr("Message"), self.message_combo),
             (self.tr("Number"), self.number_spin),
             (self.tr("Channel"), self.channel_spin),
+            ("", self.learn_button),
             (self.tr("Colour"), self.colour_row),
             ("", self.colour_note),
             ("", self.delete_button),
@@ -447,6 +474,8 @@ class SurfaceDesigner(QWidget):
         middle = QVBoxLayout()
         middle.addWidget(canvas_scroll, 1)
         middle.addWidget(self.status_label)
+        middle.addWidget(self.touch_checkbox)
+        middle.addWidget(self.touch_label)
         body.addLayout(middle, 3)
         side = QVBoxLayout()
         side.addWidget(self.settings_box)
@@ -574,9 +603,8 @@ class SurfaceDesigner(QWidget):
             self.slot_spin.setPrefix(self.tr("Hot cue ") if hot_cue else "")
             self.slot_spin.setValue((function.slot + 1 if hot_cue else function.slot) if function else 0)
             self.slot_spin.setEnabled(function is not None)
-            self.message_label.setText(
-                self.tr("Note") if control.event_type == model.NOTE else self.tr("Control Change")
-            )
+            self.kind_combo.setCurrentIndex(max(0, self.kind_combo.findData(control.kind)))
+            self.message_combo.setCurrentIndex(max(0, self.message_combo.findData(control.event_type)))
             self.number_spin.setValue(control.number)
             self.channel_spin.setValue(control.channel)
             for swatch in self.colour_buttons:
@@ -612,9 +640,82 @@ class SurfaceDesigner(QWidget):
         control = self._selected()
         if control is None:
             return
-        control.number = self.number_spin.value()
-        control.channel = self.channel_spin.value()
+        self.surface.learn(
+            control, self.message_combo.currentData(), self.channel_spin.value(), self.number_spin.value()
+        )
         self._on_changed()
+
+    def _set_kind(self) -> None:
+        control = self._selected()
+        if control is not None:
+            self.surface.set_kind(control, self.kind_combo.currentData())
+            self._on_changed()
+
+    # the real controller
+    def _start_listening(self) -> bool:
+        if self.listen():
+            return True
+        self.touch_label.setText(self.tr("No MIDI input is open: plug in your controller, then try again."))
+        return False
+
+    def _on_learn_toggled(self, checked: bool) -> None:
+        if not checked:
+            return
+        if self.canvas.selected is None or not self._start_listening():
+            self.learn_button.setChecked(False)
+            return
+        self.touch_label.setText(self.tr("Press or turn the control on your controller now."))
+
+    def _on_touch_toggled(self, checked: bool) -> None:
+        if checked and not self._start_listening():
+            self.touch_checkbox.setChecked(False)
+
+    def feed_event(self, event) -> bool:
+        """A live MIDI event while the Designer is on screen: learn it,
+        select the control that sends it, or add one. True when used."""
+        if event.direction != "in" or not self.isVisible() or event.event_type not in (model.NOTE, model.CC):
+            return False
+        try:
+            channel, number, value = int(event.channel), int(event.data1), int(event.data2)
+        except (TypeError, ValueError):
+            return False
+        if event.event_type == model.NOTE and value == 0:
+            return False  # a release
+        message = self._message_text(event.event_type, channel, number)
+        control = self.canvas.selected
+        if self.learn_button.isChecked() and control is not None:
+            self.learn_button.setChecked(False)
+            self.surface.learn(control, event.event_type, channel, number)
+            self.touch_label.setText(self.tr("{name} now sends {message}.").format(name=control.name, message=message))
+            self._on_changed()
+            return True
+        found = self.surface.find(event.event_type, channel, number)
+        if found is not None:
+            if found is not control:
+                self.canvas.select(found)
+            self.touch_label.setText(self.tr("{message}: {name}").format(message=message, name=found.name))
+            return True
+        if self.touch_checkbox.isChecked():
+            added = self.surface.add_touched(event.event_type, channel, number, translator("Surface"))
+            if added is None:
+                self.touch_label.setText(self.tr("The surface is full: remove a control or start a new surface."))
+                return True
+            self._on_changed()
+            self.canvas.select(added)
+            self.touch_label.setText(self.tr("{message}: {name} added.").format(message=message, name=added.name))
+            return True
+        self.touch_label.setText(
+            self.tr(
+                "{message}: no control sends it yet. Select one and click Learn from the controller, "
+                "or tick Add each control I touch."
+            ).format(message=message)
+        )
+        return False
+
+    def _message_text(self, event_type: str, channel: int, number: int) -> str:
+        if event_type == model.NOTE:
+            return self.tr("Note {number}, channel {channel}").format(number=number, channel=channel)
+        return self.tr("CC {number}, channel {channel}").format(number=number, channel=channel)
 
     def _set_colour(self, colour: str) -> None:
         control = self._selected()

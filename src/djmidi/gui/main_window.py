@@ -465,6 +465,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         )
         # The Designer (WYSIWYG): draw a controller surface, a function per control.
         self.surface_designer = SurfaceDesigner()
+        self.surface_designer.listen = self._ensure_learn_listening
         self._tab_indexes["designer"] = self.left_tabs.add_page(
             "designer", self.surface_designer, self.tr("Designer"), controller_tabs
         )
