@@ -164,6 +164,7 @@ from djmidi.gui.splitter_utils import scrollable_columns
 from djmidi.gui.stage_window import StageWindow
 from djmidi.gui.start_hint import StartHint
 from djmidi.gui.startup_check_dialog import StartupCheckDialog
+from djmidi.gui.surface_designer import SurfaceDesigner
 from djmidi.gui.theme import apply_theme
 from djmidi.gui.theme import signals as theme_signals
 from djmidi.gui.update_notice import UpdateChecker
@@ -461,6 +462,11 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         )
         self._tab_indexes["atelier"] = self.left_tabs.add_page(
             "atelier", self.atelier_view, self.tr("Studio"), controller_tabs
+        )
+        # The Designer (WYSIWYG): draw a controller surface, a function per control.
+        self.surface_designer = SurfaceDesigner()
+        self._tab_indexes["designer"] = self.left_tabs.add_page(
+            "designer", self.surface_designer, self.tr("Designer"), controller_tabs
         )
         by_tabs = self.left_tabs.add_group(self.tr("Mapping"), controller_tabs)
         self._tab_indexes["channel"] = self.left_tabs.add_page("channel", channel_pair, self.tr("By Channel"), by_tabs)

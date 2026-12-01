@@ -84,6 +84,7 @@ Open several, one per controller.
 | 📸 | [Snapshots](features/snapshots.md) | Named versions of a mapping: compare, restore, delete |
 | 📋 | [Copy Deck Mappings](features/deck-copy.md) | One deck's mappings copied onto another, channel by channel |
 | 🎨 | [Atelier](features/atelier.md) | A controller's LED state per sync scene, designed on its photo |
+| ✏️ | [Designer](features/surface-designer.md) | Draw a controller by drag and drop, a function per control |
 | 🧩 | [Layer Map](features/layer-map.md) | Every control × every layer (normal, SHIFT, pad modes), free spots highlighted |
 | 🔀 | [MIDI Routing, Clock and Metronome](features/midi-routing-and-clock.md) | Route MIDI, MIDI Clock from Ableton Link, MIDI loops |
 | ⏯️ | [MIDI Macros](features/midi-macros.md) | Named MIDI message sequences with optional delays, from a menu or a shortcut |

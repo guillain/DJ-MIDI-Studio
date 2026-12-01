@@ -3453,6 +3453,14 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>Ce qu&apos;un set enregistré avec &lt;b&gt;Enregistrer le set&lt;/b&gt; dit de votre façon de jouer. Lecture seule.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Boutons&lt;/b&gt; : chaque appui par contrôle physique, les plus utilisés d&apos;abord.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Jogs, potards et faders&lt;/b&gt; : les contrôles continus qui ont bougé, par nombre de messages.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Enchaînements&lt;/b&gt; : deux boutons différents pressés à moins de 1,5 s d&apos;intervalle, et combien de fois : des candidats pour une macro.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Activité&lt;/b&gt; : appuis par tranche de 10 minutes.&lt;/li&gt;&lt;/ul&gt;Un contrôle qu&apos;aucun profil ne connaît garde son numéro de note ou de CC et son canal.</translation>
     </message>
     <message>
+        <source>Designer</source>
+        <translation>Designer</translation>
+    </message>
+    <message>
+        <source>Draw a controller and choose what each control does, without typing MIDI.&lt;ul&gt;&lt;li&gt;Drag a pad, button, knob, encoder or fader onto a free cell (or click it: it goes on the first free cell). Drag a control to move it; onto another one, they swap.&lt;/li&gt;&lt;li&gt;Click a control: give it a &lt;b&gt;Function&lt;/b&gt; for the deck and layer shown at the top (&lt;b&gt;Normal&lt;/b&gt; or &lt;b&gt;SHIFT&lt;/b&gt;, decks 1 to 4), and a colour for pads and buttons.&lt;/li&gt;&lt;li&gt;Each new control gets the next free MIDI message; change its &lt;b&gt;Number&lt;/b&gt; or &lt;b&gt;Channel&lt;/b&gt; to match your controller. A red outline: two controls send the same message.&lt;/li&gt;&lt;li&gt;The functions are the Serato functions found in real mapping files. Colours are shown in the app only.&lt;/li&gt;&lt;/ul&gt;Every change is saved in the Controllers folder of your workspace.</source>
+        <translation>Dessinez un contrôleur et choisissez ce que fait chaque contrôle, sans taper de MIDI.&lt;ul&gt;&lt;li&gt;Glissez un pad, un bouton, un potentiomètre, un encodeur ou un fader sur une case libre (ou cliquez dessus : il va sur la première case libre). Glissez un contrôle pour le déplacer ; posé sur un autre, ils s&apos;échangent.&lt;/li&gt;&lt;li&gt;Cliquez sur un contrôle : donnez-lui une &lt;b&gt;Fonction&lt;/b&gt; pour la platine et la couche affichées en haut (&lt;b&gt;Normal&lt;/b&gt; ou &lt;b&gt;SHIFT&lt;/b&gt;, platines 1 à 4), et une couleur pour les pads et les boutons.&lt;/li&gt;&lt;li&gt;Chaque nouveau contrôle reçoit le prochain message MIDI libre ; changez son &lt;b&gt;Numéro&lt;/b&gt; ou son &lt;b&gt;Canal&lt;/b&gt; pour suivre votre contrôleur. Un contour rouge : deux contrôles envoient le même message.&lt;/li&gt;&lt;li&gt;Les fonctions sont celles de Serato trouvées dans de vrais fichiers de mapping. Les couleurs ne s&apos;affichent que dans l&apos;app.&lt;/li&gt;&lt;/ul&gt;Chaque modification est enregistrée dans le dossier Controllers de votre espace de travail.</translation>
+    </message>
+    <message>
         <source>Machines power-on</source>
         <translation>Allumage des machines</translation>
     </message>
@@ -5478,6 +5486,10 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     <message>
         <source>Layer Map…</source>
         <translation>Carte des couches…</translation>
+    </message>
+    <message>
+        <source>Designer</source>
+        <translation>Designer</translation>
     </message>
     <message>
         <source>What each control of a controller does in every layer (normal, SHIFT, pad modes), with the free combinations highlighted</source>
@@ -12361,6 +12373,160 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Dismiss: don&apos;t show this again</source>
         <translation>Masquer : ne plus afficher ce point</translation>
+    </message>
+</context>
+<context>
+    <name>Surface</name>
+    <message>
+        <source>Pad</source>
+        <translation>Pad</translation>
+    </message>
+    <message>
+        <source>Button</source>
+        <translation>Bouton</translation>
+    </message>
+    <message>
+        <source>Knob</source>
+        <translation>Potentiomètre</translation>
+    </message>
+    <message>
+        <source>Encoder</source>
+        <translation>Encodeur</translation>
+    </message>
+    <message>
+        <source>Fader</source>
+        <translation>Fader</translation>
+    </message>
+    <message>
+        <source>{count} controls send the same message: the DJ software can&apos;t tell them apart</source>
+        <translation>{count} contrôles envoient le même message : le logiciel DJ ne peut pas les distinguer</translation>
+    </message>
+    <message>
+        <source>{count} controls have no function yet on deck 1</source>
+        <translation>{count} contrôles n&apos;ont pas encore de fonction sur la platine 1</translation>
+    </message>
+    <message>
+        <source>Drag a pad, a knob or a fader onto the surface to start.</source>
+        <translation>Glissez un pad, un potentiomètre ou un fader sur la surface pour commencer.</translation>
+    </message>
+    <message>
+        <source>{count} controls, no conflict, each one has a function.</source>
+        <translation>{count} contrôles, aucun conflit, chacun a une fonction.</translation>
+    </message>
+</context>
+<context>
+    <name>SurfaceDesigner</name>
+    <message>
+        <source>Name of this surface</source>
+        <translation>Nom de cette surface</translation>
+    </message>
+    <message>
+        <source>New surface</source>
+        <translation>Nouvelle surface</translation>
+    </message>
+    <message>
+        <source>Normal</source>
+        <translation>Normal</translation>
+    </message>
+    <message>
+        <source>SHIFT</source>
+        <translation>SHIFT</translation>
+    </message>
+    <message>
+        <source>The layer whose functions you see and set</source>
+        <translation>La couche dont vous voyez et réglez les fonctions</translation>
+    </message>
+    <message>
+        <source>Deck {deck}</source>
+        <translation>Platine {deck}</translation>
+    </message>
+    <message>
+        <source>Surface</source>
+        <translation>Surface</translation>
+    </message>
+    <message>
+        <source>Drag onto the surface</source>
+        <translation>À glisser sur la surface</translation>
+    </message>
+    <message>
+        <source>Drag onto a free cell, or click to add one</source>
+        <translation>Glissez sur une case libre, ou cliquez pour en ajouter un</translation>
+    </message>
+    <message>
+        <source>Selected control</source>
+        <translation>Contrôle sélectionné</translation>
+    </message>
+    <message>
+        <source>Click a control on the surface to give it a function and a colour.</source>
+        <translation>Cliquez sur un contrôle de la surface pour lui donner une fonction et une couleur.</translation>
+    </message>
+    <message>
+        <source>Serato&apos;s slot number; for a hot cue, slot 0 is hot cue 1</source>
+        <translation>Numéro de slot de Serato ; pour un hot cue, le slot 0 est le hot cue 1</translation>
+    </message>
+    <message>
+        <source>Colour {colour}</source>
+        <translation>Couleur {colour}</translation>
+    </message>
+    <message>
+        <source>Shown in the app only: no controller colour table is documented yet.</source>
+        <translation>Affichée dans l&apos;app seulement : aucune table de couleurs de contrôleur n&apos;est encore documentée.</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Retirer</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Nom</translation>
+    </message>
+    <message>
+        <source>Function</source>
+        <translation>Fonction</translation>
+    </message>
+    <message>
+        <source>Slot</source>
+        <translation>Slot</translation>
+    </message>
+    <message>
+        <source>Message</source>
+        <translation>Message</translation>
+    </message>
+    <message>
+        <source>Number</source>
+        <translation>Numéro</translation>
+    </message>
+    <message>
+        <source>Channel</source>
+        <translation>Canal</translation>
+    </message>
+    <message>
+        <source>Colour</source>
+        <translation>Couleur</translation>
+    </message>
+    <message>
+        <source>Draw your controller: drag pads, buttons, knobs and faders onto the surface, then click one to choose what it does on each deck and layer. Every change is saved.</source>
+        <translation>Dessinez votre contrôleur : glissez pads, boutons, potentiomètres et faders sur la surface, puis cliquez sur l&apos;un d&apos;eux pour choisir ce qu&apos;il fait sur chaque platine et chaque couche. Chaque modification est enregistrée.</translation>
+    </message>
+    <message>
+        <source>My controller</source>
+        <translation>Mon contrôleur</translation>
+    </message>
+    <message>
+        <source>No function</source>
+        <translation>Aucune fonction</translation>
+    </message>
+    <message>
+        <source>Hot cue </source>
+        <translation>Hot cue </translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>Note</translation>
+    </message>
+    <message>
+        <source>Control Change</source>
+        <translation>Control Change</translation>
     </message>
 </context>
 <context>

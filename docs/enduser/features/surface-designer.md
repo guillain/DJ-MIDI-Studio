@@ -1,0 +1,80 @@
+# ✏️ Designer
+
+> Draw your controller: drag pads, buttons, knobs and faders onto a surface,
+> then click each one to choose what it does, without typing MIDI.
+
+📍 [Docs](../../README.md) › [End user](../README.md) › [Features](README.md) › Designer
+
+## Table of Contents
+
+- [What it does](#what-it-does)
+- [Draw the surface](#draw-the-surface)
+- [Give each control a function](#give-each-control-a-function)
+- [MIDI messages and conflicts](#midi-messages-and-conflicts)
+- [Where it is kept](#where-it-is-kept)
+- [What comes next](#what-comes-next)
+- [Related](#related)
+
+## What it does
+
+**Controller → Designer** is a blank controller you build yourself: useful for
+a controller whose layout you can change (custom pad pages, user modes), or
+to plan a mapping before writing it. You place the controls, then say what
+each one does on each deck and layer. The app picks the MIDI messages and
+warns you when two controls would send the same one.
+
+![The Designer: knobs, faders, hot cue and loop roll pads](../../images/layout/surface-designer.png)
+
+## Draw the surface
+
+- Drag a **Pad**, **Button**, **Knob**, **Encoder** or **Fader** onto a free
+  cell. Clicking it instead puts one on the first free cell.
+- Drag a control to move it. Dropped on another control, the two swap.
+- Select a control and press Delete, or click **Remove**.
+- **New surface** starts another one; type a name in the field next to the
+  list to rename it.
+
+## Give each control a function
+
+Click a control: the **Selected control** panel shows its settings.
+
+- **Normal** / **SHIFT** and **Deck 1** to **Deck 4** at the top choose the
+  layer and deck you are setting. A control can do something different on
+  each of them; the surface shows the functions of the layer and deck chosen.
+- **Function** lists the Serato functions found in real mapping files (the
+  same names as the Mapping tabs). Choose **No function** to clear it.
+- **Slot** is Serato's slot number for that function. For **Hot cue** it reads
+  as the hot cue number. What a slot means for other functions (a loop length,
+  for instance) is not confirmed, so it stays a number.
+- Pads and buttons get a **Colour**. It is shown in the app only: no
+  controller's colour table is documented yet, so nothing is sent to it.
+
+## MIDI messages and conflicts
+
+Each new control gets the next free message: a **Note** for pads and buttons
+(from 36), a **Control Change** for knobs, encoders and faders (from 16), on
+channel 1. Change **Number** and **Channel** to match what your controller
+sends. A red outline means two controls send the same message on the same
+channel: the DJ software couldn't tell them apart.
+
+The line under the surface says what is left: conflicts, controls without a
+function on deck 1, or that the surface is complete.
+
+## Where it is kept
+
+Every change is saved at once, one file per surface, in the **Controllers**
+folder of your [workspace](workspace.md) (`<name>.surface.json`). Controller
+profiles in the same folder are not affected.
+
+## What comes next
+
+The Designer is the first step of the WYSIWYG studio. Planned next: select a
+control by touching it on the real controller, export the surface as a Serato
+mapping (with its ten copies per control), as a Mixxx mapping and as a cheat
+sheet.
+
+## Related
+
+- [Atelier](atelier.md)
+- [Controller Emulator](controller-emulator.md)
+- [Cheat sheet](cheat-sheet.md)

@@ -323,6 +323,7 @@ def main() -> int:
         _capture_first_run_wizard(app, window)
         _capture_midi_latency(app, window)
         _capture_power_on(app, window)
+        _capture_surface_designer(app, window)
         window.statusBar().clearMessage()
         _capture_music_library(app, window)
         _capture_traktor_mapping(app, window)
@@ -844,6 +845,29 @@ def _capture_power_on(app: QApplication, window: MainWindow) -> None:
     _save(dialog, "power-on.png")
     dialog.hide()
     dialog.deleteLater()
+
+
+def _capture_surface_designer(app: QApplication, window: MainWindow) -> None:
+    """Controller → Designer: an example surface (throwaway workspace)."""
+    from djmidi.atelier.surface import COLOURS, Function
+
+    designer = window.surface_designer
+    canvas = designer.canvas
+    for column in range(3):
+        canvas.add("knob", (column, 0))
+    for row in (0, 1):
+        canvas.add("fader", (7, row))
+    for n in range(8):
+        pad = canvas.add("pad", (n % 4, 2 + n // 4))
+        pad.colour = COLOURS[n]
+        pad.set_function("normal", 1, Function("cue_point", n) if n < 4 else Function("auto_loop_roll_specific_length", n - 4))
+    canvas.add("button", (6, 4)).set_function("normal", 1, Function("play"))
+    canvas.surface.at(0, 0).set_function("normal", 1, Function("beat_jump"))
+    designer._on_changed()
+    canvas.select(canvas.surface.at(1, 2))
+    window.left_tabs.setCurrentIndex(window._tab_indexes["designer"])
+    app.processEvents()
+    _save(window, "surface-designer.png")
 
 
 def _capture_interface_language(app: QApplication) -> None:
