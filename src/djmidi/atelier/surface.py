@@ -76,12 +76,13 @@ class SurfaceControl:
     number: int
     channel: int = 1  # 1-based
     colour: str = ""
+    message_type: str = ""  # NOTE or CC; "" = the kind's usual one
     # "layer/deck" -> function, e.g. "shift/3"
     functions: dict[str, Function] = field(default_factory=dict)
 
     @property
     def event_type(self) -> str:
-        return KINDS[self.kind][1]
+        return self.message_type or KINDS[self.kind][1]
 
     @property
     def lit(self) -> bool:
@@ -108,6 +109,7 @@ class SurfaceControl:
             "number": self.number,
             "channel": self.channel,
             "colour": self.colour,
+            "type": self.message_type,
             "functions": {key: f.to_json() for key, f in sorted(self.functions.items())},
         }
 
@@ -122,6 +124,7 @@ class SurfaceControl:
             number=int(data["number"]),
             channel=int(data.get("channel", 1)),
             colour=str(data.get("colour", "")),
+            message_type=str(data.get("type", "")),
             functions={k: Function(str(v[0]), int(v[1])) for k, v in data.get("functions", {}).items()},
         )
 
@@ -176,6 +179,35 @@ class Surface:
         if other is not None and other is not control:
             other.column, other.row = control.column, control.row
         control.column, control.row = column, row
+
+    def find(self, event_type: str, channel: int, number: int) -> SurfaceControl | None:
+        """The control that sends this message, if any."""
+        return next((c for c in self.controls if c.message() == (event_type, channel, number)), None)
+
+    def learn(self, control: SurfaceControl, event_type: str, channel: int, number: int) -> None:
+        """`control` now sends what the real controller sent."""
+        if event_type not in (NOTE, CC):
+            raise ValueError("only notes and control changes can be learned")
+        control.message_type = "" if event_type == KINDS[control.kind][1] else event_type
+        control.channel, control.number = channel, number
+
+    def add_touched(self, event_type: str, channel: int, number: int, translate: Translate = untranslated) -> SurfaceControl | None:
+        """A control for a message nobody sends yet, on the first free cell:
+        a pad for a note, a knob for a control change. None when full."""
+        free = self.free_cells()
+        if not free or self.find(event_type, channel, number) is not None:
+            return None
+        control = self.add("pad" if event_type == NOTE else "knob", *free[0], translate=translate)
+        self.learn(control, event_type, channel, number)
+        return control
+
+    def set_kind(self, control: SurfaceControl, kind: str) -> None:
+        """Another shape for `control`; it keeps the message it sends."""
+        event_type = control.event_type
+        control.kind = kind
+        control.message_type = "" if event_type == KINDS[kind][1] else event_type
+        if not control.lit:
+            control.colour = ""
 
     def remove(self, control: SurfaceControl) -> None:
         self.controls.remove(control)

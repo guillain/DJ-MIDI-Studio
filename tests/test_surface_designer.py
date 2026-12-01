@@ -88,3 +88,70 @@ def test_main_window_has_the_designer_page():
 
     window = mw.MainWindow()
     assert window.left_tabs.widget(window._tab_indexes["designer"]) is window.surface_designer
+
+
+def _event(event_type, channel, number, value=127, direction="in"):
+    from djmidi.midi_io import MidiEvent
+
+    return MidiEvent(direction, str(channel), event_type, str(number), str(value), 0.0, "Controller")
+
+
+def test_learn_and_touch_find_and_type_changes():
+    surface = model.Surface("T")
+    pad = surface.add("pad", 0, 0)
+    surface.learn(pad, model.CC, 2, 40)  # a pad that sends a control change
+    assert pad.message() == (model.CC, 2, 40) and pad.message_type == model.CC
+    assert surface.find(model.CC, 2, 40) is pad and surface.find(model.NOTE, 2, 40) is None
+    surface.set_kind(pad, "knob")  # a knob's usual message: no override left
+    assert pad.message_type == "" and pad.event_type == model.CC
+    added = surface.add_touched(model.NOTE, 1, 60)
+    assert added.kind == "pad" and added.message() == (model.NOTE, 1, 60)
+    assert surface.add_touched(model.NOTE, 1, 60) is None  # already there
+    back = model.Surface.from_json(surface.to_json())
+    assert [c.message() for c in back.controls] == [c.message() for c in surface.controls]
+
+
+def test_the_real_controller_selects_learns_and_adds(tmp_path):
+    from djmidi.gui import surface_designer as gui
+
+    designer = gui.SurfaceDesigner(directory=lambda: tmp_path)
+    designer.show()
+    canvas = designer.canvas
+    pad = canvas.add("pad")
+    knob = canvas.add("knob")
+    assert designer.feed_event(_event(model.NOTE, 1, pad.number)) and canvas.selected is pad
+    assert not designer.feed_event(_event(model.NOTE, 1, pad.number, value=0))  # a release
+    assert not designer.feed_event(_event(model.NOTE, 1, pad.number, direction="out"))
+    # Learn without an open input: refused, said
+    canvas.select(knob)
+    designer.learn_button.setChecked(True)
+    assert not designer.learn_button.isChecked() and "No MIDI input" in designer.touch_label.text()
+    designer.listen = lambda: True
+    designer.learn_button.setChecked(True)
+    assert designer.feed_event(_event(model.CC, 3, 21, 64))
+    assert knob.message() == (model.CC, 3, 21) and not designer.learn_button.isChecked()
+    assert "CC 21, channel 3" in designer.touch_label.text()
+    # unknown message: a hint, then added once the box is ticked
+    assert not designer.feed_event(_event(model.NOTE, 1, 90))
+    assert "no control sends it" in designer.touch_label.text()
+    designer.touch_checkbox.setChecked(True)
+    assert designer.feed_event(_event(model.NOTE, 1, 90))
+    assert canvas.selected.message() == (model.NOTE, 1, 90)
+    [saved] = model.load_all(tmp_path)
+    assert len(saved.controls) == 3
+    # the panel's type and message
+    designer.kind_combo.setCurrentIndex(designer.kind_combo.findData("button"))
+    designer._set_kind()
+    assert canvas.selected.kind == "button"
+    designer.hide()
+    assert not designer.feed_event(_event(model.NOTE, 1, 90))  # not on screen: left to the others
+
+
+def test_main_window_feeds_live_events_to_the_designer(monkeypatch):
+    from djmidi.gui import main_window as mw
+
+    window = mw.MainWindow()
+    seen = []
+    monkeypatch.setattr(window.surface_designer, "feed_event", lambda event: seen.append(event) or True)
+    window._on_live_midi_event(_event(model.NOTE, 1, 36))
+    assert len(seen) == 1
