@@ -292,6 +292,11 @@ Routing routes, Macros tab (clicks add steps; the scene's LED box hides). `gui/p
 shared click state machine (SHIFT, pad mode per side). Real LED probing and the Pioneer colour table are still
 unverified on hardware; function assignment can now use the known tags (`function_names`, #194).
 
+**Designer** (WYSIWYG, Controller → Designer): Qt-free `atelier/surface.py` (`Surface` grid of `SurfaceControl`s: kind,
+cell, next free Note/CC, a `Function(tag, slot)` per "layer/deck", app-only colour, `conflicts`, `status`; saved as
+`Controllers/<slug>.surface.json`, a profile sidecar) → `gui/surface_designer.py` (palette drag, `SurfaceCanvas` drop/move/
+select, settings panel, autosave). Functions = `function_names.FUNCTION_NAMES` only. No export yet.
+
 **Controller library** (#451): `atelier/captures.py` keeps the guided check's verdicts per controller
 (`Controllers/<slug>.captures.json`, one per check item *and* DJ software — a DDJ-XP2 sends other notes, and
 has pad modes 5-8 at all, only while Serato drives it), `atelier/library.py` merges catalog + captures + LED data

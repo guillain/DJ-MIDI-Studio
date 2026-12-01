@@ -40,6 +40,7 @@
 | 📸 | [Snapshots](snapshots.md) | Named versions of a mapping: compare, restore, delete |
 | 📋 | [Copy Deck Mappings](deck-copy.md) | One deck's mappings copied onto another, channel by channel |
 | 🎨 | [Atelier](atelier.md) | A controller's LED state per sync scene, designed on its photo |
+| ✏️ | [Designer](surface-designer.md) | Draw a controller by drag and drop, a function per control |
 | 🧩 | [Layer Map](layer-map.md) | Every control in every layer (normal, SHIFT, pad modes), free combinations highlighted |
 | 🔀 | [MIDI Routing, Clock and Metronome](midi-routing-and-clock.md) | Route MIDI, generate Clock from Ableton Link, loop MIDI |
 | ⏯️ | [MIDI Macros](midi-macros.md) | Named MIDI message sequences, played from a menu or a keyboard shortcut |
@@ -76,6 +77,7 @@
 | [snapshots.md](snapshots.md) | Save, compare, restore and delete named mapping versions |
 | [deck-copy.md](deck-copy.md) | Source/target deck, channel table, skip or replace, undo |
 | [atelier.md](atelier.md) | Scene designer on the photo, LED choices, save / send / reload, what is kept |
+| [surface-designer.md](surface-designer.md) | Drag and drop surface, functions per deck and layer, MIDI conflicts, where it is kept |
 | [layer-map.md](layer-map.md) | Controls × layers table, free and partly free combinations, filters |
 | [midi-routing-and-clock.md](midi-routing-and-clock.md) | Routes, transforms, MIDI Clock from Link, Metronome |
 | [midi-macros.md](midi-macros.md) | Creating, playing and storing MIDI macros, delays, shortcuts |
