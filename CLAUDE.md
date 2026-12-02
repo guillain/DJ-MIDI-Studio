@@ -298,6 +298,8 @@ cell, next free Note/CC, a `Function(tag, slot)` per "layer/deck", app-only colo
 select, settings panel, autosave). Functions = `function_names.FUNCTION_NAMES` only. No export yet.
 `SurfaceDesigner.feed_event` (live chain, before macros, only while on screen): Learn, select the control touched,
 or `Surface.add_touched` (Add each control I touch); `listen` = `_ensure_learn_listening`.
+**From my live set**: Qt-free `atelier/surface_from_set.py` (`recorded_sets` in `Logs`, `machines`, `surface_from_set`: one
+machine's notes then CCs, most used first, exact message + `SurfaceControl.uses`, names from `set_analysis`, no function).
 
 **Controller library** (#451): `atelier/captures.py` keeps the guided check's verdicts per controller
 (`Controllers/<slug>.captures.json`, one per check item *and* DJ software — a DDJ-XP2 sends other notes, and
