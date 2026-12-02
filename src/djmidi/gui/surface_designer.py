@@ -8,7 +8,7 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
-from PySide6.QtCore import QMimeData, QPoint, QRectF, QSize, Qt, Signal
+from PySide6.QtCore import QMimeData, QPoint, QRectF, QSize, Qt, QTimer, Signal
 from PySide6.QtGui import (
     QColor,
     QDrag,
@@ -48,6 +48,8 @@ from djmidi.gui.translation import translator
 KIND_MIME = "application/x-djmidi-surface-kind"
 MOVE_MIME = "application/x-djmidi-surface-move"
 CELL = 72
+FLASH_MS = 700  # how long a touched control lights up
+LEARNED_MS = 1500  # how long learned message fields stand out
 GAP = 8
 _STATUS_COLOURS = {"ok": "#1f8a5b", "todo": "#b7791f", "blocking": "#c53030"}
 
@@ -141,10 +143,22 @@ class SurfaceCanvas(QWidget):
         self.selected: model.SurfaceControl | None = None
         self._drop_cell: tuple[int, int] | None = None
         self._press: tuple[QPoint, model.SurfaceControl] | None = None
+        self.flashing: model.SurfaceControl | None = None
+        self._flash_timer = QTimer(self)
+        self._flash_timer.setSingleShot(True)
+        self._flash_timer.setInterval(FLASH_MS)
+        self._flash_timer.timeout.connect(lambda: self.flash(None))
         self._tr = translator("SurfaceDesigner")
         self.setAcceptDrops(True)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+
+    def flash(self, control: model.SurfaceControl | None) -> None:
+        """Light `control` up for a moment: the one the controller just touched."""
+        self.flashing = control
+        if control is not None:
+            self._flash_timer.start()
+        self.update()
 
     def set_surface(self, surface: model.Surface) -> None:
         self.surface = surface
@@ -210,6 +224,11 @@ class SurfaceCanvas(QWidget):
                 painter.setPen(QPen(QColor("#3a414c"), 1))
                 painter.setBrush(QColor("#2a2f38"))
                 painter.drawRoundedRect(rect, 8, 8)
+                if control is self.flashing:
+                    glow = QColor(c["accent"])
+                    glow.setAlpha(110)
+                    painter.setBrush(glow)
+                    painter.drawRoundedRect(rect, 8, 8)
                 fill = QColor(control.colour) if control.colour else None
                 draw_glyph(painter, control.kind, rect.adjusted(18, 4, -18, -30), ink, fill)
                 function = control.function(self.layer, self.deck)
@@ -660,11 +679,21 @@ class SurfaceDesigner(QWidget):
 
     def _on_learn_toggled(self, checked: bool) -> None:
         if not checked:
+            self.learn_button.setText(self.tr("Learn from the controller"))
             return
         if self.canvas.selected is None or not self._start_listening():
             self.learn_button.setChecked(False)
             return
+        self.learn_button.setText(self.tr("Listening… press a control"))
         self.touch_label.setText(self.tr("Press or turn the control on your controller now."))
+
+    def _show_learned(self) -> None:
+        """The message fields that just changed stand out for a moment."""
+        accent = theme_colors()["accent"]
+        fields = (self.message_combo, self.number_spin, self.channel_spin)
+        for field in fields:
+            field.setStyleSheet(f"border:2px solid {accent};border-radius:4px")
+        QTimer.singleShot(LEARNED_MS, lambda: [field.setStyleSheet("") for field in fields])
 
     def _on_touch_toggled(self, checked: bool) -> None:
         if checked and not self._start_listening():
@@ -688,11 +717,14 @@ class SurfaceDesigner(QWidget):
             self.surface.learn(control, event.event_type, channel, number)
             self.touch_label.setText(self.tr("{name} now sends {message}.").format(name=control.name, message=message))
             self._on_changed()
+            self.canvas.flash(control)
+            self._show_learned()
             return True
         found = self.surface.find(event.event_type, channel, number)
         if found is not None:
             if found is not control:
                 self.canvas.select(found)
+            self.canvas.flash(found)
             self.touch_label.setText(self.tr("{message}: {name}").format(message=message, name=found.name))
             return True
         if self.touch_checkbox.isChecked():
@@ -702,6 +734,7 @@ class SurfaceDesigner(QWidget):
                 return True
             self._on_changed()
             self.canvas.select(added)
+            self.canvas.flash(added)
             self.touch_label.setText(self.tr("{message}: {name} added.").format(message=message, name=added.name))
             return True
         self.touch_label.setText(

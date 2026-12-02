@@ -128,8 +128,13 @@ def test_the_real_controller_selects_learns_and_adds(tmp_path):
     assert not designer.learn_button.isChecked() and "No MIDI input" in designer.touch_label.text()
     designer.listen = lambda: True
     designer.learn_button.setChecked(True)
+    assert "Listening" in designer.learn_button.text()
     assert designer.feed_event(_event(model.CC, 3, 21, 64))
     assert knob.message() == (model.CC, 3, 21) and not designer.learn_button.isChecked()
+    assert "Learn" in designer.learn_button.text() and canvas.flashing is knob
+    assert designer.number_spin.value() == 21 and "border" in designer.number_spin.styleSheet()
+    canvas._flash_timer.timeout.emit()
+    assert canvas.flashing is None
     assert "CC 21, channel 3" in designer.touch_label.text()
     # unknown message: a hint, then added once the box is ticked
     assert not designer.feed_event(_event(model.NOTE, 1, 90))

@@ -12549,6 +12549,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Kein MIDI-Eingang ist geöffnet: schließen Sie Ihren Controller an und versuchen Sie es erneut.</translation>
     </message>
     <message>
+        <source>Listening… press a control</source>
+        <translation>Hört zu… drücken Sie ein Bedienelement</translation>
+    </message>
+    <message>
         <source>Press or turn the control on your controller now.</source>
         <translation>Drücken oder drehen Sie jetzt das Element an Ihrem Controller.</translation>
     </message>
