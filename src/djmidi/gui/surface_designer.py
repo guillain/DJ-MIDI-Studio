@@ -19,6 +19,7 @@ from PySide6.QtGui import (
     QPixmap,
 )
 from PySide6.QtWidgets import (
+    QApplication,
     QButtonGroup,
     QCheckBox,
     QComboBox,
@@ -27,6 +28,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QLineEdit,
+    QMenu,
     QPushButton,
     QScrollArea,
     QSizePolicy,
@@ -38,6 +40,7 @@ from PySide6.QtWidgets import (
 
 from djmidi import function_names, user_paths
 from djmidi.atelier import surface as model
+from djmidi.atelier import surface_from_set
 from djmidi.gui import help_texts
 from djmidi.gui.action_groups import FlowLayout, chip
 from djmidi.gui.help_button import help_button
@@ -49,6 +52,7 @@ KIND_MIME = "application/x-djmidi-surface-kind"
 MOVE_MIME = "application/x-djmidi-surface-move"
 CELL = 72
 FLASH_MS = 700  # how long a touched control lights up
+LIVE_SETS_SHOWN = 8  # recorded sets offered by From my live set
 LEARNED_MS = 1500  # how long learned message fields stand out
 GAP = 8
 _STATUS_COLOURS = {"ok": "#1f8a5b", "todo": "#b7791f", "blocking": "#c53030"}
@@ -230,18 +234,27 @@ class SurfaceCanvas(QWidget):
                     painter.setBrush(glow)
                     painter.drawRoundedRect(rect, 8, 8)
                 fill = QColor(control.colour) if control.colour else None
-                draw_glyph(painter, control.kind, rect.adjusted(18, 4, -18, -30), ink, fill)
+                draw_glyph(painter, control.kind, rect.adjusted(20, 6, -20, -36), ink, fill)
                 function = control.function(self.layer, self.deck)
                 text = function_text(function, self._tr) if function else control.name
                 painter.setPen(ink if function else QColor("#8b95a3"))
                 font = painter.font()
-                font.setPointSizeF(8.5)
+                font.setPointSizeF(8)
                 painter.setFont(font)
                 painter.drawText(
-                    QRectF(rect.left() + 2, rect.bottom() - 30, rect.width() - 4, 28),
+                    QRectF(rect.left() + 2, rect.bottom() - 36, rect.width() - 4, 35),
                     Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter | Qt.TextFlag.TextWordWrap,
                     text,
                 )
+                if control.uses:
+                    font.setPointSizeF(7.5)
+                    painter.setFont(font)
+                    painter.setPen(QColor(c["accent"]))
+                    painter.drawText(
+                        QRectF(rect.left() + 4, rect.top() + 2, rect.width() - 8, 14),
+                        Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop,
+                        f"×{control.uses}",
+                    )
                 if id(control) in conflicts:
                     painter.setPen(QPen(QColor(_STATUS_COLOURS["blocking"]), 3))
                     painter.setBrush(Qt.BrushStyle.NoBrush)
@@ -334,10 +347,17 @@ class SurfaceCanvas(QWidget):
 class SurfaceDesigner(QWidget):
     """The Designer page: palette | surface | settings of the selected control."""
 
-    def __init__(self, directory: Callable[[], Path] | None = None, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        directory: Callable[[], Path] | None = None,
+        parent: QWidget | None = None,
+        logs: Callable[[], Path] | None = None,
+    ) -> None:
         super().__init__(parent)
         self._directory = directory or user_paths.controllers_dir
+        self._logs = logs or (lambda: user_paths.subfolder(user_paths.LOGS))
         self._loading = False
+        self._analyses: dict[Path, object] = {}
         # Opens the MIDI inputs (MainWindow: the Live Monitor); True when one is open.
         self.listen: Callable[[], bool] = lambda: False
 
@@ -350,6 +370,13 @@ class SurfaceDesigner(QWidget):
         self.name_edit.editingFinished.connect(self._rename)
         self.new_button = chip(QPushButton(self.tr("New surface")), "add")
         self.new_button.clicked.connect(self.new_surface)
+        self.live_button = chip(QPushButton(self.tr("From my live set")), "auto")
+        self.live_button.setToolTip(
+            self.tr("A new surface with the controls you really used in a recorded live set, most used first")
+        )
+        self.live_menu = QMenu(self.live_button)
+        self.live_menu.aboutToShow.connect(self._fill_live_menu)
+        self.live_button.setMenu(self.live_menu)
         self.layer_group = QButtonGroup(self)
         layer_row = QHBoxLayout()
         for index, label in enumerate((self.tr("Normal"), self.tr("SHIFT"))):
@@ -371,6 +398,7 @@ class SurfaceDesigner(QWidget):
         top.addWidget(self.surface_combo)
         top.addWidget(self.name_edit)
         top.addWidget(self.new_button)
+        top.addWidget(self.live_button)
         layers = QWidget()
         layers.setLayout(layer_row)
         layer_row.setContentsMargins(0, 0, 0, 0)
@@ -465,8 +493,9 @@ class SurfaceDesigner(QWidget):
             colours.addWidget(swatch)
             self.colour_buttons.append(swatch)
         colours.addStretch(1)
-        self.colour_note = QLabel(self.tr("Shown in the app only: no controller colour table is documented yet."))
-        self.colour_note.setWordWrap(True)
+        # one short line (a wrapped label in this form row gets clipped); the reason in the tooltip
+        self.colour_note = QLabel(self.tr("Shown in the app only."))
+        self.colour_note.setToolTip(self.tr("Shown in the app only: no controller colour table is documented yet."))
         self.colour_note.setProperty("hint", True)
         self.delete_button = chip(QPushButton(self.tr("Remove")), "delete")
         self.delete_button.clicked.connect(self._remove)
@@ -556,6 +585,58 @@ class SurfaceDesigner(QWidget):
         surface = model.Surface(name)
         model.save(surface, self.directory())
         self.reload(select=name)
+        return surface
+
+    # from a recorded live set
+    def _fill_live_menu(self) -> None:
+        """The latest recorded sets, each with the machines heard in it."""
+        self.live_menu.clear()
+        sets = surface_from_set.recorded_sets(self._logs())[:LIVE_SETS_SHOWN]
+        if not sets:
+            action = self.live_menu.addAction(self.tr("No live set recorded yet: Tests → Record a live set"))
+            action.setEnabled(False)
+            return
+        for path in sets:
+            sub = self.live_menu.addMenu(self.tr("Live set of {date}").format(date=surface_from_set.set_date(path)))
+            sub.aboutToShow.connect(lambda sub=sub, path=path: self._fill_machines(sub, path))
+
+    def _fill_machines(self, menu: QMenu, path: Path) -> None:
+        if menu.actions():
+            return
+        analysis = self._analyse(path)
+        found = surface_from_set.machines(analysis)
+        if not found:
+            menu.addAction(self.tr("Nothing was played on a controller")).setEnabled(False)
+        for machine, count in found:
+            action = menu.addAction(self.tr("{machine} ({count} messages)").format(machine=machine, count=count))
+            action.triggered.connect(lambda _c=False, p=path, m=machine: self.from_live_set(p, m))
+
+    def _analyse(self, path: Path):
+        cached = self._analyses.get(path)
+        if cached is None:
+            QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
+            try:
+                cached = self._analyses[path] = surface_from_set.analyse_set(path)
+            finally:
+                QApplication.restoreOverrideCursor()
+        return cached
+
+    def from_live_set(self, path: Path, machine: str) -> model.Surface:
+        """A new surface of `machine`'s controls from the set at `path`, opened."""
+        taken = {s.name for s in self._surfaces}
+        base = self.tr("{machine} · live {date}").format(machine=machine, date=surface_from_set.set_date(path))
+        name, n = base, 2
+        while name in taken:
+            name, n = f"{base} {n}", n + 1
+        surface = surface_from_set.surface_from_set(self._analyse(path), machine, name, translator("Surface"))
+        model.save(surface, self.directory())
+        self.reload(select=name)
+        self.touch_label.setText(
+            self.tr(
+                "{count} controls placed, most used first; the number on each is how often you used it. "
+                "Now give each one its function."
+            ).format(count=len(surface.controls))
+        )
         return surface
 
     def _rename(self) -> None:

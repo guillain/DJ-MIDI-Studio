@@ -52,7 +52,7 @@ COLOURS = ("#ff3b5c", "#ff8c1a", "#ffd21a", "#3ddc84", "#1ad1ff", "#4c6fff", "#b
 
 _CONFLICT = QT_TRANSLATE_NOOP("Surface", "{count} controls send the same message: the DJ software can't tell them apart")
 _UNSET = QT_TRANSLATE_NOOP("Surface", "{count} controls have no function yet on deck 1")
-_EMPTY = QT_TRANSLATE_NOOP("Surface", "Drag a pad, a knob or a fader onto the surface to start.")
+_EMPTY = QT_TRANSLATE_NOOP("Surface", "Drag a pad, a knob or a fader onto the surface to start, or click From my live set.")
 _READY = QT_TRANSLATE_NOOP("Surface", "{count} controls, no conflict, each one has a function.")
 
 
@@ -77,6 +77,7 @@ class SurfaceControl:
     channel: int = 1  # 1-based
     colour: str = ""
     message_type: str = ""  # NOTE or CC; "" = the kind's usual one
+    uses: int = 0  # times used in the live set it was made from
     # "layer/deck" -> function, e.g. "shift/3"
     functions: dict[str, Function] = field(default_factory=dict)
 
@@ -110,6 +111,7 @@ class SurfaceControl:
             "channel": self.channel,
             "colour": self.colour,
             "type": self.message_type,
+            "uses": self.uses,
             "functions": {key: f.to_json() for key, f in sorted(self.functions.items())},
         }
 
@@ -125,6 +127,7 @@ class SurfaceControl:
             channel=int(data.get("channel", 1)),
             colour=str(data.get("colour", "")),
             message_type=str(data.get("type", "")),
+            uses=int(data.get("uses", 0)),
             functions={k: Function(str(v[0]), int(v[1])) for k, v in data.get("functions", {}).items()},
         )
 

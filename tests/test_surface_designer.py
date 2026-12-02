@@ -160,3 +160,77 @@ def test_main_window_feeds_live_events_to_the_designer(monkeypatch):
     monkeypatch.setattr(window.surface_designer, "feed_event", lambda event: seen.append(event) or True)
     window._on_live_midi_event(_event(model.NOTE, 1, 36))
     assert len(seen) == 1
+
+
+def _recorded_set(logs, rows):
+    import json
+
+    path = logs / "live-20261202-204431.jsonl"
+    path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+    return path
+
+
+def test_a_surface_from_a_recorded_live_set(tmp_path):
+    from djmidi import set_analysis
+    from djmidi.atelier import surface_from_set as from_set
+
+    key = set_analysis.ControlKey
+    analysis = set_analysis.SetAnalysis(
+        ports={"XDJ-XZ (1)": 10, "XDJ-XZ (2)": 5, "DDJ-XP2": 3},
+        buttons=[
+            (key("XDJ-XZ (1)", "note", 7, 0), "PAD · Deck 2 Performance Pad 1 (HOT CUE mode) · ch 7", 178),
+            (key("XDJ-XZ (1)", "note", 1, 1), "DECK · CUE · ch 1", 147),
+            (key("DDJ-XP2", "note", 8, 68), "PAD · Deck 1 Pad 5 (PAD MODE 5) · ch 8", 56),
+            (key("XDJ-XZ (2)", "note", 1, 1), "DECK · CUE · ch 1", 2),  # same message, other port: once
+        ],
+        continuous=[
+            (key("XDJ-XZ (1)", "cc", 1, 33), "DISPLAY · Jog wheel · ch 1", 900),
+            (key("XDJ-XZ (2)", "cc", 5, 17), "MIXER · CH FADER · Deck 1 · ch 5", 40),
+            (key("XDJ-XZ (2)", "bend", 1, 0), "Pitch", 3),  # not a note or CC: left out
+        ],
+    )
+    assert from_set.machines(analysis) == [("XDJ-XZ", 15), ("DDJ-XP2", 3)]
+    surface = from_set.surface_from_set(analysis, "XDJ-XZ", "XZ")
+    assert [(c.kind, c.name, c.uses) for c in surface.controls] == [
+        ("pad", "Deck 2 Pad 1 · HOT CUE", 178),
+        ("button", "CUE · ch 1", 147),
+        ("encoder", "Jog wheel · ch 1", 900),
+        ("fader", "CH FADER · Deck 1", 40),
+    ]
+    assert surface.controls[2].message() == (model.CC, 1, 33) and not surface.conflicts()
+    assert model.Surface.from_json(surface.to_json()).controls[0].uses == 178
+    assert from_set.short_name("Note 61 · ch 5") == "Note 61 · ch 5"
+    assert from_set.set_date("live-20261202-204431.jsonl") == "2026-12-02"
+
+
+def test_the_designer_makes_a_surface_from_my_live_set(tmp_path):
+    from djmidi.gui import surface_designer as gui
+
+    logs = tmp_path / "Logs"
+    logs.mkdir()
+    designer = gui.SurfaceDesigner(directory=lambda: tmp_path, logs=lambda: logs)
+    designer._fill_live_menu()
+    [empty] = designer.live_menu.actions()
+    assert not empty.isEnabled() and "Record a live set" in empty.text()
+    path = _recorded_set(
+        logs,
+        [
+            {"t": 1.0, "port": "DDJ-XP2", "type": "Note On", "ch": 8, "d1": 68, "d2": 127},
+            {"t": 1.5, "port": "DDJ-XP2", "type": "Note On", "ch": 8, "d1": 68, "d2": 127},
+            {"t": 2.0, "port": "DDJ-XP2", "type": "Control Change", "ch": 1, "d1": 19, "d2": 64},
+        ],
+    )
+    (logs / "live-20261202-204431.events.jsonl").write_text("", encoding="utf-8")  # a companion: not a set
+    designer._fill_live_menu()
+    [entry] = designer.live_menu.actions()
+    assert "2026-12-02" in entry.text()
+    machines = entry.menu()
+    designer._fill_machines(machines, path)
+    [action] = machines.actions()
+    assert action.text().startswith("DDJ-XP2")
+    action.trigger()
+    surface = designer.surface
+    assert surface.name == "DDJ-XP2 · live 2026-12-02" and designer.surface_combo.currentText() == surface.name
+    assert [(c.message(), c.uses) for c in surface.controls] == [((model.NOTE, 8, 68), 2), ((model.CC, 1, 19), 1)]
+    assert "2 controls placed" in designer.touch_label.text()
+    assert designer.from_live_set(path, "DDJ-XP2").name == "DDJ-XP2 · live 2026-12-02 2"
