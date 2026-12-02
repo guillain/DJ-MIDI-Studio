@@ -12549,6 +12549,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Aucune entrée MIDI n&apos;est ouverte : branchez votre contrôleur, puis réessayez.</translation>
     </message>
     <message>
+        <source>Listening… press a control</source>
+        <translation>En écoute… appuyez sur un contrôle</translation>
+    </message>
+    <message>
         <source>Press or turn the control on your controller now.</source>
         <translation>Appuyez ou tournez maintenant le contrôle sur votre contrôleur.</translation>
     </message>

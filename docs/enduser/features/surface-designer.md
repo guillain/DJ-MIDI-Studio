@@ -66,10 +66,12 @@ function on deck 1, or that the surface is complete.
 With the Designer on screen, your controller drives it:
 
 - **Touch a control** on the controller: the control of the surface that
-  sends that message gets selected, ready to set.
-- **Learn from the controller** (in the settings of the selected control),
-  then press or turn the real control: the surface control now sends its
-  message. Nothing else to type.
+  sends that message lights up and gets selected, ready to set.
+- **Learn from the controller** (in the settings of the selected control):
+  the button reads **Listening… press a control**. Press or turn the real
+  control: the surface control lights up, now sends its message, and its
+  **Message**, **Number** and **Channel** stand out for a moment. Learn takes
+  one press only; click it again for another control.
 - **Add each control I touch** (under the surface): every control you press
   or turn that isn't on the surface yet is added on the next free cell, a pad
   for a note, a knob for a control change. Change its **Type** afterwards
