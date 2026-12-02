@@ -567,6 +567,8 @@ SURFACE_DESIGNER: HelpEntry = (
         "your controller. A red outline: two controls send the same message.</li>"
         "<li>With your controller plugged in: touching a control selects it here; <b>Learn from the controller</b> "
         "takes the message of the next control you touch; <b>Add each control I touch</b> builds the surface as you play.</li>"
+        "<li><b>From my live set</b>: pick a recorded live set and a machine; the controls you really used are placed "
+        "most used first, each with how often you used it.</li>"
         "<li>The functions are the Serato functions found in real mapping files. Colours are shown in the app only.</li></ul>"
         "Every change is saved in the Controllers folder of your workspace.",
     ),

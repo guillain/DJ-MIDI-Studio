@@ -324,6 +324,7 @@ def main() -> int:
         _capture_midi_latency(app, window)
         _capture_power_on(app, window)
         _capture_surface_designer(app, window)
+        _capture_surface_from_live(app, window)
         window.statusBar().clearMessage()
         _capture_music_library(app, window)
         _capture_traktor_mapping(app, window)
@@ -868,6 +869,29 @@ def _capture_surface_designer(app: QApplication, window: MainWindow) -> None:
     window.left_tabs.setCurrentIndex(window._tab_indexes["designer"])
     app.processEvents()
     _save(window, "surface-designer.png")
+
+
+def _capture_surface_from_live(app: QApplication, window: MainWindow) -> None:
+    """Designer → From my live set, on a synthetic set: catalogued DDJ-XP2
+    messages (Pad mode 5 pads, LOAD) pressed a made-up number of times."""
+    import json
+    import tempfile
+
+    presses = [(8, 68, 12), (10, 68, 11), (8, 65, 7), (10, 65, 6), (7, 70, 4), (7, 71, 4), (8, 64, 3), (10, 64, 2)]
+    rows, t = [], 0.0
+    for channel, number, count in presses:
+        for _ in range(count):
+            t += 0.5
+            rows.append({"t": t, "port": "DDJ-XP2", "type": "Note On", "ch": channel, "d1": number, "d2": 127})
+    logs = Path(tempfile.mkdtemp(prefix="djmidi-docs-logs-"))
+    path = logs / "live-20261202-204431.jsonl"
+    path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
+    designer = window.surface_designer
+    designer.from_live_set(path, "DDJ-XP2")
+    designer.canvas.select(designer.surface.controls[0])
+    window.left_tabs.setCurrentIndex(window._tab_indexes["designer"])
+    app.processEvents()
+    _save(window, "surface-from-live.png")
 
 
 def _capture_interface_language(app: QApplication) -> None:

@@ -12,6 +12,7 @@
 - [Give each control a function](#give-each-control-a-function)
 - [MIDI messages and conflicts](#midi-messages-and-conflicts)
 - [Use your real controller](#use-your-real-controller)
+- [Start from my live set](#start-from-my-live-set)
 - [Where it is kept](#where-it-is-kept)
 - [What comes next](#what-comes-next)
 - [Related](#related)
@@ -80,6 +81,21 @@ With the Designer on screen, your controller drives it:
 The MIDI inputs open the first time you use Learn or tick the box. If none
 is open, the line under the surface says so: plug in the controller and try
 again. A message no control sends is named there too.
+
+## Start from my live set
+
+Played a set while [recording it](live-monitor.md#record-a-whole-live-set)? Click **From my live set**
+at the top, pick the set (the latest ones are listed by date), then the
+machine (DDJ-XP2, XDJ-XZ, …). A new surface opens with the controls you
+really used: what you pressed on the top rows, what you turned or slid
+after, most used first, as many as the grid holds. Each control keeps the
+exact message your machine sent, and its corner shows how many times you
+used it (**×59**).
+
+![A surface made from a live set](../../images/layout/surface-from-live.png)
+
+No function is set: the recording says what you touched, not what Serato
+did with it. Give each control its function, starting with the busiest.
 
 ## Where it is kept
 
