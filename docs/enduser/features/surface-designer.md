@@ -14,6 +14,7 @@
 - [Use your real controller](#use-your-real-controller)
 - [Start from my live set](#start-from-my-live-set)
 - [Where it is kept](#where-it-is-kept)
+- [Export for Serato](#export-for-serato)
 - [What comes next](#what-comes-next)
 - [Related](#related)
 
@@ -103,10 +104,29 @@ Every change is saved at once, one file per surface, in the **Controllers**
 folder of your [workspace](workspace.md) (`<name>.surface.json`). Controller
 profiles in the same folder are not affected.
 
+## Export for Serato
+
+Click **Export for Serato…**, choose where to save the file (the **Exports**
+folder of your workspace is offered; nothing is written into Serato's own
+folders), and a report lists every control: **Exported** with its function
+and deck, or **Left out** with the reason.
+
+Every binding is copied from a real Serato file: your own MIDI Learn in
+Serato DJ Pro 5.1 (Play, Sync, hot cues) and a real Serato 4.0 mapping
+(loops, loop rolls). Only those functions can be exported today. Also left
+out, for now:
+
+- the **SHIFT** layer: no real file shows yet how Serato saves one;
+- knobs, encoders and faders: every real binding is a note so far;
+- a second deck on the same control: the first deck set is kept.
+
+The file has not been tried in Serato yet: check each control once in
+Serato before playing live with it.
+
 ## What comes next
 
-Planned next: export the surface as a Serato mapping (with its ten copies
-per control), as a Mixxx mapping and as a cheat sheet.
+Planned next: the SHIFT layer and knobs once a real Serato file shows how
+they are saved, a Mixxx mapping and a cheat sheet.
 
 ## Related
 

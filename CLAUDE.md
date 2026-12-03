@@ -295,11 +295,14 @@ unverified on hardware; function assignment can now use the known tags (`functio
 **Designer** (WYSIWYG, Controller → Designer): Qt-free `atelier/surface.py` (`Surface` grid of `SurfaceControl`s: kind,
 cell, next free Note/CC, a `Function(tag, slot)` per "layer/deck", app-only colour, `conflicts`, `status`; saved as
 `Controllers/<slug>.surface.json`, a profile sidecar) → `gui/surface_designer.py` (palette drag, `SurfaceCanvas` drop/move/
-select, settings panel, autosave). Functions = `function_names.FUNCTION_NAMES` only. No export yet.
+select, settings panel, autosave). Functions = `function_names.FUNCTION_NAMES` only.
 `SurfaceDesigner.feed_event` (live chain, before macros, only while on screen): Learn, select the control touched,
 or `Surface.add_touched` (Add each control I touch); `listen` = `_ensure_learn_listening`.
 **From my live set**: Qt-free `atelier/surface_from_set.py` (`recorded_sets` in `Logs`, `machines`, `surface_from_set`: one
 machine's notes then CCs, most used first, exact message + `SurfaceControl.uses`, names from `set_analysis`, no function).
+**Export for Serato**: Qt-free `atelier/serato_export.export` (normal layer, Note On only, one deck per control, one
+`<control>` each as Serato 5.1 saves a learn) from `atelier/serato_templates.TEMPLATES` (one real binding per tag, checked
+against its file by `tests/test_serato_export.py`; the 5.1 learn's output block kept, 4.0 LED values not). Never into Serato's folder.
 
 **Controller library** (#451): `atelier/captures.py` keeps the guided check's verdicts per controller
 (`Controllers/<slug>.captures.json`, one per check item *and* DJ software — a DDJ-XP2 sends other notes, and
