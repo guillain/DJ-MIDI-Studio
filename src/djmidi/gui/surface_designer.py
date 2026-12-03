@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
     QButtonGroup,
     QCheckBox,
     QComboBox,
+    QFileDialog,
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
@@ -39,11 +40,12 @@ from PySide6.QtWidgets import (
 )
 
 from djmidi import function_names, user_paths
+from djmidi.atelier import serato_export, surface_from_set
 from djmidi.atelier import surface as model
-from djmidi.atelier import surface_from_set
 from djmidi.gui import help_texts
 from djmidi.gui.action_groups import FlowLayout, chip
 from djmidi.gui.help_button import help_button
+from djmidi.gui.list_dialog import show_list
 from djmidi.gui.theme import colors as theme_colors
 from djmidi.gui.theme import signals as theme_signals
 from djmidi.gui.translation import translator
@@ -377,6 +379,11 @@ class SurfaceDesigner(QWidget):
         self.live_menu = QMenu(self.live_button)
         self.live_menu.aboutToShow.connect(self._fill_live_menu)
         self.live_button.setMenu(self.live_menu)
+        self.serato_button = chip(QPushButton(self.tr("Export for Serato…")), "export")
+        self.serato_button.setToolTip(
+            self.tr("Save this surface as a Serato DJ Pro MIDI mapping file, with a report of what went in")
+        )
+        self.serato_button.clicked.connect(lambda: self.export_to_serato())
         self.layer_group = QButtonGroup(self)
         layer_row = QHBoxLayout()
         for index, label in enumerate((self.tr("Normal"), self.tr("SHIFT"))):
@@ -399,6 +406,7 @@ class SurfaceDesigner(QWidget):
         top.addWidget(self.name_edit)
         top.addWidget(self.new_button)
         top.addWidget(self.live_button)
+        top.addWidget(self.serato_button)
         layers = QWidget()
         layers.setLayout(layer_row)
         layer_row.setContentsMargins(0, 0, 0, 0)
@@ -586,6 +594,45 @@ class SurfaceDesigner(QWidget):
         model.save(surface, self.directory())
         self.reload(select=name)
         return surface
+
+    # Serato
+    def export_to_serato(self, path: Path | None = None) -> Path | None:
+        """Write the surface as a Serato mapping where the DJ chooses, then
+        say what went in and what was left out."""
+        result = serato_export.export(self.surface, translator("SeratoExport"))
+        if not result.exported:
+            self.touch_label.setText(
+                self.tr("Nothing to export yet: give a control a function Serato knows (Play, Sync, a hot cue, a loop).")
+            )
+            return None
+        if path is None:
+            exports = user_paths.subfolder(user_paths.EXPORTS)
+            exports.mkdir(parents=True, exist_ok=True)
+            chosen, _ = QFileDialog.getSaveFileName(
+                self,
+                self.tr("Export for Serato"),
+                str(exports / f"{model.slug(self.surface.name)}.xml"),
+                self.tr("Serato MIDI mapping (*.xml)"),
+            )
+            if not chosen:
+                return None
+            path = Path(chosen)
+        path.write_text(result.xml(), encoding="utf-8")
+        rows = [(name, self.tr("Exported"), what) for name, what in result.exported]
+        rows += [(name, self.tr("Left out"), why) for name, why in result.skipped]
+        show_list(
+            self,
+            self.tr("Export for Serato"),
+            self.tr("{count} controls saved in {file}.").format(count=len(result.exported), file=path.name),
+            [self.tr("Control"), self.tr("Result"), self.tr("Function")],
+            rows,
+            self.tr(
+                "Every binding is copied from a real Serato file. This file has not been loaded in Serato yet: "
+                "check each control once in Serato before playing live."
+            ),
+        )
+        self.touch_label.setText(self.tr("Saved for Serato: {path}").format(path=path))
+        return path
 
     # from a recorded live set
     def _fill_live_menu(self) -> None:

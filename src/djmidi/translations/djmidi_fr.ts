@@ -3457,10 +3457,6 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>Designer</translation>
     </message>
     <message>
-        <source>Draw a controller and choose what each control does, without typing MIDI.&lt;ul&gt;&lt;li&gt;Drag a pad, button, knob, encoder or fader onto a free cell (or click it: it goes on the first free cell). Drag a control to move it; onto another one, they swap.&lt;/li&gt;&lt;li&gt;Click a control: give it a &lt;b&gt;Function&lt;/b&gt; for the deck and layer shown at the top (&lt;b&gt;Normal&lt;/b&gt; or &lt;b&gt;SHIFT&lt;/b&gt;, decks 1 to 4), and a colour for pads and buttons.&lt;/li&gt;&lt;li&gt;Each new control gets the next free MIDI message; change its &lt;b&gt;Number&lt;/b&gt; or &lt;b&gt;Channel&lt;/b&gt; to match your controller. A red outline: two controls send the same message.&lt;/li&gt;&lt;li&gt;With your controller plugged in: touching a control selects it here; &lt;b&gt;Learn from the controller&lt;/b&gt; takes the message of the next control you touch; &lt;b&gt;Add each control I touch&lt;/b&gt; builds the surface as you play.&lt;/li&gt;&lt;li&gt;&lt;b&gt;From my live set&lt;/b&gt;: pick a recorded live set and a machine; the controls you really used are placed most used first, each with how often you used it.&lt;/li&gt;&lt;li&gt;The functions are the Serato functions found in real mapping files. Colours are shown in the app only.&lt;/li&gt;&lt;/ul&gt;Every change is saved in the Controllers folder of your workspace.</source>
-        <translation>Dessinez un contrôleur et choisissez ce que fait chaque contrôle, sans taper de MIDI.&lt;ul&gt;&lt;li&gt;Glissez un pad, un bouton, un potentiomètre, un encodeur ou un fader sur une case libre (ou cliquez dessus : il va sur la première case libre). Glissez un contrôle pour le déplacer ; posé sur un autre, ils s&apos;échangent.&lt;/li&gt;&lt;li&gt;Cliquez sur un contrôle : donnez-lui une &lt;b&gt;Fonction&lt;/b&gt; pour la platine et la couche affichées en haut (&lt;b&gt;Normal&lt;/b&gt; ou &lt;b&gt;SHIFT&lt;/b&gt;, platines 1 à 4), et une couleur pour les pads et les boutons.&lt;/li&gt;&lt;li&gt;Chaque nouveau contrôle reçoit le prochain message MIDI libre ; changez son &lt;b&gt;Numéro&lt;/b&gt; ou son &lt;b&gt;Canal&lt;/b&gt; pour suivre votre contrôleur. Un contour rouge : deux contrôles envoient le même message.&lt;/li&gt;&lt;li&gt;Avec votre contrôleur branché : toucher un contrôle le sélectionne ici ; &lt;b&gt;Apprendre depuis le contrôleur&lt;/b&gt; prend le message du prochain contrôle touché ; &lt;b&gt;Ajouter chaque contrôle que je touche&lt;/b&gt; construit la surface pendant que vous jouez.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Depuis mon live&lt;/b&gt; : choisissez un live enregistré et une machine ; les contrôles que vous avez vraiment utilisés sont placés du plus utilisé au moins utilisé, chacun avec son nombre d&apos;utilisations.&lt;/li&gt;&lt;li&gt;Les fonctions sont celles de Serato trouvées dans de vrais fichiers de mapping. Les couleurs ne s&apos;affichent que dans l&apos;app.&lt;/li&gt;&lt;/ul&gt;Chaque modification est enregistrée dans le dossier Controllers de votre espace de travail.</translation>
-    </message>
-    <message>
         <source>Machines power-on</source>
         <translation>Allumage des machines</translation>
     </message>
@@ -3523,6 +3519,10 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
     <message>
         <source>Measures the line between two DJs before you mix together from two places. Both of you open this window: one ticks &lt;b&gt;I host&lt;/b&gt; and gives one of &lt;b&gt;Your addresses&lt;/b&gt; (the ZeroTier one when you use ZeroTier), the other ticks &lt;b&gt;I join&lt;/b&gt; and types it. Then &lt;b&gt;Start the test&lt;/b&gt; on both sides.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Network&lt;/b&gt;: round trip and lost packets. Green under 150 ms and 1 %.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Stability&lt;/b&gt;: jitter, how much the round trip moves. Green under 20 ms: this is what matters most, a steady delay can be hidden, a moving one can&apos;t.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Tempo and phase&lt;/b&gt;: with Link on in both DJ programs, whether both sides share one tempo and one beat. Two tempos means Link doesn&apos;t reach across.&lt;/li&gt;&lt;/ul&gt;Once connected, with Link on both sides, one DJ leads: &lt;b&gt;Keep our tempos together&lt;/b&gt; makes the other side&apos;s Link copy the leader&apos;s tempo and beat, and Serato or Traktor follow it like any Link app. &lt;b&gt;Take the lead&lt;/b&gt; hands the tempo over, as in a back-to-back; both windows count the bars to the next phrase.&lt;br&gt;&lt;br&gt;&lt;b&gt;Hear each other on the grid&lt;/b&gt;: pick where your sound comes from (your master: a sound-card input or a virtual device) and where theirs plays, then &lt;b&gt;Start the sound&lt;/b&gt;. Their sound plays one bar after its beat, so it lands on your grid; &lt;b&gt;Fine-tune&lt;/b&gt; moves it a few ms if your sound cards add delay. &lt;b&gt;Program mix to&lt;/b&gt; sends both DJs through the crossfader to an output of your choice, for a recorder or a stream. &lt;b&gt;Learn&lt;/b&gt; next to a volume or the crossfader, then move a fader or knob on your controller: it drives that mixer control from then on. Each DJ also has &lt;b&gt;Low&lt;/b&gt;, &lt;b&gt;Mid&lt;/b&gt;, &lt;b&gt;High&lt;/b&gt; and &lt;b&gt;Filter&lt;/b&gt; knobs, flat at noon; &lt;b&gt;Flat&lt;/b&gt; resets them. Once connected the mixer is shared: what one of you moves, the other sees and hears; the last gesture wins. One computer is the control room (the host, until the other presses &lt;b&gt;Make this computer the control room&lt;/b&gt;): only it sends the program mix and can &lt;b&gt;Record the mix&lt;/b&gt; to a WAV file in Exports (tick &lt;b&gt;One track per DJ too&lt;/b&gt; for separate tracks). A computer without decks ticks &lt;b&gt;I listen&lt;/b&gt; and types the control room&apos;s address to hear the official mix and see the tracklist. Up to four DJs can join the host: one strip each, with its crossfader side (A, B or Thru); &lt;b&gt;Cue&lt;/b&gt; hears a DJ in your headphones before bringing them in, and the host can &lt;b&gt;Mute&lt;/b&gt; a DJ for everyone. The console also has a &lt;b&gt;Gain&lt;/b&gt; per strip, a &lt;b&gt;Master&lt;/b&gt; level, a beat-synced &lt;b&gt;Delay&lt;/b&gt; and a &lt;b&gt;Reverb&lt;/b&gt; on the official mix; &lt;b&gt;MIDI&lt;/b&gt; mode: click any knob or button (Cue, Mute, crossfader side), then move or press your controller; &lt;b&gt;Export my mapping…&lt;/b&gt; shares it with the other DJ. &lt;b&gt;Signals&lt;/b&gt; show big on the other DJs&apos; screens (the next track, a drop on the next phrase, your turn); &lt;b&gt;Learn a pad&lt;/b&gt; to send one from your controller. &lt;b&gt;Hold to talk&lt;/b&gt; sends your microphone to the other DJs&apos; headphones, never into the mix. The &lt;b&gt;Tracklist&lt;/b&gt; lists every DJ&apos;s tracks, read from their Serato or Traktor history (never changed) or typed by hand: &lt;b&gt;Copy the tracklist&lt;/b&gt; or &lt;b&gt;Save the tracklist&lt;/b&gt; at the end (&lt;b&gt;Find this track&lt;/b&gt; looks a row up online). The banner at the top always shows the next step, with the button that does it. No partner yet? &lt;b&gt;Try alone&lt;/b&gt;: a pretend DJ plays your own sound back a bar late and repeats your talkback.&lt;br&gt;&lt;br&gt;&lt;b&gt;Save the report&lt;/b&gt; (in your Logs folder) and send it to the other DJ. Nothing is sent to anyone else; only this window&apos;s own small packets travel.</source>
         <translation>Mesure la ligne entre deux DJ avant de mixer ensemble depuis deux endroits. Vous ouvrez tous les deux cette fenêtre : l&apos;un coche &lt;b&gt;J&apos;héberge&lt;/b&gt; et donne une de &lt;b&gt;Vos adresses&lt;/b&gt; (celle de ZeroTier si vous utilisez ZeroTier), l&apos;autre coche &lt;b&gt;Je rejoins&lt;/b&gt; et la saisit. Puis &lt;b&gt;Lancer le test&lt;/b&gt; des deux côtés.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Réseau&lt;/b&gt; : aller-retour et paquets perdus. Vert sous 150 ms et 1 %.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Stabilité&lt;/b&gt; : la gigue, de combien l&apos;aller-retour varie. Vert sous 20 ms : c&apos;est le plus important, un retard stable se cache, un retard qui bouge non.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Tempo et phase&lt;/b&gt; : avec Link activé dans les deux logiciels DJ, si les deux côtés partagent un même tempo et un même temps. Deux tempos : Link ne passe pas d&apos;un côté à l&apos;autre.&lt;/li&gt;&lt;/ul&gt;Une fois connectés, avec Link des deux côtés, un DJ mène : &lt;b&gt;Garder nos tempos ensemble&lt;/b&gt; fait copier au Link de l&apos;autre côté le tempo et le temps du meneur, et Serato ou Traktor le suivent comme n&apos;importe quelle appli Link. &lt;b&gt;Je prends la main&lt;/b&gt; passe le tempo à l&apos;autre, comme en B2B ; les deux fenêtres comptent les mesures jusqu&apos;à la prochaine phrase.&lt;br&gt;&lt;br&gt;&lt;b&gt;S&apos;entendre sur la grille&lt;/b&gt; : choisissez d&apos;où vient votre son (votre master : une entrée de carte son ou un périphérique virtuel) et où joue le sien, puis &lt;b&gt;Lancer le son&lt;/b&gt;. Son son joue une mesure après son temps, il tombe donc sur votre grille ; &lt;b&gt;Réglage fin&lt;/b&gt; le décale de quelques ms si vos cartes son ajoutent du retard. &lt;b&gt;Mix diffusé vers&lt;/b&gt; envoie les deux DJ, à travers le crossfader, vers la sortie de votre choix, pour un enregistreur ou un stream. &lt;b&gt;Apprendre&lt;/b&gt; à côté d&apos;un volume ou du crossfader, puis bougez un fader ou un potard de votre contrôleur : il pilote ce réglage de la table dès lors. Chaque DJ a aussi des potards &lt;b&gt;Graves&lt;/b&gt;, &lt;b&gt;Médiums&lt;/b&gt;, &lt;b&gt;Aigus&lt;/b&gt; et &lt;b&gt;Filtre&lt;/b&gt;, neutres à midi ; &lt;b&gt;À plat&lt;/b&gt; les remet à zéro. Une fois connectés, la table est partagée : ce que l&apos;un bouge, l&apos;autre le voit et l&apos;entend ; le dernier geste gagne. Un seul ordinateur est la régie (l&apos;hôte, jusqu&apos;à ce que l&apos;autre appuie sur &lt;b&gt;Faire de cet ordinateur la régie&lt;/b&gt;) : lui seul envoie le mix diffusé et peut &lt;b&gt;Enregistrer le mix&lt;/b&gt; dans un fichier WAV du dossier Exports (coche &lt;b&gt;Une piste par DJ aussi&lt;/b&gt; pour des pistes séparées). Un ordinateur sans platines coche &lt;b&gt;J&apos;écoute&lt;/b&gt; et tape l&apos;adresse de la régie pour entendre le mix officiel et voir la tracklist. Jusqu&apos;à quatre DJ peuvent rejoindre l&apos;hôte : une tranche chacun, avec son côté du crossfader (A, B ou Thru) ; &lt;b&gt;Cue&lt;/b&gt; fait entendre un DJ dans ton casque avant de le monter, et l&apos;hôte peut &lt;b&gt;Couper&lt;/b&gt; un DJ pour tout le monde. La console a aussi un &lt;b&gt;Gain&lt;/b&gt; par tranche, un niveau &lt;b&gt;Master&lt;/b&gt;, un &lt;b&gt;Delay&lt;/b&gt; calé sur le tempo et une &lt;b&gt;Reverb&lt;/b&gt; sur le mix officiel ; mode &lt;b&gt;MIDI&lt;/b&gt; : clique un potard ou un bouton (Cue, Couper, côté du crossfader), puis bouge ou appuie sur ton contrôleur ; &lt;b&gt;Exporter mon mapping…&lt;/b&gt; le partage avec l&apos;autre DJ. Les &lt;b&gt;Signaux&lt;/b&gt; s&apos;affichent en grand chez les autres DJ (le morceau suivant, un drop à la prochaine phrase, à toi) ; &lt;b&gt;Apprendre un pad&lt;/b&gt; pour en envoyer un depuis ton contrôleur. &lt;b&gt;Maintenir pour parler&lt;/b&gt; envoie ton micro dans le casque des autres DJ, jamais dans le mix. La &lt;b&gt;Tracklist&lt;/b&gt; liste les morceaux de chaque DJ, lus dans son historique Serato ou Traktor (jamais modifié) ou tapés à la main : &lt;b&gt;Copier la tracklist&lt;/b&gt; ou &lt;b&gt;Enregistrer la tracklist&lt;/b&gt; à la fin (&lt;b&gt;Trouver ce morceau&lt;/b&gt; cherche une ligne en ligne). Le bandeau en haut montre toujours l&apos;étape suivante, avec le bouton qui la fait. Pas encore de partenaire ? &lt;b&gt;Essayer seul&lt;/b&gt; : un DJ fictif te renvoie ton propre son une mesure plus tard et répète ton talkback.&lt;br&gt;&lt;br&gt;&lt;b&gt;Enregistrer le rapport&lt;/b&gt; (dans votre dossier Logs) et envoyez-le à l&apos;autre DJ. Rien n&apos;est envoyé à personne d&apos;autre ; seuls les petits paquets de cette fenêtre circulent.</translation>
+    </message>
+    <message>
+        <source>Draw a controller and choose what each control does, without typing MIDI.&lt;ul&gt;&lt;li&gt;Drag a pad, button, knob, encoder or fader onto a free cell (or click it: it goes on the first free cell). Drag a control to move it; onto another one, they swap.&lt;/li&gt;&lt;li&gt;Click a control: give it a &lt;b&gt;Function&lt;/b&gt; for the deck and layer shown at the top (&lt;b&gt;Normal&lt;/b&gt; or &lt;b&gt;SHIFT&lt;/b&gt;, decks 1 to 4), and a colour for pads and buttons.&lt;/li&gt;&lt;li&gt;Each new control gets the next free MIDI message; change its &lt;b&gt;Number&lt;/b&gt; or &lt;b&gt;Channel&lt;/b&gt; to match your controller. A red outline: two controls send the same message.&lt;/li&gt;&lt;li&gt;With your controller plugged in: touching a control selects it here; &lt;b&gt;Learn from the controller&lt;/b&gt; takes the message of the next control you touch; &lt;b&gt;Add each control I touch&lt;/b&gt; builds the surface as you play.&lt;/li&gt;&lt;li&gt;&lt;b&gt;From my live set&lt;/b&gt;: pick a recorded live set and a machine; the controls you really used are placed most used first, each with how often you used it.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Export for Serato…&lt;/b&gt;: saves the surface as a Serato DJ Pro MIDI mapping, each binding copied from a real Serato file, and lists what was left out (SHIFT layer, knobs and faders, functions not seen in a real file yet).&lt;/li&gt;&lt;li&gt;The functions are the Serato functions found in real mapping files. Colours are shown in the app only.&lt;/li&gt;&lt;/ul&gt;Every change is saved in the Controllers folder of your workspace.</source>
+        <translation>Dessinez un contrôleur et choisissez ce que fait chaque contrôle, sans taper de MIDI.&lt;ul&gt;&lt;li&gt;Glissez un pad, un bouton, un potentiomètre, un encodeur ou un fader sur une case libre (ou cliquez dessus : il va sur la première case libre). Glissez un contrôle pour le déplacer ; posé sur un autre, ils s&apos;échangent.&lt;/li&gt;&lt;li&gt;Cliquez sur un contrôle : donnez-lui une &lt;b&gt;Fonction&lt;/b&gt; pour la platine et la couche affichées en haut (&lt;b&gt;Normal&lt;/b&gt; ou &lt;b&gt;SHIFT&lt;/b&gt;, platines 1 à 4), et une couleur pour les pads et les boutons.&lt;/li&gt;&lt;li&gt;Chaque nouveau contrôle reçoit le prochain message MIDI libre ; changez son &lt;b&gt;Numéro&lt;/b&gt; ou son &lt;b&gt;Canal&lt;/b&gt; pour suivre votre contrôleur. Un contour rouge : deux contrôles envoient le même message.&lt;/li&gt;&lt;li&gt;Avec votre contrôleur branché : toucher un contrôle le sélectionne ici ; &lt;b&gt;Apprendre depuis le contrôleur&lt;/b&gt; prend le message du prochain contrôle touché ; &lt;b&gt;Ajouter chaque contrôle que je touche&lt;/b&gt; construit la surface pendant que vous jouez.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Depuis mon live&lt;/b&gt; : choisissez un live enregistré et une machine ; les contrôles que vous avez vraiment utilisés sont placés du plus utilisé au moins utilisé, chacun avec son nombre d&apos;utilisations.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Exporter pour Serato…&lt;/b&gt; : enregistre la surface comme mapping MIDI Serato DJ Pro, chaque liaison copiée d&apos;un vrai fichier Serato, et liste ce qui a été laissé de côté (couche SHIFT, potentiomètres et faders, fonctions pas encore vues dans un vrai fichier).&lt;/li&gt;&lt;li&gt;Les fonctions sont celles de Serato trouvées dans de vrais fichiers de mapping. Les couleurs ne s&apos;affichent que dans l&apos;app.&lt;/li&gt;&lt;/ul&gt;Chaque modification est enregistrée dans le dossier Controllers de votre espace de travail.</translation>
     </message>
     <message>
         <source>Forwards or generates MIDI Clock (Start/Stop/Continue + 24 ticks per beat).&lt;br&gt;&lt;br&gt;Serato doesn&apos;t send MIDI Clock but shares its tempo over Ableton Link: tick &lt;b&gt;Enable Clock mirror policy&lt;/b&gt;, choose &lt;i&gt;Ableton Link (DJ MIDI Studio)&lt;/i&gt; as the source and your hardware&apos;s MIDI output as the destination, &lt;b&gt;Add Clock route&lt;/b&gt;, then &lt;b&gt;Start routing&lt;/b&gt;. Serato never sends Start over Link: press &lt;b&gt;Start the clock on the next bar&lt;/b&gt; and your gear starts on Serato&apos;s next downbeat, no Ableton Live needed. The status line shows &lt;i&gt;CLOCK ACTIVE&lt;/i&gt; while ticks flow.</source>
@@ -11351,6 +11351,29 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
 </context>
 <context>
+    <name>SeratoExport</name>
+    <message>
+        <source>{function} on SHIFT: no real Serato file shows how it saves a SHIFT layer yet</source>
+        <translation>{function} sur SHIFT : aucun vrai fichier Serato ne montre encore comment il enregistre une couche SHIFT</translation>
+    </message>
+    <message>
+        <source>{function}: this control sends a control change; every real Serato binding is a note so far</source>
+        <translation>{function} : ce contrôle envoie un control change ; toutes les vraies liaisons Serato sont des notes pour l&apos;instant</translation>
+    </message>
+    <message>
+        <source>{function}: no real Serato file binds this function yet</source>
+        <translation>{function} : aucun vrai fichier Serato ne lie encore cette fonction</translation>
+    </message>
+    <message>
+        <source>{function} on deck {deck}: one deck per control; deck {kept} is kept</source>
+        <translation>{function} sur la platine {deck} : une platine par contrôle ; la platine {kept} est gardée</translation>
+    </message>
+    <message>
+        <source>{function} · deck {deck}</source>
+        <translation>{function} · platine {deck}</translation>
+    </message>
+</context>
+<context>
     <name>SeratoLearn</name>
     <message>
         <source>Deck {deck} · {function}</source>
@@ -12433,6 +12456,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Une nouvelle surface avec les contrôles que vous avez vraiment utilisés dans un live enregistré, les plus utilisés d&apos;abord</translation>
     </message>
     <message>
+        <source>Export for Serato…</source>
+        <translation>Exporter pour Serato…</translation>
+    </message>
+    <message>
+        <source>Save this surface as a Serato DJ Pro MIDI mapping file, with a report of what went in</source>
+        <translation>Enregistrer cette surface comme fichier de mapping MIDI Serato DJ Pro, avec un rapport de ce qui y est entré</translation>
+    </message>
+    <message>
         <source>Normal</source>
         <translation>Normal</translation>
     </message>
@@ -12547,6 +12578,46 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>My controller</source>
         <translation>Mon contrôleur</translation>
+    </message>
+    <message>
+        <source>Nothing to export yet: give a control a function Serato knows (Play, Sync, a hot cue, a loop).</source>
+        <translation>Rien à exporter pour l&apos;instant : donnez à un contrôle une fonction que Serato connaît (Play, Sync, un hot cue, une boucle).</translation>
+    </message>
+    <message>
+        <source>Export for Serato</source>
+        <translation>Exporter pour Serato</translation>
+    </message>
+    <message>
+        <source>Serato MIDI mapping (*.xml)</source>
+        <translation>Mapping MIDI Serato (*.xml)</translation>
+    </message>
+    <message>
+        <source>Exported</source>
+        <translation>Exporté</translation>
+    </message>
+    <message>
+        <source>Left out</source>
+        <translation>Laissé de côté</translation>
+    </message>
+    <message>
+        <source>{count} controls saved in {file}.</source>
+        <translation>{count} contrôles enregistrés dans {file}.</translation>
+    </message>
+    <message>
+        <source>Control</source>
+        <translation>Contrôle</translation>
+    </message>
+    <message>
+        <source>Result</source>
+        <translation>Résultat</translation>
+    </message>
+    <message>
+        <source>Every binding is copied from a real Serato file. This file has not been loaded in Serato yet: check each control once in Serato before playing live.</source>
+        <translation>Chaque liaison est copiée d&apos;un vrai fichier Serato. Ce fichier n&apos;a pas encore été chargé dans Serato : vérifiez chaque contrôle une fois dans Serato avant de jouer en live.</translation>
+    </message>
+    <message>
+        <source>Saved for Serato: {path}</source>
+        <translation>Enregistré pour Serato : {path}</translation>
     </message>
     <message>
         <source>No live set recorded yet: Tests → Record a live set</source>
