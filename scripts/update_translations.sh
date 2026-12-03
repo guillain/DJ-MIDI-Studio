@@ -100,6 +100,7 @@ SOURCES=(
   src/djmidi/gui/power_on_dialog.py
   src/djmidi/gui/surface_designer.py
   src/djmidi/atelier/surface.py
+  src/djmidi/atelier/serato_export.py
   src/djmidi/gui/startup_check_dialog.py
   src/djmidi/gui/start_hint.py
   src/djmidi/startup_check.py
