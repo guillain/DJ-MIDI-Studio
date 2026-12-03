@@ -15,6 +15,7 @@
 - [Start from my live set](#start-from-my-live-set)
 - [Where it is kept](#where-it-is-kept)
 - [Export for Serato](#export-for-serato)
+- [Cheat sheet](#cheat-sheet)
 - [What comes next](#what-comes-next)
 - [Related](#related)
 
@@ -123,10 +124,21 @@ out, for now:
 The file has not been tried in Serato yet: check each control once in
 Serato before playing live with it.
 
+## Cheat sheet
+
+Click **Cheat sheet**: a page of the surface opens in your browser, one
+grid per layer (Normal, then with SHIFT held), each control with its name
+and its function on each deck, on the colour you gave it. Print it and keep
+it next to the controller. It is saved in the **Exports** folder of your
+workspace.
+
+The line under the surface also says how many functions can't go to
+Serato yet; **Export for Serato…** lists them with the reason.
+
 ## What comes next
 
 Planned next: the SHIFT layer and knobs once a real Serato file shows how
-they are saved, a Mixxx mapping and a cheat sheet.
+they are saved, and a Mixxx mapping.
 
 ## Related
 

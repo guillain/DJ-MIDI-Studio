@@ -571,6 +571,7 @@ SURFACE_DESIGNER: HelpEntry = (
         "most used first, each with how often you used it.</li>"
         "<li><b>Export for Serato…</b>: saves the surface as a Serato DJ Pro MIDI mapping, each binding copied from a real "
         "Serato file, and lists what was left out (SHIFT layer, knobs and faders, functions not seen in a real file yet).</li>"
+        "<li><b>Cheat sheet</b>: a printable page of the surface, each control with its function per deck.</li>"
         "<li>The functions are the Serato functions found in real mapping files. Colours are shown in the app only.</li></ul>"
         "Every change is saved in the Controllers folder of your workspace.",
     ),

@@ -8,9 +8,10 @@ from __future__ import annotations
 from collections.abc import Callable
 from pathlib import Path
 
-from PySide6.QtCore import QMimeData, QPoint, QRectF, QSize, Qt, QTimer, Signal
+from PySide6.QtCore import QMimeData, QPoint, QRectF, QSize, Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import (
     QColor,
+    QDesktopServices,
     QDrag,
     QMouseEvent,
     QPainter,
@@ -40,8 +41,9 @@ from PySide6.QtWidgets import (
 )
 
 from djmidi import function_names, user_paths
-from djmidi.atelier import serato_export, surface_from_set
+from djmidi.atelier import serato_export, surface_from_set, surface_sheet
 from djmidi.atelier import surface as model
+from djmidi.atelier.serato_templates import TEMPLATES as SERATO_TEMPLATES
 from djmidi.gui import help_texts
 from djmidi.gui.action_groups import FlowLayout, chip
 from djmidi.gui.help_button import help_button
@@ -384,6 +386,11 @@ class SurfaceDesigner(QWidget):
             self.tr("Save this surface as a Serato DJ Pro MIDI mapping file, with a report of what went in")
         )
         self.serato_button.clicked.connect(lambda: self.export_to_serato())
+        self.sheet_button = chip(QPushButton(self.tr("Cheat sheet")), "list")
+        self.sheet_button.setToolTip(self.tr("A printable page of this surface: each control with its function per deck"))
+        self.sheet_button.clicked.connect(lambda: self.make_cheat_sheet())
+        # Opens a page in the browser (tests replace it).
+        self.open_url: Callable[[QUrl], object] = QDesktopServices.openUrl
         self.layer_group = QButtonGroup(self)
         layer_row = QHBoxLayout()
         for index, label in enumerate((self.tr("Normal"), self.tr("SHIFT"))):
@@ -407,6 +414,7 @@ class SurfaceDesigner(QWidget):
         top.addWidget(self.new_button)
         top.addWidget(self.live_button)
         top.addWidget(self.serato_button)
+        top.addWidget(self.sheet_button)
         layers = QWidget()
         layers.setLayout(layer_row)
         layer_row.setContentsMargins(0, 0, 0, 0)
@@ -595,6 +603,18 @@ class SurfaceDesigner(QWidget):
         self.reload(select=name)
         return surface
 
+    # cheat sheet
+    def make_cheat_sheet(self, path: Path | None = None) -> Path:
+        """Write the surface's cheat sheet (HTML, in Exports) and open it."""
+        if path is None:
+            exports = user_paths.subfolder(user_paths.EXPORTS)
+            exports.mkdir(parents=True, exist_ok=True)
+            path = exports / f"{model.slug(self.surface.name)}-cheat-sheet.html"
+        path.write_text(surface_sheet.to_html(self.surface, translator("SurfaceSheet")), encoding="utf-8")
+        self.open_url(QUrl.fromLocalFile(str(path)))
+        self.touch_label.setText(self.tr("Cheat sheet saved: {path}. Print it from your browser.").format(path=path))
+        return path
+
     # Serato
     def export_to_serato(self, path: Path | None = None) -> Path | None:
         """Write the surface as a Serato mapping where the DJ chooses, then
@@ -707,6 +727,21 @@ class SurfaceDesigner(QWidget):
 
     def _refresh_status(self) -> None:
         lines = self.surface.status(translator("Surface"))
+        not_for_serato = sum(
+            1
+            for control in self.surface.controls
+            for key, function in control.functions.items()
+            if function.tag not in SERATO_TEMPLATES or key.startswith("shift/") or control.event_type != model.NOTE
+        )
+        if not_for_serato:
+            lines.append(
+                (
+                    "todo",
+                    self.tr("{count} functions can't go to Serato yet (Export for Serato says why)").format(
+                        count=not_for_serato
+                    ),
+                )
+            )
         self.status_label.setText(
             "<br>".join(f"<span style='color:{_STATUS_COLOURS[level]}'>●</span> {text}" for level, text in lines)
         )

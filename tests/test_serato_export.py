@@ -96,3 +96,26 @@ def test_the_designer_exports_and_reports(tmp_path, monkeypatch):
     [report] = reports
     assert "1 controls saved in mine.xml" in report[2]
     assert report[4] == [("Pad 1", "Exported", "Play · deck 2")]
+
+
+def test_the_cheat_sheet_shows_each_function_per_layer_and_deck(tmp_path):
+    from djmidi.atelier import surface_sheet
+    from djmidi.gui import surface_designer as gui
+
+    surface = model.Surface("My <XP2>")
+    assert "No function set yet" in surface_sheet.to_html(surface)
+    pad = surface.add("pad", 0, 0)
+    pad.colour = model.COLOURS[0]
+    pad.set_function("normal", 1, model.Function("cue_point", 0))
+    pad.set_function("normal", 2, model.Function("play"))
+    page = surface_sheet.to_html(surface)
+    assert "My &lt;XP2&gt;" in page and "Hot cue 1" in page and "Deck 2</span> Play" in page
+    assert "With SHIFT held" not in page and surface_sheet.layers_with_functions(surface) == ["normal"]
+    designer = gui.SurfaceDesigner(directory=lambda: tmp_path)
+    opened = []
+    designer.open_url = opened.append
+    designer.canvas.add("knob").set_function("normal", 1, model.Function("play"))
+    designer._on_changed()
+    assert "1 functions can't go to Serato yet" in designer.status_label.text()
+    path = designer.make_cheat_sheet(tmp_path / "sheet.html")
+    assert "Play" in path.read_text(encoding="utf-8") and opened[0].toLocalFile() == str(path)
