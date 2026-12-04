@@ -28,13 +28,23 @@ to plan a mapping before writing it. You place the controls, then say what
 each one does on each deck and layer. The app picks the MIDI messages and
 warns you when two controls would send the same one.
 
-![The Designer: knobs, faders, hot cue and loop roll pads](../../images/layout/surface-designer.png)
+![The Designer: a deck with its jog wheel, fader and knobs, a pad matrix and a mixer matrix](../../images/layout/surface-designer.png)
 
 ## Draw the surface
 
-- Drag a **Pad**, **Button**, **Knob**, **Encoder** or **Fader** onto a free
-  cell. Clicking it instead puts one on the first free cell.
-- Drag a control to move it. Dropped on another control, the two swap.
+- Drag a **Pad**, **Button**, **Knob**, **Encoder**, **Fader**, **Jog
+  wheel**, **Crossfader** or **Touch strip** onto a free cell. Clicking it
+  instead puts one on the first free place.
+- Some controls take more than one cell: a jog wheel 2×2, a fader and a
+  touch strip 1×2, a crossfader 2×1. Change it with **Size** in the
+  control's settings (refused when it would cover another control).
+- **Add a matrix** adds another grid of cells (4×2, 4×4, 8×2, 2×2, 1×4 or
+  8×1) under the others: build the whole controller from several matrices,
+  a deck, its pads, the mixer. Drag a matrix by its title bar to place it
+  (it never covers another one); click it to rename it, change its columns
+  and rows, or remove it once it is empty.
+- Drag a control to move it, to another matrix too. Dropped on another
+  control, the two swap when each fits in the other's place.
 - Select a control and press Delete, or click **Remove**.
 - **New surface** starts another one; type a name in the field next to the
   list to rename it.
