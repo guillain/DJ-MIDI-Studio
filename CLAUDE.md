@@ -300,7 +300,7 @@ select, settings panel, autosave). Functions = `function_names.FUNCTION_NAMES` o
 or `Surface.add_touched` (Add each control I touch); `listen` = `_ensure_learn_listening`.
 **From my live set**: Qt-free `atelier/surface_from_set.py` (`recorded_sets` in `Logs`, `machines`, `surface_from_set`: one
 machine's notes then CCs, most used first, exact message + `SurfaceControl.uses`, names from `set_analysis`, no function).
-**Export for Serato**: Qt-free `atelier/serato_export.export` (normal layer, each template on its own message type — notes, and the 5.2 learn's effect knob CC written as learned (`Template.fixed`) —, one deck per control, each
+**Export for Serato**: Qt-free `atelier/serato_export.export` (normal layer, plus the SHIFT layer as `<case>` blocks on `modifier_1` when a Note On control has the function `modifier_1` — format Serato 5.2 saved and played on a DDJ-XP2, `serato_templates.SHIFT_5_2`; from the IAC bus the modifier never turns on —, each template on its own message type — notes, and the 5.2 learn's effect knob CC written as learned (`Template.fixed`) —, one deck per control, each
 `<control>` written `COPIES` = 9 times as Serato 5.1 saves its files; loaded and played in Serato 5.1 on 2026-12-04: hot cues, Play, Sync) from `atelier/serato_templates.TEMPLATES` (one real binding per tag, checked
 against its file by `tests/test_serato_export.py`; the 5.1 learn's output block kept, 4.0 LED values not). Never into Serato's folder. **Cheat sheet**: Qt-free `atelier/surface_sheet.to_html`
 (grid per layer, functions per deck) → Exports, opened in the browser. **From a Serato mapping**: Qt-free

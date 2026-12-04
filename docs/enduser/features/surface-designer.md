@@ -133,10 +133,15 @@ knob of the first effect (**Effect level 1 slot parameter 1**), written exactly
 as Serato learned it, whatever the deck. Only those functions can be exported
 today. Also left out, for now:
 
-- the **SHIFT** layer: no real file shows yet how Serato saves one;
 - other functions on knobs, encoders and faders: their real bindings are
   notes; and the effect knob on a button, since Serato binds it to a knob;
 - a second deck on the same control: the first deck set is kept.
+
+**SHIFT layer**: give one button the function **Modifier 1**: in Serato it
+becomes SHIFT, and every function you set on the **SHIFT** layer works while
+it is held. This was played in Serato DJ Pro 5.2 on a DDJ-XP2 (one pad held
+as SHIFT turned another pad's hot cue into Play). Without a Modifier 1 button
+the SHIFT layer is left out, and the report says how to fix it.
 
 Each control is written nine times, as Serato DJ Pro 5.1 saves its own
 files. An exported file was loaded in Serato 5.1 and drove it (hot cues,
