@@ -137,7 +137,7 @@ out, for now:
 
 Each control is written nine times, as Serato DJ Pro 5.1 saves its own
 files. An exported file was loaded in Serato 5.1 and drove it (hot cues,
-Play/Pause). Still, check each control once in Serato before playing live
+Play/Pause, Sync). Still, check each control once in Serato before playing live
 with it.
 
 ## Cheat sheet
