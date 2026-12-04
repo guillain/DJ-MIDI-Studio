@@ -11357,8 +11357,12 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>{function} sur SHIFT : aucun vrai fichier Serato ne montre encore comment il enregistre une couche SHIFT</translation>
     </message>
     <message>
-        <source>{function}: this control sends a control change; every real Serato binding is a note so far</source>
-        <translation>{function} : ce contrôle envoie un control change ; toutes les vraies liaisons Serato sont des notes pour l&apos;instant</translation>
+        <source>{function}: this control sends a control change; the real Serato binding of it is a note</source>
+        <translation>{function} : ce contrôle envoie un control change ; dans Serato, cette fonction est liée à une note</translation>
+    </message>
+    <message>
+        <source>{function}: Serato binds it to a knob or fader (control change); this control sends a note</source>
+        <translation>{function} : Serato la lie à un potard ou un fader (control change) ; ce contrôle envoie une note</translation>
     </message>
     <message>
         <source>{function}: no real Serato file binds this function yet</source>
@@ -11371,6 +11375,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>{function} · deck {deck}</source>
         <translation>{function} · platine {deck}</translation>
+    </message>
+    <message>
+        <source>{function} · as Serato learned it</source>
+        <translation>{function} · comme Serato l&apos;a appris</translation>
     </message>
 </context>
 <context>

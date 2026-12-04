@@ -11357,8 +11357,12 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>{function} auf SHIFT: Noch keine echte Serato-Datei zeigt, wie Serato eine SHIFT-Ebene speichert</translation>
     </message>
     <message>
-        <source>{function}: this control sends a control change; every real Serato binding is a note so far</source>
-        <translation>{function}: Dieses Element sendet einen Control Change; alle echten Serato-Zuordnungen sind bisher Noten</translation>
+        <source>{function}: this control sends a control change; the real Serato binding of it is a note</source>
+        <translation>{function}: Dieses Bedienelement sendet einen Control Change; in Serato ist diese Funktion an eine Note gebunden</translation>
+    </message>
+    <message>
+        <source>{function}: Serato binds it to a knob or fader (control change); this control sends a note</source>
+        <translation>{function}: Serato bindet sie an einen Regler oder Fader (Control Change); dieses Bedienelement sendet eine Note</translation>
     </message>
     <message>
         <source>{function}: no real Serato file binds this function yet</source>
@@ -11371,6 +11375,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>{function} · deck {deck}</source>
         <translation>{function} · Deck {deck}</translation>
+    </message>
+    <message>
+        <source>{function} · as Serato learned it</source>
+        <translation>{function} · so, wie Serato es gelernt hat</translation>
     </message>
 </context>
 <context>

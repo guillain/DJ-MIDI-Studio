@@ -13,10 +13,16 @@ each one against its file):
   configuration. Only the ``click`` block is kept: its LED values were set
   for those Pioneer machines.
 
+- ``data/serato/serato-5.2-cc-learn.xml.zip``: the maintainer's MIDI Learn
+  in Serato DJ Pro 5.2 (2026-12-04) of the first effect's first knob from an
+  XDJ-XZ knob, the first real knob binding (a control change). Serato saved
+  it nine times too once the preset was reloaded. Its ``deck_set="DJ Effects"``
+  ``deck_id``/``slot_id`` say which effect and knob, not a deck: the template is
+  written as learned (``fixed``) and only on a control sending a control change.
+
 That learn also fixes the numbering: deck 1 is ``deck_id="0"``, hot cue 1 is
 ``cue_point`` ``slot_id="0"``. A function missing here has no real binding
-to copy and is not exported. Every binding of these files is a Note On: no
-template exists for a control change yet.
+to copy and is not exported.
 """
 
 from __future__ import annotations
@@ -25,6 +31,7 @@ from dataclasses import dataclass
 
 LEARN_5_1 = "data/serato/serato-5.1-iac-learn.xml.zip"
 LIVE_4_0 = "data/xdj_xz-ddj_xp2-4decks.xml"
+CC_LEARN_5_2 = "data/serato/serato-5.2-cc-learn.xml.zip"
 
 # The <midi app="..."> of the newest real file (the 5.1 learn).
 APP = " 5.1.0.25"
@@ -35,6 +42,8 @@ class Template:
     source: str  # repository path of the real file
     click: str  # the mapping element under <userio event="click">
     output: str | None = None  # under <userio event="output">, when kept
+    event_type: str = "Note On"  # the message type of the real binding
+    fixed: bool = False  # written as learned: its deck_id/slot_id are not the surface's deck
 
 
 TEMPLATES: dict[str, Template] = {
@@ -99,6 +108,20 @@ TEMPLATES: dict[str, Template] = {
     <translation action_on="press" behaviour="toggle"/>
 </codfather_fx>""",
     ),
+    "effect_level_1_slot_parameter_1": Template(
+        CC_LEARN_5_2,
+        """<effect_level_1_slot_parameter_1 deck_set="DJ Effects" deck_id="0" slot_id="1">
+    <translation action_on="any" behaviour="explicit"/>
+</effect_level_1_slot_parameter_1>""",
+        """<effect_level_1_slot_parameter_1 deck_set="DJ Effects" deck_id="0" slot_id="1">
+    <translation action_on="any">
+        <alias name="Default Value" value="0"/>
+        <alias name="60%" value="0"/>
+    </translation>
+</effect_level_1_slot_parameter_1>""",
+        event_type="Control Change",
+        fixed=True,
+    ),
 }
 
-__all__ = ["APP", "TEMPLATES", "Template"]
+__all__ = ["APP", "CC_LEARN_5_2", "TEMPLATES", "Template"]
