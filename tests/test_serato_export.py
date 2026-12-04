@@ -84,6 +84,27 @@ def test_what_cannot_go_to_serato_is_said():
     assert (click.get("deck_id"), click.get("slot_id")) == ("0", "1")
 
 
+def test_the_effect_knob_exports_as_serato_learned_it():
+    """The maintainer's Serato 5.2 learn of an XDJ-XZ knob on the first effect's first knob."""
+    from djmidi.atelier.serato_templates import CC_LEARN_5_2
+
+    [learned] = _real_file(CC_LEARN_5_2).findall("control")
+    surface = model.Surface("FX")
+    knob = surface.add("knob", 0, 0)
+    surface.learn(knob, model.CC, 5, 83)
+    knob.set_function("normal", 3, model.Function("effect_level_1_slot_parameter_1"))
+    pad = surface.add("pad", 1, 0)
+    pad.set_function("normal", 1, model.Function("effect_level_1_slot_parameter_1"))
+    result = serato_export.export(surface)
+    assert result.exported == [("Knob 1", "Effect level 1 slot parameter 1 · as Serato learned it")]
+    assert [why for _name, why in result.skipped] == [
+        "Effect level 1 slot parameter 1: Serato binds it to a knob or fader (control change); this control sends a note"
+    ]
+    exported = ET.fromstring(result.xml()).findall("control")
+    assert len(exported) == serato_export.COPIES
+    assert {_text(c) for c in exported} == {_text(learned)}
+
+
 def test_the_designer_exports_and_reports(tmp_path, monkeypatch):
     from djmidi.gui import surface_designer as gui
 
