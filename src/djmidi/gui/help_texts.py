@@ -569,6 +569,8 @@ SURFACE_DESIGNER: HelpEntry = (
         "takes the message of the next control you touch; <b>Add each control I touch</b> builds the surface as you play.</li>"
         "<li><b>From my live set</b>: pick a recorded live set and a machine; the controls you really used are placed "
         "most used first, each with how often you used it.</li>"
+        "<li><b>From a Serato mapping…</b>: a new surface from a Serato MIDI mapping file, each control with its "
+        "message and functions per deck (the file is only read).</li>"
         "<li><b>Export for Serato…</b>: saves the surface as a Serato DJ Pro MIDI mapping, each binding copied from a real "
         "Serato file, and lists what was left out (SHIFT layer, knobs and faders, functions not seen in a real file yet).</li>"
         "<li><b>Cheat sheet</b>: a printable page of the surface, each control with its function per deck.</li>"

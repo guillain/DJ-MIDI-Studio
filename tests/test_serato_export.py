@@ -122,3 +122,68 @@ def test_the_cheat_sheet_shows_each_function_per_layer_and_deck(tmp_path):
     assert "1 functions can't go to Serato yet" in designer.status_label.text()
     path = designer.make_cheat_sheet(tmp_path / "sheet.html")
     assert "Play" in path.read_text(encoding="utf-8") and opened[0].toLocalFile() == str(path)
+
+
+def test_a_real_serato_mapping_becomes_a_surface_and_exports_back():
+    """The maintainer's 4-deck config: every trigger and click binding survives import → export."""
+    from djmidi import parser
+    from djmidi.atelier import surface_from_serato
+
+    path = ROOT / "data" / "xdj_xz-ddj_xp2-4decks.xml"
+    config = parser.parse_file(path)
+    result = surface_from_serato.surface_from_config(config, "Live")
+    assert result.skipped == [] and len(result.surface.controls) == 64 and result.surface.rows == 8
+
+    def bindings(root):
+        seen = {}
+        for control in root.findall("control"):
+            key = (control.get("channel"), control.get("event_type"), control.get("control"))
+            click = control.find("userio[@event='click']")
+            seen.setdefault(key, sorted((e.tag, e.get("deck_id"), e.get("slot_id")) for e in click))
+        return seen
+
+    exported = serato_export.export(result.surface)
+    assert exported.skipped == []
+    assert bindings(ET.fromstring(exported.xml())) == bindings(ET.parse(path).getroot())
+
+
+def test_what_the_import_leaves_out_is_said():
+    from djmidi import parser
+    from djmidi.atelier import surface_from_serato
+
+    config = parser.parse_string(
+        '<midi app=" 5.1.0.25">'
+        '<control channel="1" event_type="Note On" control="5"><userio event="click">'
+        '<play deck_set="Default" deck_id="0" slot_id="0"><translation action_on="press" behaviour="toggle"/></play>'
+        '<sync deck_set="Default" deck_id="0" slot_id="0"><translation action_on="any" behaviour="explicit"/></sync>'
+        '<play deck_set="Default" deck_id="7" slot_id="0"><translation action_on="any"/></play>'
+        "</userio><case><condition><modifier_1 operator=\"equal\" cmp_value=\"on\"/></condition>"
+        '<userio event="click"><sync deck_set="Default" deck_id="0" slot_id="0"><translation action_on="any"/></sync>'
+        "</userio></case></control>"
+        '<control channel="1" event_type="Pitch Bend" control="0"/>'
+        "</midi>"
+    )
+    result = surface_from_serato.surface_from_config(config, "T")
+    [pad] = result.surface.controls
+    assert pad.function("normal", 1) == model.Function("play") and pad.message() == (model.NOTE, 1, 5)
+    reasons = " | ".join(why for _name, why in result.skipped)
+    for words in ("second function", "deck_id 7", "layer (case)", "Pitch Bend"):
+        assert words in reasons
+
+
+def test_the_designer_reads_a_serato_mapping(tmp_path, monkeypatch):
+    from djmidi.gui import surface_designer as gui
+
+    reports = []
+    monkeypatch.setattr(gui, "show_list", lambda *args, **kwargs: reports.append(args))
+    source = ROOT / "data" / "xdj_xz-ddj_xp2-4decks.xml"
+    before = source.read_bytes()
+    designer = gui.SurfaceDesigner(directory=lambda: tmp_path)
+    surface = designer.from_serato_mapping(source)
+    assert surface.name == "xdj_xz-ddj_xp2-4decks" and designer.surface.name == surface.name and not reports
+    assert "64 controls read" in designer.touch_label.text() and source.read_bytes() == before
+    assert designer.canvas.height() >= designer.canvas.cell_rect(0, 7).bottom()  # all 8 rows drawn
+    assert designer.from_serato_mapping(source).name == "xdj_xz-ddj_xp2-4decks 2"
+    broken = tmp_path / "broken.xml"
+    broken.write_text("<midi", encoding="utf-8")
+    assert designer.from_serato_mapping(broken) is None and "Could not read" in designer.touch_label.text()

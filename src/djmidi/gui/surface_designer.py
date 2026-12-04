@@ -5,6 +5,9 @@ Controllers folder."""
 
 from __future__ import annotations
 
+import shutil
+import tempfile
+import xml.etree.ElementTree as ET
 from collections.abc import Callable
 from pathlib import Path
 
@@ -40,8 +43,13 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from djmidi import function_names, user_paths
-from djmidi.atelier import serato_export, surface_from_set, surface_sheet
+from djmidi import file_locations, function_names, parser, user_paths
+from djmidi.atelier import (
+    serato_export,
+    surface_from_serato,
+    surface_from_set,
+    surface_sheet,
+)
 from djmidi.atelier import surface as model
 from djmidi.atelier.serato_templates import TEMPLATES as SERATO_TEMPLATES
 from djmidi.gui import help_texts
@@ -172,6 +180,7 @@ class SurfaceCanvas(QWidget):
         self.surface = surface
         self.select(None)
         self.updateGeometry()
+        self.resize(self.sizeHint())  # in a scroll area: a taller surface scrolls
         self.update()
 
     def sizeHint(self) -> QSize:
@@ -381,6 +390,11 @@ class SurfaceDesigner(QWidget):
         self.live_menu = QMenu(self.live_button)
         self.live_menu.aboutToShow.connect(self._fill_live_menu)
         self.live_button.setMenu(self.live_menu)
+        self.serato_import_button = chip(QPushButton(self.tr("From a Serato mapping…")), "import")
+        self.serato_import_button.setToolTip(
+            self.tr("A new surface from a Serato MIDI mapping file: each control with its message and functions")
+        )
+        self.serato_import_button.clicked.connect(lambda: self.from_serato_mapping())
         self.serato_button = chip(QPushButton(self.tr("Export for Serato…")), "export")
         self.serato_button.setToolTip(
             self.tr("Save this surface as a Serato DJ Pro MIDI mapping file, with a report of what went in")
@@ -413,6 +427,7 @@ class SurfaceDesigner(QWidget):
         top.addWidget(self.name_edit)
         top.addWidget(self.new_button)
         top.addWidget(self.live_button)
+        top.addWidget(self.serato_import_button)
         top.addWidget(self.serato_button)
         top.addWidget(self.sheet_button)
         layers = QWidget()
@@ -688,13 +703,58 @@ class SurfaceDesigner(QWidget):
                 QApplication.restoreOverrideCursor()
         return cached
 
-    def from_live_set(self, path: Path, machine: str) -> model.Surface:
-        """A new surface of `machine`'s controls from the set at `path`, opened."""
+    def _unique_name(self, base: str) -> str:
         taken = {s.name for s in self._surfaces}
-        base = self.tr("{machine} · live {date}").format(machine=machine, date=surface_from_set.set_date(path))
         name, n = base, 2
         while name in taken:
             name, n = f"{base} {n}", n + 1
+        return name
+
+    def from_serato_mapping(self, path: Path | None = None) -> model.Surface | None:
+        """A new surface read from a Serato mapping (read from a copy, never changed)."""
+        if path is None:
+            folders = [f for f in file_locations.software_mapping_dirs("serato") if f.is_dir()]
+            chosen, _ = QFileDialog.getOpenFileName(
+                self,
+                self.tr("From a Serato mapping"),
+                str(folders[0]) if folders else str(Path.home()),
+                self.tr("Serato MIDI mapping (*.xml)"),
+            )
+            if not chosen:
+                return None
+            path = Path(chosen)
+        try:
+            with tempfile.TemporaryDirectory() as folder:
+                copy = Path(folder) / path.name
+                shutil.copy2(path, copy)
+                config = parser.parse_file(copy)
+        except (OSError, ValueError, ET.ParseError) as error:
+            self.touch_label.setText(self.tr("Could not read {file}: {error}").format(file=path.name, error=error))
+            return None
+        result = surface_from_serato.surface_from_config(config, self._unique_name(path.stem), translator("SeratoImport"))
+        surface = result.surface
+        model.save(surface, self.directory())
+        self.reload(select=surface.name)
+        self.touch_label.setText(
+            self.tr("{count} controls read from {file}; {left} bindings left out.").format(
+                count=len(surface.controls), file=path.name, left=len(result.skipped)
+            )
+        )
+        if result.skipped:
+            show_list(
+                self,
+                self.tr("From a Serato mapping"),
+                self.tr("{count} bindings were not read:").format(count=len(result.skipped)),
+                [self.tr("Control"), self.tr("Why")],
+                result.skipped,
+            )
+        return surface
+
+    def from_live_set(self, path: Path, machine: str) -> model.Surface:
+        """A new surface of `machine`'s controls from the set at `path`, opened."""
+        name = self._unique_name(
+            self.tr("{machine} · live {date}").format(machine=machine, date=surface_from_set.set_date(path))
+        )
         surface = surface_from_set.surface_from_set(self._analyse(path), machine, name, translator("Surface"))
         model.save(surface, self.directory())
         self.reload(select=name)

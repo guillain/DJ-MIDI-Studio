@@ -14,6 +14,7 @@
 - [Use your real controller](#use-your-real-controller)
 - [Start from my live set](#start-from-my-live-set)
 - [Where it is kept](#where-it-is-kept)
+- [Start from a Serato mapping](#start-from-a-serato-mapping)
 - [Export for Serato](#export-for-serato)
 - [Cheat sheet](#cheat-sheet)
 - [What comes next](#what-comes-next)
@@ -104,6 +105,19 @@ did with it. Give each control its function, starting with the busiest.
 Every change is saved at once, one file per surface, in the **Controllers**
 folder of your [workspace](workspace.md) (`<name>.surface.json`). Controller
 profiles in the same folder are not affected.
+
+## Start from a Serato mapping
+
+Click **From a Serato mapping…** and pick a Serato MIDI mapping file (Serato
+keeps them in `Music/_Serato_/MIDI/Xml`). A new surface opens with one
+control per message of the file (its nine or ten copies count once), each
+with its functions per deck. The file is only read, from a copy: nothing in
+it changes. Change what you like, then **Export for Serato…** writes a new
+file.
+
+Not read yet, and listed when you open the file: bindings inside a layer
+(`<case>`, such as SHIFT), a second function on the same deck, and pitch
+bends.
 
 ## Export for Serato
 
