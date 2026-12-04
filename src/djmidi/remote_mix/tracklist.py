@@ -19,14 +19,16 @@ from __future__ import annotations
 
 import logging
 import os
+import time
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
-from djmidi.library import history
+from djmidi.library import history, serato_master
 
 _LOGGER = logging.getLogger(__name__)
+LIBRARY_EVERY = 15.0  # seconds between two copies of Serato's library database
 
 MESSAGE_KIND = "trk"
 RESEND_EVERY = 20  # dialog ticks (250 ms): own rows again every 5 s
@@ -146,6 +148,8 @@ def watchable_folder(folder: str | os.PathLike[str]) -> tuple[str, Path] | None:
     """(source, folder of history files) for a Serato or Traktor history folder."""
     path = Path(folder)
     source = history.detect_source(path)
+    if source == history.SOURCE_SERATO and serato_master.is_library(path):
+        return source, path
     if source == history.SOURCE_SERATO and (path / "Sessions").is_dir():
         path = path / "Sessions"
     return (source, path) if source in _PATTERNS else None
@@ -159,11 +163,16 @@ class HistoryWatcher:
         self.since = since
         self._mtimes: dict[Path, int] = {}
         self._seen: set[tuple[str, float | None]] = set()
+        self._library_keys: dict[Path, tuple[int, ...]] = {}
+        self._library_read: dict[Path, float] = {}
         self.error: str | None = None
 
     def poll(self) -> list[history.PlayedEntry]:
         found = []
         for source, folder in self.folders.items():
+            if source == history.SOURCE_SERATO and serato_master.is_library(folder):
+                found.extend(self._poll_serato_library(folder))
+                continue
             newest = _newest(folder, _PATTERNS[source])
             if newest is None:
                 continue
@@ -188,6 +197,35 @@ class HistoryWatcher:
                     found.append(entry)
         found.sort(key=lambda entry: entry.played_at)
         return found
+
+    def _poll_serato_library(self, folder: Path) -> list[history.PlayedEntry]:
+        """Serato DJ Pro 4+: a copy of its library database, read again only when Serato wrote it,
+        at most every `LIBRARY_EVERY` seconds (the file is tens of megabytes)."""
+        key = serato_master.change_key(folder)
+        now = time.monotonic()
+        if self._library_keys.get(folder) == key or now - self._library_read.get(folder, -LIBRARY_EVERY) < LIBRARY_EVERY:
+            return []
+        self._library_read[folder] = now
+        try:
+            entries = history.serato_library_entries(folder, self.since)
+        except serato_master.SeratoLibraryError as exc:
+            self.error = str(exc)
+            _LOGGER.warning("History not read from %s: %s", folder, exc)
+            return []
+        self.error = None
+        self._library_keys[folder] = key
+        return [entry for entry in entries if _is_new(self, entry)]
+
+
+def _is_new(watcher: HistoryWatcher, entry: history.PlayedEntry) -> bool:
+    at = entry.played_at
+    if not entry.played or at is None or at < watcher.since:
+        return False
+    key = (entry.path, at.timestamp())
+    if key in watcher._seen:
+        return False
+    watcher._seen.add(key)
+    return True
 
 
 def _newest(folder: Path, pattern: str) -> Path | None:
