@@ -121,8 +121,10 @@ out, for now:
 - knobs, encoders and faders: every real binding is a note so far;
 - a second deck on the same control: the first deck set is kept.
 
-The file has not been tried in Serato yet: check each control once in
-Serato before playing live with it.
+Each control is written nine times, as Serato DJ Pro 5.1 saves its own
+files. An exported file was loaded in Serato 5.1 and drove it (hot cues,
+Play/Pause). Still, check each control once in Serato before playing live
+with it.
 
 ## Cheat sheet
 
