@@ -105,6 +105,41 @@ def test_the_effect_knob_exports_as_serato_learned_it():
     assert {_text(c) for c in exported} == {_text(learned)}
 
 
+def _without_outputs(element: ET.Element) -> str:
+    element = copy.deepcopy(element)
+    for parent in [element, *element.iter("case")]:
+        for userio in parent.findall("userio[@event='output']"):
+            parent.remove(userio)
+    return _text(element)
+
+
+def test_the_shift_layer_exports_as_serato_saved_and_played_it():
+    """A pad held as Modifier 1 turned another pad's hot cue 1 into Play on a DDJ-XP2 in Serato 5.2."""
+    from djmidi.atelier.serato_templates import SHIFT_5_2
+
+    real = {c.get("control"): c for c in _real_file(SHIFT_5_2).findall("control")}
+    surface = model.Surface("SHIFT")
+    shift = surface.add("pad", 0, 0)
+    surface.learn(shift, model.NOTE, 1, 60)
+    shift.set_function("normal", 1, model.Function("modifier_1"))
+    pad = surface.add("pad", 1, 0)
+    surface.learn(pad, model.NOTE, 1, 61)
+    pad.set_function("normal", 1, model.Function("cue_point", 0))
+    pad.set_function("shift", 1, model.Function("play"))
+    result = serato_export.export(surface)
+    assert result.skipped == []
+    assert ("Pad 2", "Play · deck 1 · with SHIFT held") in result.exported
+    exported = ET.fromstring(result.xml()).findall("control")
+    assert len(exported) == serato_export.COPIES * 2
+    by_note = {c.get("control"): c for c in exported}
+    assert _text(by_note["60"]) == _text(real["60"])
+    assert _without_outputs(by_note["61"]) == _without_outputs(real["61"])
+    # without a SHIFT button the layer is left out, with the way to fix it
+    shift.set_function("normal", 1, None)
+    reasons = [why for _name, why in serato_export.export(surface).skipped]
+    assert reasons == ["Play on SHIFT: first give one button the function Modifier 1, it becomes SHIFT in Serato"]
+
+
 def test_the_designer_exports_and_reports(tmp_path, monkeypatch):
     from djmidi.gui import surface_designer as gui
 

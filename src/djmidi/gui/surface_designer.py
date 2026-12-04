@@ -51,7 +51,6 @@ from djmidi.atelier import (
     surface_sheet,
 )
 from djmidi.atelier import surface as model
-from djmidi.atelier.serato_templates import TEMPLATES as SERATO_TEMPLATES
 from djmidi.gui import help_texts
 from djmidi.gui.action_groups import FlowLayout, chip
 from djmidi.gui.help_button import help_button
@@ -787,12 +786,7 @@ class SurfaceDesigner(QWidget):
 
     def _refresh_status(self) -> None:
         lines = self.surface.status(translator("Surface"))
-        not_for_serato = sum(
-            1
-            for control in self.surface.controls
-            for key, function in control.functions.items()
-            if function.tag not in SERATO_TEMPLATES or key.startswith("shift/") or control.event_type != model.NOTE
-        )
+        not_for_serato = len(serato_export.export(self.surface).skipped)
         if not_for_serato:
             lines.append(
                 (
