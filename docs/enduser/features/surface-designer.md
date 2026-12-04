@@ -128,11 +128,14 @@ and deck, or **Left out** with the reason.
 
 Every binding is copied from a real Serato file: your own MIDI Learn in
 Serato DJ Pro 5.1 (Play, Sync, hot cues) and a real Serato 4.0 mapping
-(loops, loop rolls). Only those functions can be exported today. Also left
-out, for now:
+(loops, loop rolls), plus a knob learned in Serato DJ Pro 5.2: the first
+knob of the first effect (**Effect level 1 slot parameter 1**), written exactly
+as Serato learned it, whatever the deck. Only those functions can be exported
+today. Also left out, for now:
 
 - the **SHIFT** layer: no real file shows yet how Serato saves one;
-- knobs, encoders and faders: every real binding is a note so far;
+- other functions on knobs, encoders and faders: their real bindings are
+  notes; and the effect knob on a button, since Serato binds it to a knob;
 - a second deck on the same control: the first deck set is kept.
 
 Each control is written nine times, as Serato DJ Pro 5.1 saves its own
