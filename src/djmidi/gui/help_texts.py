@@ -138,6 +138,22 @@ HARDWARE_SESSION: HelpEntry = (
     "hardware-session.md",
 )
 
+SERATO_CHECK: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "Check a Serato Export"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "Tries in Serato what <b>Export for Serato</b> writes, one function at a time, on the virtual bus.<ul>"
+        "<li>Save your own MIDI preset in Serato first.</li>"
+        "<li><b>Put the test preset in Serato</b> writes djmidi-check.xml into Serato's MIDI folder (only that "
+        "file). In Serato: Setup → MIDI, enable the bus and load djmidi-check.</li>"
+        "<li>For each check, prepare what is asked, click <b>Start</b> and look at Serato: the message leaves "
+        "after a countdown. Then answer <b>It worked</b> or <b>It didn't</b>.</li></ul>"
+        "Answers are saved in the Logs folder of your workspace. A SHIFT layer and MIDI Learn of a knob "
+        "can't be checked from the bus: try them with your controller.",
+    ),
+    "hardware-session.md",
+)
+
 SERATO_LEARN: HelpEntry = (
     QT_TRANSLATE_NOOP("HelpTexts", "Serato MIDI Learn"),
     QT_TRANSLATE_NOOP(

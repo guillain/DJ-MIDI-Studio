@@ -3297,6 +3297,14 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>Les vérifications dont le projet a encore besoin sur de vrais contrôleurs et logiciels DJ, en une seule liste. Choisissez une vérification et suivez ses étapes.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Démarrer la capture&lt;/b&gt; enregistre ce qu&apos;envoie le contrôleur pendant que vous appuyez ou tournez ce que demande la vérification ; la ligne sous la capture indique la source avec laquelle elle concorde.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Réussi&lt;/b&gt;, &lt;b&gt;Échec&lt;/b&gt; ou &lt;b&gt;Passer&lt;/b&gt; note la vérification ; la note garde ce que vous avez vu.&lt;/li&gt;&lt;/ul&gt;Tout est enregistré au fur et à mesure dans le dossier Exports de l&apos;espace de travail. &lt;b&gt;Copier le rapport&lt;/b&gt; ou &lt;b&gt;Enregistrer le rapport…&lt;/b&gt; donne les résultats en Markdown pour l&apos;issue que nomme chaque vérification ; l&apos;application n&apos;envoie rien.</translation>
     </message>
     <message>
+        <source>Check a Serato Export</source>
+        <translation>Vérifier un export Serato</translation>
+    </message>
+    <message>
+        <source>Tries in Serato what &lt;b&gt;Export for Serato&lt;/b&gt; writes, one function at a time, on the virtual bus.&lt;ul&gt;&lt;li&gt;Save your own MIDI preset in Serato first.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Put the test preset in Serato&lt;/b&gt; writes djmidi-check.xml into Serato&apos;s MIDI folder (only that file). In Serato: Setup → MIDI, enable the bus and load djmidi-check.&lt;/li&gt;&lt;li&gt;For each check, prepare what is asked, click &lt;b&gt;Start&lt;/b&gt; and look at Serato: the message leaves after a countdown. Then answer &lt;b&gt;It worked&lt;/b&gt; or &lt;b&gt;It didn&apos;t&lt;/b&gt;.&lt;/li&gt;&lt;/ul&gt;Answers are saved in the Logs folder of your workspace. A SHIFT layer and MIDI Learn of a knob can&apos;t be checked from the bus: try them with your controller.</source>
+        <translation>Essaie dans Serato ce qu&apos;écrit &lt;b&gt;Exporter pour Serato&lt;/b&gt;, une fonction à la fois, sur le bus virtuel.&lt;ul&gt;&lt;li&gt;Enregistrez d&apos;abord votre propre preset MIDI dans Serato.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Mettre le preset de test dans Serato&lt;/b&gt; écrit djmidi-check.xml dans le dossier MIDI de Serato (ce fichier seulement). Dans Serato : Setup → MIDI, activez le bus et chargez djmidi-check.&lt;/li&gt;&lt;li&gt;Pour chaque vérification, préparez ce qui est demandé, cliquez sur &lt;b&gt;Démarrer&lt;/b&gt; et regardez Serato : le message part après un compte à rebours. Répondez ensuite &lt;b&gt;Ça a marché&lt;/b&gt; ou &lt;b&gt;Ça n&apos;a pas marché&lt;/b&gt;.&lt;/li&gt;&lt;/ul&gt;Les réponses sont enregistrées dans le dossier Logs de votre espace de travail. Une couche SHIFT et le MIDI Learn d&apos;un potard ne se vérifient pas depuis le bus : essayez-les avec votre contrôleur.</translation>
+    </message>
+    <message>
         <source>Serato MIDI Learn</source>
         <translation>MIDI Learn Serato</translation>
     </message>
@@ -5614,6 +5622,14 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     <message>
         <source>Teach Serato the notes this app&apos;s macros send on the IAC bus, one function at a time.</source>
         <translation>Apprendre à Serato les notes que les macros de l&apos;app envoient sur le bus IAC, une fonction à la fois.</translation>
+    </message>
+    <message>
+        <source>Check a Serato &amp;Export...</source>
+        <translation>Vérifier un &amp;export Serato...</translation>
+    </message>
+    <message>
+        <source>Try what Export for Serato writes in Serato: hot cues, Play, Sync, an FX knob, one by one.</source>
+        <translation>Essayer dans Serato ce qu&apos;écrit Exporter pour Serato : hot cues, Play, Sync, un potard d&apos;effet, un par un.</translation>
     </message>
     <message>
         <source>&amp;Record a Live Set</source>
@@ -11348,6 +11364,168 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>(No textual changes)</source>
         <translation>(Aucune modification du texte)</translation>
+    </message>
+</context>
+<context>
+    <name>SeratoCheck</name>
+    <message>
+        <source>Hot cue 1 · deck 1</source>
+        <translation>Hot cue 1 · platine 1</translation>
+    </message>
+    <message>
+        <source>Load a track on deck 1, set hot cue 1, stop playback and move the playhead away from it.</source>
+        <translation>Chargez un morceau sur la platine 1, posez le hot cue 1, arrêtez la lecture et déplacez la tête de lecture ailleurs.</translation>
+    </message>
+    <message>
+        <source>Deck 1 jumps to hot cue 1.</source>
+        <translation>La platine 1 saute au hot cue 1.</translation>
+    </message>
+    <message>
+        <source>Hot cue 3 · deck 1</source>
+        <translation>Hot cue 3 · platine 1</translation>
+    </message>
+    <message>
+        <source>Set hot cue 3 on deck 1, somewhere else than the playhead.</source>
+        <translation>Posez le hot cue 3 sur la platine 1, ailleurs que sous la tête de lecture.</translation>
+    </message>
+    <message>
+        <source>Deck 1 jumps to hot cue 3.</source>
+        <translation>La platine 1 saute au hot cue 3.</translation>
+    </message>
+    <message>
+        <source>Play/Pause · deck 1</source>
+        <translation>Lecture/Pause · platine 1</translation>
+    </message>
+    <message>
+        <source>Keep a track on deck 1, stopped.</source>
+        <translation>Gardez un morceau sur la platine 1, à l&apos;arrêt.</translation>
+    </message>
+    <message>
+        <source>Deck 1 starts playing (sent again, it pauses).</source>
+        <translation>La platine 1 démarre (renvoyé, elle se met en pause).</translation>
+    </message>
+    <message>
+        <source>Sync · deck 1</source>
+        <translation>Sync · platine 1</translation>
+    </message>
+    <message>
+        <source>Play a track on deck 2 with another BPM than deck 1&apos;s track (Sync off on both).</source>
+        <translation>Lancez sur la platine 2 un morceau d&apos;un autre BPM que celui de la platine 1 (Sync coupé sur les deux).</translation>
+    </message>
+    <message>
+        <source>Deck 1 takes deck 2&apos;s BPM and its SYNC lights.</source>
+        <translation>La platine 1 prend le BPM de la platine 2 et son SYNC s&apos;allume.</translation>
+    </message>
+    <message>
+        <source>FX 1 first knob</source>
+        <translation>Premier potard de FX 1</translation>
+    </message>
+    <message>
+        <source>Show the FX panel, put an effect in the first slot of FX 1 and turn it on.</source>
+        <translation>Affichez le panneau FX, mettez un effet dans le premier emplacement de FX 1 et activez-le.</translation>
+    </message>
+    <message>
+        <source>The first knob of FX 1 turns all the way up and back down, twice.</source>
+        <translation>Le premier potard de FX 1 monte à fond puis redescend, deux fois.</translation>
+    </message>
+</context>
+<context>
+    <name>SeratoCheckDialog</name>
+    <message>
+        <source>Check a Serato Export</source>
+        <translation>Vérifier un export Serato</translation>
+    </message>
+    <message>
+        <source>Tries what Export for Serato writes in Serato itself, one function at a time. Save your own MIDI preset in Serato first: loading the test preset replaces Serato&apos;s MIDI settings until you load yours again.</source>
+        <translation>Essaie dans Serato même ce qu&apos;écrit Exporter pour Serato, une fonction à la fois. Enregistrez d&apos;abord votre propre preset MIDI dans Serato : charger le preset de test remplace les réglages MIDI de Serato jusqu&apos;à ce que vous rechargiez le vôtre.</translation>
+    </message>
+    <message>
+        <source>Put the test preset in Serato</source>
+        <translation>Mettre le preset de test dans Serato</translation>
+    </message>
+    <message>
+        <source>Writes {file} into Serato&apos;s MIDI folder; nothing else there is touched</source>
+        <translation>Écrit {file} dans le dossier MIDI de Serato ; rien d&apos;autre n&apos;y est touché</translation>
+    </message>
+    <message>
+        <source>Then in Serato: Setup → MIDI, enable the bus below and load the preset {name}.</source>
+        <translation>Puis dans Serato : Setup → MIDI, activez le bus ci-dessous et chargez le preset {name}.</translation>
+    </message>
+    <message>
+        <source>Bus:</source>
+        <translation>Bus :</translation>
+    </message>
+    <message>
+        <source>Start</source>
+        <translation>Démarrer</translation>
+    </message>
+    <message>
+        <source>Starts the countdown, then sends this check to Serato on the bus</source>
+        <translation>Lance le compte à rebours, puis envoie cette vérification à Serato sur le bus</translation>
+    </message>
+    <message>
+        <source>It worked</source>
+        <translation>Ça a marché</translation>
+    </message>
+    <message>
+        <source>It didn&apos;t</source>
+        <translation>Ça n&apos;a pas marché</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fermer</translation>
+    </message>
+    <message>
+        <source>Could not write into {folder}: {error}. Is Serato DJ Pro installed?</source>
+        <translation>Impossible d&apos;écrire dans {folder} : {error}. Serato DJ Pro est-il installé ?</translation>
+    </message>
+    <message>
+        <source>✓ {file} is in Serato&apos;s MIDI folder. In Serato: Setup → MIDI, enable the bus {port} and load the preset {name}, then start the first check.</source>
+        <translation>✓ {file} est dans le dossier MIDI de Serato. Dans Serato : Setup → MIDI, activez le bus {port} et chargez le preset {name}, puis lancez la première vérification.</translation>
+    </message>
+    <message>
+        <source>Check {number} of {count}: {name}</source>
+        <translation>Vérification {number} sur {count} : {name}</translation>
+    </message>
+    <message>
+        <source>Prepare in Serato: {text}</source>
+        <translation>À préparer dans Serato : {text}</translation>
+    </message>
+    <message>
+        <source>Expected: {text}</source>
+        <translation>Attendu : {text}</translation>
+    </message>
+    <message>
+        <source>No MIDI output: turn the IAC bus on in Audio MIDI Setup, then reopen.</source>
+        <translation>Aucune sortie MIDI : activez le bus IAC dans Configuration audio et MIDI, puis rouvrez.</translation>
+    </message>
+    <message>
+        <source>{works} of {count} checks work in Serato</source>
+        <translation>{works} vérification(s) sur {count} marchent dans Serato</translation>
+    </message>
+    <message>
+        <source>Look at Serato: sent in {seconds} s</source>
+        <translation>Regardez Serato : envoi dans {seconds} s</translation>
+    </message>
+    <message>
+        <source>Could not send to {port}: {error}</source>
+        <translation>Impossible d&apos;envoyer vers {port} : {error}</translation>
+    </message>
+    <message>
+        <source>Turning the knob…</source>
+        <translation>Le potard tourne…</translation>
+    </message>
+    <message>
+        <source>Sent. Did Serato do it? {text}</source>
+        <translation>Envoyé. Serato l&apos;a-t-il fait ? {text}</translation>
+    </message>
+    <message>
+        <source>Send again</source>
+        <translation>Renvoyer</translation>
+    </message>
+    <message>
+        <source>Last check done. Load your own MIDI preset again in Serato. Results: {file}</source>
+        <translation>Dernière vérification faite. Rechargez votre propre preset MIDI dans Serato. Résultats : {file}</translation>
     </message>
 </context>
 <context>

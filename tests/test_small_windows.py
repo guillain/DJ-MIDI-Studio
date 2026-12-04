@@ -285,6 +285,17 @@ def _serato_learn():
     return SeratoLearnDialog(["IAC Driver Bus 1"], send=lambda **_kw: None)
 
 
+def _serato_check():
+    import tempfile
+    from pathlib import Path
+
+    from djmidi.gui.serato_check_dialog import SeratoCheckDialog
+
+    folder = Path(tempfile.mkdtemp())
+    return SeratoCheckDialog(["IAC Driver Bus 1"], send=lambda **_kw: None, serato_folder=folder,
+                             results_folder=lambda: folder)
+
+
 def _profile_check():
     from djmidi.gui.profile_check_dialog import ProfileCheckDialog
 
@@ -526,6 +537,7 @@ WINDOWS = {
     "profile check": _profile_check,
     "hardware session": _hardware_session,
     "serato learn": _serato_learn,
+    "serato check": _serato_check,
     "route transform": _route_transform,
     "deck copy": _deck_copy,
     "snapshots": _snapshots,
