@@ -20,6 +20,13 @@ each one against its file):
   ``deck_id``/``slot_id`` say which effect and knob, not a deck: the template is
   written as learned (``fixed``) and only on a control sending a control change.
 
+- ``data/serato/serato-5.2-shift.xml.zip``: a SHIFT layer (2026-12-04) written
+  by hand after DJ TechTools' 2018 articles, loaded in Serato DJ Pro 5.2, which
+  saved it back in this form (nine copies, the ``deck_set``/``deck_id``/``slot_id``
+  and output blocks added by Serato); played on a DDJ-XP2: one pad held as
+  ``modifier_1`` turned the other pad's hot cue 1 into Play. (From the IAC bus
+  the modifier never turned on.) `SHIFT_CONDITION` is its ``<case>`` test.
+
 That learn also fixes the numbering: deck 1 is ``deck_id="0"``, hot cue 1 is
 ``cue_point`` ``slot_id="0"``. A function missing here has no real binding
 to copy and is not exported.
@@ -32,6 +39,10 @@ from dataclasses import dataclass
 LEARN_5_1 = "data/serato/serato-5.1-iac-learn.xml.zip"
 LIVE_4_0 = "data/xdj_xz-ddj_xp2-4decks.xml"
 CC_LEARN_5_2 = "data/serato/serato-5.2-cc-learn.xml.zip"
+SHIFT_5_2 = "data/serato/serato-5.2-shift.xml.zip"
+SHIFT_TAG = "modifier_1"
+# The attributes of the <modifier_1> test in each <case> of that file; cmp_value "off" or "on" is added.
+SHIFT_CONDITION = {"deck_set": "Default", "deck_id": "0", "slot_id": "0", "operator": "equal"}
 
 # The <midi app="..."> of the newest real file (the 5.1 learn).
 APP = " 5.1.0.25"
@@ -108,6 +119,19 @@ TEMPLATES: dict[str, Template] = {
     <translation action_on="press" behaviour="toggle"/>
 </codfather_fx>""",
     ),
+    SHIFT_TAG: Template(
+        SHIFT_5_2,
+        """<modifier_1 deck_set="Default" deck_id="0" slot_id="0">
+    <translation action_on="any" behaviour="explicit"/>
+</modifier_1>""",
+        """<modifier_1 deck_set="Default" deck_id="0" slot_id="0">
+    <translation action_on="any">
+        <alias name="on" value="127"/>
+        <alias name="off" value="0"/>
+    </translation>
+</modifier_1>""",
+        fixed=True,
+    ),
     "effect_level_1_slot_parameter_1": Template(
         CC_LEARN_5_2,
         """<effect_level_1_slot_parameter_1 deck_set="DJ Effects" deck_id="0" slot_id="1">
@@ -124,4 +148,4 @@ TEMPLATES: dict[str, Template] = {
     ),
 }
 
-__all__ = ["APP", "CC_LEARN_5_2", "TEMPLATES", "Template"]
+__all__ = ["APP", "CC_LEARN_5_2", "SHIFT_5_2", "SHIFT_CONDITION", "SHIFT_TAG", "TEMPLATES", "Template"]

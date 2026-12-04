@@ -9,7 +9,9 @@ trigger; Serato 4.0 files have ten).
 
 Left out, and said in `ExportResult.skipped`:
 
-- the SHIFT layer: none of the real files shows how Serato saves one;
+- the SHIFT layer while no button has the function Modifier 1 (SHIFT): it is
+  written as Serato 5.2 saved and played it (`serato_templates.SHIFT_5_2`), a
+  ``<case>`` per layer testing ``modifier_1``;
 - a function on the other message type than its real binding (Play, hot cues… are
   notes; the effect knob is a control change, written as learned);
 - a function with no real binding to copy;
@@ -28,13 +30,16 @@ from dataclasses import dataclass, field
 
 from djmidi import function_names, parser
 from djmidi.atelier import surface as model
-from djmidi.atelier.serato_templates import APP, TEMPLATES
+from djmidi.atelier.serato_templates import APP, SHIFT_CONDITION, SHIFT_TAG, TEMPLATES
 from djmidi.i18n import QT_TRANSLATE_NOOP, Translate, untranslated
-from djmidi.model import Control, MappingElement, MidiConfig, UserIO
+from djmidi.model import Case, Condition, Control, MappingElement, MidiConfig, UserIO
 
 COPIES = 9  # copies of each trigger in a file Serato DJ Pro 5.1 saved
 
-_SHIFT = QT_TRANSLATE_NOOP("SeratoExport", "{function} on SHIFT: no real Serato file shows how it saves a SHIFT layer yet")
+_NO_SHIFT_BUTTON = QT_TRANSLATE_NOOP(
+    "SeratoExport", "{function} on SHIFT: first give one button the function Modifier 1, it becomes SHIFT in Serato"
+)
+_WITH_SHIFT = QT_TRANSLATE_NOOP("SeratoExport", "{what} · with SHIFT held")
 _CC = QT_TRANSLATE_NOOP(
     "SeratoExport", "{function}: this control sends a control change; the real Serato binding of it is a note"
 )
@@ -77,43 +82,77 @@ def _label(function: model.Function, translate: Translate) -> str:
     return function_names.function_label(function.tag, slot, translate)
 
 
+def _layer(
+    control: model.SurfaceControl, layer: str, result: ExportResult, translate: Translate
+) -> list[UserIO]:
+    """The bindings of one layer of `control` (its first deck set), the rest said in `result`."""
+    kept: int | None = None
+    userios: list[UserIO] = []
+    for deck in model.DECKS:
+        function = control.function(layer, deck)
+        if function is None:
+            continue
+        label = _label(function, translate)
+        template = TEMPLATES.get(function.tag)
+        if template is None:
+            result.skipped.append((control.name, translate(_UNKNOWN).format(function=label)))
+        elif control.event_type != template.event_type:
+            why = _NEEDS_CC if template.event_type == model.CC else _CC
+            result.skipped.append((control.name, translate(why).format(function=label)))
+        elif kept is not None:
+            why = translate(_SECOND_DECK).format(function=label, deck=deck, kept=kept)
+            result.skipped.append((control.name, why))
+        else:
+            kept = deck
+            fixed = template.fixed
+            userios = [UserIO("click", [_element(template.click, deck, function.slot, fixed)])]
+            if template.output:
+                userios.append(UserIO("output", [_element(template.output, deck, function.slot, fixed)]))
+            what = translate(_EXPORTED_AS_LEARNED if fixed else _EXPORTED).format(function=label, deck=deck)
+            if layer == "shift":
+                what = translate(_WITH_SHIFT).format(what=what)
+            result.exported.append((control.name, what))
+    return userios
+
+
+def _shift_case(cmp_value: str, userios: list[UserIO]) -> Case:
+    return Case([Condition(SHIFT_TAG, {**SHIFT_CONDITION, "cmp_value": cmp_value})], userios)
+
+
+def has_shift_button(surface: model.Surface) -> bool:
+    return any(
+        (function := control.function("normal", deck)) is not None and function.tag == SHIFT_TAG
+        for control in surface.controls
+        if control.event_type == model.NOTE
+        for deck in model.DECKS
+    )
+
+
 def export(surface: model.Surface, translate: Translate = untranslated) -> ExportResult:
     """The surface as a Serato mapping, and what was left out."""
     result = ExportResult(MidiConfig(app_version=APP))
+    shift_button = has_shift_button(surface)
     for control in sorted(surface.controls, key=lambda c: (c.row, c.column)):
-        kept: int | None = None
-        for deck in model.DECKS:
-            shifted = control.function("shift", deck)
-            if shifted is not None:
-                label = _label(shifted, translate)
-                result.skipped.append((control.name, translate(_SHIFT).format(function=label)))
-            function = control.function("normal", deck)
-            if function is None:
-                continue
-            label = _label(function, translate)
-            template = TEMPLATES.get(function.tag)
-            if template is None:
-                result.skipped.append((control.name, translate(_UNKNOWN).format(function=label)))
-            elif control.event_type != template.event_type:
-                why = _NEEDS_CC if template.event_type == model.CC else _CC
-                result.skipped.append((control.name, translate(why).format(function=label)))
-            elif kept is not None:
-                why = translate(_SECOND_DECK).format(function=label, deck=deck, kept=kept)
-                result.skipped.append((control.name, why))
-            else:
-                kept = deck
-                fixed = template.fixed
-                userios = [UserIO("click", [_element(template.click, deck, function.slot, fixed)])]
-                if template.output:
-                    userios.append(UserIO("output", [_element(template.output, deck, function.slot, fixed)]))
-                result.config.controls.append(
-                    Control(str(control.channel), template.event_type, str(control.number), userios=userios)
-                )
-                what = translate(_EXPORTED_AS_LEARNED if fixed else _EXPORTED).format(function=label, deck=deck)
-                result.exported.append((control.name, what))
+        normal = _layer(control, "normal", result, translate)
+        shifted: list[UserIO] = []
+        if shift_button:
+            shifted = _layer(control, "shift", result, translate)
+        else:
+            for deck in model.DECKS:
+                if (function := control.function("shift", deck)) is not None:
+                    label = _label(function, translate)
+                    result.skipped.append((control.name, translate(_NO_SHIFT_BUTTON).format(function=label)))
+        if not normal and not shifted:
+            continue
+        exported = Control(str(control.channel), control.event_type, str(control.number))
+        if shifted:
+            exported.cases = ([_shift_case("off", normal)] if normal else []) + [_shift_case("on", shifted)]
+        else:
+            exported.userios = normal
+        result.config.controls.append(exported)
     once = result.config.controls
     result.config.controls = [copy.deepcopy(control) for _ in range(COPIES) for control in once]
     return result
 
 
-__all__ = ["COPIES", "ExportResult", "export", "exportable"]
+__all__ = ["COPIES", "ExportResult", "export", "exportable", "has_shift_button"]
