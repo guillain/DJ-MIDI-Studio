@@ -12624,8 +12624,8 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Ergebnis</translation>
     </message>
     <message>
-        <source>Every binding is copied from a real Serato file. This file has not been loaded in Serato yet: check each control once in Serato before playing live.</source>
-        <translation>Jede Zuordnung ist aus einer echten Serato-Datei kopiert. Diese Datei wurde noch nicht in Serato geladen: Prüfen Sie jedes Element einmal in Serato, bevor Sie live spielen.</translation>
+        <source>Every binding is copied from a real Serato file, each control nine times as Serato saves it. Check each control once in Serato before playing live.</source>
+        <translation>Jede Zuordnung ist aus einer echten Serato-Datei kopiert, jedes Element neunmal, wie Serato es speichert. Prüfen Sie jedes Element einmal in Serato, bevor Sie live spielen.</translation>
     </message>
     <message>
         <source>Saved for Serato: {path}</source>

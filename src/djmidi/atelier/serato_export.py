@@ -2,8 +2,10 @@
 
 Every binding is a copy of a real one (`serato_templates`), with the deck and
 slot of the surface: deck N is ``deck_id`` N-1, as the maintainer's Serato
-5.1 learn shows. One ``<control>`` per surface control, as that learn saves
-it (the ten copies of older Serato 4.0 files are not needed for a new file).
+5.1 learn shows. Each ``<control>`` is written `COPIES` times, the whole list
+repeated, as Serato DJ Pro 5.1 saves its own files (the maintainer's
+``iac-learn.xml`` and ``AUTO_SAVE.xml``: nine identical copies of every
+trigger; Serato 4.0 files have ten).
 
 Left out, and said in `ExportResult.skipped`:
 
@@ -19,6 +21,7 @@ Exports folder), never into Serato's own folder.
 
 from __future__ import annotations
 
+import copy
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 
@@ -27,6 +30,8 @@ from djmidi.atelier import surface as model
 from djmidi.atelier.serato_templates import APP, TEMPLATES
 from djmidi.i18n import QT_TRANSLATE_NOOP, Translate, untranslated
 from djmidi.model import Control, MappingElement, MidiConfig, UserIO
+
+COPIES = 9  # copies of each trigger in a file Serato DJ Pro 5.1 saved
 
 _SHIFT = QT_TRANSLATE_NOOP("SeratoExport", "{function} on SHIFT: no real Serato file shows how it saves a SHIFT layer yet")
 _CC = QT_TRANSLATE_NOOP(
@@ -96,7 +101,9 @@ def export(surface: model.Surface, translate: Translate = untranslated) -> Expor
                     Control(str(control.channel), model.NOTE, str(control.number), userios=userios)
                 )
                 result.exported.append((control.name, translate(_EXPORTED).format(function=label, deck=deck)))
+    once = result.config.controls
+    result.config.controls = [copy.deepcopy(control) for _ in range(COPIES) for control in once]
     return result
 
 
-__all__ = ["ExportResult", "export", "exportable"]
+__all__ = ["COPIES", "ExportResult", "export", "exportable"]

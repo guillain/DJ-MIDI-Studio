@@ -12624,8 +12624,8 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Résultat</translation>
     </message>
     <message>
-        <source>Every binding is copied from a real Serato file. This file has not been loaded in Serato yet: check each control once in Serato before playing live.</source>
-        <translation>Chaque liaison est copiée d&apos;un vrai fichier Serato. Ce fichier n&apos;a pas encore été chargé dans Serato : vérifiez chaque contrôle une fois dans Serato avant de jouer en live.</translation>
+        <source>Every binding is copied from a real Serato file, each control nine times as Serato saves it. Check each control once in Serato before playing live.</source>
+        <translation>Chaque liaison est copiée d&apos;un vrai fichier Serato, chaque contrôle neuf fois comme Serato l&apos;enregistre. Vérifiez chaque contrôle une fois dans Serato avant de jouer en live.</translation>
     </message>
     <message>
         <source>Saved for Serato: {path}</source>
