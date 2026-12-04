@@ -55,7 +55,9 @@ def test_the_serato_learn_rebuilt_from_a_surface_is_the_same_file():
     assert result.skipped == []
     exported = ET.fromstring(result.xml())
     assert exported.get("app") == learn.get("app") == APP
-    assert sorted(_text(c) for c in exported) == sorted(_text(c) for c in learn)
+    assert sorted({_text(c) for c in exported}) == sorted(_text(c) for c in learn)
+    # every trigger nine times, as Serato 5.1 saves its own files
+    assert len(exported) == serato_export.COPIES * len(learn) and serato_export.COPIES == 9
 
 
 def test_what_cannot_go_to_serato_is_said():
@@ -75,7 +77,8 @@ def test_what_cannot_go_to_serato_is_said():
     assert any("deck 3" in why and "deck 1 is kept" in why for why in reasons)
     assert any("control change" in why for why in reasons)
     assert any("no real Serato file binds" in why for why in reasons)
-    [control] = ET.fromstring(result.xml())
+    control, *copies = ET.fromstring(result.xml())
+    assert len(copies) == serato_export.COPIES - 1
     assert (control.get("channel"), control.get("event_type"), control.get("control")) == ("1", "Note On", "36")
     click = control.find("userio[@event='click']/cue_point")
     assert (click.get("deck_id"), click.get("slot_id")) == ("0", "1")

@@ -6,7 +6,8 @@ each one against its file):
 
 - ``data/serato/serato-5.1-iac-learn.xml.zip``: the maintainer's own MIDI
   Learn in Serato DJ Pro 5.1 (2026-11-22, `serato_learn.STEPS`): Play, Sync
-  and hot cues on a generic MIDI port. Its ``output`` block (the LED values
+  and hot cues on a generic MIDI port. (The repository copy keeps one copy of each
+  trigger; Serato saved nine, see `serato_export.COPIES`.) Its ``output`` block (the LED values
   Serato chose by itself) is kept.
 - ``data/xdj_xz-ddj_xp2-4decks.xml`` (Serato 4.0.9): the maintainer's live
   configuration. Only the ``click`` block is kept: its LED values were set

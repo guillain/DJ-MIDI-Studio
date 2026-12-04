@@ -647,8 +647,8 @@ class SurfaceDesigner(QWidget):
             [self.tr("Control"), self.tr("Result"), self.tr("Function")],
             rows,
             self.tr(
-                "Every binding is copied from a real Serato file. This file has not been loaded in Serato yet: "
-                "check each control once in Serato before playing live."
+                "Every binding is copied from a real Serato file, each control nine times as Serato saves it. "
+                "Check each control once in Serato before playing live."
             ),
         )
         self.touch_label.setText(self.tr("Saved for Serato: {path}").format(path=path))
