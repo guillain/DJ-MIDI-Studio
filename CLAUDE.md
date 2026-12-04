@@ -303,7 +303,9 @@ machine's notes then CCs, most used first, exact message + `SurfaceControl.uses`
 **Export for Serato**: Qt-free `atelier/serato_export.export` (normal layer, Note On only, one deck per control, each
 `<control>` written `COPIES` = 9 times as Serato 5.1 saves its files; loaded and played in Serato 5.1 on 2026-12-04: hot cues, Play) from `atelier/serato_templates.TEMPLATES` (one real binding per tag, checked
 against its file by `tests/test_serato_export.py`; the 5.1 learn's output block kept, 4.0 LED values not). Never into Serato's folder. **Cheat sheet**: Qt-free `atelier/surface_sheet.to_html`
-(grid per layer, functions per deck) → Exports, opened in the browser.
+(grid per layer, functions per deck) → Exports, opened in the browser. **From a Serato mapping**: Qt-free
+`atelier/surface_from_serato.surface_from_config` (first copy of each trigger, click bindings outside `<case>`, deck_id+1; read
+from a temp copy); import → export keeps every binding of the reference fixture (test).
 
 **Controller library** (#451): `atelier/captures.py` keeps the guided check's verdicts per controller
 (`Controllers/<slug>.captures.json`, one per check item *and* DJ software — a DDJ-XP2 sends other notes, and
