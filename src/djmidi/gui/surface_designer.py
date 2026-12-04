@@ -5,17 +5,29 @@ Controllers folder."""
 
 from __future__ import annotations
 
+import math
 import shutil
 import tempfile
 import xml.etree.ElementTree as ET
 from collections.abc import Callable
 from pathlib import Path
 
-from PySide6.QtCore import QMimeData, QPoint, QRectF, QSize, Qt, QTimer, QUrl, Signal
+from PySide6.QtCore import (
+    QMimeData,
+    QPoint,
+    QPointF,
+    QRectF,
+    QSize,
+    Qt,
+    QTimer,
+    QUrl,
+    Signal,
+)
 from PySide6.QtGui import (
     QColor,
     QDesktopServices,
     QDrag,
+    QLinearGradient,
     QMouseEvent,
     QPainter,
     QPainterPath,
@@ -62,38 +74,143 @@ from djmidi.gui.translation import translator
 KIND_MIME = "application/x-djmidi-surface-kind"
 MOVE_MIME = "application/x-djmidi-surface-move"
 CELL = 72
+ICON = 40  # palette pictures
 FLASH_MS = 700  # how long a touched control lights up
 LIVE_SETS_SHOWN = 8  # recorded sets offered by From my live set
 LEARNED_MS = 1500  # how long learned message fields stand out
 GAP = 8
+STEP = (CELL + GAP) // 2  # a matrix moves on the board by half cells
+MARGIN = 12
+HEADER = 26  # a matrix's title bar: drag it to move the matrix
+MATRIX_SIZES = ((4, 2), (4, 4), (8, 2), (2, 2), (1, 4), (8, 1))  # offered by Add a matrix
 _STATUS_COLOURS = {"ok": "#1f8a5b", "todo": "#b7791f", "blocking": "#c53030"}
 
 
+def _shade(colour: QColor, factor: int) -> QColor:
+    return colour.lighter(factor) if factor >= 100 else colour.darker(int(10000 / factor))
+
+
 def draw_glyph(painter: QPainter, kind: str, rect: QRectF, ink: QColor, fill: QColor | None) -> None:
-    """The control's shape, drawn inside `rect`."""
+    """The control's picture, drawn inside `rect`: a small hardware-like drawing (body, cap, ticks), in
+    the control's colour when it has one."""
     painter.save()
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-    pen = QPen(ink, 2)
-    painter.setPen(pen)
-    painter.setBrush(fill if fill is not None else Qt.BrushStyle.NoBrush)
     c = rect.center()
-    r = min(rect.width(), rect.height()) / 2 - 3
+    r = min(rect.width(), rect.height()) / 2 - 2
+    rim = QColor(ink)
+    rim.setAlpha(200)
+    accent = fill if fill is not None else QColor("#8fd3ff")
+
+    def gradient(top: QColor, bottom: QColor, area: QRectF) -> QLinearGradient:
+        shade = QLinearGradient(area.topLeft(), area.bottomLeft())
+        shade.setColorAt(0, top)
+        shade.setColorAt(1, bottom)
+        return shade
+
     if kind == "pad":
-        painter.drawRoundedRect(QRectF(c.x() - r, c.y() - r, 2 * r, 2 * r), 5, 5)
+        square = QRectF(c.x() - r, c.y() - r, 2 * r, 2 * r)
+        lit = fill if fill is not None else QColor("#4a525e")
+        painter.setPen(QPen(_shade(lit, 140), 1.5))
+        painter.setBrush(gradient(_shade(lit, 135), _shade(lit, 80), square))
+        painter.drawRoundedRect(square, r * 0.22, r * 0.22)
+        painter.setPen(Qt.PenStyle.NoPen)
+        shine = QColor(255, 255, 255, 45)
+        painter.setBrush(shine)
+        painter.drawRoundedRect(QRectF(square.left() + 3, square.top() + 3, square.width() - 6, square.height() * 0.4), 4, 4)
     elif kind == "button":
-        painter.drawEllipse(c, r * 0.8, r * 0.8)
-    elif kind in ("knob", "encoder"):
-        painter.setBrush(Qt.BrushStyle.NoBrush)
-        if kind == "encoder":
-            pen.setStyle(Qt.PenStyle.DashLine)
-            painter.setPen(pen)
+        painter.setPen(QPen(rim, 1.5))
+        painter.setBrush(gradient(QColor("#59616d"), QColor("#2b3038"), rect))
         painter.drawEllipse(c, r * 0.85, r * 0.85)
-        painter.setPen(QPen(ink, 2.5))
-        painter.drawLine(c, c + QPoint(int(r * 0.55), -int(r * 0.55)))
-    elif kind == "fader":
-        painter.drawLine(QPoint(int(c.x()), int(c.y() - r)), QPoint(int(c.x()), int(c.y() + r)))
-        painter.setBrush(fill if fill is not None else ink)
-        painter.drawRoundedRect(QRectF(c.x() - r * 0.45, c.y() - r * 0.2, r * 0.9, r * 0.4), 2, 2)
+        lit = fill if fill is not None else QColor("#6b7380")
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(lit)
+        painter.drawEllipse(c, r * 0.55, r * 0.55)
+        painter.setBrush(QColor(255, 255, 255, 60))
+        painter.drawEllipse(c + QPoint(-int(r * 0.15), -int(r * 0.2)), r * 0.22, r * 0.15)
+    elif kind in ("knob", "encoder"):
+        painter.setPen(QPen(rim, 1.2))
+        for step in range(11):  # scale around the knob (an encoder turns endlessly: no scale ends)
+            if kind == "knob" or step % 2 == 0:
+                angle = math.radians(225 - step * 27)
+                outer = QPointF(c.x() + math.cos(angle) * r, c.y() - math.sin(angle) * r)
+                inner = QPointF(c.x() + math.cos(angle) * r * 0.82, c.y() - math.sin(angle) * r * 0.82)
+                painter.drawLine(inner, outer)
+        painter.setPen(QPen(QColor("#15181d"), 1))
+        painter.setBrush(gradient(QColor("#6a7280"), QColor("#262a31"), rect))
+        painter.drawEllipse(c, r * 0.68, r * 0.68)
+        if kind == "encoder":
+            painter.setPen(QPen(QColor("#9aa3af"), 1, Qt.PenStyle.DotLine))
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+            painter.drawEllipse(c, r * 0.55, r * 0.55)
+        painter.setPen(QPen(accent, 2.5, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+        angle = math.radians(45)
+        painter.drawLine(
+            QPointF(c.x() + math.cos(angle) * r * 0.15, c.y() - math.sin(angle) * r * 0.15),
+            QPointF(c.x() + math.cos(angle) * r * 0.6, c.y() - math.sin(angle) * r * 0.6),
+        )
+    elif kind in ("fader", "crossfader"):
+        vertical = kind == "fader"
+        length = (rect.height() if vertical else rect.width()) / 2 - 3
+        slot = (
+            QRectF(c.x() - 2.5, c.y() - length, 5, 2 * length)
+            if vertical
+            else QRectF(c.x() - length, c.y() - 2.5, 2 * length, 5)
+        )
+        painter.setPen(QPen(rim, 1))
+        for step in range(9):
+            at = -length + step * (2 * length / 8)
+            if vertical:
+                painter.drawLine(QPointF(c.x() - r * 0.55, c.y() + at), QPointF(c.x() - r * 0.35, c.y() + at))
+            else:
+                painter.drawLine(QPointF(c.x() + at, c.y() - r * 0.55), QPointF(c.x() + at, c.y() - r * 0.35))
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor("#0e1013"))
+        painter.drawRoundedRect(slot, 2.5, 2.5)
+        cap = (
+            QRectF(c.x() - r * 0.5, c.y() + length * 0.2 - r * 0.22, r, r * 0.44)
+            if vertical
+            else QRectF(c.x() - r * 0.22, c.y() - r * 0.5, r * 0.44, r)
+        )
+        painter.setPen(QPen(QColor("#15181d"), 1))
+        painter.setBrush(gradient(QColor("#d6dbe2"), QColor("#7c8592"), cap))
+        painter.drawRoundedRect(cap, 3, 3)
+        painter.setPen(QPen(accent, 2))
+        if vertical:
+            painter.drawLine(QPointF(cap.left() + 2, cap.center().y()), QPointF(cap.right() - 2, cap.center().y()))
+        else:
+            painter.drawLine(QPointF(cap.center().x(), cap.top() + 2), QPointF(cap.center().x(), cap.bottom() - 2))
+    elif kind == "jog":
+        painter.setPen(QPen(rim, 1.5))
+        painter.setBrush(gradient(QColor("#4c535e"), QColor("#1d2026"), rect))
+        painter.drawEllipse(c, r, r)
+        painter.setPen(QPen(QColor(255, 255, 255, 40), 1))
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        for ring in (0.86, 0.74):
+            painter.drawEllipse(c, r * ring, r * ring)
+        painter.setPen(QPen(QColor("#8b95a3"), 1))
+        for step in range(24):  # the grip around the platter
+            angle = math.radians(step * 15)
+            painter.drawLine(
+                QPointF(c.x() + math.cos(angle) * r * 0.9, c.y() + math.sin(angle) * r * 0.9),
+                QPointF(c.x() + math.cos(angle) * r * 0.98, c.y() + math.sin(angle) * r * 0.98),
+            )
+        painter.setPen(QPen(QColor("#15181d"), 1))
+        painter.setBrush(gradient(QColor("#2a2f37"), QColor("#121418"), rect))
+        painter.drawEllipse(c, r * 0.42, r * 0.42)
+        painter.setPen(QPen(accent, 3, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+        painter.drawLine(QPointF(c.x(), c.y() - r * 0.5), QPointF(c.x(), c.y() - r * 0.68))
+    elif kind == "strip":
+        length = rect.height() / 2 - 3
+        strip = QRectF(c.x() - r * 0.28, c.y() - length, r * 0.56, 2 * length)
+        painter.setPen(QPen(rim, 1.2))
+        painter.setBrush(gradient(QColor("#2f343c"), QColor("#15181d"), strip))
+        painter.drawRoundedRect(strip, r * 0.28, r * 0.28)
+        painter.setPen(Qt.PenStyle.NoPen)
+        for step in range(7):  # its row of lights, the lower ones lit
+            led = QColor(accent) if step >= 4 else QColor("#3a404a")
+            y = strip.top() + (step + 0.5) * strip.height() / 7
+            painter.setBrush(led)
+            painter.drawEllipse(QPointF(c.x(), y), r * 0.09, r * 0.09)
     painter.restore()
 
 
@@ -104,10 +221,11 @@ def function_text(function: model.Function, translate: Callable[[str], str]) -> 
 
 
 def kind_icon(kind: str, colour: str) -> QPixmap:
-    pixmap = QPixmap(32, 32)
+    pixmap = QPixmap(ICON * 2, ICON * 2)  # drawn at twice the size: sharp on a Retina screen
+    pixmap.setDevicePixelRatio(2)
     pixmap.fill(Qt.GlobalColor.transparent)
     painter = QPainter(pixmap)
-    draw_glyph(painter, kind, QRectF(0, 0, 32, 32), QColor(colour), None)
+    draw_glyph(painter, kind, QRectF(1, 1, ICON - 2, ICON - 2), QColor(colour), None)
     painter.end()
     return pixmap
 
@@ -120,8 +238,8 @@ class PaletteButton(QToolButton):
         self.kind = kind
         self.setText(label)
         self.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
-        self.setIconSize(QSize(32, 32))
-        self.setMinimumWidth(72)
+        self.setIconSize(QSize(ICON, ICON))
+        self.setMinimumWidth(80)
         self.setCursor(Qt.CursorShape.OpenHandCursor)
         self._press: QPoint | None = None
 
@@ -137,17 +255,19 @@ class PaletteButton(QToolButton):
             mime.setData(KIND_MIME, self.kind.encode())
             drag = QDrag(self)
             drag.setMimeData(mime)
-            drag.setPixmap(self.icon().pixmap(32, 32))
+            drag.setPixmap(self.icon().pixmap(ICON, ICON))
             drag.exec(Qt.DropAction.CopyAction)
             return
         super().mouseMoveEvent(event)
 
 
 class SurfaceCanvas(QWidget):
-    """The grid. Drop a palette item on a free cell to add a control, drag
-    a control to move it (onto another one: they swap), click to select."""
+    """The board: one or more matrices of cells. Drop a palette item on a free cell to add a control,
+    drag a control to move it (to another matrix too; onto another control: they swap), drag a
+    matrix by its title to place it, click to select a control or a matrix."""
 
     selectionChanged = Signal(object)  # SurfaceControl | None
+    panelSelected = Signal(object)  # Panel | None
     changed = Signal()
 
     def __init__(self, parent: QWidget | None = None) -> None:
@@ -156,8 +276,10 @@ class SurfaceCanvas(QWidget):
         self.layer = "normal"
         self.deck = 1
         self.selected: model.SurfaceControl | None = None
-        self._drop_cell: tuple[int, int] | None = None
+        self.selected_panel: model.Panel | None = None
+        self._drop_cell: tuple[str, int, int] | None = None
         self._press: tuple[QPoint, model.SurfaceControl] | None = None
+        self._panel_drag: tuple[model.Panel, QPoint, tuple[int, int]] | None = None
         self.flashing: model.SurfaceControl | None = None
         self._flash_timer = QTimer(self)
         self._flash_timer.setSingleShot(True)
@@ -178,42 +300,104 @@ class SurfaceCanvas(QWidget):
     def set_surface(self, surface: model.Surface) -> None:
         self.surface = surface
         self.select(None)
+        self.refit()
+
+    def refit(self) -> None:
         self.updateGeometry()
-        self.resize(self.sizeHint())  # in a scroll area: a taller surface scrolls
+        self.resize(self.sizeHint())  # in a scroll area: a bigger board scrolls
         self.update()
 
-    def sizeHint(self) -> QSize:
-        return QSize(
-            GAP + self.surface.columns * (CELL + GAP),
-            GAP + self.surface.rows * (CELL + GAP),
+    # geometry
+    def panel_rect(self, panel: model.Panel) -> QRectF:
+        return QRectF(
+            MARGIN + panel.x * STEP,
+            MARGIN + panel.y * STEP,
+            GAP + panel.columns * (CELL + GAP),
+            HEADER + GAP + panel.rows * (CELL + GAP),
         )
+
+    def header_rect(self, panel: model.Panel) -> QRectF:
+        rect = self.panel_rect(panel)
+        return QRectF(rect.left(), rect.top(), rect.width(), HEADER)
+
+    def cell_rect(self, column: int, row: int, panel: str | None = None) -> QRectF:
+        rect = self.panel_rect(self.surface.panel(panel))
+        return QRectF(
+            rect.left() + GAP + column * (CELL + GAP), rect.top() + HEADER + GAP + row * (CELL + GAP), CELL, CELL
+        )
+
+    def control_rect(self, control: model.SurfaceControl) -> QRectF:
+        first = self.cell_rect(control.column, control.row, control.panel)
+        last = self.cell_rect(control.column + control.width - 1, control.row + control.height - 1, control.panel)
+        return first.united(last)
+
+    def sizeHint(self) -> QSize:
+        right = max((self.panel_rect(p).right() for p in self.surface.panels), default=0)
+        bottom = max((self.panel_rect(p).bottom() for p in self.surface.panels), default=0)
+        return QSize(int(right + MARGIN + STEP * 2), int(bottom + MARGIN + STEP))  # room to drag a matrix further
 
     minimumSizeHint = sizeHint
 
-    def cell_rect(self, column: int, row: int) -> QRectF:
-        return QRectF(GAP + column * (CELL + GAP), GAP + row * (CELL + GAP), CELL, CELL)
+    def hit(self, point: QPoint) -> tuple[str, int, int] | None:
+        """(matrix id, column, row) of the cell under `point`."""
+        for panel in reversed(self.surface.panels):
+            rect = self.panel_rect(panel)
+            column = int((point.x() - rect.left() - GAP) // (CELL + GAP))
+            row = int((point.y() - rect.top() - HEADER - GAP) // (CELL + GAP))
+            if self.surface.inside(column, row, panel.id) and self.cell_rect(column, row, panel.id).contains(point):
+                return panel.id, column, row
+        return None
 
     def cell_at(self, point: QPoint) -> tuple[int, int] | None:
-        column = (point.x() - GAP) // (CELL + GAP)
-        row = (point.y() - GAP) // (CELL + GAP)
-        if self.surface.inside(column, row) and self.cell_rect(column, row).contains(point):
-            return column, row
-        return None
+        found = self.hit(point)
+        return found[1:] if found else None
+
+    def header_at(self, point: QPoint) -> model.Panel | None:
+        return next((p for p in reversed(self.surface.panels) if self.header_rect(p).contains(point)), None)
+
+    def overlaps(self, panel: model.Panel) -> bool:
+        rect = self.panel_rect(panel).adjusted(-GAP, -GAP, GAP, GAP)
+        return any(rect.intersects(self.panel_rect(p)) for p in self.surface.panels if p is not panel)
+
+    def place_below(self, panel: model.Panel) -> None:
+        """Puts a new matrix under the others."""
+        others = [p for p in self.surface.panels if p is not panel]
+        bottom = max((self.panel_rect(p).bottom() for p in others), default=MARGIN)
+        panel.x, panel.y = 0, int((bottom - MARGIN + GAP) // STEP) + 1
 
     def select(self, control: model.SurfaceControl | None) -> None:
         self.selected = control
+        if control is not None:
+            self.selected_panel = None
+            self.panelSelected.emit(None)
         self.selectionChanged.emit(control)
         self.update()
 
-    def add(self, kind: str, cell: tuple[int, int] | None = None) -> model.SurfaceControl | None:
-        free = self.surface.free_cells()
+    def select_panel(self, panel: model.Panel | None) -> None:
+        self.selected_panel = panel
+        if panel is not None and self.selected is not None:
+            self.selected = None
+            self.selectionChanged.emit(None)
+        self.panelSelected.emit(panel)
+        self.update()
+
+    def add(self, kind: str, cell: tuple | None = None) -> model.SurfaceControl | None:
+        """A new control at `cell` ((column, row) of the first matrix, or (matrix, column, row)), else at
+        the first place it fits."""
         if cell is None:
-            if not free:
+            width, height = model.SPANS.get(kind, (1, 1))
+            place = self.surface.first_fit(width, height) or self.surface.first_fit(1, 1)
+            if place is None:
                 return None
-            cell = free[0]
-        if cell not in free:
+            panel_id, column, row = place
+        elif len(cell) == 2:
+            panel_id, (column, row) = self.surface.panels[0].id, cell
+        else:
+            panel_id, column, row = cell
+        try:
+            control = self.surface.add(kind, column, row, translate=translator("Surface"), panel=panel_id)
+        except ValueError:
             return None
-        control = self.surface.add(kind, *cell, translate=translator("Surface"))
         self.changed.emit()
         self.select(control)
         return control
@@ -223,84 +407,139 @@ class SurfaceCanvas(QWidget):
         c = theme_colors()
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.fillRect(self.rect(), QColor("#1d2128"))
+        painter.fillRect(self.rect(), QColor("#161a20"))
         conflicts = {id(x) for x in self.surface.conflicts()}
         ink = QColor("#e9edf2")
-        for row in range(self.surface.rows):
-            for column in range(self.surface.columns):
-                rect = self.cell_rect(column, row)
-                control = self.surface.at(column, row)
-                if control is None:
-                    pen = QPen(QColor(c["accent"]) if self._drop_cell == (column, row) else QColor("#3a414c"), 1.5)
+        font = painter.font()
+        for index, panel in enumerate(self.surface.panels):
+            frame = self.panel_rect(panel)
+            painter.setPen(QPen(QColor(c["accent"]) if panel is self.selected_panel else QColor("#3a414c"), 1.5))
+            painter.setBrush(QColor("#1d2128"))
+            painter.drawRoundedRect(frame, 10, 10)
+            font.setPointSizeF(9)
+            font.setBold(True)
+            painter.setFont(font)
+            painter.setPen(QColor("#aab3bf"))
+            title = panel.name or self._tr("Matrix {number}").format(number=index + 1)
+            painter.drawText(
+                self.header_rect(panel).adjusted(10, 0, -10, 0),
+                Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
+                f"⠿ {title} · {panel.columns}×{panel.rows}",
+            )
+            font.setBold(False)
+            painter.setFont(font)
+            for row in range(panel.rows):
+                for column in range(panel.columns):
+                    if self.surface.at(column, row, panel.id) is not None:
+                        continue
+                    pen = QPen(
+                        QColor(c["accent"]) if self._drop_cell == (panel.id, column, row) else QColor("#3a414c"), 1.5
+                    )
                     pen.setStyle(Qt.PenStyle.DashLine)
                     painter.setPen(pen)
                     painter.setBrush(Qt.BrushStyle.NoBrush)
-                    painter.drawRoundedRect(rect, 8, 8)
-                    continue
-                painter.setPen(QPen(QColor("#3a414c"), 1))
-                painter.setBrush(QColor("#2a2f38"))
+                    painter.drawRoundedRect(self.cell_rect(column, row, panel.id), 8, 8)
+        for control in self.surface.controls:
+            rect = self.control_rect(control)
+            painter.setPen(QPen(QColor("#3a414c"), 1))
+            painter.setBrush(QColor("#2a2f38"))
+            painter.drawRoundedRect(rect, 8, 8)
+            if control is self.flashing:
+                glow = QColor(c["accent"])
+                glow.setAlpha(110)
+                painter.setBrush(glow)
                 painter.drawRoundedRect(rect, 8, 8)
-                if control is self.flashing:
-                    glow = QColor(c["accent"])
-                    glow.setAlpha(110)
-                    painter.setBrush(glow)
-                    painter.drawRoundedRect(rect, 8, 8)
-                fill = QColor(control.colour) if control.colour else None
-                draw_glyph(painter, control.kind, rect.adjusted(20, 6, -20, -36), ink, fill)
-                function = control.function(self.layer, self.deck)
-                text = function_text(function, self._tr) if function else control.name
-                painter.setPen(ink if function else QColor("#8b95a3"))
-                font = painter.font()
-                font.setPointSizeF(8)
+            fill = QColor(control.colour) if control.colour else None
+            draw_glyph(painter, control.kind, rect.adjusted(20, 6, -20, -36), ink, fill)
+            function = control.function(self.layer, self.deck)
+            text = function_text(function, self._tr) if function else control.name
+            painter.setPen(ink if function else QColor("#8b95a3"))
+            font.setPointSizeF(8)
+            painter.setFont(font)
+            painter.drawText(
+                QRectF(rect.left() + 2, rect.bottom() - 36, rect.width() - 4, 35),
+                Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter | Qt.TextFlag.TextWordWrap,
+                text,
+            )
+            if control.uses:
+                font.setPointSizeF(7.5)
                 painter.setFont(font)
+                painter.setPen(QColor(c["accent"]))
                 painter.drawText(
-                    QRectF(rect.left() + 2, rect.bottom() - 36, rect.width() - 4, 35),
-                    Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter | Qt.TextFlag.TextWordWrap,
-                    text,
+                    QRectF(rect.left() + 4, rect.top() + 2, rect.width() - 8, 14),
+                    Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop,
+                    f"×{control.uses}",
                 )
-                if control.uses:
-                    font.setPointSizeF(7.5)
-                    painter.setFont(font)
-                    painter.setPen(QColor(c["accent"]))
-                    painter.drawText(
-                        QRectF(rect.left() + 4, rect.top() + 2, rect.width() - 8, 14),
-                        Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop,
-                        f"×{control.uses}",
-                    )
-                if id(control) in conflicts:
-                    painter.setPen(QPen(QColor(_STATUS_COLOURS["blocking"]), 3))
-                    painter.setBrush(Qt.BrushStyle.NoBrush)
-                    painter.drawRoundedRect(rect.adjusted(2, 2, -2, -2), 7, 7)
-                if control is self.selected:
-                    path = QPainterPath()
-                    path.addRoundedRect(rect.adjusted(-3, -3, 3, 3), 10, 10)
-                    painter.setPen(QPen(QColor(c["accent"]), 2.5))
-                    painter.setBrush(Qt.BrushStyle.NoBrush)
-                    painter.drawPath(path)
+            if id(control) in conflicts:
+                painter.setPen(QPen(QColor(_STATUS_COLOURS["blocking"]), 3))
+                painter.setBrush(Qt.BrushStyle.NoBrush)
+                painter.drawRoundedRect(rect.adjusted(2, 2, -2, -2), 7, 7)
+            if control is self.selected:
+                path = QPainterPath()
+                path.addRoundedRect(rect.adjusted(-3, -3, 3, 3), 10, 10)
+                painter.setPen(QPen(QColor(c["accent"]), 2.5))
+                painter.setBrush(Qt.BrushStyle.NoBrush)
+                painter.drawPath(path)
         painter.end()
 
     # mouse
     def mousePressEvent(self, event: QMouseEvent) -> None:
-        cell = self.cell_at(event.position().toPoint())
-        control = self.surface.at(*cell) if cell else None
-        self._press = (event.position().toPoint(), control) if control else None
+        point = event.position().toPoint()
+        panel = self.header_at(point)
+        if panel is not None:
+            self._panel_drag = (panel, point, (panel.x, panel.y))
+            self.select_panel(panel)
+            return
+        found = self.hit(point)
+        control = self.surface.at(found[1], found[2], found[0]) if found else None
+        self._press = (point, control) if control else None
+        if control is None and found is not None:
+            self.select_panel(self.surface.panel(found[0]))
+            return
         self.select(control)
 
     def mouseMoveEvent(self, event: QMouseEvent) -> None:
+        point = event.position().toPoint()
+        if self._panel_drag is not None:
+            panel, start, (x, y) = self._panel_drag
+            delta = point - start
+            panel.x = max(0, x + round(delta.x() / STEP))
+            panel.y = max(0, y + round(delta.y() / STEP))
+            self.refit()
+            return
         if self._press is None:
             return
         start, control = self._press
-        if (event.position().toPoint() - start).manhattanLength() < 8:
+        if (point - start).manhattanLength() < 8:
             return
         self._press = None
         mime = QMimeData()
-        mime.setData(MOVE_MIME, f"{control.column},{control.row}".encode())
+        mime.setData(MOVE_MIME, str(self.surface.controls.index(control)).encode())
         drag = QDrag(self)
         drag.setMimeData(mime)
         drag.exec(Qt.DropAction.MoveAction)
 
     def mouseReleaseEvent(self, _event: QMouseEvent) -> None:
         self._press = None
+        if self._panel_drag is not None:
+            panel, _start, (x, y) = self._panel_drag
+            self._panel_drag = None
+            if self.overlaps(panel):  # back where it was: matrices never cover each other
+                panel.x, panel.y = x, y
+            if (panel.x, panel.y) != (x, y):
+                self.changed.emit()
+            self.refit()
+
+    def move_panel(self, panel: model.Panel, x: int, y: int) -> bool:
+        """Places a matrix at (`x`, `y`) steps; False when it would cover another one."""
+        old = (panel.x, panel.y)
+        panel.x, panel.y = max(0, x), max(0, y)
+        if self.overlaps(panel):
+            panel.x, panel.y = old
+            return False
+        self.changed.emit()
+        self.refit()
+        return True
 
     def keyPressEvent(self, event) -> None:
         if event.key() in (Qt.Key.Key_Delete, Qt.Key.Key_Backspace) and self.selected is not None:
@@ -319,7 +558,7 @@ class SurfaceCanvas(QWidget):
             event.acceptProposedAction()
 
     def dragMoveEvent(self, event) -> None:
-        cell = self.cell_at(event.position().toPoint())
+        cell = self.hit(event.position().toPoint())
         if cell != self._drop_cell:
             self._drop_cell = cell
             self.update()
@@ -334,7 +573,7 @@ class SurfaceCanvas(QWidget):
 
     def dropEvent(self, event) -> None:
         self._drop_cell = None
-        cell = self.cell_at(event.position().toPoint())
+        cell = self.hit(event.position().toPoint())
         mime = event.mimeData()
         if cell is None:
             return
@@ -342,17 +581,18 @@ class SurfaceCanvas(QWidget):
             if self.add(bytes(mime.data(KIND_MIME)).decode(), cell) is not None:
                 event.acceptProposedAction()
         elif mime.hasFormat(MOVE_MIME):
-            column, row = (int(x) for x in bytes(mime.data(MOVE_MIME)).decode().split(","))
-            self.drop_move((column, row), cell)
+            index = int(bytes(mime.data(MOVE_MIME)).decode())
+            if 0 <= index < len(self.surface.controls):
+                self.drop_move(self.surface.controls[index], cell)
             event.acceptProposedAction()
         self.update()
 
-    def drop_move(self, source: tuple[int, int], target: tuple[int, int]) -> None:
-        control = self.surface.at(*source)
-        if control is None or source == target:
+    def drop_move(self, control: model.SurfaceControl, target: tuple[str, int, int]) -> None:
+        panel_id, column, row = target
+        if (control.panel, control.column, control.row) == target:
             return
-        self.surface.move(control, *target)
-        self.changed.emit()
+        if self.surface.move(control, column, row, panel_id):
+            self.changed.emit()
         self.select(control)
 
 
@@ -399,6 +639,15 @@ class SurfaceDesigner(QWidget):
             self.tr("Save this surface as a Serato DJ Pro MIDI mapping file, with a report of what went in")
         )
         self.serato_button.clicked.connect(lambda: self.export_to_serato())
+        self.matrix_button = chip(QPushButton(self.tr("Add a matrix")), "add")
+        self.matrix_button.setToolTip(
+            self.tr("Another grid of cells, of any size, that you place where you want on the board")
+        )
+        self.matrix_menu = QMenu(self.matrix_button)
+        for columns, rows in MATRIX_SIZES:
+            action = self.matrix_menu.addAction(self.tr("{columns} × {rows}").format(columns=columns, rows=rows))
+            action.triggered.connect(lambda _checked=False, c=columns, r=rows: self.add_matrix(c, r))
+        self.matrix_button.setMenu(self.matrix_menu)
         self.sheet_button = chip(QPushButton(self.tr("Cheat sheet")), "list")
         self.sheet_button.setToolTip(self.tr("A printable page of this surface: each control with its function per deck"))
         self.sheet_button.clicked.connect(lambda: self.make_cheat_sheet())
@@ -425,6 +674,7 @@ class SurfaceDesigner(QWidget):
         top.addWidget(self.surface_combo)
         top.addWidget(self.name_edit)
         top.addWidget(self.new_button)
+        top.addWidget(self.matrix_button)
         top.addWidget(self.live_button)
         top.addWidget(self.serato_import_button)
         top.addWidget(self.serato_button)
@@ -529,10 +779,26 @@ class SurfaceDesigner(QWidget):
         self.colour_note.setProperty("hint", True)
         self.delete_button = chip(QPushButton(self.tr("Remove")), "delete")
         self.delete_button.clicked.connect(self._remove)
+        self.size_row = QWidget()
+        size_layout = QHBoxLayout(self.size_row)
+        size_layout.setContentsMargins(0, 0, 0, 0)
+        self.width_spin = QSpinBox()
+        self.width_spin.setRange(1, model.MAX_SIZE)
+        self.width_spin.setToolTip(self.tr("Cells it takes across"))
+        self.height_spin = QSpinBox()
+        self.height_spin.setRange(1, model.MAX_SIZE)
+        self.height_spin.setToolTip(self.tr("Cells it takes down"))
+        size_layout.addWidget(self.width_spin)
+        size_layout.addWidget(QLabel("×"))
+        size_layout.addWidget(self.height_spin)
+        size_layout.addStretch(1)
+        self.width_spin.valueChanged.connect(lambda _value: self._set_size())
+        self.height_spin.valueChanged.connect(lambda _value: self._set_size())
         self._fields: list[tuple[QLabel, QWidget]] = []
         for label, field in (
             (self.tr("Name"), self.control_name),
             (self.tr("Type"), self.kind_combo),
+            (self.tr("Size"), self.size_row),
             (self.tr("Function"), self.function_combo),
             (self.tr("Slot"), self.slot_spin),
             (self.tr("Message"), self.message_combo),
@@ -548,6 +814,31 @@ class SurfaceDesigner(QWidget):
             self._fields.append((title, field))
         self._fill_functions()
 
+        # settings of the selected matrix
+        self.panel_box = QGroupBox(self.tr("Selected matrix"))
+        panel_form = QFormLayout(self.panel_box)
+        self.panel_name = QLineEdit()
+        self.panel_name.setPlaceholderText(self.tr("e.g. Deck 1 pads"))
+        self.panel_name.editingFinished.connect(self._set_panel_name)
+        self.panel_columns = QSpinBox()
+        self.panel_columns.setRange(1, model.MAX_SIZE)
+        self.panel_rows = QSpinBox()
+        self.panel_rows.setRange(1, model.MAX_SIZE)
+        self.panel_columns.valueChanged.connect(lambda _value: self._set_panel_size())
+        self.panel_rows.valueChanged.connect(lambda _value: self._set_panel_size())
+        self.panel_remove = chip(QPushButton(self.tr("Remove this matrix")), "delete")
+        self.panel_remove.clicked.connect(self._remove_panel)
+        self.panel_hint = QLabel(self.tr("Drag its title bar to move it on the board."))
+        self.panel_hint.setWordWrap(True)
+        self.panel_hint.setProperty("hint", True)
+        panel_form.addRow(self.tr("Name"), self.panel_name)
+        panel_form.addRow(self.tr("Columns"), self.panel_columns)
+        panel_form.addRow(self.tr("Rows"), self.panel_rows)
+        panel_form.addRow(self.panel_remove)
+        panel_form.addRow(self.panel_hint)
+        self.panel_box.setVisible(False)
+        self.canvas.panelSelected.connect(self._show_panel)
+
         body = QHBoxLayout()
         middle = QVBoxLayout()
         middle.addWidget(canvas_scroll, 1)
@@ -557,14 +848,16 @@ class SurfaceDesigner(QWidget):
         body.addLayout(middle, 3)
         side = QVBoxLayout()
         side.addWidget(self.settings_box)
+        side.addWidget(self.panel_box)
         side.addStretch(1)
         body.addLayout(side, 2)
 
         layout = QVBoxLayout(self)
         intro = QLabel(
             self.tr(
-                "Draw your controller: drag pads, buttons, knobs and faders onto the surface, then click one to "
-                "choose what it does on each deck and layer. Every change is saved."
+                "Draw your controller: add matrices of any size and place them, drag pads, buttons, knobs, faders, "
+                "jog wheels and more onto them, then click a control to choose what it does on each deck and "
+                "layer. Every change is saved."
             )
         )
         intro.setWordWrap(True)
@@ -840,6 +1133,8 @@ class SurfaceDesigner(QWidget):
             self.slot_spin.setValue((function.slot + 1 if hot_cue else function.slot) if function else 0)
             self.slot_spin.setEnabled(function is not None)
             self.kind_combo.setCurrentIndex(max(0, self.kind_combo.findData(control.kind)))
+            self.width_spin.setValue(control.width)
+            self.height_spin.setValue(control.height)
             self.message_combo.setCurrentIndex(max(0, self.message_combo.findData(control.event_type)))
             self.number_spin.setValue(control.number)
             self.channel_spin.setValue(control.channel)
@@ -973,6 +1268,73 @@ class SurfaceDesigner(QWidget):
             return
         control.colour = "" if control.colour == colour else colour
         self._on_changed()
+
+    def add_matrix(self, columns: int, rows: int) -> model.Panel:
+        panel = self.surface.add_panel(columns, rows)
+        self.canvas.place_below(panel)
+        self.canvas.refit()
+        self._on_changed()
+        self.canvas.select_panel(panel)
+        return panel
+
+    def _show_panel(self, panel: model.Panel | None) -> None:
+        self.panel_box.setVisible(panel is not None)
+        self.settings_box.setVisible(panel is None)
+        if panel is None:
+            return
+        self._loading = True
+        try:
+            self.panel_name.setText(panel.name)
+            least_columns, least_rows = self.surface.smallest_size(panel.id)
+            self.panel_columns.setMinimum(least_columns)
+            self.panel_rows.setMinimum(least_rows)
+            self.panel_columns.setValue(panel.columns)
+            self.panel_rows.setValue(panel.rows)
+            empty = not self.surface.controls_of(panel.id)
+            self.panel_remove.setEnabled(empty and len(self.surface.panels) > 1)
+            self.panel_remove.setToolTip(
+                self.tr("Removes this empty matrix")
+                if empty
+                else self.tr("Move or remove its controls first")
+            )
+        finally:
+            self._loading = False
+
+    def _set_panel_name(self) -> None:
+        panel = self.canvas.selected_panel
+        if panel is not None and not self._loading and panel.name != self.panel_name.text().strip():
+            panel.name = self.panel_name.text().strip()
+            self._on_changed()
+
+    def _set_panel_size(self) -> None:
+        panel = self.canvas.selected_panel
+        if panel is None or self._loading:
+            return
+        if self.surface.resize_panel(panel.id, self.panel_columns.value(), self.panel_rows.value()):
+            if self.canvas.overlaps(panel):
+                self.canvas.place_below(panel)
+            self.canvas.refit()
+            self._on_changed()
+
+    def _remove_panel(self) -> None:
+        panel = self.canvas.selected_panel
+        if panel is not None and self.surface.remove_panel(panel.id):
+            self.canvas.select_panel(None)
+            self.canvas.refit()
+            self._on_changed()
+
+    def _set_size(self) -> None:
+        control = self._selected()
+        if control is None or self._loading:
+            return
+        if self.surface.resize_control(control, self.width_spin.value(), self.height_spin.value()):
+            self._on_changed()
+        else:
+            self._loading = True
+            self.width_spin.setValue(control.width)
+            self.height_spin.setValue(control.height)
+            self._loading = False
+            self.touch_label.setText(self.tr("That size doesn't fit there: make room or enlarge the matrix."))
 
     def _remove(self) -> None:
         control = self._selected()

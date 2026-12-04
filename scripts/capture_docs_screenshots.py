@@ -849,23 +849,34 @@ def _capture_power_on(app: QApplication, window: MainWindow) -> None:
 
 
 def _capture_surface_designer(app: QApplication, window: MainWindow) -> None:
-    """Controller → Designer: an example surface (throwaway workspace)."""
+    """Controller → Designer: an example controller built from three matrices (throwaway workspace)."""
     from djmidi.atelier.surface import COLOURS, Function
 
     designer = window.surface_designer
     canvas = designer.canvas
-    for column in range(3):
-        canvas.add("knob", (column, 0))
-    for row in (0, 1):
-        canvas.add("fader", (7, row))
+    surface = canvas.surface
+    deck = surface.panels[0]
+    deck.name = "Deck 1"
+    surface.resize_panel(deck.id, 5, 3)
+    canvas.add("jog", (0, 0)).set_function("normal", 1, Function("play"))
+    canvas.add("fader", (2, 0))
+    canvas.add("knob", (3, 0)).set_function("normal", 1, Function("beat_jump"))
+    canvas.add("encoder", (4, 0))
+    canvas.add("strip", (3, 1))
+    canvas.add("button", (0, 2)).set_function("normal", 1, Function("sync"))
+    canvas.add("button", (1, 2)).set_function("normal", 1, Function("play"))
+    pads = designer.add_matrix(4, 2)
+    pads.name = "Pads"
     for n in range(8):
-        pad = canvas.add("pad", (n % 4, 2 + n // 4))
+        pad = canvas.add("pad", (pads.id, n % 4, n // 4))
         pad.colour = COLOURS[n]
         pad.set_function("normal", 1, Function("cue_point", n) if n < 4 else Function("auto_loop_roll_specific_length", n - 4))
-    canvas.add("button", (6, 4)).set_function("normal", 1, Function("play"))
-    canvas.surface.at(0, 0).set_function("normal", 1, Function("beat_jump"))
+    mixer = designer.add_matrix(2, 1)
+    mixer.name = "Mixer"
+    canvas.move_panel(mixer, 13, 0)
+    canvas.add("crossfader", (mixer.id, 0, 0))
     designer._on_changed()
-    canvas.select(canvas.surface.at(1, 2))
+    canvas.select(canvas.surface.at(0, 0, pads.id))
     window.left_tabs.setCurrentIndex(window._tab_indexes["designer"])
     app.processEvents()
     _save(window, "surface-designer.png")

@@ -1,5 +1,7 @@
-"""A controller surface drawn by the DJ: pads, buttons, knobs, encoders and
-faders placed on a grid, each with a function per layer and deck. Qt-free.
+"""A controller surface drawn by the DJ: pads, buttons, knobs, encoders,
+faders, jog wheels, crossfaders and touch strips placed on one or more grids
+("matrices", `Panel`: any size, placed anywhere on the board), each control
+taking one or more cells, with a function per layer and deck. Qt-free.
 
 The Designer tab (`gui/surface_designer.py`) edits one :class:`Surface`. A
 control placed on the grid gets the next free MIDI message of its kind (a
@@ -27,7 +29,7 @@ from pathlib import Path
 
 from djmidi.i18n import QT_TRANSLATE_NOOP, Translate, untranslated
 
-FORMAT = "djmidi-surface/1"
+FORMAT = "djmidi-surface/1"  # files without "panels" (one grid) still read
 SUFFIX = ".surface.json"
 COLUMNS = 8
 ROWS = 5
@@ -44,7 +46,14 @@ KINDS: dict[str, tuple[str, str]] = {
     "knob": (QT_TRANSLATE_NOOP("Surface", "Knob"), CC),
     "encoder": (QT_TRANSLATE_NOOP("Surface", "Encoder"), CC),
     "fader": (QT_TRANSLATE_NOOP("Surface", "Fader"), CC),
+    "jog": (QT_TRANSLATE_NOOP("Surface", "Jog wheel"), CC),
+    "crossfader": (QT_TRANSLATE_NOOP("Surface", "Crossfader"), CC),
+    "strip": (QT_TRANSLATE_NOOP("Surface", "Touch strip"), CC),
 }
+# cells a new control of that kind takes (columns, rows); 1 x 1 otherwise
+SPANS: dict[str, tuple[int, int]] = {"jog": (2, 2), "crossfader": (2, 1), "fader": (1, 2), "strip": (1, 2)}
+MAX_SIZE = 16  # columns or rows of a matrix
+MAIN = "main"  # the id of a surface's first matrix
 LIT_KINDS = ("pad", "button")  # the ones with a light
 
 # Colours the DJ can give a pad, shown in the app only.
@@ -68,6 +77,28 @@ class Function:
 
 
 @dataclass
+class Panel:
+    """A matrix of cells, placed on the board at (`x`, `y`) steps (the Designer draws a step as a fixed
+    number of pixels)."""
+
+    id: str
+    name: str = ""
+    columns: int = COLUMNS
+    rows: int = ROWS
+    x: int = 0
+    y: int = 0
+
+    def to_json(self) -> dict[str, object]:
+        return {"id": self.id, "name": self.name, "size": [self.columns, self.rows], "at": [self.x, self.y]}
+
+    @classmethod
+    def from_json(cls, data: dict) -> Panel:
+        columns, rows = data.get("size", [COLUMNS, ROWS])
+        x, y = data.get("at", [0, 0])
+        return cls(str(data["id"]), str(data.get("name", "")), int(columns), int(rows), int(x), int(y))
+
+
+@dataclass
 class SurfaceControl:
     kind: str
     column: int
@@ -80,6 +111,12 @@ class SurfaceControl:
     uses: int = 0  # times used in the live set it was made from
     # "layer/deck" -> function, e.g. "shift/3"
     functions: dict[str, Function] = field(default_factory=dict)
+    panel: str = MAIN
+    width: int = 1  # cells taken
+    height: int = 1
+
+    def cells(self) -> set[tuple[int, int]]:
+        return {(self.column + dx, self.row + dy) for dx in range(self.width) for dy in range(self.height)}
 
     @property
     def event_type(self) -> str:
@@ -113,6 +150,8 @@ class SurfaceControl:
             "type": self.message_type,
             "uses": self.uses,
             "functions": {key: f.to_json() for key, f in sorted(self.functions.items())},
+            "panel": self.panel,
+            "span": [self.width, self.height],
         }
 
     @classmethod
@@ -129,24 +168,79 @@ class SurfaceControl:
             message_type=str(data.get("type", "")),
             uses=int(data.get("uses", 0)),
             functions={k: Function(str(v[0]), int(v[1])) for k, v in data.get("functions", {}).items()},
+            panel=str(data.get("panel", MAIN)),
+            width=int(data.get("span", [1, 1])[0]),
+            height=int(data.get("span", [1, 1])[1]),
         )
 
 
 @dataclass
 class Surface:
     name: str
-    columns: int = COLUMNS
-    rows: int = ROWS
+    panels: list[Panel] = field(default_factory=lambda: [Panel(MAIN)])
     controls: list[SurfaceControl] = field(default_factory=list)
 
-    def at(self, column: int, row: int) -> SurfaceControl | None:
-        return next((c for c in self.controls if (c.column, c.row) == (column, row)), None)
+    # the first matrix's size (one-grid surfaces and older callers)
+    @property
+    def columns(self) -> int:
+        return self.panels[0].columns
 
-    def inside(self, column: int, row: int) -> bool:
-        return 0 <= column < self.columns and 0 <= row < self.rows
+    @columns.setter
+    def columns(self, value: int) -> None:
+        self.panels[0].columns = value
 
-    def free_cells(self) -> list[tuple[int, int]]:
-        return [(c, r) for r in range(self.rows) for c in range(self.columns) if self.at(c, r) is None]
+    @property
+    def rows(self) -> int:
+        return self.panels[0].rows
+
+    @rows.setter
+    def rows(self, value: int) -> None:
+        self.panels[0].rows = value
+
+    def panel(self, panel_id: str | None = None) -> Panel:
+        """The matrix `panel_id` (the first one when None)."""
+        if panel_id is None:
+            return self.panels[0]
+        found = next((p for p in self.panels if p.id == panel_id), None)
+        if found is None:
+            raise ValueError(f"no matrix {panel_id!r}")
+        return found
+
+    def controls_of(self, panel_id: str) -> list[SurfaceControl]:
+        return [c for c in self.controls if c.panel == panel_id]
+
+    def at(self, column: int, row: int, panel: str | None = None) -> SurfaceControl | None:
+        """The control covering that cell of a matrix (the first matrix when None)."""
+        panel_id = self.panel(panel).id
+        return next((c for c in self.controls_of(panel_id) if (column, row) in c.cells()), None)
+
+    def inside(self, column: int, row: int, panel: str | None = None) -> bool:
+        target = self.panel(panel)
+        return 0 <= column < target.columns and 0 <= row < target.rows
+
+    def fits(
+        self, column: int, row: int, width: int, height: int, panel: str | None = None,
+        ignore: SurfaceControl | None = None,
+    ) -> bool:
+        """A control of that size fits there: inside the matrix, over no other control."""
+        panel_id = self.panel(panel).id
+        cells = {(column + dx, row + dy) for dx in range(width) for dy in range(height)}
+        if not all(self.inside(c, r, panel_id) for c, r in cells):
+            return False
+        return not any(cells & c.cells() for c in self.controls_of(panel_id) if c is not ignore)
+
+    def free_cells(self, panel: str | None = None) -> list[tuple[int, int]]:
+        target = self.panel(panel)
+        return [(c, r) for r in range(target.rows) for c in range(target.columns) if self.at(c, r, target.id) is None]
+
+    def first_fit(self, width: int, height: int) -> tuple[str, int, int] | None:
+        """The first place, matrix by matrix, where a control of that size fits."""
+        for target in self.panels:
+            for row in range(target.rows):
+                for column in range(target.columns):
+                    if self.fits(column, row, width, height, target.id):
+                        return target.id, column, row
+        return None
 
     def next_number(self, event_type: str, channel: int = 1) -> int:
         """The first message number of that type nobody uses on `channel`."""
@@ -157,11 +251,18 @@ class Surface:
                 return number
         raise ValueError("no free MIDI number left on this channel")
 
-    def add(self, kind: str, column: int, row: int, translate: Translate = untranslated) -> SurfaceControl:
-        """A new control of `kind` on a free cell, with the next free message."""
+    def add(
+        self, kind: str, column: int, row: int, translate: Translate = untranslated, panel: str | None = None
+    ) -> SurfaceControl:
+        """A new control of `kind` at a free place, with the next free message. It takes the kind's usual
+        cells (`SPANS`), or one cell where those don't fit."""
         if kind not in KINDS:
             raise ValueError(f"unknown kind {kind!r}")
-        if not self.inside(column, row) or self.at(column, row) is not None:
+        panel_id = self.panel(panel).id
+        width, height = SPANS.get(kind, (1, 1))
+        if not self.fits(column, row, width, height, panel_id):
+            width = height = 1
+        if not self.fits(column, row, width, height, panel_id):
             raise ValueError("that cell is taken or outside the surface")
         same = sum(1 for c in self.controls if c.kind == kind) + 1
         control = SurfaceControl(
@@ -170,18 +271,81 @@ class Surface:
             row=row,
             name=f"{translate(KINDS[kind][0])} {same}",
             number=self.next_number(KINDS[kind][1]),
+            panel=panel_id,
+            width=width,
+            height=height,
         )
         self.controls.append(control)
         return control
 
-    def move(self, control: SurfaceControl, column: int, row: int) -> None:
-        """Move `control`; a control already there swaps places with it."""
-        if not self.inside(column, row):
-            raise ValueError("outside the surface")
-        other = self.at(column, row)
-        if other is not None and other is not control:
-            other.column, other.row = control.column, control.row
-        control.column, control.row = column, row
+    def move(self, control: SurfaceControl, column: int, row: int, panel: str | None = None) -> bool:
+        """Move `control` (to another matrix too). A same-size control already there swaps places with it;
+        False when it doesn't fit there."""
+        panel_id = self.panel(panel).id if panel is not None else control.panel
+        if self.fits(column, row, control.width, control.height, panel_id, ignore=control):
+            control.panel, control.column, control.row = panel_id, column, row
+            return True
+        other = self.at(column, row, panel_id)
+        if other is None or other is control or (other.column, other.row) != (column, row):
+            return False
+        # swap: each one must fit at the other's place, ignoring both
+        old = (control.panel, control.column, control.row)
+        control.panel, control.column, control.row = panel_id, column, row
+        other.panel, other.column, other.row = old
+        others = [c for c in self.controls if c is not control and c is not other]
+        ok = all(
+            self.inside(c, r, item.panel) and not any(
+                (c, r) in x.cells() for x in others + [pair] if x.panel == item.panel
+            )
+            for item, pair in ((control, other), (other, control))
+            for c, r in item.cells()
+        )
+        if not ok:
+            other.panel, other.column, other.row = control.panel, control.column, control.row
+            control.panel, control.column, control.row = old
+        return ok
+
+    def resize_control(self, control: SurfaceControl, width: int, height: int) -> bool:
+        """`control` takes `width` x `height` cells from its corner; False when that doesn't fit."""
+        if width < 1 or height < 1 or not self.fits(control.column, control.row, width, height, control.panel, control):
+            return False
+        control.width, control.height = width, height
+        return True
+
+    # matrices
+    def add_panel(self, columns: int, rows: int, name: str = "") -> Panel:
+        """A new matrix, placed under the others."""
+        number = 1
+        while any(p.id == f"m{number}" for p in self.panels):
+            number += 1
+        bottom = max((p.y + p.rows + 1 for p in self.panels), default=0)
+        panel = Panel(f"m{number}", name, max(1, min(columns, MAX_SIZE)), max(1, min(rows, MAX_SIZE)), 0, bottom)
+        self.panels.append(panel)
+        return panel
+
+    def smallest_size(self, panel_id: str) -> tuple[int, int]:
+        """The size a matrix can shrink to without dropping a control."""
+        controls = self.controls_of(panel_id)
+        return (
+            max((c.column + c.width for c in controls), default=1),
+            max((c.row + c.height for c in controls), default=1),
+        )
+
+    def resize_panel(self, panel_id: str, columns: int, rows: int) -> bool:
+        """New size for a matrix; False when a control would fall outside."""
+        least_columns, least_rows = self.smallest_size(panel_id)
+        if not (least_columns <= columns <= MAX_SIZE and least_rows <= rows <= MAX_SIZE):
+            return False
+        target = self.panel(panel_id)
+        target.columns, target.rows = columns, rows
+        return True
+
+    def remove_panel(self, panel_id: str) -> bool:
+        """Removes an empty matrix (never the last one)."""
+        if len(self.panels) < 2 or self.controls_of(panel_id):
+            return False
+        self.panels.remove(self.panel(panel_id))
+        return True
 
     def find(self, event_type: str, channel: int, number: int) -> SurfaceControl | None:
         """The control that sends this message, if any."""
@@ -197,10 +361,11 @@ class Surface:
     def add_touched(self, event_type: str, channel: int, number: int, translate: Translate = untranslated) -> SurfaceControl | None:
         """A control for a message nobody sends yet, on the first free cell:
         a pad for a note, a knob for a control change. None when full."""
-        free = self.free_cells()
-        if not free or self.find(event_type, channel, number) is not None:
+        place = self.first_fit(1, 1)
+        if place is None or self.find(event_type, channel, number) is not None:
             return None
-        control = self.add("pad" if event_type == NOTE else "knob", *free[0], translate=translate)
+        panel_id, column, row = place
+        control = self.add("pad" if event_type == NOTE else "knob", column, row, translate=translate, panel=panel_id)
         self.learn(control, event_type, channel, number)
         return control
 
@@ -245,6 +410,7 @@ class Surface:
             "format": FORMAT,
             "name": self.name,
             "size": [self.columns, self.rows],
+            "panels": [p.to_json() for p in self.panels],
             "controls": [c.to_json() for c in self.controls],
         }
 
@@ -253,12 +419,13 @@ class Surface:
         if data.get("format") != FORMAT:
             raise ValueError("not a DJ MIDI Studio surface")
         columns, rows = data.get("size", [COLUMNS, ROWS])
-        return cls(
-            name=str(data.get("name", "")),
-            columns=int(columns),
-            rows=int(rows),
-            controls=[SurfaceControl.from_json(c) for c in data.get("controls", [])],
-        )
+        panels = [Panel.from_json(p) for p in data.get("panels", [])] or [Panel(MAIN, "", int(columns), int(rows))]
+        controls = [SurfaceControl.from_json(c) for c in data.get("controls", [])]
+        known = {p.id for p in panels}
+        for control in controls:
+            if control.panel not in known:
+                control.panel = panels[0].id
+        return cls(name=str(data.get("name", "")), panels=panels, controls=controls)
 
 
 def slug(name: str) -> str:
@@ -295,8 +462,11 @@ __all__ = [
     "DECKS",
     "KINDS",
     "LAYERS",
+    "MAIN",
     "NOTE",
+    "SPANS",
     "Function",
+    "Panel",
     "Surface",
     "SurfaceControl",
     "load_all",
