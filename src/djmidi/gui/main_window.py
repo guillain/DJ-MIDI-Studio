@@ -1189,6 +1189,9 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             ("_serato_learn_action", self.tr("&Serato MIDI Learn..."),
              self.tr("Teach Serato the notes this app's macros send on the IAC bus, one function at a time."),
              lambda: self.open_serato_learn()),
+            ("_serato_check_action", self.tr("Check a Serato &Export..."),
+             self.tr("Try what Export for Serato writes in Serato: hot cues, Play, Sync, an FX knob, one by one."),
+             lambda: self.open_serato_check()),
             None,
             ("_tests_record_action", self.tr("&Record a Live Set"),
              self.tr("Record every MIDI message from now on, to analyse the set afterwards."),
@@ -1253,6 +1256,22 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         dialog.finished.connect(lambda _result=0: setattr(self, "_serato_learn_dialog", None))
         self._serato_learn_dialog = dialog
+        dialog.show()
+        return dialog
+
+    def open_serato_check(self):
+        """Tests → Check a Serato Export…: one non-modal window."""
+        from djmidi.gui.serato_check_dialog import SeratoCheckDialog
+
+        dialog = getattr(self, "_serato_check_dialog", None)
+        if dialog is not None:
+            dialog.raise_()
+            dialog.activateWindow()
+            return dialog
+        dialog = SeratoCheckDialog(list_output_ports(), self)
+        dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        dialog.finished.connect(lambda _result=0: setattr(self, "_serato_check_dialog", None))
+        self._serato_check_dialog = dialog
         dialog.show()
         return dialog
 
