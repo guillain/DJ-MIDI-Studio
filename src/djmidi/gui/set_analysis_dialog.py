@@ -1,4 +1,4 @@
-"""The analysis of a recorded live set (`set_analysis`), in four tabs:
+"""The analysis of a recorded live set (`set_analysis`), in tabs: the tracks played (when known),
 buttons, continuous controls, sequences and activity. Read-only."""
 
 from __future__ import annotations
@@ -28,7 +28,12 @@ from djmidi.gui.window_size import (
     keep_wrapped_text_visible,
     usable_minimum,
 )
-from djmidi.set_analysis import ACTIVITY_SLICE_S, SEQUENCE_GAP_S, SetAnalysis
+from djmidi.set_analysis import (
+    ACTIVITY_SLICE_S,
+    SEQUENCE_GAP_S,
+    TRACKS_FROM_HISTORY,
+    SetAnalysis,
+)
 
 _BAR_WIDTH = 40
 
@@ -69,6 +74,12 @@ class SetAnalysisDialog(QDialog):
         summary = self.tr(
             "{minutes} min · {events} MIDI event(s) · {presses} button press(es), {unnamed} of them on no known control"
         ).format(minutes=f"{minutes:.0f}", events=analysis.events, presses=analysis.presses, unnamed=analysis.unnamed_presses)
+        if analysis.tracks:
+            summary += " · " + (
+                self.tr("{count} track(s), from the DJ software's history")
+                if analysis.tracks_source == TRACKS_FROM_HISTORY
+                else self.tr("{count} track(s)")
+            ).format(count=len(analysis.tracks))
         ports = ", ".join(f"{port} ({count})" for port, count in analysis.ports.most_common())
         self.summary_label = QLabel(
             (f"<b>{path.name}</b><br>" if path is not None else "")
@@ -83,6 +94,22 @@ class SetAnalysisDialog(QDialog):
 
         self.tabs = QTabWidget()
         keep_tab_titles_whole(self.tabs, scroll=False)
+        self.tracks_table = None
+        if analysis.tracks:
+            self.tracks_table = _table(
+                [self.tr("At (min)"), self.tr("Deck"), self.tr("Track"), self.tr("Presses")],
+                [
+                    [
+                        f"{(play.t - analysis.start_t) / 60:.1f}",
+                        "" if play.deck is None else str(play.deck),
+                        f"{play.title} — {play.artist}" if play.artist else play.title,
+                        presses,
+                    ]
+                    for play, presses in analysis.tracks
+                ],
+            )
+            self.tracks_table.setToolTip(self.tr("Presses: buttons pressed from this track to the next one."))
+            self.tabs.addTab(self.tracks_table, self.tr("Tracks"))
         self.buttons_table = _table(
             [self.tr("Control"), self.tr("Port"), self.tr("Presses")],
             [[name, key.port, count] for key, name, count in analysis.buttons],

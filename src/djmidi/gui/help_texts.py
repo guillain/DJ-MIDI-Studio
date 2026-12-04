@@ -544,6 +544,8 @@ SET_ANALYSIS: HelpEntry = (
     QT_TRANSLATE_NOOP(
         "HelpTexts",
         "What a live set recorded with <b>Record live set</b> says about how you play. Read-only.<ul>"
+        "<li><b>Tracks</b>: the tracks played, with the presses made during each (taken afterwards from the "
+        "DJ software's history when the set has no tracklist).</li>"
         "<li><b>Buttons</b>: every press per physical control, most used first.</li>"
         "<li><b>Jogs, knobs and faders</b>: the continuous controls that moved, by message count.</li>"
         "<li><b>Sequences</b>: two different buttons pressed within 1.5 s, and how often: "

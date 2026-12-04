@@ -101,3 +101,62 @@ def test_short_key_capture_rows_load(tmp_path):
     rows = [{"t": 1.0, "p": "XDJ-XZ (1)", "b": [0x90, 1, 127]}, {"t": 0.0, "event": "port+", "port": "x"}]
     events = load_set(_write(tmp_path / "c.jsonl", rows))
     assert [(e.port, e.kind, e.number) for e in events] == [("XDJ-XZ (1)", NOTE, 1)]
+
+
+def test_the_tracks_of_a_set_come_with_the_presses_made_during_each(tmp_path):
+    from djmidi.set_analysis import TRACKS_FROM_RECORDING, load_tracks
+
+    path = _write(tmp_path / "live-1.jsonl", [
+        {"t": t, "port": "DDJ-XP2", "bytes": [0x90, 88, 127]} for t in (10.0, 11.0, 70.0)
+    ])
+    (tmp_path / "live-1.tracks.jsonl").write_text(
+        json.dumps({"t": 5.0, "title": "A", "artist": "X", "deck": 1}) + "\n"
+        + json.dumps({"t": 60.0, "title": "B", "artist": "", "deck": 2}) + "\n",
+        encoding="utf-8",
+    )
+    tracks, source = load_tracks(path, history_dirs={})
+    assert source == TRACKS_FROM_RECORDING
+    result = analyse(load_set(path), tracks=tracks)
+    assert [(play.title, presses) for play, presses in result.tracks] == [("A", 2), ("B", 1)]
+    dialog = SetAnalysisDialog(result, path)
+    assert dialog.tabs.tabText(0) == "Tracks" and dialog.tracks_table.rowCount() == 2
+    assert dialog.tracks_table.item(0, 2).text() == "A — X" and dialog.tracks_table.item(1, 1).text() == "2"
+    assert "2 track(s)" in dialog.summary_label.text()
+    dialog.close()
+
+
+def test_a_set_recorded_without_tracks_takes_them_from_the_dj_history(tmp_path):
+    """Serato DJ Pro 4+ history (its library database), in the set's time window only."""
+    import sqlite3
+
+    from djmidi.set_analysis import TRACKS_FROM_HISTORY, load_tracks
+
+    library = tmp_path / "Serato" / "Library"
+    library.mkdir(parents=True)
+    db = sqlite3.connect(library / "master.sqlite")
+    db.executescript(
+        "CREATE TABLE location (id INTEGER PRIMARY KEY, path TEXT);"
+        "CREATE TABLE history_session (id INTEGER PRIMARY KEY, start_time INTEGER, end_time INTEGER, name TEXT);"
+        "CREATE TABLE history_entry (id INTEGER PRIMARY KEY, session_id INTEGER, location_id INTEGER,"
+        " portable_id TEXT, file_name TEXT, name TEXT, artist TEXT, start_time INTEGER, end_time INTEGER,"
+        " played INTEGER, deck TEXT, length_sec INTEGER);"
+        "INSERT INTO location VALUES (3, '');"
+        "INSERT INTO history_entry (session_id, location_id, portable_id, name, artist, start_time, played, deck)"
+        " VALUES (1, 3, 'before.mp3', 'Before', '', 1999990000, 1, '1'),"
+        " (1, 3, 'in.mp3', 'In', 'Y', 2000000100, 1, '2'), (1, 3, 'after.mp3', 'After', '', 2000009999, 1, '1');"
+    )
+    db.commit()
+    db.close()
+    path = _write(tmp_path / "live-2.jsonl", [{"t": 50.0, "port": "DDJ-XP2", "bytes": [0x90, 88, 127]}])
+    (tmp_path / "live-2.manifest.json").write_text(
+        json.dumps({"started": 2000000000.0, "stopped": 2000003600.0, "wall_offset": 1999999990.0}), encoding="utf-8"
+    )
+    tracks, source = load_tracks(path, history_dirs={"serato": library})
+    assert source == TRACKS_FROM_HISTORY
+    assert [(play.title, play.artist, play.deck, play.t) for play in tracks] == [("In", "Y", 2, 110.0)]
+    view = LiveMonitorView()
+    view.history_dirs = {"serato": library}
+    dialog = view.analyse_set(path)
+    assert "1 track(s), from the DJ software's history" in dialog.summary_label.text()
+    dialog.close()
+    assert load_tracks(path, history_dirs={}) == ([], None)
