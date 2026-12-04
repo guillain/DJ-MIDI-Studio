@@ -50,7 +50,7 @@ from djmidi.midi_export import write_midi_file
 from djmidi.midi_io import MidiEvent, MidiMonitor, list_input_ports
 from djmidi.model import MidiConfig
 from djmidi.session_recorder import SessionRecorder
-from djmidi.set_analysis import analyse, load_set
+from djmidi.set_analysis import analyse, load_set, load_tracks
 from djmidi.validator import DeckConflict, TriggerKey, find_deck_conflicts
 
 _MAX_ROWS = 500
@@ -116,6 +116,8 @@ class LiveMonitorView(QWidget):
     # Around every read's events (one MIDI poll), so views redraw once.
     batchStarted = Signal()
     batchFinished = Signal()
+    # Where Analyse a set looks for the tracks of a set recorded without them ({source: folder}; None = usual folders).
+    history_dirs: dict | None = None
     portNamesChanged = Signal(list)
     # self.tr("Sync controllers") clicked; MainWindow owns the stored sync sets.
     syncRequested = Signal()
@@ -753,7 +755,9 @@ class LiveMonitorView(QWidget):
     def analyse_set(self, path: Path) -> SetAnalysisDialog | None:
         """Opens the analysis of the recording at ``path`` (non-modal)."""
         try:
-            analysis = analyse(load_set(path))
+            tracks, source = load_tracks(path, self.history_dirs)
+            analysis = analyse(load_set(path), tracks=tracks)
+            analysis.tracks_source = source
         except OSError as exc:
             self._show_recording_text(self.tr("Couldn't read {file}: {error}").format(file=path.name, error=exc))
             return None

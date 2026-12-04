@@ -11,19 +11,39 @@ profile knows keeps its raw "channel / number" label.
 
 from __future__ import annotations
 
+import json
+import logging
 from collections import Counter
 from collections.abc import Iterable
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from pathlib import Path
 
 from djmidi import catalog
 from djmidi.atelier.describe import controller_for_port
 from djmidi.continuous_controls import continuous_name
 from djmidi.gui.jog import jog_cell_keys_for_event  # Qt-free tables
-from djmidi.session_recorder import read_recording
+from djmidi.session_recorder import (
+    MANIFEST_SUFFIX,
+    TRACKS_SUFFIX,
+    companion,
+    read_recording,
+)
+
+_LOGGER = logging.getLogger(__name__)
 
 SEQUENCE_GAP_S = 1.5
 ACTIVITY_SLICE_S = 600
+TRACKS_FROM_RECORDING = "recording"  # the set's own .tracks.jsonl
+TRACKS_FROM_HISTORY = "history"  # read afterwards from the DJ software's history, in the set's time window
+
+
+@dataclass(frozen=True)
+class TrackPlay:
+    t: float  # on the recording's clock
+    title: str
+    artist: str = ""
+    deck: int | None = None
 NOTE, CC, BEND = "note", "cc", "bend"
 
 
@@ -56,6 +76,9 @@ class SetAnalysis:
     sequences: list[tuple[str, str, int]] = field(default_factory=list)
     activity: list[int] = field(default_factory=list)
     unnamed_presses: int = 0
+    start_t: float = 0.0  # time of the first event
+    tracks: list[tuple[TrackPlay, int]] = field(default_factory=list)  # each track and the presses while it was the newest
+    tracks_source: str | None = None
 
 
 def _event_from_row(row: dict) -> SetEvent | None:
@@ -135,7 +158,57 @@ class _Namer:
         return not self(key).startswith(("Note ", "CC "))
 
 
-def analyse(events: Iterable[SetEvent], limit: int = 50) -> SetAnalysis:
+def _tracks_from_history(path: Path, history_dirs: dict | None) -> list[TrackPlay]:
+    from djmidi.library import history, serato_master
+
+    try:
+        manifest = json.loads(companion(path, MANIFEST_SUFFIX).read_text(encoding="utf-8"))
+        offset, started = float(manifest["wall_offset"]), float(manifest["started"])
+        stopped = float(manifest.get("stopped") or started + 24 * 3600)
+    except (OSError, ValueError, KeyError, TypeError):
+        return []
+    since = datetime.fromtimestamp(started, UTC)
+    dirs = history.default_history_dirs() if history_dirs is None else history_dirs
+    entries: list = []
+    for source, folder in dirs.items():
+        try:
+            if source == history.SOURCE_SERATO and serato_master.is_library(folder):
+                entries += history.serato_library_entries(folder, since)
+            else:
+                entries += [entry for session in history.read_history({source: folder}) for entry in session.entries]
+        except Exception as exc:  # noqa: BLE001 - a history that can't be read leaves the others
+            _LOGGER.warning("History not read from %s: %s", folder, exc)
+    plays = []
+    for entry in entries:
+        at = entry.played_at.timestamp() if entry.played_at is not None else None
+        if entry.played and at is not None and started <= at <= stopped:
+            title = entry.title or Path(entry.path.replace("\\", "/")).stem
+            plays.append(TrackPlay(at - offset, title, entry.artist or "", entry.deck))
+    return sorted(plays, key=lambda play: play.t)
+
+
+def load_tracks(path: str | Path, history_dirs: dict | None = None) -> tuple[list[TrackPlay], str | None]:
+    """The set's tracks: its own ``.tracks.jsonl``, else the DJ software's history over the set's time
+    (read-only; `history_dirs` = ``{source: folder}``, default the usual folders), and where they came from."""
+    path = Path(path)
+    own = companion(path, TRACKS_SUFFIX)
+    if own.is_file():
+        plays = []
+        for line in own.read_text(encoding="utf-8").splitlines():
+            try:
+                row = json.loads(line)
+                deck = row.get("deck")
+                plays.append(TrackPlay(float(row["t"]), str(row.get("title") or ""), str(row.get("artist") or ""),
+                                       int(deck) if isinstance(deck, int) else None))
+            except (ValueError, KeyError, TypeError):
+                continue
+        if plays:
+            return sorted(plays, key=lambda play: play.t), TRACKS_FROM_RECORDING
+    plays = _tracks_from_history(path, history_dirs)
+    return plays, (TRACKS_FROM_HISTORY if plays else None)
+
+
+def analyse(events: Iterable[SetEvent], limit: int = 50, tracks: list[TrackPlay] | None = None) -> SetAnalysis:
     events = sorted(events, key=lambda event: event.t)
     result = SetAnalysis()
     if not events:
@@ -169,7 +242,25 @@ def analyse(events: Iterable[SetEvent], limit: int = 50) -> SetAnalysis:
     ]
     slices = int(result.duration_s // ACTIVITY_SLICE_S) + 1
     result.activity = [activity.get(index, 0) for index in range(slices)]
+    result.start_t = start
+    plays = sorted(tracks or [], key=lambda play: play.t)
+    presses = [event.t for event in events if event.kind == NOTE]
+    for index, play in enumerate(plays):
+        until = plays[index + 1].t if index + 1 < len(plays) else float("inf")
+        result.tracks.append((play, sum(1 for at in presses if play.t <= at < until)))
     return result
 
 
-__all__ = ["ACTIVITY_SLICE_S", "SEQUENCE_GAP_S", "ControlKey", "SetAnalysis", "SetEvent", "analyse", "load_set"]
+__all__ = [
+    "ACTIVITY_SLICE_S",
+    "SEQUENCE_GAP_S",
+    "TRACKS_FROM_HISTORY",
+    "TRACKS_FROM_RECORDING",
+    "ControlKey",
+    "SetAnalysis",
+    "SetEvent",
+    "TrackPlay",
+    "analyse",
+    "load_set",
+    "load_tracks",
+]
