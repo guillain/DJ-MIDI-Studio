@@ -51,7 +51,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
-from . import rekordbox_library, rekordbox_master
+from . import rekordbox_library, rekordbox_master, serato_master
 from .serato_library import iter_chunks
 from .workspace import rekordbox_device_root, traktor_key_to_path
 
@@ -114,6 +114,9 @@ def default_history_dirs(music_dir: str | os.PathLike[str] | None = None) -> dic
         SOURCE_TRAKTOR: base / "_Traktor" / "History",
     }
     found: dict[str, Path] = {source: path for source, path in candidates.items() if path.is_dir()}
+    serato_library = serato_master.default_library_dir(base.parent)
+    if serato_master.is_library(serato_library):  # Serato DJ Pro 4+: the history lives in its library database
+        found[SOURCE_SERATO] = serato_library
     master = rekordbox_master.default_master_db(base.parent)
     if master.is_file():  # rekordbox's own library on this computer
         found[SOURCE_REKORDBOX] = master.parent
@@ -162,7 +165,7 @@ def rekordbox_onelibrary(folder: str | os.PathLike[str]) -> Path | None:
 def detect_source(folder: str | os.PathLike[str]) -> str | None:
     """Which history format a user-chosen folder holds, if any."""
     path = Path(folder)
-    if (path / "Sessions").is_dir() or any(path.glob("*.session")):
+    if (path / "Sessions").is_dir() or any(path.glob("*.session")) or serato_master.is_library(path):
         return SOURCE_SERATO
     if any(p for p in path.glob("*.nml") if not p.name.startswith("._")):
         return SOURCE_TRAKTOR
@@ -244,9 +247,41 @@ def read_serato_history(sessions_dir: str | os.PathLike[str]) -> list[HistorySes
     """Every ``*.session`` in `sessions_dir` (a ``History`` folder is accepted
     too: its ``Sessions`` child is used). Unreadable files are logged and skipped."""
     folder = Path(sessions_dir)
+    if serato_master.is_library(folder):
+        return read_serato_library_history(folder)
     if (folder / "Sessions").is_dir():
         folder = folder / "Sessions"
     return _read_all(sorted(folder.glob("*.session")), parse_serato_session)
+
+
+def serato_library_entries(folder: str | os.PathLike[str], since: datetime | None = None) -> list[PlayedEntry]:
+    """Rows of Serato DJ Pro 4+'s library database (`serato_master`), oldest first."""
+    return [
+        PlayedEntry(
+            path=row["path"],
+            played_at=row["played_at"],
+            source=SOURCE_SERATO,
+            session=row["session"],
+            title=row["title"],
+            artist=row["artist"],
+            deck=row["deck"],
+            duration=row["duration"],
+            played=row["played"],
+        )
+        for row in serato_master.read_rows(folder, since)
+    ]
+
+
+def read_serato_library_history(folder: str | os.PathLike[str]) -> list[HistorySession]:
+    try:
+        entries = serato_library_entries(folder)
+    except serato_master.SeratoLibraryError as exc:
+        _LOGGER.warning("Skipping unreadable Serato library %s: %s", folder, exc)
+        return []
+    sessions: dict[str, HistorySession] = {}
+    for entry in entries:
+        sessions.setdefault(entry.session, HistorySession(SOURCE_SERATO, entry.session)).entries.append(entry)
+    return list(sessions.values())
 
 
 # --- Traktor --------------------------------------------------------------

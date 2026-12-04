@@ -207,3 +207,75 @@ def test_rekordbox_export_outside_a_pioneer_folder_is_not_history(tmp_path):
     (tmp_path / "export.pdb").write_bytes(b"not a pdb")
     assert history.detect_source(tmp_path) is None
     assert history.read_rekordbox_history(tmp_path) == []
+
+
+def _serato_library(folder: Path, rows: list[tuple]) -> Path:
+    """A Serato DJ Pro 4+ ``master.sqlite`` with the real table and column names (only those read)."""
+    import sqlite3
+
+    folder.mkdir(parents=True, exist_ok=True)
+    connection = sqlite3.connect(folder / "master.sqlite")
+    connection.executescript(
+        "CREATE TABLE location (id INTEGER PRIMARY KEY, path TEXT);"
+        "CREATE TABLE history_session (id INTEGER PRIMARY KEY, start_time INTEGER, end_time INTEGER, name TEXT);"
+        "CREATE TABLE history_entry (id INTEGER PRIMARY KEY, session_id INTEGER, location_id INTEGER,"
+        " portable_id TEXT, file_name TEXT, name TEXT, artist TEXT, start_time INTEGER, end_time INTEGER,"
+        " played INTEGER, deck TEXT, length_sec INTEGER);"
+        "INSERT INTO location VALUES (3, ''), (4, '/Volumes/USB');"
+        "INSERT INTO history_session VALUES (532, 1796404746, NULL, '04/12/2026');"
+    )
+    connection.executemany(
+        "INSERT INTO history_entry (session_id, location_id, portable_id, file_name, name, artist, start_time,"
+        " played, deck, length_sec) VALUES (532, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+        rows,
+    )
+    connection.commit()
+    connection.close()
+    return folder
+
+
+def test_serato_4_history_is_read_from_a_copy_of_its_library_database(tmp_path):
+    library = _serato_library(
+        tmp_path / "Library" / "Application Support" / "Serato" / "Library",
+        [
+            (3, "Users/me/Music/Close Your Eyes.mp3", "Close Your Eyes.mp3", "Close Your Eyes", "Soom T", 1796404893, 1, "1", 209),
+            (4, "Music/b.mp3", "b.mp3", "", "", 1796405000, 0, "2", 0),
+        ],
+    )
+    before = (library / "master.sqlite").read_bytes()
+    assert history.detect_source(library) == history.SOURCE_SERATO
+    [session] = history.read_serato_history(library)
+    first, second = session.entries
+    assert session.name == "04/12/2026"
+    assert (first.path, first.title, first.artist, first.deck, first.duration) == (
+        "/Users/me/Music/Close Your Eyes.mp3", "Close Your Eyes", "Soom T", 1, 209.0
+    )
+    assert first.played_at == _unix(1796404893) and first.played
+    assert (second.path, second.title, second.played, second.duration) == ("/Volumes/USB/Music/b.mp3", None, False, None)
+    assert (library / "master.sqlite").read_bytes() == before  # only a copy was opened
+    assert history.default_history_dirs(tmp_path / "Music")[history.SOURCE_SERATO] == library
+
+
+def test_the_live_recorder_follows_serato_4_history(tmp_path, monkeypatch):
+    from djmidi.remote_mix import tracklist
+
+    library = _serato_library(tmp_path / "Library", [(3, "a.mp3", "a.mp3", "A", "X", 1796404893, 1, "1", 200)])
+    assert tracklist.watchable_folder(library) == (history.SOURCE_SERATO, library)
+    clock = [1000.0]
+    monkeypatch.setattr(tracklist.time, "monotonic", lambda: clock[0])
+    watcher = tracklist.HistoryWatcher({history.SOURCE_SERATO: library}, _unix(1796404800))
+    assert [e.title for e in watcher.poll()] == ["A"]
+    assert watcher.poll() == []  # unchanged
+    import sqlite3
+
+    connection = sqlite3.connect(library / "master.sqlite")
+    connection.execute(
+        "INSERT INTO history_entry (session_id, location_id, portable_id, name, start_time, played, deck)"
+        " VALUES (532, 3, 'b.mp3', 'B', 1796405000, 1, '2')"
+    )
+    connection.commit()
+    connection.close()
+    clock[0] += 1
+    assert watcher.poll() == []  # changed, but read again only after LIBRARY_EVERY seconds
+    clock[0] += tracklist.LIBRARY_EVERY
+    assert [(e.title, e.deck) for e in watcher.poll()] == [("B", 2)]
