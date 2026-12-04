@@ -711,7 +711,7 @@ software's own history:
 
 | Button | Result |
 | --- | --- |
-| `Load DJ history` | Reads Serato (`~/Music/_Serato_/History`), Traktor (`~/Music/_Traktor/History`) and rekordbox's own history (`master.db`, read from a copy), else the player history of an export in `~/Music/PIONEER`, when they exist |
+| `Load DJ history` | Reads Serato (DJ Pro 4 and later: its library database `~/Library/Application Support/Serato/Library/master.sqlite`, read from a copy; older versions: `~/Music/_Serato_/History`), Traktor (`~/Music/_Traktor/History`) and rekordbox's own history (`master.db`, read from a copy), else the player history of an export in `~/Music/PIONEER`, when they exist |
 | `Load from folder…` | Reads another Serato `History`/`Sessions` folder, Traktor `History` folder, rekordbox's library folder (the one holding `master.db`) or rekordbox export (a USB stick prepared by rekordbox: choose the stick, its `PIONEER` folder or `PIONEER/rekordbox`) |
 | `Select never played` | Selects, in the table, every visible track no session played — ready for `New from selection` |
 

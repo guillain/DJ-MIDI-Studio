@@ -247,7 +247,7 @@ overrides.
   cap (the log keeps `_MAX_ROWS` = 500); starts monitoring every input if needed, stops with monitoring.
   "Record all" dataset (`djmidi-live-set/1`): `MidiMonitor.raw_sink` → `record_raw` keeps every other message as bytes
   (`"b"`), inputs plugged in while recording are opened (500 ms), companions `.manifest.json` / `.tracks.jsonl`
-  (`HistoryWatcher`, read-only) / `.events.jsonl` (`LiveMonitorView.note_event`: deck, deck_alert, macro, port) all on the
+  (`HistoryWatcher`, read-only; Serato 4+ library DB copied at most every `LIBRARY_EVERY` s) / `.events.jsonl` (`LiveMonitorView.note_event`: deck, deck_alert, macro, port) all on the
   monotonic `t` (+ `wall_offset`). `djmidi --record-live-set` starts it at launch. Studio lamps: `gui/on_air.OnAirLamps`
   (menu corner + Stage Mode), polled each second from `MainWindow.on_air_lamps` (live set, ● Rec, Mix Together recording).
   **Machines Power-On…** (Qt-free `power_on.PowerOnSession`, `gui/power_on_dialog.py`): machines switched on one at a time while recording,
@@ -336,7 +336,7 @@ surgical and logged. Qt-free modules; the tab is a thin view over `library/works
   streamed with `iterparse`; standalone single-playlist `.nml` export), `rekordbox_library.py` (`export.pdb`,
   hand-written from the crate-digger spec), `rekordbox_master.py` (rekordbox's own `master.db` and USB OneLibrary `exportLibrary.db`, paths relative to the stick: copied to a temp folder,
   opened by the optional `rekordbox` extra = pyrekordbox/SQLCipher, plain SQL; playlists for Import/Compare, history;
-  never the DJ's file; tests use a plain SQLite file with the real table names), `history.py` (Serato/Traktor play history, read-only), `rekordbox_xml.py` (a playlist as
+  never the DJ's file; tests use a plain SQLite file with the real table names), `history.py` (Serato/Traktor play history, read-only; Serato DJ Pro 4+ writes it to `~/Library/Application Support/Serato/Library/master.sqlite`, not `History/Sessions`: `serato_master.py` reads a copy of it and its `-wal`), `rekordbox_xml.py` (a playlist as
   Pioneer's published rekordbox XML import format, #441; new file only, untested in a running rekordbox;
   `read_playlists` reads one back, read-only, for Import / Compare, #446).
 - Features: `playlist.py` (harmonic/BPM compatibility, simple draft order, receding-horizon mix path),
