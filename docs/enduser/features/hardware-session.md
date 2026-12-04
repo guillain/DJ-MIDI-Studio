@@ -2,7 +2,7 @@
 
 > 🧪 Every functional test and hardware check in one menu, **`Tests`**
 > (between `Macros` and `Help`): step-by-step scenarios on real controllers
-> and DJ software, Serato MIDI Learn, set recording and analysis, and the
+> and DJ software, Serato MIDI Learn, a guided check of Export for Serato, set recording and analysis, and the
 > MIDI latency test.
 
 📍 [Docs](../../README.md) › [End user](../README.md) › [Features](README.md) › Tests menu
@@ -16,6 +16,7 @@
 - [The checks](#the-checks)
 - [Share the report](#share-the-report)
 - [Serato MIDI Learn](#serato-midi-learn)
+- [Check a Serato export](#check-a-serato-export)
 - [Related](#related)
 
 ## The Tests menu
@@ -25,6 +26,7 @@
 | **Hardware Scenarios…** | The checklist below: each scenario's steps, a capture, pass / fail and a report |
 | **Check a Controller…** | [Verify a controller profile](profile-check.md), control by control and light by light |
 | **Serato MIDI Learn…** | Teach Serato the notes the app sends on the IAC bus ([below](#serato-midi-learn)) |
+| **Check a Serato Export…** | Try what [Export for Serato](surface-designer.md) writes in Serato, one function at a time ([below](#check-a-serato-export)) |
 | **Record a Live Set** | Starts the [Live Monitor](live-monitor.md)'s set recording |
 | **Analyse a Set…** | Which controls a recorded set used, how often, in which order |
 | **MIDI Latency Test…** | [Round-trip latency](midi-latency.md) through a port that echoes |
@@ -103,6 +105,33 @@ through them: deck 1 and 2 Play, Cue and Sync, then deck 1's eight hot cues.
 4. At the end, save the MIDI preset in Serato.
 
 The app writes nothing in Serato's files.
+
+## Check a Serato export
+
+**`Tests` → `Check a Serato Export…`** tries in Serato what the Designer's
+**Export for Serato** writes: hot cue 1 and hot cue 3, Play/Pause and Sync
+on deck 1, and the first knob of FX 1. Each one is sent on the IAC bus
+(channel 16) after a countdown, and you say whether Serato did it.
+
+1. Save your own MIDI preset in Serato: the test preset replaces Serato's
+   MIDI settings until you load yours again.
+2. Click **`Put the test preset in Serato`**: `djmidi-check.xml` is written
+   into Serato's MIDI folder (`~/Music/_Serato_/MIDI/Xml`), and nothing else
+   there is touched. In Serato: Setup → MIDI, enable the bus and load
+   `djmidi-check`.
+3. For each check, prepare what the window asks (a track, a hot cue, an
+   effect), click **`Start`** and look at Serato: the message leaves after
+   8 seconds. A knob is turned all the way up and down, twice.
+4. Answer **`It worked`** or **`It didn't`**: the next check is selected and
+   the answers are saved in the workspace's `Logs` folder
+   (`serato-check-….json`).
+5. Load your own MIDI preset again in Serato.
+
+Two things can't be checked from the bus, as tested in Serato DJ Pro 5.2:
+a **SHIFT layer** (Serato never turns its modifier on from the IAC bus, it
+does from a real controller) and **MIDI Learn of a knob** (Serato learns
+notes from the bus, not knobs, though it plays a mapped knob). Try those
+with your controller.
 
 ## Related
 
