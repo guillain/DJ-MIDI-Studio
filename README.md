@@ -84,14 +84,14 @@ what the mapping does, switch pad modes, latch SHIFT, and turn on
 | 📸 | [Snapshots](docs/enduser/features/snapshots.md) | Named versions of a mapping, compared with the mapping diff or restored in one undoable step |
 | 📋 | [Copy Deck Mappings](docs/enduser/features/deck-copy.md) | Copy one deck's mappings onto another deck, on its own MIDI channel, as one undo step |
 | 🎨 | [Atelier](docs/enduser/features/atelier.md) | Design a controller's LED state for each sync scene by clicking its controls on its photo |
-| ✏️ | [Designer](docs/enduser/features/surface-designer.md) | Draw a controller by drag and drop and give each control a function, per deck and layer |
+| ✏️ | [Designer](docs/enduser/features/surface-designer.md) | Draw a controller from matrices (templates, magnet, colours) and give each control a function per deck and layer; zoom and full screen for a live, export for Serato |
 | 🧩 | [Layer Map](docs/enduser/features/layer-map.md) | What each control does in every layer — normal, SHIFT, each pad mode — with the free combinations highlighted |
 | 🔀 | [MIDI Routing, Clock and Metronome](docs/enduser/features/midi-routing-and-clock.md) | Route MIDI, generate 24 PPQN MIDI Clock from Ableton Link, loop MIDI |
 | ⏯️ | [MIDI Macros](docs/enduser/features/midi-macros.md) | Named MIDI message sequences with optional delays, from a menu or a keyboard shortcut |
 | ⏱️ | [MIDI Latency Test](docs/enduser/features/midi-latency.md) | Round-trip min / median / max and jitter through a port or device that echoes |
 | 🧭 | [First-run setup](docs/enduser/features/first-run-wizard.md) | Detect your controllers, open your Serato mapping, record a sync set — on first launch or from Help |
 | 🩺 | [Startup check](docs/enduser/features/startup-check.md) | What's plugged in, what's missing, and the button that fixes each thing — on its own at startup |
-| 🌍 | [Mix together](docs/enduser/features/remote-mix.md) | Two DJs in two places, one tempo: test the line, then one Link tempo and beat across, hand the lead over |
+| 🌍 | [Mix together](docs/enduser/features/remote-mix.md) | Two DJs in two places, one tempo: Link across, the other DJ's sound on your grid, a shared mixer and a shared controller drawn in the Designer |
 | 🪟 | [Workspace and preferences](docs/enduser/features/workspace.md) | Dockable tools, Performance Mode, light/dark theme |
 | 🎤 | [Stage Mode](docs/enduser/features/stage-mode.md) | Full-screen, high-contrast Controller Emulator and live MIDI for playing on stage — Esc to exit |
 | 🌐 | [Interface language](docs/enduser/features/interface-language.md) | French or German interface (Preferences → Language), or follow the system language |

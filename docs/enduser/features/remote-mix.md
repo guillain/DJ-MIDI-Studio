@@ -405,6 +405,8 @@ and its release, so a held SHIFT stays held everywhere; knobs and faders
 send their position (0 to 127). **Full screen** shows the board alone, Esc
 leaves.
 
+![The shared controller: a surface from the Designer shared with the other DJs, ready to play](../../images/layout/mix-together-shared-controller.png)
+
 ## What travels
 
 Only this window's own packets, between your two computers: on the port you

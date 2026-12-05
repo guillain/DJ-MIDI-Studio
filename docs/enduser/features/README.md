@@ -40,14 +40,14 @@
 | 📸 | [Snapshots](snapshots.md) | Named versions of a mapping: compare, restore, delete |
 | 📋 | [Copy Deck Mappings](deck-copy.md) | One deck's mappings copied onto another, channel by channel |
 | 🎨 | [Atelier](atelier.md) | A controller's LED state per sync scene, designed on its photo |
-| ✏️ | [Designer](surface-designer.md) | Draw a controller by drag and drop, a function per control |
+| ✏️ | [Designer](surface-designer.md) | Draw a controller from matrices, a function per control; full screen for a live |
 | 🧩 | [Layer Map](layer-map.md) | Every control in every layer (normal, SHIFT, pad modes), free combinations highlighted |
 | 🔀 | [MIDI Routing, Clock and Metronome](midi-routing-and-clock.md) | Route MIDI, generate Clock from Ableton Link, loop MIDI |
 | ⏯️ | [MIDI Macros](midi-macros.md) | Named MIDI message sequences, played from a menu or a keyboard shortcut |
 | ⏱️ | [MIDI Latency Test](midi-latency.md) | Round-trip latency and jitter through a port or device that echoes |
 | 🧭 | [First-run setup](first-run-wizard.md) | A skippable first-launch wizard: your controllers, your Serato mapping, a sync set |
 | 🩺 | [Startup check](startup-check.md) | Connected devices vs what the app knows, each gap with its fix button |
-| 🌍 | [Mix together](remote-mix.md) | Two DJs in two places: Link across, connection test, report |
+| 🌍 | [Mix together](remote-mix.md) | Two DJs in two places: Link across, shared mixer, sound and controller |
 | 🪟 | [Workspace and preferences](workspace.md) | Tool windows, Performance Mode, Preferences |
 | 🎤 | [Stage Mode](stage-mode.md) | Full-screen, high-contrast emulator and live MIDI for playing on stage |
 | 🌐 | [Interface language](interface-language.md) | French or German interface, or follow the system language |
