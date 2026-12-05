@@ -134,7 +134,7 @@ after, most used first, as many as the grid holds. Each control keeps the
 exact message your machine sent, and its corner shows how many times you
 used it (**×59**).
 
-![A surface made from a live set](../../images/layout/surface-from-live.png)
+![A surface made from a live set on an XDJ-XZ](../../images/layout/surface-from-live.png)
 
 No function is set: the recording says what you touched, not what Serato
 did with it. Give each control its function, starting with the busiest.

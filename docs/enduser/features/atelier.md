@@ -42,7 +42,7 @@ photo and lets you change it control by control.
 Lit controls show on the photo, and **Scene state** lists every LED the
 scene sets; click a line to select that control again.
 
-![The Atelier tab](../../images/layout/atelier.png)
+![The Atelier tab: a light scene on the XDJ-XZ](../../images/layout/atelier.png)
 
 ## Save, send and reload
 

@@ -77,12 +77,12 @@ Functions come from the mapping's input (press) bindings, resolved the
 same way as the [Controller Emulator](controller-emulator.md)'s dry run;
 LED feedback bindings are not listed.
 
-![A printed page: the DDJ-XP2 with its PAD MODE 5 bank](../../images/layout/cheat-sheet-page.png)
+![A printed page: the XDJ-XZ with its EXTENSION1 pad bank](../../images/layout/cheat-sheet-page.png)
 
 ## Pad banks and SHIFT
 
 Pads send a different MIDI note in each pad mode, so each pad mode your
-mapping uses gets its own page (`DDJ-XP2 — pads PAD MODE 5`). The first
+mapping uses gets its own page (`XDJ-XZ — pads EXTENSION1 mode`). The first
 page also shows the other buttons; the following ones show the pads only.
 
 A control whose SHIFT layer is mapped too shows both, the SHIFT function on
