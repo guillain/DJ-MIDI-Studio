@@ -61,7 +61,7 @@ def midi_for(control: model.SurfaceControl, value: int) -> tuple[str, int, int, 
 
 def layout_id(surface: model.Surface) -> str:
     text = json.dumps(surface.to_json(), sort_keys=True, ensure_ascii=False)
-    return hashlib.sha1(text.encode("utf-8")).hexdigest()[:12]
+    return hashlib.sha1(text.encode("utf-8"), usedforsecurity=False).hexdigest()[:12]  # a name, not a secret
 
 
 def _is_int(value: object) -> bool:
