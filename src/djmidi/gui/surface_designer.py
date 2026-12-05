@@ -39,6 +39,8 @@ from PySide6.QtWidgets import (
     QButtonGroup,
     QCheckBox,
     QComboBox,
+    QDialog,
+    QDialogButtonBox,
     QFileDialog,
     QFormLayout,
     QGroupBox,
@@ -61,6 +63,7 @@ from djmidi.atelier import (
     surface_from_serato,
     surface_from_set,
     surface_sheet,
+    surface_templates,
 )
 from djmidi.atelier import surface as model
 from djmidi.gui import help_texts
@@ -421,11 +424,12 @@ class SurfaceCanvas(QWidget):
             painter.setFont(font)
             painter.setPen(QColor("#aab3bf"))
             title = panel.name or self._tr("Matrix {number}").format(number=index + 1)
-            painter.drawText(
-                self.header_rect(panel).adjusted(10, 0, -10, 0),
-                Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
-                f"⠿ {title} · {panel.columns}×{panel.rows}",
-            )
+            room = self.header_rect(panel).adjusted(10, 0, -10, 0)
+            text = f"⠿ {title} · {panel.columns}×{panel.rows}"
+            metrics = painter.fontMetrics()
+            if metrics.horizontalAdvance(text) > room.width():  # a narrow matrix: its name only, cut short
+                text = metrics.elidedText(f"⠿ {title}", Qt.TextElideMode.ElideRight, int(room.width()))
+            painter.drawText(room, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter, text)
             font.setBold(False)
             painter.setFont(font)
             for row in range(panel.rows):
@@ -621,7 +625,18 @@ class SurfaceDesigner(QWidget):
         self.name_edit.setPlaceholderText(self.tr("Name of this surface"))
         self.name_edit.editingFinished.connect(self._rename)
         self.new_button = chip(QPushButton(self.tr("New surface")), "add")
-        self.new_button.clicked.connect(self.new_surface)
+        self.new_button.setToolTip(self.tr("A blank surface, or a ready-made layout to start from"))
+        self.new_menu = QMenu(self.new_button)
+        self.new_menu.addAction(self.tr("Blank surface")).triggered.connect(lambda _checked=False: self.new_surface())
+        self.new_menu.addSection(self.tr("Templates"))
+        template_tr = translator("SurfaceTemplates")
+        for key, template in surface_templates.SURFACES.items():
+            action = self.new_menu.addAction(template_tr(template.name))
+            action.setToolTip(template_tr(template.description))
+            action.setStatusTip(template_tr(template.description))
+            action.triggered.connect(lambda _checked=False, k=key: self.new_surface(k))
+        self.new_menu.setToolTipsVisible(True)
+        self.new_button.setMenu(self.new_menu)
         self.live_button = chip(QPushButton(self.tr("From my live set")), "auto")
         self.live_button.setToolTip(
             self.tr("A new surface with the controls you really used in a recorded live set, most used first")
@@ -647,6 +662,16 @@ class SurfaceDesigner(QWidget):
         for columns, rows in MATRIX_SIZES:
             action = self.matrix_menu.addAction(self.tr("{columns} × {rows}").format(columns=columns, rows=rows))
             action.triggered.connect(lambda _checked=False, c=columns, r=rows: self.add_matrix(c, r))
+        self.matrix_menu.addAction(self.tr("Custom size…")).triggered.connect(lambda _checked=False: self.add_custom_matrix())
+        self.matrix_menu.addSection(self.tr("Filled matrices"))
+        for key, matrix in surface_templates.MATRICES.items():
+            label = template_tr(matrix.name).replace(" {deck}", "").replace("{deck}", "")
+            text = self.tr("{name} · {columns} × {rows}").format(name=label, columns=matrix.columns, rows=matrix.rows)
+            action = self.matrix_menu.addAction(text)
+            if matrix.per_deck:
+                action.setToolTip(self.tr("Its functions go on the deck shown at the top"))
+            action.triggered.connect(lambda _checked=False, k=key: self.add_template_matrix(k))
+        self.matrix_menu.setToolTipsVisible(True)
         self.matrix_button.setMenu(self.matrix_menu)
         self.sheet_button = chip(QPushButton(self.tr("Cheat sheet")), "list")
         self.sheet_button.setToolTip(self.tr("A printable page of this surface: each control with its function per deck"))
@@ -899,13 +924,18 @@ class SurfaceDesigner(QWidget):
     def surface(self) -> model.Surface:
         return self.canvas.surface
 
-    def new_surface(self) -> model.Surface:
+    def new_surface(self, template: str | None = None) -> model.Surface:
+        """A blank surface, or one laid out as `template` (`surface_templates.SURFACES`)."""
         taken = {s.name for s in self._surfaces}
-        base = self.tr("My controller")
+        template_tr = translator("SurfaceTemplates")
+        base = template_tr(surface_templates.SURFACES[template].name) if template else self.tr("My controller")
         name, n = base, 2
         while name in taken:
             name, n = f"{base} {n}", n + 1
-        surface = model.Surface(name)
+        if template:
+            surface = surface_templates.surface_from_template(template, name, template_tr)
+        else:
+            surface = model.Surface(name)
         model.save(surface, self.directory())
         self.reload(select=name)
         return surface
@@ -1276,6 +1306,52 @@ class SurfaceDesigner(QWidget):
         self._on_changed()
         self.canvas.select_panel(panel)
         return panel
+
+    def add_template_matrix(self, key: str) -> model.Panel:
+        """A filled matrix (`surface_templates.MATRICES`), its functions on the deck shown at the top."""
+        panel = surface_templates.add_matrix(
+            self.surface, key, self.canvas.deck, translate=translator("SurfaceTemplates")
+        )
+        self.canvas.place_below(panel)
+        self.canvas.refit()
+        self._on_changed()
+        self.canvas.select_panel(panel)
+        return panel
+
+    def add_custom_matrix(self) -> model.Panel | None:
+        size = self.ask_matrix_size()
+        if size is None:
+            return None
+        panel = self.add_matrix(*size[:2])
+        if size[2]:
+            panel.name = size[2]
+            self._on_changed()
+            self.canvas.select_panel(panel)
+        return panel
+
+    def ask_matrix_size(self) -> tuple[int, int, str] | None:
+        """(columns, rows, name) from a small dialog; None when cancelled (tests replace it)."""
+        dialog = QDialog(self)
+        dialog.setWindowTitle(self.tr("New matrix"))
+        form = QFormLayout(dialog)
+        name = QLineEdit()
+        name.setPlaceholderText(self.tr("e.g. Deck 1 pads"))
+        columns = QSpinBox()
+        columns.setRange(1, model.MAX_SIZE)
+        columns.setValue(4)
+        rows = QSpinBox()
+        rows.setRange(1, model.MAX_SIZE)
+        rows.setValue(2)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        buttons.accepted.connect(dialog.accept)
+        buttons.rejected.connect(dialog.reject)
+        form.addRow(self.tr("Name"), name)
+        form.addRow(self.tr("Columns"), columns)
+        form.addRow(self.tr("Rows"), rows)
+        form.addRow(buttons)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return None
+        return columns.value(), rows.value(), name.text().strip()
 
     def _show_panel(self, panel: model.Panel | None) -> None:
         self.panel_box.setVisible(panel is not None)

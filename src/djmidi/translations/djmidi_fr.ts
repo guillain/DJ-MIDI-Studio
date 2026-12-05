@@ -12701,6 +12701,18 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Nouvelle surface</translation>
     </message>
     <message>
+        <source>A blank surface, or a ready-made layout to start from</source>
+        <translation>Une surface vierge, ou une disposition toute prête pour démarrer</translation>
+    </message>
+    <message>
+        <source>Blank surface</source>
+        <translation>Surface vierge</translation>
+    </message>
+    <message>
+        <source>Templates</source>
+        <translation>Modèles</translation>
+    </message>
+    <message>
         <source>From my live set</source>
         <translation>Depuis mon live</translation>
     </message>
@@ -12735,6 +12747,22 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>{columns} × {rows}</source>
         <translation>{columns} × {rows}</translation>
+    </message>
+    <message>
+        <source>Custom size…</source>
+        <translation>Taille libre…</translation>
+    </message>
+    <message>
+        <source>Filled matrices</source>
+        <translation>Matrices toutes prêtes</translation>
+    </message>
+    <message>
+        <source>{name} · {columns} × {rows}</source>
+        <translation>{name} · {columns} × {rows}</translation>
+    </message>
+    <message>
+        <source>Its functions go on the deck shown at the top</source>
+        <translation>Ses fonctions vont sur la platine affichée en haut</translation>
     </message>
     <message>
         <source>Cheat sheet</source>
@@ -12891,6 +12919,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Draw your controller: add matrices of any size and place them, drag pads, buttons, knobs, faders, jog wheels and more onto them, then click a control to choose what it does on each deck and layer. Every change is saved.</source>
         <translation>Dessinez votre contrôleur : ajoutez des matrices de la taille voulue et placez-les, glissez-y pads, boutons, potards, faders, jogs et plus encore, puis cliquez sur un contrôle pour choisir ce qu&apos;il fait sur chaque platine et chaque couche. Chaque modification est enregistrée.</translation>
+    </message>
+    <message>
+        <source>New matrix</source>
+        <translation>Nouvelle matrice</translation>
     </message>
     <message>
         <source>Removes this empty matrix</source>
@@ -13082,6 +13114,157 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Made with DJ MIDI Studio · Designer</source>
         <translation>Fait avec DJ MIDI Studio · Designer</translation>
+    </message>
+</context>
+<context>
+    <name>SurfaceTemplates</name>
+    <message>
+        <source>Deck {deck}</source>
+        <translation>Platine {deck}</translation>
+    </message>
+    <message>
+        <source>Jog</source>
+        <translation>Jog</translation>
+    </message>
+    <message>
+        <source>Tempo</source>
+        <translation>Tempo</translation>
+    </message>
+    <message>
+        <source>Load</source>
+        <translation>Charger</translation>
+    </message>
+    <message>
+        <source>Sync</source>
+        <translation>Sync</translation>
+    </message>
+    <message>
+        <source>Cue</source>
+        <translation>Cue</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Play</translation>
+    </message>
+    <message>
+        <source>Shift</source>
+        <translation>Shift</translation>
+    </message>
+    <message>
+        <source>Censor</source>
+        <translation>Censor</translation>
+    </message>
+    <message>
+        <source>Pads deck {deck}</source>
+        <translation>Pads platine {deck}</translation>
+    </message>
+    <message>
+        <source>Pad {number}</source>
+        <translation>Pad {number}</translation>
+    </message>
+    <message>
+        <source>Pad grid</source>
+        <translation>Grille de pads</translation>
+    </message>
+    <message>
+        <source>Channel {deck}</source>
+        <translation>Voie {deck}</translation>
+    </message>
+    <message>
+        <source>Trim</source>
+        <translation>Gain</translation>
+    </message>
+    <message>
+        <source>High</source>
+        <translation>Aigus</translation>
+    </message>
+    <message>
+        <source>Mid</source>
+        <translation>Médiums</translation>
+    </message>
+    <message>
+        <source>Low</source>
+        <translation>Basses</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Volume</translation>
+    </message>
+    <message>
+        <source>Crossfader</source>
+        <translation>Crossfader</translation>
+    </message>
+    <message>
+        <source>FX unit</source>
+        <translation>Unité d&apos;effets</translation>
+    </message>
+    <message>
+        <source>FX 1 knob 1</source>
+        <translation>FX 1 potard 1</translation>
+    </message>
+    <message>
+        <source>FX knob 2</source>
+        <translation>Potard FX 2</translation>
+    </message>
+    <message>
+        <source>FX knob 3</source>
+        <translation>Potard FX 3</translation>
+    </message>
+    <message>
+        <source>FX on 1</source>
+        <translation>FX on 1</translation>
+    </message>
+    <message>
+        <source>FX on 2</source>
+        <translation>FX on 2</translation>
+    </message>
+    <message>
+        <source>FX on 3</source>
+        <translation>FX on 3</translation>
+    </message>
+    <message>
+        <source>Transport deck {deck}</source>
+        <translation>Transport platine {deck}</translation>
+    </message>
+    <message>
+        <source>2-deck controller</source>
+        <translation>Contrôleur 2 platines</translation>
+    </message>
+    <message>
+        <source>Two decks with their pads, a 2-channel mixer and a crossfader</source>
+        <translation>Deux platines avec leurs pads, une table de mixage 2 voies et un crossfader</translation>
+    </message>
+    <message>
+        <source>4-deck controller</source>
+        <translation>Contrôleur 4 platines</translation>
+    </message>
+    <message>
+        <source>Two sides of two decks each, four mixer channels and a crossfader</source>
+        <translation>Deux côtés de deux platines chacun, quatre voies de mixage et un crossfader</translation>
+    </message>
+    <message>
+        <source>Pad controller</source>
+        <translation>Contrôleur à pads</translation>
+    </message>
+    <message>
+        <source>A 4×4 pad grid with an FX unit</source>
+        <translation>Une grille de 4×4 pads avec une unité d&apos;effets</translation>
+    </message>
+    <message>
+        <source>8×8 pad grid</source>
+        <translation>Grille de 8×8 pads</translation>
+    </message>
+    <message>
+        <source>A big grid of 64 pads</source>
+        <translation>Une grande grille de 64 pads</translation>
+    </message>
+    <message>
+        <source>2-channel mixer</source>
+        <translation>Table de mixage 2 voies</translation>
+    </message>
+    <message>
+        <source>Two channels, a crossfader and an FX unit</source>
+        <translation>Deux voies, un crossfader et une unité d&apos;effets</translation>
     </message>
 </context>
 <context>
