@@ -30,6 +30,7 @@ SOURCES=(
   src/djmidi/gui/remote_mix_mapping.py
   src/djmidi/gui/remote_mix_listen.py
   src/djmidi/gui/remote_mix_signals.py
+  src/djmidi/gui/remote_mix_surface.py
   src/djmidi/gui/remote_mix_tracklist.py
   src/djmidi/gui/remote_mix_talk.py
   src/djmidi/remote_mix/signals.py

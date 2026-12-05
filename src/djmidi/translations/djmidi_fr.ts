@@ -12112,6 +12112,85 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
 </context>
 <context>
+    <name>SharedSurfacePanel</name>
+    <message>
+        <source>Shared controller</source>
+        <translation>Contrôleur partagé</translation>
+    </message>
+    <message>
+        <source>A controller drawn in the Designer, the same for every DJ: what one of you plays on it happens in every DJ software.</source>
+        <translation>Un contrôleur dessiné dans le Designer, le même pour chaque DJ : ce que l&apos;un de vous y joue se produit dans chaque logiciel DJ.</translation>
+    </message>
+    <message>
+        <source>Your surfaces from Controller → Designer</source>
+        <translation>Vos surfaces de Contrôleur → Designer</translation>
+    </message>
+    <message>
+        <source>Share with the others</source>
+        <translation>Partager avec les autres</translation>
+    </message>
+    <message>
+        <source>Every DJ gets this controller; it replaces the one shared before</source>
+        <translation>Chaque DJ reçoit ce contrôleur ; il remplace celui partagé avant</translation>
+    </message>
+    <message>
+        <source>The MIDI port your DJ software listens to (a virtual bus such as IAC), with this surface&apos;s mapping</source>
+        <translation>Le port MIDI qu&apos;écoute votre logiciel DJ (un bus virtuel comme IAC), avec le mapping de cette surface</translation>
+    </message>
+    <message>
+        <source>Play the others&apos; moves here</source>
+        <translation>Jouer ici les gestes des autres</translation>
+    </message>
+    <message>
+        <source>On: what another DJ plays on the shared controller is sent to your DJ software too</source>
+        <translation>Activé : ce qu&apos;un autre DJ joue sur le contrôleur partagé est aussi envoyé à votre logiciel DJ</translation>
+    </message>
+    <message>
+        <source>Full screen</source>
+        <translation>Plein écran</translation>
+    </message>
+    <message>
+        <source>The shared controller alone on the whole screen (Esc to leave)</source>
+        <translation>Le contrôleur partagé seul sur tout l&apos;écran (Échap pour quitter)</translation>
+    </message>
+    <message>
+        <source>Send to:</source>
+        <translation>Envoyer à :</translation>
+    </message>
+    <message>
+        <source>Connect with the other DJs first.</source>
+        <translation>Connectez-vous d&apos;abord avec les autres DJ.</translation>
+    </message>
+    <message>
+        <source>Pick one of your surfaces and click Share with the others.</source>
+        <translation>Choisissez une de vos surfaces et cliquez sur Partager avec les autres.</translation>
+    </message>
+    <message>
+        <source>Draw a surface in Controller → Designer first, then share it here.</source>
+        <translation>Dessinez d&apos;abord une surface dans Contrôleur → Designer, puis partagez-la ici.</translation>
+    </message>
+    <message>
+        <source>You share {name}: click or drag its controls, or play them on your controller.</source>
+        <translation>Vous partagez {name} : cliquez ou faites glisser ses contrôles, ou jouez-les sur votre contrôleur.</translation>
+    </message>
+    <message>
+        <source>{dj} shares {name}: click or drag its controls, or play them on your controller.</source>
+        <translation>{dj} partage {name} : cliquez ou faites glisser ses contrôles, ou jouez-les sur votre contrôleur.</translation>
+    </message>
+    <message>
+        <source>No MIDI port to send to: turn the IAC bus on in Audio MIDI Setup.</source>
+        <translation>Aucun port MIDI où envoyer : activez le bus IAC dans Configuration audio et MIDI.</translation>
+    </message>
+    <message>
+        <source>Could not send to {port}: {error}</source>
+        <translation>Envoi impossible vers {port} : {error}</translation>
+    </message>
+    <message>
+        <source>Shared controller: {name}</source>
+        <translation>Contrôleur partagé : {name}</translation>
+    </message>
+</context>
+<context>
     <name>SignalsPanel</name>
     <message>
         <source>Signals</source>

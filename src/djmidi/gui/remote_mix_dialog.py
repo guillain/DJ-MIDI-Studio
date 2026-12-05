@@ -45,6 +45,7 @@ from djmidi.gui.help_button import help_button
 from djmidi.gui.remote_mix_audio import AudioBackend, RemoteAudioPanel
 from djmidi.gui.remote_mix_listen import ListenerPanel
 from djmidi.gui.remote_mix_signals import SignalsPanel
+from djmidi.gui.remote_mix_surface import SharedSurfacePanel
 from djmidi.gui.remote_mix_tracklist import TracklistPanel
 from djmidi.gui.translation import translator
 from djmidi.gui.window_size import (
@@ -53,7 +54,7 @@ from djmidi.gui.window_size import (
     keep_wrapped_text_visible,
 )
 from djmidi.library import history
-from djmidi.midi_io import list_input_ports
+from djmidi.midi_io import list_input_ports, list_output_ports, open_midi_output
 from djmidi.remote_mix import (
     audio,
     beat_clock,
@@ -62,6 +63,7 @@ from djmidi.remote_mix import (
     listen,
     next_step,
     probe,
+    shared_surface,
     signals,
     tracklist,
 )
@@ -124,6 +126,9 @@ class RemoteMixDialog(QDialog):
         settings_path: Path | None = None,
         clock_ports: Callable[[], list[str]] = list_input_ports,
         clock_opener: Callable[[str], object] = mido.open_input,
+        surfaces_dir: Callable[[], Path] = user_paths.controllers_dir,
+        midi_outputs: Callable[[], list[str]] = list_output_ports,
+        midi_opener: Callable[[str], object] = open_midi_output,
     ) -> None:
         super().__init__(parent)
         self.setWindowTitle(self.tr("Mix Together"))
@@ -319,6 +324,12 @@ class RemoteMixDialog(QDialog):
         layout.addWidget(intro)
         layout.addWidget(self._build_next_step())
         layout.addWidget(self.columns, 1)
+        # A controller drawn in the Designer, shared by every DJ: shown once connected.
+        self.surface_panel = SharedSurfacePanel(
+            self, surfaces_dir=surfaces_dir, outputs=midi_outputs, opener=midi_opener, name_of=self.sound_panel._dj_name
+        )
+        self.surface_panel.hide()
+        layout.addWidget(self.surface_panel, 1)
         # A listener (phase 8) has no decks: its own panel instead of the three columns.
         self.listener_panel = ListenerPanel(self, backend=audio_backend, client_factory=listener_factory)
         self.listener_panel.hide()
@@ -458,7 +469,11 @@ class RemoteMixDialog(QDialog):
 
     def feed_midi_event(self, event) -> bool:
         """A live MIDI event for the mixer (Learn, or a fader that drives it)."""
-        return self.sound_panel.feed_midi_event(event) or self.signals_panel.feed_midi_event(event)
+        return (
+            self.sound_panel.feed_midi_event(event)
+            or self.signals_panel.feed_midi_event(event)
+            or self.surface_panel.feed_midi_event(event)
+        )
 
     def _beats_to_phrase(self) -> int | None:
         snapshot = self._link() if self._link is not None else None
@@ -485,6 +500,7 @@ class RemoteMixDialog(QDialog):
         connected = stats is not None and self._link is not None
         self.together_frame.setVisible(connected)
         self.signals_panel.setVisible(connected)
+        self.surface_panel.setVisible(connected)
         self.sound_panel.setVisible(connected or self.sound_panel.running)
         if not connected:
             return
@@ -640,6 +656,8 @@ class RemoteMixDialog(QDialog):
         self.together_frame.hide()
         self.signals_panel.detach()
         self.signals_panel.hide()
+        self.surface_panel.detach()
+        self.surface_panel.hide()
         self.tracklist_panel.detach()
         self.tracklist_panel.setVisible(self.tracklist_panel.copy_button.isEnabled())
         for widget in (self.host_radio, self.join_radio, self.address_edit, self.port_spin, self.link_checkbox, self.name_edit,
@@ -737,6 +755,7 @@ class RemoteMixDialog(QDialog):
             self.signals_panel.attach(me, send)
             self.tracklist_panel.attach(me, send)
             self.tracklist_panel.show()
+            self.surface_panel.attach(me, send)
             self.sound_panel.set_roster(me, dict(getattr(self.session, "roster", {}) or {}))
         inbox = getattr(self.session, "inbox", None)
         while inbox is not None:
@@ -748,9 +767,12 @@ class RemoteMixDialog(QDialog):
                 self.signals_panel.receive(message)
             elif message.get("k") == tracklist.MESSAGE_KIND:
                 self.tracklist_panel.receive(message)
+            elif message.get("k") in shared_surface.KINDS:
+                self.surface_panel.receive(message)
             else:
                 self.sound_panel.apply_remote(message)
         self._mix_ticks = getattr(self, "_mix_ticks", 0) + 1
+        self.surface_panel.resend()
         if self._mix_ticks % 4 == 0:
             self.sound_panel.send_snapshot()
         if self._mix_ticks % tracklist.RESEND_EVERY == 0:

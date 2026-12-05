@@ -197,8 +197,9 @@ Serato yet; **Export for Serato…** lists them with the reason.
 
 ## What comes next
 
-Planned next: the SHIFT layer and knobs once a real Serato file shows how
-they are saved, and a Mixxx mapping.
+Play a surface with other DJs from two places: the **Shared controller** of
+[Mix Together](remote-mix.md#a-shared-controller). Planned next: a Mixxx
+mapping.
 
 ## Related
 

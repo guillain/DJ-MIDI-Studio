@@ -276,6 +276,7 @@ class SurfaceCanvas(QWidget):
     panelSelected = Signal(object)  # Panel | None
     changed = Signal()
     zoomChanged = Signal(float)
+    played = Signal(object, int)  # play mode: (SurfaceControl, value 0-127)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -294,6 +295,11 @@ class SurfaceCanvas(QWidget):
         self._flash_timer.timeout.connect(lambda: self.flash(None))
         self._tr = translator("SurfaceDesigner")
         self.zoom = 1.0
+        # Play mode (Mix Together): a click presses a button, a drag turns a knob; nothing is edited.
+        self.playing = False
+        self.values: dict[int, int] = {}  # id(control) -> its last value, in play mode
+        self._held: model.SurfaceControl | None = None
+        self._turning: tuple[model.SurfaceControl, QPoint, int] | None = None
         self.setAcceptDrops(True)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
@@ -329,6 +335,46 @@ class SurfaceCanvas(QWidget):
         if board.width() <= 0 or board.height() <= 0:
             return self.set_zoom(1.0)
         return self.set_zoom(min(size.width() / board.width(), size.height() / board.height()))
+
+    def set_playing(self, on: bool) -> None:
+        self.playing = on
+        self.setAcceptDrops(not on)
+        self.select(None)
+        self.select_panel(None)
+
+    def show_move(self, control: model.SurfaceControl, value: int) -> None:
+        """A control played (here or by another DJ): it lights up, a knob shows where it is."""
+        if control.event_type == model.CC:
+            self.values[id(control)] = value
+        self.flash(control)
+
+    def _play_press(self, point: QPoint) -> None:
+        found = self.hit(point)
+        control = self.surface.at(found[1], found[2], found[0]) if found else None
+        if control is None:
+            return
+        if control.event_type == model.NOTE:
+            self._held = control
+            self.show_move(control, 127)
+            self.played.emit(control, 127)
+        else:
+            self._turning = (control, point, self.values.get(id(control), 0))
+
+    def _play_drag(self, point: QPoint) -> None:
+        if self._turning is None:
+            return
+        control, start, value = self._turning
+        across = control.kind == "crossfader" or control.width > control.height
+        moved = point.x() - start.x() if across else start.y() - point.y()  # up or right: more
+        value = max(0, min(127, value + moved))
+        if self.values.get(id(control)) != value:
+            self.show_move(control, value)
+            self.played.emit(control, value)
+
+    def _play_release(self) -> None:
+        held, self._held, self._turning = self._held, None, None
+        if held is not None:
+            self.played.emit(held, 0)
 
     def board(self, point) -> QPoint:
         """A point of the widget on the unzoomed board."""
@@ -507,6 +553,13 @@ class SurfaceCanvas(QWidget):
                 Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter | Qt.TextFlag.TextWordWrap,
                 text,
             )
+            if self.playing and id(control) in self.values:  # where the knob or fader is
+                bar = QRectF(rect.left() + 8, rect.bottom() - 5, rect.width() - 16, 3)
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.setBrush(QColor("#3a414c"))
+                painter.drawRect(bar)
+                painter.setBrush(QColor(c["accent"]))
+                painter.drawRect(QRectF(bar.left(), bar.top(), bar.width() * self.values[id(control)] / 127, bar.height()))
             if control.uses:
                 font.setPointSizeF(7.5)
                 painter.setFont(font)
@@ -531,6 +584,9 @@ class SurfaceCanvas(QWidget):
     # mouse
     def mousePressEvent(self, event: QMouseEvent) -> None:
         point = self.board(event.position())
+        if self.playing:
+            self._play_press(point)
+            return
         panel = self.header_at(point)
         if panel is not None:
             self._panel_drag = (panel, point, (panel.x, panel.y))
@@ -546,6 +602,9 @@ class SurfaceCanvas(QWidget):
 
     def mouseMoveEvent(self, event: QMouseEvent) -> None:
         point = self.board(event.position())
+        if self.playing:
+            self._play_drag(point)
+            return
         if self._panel_drag is not None:
             panel, start, (x, y) = self._panel_drag
             delta = point - start
@@ -567,6 +626,9 @@ class SurfaceCanvas(QWidget):
 
     def mouseReleaseEvent(self, _event: QMouseEvent) -> None:
         self._press = None
+        if self.playing:
+            self._play_release()
+            return
         if self._panel_drag is not None:
             panel, _start, (x, y) = self._panel_drag
             self._panel_drag = None
@@ -588,7 +650,7 @@ class SurfaceCanvas(QWidget):
         return True
 
     def keyPressEvent(self, event) -> None:
-        if event.key() in (Qt.Key.Key_Delete, Qt.Key.Key_Backspace) and self.selected is not None:
+        if event.key() in (Qt.Key.Key_Delete, Qt.Key.Key_Backspace) and self.selected is not None and not self.playing:
             self.surface.remove(self.selected)
             self.changed.emit()
             self.select(None)
@@ -642,25 +704,27 @@ class SurfaceCanvas(QWidget):
         self.select(control)
 
 
-class _FullScreenBoard(QWidget):
-    """The window the board goes to in full screen; Esc or closing it brings the board back."""
+class FullScreenBoard(QWidget):
+    """The window a board goes to in full screen; Esc or closing it calls `leave` (which brings the
+    board back and closes this window)."""
 
-    def __init__(self, designer: SurfaceDesigner, title: str) -> None:
+    def __init__(self, title: str, leave: Callable[[], None]) -> None:
         super().__init__(None, Qt.WindowType.Window)
-        self.designer = designer
+        self._leave = leave
+        self.leaving = False
         self.setWindowTitle(title)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(8, 8, 8, 8)
 
     def keyPressEvent(self, event) -> None:
         if event.key() == Qt.Key.Key_Escape:
-            self.designer.set_full_screen(False)
+            self._leave()
             return
         super().keyPressEvent(event)
 
     def closeEvent(self, event) -> None:
-        if self.designer.full_screen:
-            QTimer.singleShot(0, lambda: self.designer.set_full_screen(False))
+        if not self.leaving:
+            QTimer.singleShot(0, self._leave)
         super().closeEvent(event)
 
 
@@ -840,7 +904,7 @@ class SurfaceDesigner(QWidget):
             zoom_row.addWidget(widget)
         zoom_row.addStretch(1)
         zoom_row.addWidget(self.full_screen_button)
-        self._full_screen_window: QWidget | None = None
+        self._full_screen_window: FullScreenBoard | None = None
         self.status_label = QLabel()
         self.status_label.setWordWrap(True)
         self.status_label.setTextFormat(Qt.TextFormat.RichText)
@@ -1037,7 +1101,9 @@ class SurfaceDesigner(QWidget):
         if on == self.full_screen:
             return
         if on:
-            window = _FullScreenBoard(self, self.tr("Designer: {name}").format(name=self.surface.name))
+            window = FullScreenBoard(
+                self.tr("Designer: {name}").format(name=self.surface.name), lambda: self.set_full_screen(False)
+            )
             self.listen()  # touched controls light up on the board
             window.layout().addWidget(self.zoom_bar)
             window.layout().addWidget(self.canvas_scroll, 1)
@@ -1050,6 +1116,7 @@ class SurfaceDesigner(QWidget):
             self._middle.insertWidget(0, self.zoom_bar)
             self._middle.insertWidget(1, self.canvas_scroll, 1)
             self.full_screen_button.setText(self.tr("Full screen"))
+            window.leaving = True
             window.close()
             window.deleteLater()
         if self.full_screen_button.isChecked() != on:
@@ -1651,4 +1718,4 @@ class SurfaceDesigner(QWidget):
         self.canvas.update()
 
 
-__all__ = ["SurfaceCanvas", "SurfaceDesigner"]
+__all__ = ["FullScreenBoard", "SurfaceCanvas", "SurfaceDesigner"]
