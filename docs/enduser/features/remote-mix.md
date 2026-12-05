@@ -20,6 +20,7 @@
 - [Signals between DJs](#signals-between-djs)
 - [Talkback](#talkback)
 - [The shared tracklist](#the-shared-tracklist)
+- [A shared controller](#a-shared-controller)
 - [What travels](#what-travels)
 - [Related](#related)
 
@@ -383,11 +384,32 @@ artist and title, only when you click.
 Listeners see it too: the control room sends the whole tracklist, with
 each DJ's name, to everyone who ticked **I listen**.
 
+## A shared controller
+
+Once connected, **Shared controller** shows a controller you drew in the
+[Designer](surface-designer.md), the same for every DJ.
+
+1. One of you picks a surface and clicks **Share with the others**: every
+   DJ gets the board (a later share replaces it).
+2. Each DJ picks, in **Send to:**, the MIDI port their DJ software listens
+   to (an IAC bus on a Mac), with a mapping of that surface loaded (Export
+   for Serato in the Designer makes one).
+3. Click a button or drag a knob or fader on the board, or play the same
+   control on your own controller: it lights up for everyone, and each
+   computer sends the control's MIDI message to its own DJ software. Press
+   Play on deck 1 and deck 1 starts at every DJ's place: **in sync**.
+
+**Play the others' moves here** off: the others' moves only light up on your
+board, your DJ software gets your own moves only. A button sends its press
+and its release, so a held SHIFT stays held everywhere; knobs and faders
+send their position (0 to 127). **Full screen** shows the board alone, Esc
+leaves.
+
 ## What travels
 
 Only this window's own packets, between your two computers: on the port you
 chose, clock readings and, with Link, tempo, beat, the number of Link apps
-and who leads, the mixer's moves, the signals and the tracklist (titles and artists only); once you start the sound, on the next port (47801 by
+and who leads, the mixer's moves, the signals, the tracklist (titles and artists only), the shared controller's layout and moves; once you start the sound, on the next port (47801 by
 default), your master as you chose it; and from the control room, on the
 port after (47802), the official mix to the listeners who asked for it. No
 tracks, no files. Nothing is sent to anyone else.

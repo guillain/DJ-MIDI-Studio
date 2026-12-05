@@ -417,6 +417,10 @@ surgical and logged. Qt-free modules; the tab is a thin view over `library/works
   → `ListenerPanel` list.
   Phase 13 = one track per DJ: `recording.StemsRecorder` (a WAV per DJ id, raw = before EQ/fader, padded with silence
   onto the mix timeline), written from `RemoteAudioPanel.pump` when `stems_checkbox` is ticked at record start.
+  Shared controller: Qt-free `remote_mix/shared_surface.py` (`SharedSurface`: a Designer surface's layout as zlib parts `{"k": "srf"}`,
+  last (version, sender) wins; moves `{"k": "ctl"}` by control index, sent twice, played once; `midi_for` = Note Off on release) →
+  `gui/remote_mix_surface.SharedSurfacePanel` (the board = `SurfaceCanvas` in play mode, `played` signal; local clicks go to the DJ's own
+  software port and the others; the DJ's controller touches go to the others only; echoes from the output port ignored; the hub relays both kinds).
   Remembered choices: Qt-free `remote_mix/settings.py` (`mix-together-settings.json`, plain values) ↔
   `RemoteMixDialog._remembered_widgets` (saved on every change and at start; `settings_path` injectable).
   Phase 14 = talkback: `audio.TALK_FLAG` (0x80) in the source byte, `AudioLink.send_talk` / `talk_sink` (own Opus
