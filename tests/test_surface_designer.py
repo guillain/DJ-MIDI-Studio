@@ -398,3 +398,33 @@ def test_matrices_controls_and_surfaces_duplicate_and_go(tmp_path):
     assert not designer.delete_surface() and len(model.load_all(tmp_path)) == 1
     four = templates.surface_from_template("two_decks", "x")
     assert four.duplicate_panel(four.panels[3].id, 3).name == "Deck 1"  # deck 2 + 3 wraps to deck 1
+
+
+def test_the_board_zooms_and_goes_full_screen_for_a_live(tmp_path):
+    from djmidi.gui.surface_designer import ZOOM_MAX, ZOOM_MIN, SurfaceDesigner
+
+    designer = SurfaceDesigner(directory=lambda: tmp_path, logs=lambda: tmp_path)
+    canvas = designer.canvas
+    pad = designer.surface.add("pad", 1, 0)
+    canvas.refit()
+    actual = canvas.sizeHint()
+    centre = canvas.control_rect(pad).center()
+    assert canvas.set_zoom(2.0) == 2.0 and designer.zoom_label.text() == "200 %"
+    assert canvas.sizeHint().width() >= 2 * actual.width() - 1
+    assert canvas.hit(canvas.board(centre * 2)) == (model.MAIN, 1, 0)  # a click lands on the same cell
+    assert canvas.set_zoom(99) == ZOOM_MAX and canvas.set_zoom(0) == ZOOM_MIN
+    canvas.set_zoom(1.0)
+    assert canvas.zoom_in() > 1.0 and canvas.zoom_out() == pytest.approx(1.0)
+    assert canvas.fit_zoom(actual * 3) == pytest.approx(3.0, rel=0.01)
+
+    listened = []
+    designer.listen = lambda: listened.append(True) or True
+    designer.full_screen_button.setChecked(True)
+    assert designer.full_screen and listened
+    assert designer.canvas_scroll.window() is designer._full_screen_window
+    assert designer.feed_event(_event(model.NOTE, 1, pad.number))  # the page is hidden, the board is not
+    assert canvas.flashing is pad
+    designer.set_full_screen(False)
+    assert not designer.full_screen and not designer.full_screen_button.isChecked()
+    assert designer.canvas_scroll.window() is designer.window()
+    assert designer.side.maximumWidth() <= 300

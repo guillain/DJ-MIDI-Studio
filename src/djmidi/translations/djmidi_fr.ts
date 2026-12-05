@@ -12817,6 +12817,38 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Glissez sur une case libre, ou cliquez pour en ajouter un</translation>
     </message>
     <message>
+        <source>Zoom out (Ctrl + wheel)</source>
+        <translation>Dézoomer (Ctrl + molette)</translation>
+    </message>
+    <message>
+        <source>Size of the board</source>
+        <translation>Taille du plateau</translation>
+    </message>
+    <message>
+        <source>Zoom in (Ctrl + wheel)</source>
+        <translation>Zoomer (Ctrl + molette)</translation>
+    </message>
+    <message>
+        <source>Fit</source>
+        <translation>Ajuster</translation>
+    </message>
+    <message>
+        <source>The whole board in view</source>
+        <translation>Tout le plateau visible</translation>
+    </message>
+    <message>
+        <source>Actual size</source>
+        <translation>Taille réelle</translation>
+    </message>
+    <message>
+        <source>Full screen</source>
+        <translation>Plein écran</translation>
+    </message>
+    <message>
+        <source>The board alone on the whole screen, for a live: touched controls light up (Esc to leave)</source>
+        <translation>Le plateau seul sur tout l&apos;écran, pour un live : les contrôles touchés s&apos;allument (Échap pour quitter)</translation>
+    </message>
+    <message>
         <source>Add each control I touch</source>
         <translation>Ajouter chaque contrôle que je touche</translation>
     </message>
@@ -12955,6 +12987,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Draw your controller: add matrices of any size and place them, drag pads, buttons, knobs, faders, jog wheels and more onto them, then click a control to choose what it does on each deck and layer. Every change is saved.</source>
         <translation>Dessinez votre contrôleur : ajoutez des matrices de la taille voulue et placez-les, glissez-y pads, boutons, potards, faders, jogs et plus encore, puis cliquez sur un contrôle pour choisir ce qu&apos;il fait sur chaque platine et chaque couche. Chaque modification est enregistrée.</translation>
+    </message>
+    <message>
+        <source>Designer: {name}</source>
+        <translation>Designer : {name}</translation>
+    </message>
+    <message>
+        <source>Leave full screen</source>
+        <translation>Quitter le plein écran</translation>
     </message>
     <message>
         <source>New matrix</source>
