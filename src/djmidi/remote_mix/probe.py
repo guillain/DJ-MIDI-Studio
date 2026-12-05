@@ -492,7 +492,7 @@ class ProbeSession:
         kind = message.get("k")
         if isinstance(message.get("lead"), bool):
             self.remote_leading = message["lead"]
-        if kind in ("mix", "sig", "trk"):  # the shared mixer's moves, signals, the tracklist
+        if kind in ("mix", "sig", "trk", "srf", "ctl"):  # the shared mixer's moves, signals, the tracklist, the shared controller
             self.inbox.put(message)
             if self._join_target is None:
                 self._send(sock, message, skip=address)  # the hub passes it on to the other guests
