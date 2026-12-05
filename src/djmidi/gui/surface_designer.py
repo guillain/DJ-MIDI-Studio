@@ -87,7 +87,7 @@ STEP = (CELL + GAP) // 2  # a matrix moves on the board by half cells
 MARGIN = 12
 HEADER = 26  # a matrix's title bar: drag it to move the matrix
 ZOOM_MIN, ZOOM_MAX, ZOOM_STEP = 0.4, 3.0, 1.25  # the board's zoom
-SIDE_WIDTH = 300  # the settings column at most
+SIDE_WIDTH = 330  # the settings column at most
 MATRIX_SIZES = ((4, 2), (4, 4), (8, 2), (2, 2), (1, 4), (8, 1))  # offered by Add a matrix
 _STATUS_COLOURS = {"ok": "#1f8a5b", "todo": "#b7791f", "blocking": "#c53030"}
 

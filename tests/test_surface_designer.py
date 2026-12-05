@@ -427,4 +427,4 @@ def test_the_board_zooms_and_goes_full_screen_for_a_live(tmp_path):
     designer.set_full_screen(False)
     assert not designer.full_screen and not designer.full_screen_button.isChecked()
     assert designer.canvas_scroll.window() is designer.window()
-    assert designer.side.maximumWidth() <= 300
+    assert designer.side.maximumWidth() <= 330
