@@ -12737,6 +12737,22 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Diese Fläche als Serato-DJ-Pro-MIDI-Mapping speichern, mit einem Bericht über den Inhalt</translation>
     </message>
     <message>
+        <source>This surface</source>
+        <translation>Diese Fläche</translation>
+    </message>
+    <message>
+        <source>Duplicate or delete the surface you see</source>
+        <translation>Die angezeigte Fläche duplizieren oder löschen</translation>
+    </message>
+    <message>
+        <source>Duplicate this surface</source>
+        <translation>Diese Fläche duplizieren</translation>
+    </message>
+    <message>
+        <source>Delete this surface…</source>
+        <translation>Diese Fläche löschen…</translation>
+    </message>
+    <message>
         <source>Add a matrix</source>
         <translation>Matrix hinzufügen</translation>
     </message>
@@ -12845,6 +12861,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Nur in der App angezeigt: noch keine Farbtabelle eines Controllers ist dokumentiert.</translation>
     </message>
     <message>
+        <source>Duplicate</source>
+        <translation>Duplizieren</translation>
+    </message>
+    <message>
+        <source>A copy of this control on the next free place, with a new MIDI message</source>
+        <translation>Eine Kopie dieses Elements am nächsten freien Platz, mit einer neuen MIDI-Nachricht</translation>
+    </message>
+    <message>
         <source>Remove</source>
         <translation>Entfernen</translation>
     </message>
@@ -12901,6 +12925,18 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>z. B. Pads Deck 1</translation>
     </message>
     <message>
+        <source>A copy of this matrix and its controls, with new MIDI messages</source>
+        <translation>Eine Kopie dieser Matrix und ihrer Elemente, mit neuen MIDI-Nachrichten</translation>
+    </message>
+    <message>
+        <source>Duplicate for the next deck</source>
+        <translation>Für das nächste Deck duplizieren</translation>
+    </message>
+    <message>
+        <source>A copy whose functions move one deck on: deck 1&apos;s layout made for deck 2</source>
+        <translation>Eine Kopie, deren Funktionen ein Deck weiterrücken: das Layout von Deck 1 für Deck 2</translation>
+    </message>
+    <message>
         <source>Remove this matrix</source>
         <translation>Diese Matrix entfernen</translation>
     </message>
@@ -12925,12 +12961,28 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Neue Matrix</translation>
     </message>
     <message>
-        <source>Removes this empty matrix</source>
-        <translation>Entfernt diese leere Matrix</translation>
+        <source>A surface keeps at least one matrix</source>
+        <translation>Eine Fläche behält mindestens eine Matrix</translation>
     </message>
     <message>
-        <source>Move or remove its controls first</source>
-        <translation>Verschieben oder entfernen Sie zuerst ihre Bedienelemente</translation>
+        <source>Removes this matrix and its controls</source>
+        <translation>Entfernt diese Matrix und ihre Elemente</translation>
+    </message>
+    <message>
+        <source>Remove this matrix and its {count} controls?</source>
+        <translation>Diese Matrix und ihre {count} Elemente entfernen?</translation>
+    </message>
+    <message>
+        <source>Designer</source>
+        <translation>Designer</translation>
+    </message>
+    <message>
+        <source>No room left for a copy: enlarge a matrix or add one.</source>
+        <translation>Kein Platz mehr für eine Kopie: Vergrößern Sie eine Matrix oder fügen Sie eine hinzu.</translation>
+    </message>
+    <message>
+        <source>Delete the surface {name}? This can&apos;t be undone.</source>
+        <translation>Die Fläche {name} löschen? Das lässt sich nicht rückgängig machen.</translation>
     </message>
     <message>
         <source>That size doesn&apos;t fit there: make room or enlarge the matrix.</source>

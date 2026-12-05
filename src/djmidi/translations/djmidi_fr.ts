@@ -12737,6 +12737,22 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Enregistrer cette surface comme fichier de mapping MIDI Serato DJ Pro, avec un rapport de ce qui y est entré</translation>
     </message>
     <message>
+        <source>This surface</source>
+        <translation>Cette surface</translation>
+    </message>
+    <message>
+        <source>Duplicate or delete the surface you see</source>
+        <translation>Dupliquer ou supprimer la surface affichée</translation>
+    </message>
+    <message>
+        <source>Duplicate this surface</source>
+        <translation>Dupliquer cette surface</translation>
+    </message>
+    <message>
+        <source>Delete this surface…</source>
+        <translation>Supprimer cette surface…</translation>
+    </message>
+    <message>
         <source>Add a matrix</source>
         <translation>Ajouter une matrice</translation>
     </message>
@@ -12845,6 +12861,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Affichée dans l&apos;app seulement : aucune table de couleurs de contrôleur n&apos;est encore documentée.</translation>
     </message>
     <message>
+        <source>Duplicate</source>
+        <translation>Dupliquer</translation>
+    </message>
+    <message>
+        <source>A copy of this control on the next free place, with a new MIDI message</source>
+        <translation>Une copie de ce contrôle à la prochaine place libre, avec un nouveau message MIDI</translation>
+    </message>
+    <message>
         <source>Remove</source>
         <translation>Retirer</translation>
     </message>
@@ -12901,6 +12925,18 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>ex. Pads platine 1</translation>
     </message>
     <message>
+        <source>A copy of this matrix and its controls, with new MIDI messages</source>
+        <translation>Une copie de cette matrice et de ses contrôles, avec de nouveaux messages MIDI</translation>
+    </message>
+    <message>
+        <source>Duplicate for the next deck</source>
+        <translation>Dupliquer pour la platine suivante</translation>
+    </message>
+    <message>
+        <source>A copy whose functions move one deck on: deck 1&apos;s layout made for deck 2</source>
+        <translation>Une copie dont les fonctions passent à la platine suivante : la disposition de la platine 1 refaite pour la platine 2</translation>
+    </message>
+    <message>
         <source>Remove this matrix</source>
         <translation>Supprimer cette matrice</translation>
     </message>
@@ -12925,12 +12961,28 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Nouvelle matrice</translation>
     </message>
     <message>
-        <source>Removes this empty matrix</source>
-        <translation>Supprime cette matrice vide</translation>
+        <source>A surface keeps at least one matrix</source>
+        <translation>Une surface garde au moins une matrice</translation>
     </message>
     <message>
-        <source>Move or remove its controls first</source>
-        <translation>Déplacez ou supprimez d&apos;abord ses contrôles</translation>
+        <source>Removes this matrix and its controls</source>
+        <translation>Supprime cette matrice et ses contrôles</translation>
+    </message>
+    <message>
+        <source>Remove this matrix and its {count} controls?</source>
+        <translation>Supprimer cette matrice et ses {count} contrôles ?</translation>
+    </message>
+    <message>
+        <source>Designer</source>
+        <translation>Designer</translation>
+    </message>
+    <message>
+        <source>No room left for a copy: enlarge a matrix or add one.</source>
+        <translation>Plus de place pour une copie : agrandissez une matrice ou ajoutez-en une.</translation>
+    </message>
+    <message>
+        <source>Delete the surface {name}? This can&apos;t be undone.</source>
+        <translation>Supprimer la surface {name} ? C&apos;est définitif.</translation>
     </message>
     <message>
         <source>That size doesn&apos;t fit there: make room or enlarge the matrix.</source>
