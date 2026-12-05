@@ -288,8 +288,10 @@ def test_the_designer_adds_places_and_sizes_matrices(tmp_path):
     _drop(canvas, gui.KIND_MIME, b"pad", (3, 1, panel.id))
     pad = designer.surface.at(3, 1, panel.id)
     assert pad is not None and canvas.selected is pad and not designer.panel_box.isVisibleTo(designer)
-    assert not canvas.move_panel(panel, first.x, first.y)  # onto the first matrix: refused
-    assert canvas.move_panel(panel, 22, 0) and (panel.x, panel.y) == (22, 0)
+    assert canvas.move_panel(panel, first.x, first.y) == [first]  # onto the first matrix: it moves down
+    assert (panel.x, panel.y) == (0, 0) and first.y == panel.height + model.GAP_UNITS and not canvas.overlaps(panel)
+    canvas.move_panel(panel, 120, 0)
+    assert (panel.x, panel.y) == (120, 0)
     canvas.select_panel(panel)
     designer.panel_name.setText("Deck 1 pads")
     designer._set_panel_name()
@@ -428,3 +430,42 @@ def test_the_board_zooms_and_goes_full_screen_for_a_live(tmp_path):
     assert not designer.full_screen and not designer.full_screen_button.isChecked()
     assert designer.canvas_scroll.window() is designer.window()
     assert designer.side.maximumWidth() <= 330
+
+
+def test_matrices_sit_close_stick_together_and_make_room():
+    surface = model.Surface("Board")
+    first = surface.panels[0]  # 8 x 5
+    second = surface.add_panel(4, 2)
+    assert (second.x, second.y) == (0, first.height + model.GAP_UNITS)  # one small gap under it
+    # the magnet: dropped near the first one's right side, it sticks one gap away, lined up on top
+    assert surface.snap(second, first.width + 4, 2) == (first.width + model.GAP_UNITS, 0)
+    assert surface.snap(second, first.width + 20, 30) == (first.width + 20, 30)  # too far: left there
+    # dropped on the first one: that one goes down, and the one under it in turn
+    third = surface.add_panel(2, 2)
+    third.x, third.y = 0, first.height + model.GAP_UNITS  # just under the first one
+    second.x, second.y = 0, 0
+    assert surface.make_room(second) == [first, third]
+    assert first.y == second.height + model.GAP_UNITS and third.y == first.y + first.height + model.GAP_UNITS
+    assert not any(surface.covering(p) for p in surface.panels)
+    # a background colour, saved; older files counted in half cells still read in place
+    second.colour = model.COLOURS[4]
+    again = model.Surface.from_json(surface.to_json())
+    assert again.panels[1].colour == model.COLOURS[4] and (again.panels[0].x, again.panels[0].y) == (first.x, first.y)
+    old = model.Panel.from_json({"id": "m1", "size": [4, 2], "at": [3, 2]})
+    assert (old.x, old.y) == (3 * model.OLD_STEP_UNITS, 2 * model.OLD_STEP_UNITS) and old.colour == ""
+
+
+def test_the_designer_colours_a_matrix_and_turns_the_magnet_off(tmp_path):
+    from djmidi.gui import surface_designer as gui
+
+    designer = gui.SurfaceDesigner(directory=lambda: tmp_path)
+    panel = designer.surface.panels[0]
+    designer.canvas.select_panel(panel)
+    designer.set_panel_colour(model.COLOURS[1])
+    assert panel.colour == model.COLOURS[1] and gui.panel_fill(panel.colour) != gui.panel_fill("")
+    assert model.load_all(tmp_path)[0].panels[0].colour == model.COLOURS[1]
+    assert [b.isChecked() for b in designer.panel_colour_buttons].index(True) == 2
+    other = designer.add_matrix(2, 2)
+    designer.magnet_checkbox.setChecked(False)
+    designer.canvas.move_panel(other, panel.width + 4, 1)
+    assert (other.x, other.y) == (panel.width + 4, 1)  # no magnet: exactly there

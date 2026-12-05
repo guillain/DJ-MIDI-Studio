@@ -49,9 +49,12 @@ warns you when two controls would send the same one.
   8×1, or **Custom size…** up to 16×16), or a **filled matrix** (a deck,
   pads, a mixer channel, a crossfader, an FX unit, a transport row) whose
   functions go on the deck shown at the top, under the others: build the whole controller from several matrices,
-  a deck, its pads, the mixer. Drag a matrix by its title bar to place it
-  (it never covers another one); click it to rename it, change its columns
-  and rows, duplicate or remove it.
+  a deck, its pads, the mixer. Drag a matrix by its title bar to place it:
+  it moves in small steps, and with **Magnet** ticked (above the board) it
+  sticks to the edges of the others, one small gap apart. Dropped on another
+  matrix, that one moves down to make room (and the ones under it in turn).
+  Click a matrix to rename it, change its columns and rows, give it a
+  **Background** colour, duplicate or remove it.
 - Reuse what you prepared: **Duplicate** a matrix (a copy with new MIDI
   messages) or **Duplicate for the next deck** (its functions move one deck
   on, "Deck 1" becomes "Deck 2"), **Duplicate** a control from its

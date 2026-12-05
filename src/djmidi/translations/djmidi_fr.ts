@@ -12928,6 +12928,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Le plateau seul sur tout l&apos;écran, pour un live : les contrôles touchés s&apos;allument (Échap pour quitter)</translation>
     </message>
     <message>
+        <source>Magnet</source>
+        <translation>Aimant</translation>
+    </message>
+    <message>
+        <source>A matrix you drag sticks to the edges of the others</source>
+        <translation>Une matrice déplacée se colle aux bords des autres</translation>
+    </message>
+    <message>
         <source>Add each control I touch</source>
         <translation>Ajouter chaque contrôle que je touche</translation>
     </message>
@@ -13052,10 +13060,6 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Supprimer cette matrice</translation>
     </message>
     <message>
-        <source>Drag its title bar to move it on the board.</source>
-        <translation>Glissez sa barre de titre pour la déplacer sur le plan.</translation>
-    </message>
-    <message>
         <source>Columns</source>
         <translation>Colonnes</translation>
     </message>
@@ -13110,6 +13114,22 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>My controller</source>
         <translation>Mon contrôleur</translation>
+    </message>
+    <message>
+        <source>The usual background</source>
+        <translation>Le fond habituel</translation>
+    </message>
+    <message>
+        <source>Background {colour}</source>
+        <translation>Fond {colour}</translation>
+    </message>
+    <message>
+        <source>Drag its title bar to move it on the board: dropped on another matrix, that one moves down.</source>
+        <translation>Faites glisser sa barre de titre pour la déplacer sur le plateau : posée sur une autre matrice, celle-ci descend.</translation>
+    </message>
+    <message>
+        <source>Background</source>
+        <translation>Fond</translation>
     </message>
     <message>
         <source>Cheat sheet saved: {path}. Print it from your browser.</source>

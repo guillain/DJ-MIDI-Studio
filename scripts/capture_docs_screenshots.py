@@ -873,7 +873,7 @@ def _capture_surface_designer(app: QApplication, window: MainWindow) -> None:
         pad.set_function("normal", 1, Function("cue_point", n) if n < 4 else Function("auto_loop_roll_specific_length", n - 4))
     mixer = designer.add_matrix(2, 1)
     mixer.name = "Mixer"
-    canvas.move_panel(mixer, 13, 0)
+    canvas.move_panel(mixer, designer.surface.panels[0].width + 2, 0)
     canvas.add("crossfader", (mixer.id, 0, 0))
     designer._on_changed()
     canvas.select(canvas.surface.at(0, 0, pads.id))

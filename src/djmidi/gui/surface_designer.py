@@ -83,9 +83,9 @@ FLASH_MS = 700  # how long a touched control lights up
 LIVE_SETS_SHOWN = 8  # recorded sets offered by From my live set
 LEARNED_MS = 1500  # how long learned message fields stand out
 GAP = 8
-STEP = (CELL + GAP) // 2  # a matrix moves on the board by half cells
+STEP = (CELL + GAP) // model.CELL_UNITS  # px per board unit: a matrix moves by 8 px
 MARGIN = 12
-HEADER = 26  # a matrix's title bar: drag it to move the matrix
+HEADER = STEP * (model.EDGE_UNITS + model.TITLE_UNITS) - GAP  # a matrix's title bar: drag it to move the matrix
 ZOOM_MIN, ZOOM_MAX, ZOOM_STEP = 0.4, 3.0, 1.25  # the board's zoom
 SIDE_WIDTH = 330  # the settings column at most
 MATRIX_SIZES = ((4, 2), (4, 4), (8, 2), (2, 2), (1, 4), (8, 1))  # offered by Add a matrix
@@ -220,6 +220,20 @@ def draw_glyph(painter: QPainter, kind: str, rect: QRectF, ink: QColor, fill: QC
     painter.restore()
 
 
+def panel_fill(colour: str) -> QColor:
+    """A matrix's background: its colour, dimmed so the controls stay readable."""
+    base = QColor("#1d2128")
+    if not colour:
+        return base
+    tint = QColor(colour)
+    mix = 0.32
+    return QColor(
+        round(base.red() + (tint.red() - base.red()) * mix),
+        round(base.green() + (tint.green() - base.green()) * mix),
+        round(base.blue() + (tint.blue() - base.blue()) * mix),
+    )
+
+
 def function_text(function: model.Function, translate: Callable[[str], str]) -> str:
     """"Hot cue 2", "Loop roll · slot 1", "Play" (slot 0 of a slotless function unsaid)."""
     slot = str(function.slot) if function.slot or function.tag == "cue_point" else None
@@ -288,6 +302,7 @@ class SurfaceCanvas(QWidget):
         self._drop_cell: tuple[str, int, int] | None = None
         self._press: tuple[QPoint, model.SurfaceControl] | None = None
         self._panel_drag: tuple[model.Panel, QPoint, tuple[int, int]] | None = None
+        self.magnet = True  # a dragged matrix sticks to the others' edges
         self.flashing: model.SurfaceControl | None = None
         self._flash_timer = QTimer(self)
         self._flash_timer.setSingleShot(True)
@@ -394,12 +409,7 @@ class SurfaceCanvas(QWidget):
 
     # geometry
     def panel_rect(self, panel: model.Panel) -> QRectF:
-        return QRectF(
-            MARGIN + panel.x * STEP,
-            MARGIN + panel.y * STEP,
-            GAP + panel.columns * (CELL + GAP),
-            HEADER + GAP + panel.rows * (CELL + GAP),
-        )
+        return QRectF(MARGIN + panel.x * STEP, MARGIN + panel.y * STEP, panel.width * STEP, panel.height * STEP)
 
     def header_rect(self, panel: model.Panel) -> QRectF:
         rect = self.panel_rect(panel)
@@ -420,7 +430,8 @@ class SurfaceCanvas(QWidget):
         """The unzoomed board: every matrix, with room to drag one further."""
         right = max((self.panel_rect(p).right() for p in self.surface.panels), default=0)
         bottom = max((self.panel_rect(p).bottom() for p in self.surface.panels), default=0)
-        return QSize(int(right + MARGIN + STEP * 2), int(bottom + MARGIN + STEP))
+        room = (CELL + GAP) * 2  # to drag a matrix further
+        return QSize(int(right + MARGIN + room), int(bottom + MARGIN + room // 2))
 
     def sizeHint(self) -> QSize:
         board = self.board_size()
@@ -446,14 +457,11 @@ class SurfaceCanvas(QWidget):
         return next((p for p in reversed(self.surface.panels) if self.header_rect(p).contains(point)), None)
 
     def overlaps(self, panel: model.Panel) -> bool:
-        rect = self.panel_rect(panel).adjusted(-GAP, -GAP, GAP, GAP)
-        return any(rect.intersects(self.panel_rect(p)) for p in self.surface.panels if p is not panel)
+        return bool(self.surface.covering(panel))
 
     def place_below(self, panel: model.Panel) -> None:
         """Puts a new matrix under the others."""
-        others = [p for p in self.surface.panels if p is not panel]
-        bottom = max((self.panel_rect(p).bottom() for p in others), default=MARGIN)
-        panel.x, panel.y = 0, int((bottom - MARGIN + GAP) // STEP) + 1
+        panel.x, panel.y = 0, self.surface.bottom(without=panel)
 
     def select(self, control: model.SurfaceControl | None) -> None:
         self.selected = control
@@ -505,7 +513,7 @@ class SurfaceCanvas(QWidget):
         for index, panel in enumerate(self.surface.panels):
             frame = self.panel_rect(panel)
             painter.setPen(QPen(QColor(c["accent"]) if panel is self.selected_panel else QColor("#3a414c"), 1.5))
-            painter.setBrush(QColor("#1d2128"))
+            painter.setBrush(panel_fill(panel.colour))
             painter.drawRoundedRect(frame, 10, 10)
             font.setPointSizeF(9)
             font.setBold(True)
@@ -608,8 +616,8 @@ class SurfaceCanvas(QWidget):
         if self._panel_drag is not None:
             panel, start, (x, y) = self._panel_drag
             delta = point - start
-            panel.x = max(0, x + round(delta.x() / STEP))
-            panel.y = max(0, y + round(delta.y() / STEP))
+            target = (max(0, x + round(delta.x() / STEP)), max(0, y + round(delta.y() / STEP)))
+            panel.x, panel.y = self.surface.snap(panel, *target) if self.magnet else target
             self.refit()
             return
         if self._press is None:
@@ -632,22 +640,20 @@ class SurfaceCanvas(QWidget):
         if self._panel_drag is not None:
             panel, _start, (x, y) = self._panel_drag
             self._panel_drag = None
-            if self.overlaps(panel):  # back where it was: matrices never cover each other
-                panel.x, panel.y = x, y
+            self.surface.make_room(panel)  # the matrices it lands on move down
             if (panel.x, panel.y) != (x, y):
                 self.changed.emit()
             self.refit()
 
-    def move_panel(self, panel: model.Panel, x: int, y: int) -> bool:
-        """Places a matrix at (`x`, `y`) steps; False when it would cover another one."""
-        old = (panel.x, panel.y)
-        panel.x, panel.y = max(0, x), max(0, y)
-        if self.overlaps(panel):
-            panel.x, panel.y = old
-            return False
+    def move_panel(self, panel: model.Panel, x: int, y: int) -> list[model.Panel]:
+        """Places a matrix at (`x`, `y`) units (onto the others' edges with the magnet); the matrices
+        it lands on move down to make room. Returns those."""
+        target = (max(0, x), max(0, y))
+        panel.x, panel.y = self.surface.snap(panel, *target) if self.magnet else target
+        moved = self.surface.make_room(panel)
         self.changed.emit()
         self.refit()
-        return True
+        return moved
 
     def keyPressEvent(self, event) -> None:
         if event.key() in (Qt.Key.Key_Delete, Qt.Key.Key_Backspace) and self.selected is not None and not self.playing:
@@ -902,6 +908,11 @@ class SurfaceDesigner(QWidget):
         zoom_row.setContentsMargins(0, 0, 0, 0)
         for widget in (self.zoom_out_button, self.zoom_label, self.zoom_in_button, self.fit_button, self.actual_button):
             zoom_row.addWidget(widget)
+        self.magnet_checkbox = QCheckBox(self.tr("Magnet"))
+        self.magnet_checkbox.setChecked(True)
+        self.magnet_checkbox.setToolTip(self.tr("A matrix you drag sticks to the edges of the others"))
+        self.magnet_checkbox.toggled.connect(lambda on: setattr(self.canvas, "magnet", on))
+        zoom_row.addWidget(self.magnet_checkbox)
         zoom_row.addStretch(1)
         zoom_row.addWidget(self.full_screen_button)
         self._full_screen_window: FullScreenBoard | None = None
@@ -1039,12 +1050,36 @@ class SurfaceDesigner(QWidget):
         self.panel_next_deck.clicked.connect(lambda: self.duplicate_matrix(1))
         self.panel_remove = chip(QPushButton(self.tr("Remove this matrix")), "delete")
         self.panel_remove.clicked.connect(self._remove_panel)
-        self.panel_hint = QLabel(self.tr("Drag its title bar to move it on the board."))
+        self.panel_colour_row = QWidget()
+        panel_colours = QHBoxLayout(self.panel_colour_row)
+        panel_colours.setContentsMargins(0, 0, 0, 0)
+        panel_colours.setSpacing(4)
+        self.panel_colour_buttons: list[QPushButton] = []
+        for colour in ("", *model.COLOURS):
+            swatch = QPushButton()
+            swatch.setFixedSize(18, 18)
+            swatch.setCheckable(True)
+            swatch.setProperty("swatch", colour)
+            swatch.setStyleSheet(
+                f"QPushButton{{background:{panel_fill(colour).name()};border:2px solid #3a414c;border-radius:5px;padding:0}}"
+                "QPushButton:checked{border-color:palette(text)}"
+            )
+            swatch.setToolTip(
+                self.tr("The usual background") if not colour else self.tr("Background {colour}").format(colour=colour)
+            )
+            swatch.clicked.connect(lambda _checked=False, value=colour: self.set_panel_colour(value))
+            panel_colours.addWidget(swatch)
+            self.panel_colour_buttons.append(swatch)
+        panel_colours.addStretch(1)
+        self.panel_hint = QLabel(
+            self.tr("Drag its title bar to move it on the board: dropped on another matrix, that one moves down.")
+        )
         self.panel_hint.setWordWrap(True)
         self.panel_hint.setProperty("hint", True)
         panel_form.addRow(self.tr("Name"), self.panel_name)
         panel_form.addRow(self.tr("Columns"), self.panel_columns)
         panel_form.addRow(self.tr("Rows"), self.panel_rows)
+        panel_form.addRow(self.tr("Background"), self.panel_colour_row)
         panel_form.addRow(self.panel_duplicate)
         panel_form.addRow(self.panel_next_deck)
         panel_form.addRow(self.panel_remove)
@@ -1593,6 +1628,8 @@ class SurfaceDesigner(QWidget):
             self.panel_rows.setMinimum(least_rows)
             self.panel_columns.setValue(panel.columns)
             self.panel_rows.setValue(panel.rows)
+            for swatch in self.panel_colour_buttons:
+                swatch.setChecked(swatch.property("swatch") == panel.colour)
             last = len(self.surface.panels) < 2
             self.panel_remove.setEnabled(not last)
             self.panel_remove.setToolTip(
@@ -1600,6 +1637,16 @@ class SurfaceDesigner(QWidget):
             )
         finally:
             self._loading = False
+
+    def set_panel_colour(self, colour: str) -> None:
+        """The selected matrix's background ("" = the usual one)."""
+        panel = self.canvas.selected_panel
+        if panel is None:
+            return
+        panel.colour = colour
+        for swatch in self.panel_colour_buttons:
+            swatch.setChecked(swatch.property("swatch") == colour)
+        self._on_changed()
 
     def _set_panel_name(self) -> None:
         panel = self.canvas.selected_panel

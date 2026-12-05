@@ -42,7 +42,7 @@ class SurfaceTemplate:
     key: str
     name: str
     description: str
-    # (matrix key, deck, x, y) on the board, in steps
+    # (matrix key, deck, x, y) on the board, in units
     layout: tuple[tuple[str, int, int, int], ...] = field(default_factory=tuple)
 
 
@@ -118,33 +118,24 @@ MATRICES: dict[str, MatrixTemplate] = {
 }
 
 
-def width_steps(columns: int) -> int:
-    """Board steps a matrix of `columns` takes across (the Designer: a step is half a cell)."""
-    return 2 * columns + 1
-
-
-def height_steps(rows: int) -> int:
-    return 2 * rows + 2  # its title bar too
-
-
 def _row(*parts: tuple[str, int]) -> tuple[tuple[str, int, int, int], ...]:
-    """Matrices side by side from the left, one step apart."""
+    """Matrices side by side from the left, a gap apart."""
     placed, x = [], 0
     for key, deck in parts:
         placed.append((key, deck, x, 0))
-        x += width_steps(MATRICES[key].columns) + 1
+        x += model.panel_width(MATRICES[key].columns) + model.GAP_UNITS
     return tuple(placed)
 
 
 def _under(top: tuple[tuple[str, int, int, int], ...], *parts: tuple[str, int, int]) -> tuple:
     """Matrices placed under the first row, each at the x of a matrix above (index)."""
-    y = max(height_steps(MATRICES[key].rows) for key, _deck, _x, _y in top) + 1
+    y = max(model.panel_height(MATRICES[key].rows) for key, _deck, _x, _y in top) + model.GAP_UNITS
     return top + tuple((key, deck, top[index][2], y) for key, deck, index in parts)
 
 
 def _rows(top: tuple[tuple[str, int, int, int], ...], bottom: tuple[tuple[str, int, int, int], ...]) -> tuple:
     """Two rows of matrices, each laid out by `_row`, the second under the first."""
-    y = max(height_steps(MATRICES[key].rows) for key, _deck, _x, _y in top) + 1
+    y = max(model.panel_height(MATRICES[key].rows) for key, _deck, _x, _y in top) + model.GAP_UNITS
     return top + tuple((key, deck, x, y) for key, deck, x, _y in bottom)
 
 
@@ -195,13 +186,13 @@ def add_matrix(
     surface: model.Surface, key: str, deck: int = 1, x: int | None = None, y: int | None = None,
     translate: Translate = untranslated,
 ) -> model.Panel:
-    """A filled matrix on `surface` (its functions on `deck`); placed at (x, y) steps, else under the others."""
+    """A filled matrix on `surface` (its functions on `deck`); placed at (x, y) units, else under the others."""
     template = MATRICES[key]
     panel = surface.add_panel(template.columns, template.rows, translate(template.name).format(deck=deck))
     if x is not None and y is not None:
         panel.x, panel.y = x, y
     else:
-        panel.x, panel.y = 0, max((p.y + height_steps(p.rows) + 1 for p in surface.panels if p is not panel), default=0)
+        panel.x, panel.y = 0, surface.bottom(without=panel)
     for number, item in enumerate(template.items, start=1):
         control = surface.add(item.kind, item.column, item.row, panel=panel.id)
         if item.width or item.height:
