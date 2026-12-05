@@ -293,7 +293,7 @@ def test_the_designer_adds_places_and_sizes_matrices(tmp_path):
     canvas.select_panel(panel)
     designer.panel_name.setText("Deck 1 pads")
     designer._set_panel_name()
-    assert designer.panel_columns.minimum() == 4 and not designer.panel_remove.isEnabled()
+    assert designer.panel_columns.minimum() == 4 and designer.panel_remove.isEnabled()  # asks first
     designer.panel_rows.setValue(4)
     assert panel.rows == 4
     canvas.select(pad)
@@ -360,3 +360,41 @@ def test_the_designer_starts_from_a_template_and_adds_filled_or_custom_matrices(
     assert [p.name for p in saved.panels][-2:] == ["Pads deck 3", "Loops"]
     texts = [a.text() for a in designer.new_menu.actions()]
     assert "Blank surface" in texts and "2-deck controller" in texts
+
+
+def test_matrices_controls_and_surfaces_duplicate_and_go(tmp_path):
+    from djmidi.atelier import surface_templates as templates
+    from djmidi.gui import surface_designer as gui
+
+    designer = gui.SurfaceDesigner(directory=lambda: tmp_path)
+    designer.confirm = lambda _question: True
+    deck = designer.add_template_matrix("deck")
+    deck_count = len(designer.surface.controls_of(deck.id))
+    copy = designer.duplicate_matrix(1)  # for the next deck
+    assert copy.name == "Deck 2" and not designer.canvas.overlaps(copy)
+    controls = designer.surface.controls_of(copy.id)
+    assert len(controls) == deck_count and not designer.surface.conflicts()  # new messages
+    play = next(c for c in controls if c.function("normal", 2) == model.Function("play"))
+    assert play.name == "Play 2" and play.function("normal", 1) is None
+    same = designer.duplicate_matrix(0)
+    assert same.name == "Deck 3" and any(c.function("normal", 2) for c in designer.surface.controls_of(same.id))
+    designer.canvas.select(play)
+    twin = designer.duplicate_control()
+    assert twin is not None and twin.panel == model.MAIN and twin.number != play.number  # its own matrix is full
+    designer.canvas.select_panel(same)
+    asked = []
+    designer.confirm = lambda question: asked.append(question) or False
+    designer._remove_panel()
+    assert same in designer.surface.panels and "controls" in asked[0]  # said no
+    designer.confirm = lambda _question: True
+    designer._remove_panel()
+    assert same not in designer.surface.panels and not designer.surface.controls_of(same.id)
+    original = designer.surface.name
+    duplicate = designer.duplicate_surface()
+    assert duplicate.name == f"{original} 2" and designer.surface.name == duplicate.name
+    assert len(designer.surface.controls) == len(model.load_all(tmp_path)[0].controls)
+    assert designer.delete_surface() and duplicate.name not in [s.name for s in model.load_all(tmp_path)]
+    designer.confirm = lambda _question: False
+    assert not designer.delete_surface() and len(model.load_all(tmp_path)) == 1
+    four = templates.surface_from_template("two_decks", "x")
+    assert four.duplicate_panel(four.panels[3].id, 3).name == "Deck 1"  # deck 2 + 3 wraps to deck 1

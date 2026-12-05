@@ -340,12 +340,56 @@ class Surface:
         target.columns, target.rows = columns, rows
         return True
 
-    def remove_panel(self, panel_id: str) -> bool:
-        """Removes an empty matrix (never the last one)."""
-        if len(self.panels) < 2 or self.controls_of(panel_id):
+    def remove_panel(self, panel_id: str, with_controls: bool = False) -> bool:
+        """Removes a matrix (never the last one); one holding controls only `with_controls`, and they go too."""
+        if len(self.panels) < 2 or (self.controls_of(panel_id) and not with_controls):
             return False
+        self.controls = [c for c in self.controls if c.panel != panel_id]
         self.panels.remove(self.panel(panel_id))
         return True
+
+    def copy_control(self, control: SurfaceControl, panel_id: str, deck_shift: int = 0) -> SurfaceControl:
+        """A copy of `control` in `panel_id` at the same cell, with the next free message of its type (on its
+        channel) and its functions moved `deck_shift` decks on (4 wraps to 1); a name ending with its deck follows it."""
+        copy = SurfaceControl.from_json(control.to_json())
+        copy.panel = panel_id
+        copy.number = self.next_number(control.event_type, control.channel)
+        copy.uses = 0
+        if deck_shift:
+            copy.functions = {}
+            for key, function in control.functions.items():
+                layer, deck = key.split("/")
+                copy.functions[f"{layer}/{(int(deck) - 1 + deck_shift) % len(DECKS) + 1}"] = function
+            decks = {key.split("/")[1] for key in control.functions}
+            if control.kind != "pad" and len(decks) == 1 and control.name.endswith(f" {decks.pop()}"):
+                copy.name = _next_number_in(control.name, deck_shift)  # "Play 1" made for deck 2: "Play 2"
+        self.controls.append(copy)
+        return copy
+
+    def duplicate_panel(self, panel_id: str, deck_shift: int = 0) -> Panel:
+        """A copy of a matrix and its controls, placed under the others; `deck_shift` moves the functions
+        (and a final number in the matrix's name) that many decks on: deck 1's layout made for deck 2."""
+        source = self.panel(panel_id)
+        name = _next_number_in(source.name, deck_shift or 1) if source.name else ""
+        copy = self.add_panel(source.columns, source.rows, name)
+        for control in self.controls_of(source.id):
+            self.copy_control(control, copy.id, deck_shift)
+        return copy
+
+    def duplicate_control(self, control: SurfaceControl) -> SurfaceControl | None:
+        """A copy of `control` at the first free place of its matrix (else of any matrix); None when full."""
+        places = [
+            (control.panel, column, row)
+            for row in range(self.panel(control.panel).rows)
+            for column in range(self.panel(control.panel).columns)
+        ] + [(p.id, c, r) for p in self.panels for r in range(p.rows) for c in range(p.columns)]
+        for panel_id, column, row in places:
+            if self.fits(column, row, control.width, control.height, panel_id):
+                copy = self.copy_control(control, panel_id)
+                copy.column, copy.row = column, row
+                copy.name = _next_number_in(control.name, 1) if control.name[-1:].isdigit() else control.name
+                return copy
+        return None
 
     def find(self, event_type: str, channel: int, number: int) -> SurfaceControl | None:
         """The control that sends this message, if any."""
@@ -428,6 +472,17 @@ class Surface:
         return cls(name=str(data.get("name", "")), panels=panels, controls=controls)
 
 
+def _next_number_in(name: str, step: int) -> str:
+    """"Deck 1" → "Deck 2" (wrapping 4 → 1 for a deck); a name without a final number gets " 2"."""
+    match = re.search(r"(\d+)$", name)
+    if match is None:
+        return f"{name} 2" if name else name
+    number = int(match.group(1)) + step
+    if int(match.group(1)) <= len(DECKS) and number > len(DECKS):
+        number = (number - 1) % len(DECKS) + 1
+    return name[: match.start()] + str(number)
+
+
 def slug(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", name.casefold()).strip("-") or "surface"
 
@@ -443,6 +498,15 @@ def save(surface: Surface, directory: str | Path) -> Path:
     temp.write_text(json.dumps(surface.to_json(), indent=2, ensure_ascii=False), encoding="utf-8")
     temp.replace(path)
     return path
+
+
+def delete(directory: str | Path, name: str) -> bool:
+    """Deletes the surface file of `name` (the app's own file in the workspace)."""
+    path = path_for(directory, name)
+    if not path.is_file():
+        return False
+    path.unlink()
+    return True
 
 
 def load_all(directory: str | Path) -> list[Surface]:
@@ -469,6 +533,7 @@ __all__ = [
     "Panel",
     "Surface",
     "SurfaceControl",
+    "delete",
     "load_all",
     "path_for",
     "save",

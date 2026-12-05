@@ -48,6 +48,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QLineEdit,
     QMenu,
+    QMessageBox,
     QPushButton,
     QScrollArea,
     QSizePolicy,
@@ -654,6 +655,16 @@ class SurfaceDesigner(QWidget):
             self.tr("Save this surface as a Serato DJ Pro MIDI mapping file, with a report of what went in")
         )
         self.serato_button.clicked.connect(lambda: self.export_to_serato())
+        self.surface_menu_button = chip(QPushButton(self.tr("This surface")), "edit")
+        self.surface_menu_button.setToolTip(self.tr("Duplicate or delete the surface you see"))
+        self.surface_menu = QMenu(self.surface_menu_button)
+        self.surface_menu.addAction(self.tr("Duplicate this surface")).triggered.connect(
+            lambda _checked=False: self.duplicate_surface()
+        )
+        self.surface_menu.addAction(self.tr("Delete this surface…")).triggered.connect(
+            lambda _checked=False: self.delete_surface()
+        )
+        self.surface_menu_button.setMenu(self.surface_menu)
         self.matrix_button = chip(QPushButton(self.tr("Add a matrix")), "add")
         self.matrix_button.setToolTip(
             self.tr("Another grid of cells, of any size, that you place where you want on the board")
@@ -699,6 +710,7 @@ class SurfaceDesigner(QWidget):
         top.addWidget(self.surface_combo)
         top.addWidget(self.name_edit)
         top.addWidget(self.new_button)
+        top.addWidget(self.surface_menu_button)
         top.addWidget(self.matrix_button)
         top.addWidget(self.live_button)
         top.addWidget(self.serato_import_button)
@@ -802,6 +814,9 @@ class SurfaceDesigner(QWidget):
         self.colour_note = QLabel(self.tr("Shown in the app only."))
         self.colour_note.setToolTip(self.tr("Shown in the app only: no controller colour table is documented yet."))
         self.colour_note.setProperty("hint", True)
+        self.duplicate_button = chip(QPushButton(self.tr("Duplicate")), "copy")
+        self.duplicate_button.setToolTip(self.tr("A copy of this control on the next free place, with a new MIDI message"))
+        self.duplicate_button.clicked.connect(lambda: self.duplicate_control())
         self.delete_button = chip(QPushButton(self.tr("Remove")), "delete")
         self.delete_button.clicked.connect(self._remove)
         self.size_row = QWidget()
@@ -832,6 +847,7 @@ class SurfaceDesigner(QWidget):
             ("", self.learn_button),
             (self.tr("Colour"), self.colour_row),
             ("", self.colour_note),
+            ("", self.duplicate_button),
             ("", self.delete_button),
         ):
             title = QLabel(label)
@@ -851,6 +867,14 @@ class SurfaceDesigner(QWidget):
         self.panel_rows.setRange(1, model.MAX_SIZE)
         self.panel_columns.valueChanged.connect(lambda _value: self._set_panel_size())
         self.panel_rows.valueChanged.connect(lambda _value: self._set_panel_size())
+        self.panel_duplicate = chip(QPushButton(self.tr("Duplicate")), "copy")
+        self.panel_duplicate.setToolTip(self.tr("A copy of this matrix and its controls, with new MIDI messages"))
+        self.panel_duplicate.clicked.connect(lambda: self.duplicate_matrix(0))
+        self.panel_next_deck = chip(QPushButton(self.tr("Duplicate for the next deck")), "copy")
+        self.panel_next_deck.setToolTip(
+            self.tr("A copy whose functions move one deck on: deck 1's layout made for deck 2")
+        )
+        self.panel_next_deck.clicked.connect(lambda: self.duplicate_matrix(1))
         self.panel_remove = chip(QPushButton(self.tr("Remove this matrix")), "delete")
         self.panel_remove.clicked.connect(self._remove_panel)
         self.panel_hint = QLabel(self.tr("Drag its title bar to move it on the board."))
@@ -859,6 +883,8 @@ class SurfaceDesigner(QWidget):
         panel_form.addRow(self.tr("Name"), self.panel_name)
         panel_form.addRow(self.tr("Columns"), self.panel_columns)
         panel_form.addRow(self.tr("Rows"), self.panel_rows)
+        panel_form.addRow(self.panel_duplicate)
+        panel_form.addRow(self.panel_next_deck)
         panel_form.addRow(self.panel_remove)
         panel_form.addRow(self.panel_hint)
         self.panel_box.setVisible(False)
@@ -1366,12 +1392,10 @@ class SurfaceDesigner(QWidget):
             self.panel_rows.setMinimum(least_rows)
             self.panel_columns.setValue(panel.columns)
             self.panel_rows.setValue(panel.rows)
-            empty = not self.surface.controls_of(panel.id)
-            self.panel_remove.setEnabled(empty and len(self.surface.panels) > 1)
+            last = len(self.surface.panels) < 2
+            self.panel_remove.setEnabled(not last)
             self.panel_remove.setToolTip(
-                self.tr("Removes this empty matrix")
-                if empty
-                else self.tr("Move or remove its controls first")
+                self.tr("A surface keeps at least one matrix") if last else self.tr("Removes this matrix and its controls")
             )
         finally:
             self._loading = False
@@ -1394,10 +1418,70 @@ class SurfaceDesigner(QWidget):
 
     def _remove_panel(self) -> None:
         panel = self.canvas.selected_panel
-        if panel is not None and self.surface.remove_panel(panel.id):
+        if panel is None:
+            return
+        count = len(self.surface.controls_of(panel.id))
+        if count and not self.confirm(
+            self.tr("Remove this matrix and its {count} controls?").format(count=count)
+        ):
+            return
+        if self.surface.remove_panel(panel.id, with_controls=True):
             self.canvas.select_panel(None)
             self.canvas.refit()
             self._on_changed()
+
+    def confirm(self, question: str) -> bool:
+        """Yes / No (No by default); tests replace it."""
+        answer = QMessageBox.question(
+            self, self.tr("Designer"), question,
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, QMessageBox.StandardButton.No,
+        )
+        return answer == QMessageBox.StandardButton.Yes
+
+    def duplicate_matrix(self, deck_shift: int = 0) -> model.Panel | None:
+        """A copy of the selected matrix under the others (functions `deck_shift` decks on)."""
+        panel = self.canvas.selected_panel
+        if panel is None:
+            return None
+        copy = self.surface.duplicate_panel(panel.id, deck_shift)
+        self.canvas.place_below(copy)
+        self.canvas.refit()
+        self._on_changed()
+        self.canvas.select_panel(copy)
+        return copy
+
+    def duplicate_control(self) -> model.SurfaceControl | None:
+        control = self._selected()
+        if control is None:
+            return None
+        copy = self.surface.duplicate_control(control)
+        if copy is None:
+            self.touch_label.setText(self.tr("No room left for a copy: enlarge a matrix or add one."))
+            return None
+        self._on_changed()
+        self.canvas.select(copy)
+        return copy
+
+    def duplicate_surface(self) -> model.Surface:
+        """A copy of this surface under a new name, opened."""
+        taken = {s.name for s in self._surfaces}
+        name, n = f"{self.surface.name} 2", 3
+        while name in taken:
+            name, n = f"{self.surface.name} {n}", n + 1
+        copy = model.Surface.from_json(self.surface.to_json())
+        copy.name = name
+        model.save(copy, self.directory())
+        self.reload(select=name)
+        return copy
+
+    def delete_surface(self) -> bool:
+        """Deletes this surface's file after a question; another one opens."""
+        name = self.surface.name
+        if not self.confirm(self.tr("Delete the surface {name}? This can't be undone.").format(name=name)):
+            return False
+        model.delete(self.directory(), name)
+        self.reload()
+        return True
 
     def _set_size(self) -> None:
         control = self._selected()

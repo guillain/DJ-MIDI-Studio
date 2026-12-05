@@ -299,7 +299,8 @@ select, settings panel, autosave). Functions = `function_names.FUNCTION_NAMES` o
 `SurfaceDesigner.feed_event` (live chain, before macros, only while on screen): Learn, select the control touched,
 or `Surface.add_touched` (Add each control I touch); `listen` = `_ensure_learn_listening`.
 **Templates**: Qt-free `atelier/surface_templates.py` (`MATRICES` filled matrices, `SURFACES` whole layouts, real tags only, next free
-messages) → New surface menu / Add a matrix menu (+ Custom size…).
+messages) → New surface menu / Add a matrix menu (+ Custom size…). Reuse: `Surface.duplicate_panel(id, deck_shift)` (new messages, functions
+moved decks on), `duplicate_control`, `remove_panel(with_controls=True)`, `surface.delete`; This surface menu.
 **From my live set**: Qt-free `atelier/surface_from_set.py` (`recorded_sets` in `Logs`, `machines`, `surface_from_set`: one
 machine's notes then CCs, most used first, exact message + `SurfaceControl.uses`, names from `set_analysis`, no function).
 **Export for Serato**: Qt-free `atelier/serato_export.export` (normal layer, plus the SHIFT layer as `<case>` blocks on `modifier_1` when a Note On control has the function `modifier_1` — format Serato 5.2 saved and played on a DDJ-XP2, `serato_templates.SHIFT_5_2`; from the IAC bus the modifier never turns on —, each template on its own message type — notes, and the 5.2 learn's effect knob CC written as learned (`Template.fixed`) —, one deck per control, each

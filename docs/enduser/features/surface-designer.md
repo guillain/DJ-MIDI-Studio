@@ -50,7 +50,13 @@ warns you when two controls would send the same one.
   functions go on the deck shown at the top, under the others: build the whole controller from several matrices,
   a deck, its pads, the mixer. Drag a matrix by its title bar to place it
   (it never covers another one); click it to rename it, change its columns
-  and rows, or remove it once it is empty.
+  and rows, duplicate or remove it.
+- Reuse what you prepared: **Duplicate** a matrix (a copy with new MIDI
+  messages) or **Duplicate for the next deck** (its functions move one deck
+  on, "Deck 1" becomes "Deck 2"), **Duplicate** a control from its
+  settings, and **This surface → Duplicate this surface** or **Delete this
+  surface…**. **Remove this matrix** takes its controls with it, after a
+  question.
 - Drag a control to move it, to another matrix too. Dropped on another
   control, the two swap when each fits in the other's place.
 - Select a control and press Delete, or click **Remove**.
