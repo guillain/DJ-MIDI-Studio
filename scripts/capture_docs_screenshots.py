@@ -1186,6 +1186,11 @@ def _capture_profile_check(app: QApplication, window: MainWindow) -> None:
     _save(dialog, "profile-check.png")
     dialog.close()
     dialog.deleteLater()
+    # Those presses were synthetic: drop the verdicts they saved, or the
+    # Atelier capture would show its pads as verified on the hardware.
+    from djmidi.atelier import captures
+
+    captures.captures_file("XDJ-XZ").unlink(missing_ok=True)
 
 
 def _capture_macro_editor(app: QApplication, window: MainWindow) -> None:
