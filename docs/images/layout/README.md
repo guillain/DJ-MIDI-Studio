@@ -8,7 +8,9 @@ and the independent MIDI tools. Most are generated from
 sessions below load a recorded hardware profile instead, the Traktor capture
 a real `.tsi` export (`data/traktor/xdj-xz-settings.tsi.zip`), and the Music
 Library captures a small synthetic, generated-on-the-fly demo collection
-(never a real one). Both come from `scripts/capture_docs_screenshots.py`,
+(never a real one). The XDJ-XZ is the example controller of the Atelier,
+Layer Map, cheat sheet, macro, controller check and "From my live set"
+captures. Both come from `scripts/capture_docs_screenshots.py`,
 run without physical MIDI hardware.
 
 ## Table of Contents
@@ -25,6 +27,13 @@ run without physical MIDI hardware.
 - [By Controller](by-controller.png)
 - [Controller Setup](controlleur-setup.png)
 - [Controller Images](controlleur-image.png)
+- [Designer](surface-designer.png) — a deck, pads and a mixer matrix, each
+  with its background colour
+- [Designer from a live set](surface-from-live.png) — a synthetic XDJ-XZ set
+- [Atelier](atelier.png) — an XDJ-XZ light scene
+- [Mix Together](mix-together.png) — trying alone with the Demo DJ
+- [Mix Together: shared controller](mix-together-shared-controller.png) — the
+  Designer's surface shared with the other DJs
 
 See also the [Controller Layout Gallery](../controllers/README.md) — one
 [Controller Emulator](../../enduser/features/controller-emulator.md)
@@ -67,7 +76,7 @@ MIDI triggers instead of the tab's blank starting state above:
 - [First-run setup: controllers](first-run-controllers.png) and
   [mapping](first-run-mapping.png) — demo port names and copies of the
   fixture in a throwaway home folder
-- [Layer Map](layer-map.png) — the fixture's DDJ-XP2, centred on PAD MODE 5
+- [Layer Map](layer-map.png) — the fixture's XDJ-XZ, its free pad layers and the mapped EXTENSION1 mode
 - [Ready for live](live-ready.png) — the report on the fixture
 - [MIDI Latency Test](midi-latency.png) — a finished run through a
   simulated, in-process IAC loopback (illustrative timings, no real port)

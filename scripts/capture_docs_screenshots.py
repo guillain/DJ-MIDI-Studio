@@ -324,6 +324,7 @@ def main() -> int:
         _capture_midi_latency(app, window)
         _capture_power_on(app, window)
         _capture_surface_designer(app, window)
+        _capture_shared_controller(app, window)
         _capture_surface_from_live(app, window)
         window.statusBar().clearMessage()
         _capture_music_library(app, window)
@@ -417,7 +418,7 @@ def _capture_mapping_diff(app: QApplication, window: MainWindow) -> None:
 
 def _capture_cheat_sheet(app: QApplication, window: MainWindow) -> None:
     """File → Export → Cheat Sheet (issue #182): the controller picker and
-    the first page it prints for the DDJ-XP2, drawn by the PDF code."""
+    the first page it prints for the XDJ-XZ, drawn by the PDF code."""
     assert window.config is not None
     candidates = cheat_sheet.candidate_controllers(window.config)
     names = [name for name, _count in candidates]
@@ -426,7 +427,7 @@ def _capture_cheat_sheet(app: QApplication, window: MainWindow) -> None:
     app.processEvents()
     _save(dialog, "cheat-sheet-dialog.png")
     dialog.close()
-    sheet = cheat_sheet.build_sheets(window.config, ["DDJ-XP2"])[0]
+    sheet = cheat_sheet.build_sheets(window.config, ["XDJ-XZ"])[0]
     if not render_sheet_image(sheet, dpi=110).save(str(OUTPUT / "cheat-sheet-page.png")):
         raise RuntimeError("could not save cheat-sheet-page.png")
 
@@ -652,11 +653,11 @@ def _capture_music_library(app: QApplication, window: MainWindow) -> None:
 
 
 def _capture_layer_map(app: QApplication, window: MainWindow) -> None:
-    """View → Layer Map (issue #253) on the fixture's DDJ-XP2."""
+    """View → Layer Map (issue #253) on the fixture's XDJ-XZ."""
     dialog = window._on_show_layer_map()
     if dialog is None:
         raise RuntimeError("the Layer Map did not open")
-    index = dialog.controller_combo.findData("DDJ-XP2")
+    index = dialog.controller_combo.findData("XDJ-XZ")
     if index >= 0:
         dialog.controller_combo.setCurrentIndex(index)
     dialog.resize(1300, 720)
@@ -873,6 +874,8 @@ def _capture_surface_designer(app: QApplication, window: MainWindow) -> None:
         pad.set_function("normal", 1, Function("cue_point", n) if n < 4 else Function("auto_loop_roll_specific_length", n - 4))
     mixer = designer.add_matrix(2, 1)
     mixer.name = "Mixer"
+    # A background colour per matrix (#584).
+    deck.colour, pads.colour, mixer.colour = COLOURS[4], COLOURS[6], COLOURS[1]
     canvas.move_panel(mixer, designer.surface.panels[0].width + 2, 0)
     canvas.add("crossfader", (mixer.id, 0, 0))
     designer._on_changed()
@@ -882,23 +885,58 @@ def _capture_surface_designer(app: QApplication, window: MainWindow) -> None:
     _save(window, "surface-designer.png")
 
 
+def _capture_shared_controller(app: QApplication, window: MainWindow) -> None:
+    """Mix Together → Shared controller (#583): the Designer's surface shared
+    with the other DJs, a pad and the crossfader just played."""
+    from djmidi.gui.remote_mix_surface import SharedSurfacePanel
+
+    designer = window.surface_designer
+    surface = designer.surface
+    panel = SharedSurfacePanel(
+        surfaces_dir=designer.directory,
+        outputs=lambda: ["IAC Driver Bus 1"],
+        opener=lambda _port: contextlib.nullcontext(lambda **_message: None),
+        name_of=lambda dj: "Alex" if dj == 0 else "Demo DJ",
+    )
+    panel.attach(0, lambda _message: None)
+    panel.surface_combo.setCurrentText(surface.name)
+    panel.share(surface.name)
+    shared = panel.canvas.surface
+    for control in shared.controls:
+        if control.kind == "pad" and (control.column, control.row) == (1, 0):
+            panel.canvas.show_move(control, 127)
+        elif control.kind in ("crossfader", "fader"):
+            panel.canvas.show_move(control, 90)
+    panel.setStyleSheet("SharedSurfacePanel { background: palette(window); }")
+    panel.setContentsMargins(12, 4, 12, 12)
+    panel.resize(1100, 640)
+    panel.show()
+    app.processEvents()
+    panel.fit_board()
+    app.processEvents()
+    _save(panel, "mix-together-shared-controller.png")
+    panel.detach()
+    panel.close()
+    panel.deleteLater()
+
+
 def _capture_surface_from_live(app: QApplication, window: MainWindow) -> None:
-    """Designer → From my live set, on a synthetic set: catalogued DDJ-XP2
-    messages (Pad mode 5 pads, LOAD) pressed a made-up number of times."""
+    """Designer → From my live set, on a synthetic set: catalogued XDJ-XZ
+    messages (hot cue pads, PLAY/PAUSE, CUE, LOAD, SYNC) pressed a made-up number of times."""
     import json
     import tempfile
 
-    presses = [(8, 68, 12), (10, 68, 11), (8, 65, 7), (10, 65, 6), (7, 70, 4), (7, 71, 4), (8, 64, 3), (10, 64, 2)]
+    presses = [(6, 0, 12), (6, 1, 11), (1, 0, 9), (2, 0, 8), (6, 2, 7), (6, 3, 6), (1, 1, 5), (1, 81, 4), (2, 81, 4), (1, 31, 3)]
     rows, t = [], 0.0
     for channel, number, count in presses:
         for _ in range(count):
             t += 0.5
-            rows.append({"t": t, "port": "DDJ-XP2", "type": "Note On", "ch": channel, "d1": number, "d2": 127})
+            rows.append({"t": t, "port": "XDJ-XZ", "type": "Note On", "ch": channel, "d1": number, "d2": 127})
     logs = Path(tempfile.mkdtemp(prefix="djmidi-docs-logs-"))
     path = logs / "live-20261202-204431.jsonl"
     path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
     designer = window.surface_designer
-    designer.from_live_set(path, "DDJ-XP2")
+    designer.from_live_set(path, "XDJ-XZ")
     designer.canvas.select(designer.surface.controls[0])
     window.left_tabs.setCurrentIndex(window._tab_indexes["designer"])
     app.processEvents()
@@ -1129,10 +1167,10 @@ def _capture_profile_library(app: QApplication, window: MainWindow) -> None:
 
 def _capture_profile_check(app: QApplication, window: MainWindow) -> None:
     """Verify Profile with the Controller (issue #364), fed synthetic presses:
-    two that match the DDJ-XP2 profile and one that doesn't."""
+    two that match the XDJ-XZ profile and one that doesn't."""
     dialog = ProfileCheckDialog(
-        ["DDJ-XP2"], ["DDJ-XP2"], window, ensure_listening=lambda: True, initial="DDJ-XP2",
-        open_url=lambda _url: None, output_ports=["DDJ-XP2"], sender=lambda **_message: None,
+        ["XDJ-XZ"], ["XDJ-XZ"], window, ensure_listening=lambda: True, initial="XDJ-XZ",
+        open_url=lambda _url: None, output_ports=["XDJ-XZ"], sender=lambda **_message: None,
     )
     dialog.resize(820, 880)
     dialog.show()
@@ -1142,8 +1180,8 @@ def _capture_profile_check(app: QApplication, window: MainWindow) -> None:
         item = dialog.check.current
         channel, kind, data1 = min(item.triggers)
         event_type = "Note On" if kind == "NOTE" else "Control Change"
-        dialog.feed_event(MidiEvent("in", channel, event_type, data1, "127", 0.0, "DDJ-XP2"))
-    dialog.feed_event(MidiEvent("in", "16", "Note On", "127", "127", 0.0, "DDJ-XP2"))
+        dialog.feed_event(MidiEvent("in", channel, event_type, data1, "127", 0.0, "XDJ-XZ"))
+    dialog.feed_event(MidiEvent("in", "16", "Note On", "127", "127", 0.0, "XDJ-XZ"))
     app.processEvents()
     _save(dialog, "profile-check.png")
     dialog.close()
@@ -1159,13 +1197,13 @@ def _capture_macro_editor(app: QApplication, window: MainWindow) -> None:
 
     macro = MidiMacro(
         name="FX on / off",
-        output_port="DDJ-XP2",
-        steps=(step("Note On", 1, 71, 127), step("Note On", 1, 72, 127, 250)),
-        triggers=(MacroTrigger("Note On", 8, 0, "DDJ-XP2"), MacroTrigger("Note On", 8, 1, "DDJ-XP2")),
-        alternate_steps=(step("Note On", 1, 71, 0), step("Note On", 1, 72, 0, 250)),
+        output_port="XDJ-XZ",
+        steps=(step("Note On", 1, 31, 127), step("Note On", 1, 44, 127, 250)),
+        triggers=(MacroTrigger("Note On", 6, 0, "XDJ-XZ"), MacroTrigger("Note On", 6, 1, "XDJ-XZ")),
+        alternate_steps=(step("Note On", 1, 31, 0), step("Note On", 1, 44, 0, 250)),
         scenes=("Default",),
     )
-    dialog = MacroManagerDialog([macro], ["DDJ-XP2"], parent=window, ensure_listening=lambda: True)
+    dialog = MacroManagerDialog([macro], ["XDJ-XZ"], parent=window, ensure_listening=lambda: True)
     dialog.resize(900, 640)
     dialog.show()
     dialog.macro_list.setCurrentRow(0)
@@ -1190,7 +1228,7 @@ def _capture_route_remap(app: QApplication, window: MainWindow) -> None:
 
 
 def _capture_atelier(app: QApplication, window: MainWindow) -> None:
-    """The Atelier tab (issue #413): a DDJ-XP2 scene (both BEAT SYNC LEDs on,
+    """The Atelier tab (issue #413): an XDJ-XZ scene (both SYNC LEDs on,
     a pad at value 42, one message kept as is), its Remap tab with one remap
     over a demo route, and the LED probe."""
     from djmidi.atelier import feature_by_id
@@ -1200,36 +1238,35 @@ def _capture_atelier(app: QApplication, window: MainWindow) -> None:
     catalog.set_enabled_plugin_ids(None)
     window.preferences.set_sync_set(
         ControllerSyncSet(
-            "DDJ-XP2",
+            "XDJ-XZ",
             messages=(
-                SyncMessage("Note On", 1, 88, 127),
-                SyncMessage("Note On", 2, 88, 127),
+                SyncMessage("Note On", 1, 31, 127),
+                SyncMessage("Note On", 2, 31, 127),
                 SyncMessage("Control Change", 16, 120, 5),
             ),
         )
     )
     # A second controller in the same scene (issue #427): the coverage line
-    # names both, the DDJ-XP2 as unsaved once its pad is edited below.
-    window.preferences.set_sync_set(ControllerSyncSet("XDJ-XZ", messages=(SyncMessage("Note On", 1, 0, 127),)))
+    # names both, the XDJ-XZ as unsaved once its pad is edited below.
+    window.preferences.set_sync_set(ControllerSyncSet("DDJ-XP2", messages=(SyncMessage("Note On", 1, 0, 127),)))
     router = window.midi_routing_view.router
-    route = MidiRoute("DDJ-XP2", "IAC Driver Bus 1")
+    route = MidiRoute("XDJ-XZ", "IAC Driver Bus 1")
     router.add_route(route)
     window.midi_routing_view._refresh_routes_table()
     window.midi_routing_view.routesChanged.emit()
     window.left_tabs.setCurrentIndex(window._tab_indexes["atelier"])
     view = window.atelier_view
     view.refresh_controllers()
-    view.controller_combo.setCurrentText("DDJ-XP2")
+    view.controller_combo.setCurrentText("XDJ-XZ")
     view.load()
-    view.pick_key(("DDJ-XP2", "PAD MODE", "PAD MODE 1"))
-    view.pick_key(("DDJ-XP2", "PAD", "Pad 1"))
+    view.pick_key(("XDJ-XZ", "PAD", "Pad 1"))
     view.set_led_choice(3, 42)
     app.processEvents()
     _save(window, "atelier.png")
 
-    view.select_feature("deck.beat-sync@1")
+    view.select_feature("deck.sync@1")
     view.start_remap()
-    view.pick_key(("DDJ-XP2", "DECK", "QUANTIZE"))
+    view.pick_key(("XDJ-XZ", "DECK", "SLIP"))
     view.lower_tabs.setCurrentIndex(1)
     app.processEvents()
     _save(window, "atelier-remap.png")
@@ -1237,17 +1274,17 @@ def _capture_atelier(app: QApplication, window: MainWindow) -> None:
     # Issue #428: a macro's steps built by clicking the photo.
     from djmidi.midi_macros import MidiMacro
 
-    view.macro_panel.set_macros([MidiMacro("Sync lights", "DDJ-XP2")])
+    view.macro_panel.set_macros([MidiMacro("Sync lights", "XDJ-XZ")])
     view.lower_tabs.setCurrentWidget(view.macro_panel)
-    view.pick_key(("DDJ-XP2", "DECK", "BEAT SYNC"))
-    view.pick_key(("DDJ-XP2", "DECK", "QUANTIZE"))
+    view.pick_key(("XDJ-XZ", "DECK", "SYNC"))
+    view.pick_key(("XDJ-XZ", "DECK", "SLIP"))
     view.macro_panel.delay_spin.setValue(250)
     app.processEvents()
     _save(window, "atelier-macros.png")
     view.macro_panel.set_macros(window.macros)
     view.lower_tabs.setCurrentIndex(0)
 
-    probe = LedProbeDialog(feature_by_id("DDJ-XP2", "deck.beat-sync@1"), ["DDJ-XP2"], sender=lambda **_kwargs: None)
+    probe = LedProbeDialog(feature_by_id("XDJ-XZ", "deck.sync@1"), ["XDJ-XZ"], sender=lambda **_kwargs: None)
     probe.value_spin.setValue(5)
     probe.send(5)
     probe.colour_edit.setText("red")
