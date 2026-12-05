@@ -12817,6 +12817,38 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Auf ein freies Feld ziehen oder klicken, um eines hinzuzufügen</translation>
     </message>
     <message>
+        <source>Zoom out (Ctrl + wheel)</source>
+        <translation>Verkleinern (Strg + Mausrad)</translation>
+    </message>
+    <message>
+        <source>Size of the board</source>
+        <translation>Größe der Fläche</translation>
+    </message>
+    <message>
+        <source>Zoom in (Ctrl + wheel)</source>
+        <translation>Vergrößern (Strg + Mausrad)</translation>
+    </message>
+    <message>
+        <source>Fit</source>
+        <translation>Einpassen</translation>
+    </message>
+    <message>
+        <source>The whole board in view</source>
+        <translation>Die ganze Fläche sichtbar</translation>
+    </message>
+    <message>
+        <source>Actual size</source>
+        <translation>Originalgröße</translation>
+    </message>
+    <message>
+        <source>Full screen</source>
+        <translation>Vollbild</translation>
+    </message>
+    <message>
+        <source>The board alone on the whole screen, for a live: touched controls light up (Esc to leave)</source>
+        <translation>Nur die Fläche auf dem ganzen Bildschirm, für einen Live-Auftritt: berührte Bedienelemente leuchten auf (Esc zum Verlassen)</translation>
+    </message>
+    <message>
         <source>Add each control I touch</source>
         <translation>Jedes berührte Element hinzufügen</translation>
     </message>
@@ -12955,6 +12987,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Draw your controller: add matrices of any size and place them, drag pads, buttons, knobs, faders, jog wheels and more onto them, then click a control to choose what it does on each deck and layer. Every change is saved.</source>
         <translation>Zeichnen Sie Ihren Controller: Fügen Sie Matrizen beliebiger Größe hinzu und platzieren Sie sie, ziehen Sie Pads, Tasten, Drehregler, Fader, Jogwheels und mehr darauf und klicken Sie dann auf ein Element, um seine Funktion pro Deck und Ebene zu wählen. Jede Änderung wird gespeichert.</translation>
+    </message>
+    <message>
+        <source>Designer: {name}</source>
+        <translation>Designer: {name}</translation>
+    </message>
+    <message>
+        <source>Leave full screen</source>
+        <translation>Vollbild verlassen</translation>
     </message>
     <message>
         <source>New matrix</source>

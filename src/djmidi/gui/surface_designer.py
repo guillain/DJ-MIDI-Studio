@@ -86,6 +86,8 @@ GAP = 8
 STEP = (CELL + GAP) // 2  # a matrix moves on the board by half cells
 MARGIN = 12
 HEADER = 26  # a matrix's title bar: drag it to move the matrix
+ZOOM_MIN, ZOOM_MAX, ZOOM_STEP = 0.4, 3.0, 1.25  # the board's zoom
+SIDE_WIDTH = 330  # the settings column at most
 MATRIX_SIZES = ((4, 2), (4, 4), (8, 2), (2, 2), (1, 4), (8, 1))  # offered by Add a matrix
 _STATUS_COLOURS = {"ok": "#1f8a5b", "todo": "#b7791f", "blocking": "#c53030"}
 
@@ -273,6 +275,7 @@ class SurfaceCanvas(QWidget):
     selectionChanged = Signal(object)  # SurfaceControl | None
     panelSelected = Signal(object)  # Panel | None
     changed = Signal()
+    zoomChanged = Signal(float)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -290,6 +293,7 @@ class SurfaceCanvas(QWidget):
         self._flash_timer.setInterval(FLASH_MS)
         self._flash_timer.timeout.connect(lambda: self.flash(None))
         self._tr = translator("SurfaceDesigner")
+        self.zoom = 1.0
         self.setAcceptDrops(True)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
         self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
@@ -305,6 +309,37 @@ class SurfaceCanvas(QWidget):
         self.surface = surface
         self.select(None)
         self.refit()
+
+    def set_zoom(self, zoom: float) -> float:
+        """Shows the board bigger or smaller (1 = actual size); returns the zoom kept."""
+        self.zoom = max(ZOOM_MIN, min(ZOOM_MAX, zoom))
+        self.refit()
+        self.zoomChanged.emit(self.zoom)
+        return self.zoom
+
+    def zoom_in(self) -> float:
+        return self.set_zoom(self.zoom * ZOOM_STEP)
+
+    def zoom_out(self) -> float:
+        return self.set_zoom(self.zoom / ZOOM_STEP)
+
+    def fit_zoom(self, size: QSize) -> float:
+        """The zoom that shows the whole board in `size` (a scroll area's viewport)."""
+        board = self.board_size()
+        if board.width() <= 0 or board.height() <= 0:
+            return self.set_zoom(1.0)
+        return self.set_zoom(min(size.width() / board.width(), size.height() / board.height()))
+
+    def board(self, point) -> QPoint:
+        """A point of the widget on the unzoomed board."""
+        return QPointF(point.x() / self.zoom, point.y() / self.zoom).toPoint()
+
+    def wheelEvent(self, event) -> None:
+        if event.modifiers() & Qt.KeyboardModifier.ControlModifier:  # Ctrl + wheel (pinch on a trackpad)
+            (self.zoom_in if event.angleDelta().y() > 0 else self.zoom_out)()
+            event.accept()
+            return
+        super().wheelEvent(event)
 
     def refit(self) -> None:
         self.updateGeometry()
@@ -335,10 +370,15 @@ class SurfaceCanvas(QWidget):
         last = self.cell_rect(control.column + control.width - 1, control.row + control.height - 1, control.panel)
         return first.united(last)
 
-    def sizeHint(self) -> QSize:
+    def board_size(self) -> QSize:
+        """The unzoomed board: every matrix, with room to drag one further."""
         right = max((self.panel_rect(p).right() for p in self.surface.panels), default=0)
         bottom = max((self.panel_rect(p).bottom() for p in self.surface.panels), default=0)
-        return QSize(int(right + MARGIN + STEP * 2), int(bottom + MARGIN + STEP))  # room to drag a matrix further
+        return QSize(int(right + MARGIN + STEP * 2), int(bottom + MARGIN + STEP))
+
+    def sizeHint(self) -> QSize:
+        board = self.board_size()
+        return QSize(math.ceil(board.width() * self.zoom), math.ceil(board.height() * self.zoom))
 
     minimumSizeHint = sizeHint
 
@@ -412,6 +452,7 @@ class SurfaceCanvas(QWidget):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.fillRect(self.rect(), QColor("#161a20"))
+        painter.scale(self.zoom, self.zoom)
         conflicts = {id(x) for x in self.surface.conflicts()}
         ink = QColor("#e9edf2")
         font = painter.font()
@@ -489,7 +530,7 @@ class SurfaceCanvas(QWidget):
 
     # mouse
     def mousePressEvent(self, event: QMouseEvent) -> None:
-        point = event.position().toPoint()
+        point = self.board(event.position())
         panel = self.header_at(point)
         if panel is not None:
             self._panel_drag = (panel, point, (panel.x, panel.y))
@@ -504,7 +545,7 @@ class SurfaceCanvas(QWidget):
         self.select(control)
 
     def mouseMoveEvent(self, event: QMouseEvent) -> None:
-        point = event.position().toPoint()
+        point = self.board(event.position())
         if self._panel_drag is not None:
             panel, start, (x, y) = self._panel_drag
             delta = point - start
@@ -563,7 +604,7 @@ class SurfaceCanvas(QWidget):
             event.acceptProposedAction()
 
     def dragMoveEvent(self, event) -> None:
-        cell = self.hit(event.position().toPoint())
+        cell = self.hit(self.board(event.position()))
         if cell != self._drop_cell:
             self._drop_cell = cell
             self.update()
@@ -578,7 +619,7 @@ class SurfaceCanvas(QWidget):
 
     def dropEvent(self, event) -> None:
         self._drop_cell = None
-        cell = self.hit(event.position().toPoint())
+        cell = self.hit(self.board(event.position()))
         mime = event.mimeData()
         if cell is None:
             return
@@ -599,6 +640,28 @@ class SurfaceCanvas(QWidget):
         if self.surface.move(control, column, row, panel_id):
             self.changed.emit()
         self.select(control)
+
+
+class _FullScreenBoard(QWidget):
+    """The window the board goes to in full screen; Esc or closing it brings the board back."""
+
+    def __init__(self, designer: SurfaceDesigner, title: str) -> None:
+        super().__init__(None, Qt.WindowType.Window)
+        self.designer = designer
+        self.setWindowTitle(title)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(8, 8, 8, 8)
+
+    def keyPressEvent(self, event) -> None:
+        if event.key() == Qt.Key.Key_Escape:
+            self.designer.set_full_screen(False)
+            return
+        super().keyPressEvent(event)
+
+    def closeEvent(self, event) -> None:
+        if self.designer.full_screen:
+            QTimer.singleShot(0, lambda: self.designer.set_full_screen(False))
+        super().closeEvent(event)
 
 
 class SurfaceDesigner(QWidget):
@@ -739,10 +802,45 @@ class SurfaceDesigner(QWidget):
         self.canvas = SurfaceCanvas()
         self.canvas.selectionChanged.connect(self._show_control)
         self.canvas.changed.connect(self._on_changed)
-        canvas_scroll = QScrollArea()
+        self.canvas_scroll = canvas_scroll = QScrollArea()
         canvas_scroll.setWidget(self.canvas)
         canvas_scroll.setAlignment(Qt.AlignmentFlag.AlignCenter)
         canvas_scroll.setMinimumHeight(200)
+        canvas_scroll.viewport().setStyleSheet("background: #161a20;")  # the board's colour around it when zoomed out
+        # zoom and full screen
+        self.zoom_out_button = QToolButton()
+        self.zoom_out_button.setText("−")
+        self.zoom_out_button.setToolTip(self.tr("Zoom out (Ctrl + wheel)"))
+        self.zoom_out_button.clicked.connect(lambda: self.canvas.zoom_out())
+        self.zoom_label = QLabel("100 %")
+        self.zoom_label.setToolTip(self.tr("Size of the board"))
+        self.zoom_in_button = QToolButton()
+        self.zoom_in_button.setText("+")
+        self.zoom_in_button.setToolTip(self.tr("Zoom in (Ctrl + wheel)"))
+        self.zoom_in_button.clicked.connect(lambda: self.canvas.zoom_in())
+        self.fit_button = QToolButton()
+        self.fit_button.setText(self.tr("Fit"))
+        self.fit_button.setToolTip(self.tr("The whole board in view"))
+        self.fit_button.clicked.connect(lambda: self.fit_board())
+        self.actual_button = QToolButton()
+        self.actual_button.setText("1:1")
+        self.actual_button.setToolTip(self.tr("Actual size"))
+        self.actual_button.clicked.connect(lambda: self.canvas.set_zoom(1.0))
+        self.full_screen_button = chip(QPushButton(self.tr("Full screen")), "image")
+        self.full_screen_button.setCheckable(True)
+        self.full_screen_button.setToolTip(
+            self.tr("The board alone on the whole screen, for a live: touched controls light up (Esc to leave)")
+        )
+        self.full_screen_button.toggled.connect(self.set_full_screen)
+        self.canvas.zoomChanged.connect(lambda zoom: self.zoom_label.setText(f"{round(zoom * 100)} %"))
+        self.zoom_bar = QWidget()
+        zoom_row = QHBoxLayout(self.zoom_bar)
+        zoom_row.setContentsMargins(0, 0, 0, 0)
+        for widget in (self.zoom_out_button, self.zoom_label, self.zoom_in_button, self.fit_button, self.actual_button):
+            zoom_row.addWidget(widget)
+        zoom_row.addStretch(1)
+        zoom_row.addWidget(self.full_screen_button)
+        self._full_screen_window: QWidget | None = None
         self.status_label = QLabel()
         self.status_label.setWordWrap(True)
         self.status_label.setTextFormat(Qt.TextFormat.RichText)
@@ -892,16 +990,21 @@ class SurfaceDesigner(QWidget):
 
         body = QHBoxLayout()
         middle = QVBoxLayout()
+        middle.addWidget(self.zoom_bar)
         middle.addWidget(canvas_scroll, 1)
         middle.addWidget(self.status_label)
         middle.addWidget(self.touch_checkbox)
         middle.addWidget(self.touch_label)
-        body.addLayout(middle, 3)
-        side = QVBoxLayout()
+        self._middle = middle
+        body.addLayout(middle, 1)
+        self.side = QWidget()
+        self.side.setMaximumWidth(SIDE_WIDTH)  # the board gets the room
+        side = QVBoxLayout(self.side)
+        side.setContentsMargins(0, 0, 0, 0)
         side.addWidget(self.settings_box)
         side.addWidget(self.panel_box)
         side.addStretch(1)
-        body.addLayout(side, 2)
+        body.addWidget(self.side)
 
         layout = QVBoxLayout(self)
         intro = QLabel(
@@ -920,6 +1023,37 @@ class SurfaceDesigner(QWidget):
         self._restyle()
         theme_signals.themeChanged.connect(self._restyle)
         self.reload()
+
+    # zoom and full screen
+    def fit_board(self) -> float:
+        return self.canvas.fit_zoom(self.canvas_scroll.viewport().size() - QSize(4, 4))
+
+    @property
+    def full_screen(self) -> bool:
+        return self._full_screen_window is not None
+
+    def set_full_screen(self, on: bool) -> None:
+        """The board (and its zoom bar) alone on the whole screen; back in the page when `on` is False."""
+        if on == self.full_screen:
+            return
+        if on:
+            window = _FullScreenBoard(self, self.tr("Designer: {name}").format(name=self.surface.name))
+            self.listen()  # touched controls light up on the board
+            window.layout().addWidget(self.zoom_bar)
+            window.layout().addWidget(self.canvas_scroll, 1)
+            self._full_screen_window = window
+            self.full_screen_button.setText(self.tr("Leave full screen"))
+            window.showFullScreen()
+            QTimer.singleShot(0, self.fit_board)
+        else:
+            window, self._full_screen_window = self._full_screen_window, None
+            self._middle.insertWidget(0, self.zoom_bar)
+            self._middle.insertWidget(1, self.canvas_scroll, 1)
+            self.full_screen_button.setText(self.tr("Full screen"))
+            window.close()
+            window.deleteLater()
+        if self.full_screen_button.isChecked() != on:
+            self.full_screen_button.setChecked(on)
 
     # surfaces
     def directory(self) -> Path:
@@ -1270,7 +1404,7 @@ class SurfaceDesigner(QWidget):
     def feed_event(self, event) -> bool:
         """A live MIDI event while the Designer is on screen: learn it,
         select the control that sends it, or add one. True when used."""
-        if event.direction != "in" or not self.isVisible() or event.event_type not in (model.NOTE, model.CC):
+        if event.direction != "in" or not (self.isVisible() or self.full_screen) or event.event_type not in (model.NOTE, model.CC):
             return False
         try:
             channel, number, value = int(event.channel), int(event.data1), int(event.data2)

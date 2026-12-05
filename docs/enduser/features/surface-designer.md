@@ -11,6 +11,7 @@
 - [Draw the surface](#draw-the-surface)
 - [Give each control a function](#give-each-control-a-function)
 - [MIDI messages and conflicts](#midi-messages-and-conflicts)
+- [Zoom and full screen](#zoom-and-full-screen)
 - [Use your real controller](#use-your-real-controller)
 - [Start from my live set](#start-from-my-live-set)
 - [Where it is kept](#where-it-is-kept)
@@ -88,6 +89,17 @@ channel: the DJ software couldn't tell them apart.
 
 The line under the surface says what is left: conflicts, controls without a
 function on deck 1, or that the surface is complete.
+
+## Zoom and full screen
+
+Above the board: **−** and **+** zoom out and in (or Ctrl + mouse wheel, a
+pinch on a trackpad), **Fit** shows the whole board, **1:1** the actual size.
+
+**Full screen** puts the board alone on the whole screen, for a live: the
+MIDI inputs open, and each control you touch on your controller lights up on
+the board. **Leave full screen** or Esc brings it back into the page. The
+settings of the selected control stay in a narrow column on the right, so
+the board gets the room.
 
 ## Use your real controller
 
