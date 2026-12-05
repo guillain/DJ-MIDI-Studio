@@ -38,8 +38,16 @@ warns you when two controls would send the same one.
 - Some controls take more than one cell: a jog wheel 2×2, a fader and a
   touch strip 1×2, a crossfader 2×1. Change it with **Size** in the
   control's settings (refused when it would cover another control).
-- **Add a matrix** adds another grid of cells (4×2, 4×4, 8×2, 2×2, 1×4 or
-  8×1) under the others: build the whole controller from several matrices,
+- **New surface** starts from a blank surface or a **template**: a 2-deck or
+  4-deck controller (decks with jog, tempo fader, Load, Sync, Cue, Play,
+  Shift and Censor, their pads, mixer channels, crossfader), a pad
+  controller, an 8×8 pad grid or a 2-channel mixer. A template is only a
+  layout with functions Serato's own files use; every control gets the
+  next free MIDI message, to change or learn from your controller.
+- **Add a matrix** adds another grid of cells (4×2, 4×4, 8×2, 2×2, 1×4,
+  8×1, or **Custom size…** up to 16×16), or a **filled matrix** (a deck,
+  pads, a mixer channel, a crossfader, an FX unit, a transport row) whose
+  functions go on the deck shown at the top, under the others: build the whole controller from several matrices,
   a deck, its pads, the mixer. Drag a matrix by its title bar to place it
   (it never covers another one); click it to rename it, change its columns
   and rows, or remove it once it is empty.

@@ -314,3 +314,49 @@ def test_the_cheat_sheet_draws_each_matrix_and_spans():
     surface.add("pad", 0, 0, panel=panel.id).set_function("normal", 1, model.Function("cue_point", 0))
     page = surface_sheet.to_html(surface)
     assert "colspan='2' rowspan='2'" in page and "<h3>Pads</h3>" in page and "<h3>Matrix 1</h3>" in page
+
+
+def test_templates_lay_out_whole_controllers_without_inventing_midi(tmp_path):
+    from djmidi import function_names
+    from djmidi.atelier import surface_templates as templates
+    from djmidi.gui import surface_designer as gui
+
+    canvas = gui.SurfaceCanvas()
+    for key in templates.SURFACES:
+        surface = templates.surface_from_template(key, key)
+        canvas.set_surface(surface)
+        assert not surface.conflicts() and len(surface.panels) == len(templates.SURFACES[key].layout)
+        assert not any(canvas.overlaps(panel) for panel in surface.panels), key
+        for control in surface.controls:
+            for function in control.functions.values():
+                assert function.tag in function_names.FUNCTION_NAMES  # tags from real files only
+    two = templates.surface_from_template("two_decks", "Two")
+    assert [p.name for p in two.panels][:4] == ["Deck 1", "Channel 1", "Channel 2", "Deck 2"]
+    deck2 = two.panels[3]
+    play = next(c for c in two.controls_of(deck2.id) if c.name == "Play 2")
+    assert play.function("normal", 2) == model.Function("play") and play.function("normal", 1) is None
+    jog = next(c for c in two.controls_of(deck2.id) if c.kind == "jog")
+    assert (jog.width, jog.height) == (2, 2)
+
+
+def test_the_designer_starts_from_a_template_and_adds_filled_or_custom_matrices(tmp_path):
+    from djmidi.gui import surface_designer as gui
+
+    designer = gui.SurfaceDesigner(directory=lambda: tmp_path)
+    surface = designer.new_surface("pad_controller")
+    assert surface.name == "Pad controller" and designer.surface.name == "Pad controller"
+    assert len(designer.surface.controls) == 22
+    designer.deck_combo.setCurrentIndex(2)  # deck 3
+    panel = designer.add_template_matrix("pads")
+    assert panel.name == "Pads deck 3" and not designer.canvas.overlaps(panel)
+    first = designer.surface.at(0, 0, panel.id)
+    assert first.function("normal", 3) == model.Function("cue_point", 0)
+    designer.ask_matrix_size = lambda: (3, 7, "Loops")
+    custom = designer.add_custom_matrix()
+    assert (custom.columns, custom.rows, custom.name) == (3, 7, "Loops")
+    designer.ask_matrix_size = lambda: None
+    assert designer.add_custom_matrix() is None
+    [saved] = [s for s in model.load_all(tmp_path) if s.name == "Pad controller"]
+    assert [p.name for p in saved.panels][-2:] == ["Pads deck 3", "Loops"]
+    texts = [a.text() for a in designer.new_menu.actions()]
+    assert "Blank surface" in texts and "2-deck controller" in texts
