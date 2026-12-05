@@ -295,7 +295,8 @@ unverified on hardware; function assignment can now use the known tags (`functio
 **Designer** (WYSIWYG, Controller → Designer): Qt-free `atelier/surface.py` (`Surface` = `Panel` matrices of any size placed on a board
 (`Panel.x/y` in `STEP`s, files without `panels` read as one grid) holding `SurfaceControl`s: kind (incl. jog, crossfader, strip), panel, cell, span `width`×`height` (`SPANS`), next free Note/CC, a `Function(tag, slot)` per "layer/deck", app-only colour, `conflicts`, `status`; saved as
 `Controllers/<slug>.surface.json`, a profile sidecar) → `gui/surface_designer.py` (palette drag, `SurfaceCanvas` drop/move/
-select, settings panel, autosave). Functions = `function_names.FUNCTION_NAMES` only.
+select, settings panel, autosave; `SurfaceCanvas.zoom` scales the painting and `board()` maps points back,
+full screen moves the zoom bar and the board's scroll area into `_FullScreenBoard`, listening). Functions = `function_names.FUNCTION_NAMES` only.
 `SurfaceDesigner.feed_event` (live chain, before macros, only while on screen): Learn, select the control touched,
 or `Surface.add_touched` (Add each control I touch); `listen` = `_ensure_learn_listening`.
 **Templates**: Qt-free `atelier/surface_templates.py` (`MATRICES` filled matrices, `SURFACES` whole layouts, real tags only, next free
