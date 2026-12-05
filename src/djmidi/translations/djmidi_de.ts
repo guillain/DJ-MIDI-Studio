@@ -12928,6 +12928,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Nur die Fläche auf dem ganzen Bildschirm, für einen Live-Auftritt: berührte Bedienelemente leuchten auf (Esc zum Verlassen)</translation>
     </message>
     <message>
+        <source>Magnet</source>
+        <translation>Magnet</translation>
+    </message>
+    <message>
+        <source>A matrix you drag sticks to the edges of the others</source>
+        <translation>Eine gezogene Matrix haftet an den Rändern der anderen</translation>
+    </message>
+    <message>
         <source>Add each control I touch</source>
         <translation>Jedes berührte Element hinzufügen</translation>
     </message>
@@ -13052,10 +13060,6 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Diese Matrix entfernen</translation>
     </message>
     <message>
-        <source>Drag its title bar to move it on the board.</source>
-        <translation>Ziehen Sie ihre Titelleiste, um sie zu verschieben.</translation>
-    </message>
-    <message>
         <source>Columns</source>
         <translation>Spalten</translation>
     </message>
@@ -13110,6 +13114,22 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>My controller</source>
         <translation>Mein Controller</translation>
+    </message>
+    <message>
+        <source>The usual background</source>
+        <translation>Der übliche Hintergrund</translation>
+    </message>
+    <message>
+        <source>Background {colour}</source>
+        <translation>Hintergrund {colour}</translation>
+    </message>
+    <message>
+        <source>Drag its title bar to move it on the board: dropped on another matrix, that one moves down.</source>
+        <translation>Ziehen Sie die Titelleiste, um sie auf der Fläche zu verschieben: Auf einer anderen Matrix abgelegt, rückt diese nach unten.</translation>
+    </message>
+    <message>
+        <source>Background</source>
+        <translation>Hintergrund</translation>
     </message>
     <message>
         <source>Cheat sheet saved: {path}. Print it from your browser.</source>

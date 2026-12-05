@@ -56,6 +56,27 @@ MAX_SIZE = 16  # columns or rows of a matrix
 MAIN = "main"  # the id of a surface's first matrix
 LIT_KINDS = ("pad", "button")  # the ones with a light
 
+# The board: matrices are placed in units (the Designer draws a unit as 8 px). A cell and its gap take
+# CELL_UNITS; a matrix also has an edge and a title bar; GAP_UNITS stay free between two matrices.
+CELL_UNITS = 10
+EDGE_UNITS = 1
+TITLE_UNITS = 4
+GAP_UNITS = 2
+SNAP_UNITS = 3  # the magnet's reach
+OLD_STEP_UNITS = 5  # files with "at" counted in half cells
+_PUSH_LIMIT = 64  # matrices moved down to make room, at most
+
+
+def panel_width(columns: int) -> int:
+    """Units a matrix of `columns` takes across."""
+    return EDGE_UNITS + CELL_UNITS * columns
+
+
+def panel_height(rows: int) -> int:
+    """Units a matrix of `rows` takes down, its title bar included."""
+    return EDGE_UNITS + TITLE_UNITS + CELL_UNITS * rows
+
+
 # Colours the DJ can give a pad, shown in the app only.
 COLOURS = ("#ff3b5c", "#ff8c1a", "#ffd21a", "#3ddc84", "#1ad1ff", "#4c6fff", "#b04cff", "#ffffff")
 
@@ -78,8 +99,8 @@ class Function:
 
 @dataclass
 class Panel:
-    """A matrix of cells, placed on the board at (`x`, `y`) steps (the Designer draws a step as a fixed
-    number of pixels)."""
+    """A matrix of cells, placed on the board at (`x`, `y`) units; `colour` = its background in the app
+    ("" = the usual one)."""
 
     id: str
     name: str = ""
@@ -87,15 +108,41 @@ class Panel:
     rows: int = ROWS
     x: int = 0
     y: int = 0
+    colour: str = ""
+
+    @property
+    def width(self) -> int:
+        return panel_width(self.columns)
+
+    @property
+    def height(self) -> int:
+        return panel_height(self.rows)
+
+    def covers(self, other: Panel) -> bool:
+        """True when the two matrices overlap or are closer than the gap."""
+        return (
+            self.x < other.x + other.width + GAP_UNITS
+            and other.x < self.x + self.width + GAP_UNITS
+            and self.y < other.y + other.height + GAP_UNITS
+            and other.y < self.y + self.height + GAP_UNITS
+        )
 
     def to_json(self) -> dict[str, object]:
-        return {"id": self.id, "name": self.name, "size": [self.columns, self.rows], "at": [self.x, self.y]}
+        data: dict[str, object] = {"id": self.id, "name": self.name, "size": [self.columns, self.rows], "pos": [self.x, self.y]}
+        if self.colour:
+            data["colour"] = self.colour
+        return data
 
     @classmethod
     def from_json(cls, data: dict) -> Panel:
         columns, rows = data.get("size", [COLUMNS, ROWS])
-        x, y = data.get("at", [0, 0])
-        return cls(str(data["id"]), str(data.get("name", "")), int(columns), int(rows), int(x), int(y))
+        if "pos" in data:
+            x, y = data["pos"]
+        else:  # an older file: half cells
+            x, y = (int(v) * OLD_STEP_UNITS for v in data.get("at", [0, 0]))
+        return cls(
+            str(data["id"]), str(data.get("name", "")), int(columns), int(rows), int(x), int(y), str(data.get("colour", ""))
+        )
 
 
 @dataclass
@@ -318,10 +365,50 @@ class Surface:
         number = 1
         while any(p.id == f"m{number}" for p in self.panels):
             number += 1
-        bottom = max((p.y + p.rows + 1 for p in self.panels), default=0)
+        bottom = self.bottom()
         panel = Panel(f"m{number}", name, max(1, min(columns, MAX_SIZE)), max(1, min(rows, MAX_SIZE)), 0, bottom)
         self.panels.append(panel)
         return panel
+
+    def bottom(self, without: Panel | None = None) -> int:
+        """The first free row of units under every matrix (but `without`), gap included."""
+        return max((p.y + p.height + GAP_UNITS for p in self.panels if p is not without), default=0)
+
+    def covering(self, panel: Panel) -> list[Panel]:
+        return [p for p in self.panels if p is not panel and p.covers(panel)]
+
+    def make_room(self, panel: Panel) -> list[Panel]:
+        """`panel` stays where it is; the matrices it covers move down under it (and those they then
+        cover, in turn). Returns the matrices moved."""
+        moved: list[Panel] = []
+        pending = [panel]
+        while pending and len(moved) < _PUSH_LIMIT:
+            fixed = pending.pop(0)
+            for other in sorted(self.covering(fixed), key=lambda p: (p.y, p.x)):
+                if other is panel or other in pending:
+                    continue
+                other.y = fixed.y + fixed.height + GAP_UNITS
+                if other not in moved:
+                    moved.append(other)
+                pending.append(other)
+        return moved
+
+    def snap(self, panel: Panel, x: int, y: int, reach: int = SNAP_UNITS) -> tuple[int, int]:
+        """(x, y) moved onto the nearest edge of another matrix within `reach` units: side by side
+        one gap apart, or lined up on an edge (the magnet)."""
+        xs, ys = [0], [0]
+        for other in self.panels:
+            if other is panel:
+                continue
+            right, below = other.x + other.width, other.y + other.height
+            xs += [other.x, right - panel.width, right + GAP_UNITS, other.x - panel.width - GAP_UNITS]
+            ys += [other.y, below - panel.height, below + GAP_UNITS, other.y - panel.height - GAP_UNITS]
+
+        def nearest(value: int, targets: list[int]) -> int:
+            best = min(targets, key=lambda t: abs(t - value))
+            return best if abs(best - value) <= reach else value
+
+        return max(0, nearest(x, xs)), max(0, nearest(y, ys))
 
     def smallest_size(self, panel_id: str) -> tuple[int, int]:
         """The size a matrix can shrink to without dropping a control."""
@@ -372,6 +459,7 @@ class Surface:
         source = self.panel(panel_id)
         name = _next_number_in(source.name, deck_shift or 1) if source.name else ""
         copy = self.add_panel(source.columns, source.rows, name)
+        copy.colour = source.colour
         for control in self.controls_of(source.id):
             self.copy_control(control, copy.id, deck_shift)
         return copy
@@ -535,6 +623,8 @@ __all__ = [
     "SurfaceControl",
     "delete",
     "load_all",
+    "panel_height",
+    "panel_width",
     "path_for",
     "save",
 ]
