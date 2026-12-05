@@ -132,7 +132,8 @@ def export(surface: model.Surface, translate: Translate = untranslated) -> Expor
     """The surface as a Serato mapping, and what was left out."""
     result = ExportResult(MidiConfig(app_version=APP))
     shift_button = has_shift_button(surface)
-    for control in sorted(surface.controls, key=lambda c: (c.row, c.column)):
+    order = {panel.id: index for index, panel in enumerate(surface.panels)}
+    for control in sorted(surface.controls, key=lambda c: (order.get(c.panel, 0), c.row, c.column)):
         normal = _layer(control, "normal", result, translate)
         shifted: list[UserIO] = []
         if shift_button:

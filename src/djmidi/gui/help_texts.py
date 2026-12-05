@@ -577,8 +577,12 @@ SURFACE_DESIGNER: HelpEntry = (
     QT_TRANSLATE_NOOP(
         "HelpTexts",
         "Draw a controller and choose what each control does, without typing MIDI.<ul>"
-        "<li>Drag a pad, button, knob, encoder or fader onto a free cell (or click it: it goes on the first free cell). "
-        "Drag a control to move it; onto another one, they swap.</li>"
+        "<li><b>Add a matrix</b>: another grid of cells, of the size you pick; drag its title bar to place it, "
+        "click it to rename or resize it. Build the whole controller from several matrices.</li>"
+        "<li>Drag a pad, button, knob, encoder, fader, jog wheel, crossfader or touch strip onto a free cell (or "
+        "click it: it goes on the first free place). A jog wheel takes 2×2 cells, a fader 1×2: change its "
+        "<b>Size</b> in the control's settings. Drag a control to move it, to another matrix too; onto another "
+        "one, they swap.</li>"
         "<li>Click a control: give it a <b>Function</b> for the deck and layer shown at the top "
         "(<b>Normal</b> or <b>SHIFT</b>, decks 1 to 4), and a colour for pads and buttons.</li>"
         "<li>Each new control gets the next free MIDI message; change its <b>Number</b> or <b>Channel</b> to match "

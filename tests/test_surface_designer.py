@@ -69,7 +69,7 @@ def test_the_designer_adds_by_drop_and_saves_each_change(tmp_path):
     assert pad.function("normal", 1) == model.Function("cue_point", 0) and pad.colour == model.COLOURS[3]
     [saved] = model.load_all(tmp_path)
     assert saved.at(2, 1).colour == model.COLOURS[3]
-    _drop(canvas, gui.MOVE_MIME, b"2,1", (0, 0))
+    _drop(canvas, gui.MOVE_MIME, str(designer.surface.controls.index(pad)).encode(), (0, 0))
     assert designer.surface.at(0, 0) is pad
     designer.palette_buttons[2].click()  # knob, first free cell
     knob = designer.surface.at(1, 0)
@@ -234,3 +234,83 @@ def test_the_designer_makes_a_surface_from_my_live_set(tmp_path):
     assert [(c.message(), c.uses) for c in surface.controls] == [((model.NOTE, 8, 68), 2), ((model.CC, 1, 19), 1)]
     assert "2 controls placed" in designer.touch_label.text()
     assert designer.from_live_set(path, "DDJ-XP2").name == "DDJ-XP2 · live 2026-12-02 2"
+
+
+def test_matrices_of_any_size_and_controls_over_several_cells():
+    surface = model.Surface("Board")
+    jog = surface.add("jog", 0, 0)
+    assert (jog.width, jog.height) == (2, 2) and surface.at(1, 1) is jog
+    xfader = surface.add("crossfader", 2, 0)
+    assert (xfader.width, xfader.height) == (2, 1) and xfader.event_type == model.CC
+    assert not surface.fits(1, 0, 1, 1)  # under the jog
+    pads = surface.add_panel(4, 2, "Deck 1 pads")
+    assert pads.id == "m1" and surface.panel("m1") is pads and len(surface.panels) == 2
+    pad = surface.add("pad", 3, 1, panel="m1")
+    assert surface.at(3, 1, "m1") is pad and surface.at(3, 1) is None
+    assert not surface.move(pad, 0, 4)  # row 4 is outside its own 4 x 2 matrix
+    assert surface.move(pad, 0, 4, model.MAIN)  # into the first matrix
+    assert (pad.panel, pad.column, pad.row) == (model.MAIN, 0, 4)
+    assert not surface.move(xfader, 7, 0)  # two cells wide: would stick out
+    assert not surface.resize_control(jog, 3, 2)  # the crossfader is in the way
+    assert surface.resize_control(jog, 2, 3) and surface.at(0, 2) is jog
+    assert surface.smallest_size(model.MAIN) == (4, 5)
+    assert not surface.resize_panel(model.MAIN, 3, 5) and surface.resize_panel(model.MAIN, 4, 5)
+    assert not surface.remove_panel(model.MAIN)  # holds controls
+    assert surface.remove_panel("m1") and len(surface.panels) == 1
+    assert not surface.remove_panel(model.MAIN)  # never the last one
+    surface.add_panel(2, 2)
+    assert surface.first_fit(2, 2) == (model.MAIN, 2, 1)
+    back = model.Surface.from_json(surface.to_json())
+    assert back.to_json() == surface.to_json() and back.at(0, 2).kind == "jog"
+
+
+def test_a_one_grid_surface_file_still_reads():
+    old = {
+        "format": "djmidi-surface/1", "name": "Old", "size": [8, 6],
+        "controls": [{"kind": "pad", "at": [1, 0], "name": "Pad 1", "number": 36}],
+    }
+    surface = model.Surface.from_json(old)
+    assert (surface.columns, surface.rows, len(surface.panels)) == (8, 6, 1)
+    assert surface.at(1, 0).name == "Pad 1" and (surface.at(1, 0).width, surface.at(1, 0).height) == (1, 1)
+
+
+def test_the_designer_adds_places_and_sizes_matrices(tmp_path):
+    from djmidi.gui import surface_designer as gui
+
+    designer = gui.SurfaceDesigner(directory=lambda: tmp_path)
+    canvas = designer.canvas
+    first = designer.surface.panels[0]
+    panel = designer.add_matrix(4, 2)
+    assert canvas.selected_panel is panel and designer.panel_box.isVisibleTo(designer)
+    assert not canvas.overlaps(panel)
+    assert canvas.panel_rect(panel).top() > canvas.panel_rect(first).bottom()
+    assert canvas.height() >= canvas.panel_rect(panel).bottom()
+    _drop(canvas, gui.KIND_MIME, b"pad", (3, 1, panel.id))
+    pad = designer.surface.at(3, 1, panel.id)
+    assert pad is not None and canvas.selected is pad and not designer.panel_box.isVisibleTo(designer)
+    assert not canvas.move_panel(panel, first.x, first.y)  # onto the first matrix: refused
+    assert canvas.move_panel(panel, 22, 0) and (panel.x, panel.y) == (22, 0)
+    canvas.select_panel(panel)
+    designer.panel_name.setText("Deck 1 pads")
+    designer._set_panel_name()
+    assert designer.panel_columns.minimum() == 4 and not designer.panel_remove.isEnabled()
+    designer.panel_rows.setValue(4)
+    assert panel.rows == 4
+    canvas.select(pad)
+    designer.width_spin.setValue(2)  # no room on the right: refused, said
+    assert pad.width == 1 and "doesn't fit" in designer.touch_label.text()
+    [saved] = model.load_all(tmp_path)
+    assert [p.name for p in saved.panels] == ["", "Deck 1 pads"] and saved.panel(panel.id).rows == 4
+    jog = canvas.add("jog")
+    assert (jog.width, jog.height) == (2, 2)
+
+
+def test_the_cheat_sheet_draws_each_matrix_and_spans():
+    from djmidi.atelier import surface_sheet
+
+    surface = model.Surface("Board")
+    surface.add("jog", 0, 0).set_function("normal", 1, model.Function("play"))
+    panel = surface.add_panel(4, 1, "Pads")
+    surface.add("pad", 0, 0, panel=panel.id).set_function("normal", 1, model.Function("cue_point", 0))
+    page = surface_sheet.to_html(surface)
+    assert "colspan='2' rowspan='2'" in page and "<h3>Pads</h3>" in page and "<h3>Matrix 1</h3>" in page

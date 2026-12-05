@@ -3461,10 +3461,6 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>Designer</translation>
     </message>
     <message>
-        <source>Draw a controller and choose what each control does, without typing MIDI.&lt;ul&gt;&lt;li&gt;Drag a pad, button, knob, encoder or fader onto a free cell (or click it: it goes on the first free cell). Drag a control to move it; onto another one, they swap.&lt;/li&gt;&lt;li&gt;Click a control: give it a &lt;b&gt;Function&lt;/b&gt; for the deck and layer shown at the top (&lt;b&gt;Normal&lt;/b&gt; or &lt;b&gt;SHIFT&lt;/b&gt;, decks 1 to 4), and a colour for pads and buttons.&lt;/li&gt;&lt;li&gt;Each new control gets the next free MIDI message; change its &lt;b&gt;Number&lt;/b&gt; or &lt;b&gt;Channel&lt;/b&gt; to match your controller. A red outline: two controls send the same message.&lt;/li&gt;&lt;li&gt;With your controller plugged in: touching a control selects it here; &lt;b&gt;Learn from the controller&lt;/b&gt; takes the message of the next control you touch; &lt;b&gt;Add each control I touch&lt;/b&gt; builds the surface as you play.&lt;/li&gt;&lt;li&gt;&lt;b&gt;From my live set&lt;/b&gt;: pick a recorded live set and a machine; the controls you really used are placed most used first, each with how often you used it.&lt;/li&gt;&lt;li&gt;&lt;b&gt;From a Serato mapping…&lt;/b&gt;: a new surface from a Serato MIDI mapping file, each control with its message and functions per deck (the file is only read).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Export for Serato…&lt;/b&gt;: saves the surface as a Serato DJ Pro MIDI mapping, each binding copied from a real Serato file, and lists what was left out (knobs and faders other than the effect knob, functions not seen in a real file yet). For a SHIFT layer, give one button the function Modifier 1: it becomes SHIFT.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Cheat sheet&lt;/b&gt;: a printable page of the surface, each control with its function per deck.&lt;/li&gt;&lt;li&gt;The functions are the Serato functions found in real mapping files. Colours are shown in the app only.&lt;/li&gt;&lt;/ul&gt;Every change is saved in the Controllers folder of your workspace.</source>
-        <translation>Zeichnen Sie einen Controller und wählen Sie, was jedes Bedienelement tut, ohne MIDI einzugeben.&lt;ul&gt;&lt;li&gt;Ziehen Sie ein Pad, eine Taste, einen Drehregler, einen Encoder oder einen Fader auf ein freies Feld (oder klicken Sie darauf: es kommt auf das erste freie Feld). Ziehen Sie ein Element, um es zu verschieben; auf ein anderes gezogen, tauschen beide den Platz.&lt;/li&gt;&lt;li&gt;Klicken Sie auf ein Element: geben Sie ihm eine &lt;b&gt;Funktion&lt;/b&gt; für das Deck und die Ebene oben (&lt;b&gt;Normal&lt;/b&gt; oder &lt;b&gt;SHIFT&lt;/b&gt;, Decks 1 bis 4) und eine Farbe für Pads und Tasten.&lt;/li&gt;&lt;li&gt;Jedes neue Element erhält die nächste freie MIDI-Nachricht; ändern Sie &lt;b&gt;Nummer&lt;/b&gt; oder &lt;b&gt;Kanal&lt;/b&gt; passend zu Ihrem Controller. Ein roter Rahmen: zwei Elemente senden dieselbe Nachricht.&lt;/li&gt;&lt;li&gt;Mit angeschlossenem Controller: ein berührtes Element wird hier ausgewählt; &lt;b&gt;Vom Controller lernen&lt;/b&gt; übernimmt die Nachricht des nächsten berührten Elements; &lt;b&gt;Jedes berührte Element hinzufügen&lt;/b&gt; baut die Fläche beim Spielen auf.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Aus meinem Live-Set&lt;/b&gt;: Wählen Sie ein aufgenommenes Live-Set und ein Gerät; die wirklich benutzten Elemente werden platziert, die meistbenutzten zuerst, jedes mit seiner Nutzungsanzahl.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Aus einem Serato-Mapping…&lt;/b&gt;: eine neue Fläche aus einer Serato-MIDI-Mapping-Datei, jedes Element mit seiner Nachricht und seinen Funktionen pro Deck (die Datei wird nur gelesen).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Für Serato exportieren…&lt;/b&gt;: speichert die Fläche als Serato-DJ-Pro-MIDI-Mapping, jede Zuordnung aus einer echten Serato-Datei kopiert, und listet, was ausgelassen wurde (Drehregler und Fader außer dem Effektregler, Funktionen, die noch in keiner echten Datei vorkamen). Für eine SHIFT-Ebene geben Sie einer Taste die Funktion Modifier 1: Sie wird zu SHIFT.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Spickzettel&lt;/b&gt;: eine druckbare Seite der Fläche, jedes Element mit seiner Funktion pro Deck.&lt;/li&gt;&lt;li&gt;Die Funktionen sind die Serato-Funktionen aus echten Mapping-Dateien. Farben werden nur in der App angezeigt.&lt;/li&gt;&lt;/ul&gt;Jede Änderung wird im Ordner Controllers Ihres Arbeitsbereichs gespeichert.</translation>
-    </message>
-    <message>
         <source>Machines power-on</source>
         <translation>Einschalten der Geräte</translation>
     </message>
@@ -3531,6 +3527,10 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
     <message>
         <source>What a live set recorded with &lt;b&gt;Record live set&lt;/b&gt; says about how you play. Read-only.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Tracks&lt;/b&gt;: the tracks played, with the presses made during each (taken afterwards from the DJ software&apos;s history when the set has no tracklist).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Buttons&lt;/b&gt;: every press per physical control, most used first.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Jogs, knobs and faders&lt;/b&gt;: the continuous controls that moved, by message count.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Sequences&lt;/b&gt;: two different buttons pressed within 1.5 s, and how often: candidates for a macro.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Activity&lt;/b&gt;: presses per 10 minutes.&lt;/li&gt;&lt;/ul&gt;A control no profile knows keeps its raw note or CC number and channel.</source>
         <translation>Was ein mit &lt;b&gt;Live-Set aufnehmen&lt;/b&gt; aufgenommenes Set über Ihre Spielweise verrät. Nur lesend.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Titel&lt;/b&gt;: die gespielten Titel, mit den Tastendrücken während jedes Titels (nachträglich aus dem Verlauf der DJ-Software, wenn das Set keine Titelliste hat).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Tasten&lt;/b&gt;: jeder Druck pro physischem Bedienelement, die meistgenutzten zuerst.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Jogs, Regler und Fader&lt;/b&gt;: die bewegten kontinuierlichen Bedienelemente, nach Anzahl der Nachrichten.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Abfolgen&lt;/b&gt;: zwei verschiedene Tasten innerhalb von 1,5 s gedrückt, und wie oft: Kandidaten für ein Makro.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Aktivität&lt;/b&gt;: Tastendrücke pro 10 Minuten.&lt;/li&gt;&lt;/ul&gt;Ein Bedienelement, das kein Profil kennt, behält seine Noten- oder CC-Nummer und seinen Kanal.</translation>
+    </message>
+    <message>
+        <source>Draw a controller and choose what each control does, without typing MIDI.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Add a matrix&lt;/b&gt;: another grid of cells, of the size you pick; drag its title bar to place it, click it to rename or resize it. Build the whole controller from several matrices.&lt;/li&gt;&lt;li&gt;Drag a pad, button, knob, encoder, fader, jog wheel, crossfader or touch strip onto a free cell (or click it: it goes on the first free place). A jog wheel takes 2×2 cells, a fader 1×2: change its &lt;b&gt;Size&lt;/b&gt; in the control&apos;s settings. Drag a control to move it, to another matrix too; onto another one, they swap.&lt;/li&gt;&lt;li&gt;Click a control: give it a &lt;b&gt;Function&lt;/b&gt; for the deck and layer shown at the top (&lt;b&gt;Normal&lt;/b&gt; or &lt;b&gt;SHIFT&lt;/b&gt;, decks 1 to 4), and a colour for pads and buttons.&lt;/li&gt;&lt;li&gt;Each new control gets the next free MIDI message; change its &lt;b&gt;Number&lt;/b&gt; or &lt;b&gt;Channel&lt;/b&gt; to match your controller. A red outline: two controls send the same message.&lt;/li&gt;&lt;li&gt;With your controller plugged in: touching a control selects it here; &lt;b&gt;Learn from the controller&lt;/b&gt; takes the message of the next control you touch; &lt;b&gt;Add each control I touch&lt;/b&gt; builds the surface as you play.&lt;/li&gt;&lt;li&gt;&lt;b&gt;From my live set&lt;/b&gt;: pick a recorded live set and a machine; the controls you really used are placed most used first, each with how often you used it.&lt;/li&gt;&lt;li&gt;&lt;b&gt;From a Serato mapping…&lt;/b&gt;: a new surface from a Serato MIDI mapping file, each control with its message and functions per deck (the file is only read).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Export for Serato…&lt;/b&gt;: saves the surface as a Serato DJ Pro MIDI mapping, each binding copied from a real Serato file, and lists what was left out (knobs and faders other than the effect knob, functions not seen in a real file yet). For a SHIFT layer, give one button the function Modifier 1: it becomes SHIFT.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Cheat sheet&lt;/b&gt;: a printable page of the surface, each control with its function per deck.&lt;/li&gt;&lt;li&gt;The functions are the Serato functions found in real mapping files. Colours are shown in the app only.&lt;/li&gt;&lt;/ul&gt;Every change is saved in the Controllers folder of your workspace.</source>
+        <translation>Zeichnen Sie einen Controller und wählen Sie, was jedes Bedienelement tut, ohne MIDI einzugeben.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Matrix hinzufügen&lt;/b&gt;: ein weiteres Raster in der gewählten Größe; ziehen Sie seine Titelleiste, um es zu platzieren, klicken Sie darauf, um es umzubenennen oder seine Größe zu ändern. Bauen Sie den ganzen Controller aus mehreren Matrizen.&lt;/li&gt;&lt;li&gt;Ziehen Sie ein Pad, eine Taste, einen Drehregler, einen Encoder, einen Fader, ein Jogwheel, einen Crossfader oder einen Touch-Strip auf ein freies Feld (oder klicken Sie darauf: es kommt an den ersten freien Platz). Ein Jogwheel belegt 2×2 Felder, ein Fader 1×2: Ändern Sie seine &lt;b&gt;Größe&lt;/b&gt; in den Einstellungen des Elements. Ziehen Sie ein Element, um es zu verschieben, auch in eine andere Matrix; auf ein anderes gezogen, tauschen beide den Platz.&lt;/li&gt;&lt;li&gt;Klicken Sie auf ein Element: geben Sie ihm eine &lt;b&gt;Funktion&lt;/b&gt; für das Deck und die Ebene oben (&lt;b&gt;Normal&lt;/b&gt; oder &lt;b&gt;SHIFT&lt;/b&gt;, Decks 1 bis 4) und eine Farbe für Pads und Tasten.&lt;/li&gt;&lt;li&gt;Jedes neue Element erhält die nächste freie MIDI-Nachricht; ändern Sie &lt;b&gt;Nummer&lt;/b&gt; oder &lt;b&gt;Kanal&lt;/b&gt; passend zu Ihrem Controller. Ein roter Rahmen: zwei Elemente senden dieselbe Nachricht.&lt;/li&gt;&lt;li&gt;Mit angeschlossenem Controller: ein berührtes Element wird hier ausgewählt; &lt;b&gt;Vom Controller lernen&lt;/b&gt; übernimmt die Nachricht des nächsten berührten Elements; &lt;b&gt;Jedes berührte Element hinzufügen&lt;/b&gt; baut die Fläche beim Spielen auf.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Aus meinem Live-Set&lt;/b&gt;: Wählen Sie ein aufgenommenes Live-Set und ein Gerät; die wirklich benutzten Elemente werden platziert, die meistbenutzten zuerst, jedes mit seiner Nutzungsanzahl.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Aus einem Serato-Mapping…&lt;/b&gt;: eine neue Fläche aus einer Serato-MIDI-Mapping-Datei, jedes Element mit seiner Nachricht und seinen Funktionen pro Deck (die Datei wird nur gelesen).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Für Serato exportieren…&lt;/b&gt;: speichert die Fläche als Serato-DJ-Pro-MIDI-Mapping, jede Zuordnung aus einer echten Serato-Datei kopiert, und listet, was ausgelassen wurde (Drehregler und Fader außer dem Effektregler, Funktionen, die noch in keiner echten Datei vorkamen). Für eine SHIFT-Ebene geben Sie einer Taste die Funktion Modifier 1: Sie wird zu SHIFT.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Spickzettel&lt;/b&gt;: eine druckbare Seite der Fläche, jedes Element mit seiner Funktion pro Deck.&lt;/li&gt;&lt;li&gt;Die Funktionen sind die Serato-Funktionen aus echten Mapping-Dateien. Farben werden nur in der App angezeigt.&lt;/li&gt;&lt;/ul&gt;Jede Änderung wird im Ordner Controllers Ihres Arbeitsbereichs gespeichert.</translation>
     </message>
     <message>
         <source>Forwards or generates MIDI Clock (Start/Stop/Continue + 24 ticks per beat).&lt;br&gt;&lt;br&gt;Serato doesn&apos;t send MIDI Clock but shares its tempo over Ableton Link: tick &lt;b&gt;Enable Clock mirror policy&lt;/b&gt;, choose &lt;i&gt;Ableton Link (DJ MIDI Studio)&lt;/i&gt; as the source and your hardware&apos;s MIDI output as the destination, &lt;b&gt;Add Clock route&lt;/b&gt;, then &lt;b&gt;Start routing&lt;/b&gt;. Serato never sends Start over Link: press &lt;b&gt;Start the clock on the next bar&lt;/b&gt; and your gear starts on Serato&apos;s next downbeat, no Ableton Live needed. The status line shows &lt;i&gt;CLOCK ACTIVE&lt;/i&gt; while ticks flow.</source>
@@ -12662,6 +12662,18 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Fader</translation>
     </message>
     <message>
+        <source>Jog wheel</source>
+        <translation>Jogwheel</translation>
+    </message>
+    <message>
+        <source>Crossfader</source>
+        <translation>Crossfader</translation>
+    </message>
+    <message>
+        <source>Touch strip</source>
+        <translation>Touch-Strip</translation>
+    </message>
+    <message>
         <source>{count} controls send the same message: the DJ software can&apos;t tell them apart</source>
         <translation>{count} Elemente senden dieselbe Nachricht: die DJ-Software kann sie nicht unterscheiden</translation>
     </message>
@@ -12711,6 +12723,18 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Save this surface as a Serato DJ Pro MIDI mapping file, with a report of what went in</source>
         <translation>Diese Fläche als Serato-DJ-Pro-MIDI-Mapping speichern, mit einem Bericht über den Inhalt</translation>
+    </message>
+    <message>
+        <source>Add a matrix</source>
+        <translation>Matrix hinzufügen</translation>
+    </message>
+    <message>
+        <source>Another grid of cells, of any size, that you place where you want on the board</source>
+        <translation>Ein weiteres Raster beliebiger Größe, das Sie frei auf der Fläche platzieren</translation>
+    </message>
+    <message>
+        <source>{columns} × {rows}</source>
+        <translation>{columns} × {rows}</translation>
     </message>
     <message>
         <source>Cheat sheet</source>
@@ -12797,12 +12821,24 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Entfernen</translation>
     </message>
     <message>
+        <source>Cells it takes across</source>
+        <translation>Belegte Felder in der Breite</translation>
+    </message>
+    <message>
+        <source>Cells it takes down</source>
+        <translation>Belegte Felder in der Höhe</translation>
+    </message>
+    <message>
         <source>Name</source>
         <translation>Name</translation>
     </message>
     <message>
         <source>Type</source>
         <translation>Art</translation>
+    </message>
+    <message>
+        <source>Size</source>
+        <translation>Größe</translation>
     </message>
     <message>
         <source>Function</source>
@@ -12829,8 +12865,44 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Farbe</translation>
     </message>
     <message>
-        <source>Draw your controller: drag pads, buttons, knobs and faders onto the surface, then click one to choose what it does on each deck and layer. Every change is saved.</source>
-        <translation>Zeichnen Sie Ihren Controller: ziehen Sie Pads, Tasten, Drehregler und Fader auf die Fläche und klicken Sie dann auf eines, um zu wählen, was es auf jedem Deck und jeder Ebene tut. Jede Änderung wird gespeichert.</translation>
+        <source>Selected matrix</source>
+        <translation>Ausgewählte Matrix</translation>
+    </message>
+    <message>
+        <source>e.g. Deck 1 pads</source>
+        <translation>z. B. Pads Deck 1</translation>
+    </message>
+    <message>
+        <source>Remove this matrix</source>
+        <translation>Diese Matrix entfernen</translation>
+    </message>
+    <message>
+        <source>Drag its title bar to move it on the board.</source>
+        <translation>Ziehen Sie ihre Titelleiste, um sie zu verschieben.</translation>
+    </message>
+    <message>
+        <source>Columns</source>
+        <translation>Spalten</translation>
+    </message>
+    <message>
+        <source>Rows</source>
+        <translation>Zeilen</translation>
+    </message>
+    <message>
+        <source>Draw your controller: add matrices of any size and place them, drag pads, buttons, knobs, faders, jog wheels and more onto them, then click a control to choose what it does on each deck and layer. Every change is saved.</source>
+        <translation>Zeichnen Sie Ihren Controller: Fügen Sie Matrizen beliebiger Größe hinzu und platzieren Sie sie, ziehen Sie Pads, Tasten, Drehregler, Fader, Jogwheels und mehr darauf und klicken Sie dann auf ein Element, um seine Funktion pro Deck und Ebene zu wählen. Jede Änderung wird gespeichert.</translation>
+    </message>
+    <message>
+        <source>Removes this empty matrix</source>
+        <translation>Entfernt diese leere Matrix</translation>
+    </message>
+    <message>
+        <source>Move or remove its controls first</source>
+        <translation>Verschieben oder entfernen Sie zuerst ihre Bedienelemente</translation>
+    </message>
+    <message>
+        <source>That size doesn&apos;t fit there: make room or enlarge the matrix.</source>
+        <translation>Diese Größe passt hier nicht: Schaffen Sie Platz oder vergrößern Sie die Matrix.</translation>
     </message>
     <message>
         <source>My controller</source>
@@ -13002,6 +13074,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>No function set yet: give the controls a function in the Designer.</source>
         <translation>Noch keine Funktion: Geben Sie den Elementen im Designer eine Funktion.</translation>
+    </message>
+    <message>
+        <source>Matrix {number}</source>
+        <translation>Matrix {number}</translation>
     </message>
     <message>
         <source>Made with DJ MIDI Studio · Designer</source>

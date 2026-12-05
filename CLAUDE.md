@@ -292,8 +292,8 @@ Routing routes, Macros tab (clicks add steps; the scene's LED box hides). `gui/p
 shared click state machine (SHIFT, pad mode per side). Real LED probing and the Pioneer colour table are still
 unverified on hardware; function assignment can now use the known tags (`function_names`, #194).
 
-**Designer** (WYSIWYG, Controller → Designer): Qt-free `atelier/surface.py` (`Surface` grid of `SurfaceControl`s: kind,
-cell, next free Note/CC, a `Function(tag, slot)` per "layer/deck", app-only colour, `conflicts`, `status`; saved as
+**Designer** (WYSIWYG, Controller → Designer): Qt-free `atelier/surface.py` (`Surface` = `Panel` matrices of any size placed on a board
+(`Panel.x/y` in `STEP`s, files without `panels` read as one grid) holding `SurfaceControl`s: kind (incl. jog, crossfader, strip), panel, cell, span `width`×`height` (`SPANS`), next free Note/CC, a `Function(tag, slot)` per "layer/deck", app-only colour, `conflicts`, `status`; saved as
 `Controllers/<slug>.surface.json`, a profile sidecar) → `gui/surface_designer.py` (palette drag, `SurfaceCanvas` drop/move/
 select, settings panel, autosave). Functions = `function_names.FUNCTION_NAMES` only.
 `SurfaceDesigner.feed_event` (live chain, before macros, only while on screen): Learn, select the control touched,
