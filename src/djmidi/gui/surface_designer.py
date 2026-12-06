@@ -737,6 +737,8 @@ class FullScreenBoard(QWidget):
 class SurfaceDesigner(QWidget):
     """The Designer page: palette | surface | settings of the selected control."""
 
+    playTogetherRequested = Signal(str)  # a surface's name: play it with other DJs in Mix Together
+
     def __init__(
         self,
         directory: Callable[[], Path] | None = None,
@@ -789,13 +791,17 @@ class SurfaceDesigner(QWidget):
         )
         self.serato_button.clicked.connect(lambda: self.export_to_serato())
         self.surface_menu_button = chip(QPushButton(self.tr("This surface")), "edit")
-        self.surface_menu_button.setToolTip(self.tr("Duplicate or delete the surface you see"))
+        self.surface_menu_button.setToolTip(self.tr("Duplicate or delete the surface you see, or play it with other DJs"))
         self.surface_menu = QMenu(self.surface_menu_button)
         self.surface_menu.addAction(self.tr("Duplicate this surface")).triggered.connect(
             lambda _checked=False: self.duplicate_surface()
         )
         self.surface_menu.addAction(self.tr("Delete this surface…")).triggered.connect(
             lambda _checked=False: self.delete_surface()
+        )
+        self.surface_menu.addSeparator()
+        self.surface_menu.addAction(self.tr("Play it with other DJs (Mix Together)")).triggered.connect(
+            lambda _checked=False: self.play_together()
         )
         self.surface_menu_button.setMenu(self.surface_menu)
         self.matrix_button = chip(QPushButton(self.tr("Add a matrix")), "add")
@@ -1637,6 +1643,12 @@ class SurfaceDesigner(QWidget):
             )
         finally:
             self._loading = False
+
+    def play_together(self) -> None:
+        """Ask for Mix Together with this surface picked for sharing."""
+        if self.surface.name:
+            model.save(self.surface, self.directory())
+            self.playTogetherRequested.emit(self.surface.name)
 
     def set_panel_colour(self, colour: str) -> None:
         """The selected matrix's background ("" = the usual one)."""

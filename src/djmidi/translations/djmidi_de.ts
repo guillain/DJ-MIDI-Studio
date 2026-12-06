@@ -12158,6 +12158,18 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Senden an:</translation>
     </message>
     <message>
+        <source>Open the Designer</source>
+        <translation>Designer öffnen</translation>
+    </message>
+    <message>
+        <source>Draw a controller to share: Controller → Designer</source>
+        <translation>Zeichnen Sie einen Controller zum Teilen: Controller → Designer</translation>
+    </message>
+    <message>
+        <source>{name} is picked: connect with the other DJs, then click Share with the others.</source>
+        <translation>{name} ist ausgewählt: Verbinden Sie sich mit den anderen DJs und klicken Sie dann auf Mit den anderen teilen.</translation>
+    </message>
+    <message>
         <source>Connect with the other DJs first.</source>
         <translation>Verbinden Sie sich zuerst mit den anderen DJs.</translation>
     </message>
@@ -12820,16 +12832,16 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Diese Fläche</translation>
     </message>
     <message>
-        <source>Duplicate or delete the surface you see</source>
-        <translation>Die angezeigte Fläche duplizieren oder löschen</translation>
-    </message>
-    <message>
         <source>Duplicate this surface</source>
         <translation>Diese Fläche duplizieren</translation>
     </message>
     <message>
         <source>Delete this surface…</source>
         <translation>Diese Fläche löschen…</translation>
+    </message>
+    <message>
+        <source>Play it with other DJs (Mix Together)</source>
+        <translation>Mit anderen DJs spielen (Gemeinsam mixen)</translation>
     </message>
     <message>
         <source>Add a matrix</source>
@@ -13114,6 +13126,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>My controller</source>
         <translation>Mein Controller</translation>
+    </message>
+    <message>
+        <source>Duplicate or delete the surface you see, or play it with other DJs</source>
+        <translation>Die angezeigte Oberfläche duplizieren oder löschen oder mit anderen DJs spielen</translation>
     </message>
     <message>
         <source>The usual background</source>
