@@ -469,3 +469,44 @@ def test_the_designer_colours_a_matrix_and_turns_the_magnet_off(tmp_path):
     designer.magnet_checkbox.setChecked(False)
     designer.canvas.move_panel(other, panel.width + 4, 1)
     assert (other.x, other.y) == (panel.width + 4, 1)  # no magnet: exactly there
+
+
+def test_the_designer_undoes_and_redoes_changes(tmp_path):
+    from PySide6.QtGui import QKeySequence
+    from PySide6.QtTest import QTest
+
+    from djmidi.gui import surface_designer as gui
+
+    designer = gui.SurfaceDesigner(directory=lambda: tmp_path)
+    assert not designer.undo_button.isEnabled() and not designer.redo_button.isEnabled()
+    pad = designer.canvas.add("pad", (0, 0))
+    designer.canvas.add("knob", (1, 0))
+    assert len(designer.surface.controls) == 2 and designer.undo_button.isEnabled()
+    assert designer.undo() and len(designer.surface.controls) == 1
+    assert designer.surface.controls[0].kind == "pad" and designer.surface.controls[0] is not pad  # a copy
+    [saved] = model.load_all(tmp_path)
+    assert len(saved.controls) == 1  # the undone state is saved too
+    assert designer.redo() and len(designer.surface.controls) == 2 and not designer.redo()
+    designer.undo()
+    designer.canvas.add("button", (2, 0))  # a new change drops what could be redone
+    assert not designer.redo_button.isEnabled()
+    # Ctrl+Z on the board, even with the Edit menu's own Undo around
+    designer.show()
+    designer.canvas.setFocus()
+    sequence = QKeySequence(QKeySequence.StandardKey.Undo)[0]
+    QTest.keyClick(designer.canvas, sequence.key(), sequence.keyboardModifiers())
+    assert [c.kind for c in designer.surface.controls] == ["pad"]
+    assert designer.undo() and not designer.surface.controls and not designer.undo()
+
+
+def test_the_surface_history_keeps_a_limited_number_of_steps():
+    surface = model.Surface("S")
+    history = model.History(surface)
+    assert not history.record(surface)  # nothing changed
+    for n in range(model.History.LIMIT + 5):
+        surface.name = f"S{n}"
+        assert history.record(surface)
+    steps = 0
+    while history.undo() is not None:
+        steps += 1
+    assert steps == model.History.LIMIT and history.can_redo
