@@ -390,7 +390,9 @@ Once connected, **Shared controller** shows a controller you drew in the
 [Designer](surface-designer.md), the same for every DJ.
 
 1. One of you picks a surface and clicks **Share with the others**: every
-   DJ gets the board (a later share replaces it).
+   DJ gets the board (a later share replaces it). In the Designer, **This
+   surface → Play it with other DJs** comes here with that surface picked;
+   with no surface yet, **Open the Designer** takes you there.
 2. Each DJ picks, in **Send to:**, the MIDI port their DJ software listens
    to (an IAC bus on a Mac), with a mapping of that surface loaded (Export
    for Serato in the Designer makes one).
