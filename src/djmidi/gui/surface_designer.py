@@ -13,6 +13,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from PySide6.QtCore import (
+    QEvent,
     QMimeData,
     QPoint,
     QPointF,
@@ -27,6 +28,7 @@ from PySide6.QtGui import (
     QColor,
     QDesktopServices,
     QDrag,
+    QKeySequence,
     QLinearGradient,
     QMouseEvent,
     QPainter,
@@ -919,6 +921,16 @@ class SurfaceDesigner(QWidget):
         self.magnet_checkbox.setToolTip(self.tr("A matrix you drag sticks to the edges of the others"))
         self.magnet_checkbox.toggled.connect(lambda on: setattr(self.canvas, "magnet", on))
         zoom_row.addWidget(self.magnet_checkbox)
+        self.undo_button = QToolButton()
+        self.undo_button.setText("↶")
+        self.undo_button.setToolTip(self.tr("Undo the last change (Ctrl+Z)"))
+        self.undo_button.clicked.connect(lambda: self.undo())
+        self.redo_button = QToolButton()
+        self.redo_button.setText("↷")
+        self.redo_button.setToolTip(self.tr("Redo (Ctrl+Shift+Z)"))
+        self.redo_button.clicked.connect(lambda: self.redo())
+        zoom_row.addWidget(self.undo_button)
+        zoom_row.addWidget(self.redo_button)
         zoom_row.addStretch(1)
         zoom_row.addWidget(self.full_screen_button)
         self._full_screen_window: FullScreenBoard | None = None
@@ -1186,7 +1198,63 @@ class SurfaceDesigner(QWidget):
         surface = self._surfaces[index]
         self.name_edit.setText(surface.name)
         self.canvas.set_surface(surface)
+        self.history = model.History(surface)
+        self._show_history()
         self._refresh_status()
+
+    # --- undo / redo --------------------------------------------------------------
+
+    def undo(self) -> bool:
+        return self._restore(self.history.undo())
+
+    def redo(self) -> bool:
+        return self._restore(self.history.redo())
+
+    def _restore(self, surface: model.Surface | None) -> bool:
+        if surface is None:
+            return False
+        surface.name = self.surface.name  # a rename is not undone here: the file keeps its name
+        index = next((i for i, s in enumerate(self._surfaces) if s is self.surface), -1)
+        if index >= 0:
+            self._surfaces[index] = surface
+        self.canvas.set_surface(surface)
+        if surface.name:
+            model.save(surface, self.directory())
+        self._show_history()
+        self._refresh_status()
+        self._show_control(None)
+        return True
+
+    def _show_history(self) -> None:
+        history = getattr(self, "history", None)
+        self.undo_button.setEnabled(history is not None and history.can_undo)
+        self.redo_button.setEnabled(history is not None and history.can_redo)
+
+    def event(self, event) -> bool:
+        # Ctrl+Z here undoes the Designer, not the mapping (Edit menu), unless a field is being typed in.
+        if (
+            event.type() == QEvent.Type.ShortcutOverride
+            and self._history_key(event) is not None
+            and not isinstance(QApplication.focusWidget(), (QLineEdit, QSpinBox))
+        ):
+            event.accept()
+            return True
+        return super().event(event)
+
+    def keyPressEvent(self, event) -> None:
+        key = self._history_key(event)
+        if key is not None and not isinstance(QApplication.focusWidget(), (QLineEdit, QSpinBox)):
+            self.undo() if key == "undo" else self.redo()
+            return
+        super().keyPressEvent(event)
+
+    @staticmethod
+    def _history_key(event) -> str | None:
+        if event.matches(QKeySequence.StandardKey.Undo):
+            return "undo"
+        if event.matches(QKeySequence.StandardKey.Redo):
+            return "redo"
+        return None
 
     @property
     def surface(self) -> model.Surface:
@@ -1372,6 +1440,9 @@ class SurfaceDesigner(QWidget):
     def _on_changed(self) -> None:
         if self.surface.name:
             model.save(self.surface, self.directory())
+        if getattr(self, "history", None) is not None:
+            self.history.record(self.surface)
+        self._show_history()
         self._refresh_status()
         self._show_control(self.canvas.selected)
 

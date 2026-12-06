@@ -12948,6 +12948,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Une matrice déplacée se colle aux bords des autres</translation>
     </message>
     <message>
+        <source>Undo the last change (Ctrl+Z)</source>
+        <translation>Annuler le dernier changement (Ctrl+Z)</translation>
+    </message>
+    <message>
+        <source>Redo (Ctrl+Shift+Z)</source>
+        <translation>Rétablir (Ctrl+Maj+Z)</translation>
+    </message>
+    <message>
         <source>Add each control I touch</source>
         <translation>Ajouter chaque contrôle que je touche</translation>
     </message>

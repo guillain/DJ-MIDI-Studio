@@ -64,6 +64,9 @@ warns you when two controls would send the same one.
 - Drag a control to move it, to another matrix too. Dropped on another
   control, the two swap when each fits in the other's place.
 - Select a control and press Delete, or click **Remove**.
+- Changed your mind? **↶** (or Ctrl+Z) undoes the last change, **↷** (or
+  Ctrl+Shift+Z) redoes it, up to 100 steps back, until you open another
+  surface.
 - **New surface** starts another one; type a name in the field next to the
   list to rename it.
 

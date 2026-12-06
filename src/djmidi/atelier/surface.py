@@ -571,6 +571,59 @@ def _next_number_in(name: str, step: int) -> str:
     return name[: match.start()] + str(number)
 
 
+class History:
+    """Undo / redo for one surface: a snapshot after each change, at most `LIMIT` steps back."""
+
+    LIMIT = 100
+
+    def __init__(self, surface: Surface) -> None:
+        self.reset(surface)
+
+    def reset(self, surface: Surface) -> None:
+        self._now = _snapshot(surface)
+        self._undo: list[str] = []
+        self._redo: list[str] = []
+
+    @property
+    def can_undo(self) -> bool:
+        return bool(self._undo)
+
+    @property
+    def can_redo(self) -> bool:
+        return bool(self._redo)
+
+    def record(self, surface: Surface) -> bool:
+        """`surface` as it is now; False when nothing changed since the last record."""
+        snapshot = _snapshot(surface)
+        if snapshot == self._now:
+            return False
+        self._undo.append(self._now)
+        del self._undo[: -self.LIMIT]
+        self._redo.clear()
+        self._now = snapshot
+        return True
+
+    def undo(self) -> Surface | None:
+        """The surface one change back, or None."""
+        if not self._undo:
+            return None
+        self._redo.append(self._now)
+        self._now = self._undo.pop()
+        return Surface.from_json(json.loads(self._now))
+
+    def redo(self) -> Surface | None:
+        """The change undone last, again, or None."""
+        if not self._redo:
+            return None
+        self._undo.append(self._now)
+        self._now = self._redo.pop()
+        return Surface.from_json(json.loads(self._now))
+
+
+def _snapshot(surface: Surface) -> str:
+    return json.dumps(surface.to_json(), sort_keys=True)
+
+
 def slug(name: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", name.casefold()).strip("-") or "surface"
 
@@ -618,6 +671,7 @@ __all__ = [
     "NOTE",
     "SPANS",
     "Function",
+    "History",
     "Panel",
     "Surface",
     "SurfaceControl",
