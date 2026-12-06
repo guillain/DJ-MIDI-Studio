@@ -14,7 +14,7 @@ from collections.abc import Callable
 from contextlib import ExitStack
 from pathlib import Path
 
-from PySide6.QtCore import QSize, Qt, QTimer
+from PySide6.QtCore import QSize, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -38,6 +38,8 @@ Opener = Callable[[str], object]  # a context manager yielding a sender (midi_io
 
 
 class SharedSurfacePanel(QFrame):
+    designerRequested = Signal()  # no surface yet: open Controller → Designer
+
     def __init__(
         self,
         parent: QWidget | None = None,
@@ -60,6 +62,7 @@ class SharedSurfacePanel(QFrame):
         self._port_send: Callable[..., None] | None = None
         self._ticks = 0
         self._full_screen_window: FullScreenBoard | None = None
+        self._picked = ""  # a surface sent here from the Designer
 
         title = QLabel(self.tr("Shared controller"))
         font = title.font()
@@ -103,6 +106,10 @@ class SharedSurfacePanel(QFrame):
         row.addWidget(self.full_screen_button)
         self.status_label = QLabel()
         self.status_label.setWordWrap(True)
+        self.designer_button = chip(QPushButton(self.tr("Open the Designer")), "edit")
+        self.designer_button.setToolTip(self.tr("Draw a controller to share: Controller → Designer"))
+        self.designer_button.clicked.connect(lambda: self.designerRequested.emit())
+        row.addWidget(self.designer_button)
 
         self.canvas = SurfaceCanvas()
         self.canvas.set_playing(True)
@@ -135,6 +142,7 @@ class SharedSurfacePanel(QFrame):
         if current:
             self.surface_combo.setCurrentText(current)
         self.share_button.setEnabled(self.surface_combo.count() > 0 and self._send is not None)
+        self.designer_button.setVisible(self.surface_combo.count() == 0)
         port = self.port_combo.currentText()
         try:
             outputs = self._outputs()
@@ -145,6 +153,15 @@ class SharedSurfacePanel(QFrame):
         self.port_combo.addItems(outputs)
         self.port_combo.setCurrentText(port if port in outputs else default_port(outputs))
         self.port_combo.blockSignals(False)
+
+    def pick(self, name: str) -> None:
+        """`name` picked in the list, ready for Share with the others (from the Designer)."""
+        self.reload()
+        index = self.surface_combo.findText(name)
+        if index >= 0:
+            self.surface_combo.setCurrentIndex(index)
+            self._picked = name
+        self._show_status()
 
     def attach(self, me: int, send: Callable[[dict], None]) -> None:
         if self.shared is not None and self.shared.me == me:
@@ -210,7 +227,13 @@ class SharedSurfacePanel(QFrame):
     def _show_status(self) -> None:
         shared = self.shared
         if shared is None:
-            text = self.tr("Connect with the other DJs first.")
+            text = (
+                self.tr("{name} is picked: connect with the other DJs, then click Share with the others.").format(
+                    name=self._picked
+                )
+                if self._picked
+                else self.tr("Connect with the other DJs first.")
+            )
         elif shared.surface is None:
             text = (
                 self.tr("Pick one of your surfaces and click Share with the others.")

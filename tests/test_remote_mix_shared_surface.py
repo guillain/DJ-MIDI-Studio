@@ -143,3 +143,26 @@ def test_the_hub_relays_the_shared_controller():
 
     source = inspect.getsource(probe.ProbeSession._handle)
     assert all(f'"{kind}"' in source for kind in shared_surface.KINDS)
+
+
+def test_the_designer_and_mix_together_lead_to_each_other(tmp_path):
+    from djmidi.gui import main_window as mw
+    from djmidi.gui.remote_mix_surface import SharedSurfacePanel
+
+    empty = SharedSurfacePanel(surfaces_dir=lambda: tmp_path, outputs=list)
+    asked = []
+    empty.designerRequested.connect(lambda: asked.append(True))
+    assert not empty.designer_button.isHidden()  # no surface yet: the way to the Designer
+    empty.designer_button.click()
+    assert asked == [True]
+
+    window = mw.MainWindow()
+    designer = window.surface_designer
+    surface = designer.new_surface()
+    designer.play_together()
+    assert window.left_tabs.currentIndex() == window._tab_indexes["mix"]
+    panel = window._remote_mix_dialog.surface_panel
+    assert panel.surface_combo.currentText() == surface.name
+    assert surface.name in panel.status_label.text() and panel.designer_button.isHidden()
+    panel.designer_button.click()
+    assert window.left_tabs.currentIndex() == window._tab_indexes["designer"]

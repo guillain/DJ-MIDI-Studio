@@ -200,8 +200,9 @@ Serato yet; **Export for Serato…** lists them with the reason.
 
 ## What comes next
 
-Play a surface with other DJs from two places: the **Shared controller** of
-[Mix Together](remote-mix.md#a-shared-controller). Planned next: a Mixxx
+Play a surface with other DJs from two places: **This surface → Play it
+with other DJs** opens [Mix Together](remote-mix.md#a-shared-controller)
+with it picked for the **Shared controller**. Planned next: a Mixxx
 mapping.
 
 ## Related

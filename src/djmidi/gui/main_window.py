@@ -466,6 +466,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         # The Designer (WYSIWYG): draw a controller surface, a function per control.
         self.surface_designer = SurfaceDesigner()
         self.surface_designer.listen = self._ensure_learn_listening
+        self.surface_designer.playTogetherRequested.connect(self._on_play_surface_together)
         self._tab_indexes["designer"] = self.left_tabs.add_page(
             "designer", self.surface_designer, self.tr("Designer"), controller_tabs
         )
@@ -1868,6 +1869,15 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             dialog.show()
             self._remote_mix_dialog = dialog
             dialog.sound_panel.listen_to_controller()
+            dialog.surface_panel.designerRequested.connect(
+                lambda: self.left_tabs.setCurrentIndex(self._tab_indexes["designer"])
+            )
+        return dialog
+
+    def _on_play_surface_together(self, name: str) -> RemoteMixDialog:
+        """Designer → This surface → Play it with other DJs: Mix Together, that surface picked."""
+        dialog = self._on_remote_mix_test()
+        dialog.surface_panel.pick(name)
         return dialog
 
     def _on_tab_for_remote_mix(self, index: int) -> None:

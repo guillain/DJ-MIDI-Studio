@@ -12158,6 +12158,18 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Envoyer à :</translation>
     </message>
     <message>
+        <source>Open the Designer</source>
+        <translation>Ouvrir le Designer</translation>
+    </message>
+    <message>
+        <source>Draw a controller to share: Controller → Designer</source>
+        <translation>Dessinez un contrôleur à partager : Contrôleur → Designer</translation>
+    </message>
+    <message>
+        <source>{name} is picked: connect with the other DJs, then click Share with the others.</source>
+        <translation>{name} est choisi : connectez-vous avec les autres DJ, puis cliquez sur Partager avec les autres.</translation>
+    </message>
+    <message>
         <source>Connect with the other DJs first.</source>
         <translation>Connectez-vous d&apos;abord avec les autres DJ.</translation>
     </message>
@@ -12820,16 +12832,16 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Cette surface</translation>
     </message>
     <message>
-        <source>Duplicate or delete the surface you see</source>
-        <translation>Dupliquer ou supprimer la surface affichée</translation>
-    </message>
-    <message>
         <source>Duplicate this surface</source>
         <translation>Dupliquer cette surface</translation>
     </message>
     <message>
         <source>Delete this surface…</source>
         <translation>Supprimer cette surface…</translation>
+    </message>
+    <message>
+        <source>Play it with other DJs (Mix Together)</source>
+        <translation>La jouer avec d&apos;autres DJ (Mixer ensemble)</translation>
     </message>
     <message>
         <source>Add a matrix</source>
@@ -13114,6 +13126,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>My controller</source>
         <translation>Mon contrôleur</translation>
+    </message>
+    <message>
+        <source>Duplicate or delete the surface you see, or play it with other DJs</source>
+        <translation>Dupliquer ou supprimer la surface affichée, ou la jouer avec d&apos;autres DJ</translation>
     </message>
     <message>
         <source>The usual background</source>
