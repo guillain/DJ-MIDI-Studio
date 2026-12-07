@@ -10478,6 +10478,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Prüfen Sie die falschen einzeln mit Nächste einschalten.</translation>
     </message>
     <message>
+        <source> · {count} rings of LEDs</source>
+        <translation> · {count} LED-Ringe</translation>
+    </message>
+    <message>
         <source>Audit copied to the clipboard.</source>
         <translation>Audit in die Zwischenablage kopiert.</translation>
     </message>

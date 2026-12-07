@@ -24,6 +24,7 @@ from djmidi import user_paths
 
 _LOGGER = logging.getLogger(__name__)
 FORMAT = "djmidi-leds/1"
+NOTE_LED, RING_LED = "note", "ring"  # a light driven by a Note On; a ring of LEDs driven by a Control Change
 
 
 @dataclass(frozen=True)
@@ -38,6 +39,9 @@ class LedRecord:
     source: str = ""
     # checked on the unit: nothing lights for this control (the address is the one tried)
     dark: bool = False
+    # RING_LED: `note` is the Control Change number, value N lights position N of `positions`, off_value clears it
+    kind: str = NOTE_LED
+    positions: int = 0
 
     def to_dict(self) -> dict[str, object]:
         raw: dict[str, object] = {
@@ -53,6 +57,9 @@ class LedRecord:
             raw["source"] = self.source
         if self.dark:
             raw["dark"] = True
+        if self.kind != NOTE_LED:
+            raw["kind"] = self.kind
+            raw["positions"] = self.positions
         return raw
 
     @classmethod
@@ -65,10 +72,26 @@ class LedRecord:
         colours = {int(value): str(name) for value, name in (raw.get("colours") or {}).items()}
         if not all(0 <= value <= 127 for value in colours):
             raise ValueError(f"LED colour value out of range: {raw!r}")
+        kind = str(raw.get("kind", NOTE_LED))
+        positions = int(raw.get("positions", 0))
+        if kind not in (NOTE_LED, RING_LED) or not 0 <= positions <= 127:
+            raise ValueError(f"LED kind or positions out of range: {raw!r}")
         return cls(
             str(raw["feature"]), *values, colours=colours, source=str(raw.get("source", "")),
-            dark=bool(raw.get("dark", False)),
+            dark=bool(raw.get("dark", False)), kind=kind, positions=positions,
         )
+
+
+def ring_id(control: str, channel: int) -> str:
+    """The id a ring of LEDs is kept under ("ring.encoder-1@8"): rings are not catalog features."""
+    slug = "".join(char if char.isalnum() else "-" for char in control.lower()).strip("-")
+    return f"ring.{slug}@{channel}"
+
+
+def rings(controller: str, folder: Path | None = None) -> list[LedRecord]:
+    """The rings of LEDs recorded for `controller`, in Control Change order."""
+    found = [record for record in load_led_data(controller, folder).values() if record.kind == RING_LED]
+    return sorted(found, key=lambda record: (record.channel, record.note))
 
 
 def probe_source(day: date | None = None) -> str:
@@ -116,4 +139,15 @@ def save_led_record(controller: str, record: LedRecord, folder: Path | None = No
     return path
 
 
-__all__ = ["FORMAT", "LedRecord", "led_file", "load_led_data", "probe_source", "save_led_record"]
+__all__ = [
+    "FORMAT",
+    "NOTE_LED",
+    "RING_LED",
+    "LedRecord",
+    "led_file",
+    "load_led_data",
+    "probe_source",
+    "ring_id",
+    "rings",
+    "save_led_record",
+]

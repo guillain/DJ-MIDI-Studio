@@ -10478,6 +10478,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Vérifiez les mauvaises une par une avec Allumer la suivante.</translation>
     </message>
     <message>
+        <source> · {count} rings of LEDs</source>
+        <translation> · {count} anneaux de LED</translation>
+    </message>
+    <message>
         <source>Audit copied to the clipboard.</source>
         <translation>Audit copié dans le presse-papiers.</translation>
     </message>

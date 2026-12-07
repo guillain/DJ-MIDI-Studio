@@ -291,8 +291,8 @@ def test_the_light_show_plays_each_light_then_each_colour_named():
     assert "each colour named" in dialog.light_prompt.text()
     steps = dialog._show_steps
     assert len(steps) == len(lights) + 2  # each light alone, then red, then blue
-    assert [(f.id, v) for f, v in steps[-2]] == [(first.id, 5)]
-    assert [(f.id, v) for f, v in steps[-1]] == [(first.id, 9), (second.id, 9)]
+    assert [(light.key, light.value) for light in steps[-2]] == [(first.id, 5)]
+    assert [(light.key, light.value) for light in steps[-1]] == [(first.id, 9), (second.id, 9)]
     for _ in range(len(steps) + 1):
         dialog._light_show_step()
     lit = [(m["channel_1_based"], m["data1"], m["data2"]) for m in sent]
@@ -413,7 +413,7 @@ def test_nothing_lit_is_saved_and_the_light_show_leaves_it_out():
     assert load_led_data(NAME)[first.id].dark and "has no light" in dialog.status.text()
     assert next(f for f in features_for(NAME) if f.id == first.id).led is None
     dialog.play_light_show()
-    assert first.id not in {f.id for step in dialog._show_steps for f, _v in step}
+    assert first.id not in {light.key for step in dialog._show_steps for light in step}
     dialog._reset_lights()
     assert len(dialog._light_features) == count - 1  # not asked again
     row = next(r for r in lib.audit_controls(NAME) if r.dark)
@@ -482,4 +482,38 @@ def test_the_chart_takes_the_category_picked_with_its_dark_lights():
     assert len(numbers) == 8 and {f.section for f in numbers} == {"NUMBER"}  # button 1 is back
     assert dialog.open_colour_chart() is False
     assert [(m["data1"], m["data2"]) for m in sent[-8:]] == [(16 + n, n) for n in range(8)]  # page 1 at once
+    dialog.close()
+
+
+def test_rings_of_leds_are_kept_and_go_round_in_the_light_show():
+    from djmidi.atelier.led_data import (
+        RING_LED,
+        LedRecord,
+        load_led_data,
+        ring_id,
+        rings,
+        save_led_record,
+    )
+    from djmidi.gui.profile_check_dialog import ProfileCheckDialog
+
+    _register()
+    assert ring_id("Encoder 1", 8) == "ring.encoder-1@8"
+    ring = LedRecord(ring_id("Encoder 1", 8), 8, 16, on_value=8, off_value=0, kind=RING_LED, positions=3)
+    assert LedRecord.from_dict(ring.to_dict()) == ring
+    save_led_record(NAME, ring)
+    save_led_record(NAME, LedRecord(ring_id("Encoder 2", 8), 8, 17, kind=RING_LED, positions=3))
+    assert [r.note for r in rings(NAME)] == [16, 17] and len(load_led_data(NAME)) == 2
+    sent = []
+    dialog = ProfileCheckDialog(
+        [NAME], ["TEST"], initial=NAME, output_ports=["OUT"], sender=lambda **message: sent.append(message)
+    )
+    dialog.play_light_show()
+    steps = dialog._show_steps
+    assert [[(light.number, light.value) for light in step] for step in steps[-3:]] == [
+        [(16, 1), (17, 1)], [(16, 2), (17, 2)], [(16, 3), (17, 3)]
+    ]  # one LED going round both rings
+    for _ in range(len(steps) + 1):
+        dialog._light_show_step()
+    ring_sends = [(m["data1"], m["data2"]) for m in sent if m["event_type"] == "Control Change"]
+    assert ring_sends[:2] == [(16, 1), (17, 1)] and ring_sends[-2:] == [(16, 0), (17, 0)]  # then cleared
     dialog.close()

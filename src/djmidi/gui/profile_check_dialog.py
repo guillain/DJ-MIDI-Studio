@@ -23,6 +23,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from pathlib import Path
+from typing import NamedTuple
 
 from PySide6.QtCore import Qt, QTimer, QUrl, Signal
 from PySide6.QtGui import QColor, QDesktopServices, QGuiApplication
@@ -51,7 +52,7 @@ from djmidi import catalog
 from djmidi.atelier import captures as captures_mod
 from djmidi.atelier import library as library_mod
 from djmidi.atelier.features import features_for
-from djmidi.atelier.led_data import LedRecord, save_led_record
+from djmidi.atelier.led_data import LedRecord, rings, save_led_record
 from djmidi.controller_sync import ControllerSyncSet, resolve_output_port
 from djmidi.gui.control_photo import ASKED, BAD, GOOD, ControlPhoto
 from djmidi.gui.help_button import help_button
@@ -334,7 +335,7 @@ class ProfileCheckDialog(QDialog):
         self._light_index = -1
         self._show_timer = QTimer(self, timeout=self._light_show_step)
         self._show_index = -1
-        self._show_steps: list[list[tuple]] = []
+        self._show_steps: list[list[ShowLight]] = []
 
         layout = QVBoxLayout(page)
         layout.addWidget(intro)
@@ -616,14 +617,14 @@ class ProfileCheckDialog(QDialog):
         self.show_yes_button.setEnabled(False)
         self.show_no_button.setEnabled(False)
 
-    def _send(self, channel: int, note: int, value: int) -> bool:
+    def _send(self, channel: int, note: int, value: int, event_type: str = "Note On") -> bool:
         port = self.output_combo.currentText().strip()
         if not port:
             self.status.setText(self.tr("Pick the controller's output port first."))
             return False
         try:
             self._sender(
-                output_port_name=port, event_type="Note On", channel_1_based=channel, data1=note, data2=value
+                output_port_name=port, event_type=event_type, channel_1_based=channel, data1=note, data2=value
             )
         except Exception as exc:  # noqa: BLE001 - a light must never crash the dialog
             self.status.setText(self.tr("Could not send: {error}").format(error=exc))
@@ -797,16 +798,17 @@ class ProfileCheckDialog(QDialog):
         )
         self._show_timer.start(LIGHT_SHOW_STEP_MS)
 
-    def _light_show_steps(self) -> list[list[tuple]]:
-        """Steps of (feature, value) lit together: each light alone, then, when colours were named
-        (as saved now), every light that has a colour in that colour at once, each colour once."""
+    def _light_show_steps(self) -> list[list[ShowLight]]:
+        """Steps of lights lit together: each light alone, then, when colours were named (as saved now),
+        every light that has a colour in that colour at once, each colour once; then the rings of LEDs
+        recorded, one LED going round all of them."""
         current = {feature.id: feature for feature in features_for(self.controller)}
         lights = []
         for asked in self._light_features:
             feature = current.get(asked.id, asked)
             if feature.led is not None:  # None: checked dark since the list was made
                 lights.append(feature)
-        steps: list[list[tuple]] = [[(feature, feature.led.on_value)] for feature in lights]
+        steps: list[list[ShowLight]] = [[ShowLight.of(feature, feature.led.on_value)] for feature in lights]
         names: list[str] = []
         for feature in lights:
             for _value, name in feature.led.colours:
@@ -817,17 +819,23 @@ class ProfileCheckDialog(QDialog):
             for feature in lights:
                 value = next((v for v, n in feature.led.colours if n == name), None)
                 if value is not None:
-                    together.append((feature, value))
+                    together.append(ShowLight.of(feature, value))
             steps.append(together)
+        section = self.light_section_combo.currentData() or ""
+        recorded = rings(self.controller) if self.controller in catalog.CONTROLLER_NAMES else []
+        if recorded and not section:
+            longest = max(ring.positions for ring in recorded)
+            for position in range(1, longest + 1):
+                steps.append([ShowLight.ring(ring, min(position, ring.positions)) for ring in recorded])
         return steps
 
     def _light_show_step(self) -> None:
         steps = self._show_steps
         if 0 <= self._show_index < len(steps):
-            following = {f.id for f, _v in steps[self._show_index + 1]} if self._show_index + 1 < len(steps) else set()
-            for feature, _value in steps[self._show_index]:
-                if feature.id not in following:  # still lit in the next step: no need to switch it off
-                    self._send(feature.led.channel, feature.led.note, feature.led.off_value)
+            following = {light.key for light in steps[self._show_index + 1]} if self._show_index + 1 < len(steps) else set()
+            for light in steps[self._show_index]:
+                if light.key not in following:  # still lit in the next step: no need to switch it off
+                    self._send(light.channel, light.number, light.off, light.event_type)
         self._show_index += 1
         if self._show_index >= len(steps):
             self._show_timer.stop()
@@ -837,9 +845,9 @@ class ProfileCheckDialog(QDialog):
             self.show_no_button.setEnabled(True)
             return
         step = steps[self._show_index]
-        self.light_photo.frame(tuple(feature.name for feature, _value in step), ASKED)
-        for feature, value in step:
-            if not self._send(feature.led.channel, feature.led.note, value):
+        self.light_photo.frame(tuple(light.name for light in step if light.name), ASKED)
+        for light in step:
+            if not self._send(light.channel, light.number, light.value, light.event_type):
                 self._show_timer.stop()
                 return
 
@@ -870,6 +878,11 @@ class ProfileCheckDialog(QDialog):
                 mismatch=counts[library_mod.MISMATCH] + counts[library_mod.ODD],
                 untested=counts[library_mod.UNTESTED],
                 leds=counts["led-verified"],
+            )
+            + (
+                self.tr(" · {count} rings of LEDs").format(count=len(rings(controller)))
+                if rings(controller)
+                else ""
             )
         )
         softwares = dict(captures_mod.SOFTWARE_CHOICES)
@@ -956,6 +969,27 @@ class ProfileCheckDialog(QDialog):
         self._show_timer.stop()
         self._light_off()
         super().done(result)
+
+
+class ShowLight(NamedTuple):
+    """One light of a light show step: what to send to light it and to put it out."""
+
+    key: str
+    name: str  # the control framed on the photo ("" when it has no place there)
+    channel: int
+    number: int
+    value: int
+    off: int
+    event_type: str = "Note On"
+
+    @classmethod
+    def of(cls, feature, value: int) -> ShowLight:
+        led = feature.led
+        return cls(feature.id, feature.name, led.channel, led.note, value, led.off_value)
+
+    @classmethod
+    def ring(cls, record, position: int) -> ShowLight:
+        return cls(record.feature_id, "", record.channel, record.note, position, record.off_value, "Control Change")
 
 
 def with_dark_lights(controller: str, features) -> list:

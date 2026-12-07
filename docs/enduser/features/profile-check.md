@@ -129,6 +129,11 @@ button sends, so the app never takes a light for granted:
 Each answer is recorded as verified LED data, which the
 [Atelier](atelier.md) then uses.
 
+Rings of LEDs around knobs (the CMD LC-1's encoders: 15 LEDs, the knob's own
+Control Change, value N lights LED N, 0 clears it) are kept with the other
+lights once checked on the unit: the light show then turns one LED round
+every ring, and the audit counts them.
+
 ## The audit
 
 Tab **`Audit`**: every control of the controller with its message, its
