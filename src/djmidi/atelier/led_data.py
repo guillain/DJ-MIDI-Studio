@@ -36,6 +36,8 @@ class LedRecord:
     # value -> colour name as seen on the hardware ("red", "dim blue")
     colours: dict[int, str] = field(default_factory=dict)
     source: str = ""
+    # checked on the unit: nothing lights for this control (the address is the one tried)
+    dark: bool = False
 
     def to_dict(self) -> dict[str, object]:
         raw: dict[str, object] = {
@@ -49,6 +51,8 @@ class LedRecord:
             raw["colours"] = {str(value): name for value, name in sorted(self.colours.items())}
         if self.source:
             raw["source"] = self.source
+        if self.dark:
+            raw["dark"] = True
         return raw
 
     @classmethod
@@ -61,7 +65,10 @@ class LedRecord:
         colours = {int(value): str(name) for value, name in (raw.get("colours") or {}).items()}
         if not all(0 <= value <= 127 for value in colours):
             raise ValueError(f"LED colour value out of range: {raw!r}")
-        return cls(str(raw["feature"]), *values, colours=colours, source=str(raw.get("source", "")))
+        return cls(
+            str(raw["feature"]), *values, colours=colours, source=str(raw.get("source", "")),
+            dark=bool(raw.get("dark", False)),
+        )
 
 
 def probe_source(day: date | None = None) -> str:

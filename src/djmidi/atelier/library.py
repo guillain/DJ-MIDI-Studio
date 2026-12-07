@@ -209,6 +209,7 @@ class ControlAudit:
     messages: int = 0  # how many messages the profile gives it
     leds_verified: int = 0
     leds: int = 0
+    dark: bool = False  # checked on the unit: no light
 
 
 _ITEM_STATUS = {
@@ -227,7 +228,12 @@ def audit_controls(controller: str, store: captures_mod.CaptureStore | None = No
     by_item: dict[str, dict[str, captures_mod.CaptureRecord]] = {}
     for record in store.records.values():
         by_item.setdefault(record.item, {})[record.software] = record
-    leds = {_trigger_of(feature): feature.led for feature in features_for(controller)}
+    from djmidi.atelier.led_data import load_led_data
+
+    features = features_for(controller)
+    leds = {_trigger_of(feature): feature.led for feature in features}
+    dark_ids = {record.feature_id for record in load_led_data(controller).values() if record.dark}
+    dark = {_trigger_of(feature) for feature in features if feature.id in dark_ids}
     rows = []
     for item in check_items(controller):
         records = by_item.get(item.key, {})
@@ -245,6 +251,7 @@ def audit_controls(controller: str, store: captures_mod.CaptureStore | None = No
                 messages=len(item.triggers),
                 leds_verified=sum(led.verified for led in item_leds),
                 leds=len(item_leds),
+                dark=any(trigger in dark for trigger in item.triggers),
             )
         )
     return rows
@@ -303,7 +310,7 @@ def audit_text(
             f"{translate(_software_label(software))}: {translate(STATUS_LABELS[verdict])}"
             for software, verdict in row.per_software
         )
-        led = f"{row.leds_verified}/{row.leds}" if row.leds else "–"
+        led = f"{row.leds_verified}/{row.leds}" if row.leds else "none (checked)" if row.dark else "–"
         lines.append(f"| {row.title} | {row.section} | {status} | {captured} | {led} |")
     lines += ["", "---", "", "Made with **DJ MIDI Studio → Verify Profile with the Controller → Audit**."]
     return "\n".join(lines)

@@ -138,9 +138,11 @@ def _led_data_stamp(controller: str) -> float | None:
         return None
 
 
-def _led_output(record, channel: int, number: int) -> LedOutput:
+def _led_output(record, channel: int, number: int) -> LedOutput | None:
     if record is None:
         return LedOutput(channel=channel, note=number)
+    if record.dark:
+        return None  # checked on the unit: no light answers
     return LedOutput(
         channel=record.channel,
         note=record.note,
