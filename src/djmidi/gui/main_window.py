@@ -1557,7 +1557,11 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             self.left_tabs.setCurrentIndex(self._tab_indexes["setup"])
         elif item.action == startup_check.CHECK:
             tool = self.open_profile_check(item.controller)
-        elif item.action in (startup_check.LEDS, startup_check.SCENE):
+        elif item.action == startup_check.LEDS:
+            # The guided light check, values tried for the DJ (what found every light of the CMD LC-1).
+            tool = self.open_profile_check(item.controller)
+            tool.show_lights()
+        elif item.action == startup_check.SCENE:
             if item.controller:
                 self.atelier_view.controller_combo.setCurrentText(item.controller)
             self.left_tabs.setCurrentIndex(self._tab_indexes["atelier"])
