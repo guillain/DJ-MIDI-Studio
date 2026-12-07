@@ -10366,6 +10366,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Couleurs</translation>
     </message>
     <message>
+        <source>No light at all</source>
+        <translation>Aucune lumière</translation>
+    </message>
+    <message>
+        <source>Stop trying other values: this control has no light</source>
+        <translation>Arrêter d&apos;essayer d&apos;autres valeurs : cette commande n&apos;a pas de lumière</translation>
+    </message>
+    <message>
         <source>Control</source>
         <translation>Commande</translation>
     </message>
@@ -10460,6 +10468,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>✓ {count} colours saved for {lights} lights. Play the light show to see them.</source>
         <translation>✓ {count} couleurs enregistrées pour {lights} lumières. Lancez le jeu de lumières pour les voir.</translation>
+    </message>
+    <message>
+        <source>Nothing on value {tried}. Now value {value} sent: is {name} lit?</source>
+        <translation>Rien avec la valeur {tried}. Valeur {value} envoyée : {name} est-il allumé ?</translation>
+    </message>
+    <message>
+        <source>Many lights stay dark on 127 and answer 0 or 1. {count} more values to try, one click each.</source>
+        <translation>Beaucoup de lumières restent éteintes sur 127 et répondent à 0 ou 1. Encore {count} valeurs à essayer, un clic chacune.</translation>
     </message>
     <message>
         <source>Watch the controller: each framed control should light in turn.</source>

@@ -91,6 +91,10 @@ LONG_PRESS_MS = 3000
 LIGHT_SHOW_STEP_MS = 350
 SHOW_CHUNK, SHOW_CHUNK_MS = 4, 3  # lights sent together, then a short pause (a controller can drop a burst)
 SHOW_RESEND_MS = 150  # a step of many lights is sent once more after this
+# Values tried, one click each, when a light stays dark on its usual value. Real units do this: the CMD LC-1's
+# pads light on 0 and go out on 127, its buttons light red on 0 and blue on 1, a palette starts at 1, and many
+# controllers take 64 as "half"/dim.
+LOOK_VALUES = (0, 1, 64, 2, 5)
 SECTION_COLUMNS = 4
 
 
@@ -306,6 +310,10 @@ class ProfileCheckDialog(QDialog):
         self.nothing_lit_button = QPushButton(self.tr("✗ Nothing lit"))
         self.nothing_lit_button.setToolTip(self.tr("No light came on"))
         self.nothing_lit_button.clicked.connect(self.nothing_lit)
+        self.no_light_button = QPushButton(self.tr("No light at all"))
+        self.no_light_button.setToolTip(self.tr("Stop trying other values: this control has no light"))
+        self.no_light_button.clicked.connect(self.no_light)
+        self.no_light_button.hide()
         self.lit_other_combo = QComboBox()
         self.lit_other_combo.setToolTip(self.tr("The control that lit instead"))
         self.lit_other_button = QPushButton(self.tr("Another one lit"))
@@ -316,7 +324,10 @@ class ProfileCheckDialog(QDialog):
         )
         self.probe_light_button.clicked.connect(lambda: self.probe_light())
         answer_row = QHBoxLayout()
-        for widget in (self.light_next_button, self.lit_here_button, self.nothing_lit_button, self.probe_light_button):
+        for widget in (
+            self.light_next_button, self.lit_here_button, self.nothing_lit_button, self.no_light_button,
+            self.probe_light_button,
+        ):
             answer_row.addWidget(widget)
         answer_row.addStretch(1)
         other_row = QHBoxLayout()
@@ -335,6 +346,7 @@ class ProfileCheckDialog(QDialog):
         show_row.addStretch(1)
         self._light_features: list = []
         self._light_index = -1
+        self._looked: list[int] = []  # values already tried on the light asked, after its own one
         self._show_timer = QTimer(self, timeout=self._light_show_step)
         self._show_index = -1
         self._show_steps: list[list[ShowLight]] = []
@@ -613,6 +625,7 @@ class ProfileCheckDialog(QDialog):
             self.probe_light_button,
         ):
             widget.setEnabled(asking)
+        self.no_light_button.setVisible(asking and bool(self._looked))
         self.light_next_button.setEnabled(bool(self._light_features))
         self.show_button.setEnabled(bool(self._light_features))
         self.chart_button.setEnabled(len(self.chart_features()) > 1)
@@ -636,7 +649,19 @@ class ProfileCheckDialog(QDialog):
     def _light_off(self) -> None:
         if 0 <= self._light_index < len(self._light_features):
             led = self._light_features[self._light_index].led
-            self._send(led.channel, led.note, led.off_value)
+            self._send(led.channel, led.note, self._values()[1])
+
+    def _values(self) -> tuple[int, int]:
+        """(on, off) of the light asked: its own, or the value tried last, going out on its own on value
+        (which showed nothing from dark)."""
+        led = self._light_features[self._light_index].led
+        if self._looked:
+            return self._looked[-1], led.on_value
+        return led.on_value, led.off_value
+
+    def _next_look_value(self) -> int | None:
+        led = self._light_features[self._light_index].led
+        return next((v for v in LOOK_VALUES if v != led.on_value and v not in self._looked), None)
 
     def light_next(self) -> bool:
         self._light_off()
@@ -647,6 +672,7 @@ class ProfileCheckDialog(QDialog):
             self._update_light_buttons(asking=False)
             return False
         self._light_index += 1
+        self._looked = []
         feature = self._light_features[self._light_index]
         if not self._send(feature.led.channel, feature.led.note, feature.led.on_value):
             self._light_index -= 1
@@ -665,17 +691,9 @@ class ProfileCheckDialog(QDialog):
 
     def _record_light(self, feature_id: str) -> None:
         sent = self._light_features[self._light_index].led
-        save_led_record(
-            self.controller,
-            LedRecord(
-                feature_id,
-                sent.channel,
-                sent.note,
-                sent.on_value,
-                sent.off_value,
-                source=f"light check {captures_mod.today()}",
-            ),
-        )
+        on_value, off_value = self._values()
+        source = f"light check {captures_mod.today()}"
+        save_led_record(self.controller, LedRecord(feature_id, sent.channel, sent.note, on_value, off_value, source=source))
         self.libraryChanged.emit(self.controller)
 
     def lit_here(self) -> None:
@@ -702,6 +720,9 @@ class ProfileCheckDialog(QDialog):
         feature = self._light_features[self._light_index]
         port = self.output_combo.currentText().strip()
         probe = LedProbeDialog(feature, [port] if port else [], sender=self._sender, parent=self)
+        if self._looked:
+            probe.on_spin.setValue(self._values()[0])
+            probe.off_spin.setValue(self._values()[1])
         accepted = self._open_probe(probe) == QDialog.DialogCode.Accepted
         if accepted:
             save_led_record(self.controller, probe.record())
@@ -768,7 +789,35 @@ class ProfileCheckDialog(QDialog):
         return accepted
 
     def nothing_lit(self) -> None:
-        """Nothing lit: saved as "no light", so the light show and the next checks leave it out."""
+        """Nothing lit: the app first tries a few other values (LOOK_VALUES), one click each, because many
+        lights stay dark on 127 and answer 0 or 1. Once all tried, saved as "no light"."""
+        if self._light_index < 0:
+            return
+        value = self._next_look_value()
+        if value is None:
+            self.no_light()
+            return
+        feature = self._light_features[self._light_index]
+        tried = self._values()[0]
+        self._looked.append(value)
+        if not self._send(feature.led.channel, feature.led.note, value):
+            self._looked.pop()
+            return
+        self.light_photo.frame((feature.name,), ASKED)
+        self.light_prompt.setText(
+            self.tr("Nothing on value {tried}. Now value {value} sent: is {name} lit?").format(
+                tried=tried, value=value, name=feature.label
+            )
+        )
+        left = sum(1 for v in LOOK_VALUES if v != feature.led.on_value and v not in self._looked)
+        self.status.setText(
+            self.tr("Many lights stay dark on 127 and answer 0 or 1. {count} more values to try, one click each.")
+            .format(count=left)
+        )
+        self._update_light_buttons(asking=True)
+
+    def no_light(self) -> None:
+        """No light: saved as "no light", so the light show and the next checks leave it out."""
         if self._light_index >= 0:
             feature = self._light_features[self._light_index]
             led = feature.led

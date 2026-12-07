@@ -409,7 +409,7 @@ def test_nothing_lit_is_saved_and_the_light_show_leaves_it_out():
     count = len(dialog._light_features)
     assert dialog.light_next()
     first = dialog._light_features[0]
-    dialog.nothing_lit()
+    dialog.no_light()
     assert load_led_data(NAME)[first.id].dark and "has no light" in dialog.status.text()
     assert next(f for f in features_for(NAME) if f.id == first.id).led is None
     dialog.play_light_show()
@@ -451,7 +451,7 @@ def test_a_hidden_light_is_looked_for_on_every_note_and_dark_ones_can_be_asked_a
     count = len(dialog._light_features)
     dialog.light_next()
     first = dialog._light_features[0]
-    dialog.nothing_lit()
+    dialog.no_light()
     dialog._reset_lights()
     assert len(dialog._light_features) == count - 1
     dialog.dark_box.setChecked(True)  # look for its light again
@@ -476,7 +476,7 @@ def test_the_chart_takes_the_category_picked_with_its_dark_lights():
     assert {f.section for f in dialog.chart_features()} == {"GRID"}  # all categories: the pad grid
     dialog.light_section_combo.setCurrentIndex(dialog.light_section_combo.findData("NUMBER"))
     dialog.light_next()
-    dialog.nothing_lit()  # button 1 marked dark first
+    dialog.no_light()  # button 1 marked dark first
     assert load_led_data(lc1)
     numbers = dialog.chart_features()
     assert len(numbers) == 8 and {f.section for f in numbers} == {"NUMBER"}  # button 1 is back
@@ -543,4 +543,34 @@ def test_many_lights_at_once_go_out_paced_and_once_more():
     QTest.qWait(250)
     assert [m["data1"] for m in sent] == list(range(32, 42)) * 2  # the whole step once more
     dialog._show_timer.stop()
+    dialog.close()
+
+
+def test_nothing_lit_tries_other_values_before_saving_no_light():
+    from djmidi.atelier.led_data import load_led_data
+    from djmidi.gui.profile_check_dialog import LOOK_VALUES, ProfileCheckDialog
+
+    _register()
+    sent = []
+    dialog = ProfileCheckDialog(
+        [NAME], ["TEST"], initial=NAME, output_ports=["OUT"], sender=lambda **message: sent.append(message)
+    )
+    dialog.light_next()
+    first = dialog._light_features[0]
+    assert sent[-1]["data2"] == 127 and dialog.no_light_button.isHidden()
+    dialog.nothing_lit()  # dark on 127: the app tries 0, as the CMD LC-1 pads want
+    assert sent[-1]["data2"] == 0 and not load_led_data(NAME)
+    assert "Now value 0" in dialog.light_prompt.text() and not dialog.no_light_button.isHidden()
+    dialog.lit_here()
+    record = load_led_data(NAME)[first.id]
+    assert (record.on_value, record.off_value, record.dark) == (0, 127, False)
+    assert sent[-2]["data2"] == 127  # it went out on 127 before the next light
+
+    second = dialog._light_features[dialog._light_index]
+    for _ in range(len(LOOK_VALUES) - 1):
+        dialog.nothing_lit()
+    assert [m["data2"] for m in sent[-(len(LOOK_VALUES) - 1):]] == [v for v in LOOK_VALUES if v != 127][:-1]
+    dialog.nothing_lit()
+    dialog.nothing_lit()  # every value tried: no light
+    assert load_led_data(NAME)[second.id].dark
     dialog.close()
