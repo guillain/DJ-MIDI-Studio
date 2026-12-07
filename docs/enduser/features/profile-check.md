@@ -91,7 +91,16 @@ button sends, so the app never takes a light for granted:
 2. **`Light the next one`**: the app lights one LED and frames the control
    it expects. Answer **`✓ It lit there`**, **`✗ Nothing lit`**, or pick the
    control that lit instead and click **`Another one lit`**.
-3. **`▶ Play the light show`** lights the whole category in turn; answer
+3. **`Colours or other channel…`** (while a light is asked) opens the LED
+   probe on it:
+   - **`Try every value`** sends 1, 2, 3… up to 127 one at a time: click
+     **`■ Stop: I see it`** on a colour, type its name and click **`Name
+     this value`**; go on for the next colour. The app sends only the
+     on value until you name colours, so a light show is on / off.
+   - **`Try every channel`**, for a light that stayed dark: the same note on
+     channels 1 to 16 in turn; stop when the control lights.
+   - **`Save`** records the light (channel, values, colours) as verified.
+4. **`▶ Play the light show`** lights the whole category in turn; answer
    **`Each one lit`** or **`Some didn't`**.
 
 Each answer is recorded as verified LED data, which the
