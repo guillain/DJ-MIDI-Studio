@@ -812,6 +812,22 @@ Seitdem erneut geänderte Dateien bleiben unberührt. Das Zurücknehmen wird hie
         <translation>Senden an</translation>
     </message>
     <message>
+        <source>The value that lights a light (Send this value on one pad tells)</source>
+        <translation>Der Wert, der eine Leuchte einschaltet (Diesen Wert senden an einem Pad zeigt es)</translation>
+    </message>
+    <message>
+        <source>The value that turns a light off</source>
+        <translation>Der Wert, der eine Leuchte ausschaltet</translation>
+    </message>
+    <message>
+        <source>On value</source>
+        <translation>Wert für an</translation>
+    </message>
+    <message>
+        <source>Off value</source>
+        <translation>Wert für aus</translation>
+    </message>
+    <message>
         <source>Previous page</source>
         <translation>Vorherige Seite</translation>
     </message>
@@ -2914,6 +2930,10 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>Startprüfung öffnen</translation>
     </message>
     <message>
+        <source>Open the colour chart</source>
+        <translation>Farbtafel öffnen</translation>
+    </message>
+    <message>
         <source>DDJ-XP2: 1/2X and 2X notes</source>
         <translation>DDJ-XP2: Noten von 1/2X und 2X</translation>
     </message>
@@ -3014,10 +3034,6 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>CMD LC-1: die Farben des Rasters benennen</translation>
     </message>
     <message>
-        <source>Open Check a Controller, pick Behringer CMD LC-1 and its Lights tab, then Colour chart…: the 32 grid pads light at once, each on another value. Type the colour each pad shows, Next page up to value 127, then Save. Play the light show: each pad should show every colour named. Also try Colours or other channel… on a number, MUTE, SOLO or RECORD button that stays dark.</source>
-        <translation>Öffnen Sie Controller prüfen, wählen Sie Behringer CMD LC-1 und den Reiter Leuchten, dann Farbtafel…: Die 32 Pads des Rasters leuchten gleichzeitig, jedes mit einem anderen Wert. Geben Sie die Farbe jedes Pads ein, Nächste Seite bis Wert 127, dann Speichern. Spielen Sie die Lichtshow ab: Jedes Pad sollte jede benannte Farbe zeigen. Probieren Sie auch Farben oder anderer Kanal… an einer Zahlen-, MUTE-, SOLO- oder RECORD-Taste, die dunkel bleibt.</translation>
-    </message>
-    <message>
         <source>Startup Check: each button opens its tool</source>
         <translation>Startprüfung: jede Schaltfläche öffnet ihr Werkzeug</translation>
     </message>
@@ -3052,6 +3068,10 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
     <message>
         <source>In Traktor, import Exports/djmidi-import-test.nml from the app&apos;s workspace (Import Playlist). Note whether the playlist DJMIDI import test appears with its five tracks.</source>
         <translation>Importieren Sie in Traktor Exports/djmidi-import-test.nml aus dem Arbeitsordner der App (Import Playlist). Notieren Sie, ob die Playlist DJMIDI import test mit ihren fünf Titeln erscheint.</translation>
+    </message>
+    <message>
+        <source>Open the colour chart: the 32 grid pads light at once, each on another value. Type the colour each pad shows (&quot;blinking&quot; too), Next page up to value 127, then Save. Then Play the light show: each pad alone, then the whole grid in each colour named. Also try Colours or other channel… on a number, MUTE, SOLO or RECORD button that stays dark.</source>
+        <translation>Öffnen Sie die Farbtafel: Die 32 Pads des Rasters leuchten gleichzeitig, jedes mit einem anderen Wert. Geben Sie die Farbe jedes Pads ein (auch „blinkend“), Nächste Seite bis Wert 127, dann Speichern. Spielen Sie dann die Lichtshow ab: jedes Pad allein, dann das ganze Raster in jeder benannten Farbe. Probieren Sie auch Farben oder anderer Kanal… an einer Zahlen-, MUTE-, SOLO- oder RECORD-Taste, die dunkel bleibt.</translation>
     </message>
     <message>
         <source>Decks 1/3 and 2/4: does the deck warning show?</source>
@@ -5707,6 +5727,14 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     <message>
         <source>Open another Controller Emulator window -- several may be open at once, each bound to its own controller</source>
         <translation>Ein weiteres Fenster Controller-Emulator öffnen -- mehrere können gleichzeitig offen sein, jedes an seinen eigenen Controller gebunden</translation>
+    </message>
+    <message>
+        <source>Name a Controller&apos;s C&amp;olours...</source>
+        <translation>&amp;Farben eines Controllers benennen...</translation>
+    </message>
+    <message>
+        <source>Light a pad grid with one value per pad and name the colours you see, a page at a time.</source>
+        <translation>Ein Pad-Raster mit einem Wert pro Pad leuchten lassen und die gesehenen Farben benennen, Seite für Seite.</translation>
     </message>
     <message>
         <source>Check a Serato &amp;Export...</source>
@@ -10154,6 +10182,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>{done}/{total} · {ok} ok · {bad} Abweichung(en)</translation>
     </message>
     <message>
+        <source>Watch the controller: each framed control lights in turn, then all of them in each colour named.</source>
+        <translation>Beobachten Sie den Controller: Jedes umrahmte Bedienelement leuchtet nacheinander, dann alle zusammen in jeder benannten Farbe.</translation>
+    </message>
+    <message>
         <source>{total} controls · {verified} verified · {mismatch} to look at · {untested} never tested · {leds} with a verified LED</source>
         <translation>{total} Bedienelemente · {verified} geprüft · {mismatch} anzusehen · {untested} nie getestet · {leds} mit geprüfter LED</translation>
     </message>
@@ -10254,6 +10286,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Die ganze Kategorie auf einmal leuchten lassen, jede Leuchte mit einem anderen Wert, und die gesehenen Farben benennen</translation>
     </message>
     <message>
+        <source>Colours</source>
+        <translation>Farben</translation>
+    </message>
+    <message>
         <source>Control</source>
         <translation>Bedienelement</translation>
     </message>
@@ -10352,10 +10388,6 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Noted: nothing lit for {name}.</source>
         <translation>Notiert: Für {name} hat nichts geleuchtet.</translation>
-    </message>
-    <message>
-        <source>Watch the controller: each framed control should light in turn, in each colour named.</source>
-        <translation>Beobachten Sie den Controller: Jedes umrahmte Bedienelement sollte nacheinander leuchten, in jeder benannten Farbe.</translation>
     </message>
     <message>
         <source>Watch the controller: each framed control should light in turn.</source>

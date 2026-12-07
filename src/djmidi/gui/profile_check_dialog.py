@@ -277,6 +277,12 @@ class ProfileCheckDialog(QDialog):
         form.addRow(self.tr("Send to"), self.output_combo)
         form.addRow(self.tr("Category"), self.light_section_combo)
         form.addRow("", self.upper_decks_box)
+        self.chart_button = QPushButton(self.tr("Colour chart…"))
+        self.chart_button.setToolTip(
+            self.tr("Light the whole category at once, each light on another value, and name the colours you see")
+        )
+        self.chart_button.clicked.connect(lambda: self.open_colour_chart())
+        form.addRow(self.tr("Colours"), self.chart_button)
         self.light_prompt = QLabel(self.tr("Click Light the next one."))
         self.light_prompt.setWordWrap(True)
         font = self.light_prompt.font()
@@ -315,20 +321,15 @@ class ProfileCheckDialog(QDialog):
         self.show_yes_button.clicked.connect(lambda: self._light_show_answer(True))
         self.show_no_button = QPushButton(self.tr("Some didn't"))
         self.show_no_button.clicked.connect(lambda: self._light_show_answer(False))
-        self.chart_button = QPushButton(self.tr("Colour chart…"))
-        self.chart_button.setToolTip(
-            self.tr("Light the whole category at once, each light on another value, and name the colours you see")
-        )
-        self.chart_button.clicked.connect(lambda: self.open_colour_chart())
         show_row = QHBoxLayout()
-        for button in (self.show_button, self.show_yes_button, self.show_no_button, self.chart_button):
+        for button in (self.show_button, self.show_yes_button, self.show_no_button):
             show_row.addWidget(button)
         show_row.addStretch(1)
         self._light_features: list = []
         self._light_index = -1
         self._show_timer = QTimer(self, timeout=self._light_show_step)
         self._show_index = -1
-        self._show_steps: list[tuple] = []
+        self._show_steps: list[list[tuple]] = []
 
         layout = QVBoxLayout(page)
         layout.addWidget(intro)
@@ -706,6 +707,10 @@ class ProfileCheckDialog(QDialog):
             by_section.setdefault(feature.section, []).append(feature)
         return max(by_section.values(), key=len, default=[])
 
+    def show_lights(self) -> None:
+        """The Lights tab in front (Tests → Name a Controller's Colours)."""
+        self.tabs.setCurrentIndex(1)
+
     def open_colour_chart(self) -> bool:
         from djmidi.gui.colour_chart_dialog import ColourChartDialog
 
@@ -746,34 +751,44 @@ class ProfileCheckDialog(QDialog):
         self._update_light_buttons(asking=False)
         self._show_index = -1
         self._show_steps = self._light_show_steps()
-        coloured = any(len(feature.led.colours) > 1 for feature, _value in self._show_steps)
+        coloured = any(len(step) > 1 for step in self._show_steps)
         self.light_prompt.setText(
-            self.tr("Watch the controller: each framed control should light in turn, in each colour named.")
+            self.tr("Watch the controller: each framed control lights in turn, then all of them in each colour named.")
             if coloured
             else self.tr("Watch the controller: each framed control should light in turn.")
         )
         self._show_timer.start(LIGHT_SHOW_STEP_MS)
 
-    def _light_show_steps(self) -> list[tuple]:
-        """(feature, value) steps: each light in each colour named in the probe (as saved now), else on."""
+    def _light_show_steps(self) -> list[list[tuple]]:
+        """Steps of (feature, value) lit together: each light alone, then, when colours were named
+        (as saved now), every light that has a colour in that colour at once, each colour once."""
         current = {feature.id: feature for feature in features_for(self.controller)}
-        steps = []
+        lights = []
         for asked in self._light_features:
             feature = current.get(asked.id, asked)
-            if feature.led is None:
-                feature = asked
-            values = [value for value, _name in feature.led.colours] or [feature.led.on_value]
-            steps.extend((feature, value) for value in values)
+            lights.append(feature if feature.led is not None else asked)
+        steps: list[list[tuple]] = [[(feature, feature.led.on_value)] for feature in lights]
+        names: list[str] = []
+        for feature in lights:
+            for _value, name in feature.led.colours:
+                if name not in names:
+                    names.append(name)
+        for name in names:
+            together = []
+            for feature in lights:
+                value = next((v for v, n in feature.led.colours if n == name), None)
+                if value is not None:
+                    together.append((feature, value))
+            steps.append(together)
         return steps
 
     def _light_show_step(self) -> None:
         steps = self._show_steps
         if 0 <= self._show_index < len(steps):
-            feature = steps[self._show_index][0]
-            following = steps[self._show_index + 1][0] if self._show_index + 1 < len(steps) else None
-            # The same light in its next colour: no need to switch it off between.
-            if following is None or following.id != feature.id:
-                self._send(feature.led.channel, feature.led.note, feature.led.off_value)
+            following = {f.id for f, _v in steps[self._show_index + 1]} if self._show_index + 1 < len(steps) else set()
+            for feature, _value in steps[self._show_index]:
+                if feature.id not in following:  # still lit in the next step: no need to switch it off
+                    self._send(feature.led.channel, feature.led.note, feature.led.off_value)
         self._show_index += 1
         if self._show_index >= len(steps):
             self._show_timer.stop()
@@ -782,10 +797,12 @@ class ProfileCheckDialog(QDialog):
             self.show_yes_button.setEnabled(True)
             self.show_no_button.setEnabled(True)
             return
-        feature, value = steps[self._show_index]
-        self.light_photo.frame((feature.name,), ASKED)
-        if not self._send(feature.led.channel, feature.led.note, value):
-            self._show_timer.stop()
+        step = steps[self._show_index]
+        self.light_photo.frame(tuple(feature.name for feature, _value in step), ASKED)
+        for feature, value in step:
+            if not self._send(feature.led.channel, feature.led.note, value):
+                self._show_timer.stop()
+                return
 
     def _light_show_answer(self, every_one: bool) -> None:
         self.show_yes_button.setEnabled(False)

@@ -173,6 +173,7 @@ from djmidi.hardware_session import (
     SESSION_FILE_NAME,
     TOOL_ANALYSE_SET,
     TOOL_ATELIER,
+    TOOL_COLOUR_CHART,
     TOOL_MACROS,
     TOOL_PROFILE_CHECK,
     TOOL_RECORD_SET,
@@ -1187,6 +1188,9 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             ("_tests_profile_check_action", self.tr("Check a &Controller..."),
              self.tr("Press each control and answer for each light, to verify a controller's profile."),
              lambda: self.open_profile_check()),
+            ("_tests_colour_chart_action", self.tr("Name a Controller's C&olours..."),
+             self.tr("Light a pad grid with one value per pad and name the colours you see, a page at a time."),
+             lambda: self.open_colour_chart()),
             ("_serato_learn_action", self.tr("&Serato MIDI Learn..."),
              self.tr("Teach Serato the notes this app's macros send on the IAC bus, one function at a time."),
              lambda: self.open_serato_learn()),
@@ -1297,6 +1301,8 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             self._on_manage_macros()
         elif tool == TOOL_STARTUP_CHECK:
             self.open_startup_check()
+        elif tool == TOOL_COLOUR_CHART:
+            self.open_colour_chart(controller or None)
 
     def _show_helpful_notes(self) -> None:
         self.helpful_notes_dialog.show()
@@ -2553,6 +2559,14 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         dialog.destroyed.connect(lambda _obj=None: setattr(self, "_mixxx_export_dialog", None))
         self._mixxx_export_dialog = dialog
         dialog.show()
+        return dialog
+
+    def open_colour_chart(self, controller: str | None = None) -> ProfileCheckDialog:
+        """Tests → Name a Controller's Colours…: Check a Controller on its Lights tab, the colour
+        chart opened at once (on the controller plugged in, else the one picked)."""
+        dialog = self.open_profile_check(controller)
+        dialog.show_lights()
+        QTimer.singleShot(0, dialog.open_colour_chart)
         return dialog
 
     def open_profile_check(self, controller: str | None = None) -> ProfileCheckDialog:

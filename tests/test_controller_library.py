@@ -272,7 +272,7 @@ def test_a_sweep_stops_at_the_end_and_when_the_probe_closes():
     assert not probe.sweeping and not probe._sweep_timer.isActive()
 
 
-def test_the_light_show_plays_each_colour_named():
+def test_the_light_show_plays_each_light_then_each_colour_named():
     from djmidi.atelier.led_data import LedRecord, save_led_record
     from djmidi.gui.profile_check_dialog import ProfileCheckDialog
 
@@ -281,19 +281,26 @@ def test_the_light_show_plays_each_colour_named():
     dialog = ProfileCheckDialog(
         [NAME], ["TEST"], initial=NAME, output_ports=["OUT"], sender=lambda **message: sent.append(message)
     )
-    first, second = dialog._light_features[:2]
-    # colours named after the list was built: the show reads them as saved now
-    save_led_record(NAME, LedRecord(first.id, first.led.channel, first.led.note, colours={5: "red", 9: "blue"}))
+    lights = dialog._light_features
+    first, second = lights[:2]
+    # colours named after the list was built: the show reads them as saved now; "red" twice counts once
+    one, two = first.led, second.led
+    save_led_record(NAME, LedRecord(first.id, one.channel, one.note, colours={5: "red", 6: "red", 9: "blue"}))
+    save_led_record(NAME, LedRecord(second.id, two.channel, two.note, colours={9: "blue"}))
     dialog.play_light_show()
-    assert "each colour" in dialog.light_prompt.text()
-    for _ in range(3):
+    assert "each colour named" in dialog.light_prompt.text()
+    steps = dialog._show_steps
+    assert len(steps) == len(lights) + 2  # each light alone, then red, then blue
+    assert [(f.id, v) for f, v in steps[-2]] == [(first.id, 5)]
+    assert [(f.id, v) for f, v in steps[-1]] == [(first.id, 9), (second.id, 9)]
+    for _ in range(len(steps) + 1):
         dialog._light_show_step()
     lit = [(m["channel_1_based"], m["data1"], m["data2"]) for m in sent]
-    # red, then blue without going dark between, then dark, then the next light at its on value
-    one, two = first.led, second.led
-    assert lit == [(one.channel, one.note, 5), (one.channel, one.note, 9), (one.channel, one.note, 0),
-                   (two.channel, two.note, 127)]
-    dialog._show_timer.stop()
+    assert lit[:3] == [(one.channel, one.note, 127), (one.channel, one.note, 0), (two.channel, two.note, 127)]
+    # red then blue: the first light stays lit from one colour to the next, then everything goes dark
+    assert lit[-5:] == [(one.channel, one.note, 5), (one.channel, one.note, 9), (two.channel, two.note, 9),
+                        (one.channel, one.note, 0), (two.channel, two.note, 0)]
+    assert dialog.show_yes_button.isEnabled()
     dialog.close()
 
 
@@ -328,6 +335,8 @@ def test_the_colour_chart_names_many_colours_at_once():
         dialog.page = 3
         dialog.show_page(3)
         assert dialog.boxes[-1].placeholderText() == "value 127"
+        dialog.on_spin.setValue(0)  # this unit lights on 0 and goes dark on 127
+        dialog.off_spin.setValue(127)
         assert dialog.save() == 32
         return QDialog.DialogCode.Accepted
 
@@ -339,6 +348,15 @@ def test_the_colour_chart_names_many_colours_at_once():
     leds = load_led_data(lc1)
     assert len(leds) == 32 and leds[grid[7].id].colours == {1: "red", 32: "dim red"}
     assert leds[grid[0].id].channel == grid[0].led.channel and leds[grid[0].id].source.startswith("colour chart")
-    assert [m["data2"] for m in sent[-32:]] == [0] * 32  # closing turns the grid off
+    assert (leds[grid[0].id].on_value, leds[grid[0].id].off_value) == (0, 127)
+    assert [m["data2"] for m in sent[-32:]] == [127] * 32  # closing turns the grid off, with its off value
     assert "2 colours saved for 32 lights" in dialog.status.text()
     dialog.close()
+
+    from djmidi.gui.colour_chart_dialog import ColourChartDialog
+
+    again = ColourChartDialog(lc1, grid, ["CMD LC-1"], sender=lambda **m: sent.append(m))
+    assert again.names == {1: "red", 32: "dim red"} and (again.on_spin.value(), again.off_spin.value()) == (0, 127)
+    again.show_page(0)
+    assert again.boxes[1].text() == "red"  # named before: back in its box
+    again.reject()

@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QLineEdit,
     QPushButton,
+    QSpinBox,
     QVBoxLayout,
     QWidget,
 )
@@ -61,7 +62,15 @@ class ColourChartDialog(QDialog):
         self.controller = controller
         self.features = [feature for feature in features if feature.led is not None]
         self._sender = sender or send_midi_message
-        self.names: dict[int, str] = {}  # value -> colour seen
+        known = load_led_data(controller)
+        # value -> colour seen: what was named before comes back, to finish or fix it
+        self.names: dict[int, str] = {}
+        for feature in self.features:
+            record = known.get(feature.id)
+            if record is not None:
+                self.names.update(record.colours)
+        first = known.get(self.features[0].id) if self.features else None
+        led = self.features[0].led if self.features else None
         self.page = 0
         self._values: list[int | None] = []
 
@@ -78,6 +87,19 @@ class ColourChartDialog(QDialog):
         port_row = QHBoxLayout()
         port_row.addWidget(QLabel(self.tr("Send to")))
         port_row.addWidget(self.port_combo, 1)
+        # Some controllers light on 0 and go dark on 127: what the DJ saw, for every light of the chart.
+        self.on_spin = QSpinBox()
+        self.on_spin.setRange(0, LAST_VALUE)
+        self.on_spin.setValue(first.on_value if first else led.on_value if led else 127)
+        self.on_spin.setToolTip(self.tr("The value that lights a light (Send this value on one pad tells)"))
+        self.off_spin = QSpinBox()
+        self.off_spin.setRange(0, LAST_VALUE)
+        self.off_spin.setValue(first.off_value if first else led.off_value if led else 0)
+        self.off_spin.setToolTip(self.tr("The value that turns a light off"))
+        port_row.addWidget(QLabel(self.tr("On value")))
+        port_row.addWidget(self.on_spin)
+        port_row.addWidget(QLabel(self.tr("Off value")))
+        port_row.addWidget(self.off_spin)
 
         self.page_label = QLabel()
         self.previous_button = QPushButton(self.tr("Previous page"))
@@ -148,7 +170,7 @@ class ColourChartDialog(QDialog):
             box.setPlaceholderText(self.tr("value {value}").format(value=value) if value is not None else "")
             box.setText(self.names.get(value, "") if value is not None else "")
             led = feature.led
-            sent = self._send(led.channel, led.note, value if value is not None else led.off_value) and sent
+            sent = self._send(led.channel, led.note, value if value is not None else self.off_spin.value()) and sent
         last = max(value for value in self._values if value is not None)
         self.page_label.setText(
             self.tr("Values {first}-{last} · page {page} of {pages}").format(
@@ -179,7 +201,7 @@ class ColourChartDialog(QDialog):
         if not self.port_combo.currentText().strip():
             return
         for feature in self.features:
-            self._send(feature.led.channel, feature.led.note, feature.led.off_value)
+            self._send(feature.led.channel, feature.led.note, self.off_spin.value())
 
     # --- saving -------------------------------------------------------------------
 
@@ -190,14 +212,14 @@ class ColourChartDialog(QDialog):
     def save(self) -> int:
         """The colours named go to every light of the chart; returns how many lights were saved."""
         colours = self.colours()
-        if not colours:
+        if not colours and self.on_spin.value() == self.features[0].led.on_value:
             self.status_label.setText(self.tr("No colour typed yet."))
             return 0
         known = load_led_data(self.controller)
+        on, off = self.on_spin.value(), self.off_spin.value()
         for feature in self.features:
             led = known.get(feature.id)
             channel, note = (led.channel, led.note) if led else (feature.led.channel, feature.led.note)
-            on, off = (led.on_value, led.off_value) if led else (feature.led.on_value, feature.led.off_value)
             save_led_record(
                 self.controller,
                 LedRecord(feature.id, channel, note, on, off, colours, f"colour chart {today()}"),

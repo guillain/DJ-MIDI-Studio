@@ -72,6 +72,7 @@ TOOL_ANALYSE_SET = "analyse-set"
 TOOL_ATELIER = "atelier"
 TOOL_MACROS = "macros"
 TOOL_STARTUP_CHECK = "startup-check"
+TOOL_COLOUR_CHART = "colour-chart"
 TOOLS = {
     TOOL_PROFILE_CHECK: QT_TRANSLATE_NOOP("HardwareSession", "Open Check a Controller"),
     TOOL_SERATO_LEARN: QT_TRANSLATE_NOOP("HardwareSession", "Open Serato MIDI Learn"),
@@ -80,6 +81,7 @@ TOOLS = {
     TOOL_ATELIER: QT_TRANSLATE_NOOP("HardwareSession", "Open the Studio tab"),
     TOOL_MACROS: QT_TRANSLATE_NOOP("HardwareSession", "Open the macros"),
     TOOL_STARTUP_CHECK: QT_TRANSLATE_NOOP("HardwareSession", "Open the Startup Check"),
+    TOOL_COLOUR_CHART: QT_TRANSLATE_NOOP("HardwareSession", "Open the colour chart"),
 }
 
 
@@ -244,14 +246,14 @@ CHECKS: tuple[Check, ...] = (
         QT_TRANSLATE_NOOP("HardwareSession", "CMD LC-1: name the grid's colours"),
         QT_TRANSLATE_NOOP(
             "HardwareSession",
-            "Open Check a Controller, pick Behringer CMD LC-1 and its Lights tab, then Colour chart…: the 32 "
-            "grid pads light at once, each on another value. Type the colour each pad shows, Next page up to "
-            "value 127, then Save. Play the light show: each pad should show every colour named. Also try "
-            "Colours or other channel… on a number, MUTE, SOLO or RECORD button that stays dark.",
+            "Open the colour chart: the 32 grid pads light at once, each on another value. Type the colour each "
+            "pad shows (\"blinking\" too), Next page up to value 127, then Save. Then Play the light show: each "
+            "pad alone, then the whole grid in each colour named. Also try Colours or other channel… on a "
+            "number, MUTE, SOLO or RECORD button that stays dark.",
         ),
         "#589",
         controller="Behringer CMD LC-1",
-        tool=TOOL_PROFILE_CHECK,
+        tool=TOOL_COLOUR_CHART,
     ),
     Check(
         "startup-buttons",
