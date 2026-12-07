@@ -101,7 +101,15 @@ button sends, so the app never takes a light for granted:
      the app only knows on and off.
    - **`Try every channel`**, for a light that stayed dark: the same note on
      channels 1 to 16 in turn; stop when the control lights.
-   - **`Save`** records the light (channel, values, colours) as verified.
+   - **`Try every note`**, for a light that answers another note than its
+     button: the on value on notes 0 to 127 of the channel, each one dark
+     again before the next. Stop when a light comes on; if another control
+     lit, note which (a controller's light notes can be shifted). Try it with
+     an on value of 127, then 0, then 1.
+   - **`Save`** records the light (channel, note, values, colours) as verified.
+
+   A control answered **`✗ Nothing lit`** is left out of the next checks;
+   tick **`Lights marked as none too`** to look for its light again.
 4. **`Colour chart…`** (next to **`Colours`**, or straight from **Tests →
    Name a Controller's Colours…**) names many colours at once: every light of the
    category (the pad grid) lights together, each on another value, shown in

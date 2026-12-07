@@ -3050,6 +3050,14 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>CMD LC-1: die Farben des Rasters benennen</translation>
     </message>
     <message>
+        <source>CMD LC-1: find the lights of the buttons</source>
+        <translation>CMD LC-1: die Leuchten der Tasten finden</translation>
+    </message>
+    <message>
+        <source>The number, MUTE, SOLO and RECORD buttons have lights, but none answered on its own note with 0 or 127. In Check a Controller → Lights, tick Lights marked as none too, light button 1 and open Colours or other channel…, On value 0, Off value 127. 1) Try every value. 2) Try every note, with On value 127, then 0, then 1. 3) When something lights, stop and write down the note and which control lit (maybe another one: the notes may be shifted). Do the same for button 5, MUTE 1, SOLO 1 and RECORD 1, then check the rule found on the last button of each row. Save each light found.</source>
+        <translation>Die Zahlen-, MUTE-, SOLO- und RECORD-Tasten haben Leuchten, aber keine antwortete auf ihrer eigenen Note mit 0 oder 127. Kreuzen Sie in Controller prüfen → Leuchten Auch als ohne Leuchte markierte an, lassen Sie Taste 1 leuchten und öffnen Sie Farben oder anderer Kanal…, Wert für an 0, Wert für aus 127. 1) Jeden Wert probieren. 2) Jede Note probieren, mit Wert für an 127, dann 0, dann 1. 3) Wenn etwas leuchtet, anhalten und die Note und das leuchtende Bedienelement notieren (vielleicht ein anderes: die Noten können verschoben sein). Ebenso für Taste 5, MUTE 1, SOLO 1 und RECORD 1, dann die gefundene Regel an der letzten Taste jeder Reihe prüfen. Jede gefundene Leuchte speichern.</translation>
+    </message>
+    <message>
         <source>Startup Check: each button opens its tool</source>
         <translation>Startprüfung: jede Schaltfläche öffnet ihr Werkzeug</translation>
     </message>
@@ -4285,6 +4293,14 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Sendet den Wert für an nacheinander auf den Kanälen 1 bis 16: Halten Sie an, wenn das Bedienelement leuchtet</translation>
     </message>
     <message>
+        <source>Try every note</source>
+        <translation>Jede Note probieren</translation>
+    </message>
+    <message>
+        <source>Sends the on value on notes 0 to 127 of this channel in turn: stop when a light comes on</source>
+        <translation>Sendet den Wert für an nacheinander auf den Noten 0 bis 127 dieses Kanals: Halten Sie an, wenn eine Leuchte angeht</translation>
+    </message>
+    <message>
         <source>e.g. red, dim blue</source>
         <translation>z. B. rot, schwaches Blau</translation>
     </message>
@@ -4345,8 +4361,16 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Alle Werte probiert. Geben Sie eine gesehene Farbe ein, stellen Sie ihren Wert ein und klicken Sie auf Diesen Wert benennen.</translation>
     </message>
     <message>
+        <source>Every note tried with value {value}. Try another on value (0, 1, 127).</source>
+        <translation>Alle Noten mit Wert {value} probiert. Probieren Sie einen anderen Wert für an (0, 1, 127).</translation>
+    </message>
+    <message>
         <source>Every channel tried and nothing kept: this control may have no light of its own.</source>
         <translation>Alle Kanäle probiert, keiner behalten: Dieses Bedienelement hat vielleicht kein eigenes Licht.</translation>
+    </message>
+    <message>
+        <source>Stopped at note {note}: if this control lit, Save keeps note {note} for its light; if another one lit, note which (the notes may be shifted).</source>
+        <translation>Bei Note {note} angehalten: Wenn dieses Bedienelement leuchtete, behält Speichern Note {note} für seine Leuchte; wenn ein anderes leuchtete, notieren Sie welches (die Noten können verschoben sein).</translation>
     </message>
     <message>
         <source>Stopped at value {value}: type the colour you see and click Name this value.</source>
@@ -10304,6 +10328,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Colour chart…</source>
         <translation>Farbtafel…</translation>
+    </message>
+    <message>
+        <source>Lights marked as none too</source>
+        <translation>Auch als ohne Leuchte markierte</translation>
+    </message>
+    <message>
+        <source>Ask again the controls answered Nothing lit, to look for their light</source>
+        <translation>Die mit Nichts leuchtete beantworteten Bedienelemente erneut abfragen, um ihre Leuchte zu suchen</translation>
     </message>
     <message>
         <source>Light the whole category at once, each light on another value, and name the colours you see</source>

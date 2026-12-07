@@ -106,9 +106,15 @@ class LedProbeDialog(QDialog):
             self.tr("Sends the on value on channels 1 to 16 in turn: stop when the control lights")
         )
         self.sweep_channels_button.clicked.connect(lambda: self.sweep("channel"))
+        self.sweep_notes_button = QPushButton(self.tr("Try every note"))
+        self.sweep_notes_button.setToolTip(
+            self.tr("Sends the on value on notes 0 to 127 of this channel in turn: stop when a light comes on")
+        )
+        self.sweep_notes_button.clicked.connect(lambda: self.sweep("note"))
         sweep_row = QHBoxLayout()
         sweep_row.addWidget(self.sweep_values_button)
         sweep_row.addWidget(self.sweep_channels_button)
+        sweep_row.addWidget(self.sweep_notes_button)
         sweep_row.addStretch(1)
         self.sweeping = ""  # "value" or "channel" while trying them all
         self._sweep_timer = QTimer(self, interval=SWEEP_MS, timeout=self._sweep_step)
@@ -185,13 +191,17 @@ class LedProbeDialog(QDialog):
             self.stop_sweep()
             return
         self.sweeping = kind
-        button = self.sweep_values_button if kind == "value" else self.sweep_channels_button
-        other = self.sweep_channels_button if kind == "value" else self.sweep_values_button
-        button.setText(self.tr("■ Stop: I see it"))
-        other.setEnabled(False)
+        for name, button in self._sweep_buttons().items():
+            if name == kind:
+                button.setText(self.tr("■ Stop: I see it"))
+            else:
+                button.setEnabled(False)
         if kind == "value":
             self.value_spin.setValue(1)
             sent = self.send(1)
+        elif kind == "note":
+            self.note_spin.setValue(0)
+            sent = self.send(self.on_spin.value())
         else:
             self.channel_spin.setValue(1)
             sent = self.send(self.on_spin.value())
@@ -208,12 +218,12 @@ class LedProbeDialog(QDialog):
             self.value_spin.setValue(self.value_spin.value() + 1)
             sent = self.send(self.value_spin.value())
         else:
-            if self.channel_spin.value() >= 16:
-                self.send(self.off_spin.value())
+            spin, last = (self.note_spin, 127) if self.sweeping == "note" else (self.channel_spin, 16)
+            self.send(self.off_spin.value())  # the address just tried goes dark first
+            if spin.value() >= last:
                 self.stop_sweep(finished=True)
                 return
-            self.send(self.off_spin.value())  # the channel just tried goes dark first
-            self.channel_spin.setValue(self.channel_spin.value() + 1)
+            spin.setValue(spin.value() + 1)
             sent = self.send(self.on_spin.value())
         if not sent:
             self.stop_sweep()
@@ -223,13 +233,25 @@ class LedProbeDialog(QDialog):
         self._sweep_timer.stop()
         self.sweep_values_button.setText(self.tr("Try every value"))
         self.sweep_channels_button.setText(self.tr("Try every channel"))
-        self.sweep_values_button.setEnabled(True)
-        self.sweep_channels_button.setEnabled(True)
+        self.sweep_notes_button.setText(self.tr("Try every note"))
+        for button in self._sweep_buttons().values():
+            button.setEnabled(True)
         if finished:
             self.status_label.setText(
                 self.tr("Every value tried. Type a colour you saw, set its value and click Name this value.")
                 if kind == "value"
+                else self.tr("Every note tried with value {value}. Try another on value (0, 1, 127).").format(
+                    value=self.on_spin.value()
+                )
+                if kind == "note"
                 else self.tr("Every channel tried and nothing kept: this control may have no light of its own.")
+            )
+        elif kind == "note":
+            self.status_label.setText(
+                self.tr(
+                    "Stopped at note {note}: if this control lit, Save keeps note {note} for its light; if another "
+                    "one lit, note which (the notes may be shifted)."
+                ).format(note=self.note_spin.value())
             )
         elif kind == "value":
             self.status_label.setText(
@@ -243,6 +265,9 @@ class LedProbeDialog(QDialog):
                     channel=self.channel_spin.value()
                 )
             )
+
+    def _sweep_buttons(self) -> dict[str, QPushButton]:
+        return {"value": self.sweep_values_button, "channel": self.sweep_channels_button, "note": self.sweep_notes_button}
 
     def done(self, result: int) -> None:
         if self.sweeping:

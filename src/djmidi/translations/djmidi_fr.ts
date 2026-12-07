@@ -3050,6 +3050,14 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>CMD LC-1 : nommer les couleurs de la grille</translation>
     </message>
     <message>
+        <source>CMD LC-1: find the lights of the buttons</source>
+        <translation>CMD LC-1 : trouver les lumières des boutons</translation>
+    </message>
+    <message>
+        <source>The number, MUTE, SOLO and RECORD buttons have lights, but none answered on its own note with 0 or 127. In Check a Controller → Lights, tick Lights marked as none too, light button 1 and open Colours or other channel…, On value 0, Off value 127. 1) Try every value. 2) Try every note, with On value 127, then 0, then 1. 3) When something lights, stop and write down the note and which control lit (maybe another one: the notes may be shifted). Do the same for button 5, MUTE 1, SOLO 1 and RECORD 1, then check the rule found on the last button of each row. Save each light found.</source>
+        <translation>Les boutons numérotés, MUTE, SOLO et RECORD ont des lumières, mais aucune n&apos;a répondu sur sa propre note avec 0 ou 127. Dans Vérifier un contrôleur → Lumières, cochez Lumières marquées sans lumière aussi, allumez le bouton 1 et ouvrez Couleurs ou autre canal…, Valeur allumée 0, Valeur éteinte 127. 1) Essayer chaque valeur. 2) Essayer chaque note, avec la valeur allumée 127, puis 0, puis 1. 3) Quand quelque chose s&apos;allume, arrêtez et notez la note et la commande allumée (peut-être une autre : les notes peuvent être décalées). Faites de même pour le bouton 5, MUTE 1, SOLO 1 et RECORD 1, puis vérifiez la règle trouvée sur le dernier bouton de chaque ligne. Enregistrez chaque lumière trouvée.</translation>
+    </message>
+    <message>
         <source>Startup Check: each button opens its tool</source>
         <translation>Bilan de démarrage : chaque bouton ouvre son outil</translation>
     </message>
@@ -4285,6 +4293,14 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Envoie la valeur allumée sur les canaux 1 à 16 tour à tour : arrêtez quand la commande s&apos;allume</translation>
     </message>
     <message>
+        <source>Try every note</source>
+        <translation>Essayer chaque note</translation>
+    </message>
+    <message>
+        <source>Sends the on value on notes 0 to 127 of this channel in turn: stop when a light comes on</source>
+        <translation>Envoie la valeur allumée sur les notes 0 à 127 de ce canal tour à tour : arrêtez quand une lumière s&apos;allume</translation>
+    </message>
+    <message>
         <source>e.g. red, dim blue</source>
         <translation>par ex. rouge, bleu faible</translation>
     </message>
@@ -4345,8 +4361,16 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Toutes les valeurs essayées. Tapez une couleur vue, réglez sa valeur et cliquez sur Nommer cette valeur.</translation>
     </message>
     <message>
+        <source>Every note tried with value {value}. Try another on value (0, 1, 127).</source>
+        <translation>Toutes les notes essayées avec la valeur {value}. Essayez une autre valeur allumée (0, 1, 127).</translation>
+    </message>
+    <message>
         <source>Every channel tried and nothing kept: this control may have no light of its own.</source>
         <translation>Tous les canaux essayés, aucun retenu : cette commande n&apos;a peut-être pas de lumière à elle.</translation>
+    </message>
+    <message>
+        <source>Stopped at note {note}: if this control lit, Save keeps note {note} for its light; if another one lit, note which (the notes may be shifted).</source>
+        <translation>Arrêté à la note {note} : si cette commande s&apos;est allumée, Enregistrer garde la note {note} pour sa lumière ; si c&apos;en est une autre, notez laquelle (les notes peuvent être décalées).</translation>
     </message>
     <message>
         <source>Stopped at value {value}: type the colour you see and click Name this value.</source>
@@ -10304,6 +10328,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Colour chart…</source>
         <translation>Nuancier…</translation>
+    </message>
+    <message>
+        <source>Lights marked as none too</source>
+        <translation>Lumières marquées sans lumière aussi</translation>
+    </message>
+    <message>
+        <source>Ask again the controls answered Nothing lit, to look for their light</source>
+        <translation>Redemander les commandes répondues Rien ne s&apos;est allumé, pour chercher leur lumière</translation>
     </message>
     <message>
         <source>Light the whole category at once, each light on another value, and name the colours you see</source>
