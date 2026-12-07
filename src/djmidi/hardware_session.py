@@ -256,6 +256,22 @@ CHECKS: tuple[Check, ...] = (
         tool=TOOL_COLOUR_CHART,
     ),
     Check(
+        "lc1-button-lights",
+        QT_TRANSLATE_NOOP("HardwareSession", "CMD LC-1: find the lights of the buttons"),
+        QT_TRANSLATE_NOOP(
+            "HardwareSession",
+            "The number, MUTE, SOLO and RECORD buttons have lights, but none answered on its own note with 0 or "
+            "127. In Check a Controller → Lights, tick Lights marked as none too, light button 1 and open "
+            "Colours or other channel…, On value 0, Off value 127. 1) Try every value. 2) Try every note, with "
+            "On value 127, then 0, then 1. 3) When something lights, stop and write down the note and which "
+            "control lit (maybe another one: the notes may be shifted). Do the same for button 5, MUTE 1, SOLO 1 "
+            "and RECORD 1, then check the rule found on the last button of each row. Save each light found.",
+        ),
+        "#594",
+        controller="Behringer CMD LC-1",
+        tool=TOOL_PROFILE_CHECK,
+    ),
+    Check(
         "startup-buttons",
         QT_TRANSLATE_NOOP("HardwareSession", "Startup Check: each button opens its tool"),
         QT_TRANSLATE_NOOP(

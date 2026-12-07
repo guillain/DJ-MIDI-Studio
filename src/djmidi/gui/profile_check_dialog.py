@@ -274,10 +274,14 @@ class ProfileCheckDialog(QDialog):
             self.tr("Decks 3 and 4 usually light the same buttons as decks 1 and 2, once switched to them")
         )
         self.upper_decks_box.toggled.connect(self._reset_lights)
+        self.dark_box = QCheckBox(self.tr("Lights marked as none too"))
+        self.dark_box.setToolTip(self.tr("Ask again the controls answered Nothing lit, to look for their light"))
+        self.dark_box.toggled.connect(self._reset_lights)
         form = QFormLayout()
         form.addRow(self.tr("Send to"), self.output_combo)
         form.addRow(self.tr("Category"), self.light_section_combo)
         form.addRow("", self.upper_decks_box)
+        form.addRow("", self.dark_box)
         self.chart_button = QPushButton(self.tr("Colour chart…"))
         self.chart_button.setToolTip(
             self.tr("Light the whole category at once, each light on another value, and name the colours you see")
@@ -584,6 +588,8 @@ class ProfileCheckDialog(QDialog):
         section = self.light_section_combo.currentData() or ""
         controller = self.controller
         features = features_for(controller) if controller in catalog.CONTROLLER_NAMES else ()
+        if self.dark_box.isChecked():
+            features = with_dark_lights(controller, features)
         self._light_features = light_candidates(
             [feature for feature in features if not section or feature.section == section],
             upper_decks=self.upper_decks_box.isChecked(),
@@ -948,6 +954,26 @@ class ProfileCheckDialog(QDialog):
         self._show_timer.stop()
         self._light_off()
         super().done(result)
+
+
+def with_dark_lights(controller: str, features) -> list:
+    """`features`, those checked dark given back the address that was tried, to look for their light again."""
+    import dataclasses
+
+    from djmidi.atelier.features import LedOutput
+    from djmidi.atelier.led_data import load_led_data
+
+    dark = {record.feature_id: record for record in load_led_data(controller).values() if record.dark}
+    return [
+        dataclasses.replace(
+            feature,
+            led=LedOutput(channel=dark[feature.id].channel, note=dark[feature.id].note,
+                          on_value=dark[feature.id].on_value, off_value=dark[feature.id].off_value),
+        )
+        if feature.led is None and feature.id in dark
+        else feature
+        for feature in features
+    ]
 
 
 def controller_output(controller: str, ports) -> str | None:

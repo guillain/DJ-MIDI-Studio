@@ -419,3 +419,42 @@ def test_nothing_lit_is_saved_and_the_light_show_leaves_it_out():
     row = next(r for r in lib.audit_controls(NAME) if r.dark)
     assert row.leds == 1  # the same control on deck 2 still has its light
     dialog.close()
+
+
+def test_a_hidden_light_is_looked_for_on_every_note_and_dark_ones_can_be_asked_again():
+    from djmidi.atelier import feature_by_id
+    from djmidi.gui.led_probe_dialog import LedProbeDialog
+    from djmidi.gui.profile_check_dialog import ProfileCheckDialog
+
+    catalog.set_enabled_plugin_ids(None)
+    sent = []
+    probe = LedProbeDialog(feature_by_id("DDJ-XP2", "deck.beat-sync@1"), ["OUT"], sender=lambda **m: sent.append(m))
+    probe.on_spin.setValue(0)
+    probe.off_spin.setValue(127)
+    probe.sweep("note")
+    assert not probe.sweep_values_button.isEnabled() and sent[-1]["data1"] == 0 and sent[-1]["data2"] == 0
+    probe._sweep_step()
+    probe._sweep_step()
+    # each note goes dark (127 on this unit) before the next lights
+    assert [(m["data1"], m["data2"]) for m in sent[-4:]] == [(0, 127), (1, 0), (1, 127), (2, 0)]
+    probe.sweep("note")  # stop: I see it
+    assert probe.note_spin.value() == 2 and "note 2" in probe.status_label.text()
+    assert probe.record().note == 2
+    probe.sweep("note")
+    for _ in range(128):  # notes 1 to 127, then the end
+        probe._sweep_step()
+    assert not probe.sweeping and "Every note tried" in probe.status_label.text()
+    probe.reject()
+
+    _register()
+    dialog = ProfileCheckDialog([NAME], ["TEST"], initial=NAME, output_ports=["OUT"], sender=lambda **m: None)
+    count = len(dialog._light_features)
+    dialog.light_next()
+    first = dialog._light_features[0]
+    dialog.nothing_lit()
+    dialog._reset_lights()
+    assert len(dialog._light_features) == count - 1
+    dialog.dark_box.setChecked(True)  # look for its light again
+    again = next(f for f in dialog._light_features if f.id == first.id)
+    assert (again.led.channel, again.led.note) == (first.led.channel, first.led.note)
+    dialog.close()
