@@ -112,7 +112,7 @@ button sends, so the app never takes a light for granted:
    tick **`Lights marked as none too`** to look for its light again.
 4. **`Colour chart…`** (next to **`Colours`**, or straight from **Tests →
    Name a Controller's Colours…**) names many colours at once: every light of the
-   category (the pad grid) lights together, each on another value, shown in
+   category picked in **`Category`** (else the pad grid), those answered **`✗ Nothing lit`** included, lights together, each on another value, shown in
    its box (laid out like the grid). Type the colour each one shows,
    **`Next page`** up to value 127 (4 pages for 32 pads), then **`Save`**:
    the colours go to every light of the chart. Leave a box empty when it is
