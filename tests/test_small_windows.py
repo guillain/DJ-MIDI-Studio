@@ -376,6 +376,12 @@ def _colour_chart():
     return ColourChartDialog("Behringer CMD LC-1", grid, ["CMD LC-1"], sender=lambda **_k: None)
 
 
+def _ring_finder():
+    from djmidi.gui.ring_finder_dialog import RingFinderDialog
+
+    return RingFinderDialog(["CMD LC-1"], sender=lambda **_k: None)
+
+
 def _generate_set():
     from djmidi.gui.generate_set_dialog import GenerateSetDialog
     from djmidi.library.set_prep import SetTrack
@@ -559,6 +565,7 @@ WINDOWS = {
     "macro steps from a controller": _feature_steps,
     "led probe": _led_probe,
     "colour chart": _colour_chart,
+    "ring finder": _ring_finder,
     "duplicates": _duplicates,
     "health report": _health,
     "bulk tags": _bulk_tags,

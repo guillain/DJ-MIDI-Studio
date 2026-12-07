@@ -574,3 +574,44 @@ def test_nothing_lit_tries_other_values_before_saving_no_light():
     dialog.nothing_lit()  # every value tried: no light
     assert load_led_data(NAME)[second.id].dark
     dialog.close()
+
+
+def test_a_knob_turned_finds_its_ring_and_the_knobs_next_to_it():
+    from PySide6.QtWidgets import QDialog
+
+    from djmidi.atelier.led_data import RING_LED, rings
+    from djmidi.gui.profile_check_dialog import ProfileCheckDialog
+    from djmidi.midi_io import MidiEvent
+
+    _register()
+    sent = []
+
+    def finder_session(finder):
+        assert dialog._ring_finder is finder
+        knob = MidiEvent("in", "8", "Control Change", "16", "65", 0.0, "CMD LC-1")
+        assert dialog.feed_event(knob)  # the dialog is not running a check: the finder takes it
+        assert (finder.channel_spin.value(), finder.cc_spin.value()) == (8, 16) and "CC 16" in finder.prompt.text()
+        finder.knobs_spin.setValue(8)
+        finder.positions_spin.setValue(3)
+        finder.name_edit.setText("Encoder")
+        finder.go_round()
+        finder._round_step()
+        finder._round_step()
+        finder._round_step()  # past the last LED: stops
+        assert not finder._timer.isActive() and "go round" in finder.status_label.text()
+        ring = [(m["data1"], m["data2"]) for m in sent if m["event_type"] == "Control Change"]
+        assert ring[:8] == [(16 + k, 1) for k in range(8)] and ring[-1] == (23, 3)
+        return QDialog.DialogCode.Accepted
+
+    dialog = ProfileCheckDialog(
+        [NAME], ["TEST"], initial=NAME, output_ports=["OUT"], sender=lambda **m: sent.append(m),
+        open_probe=finder_session,
+    )
+    assert dialog.open_ring_finder() and dialog._ring_finder is None
+    found = rings(NAME)
+    assert [(r.feature_id, r.channel, r.note, r.positions, r.kind) for r in found[:2]] == [
+        ("ring.encoder-1@8", 8, 16, 3, RING_LED),
+        ("ring.encoder-2@8", 8, 17, 3, RING_LED),
+    ]
+    assert len(found) == 8 and "8 rings" in dialog.status.text()
+    dialog.close()

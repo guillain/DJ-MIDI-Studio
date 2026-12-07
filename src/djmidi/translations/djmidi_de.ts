@@ -10366,6 +10366,18 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Farben</translation>
     </message>
     <message>
+        <source>Rings of LEDs…</source>
+        <translation>LED-Ringe…</translation>
+    </message>
+    <message>
+        <source>Turn a knob with LEDs around it: the app finds its ring and saves it</source>
+        <translation>Drehen Sie einen Regler mit LEDs drumherum: die App findet seinen Ring und speichert ihn</translation>
+    </message>
+    <message>
+        <source>Knobs</source>
+        <translation>Regler</translation>
+    </message>
+    <message>
         <source>No light at all</source>
         <translation>Gar kein Licht</translation>
     </message>
@@ -10468,6 +10480,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>✓ {count} colours saved for {lights} lights. Play the light show to see them.</source>
         <translation>✓ {count} Farben für {lights} Leuchten gespeichert. Spielen Sie die Lichtshow ab, um sie zu sehen.</translation>
+    </message>
+    <message>
+        <source>✓ {count} rings of LEDs saved. Play the light show to see them go round.</source>
+        <translation>✓ {count} LED-Ringe gespeichert. Spielen Sie die Lichtshow ab, um sie kreisen zu sehen.</translation>
     </message>
     <message>
         <source>Nothing on value {tried}. Now value {value} sent: is {name} lit?</source>
@@ -11600,6 +11616,109 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Copy &amp;&amp; Open GitHub</source>
         <translation>Kopieren &amp;&amp; GitHub öffnen</translation>
+    </message>
+</context>
+<context>
+    <name>RingFinderDialog</name>
+    <message>
+        <source>Rings of LEDs</source>
+        <translation>LED-Ringe</translation>
+    </message>
+    <message>
+        <source>Turn a knob that has a ring of LEDs around it: the app hears its message. Then Go round: one LED should go round the ring. Set how many LEDs it has and how many knobs like it stand in a row, then Save.</source>
+        <translation>Drehen Sie einen Regler mit einem LED-Ring: die App hört seine Nachricht. Dann Einmal herum: eine LED sollte den Ring entlanglaufen. Geben Sie an, wie viele LEDs er hat und wie viele gleiche Regler nebeneinander stehen, dann Speichern.</translation>
+    </message>
+    <message>
+        <source>Turn a knob that has a ring of LEDs.</source>
+        <translation>Drehen Sie einen Regler mit einem LED-Ring.</translation>
+    </message>
+    <message>
+        <source>The controller&apos;s own MIDI output</source>
+        <translation>Der eigene MIDI-Ausgang des Controllers</translation>
+    </message>
+    <message>
+        <source>The channel the knob sends on</source>
+        <translation>Der Kanal, auf dem der Regler sendet</translation>
+    </message>
+    <message>
+        <source>The Control Change the knob sends (the first one of the row)</source>
+        <translation>Der Control Change, den der Regler sendet (der erste der Reihe)</translation>
+    </message>
+    <message>
+        <source>How many LEDs the ring has: the last value that moved one</source>
+        <translation>Wie viele LEDs der Ring hat: der letzte Wert, der eine bewegt hat</translation>
+    </message>
+    <message>
+        <source>Knobs side by side, sending the next CCs (8 on a CMD LC-1)</source>
+        <translation>Regler nebeneinander, die die nächsten CCs senden (8 auf einem CMD LC-1)</translation>
+    </message>
+    <message>
+        <source>Knob</source>
+        <translation>Regler</translation>
+    </message>
+    <message>
+        <source>The knobs&apos; name, numbered from 1</source>
+        <translation>Der Name der Regler, ab 1 nummeriert</translation>
+    </message>
+    <message>
+        <source>Send to</source>
+        <translation>Senden an</translation>
+    </message>
+    <message>
+        <source>Channel</source>
+        <translation>Kanal</translation>
+    </message>
+    <message>
+        <source>Control Change</source>
+        <translation>Control Change</translation>
+    </message>
+    <message>
+        <source>LEDs around</source>
+        <translation>LEDs im Ring</translation>
+    </message>
+    <message>
+        <source>Knobs in a row</source>
+        <translation>Regler in einer Reihe</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Name</translation>
+    </message>
+    <message>
+        <source>▶ Go round</source>
+        <translation>▶ Einmal herum</translation>
+    </message>
+    <message>
+        <source>Send 1, 2, 3… to every knob of the row: one LED goes round</source>
+        <translation>Sendet 1, 2, 3… an jeden Regler der Reihe: eine LED läuft herum</translation>
+    </message>
+    <message>
+        <source>All off</source>
+        <translation>Alle aus</translation>
+    </message>
+    <message>
+        <source>Send 0 to every knob of the row</source>
+        <translation>Sendet 0 an jeden Regler der Reihe</translation>
+    </message>
+    <message>
+        <source>Heard CC {cc} on channel {channel}. Click Go round and watch the ring.</source>
+        <translation>CC {cc} auf Kanal {channel} gehört. Klicken Sie auf Einmal herum und beobachten Sie den Ring.</translation>
+    </message>
+    <message>
+        <source>Pick the controller&apos;s output port first.</source>
+        <translation>Wählen Sie zuerst den Ausgangsport des Controllers.</translation>
+    </message>
+    <message>
+        <source>Could not send: {error}</source>
+        <translation>Senden nicht möglich: {error}</translation>
+    </message>
+    <message>
+        <source>Did one LED go round to the last one? If it stopped early, set LEDs around to fewer; if it never reached the end, to more. Nothing lit: try another channel or turn the knob again.</source>
+        <translation>Ist eine LED bis zur letzten gelaufen? Hat sie früher angehalten, stellen Sie weniger LEDs ein; hat sie das Ende nie erreicht, mehr. Nichts leuchtet: versuchen Sie einen anderen Kanal oder drehen Sie den Regler erneut.</translation>
+    </message>
+    <message>
+        <source>LED {position}…</source>
+        <translation>LED {position}…</translation>
     </message>
 </context>
 <context>
