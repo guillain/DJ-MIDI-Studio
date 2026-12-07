@@ -56,21 +56,21 @@ class ColourChartDialog(QDialog):
         sender: Callable[..., None] | None = None,
         columns: int = 4,
         parent: QWidget | None = None,
+        controllers: Sequence[str] = (),
+        features_of: Callable[[str], Sequence[Feature]] | None = None,
+        columns_of: Callable[[str], int] | None = None,
+        port_of: Callable[[str], str | None] | None = None,
     ) -> None:
         super().__init__(parent)
         self.setWindowTitle(self.tr("Colour chart"))
-        self.controller = controller
-        self.features = [feature for feature in features if feature.led is not None]
         self._sender = sender or send_midi_message
-        known = load_led_data(controller)
-        # value -> colour seen: what was named before comes back, to finish or fix it
+        self._features_of = features_of
+        self._columns_of = columns_of or (lambda _controller: columns)
+        self._port_of = port_of or (lambda _controller: None)
+        self.controller = ""
+        self.features: list[Feature] = []
+        self.boxes: list[QLineEdit] = []
         self.names: dict[int, str] = {}
-        for feature in self.features:
-            record = known.get(feature.id)
-            if record is not None:
-                self.names.update(record.colours)
-        first = known.get(self.features[0].id) if self.features else None
-        led = self.features[0].led if self.features else None
         self.page = 0
         self._values: list[int | None] = []
 
@@ -82,19 +82,25 @@ class ColourChartDialog(QDialog):
             )
         )
         intro.setWordWrap(True)
+        self.controller_combo = QComboBox()
+        self.controller_combo.addItems(list(dict.fromkeys([controller, *controllers])))
+        self.controller_combo.setEnabled(features_of is not None and self.controller_combo.count() > 1)
+        self.controller_combo.setToolTip(self.tr("The controller whose lights you name"))
+        controller_row = QHBoxLayout()
+        controller_row.addWidget(QLabel(self.tr("Controller")))
+        controller_row.addWidget(self.controller_combo, 1)
         self.port_combo = QComboBox()
         self.port_combo.addItems(list(ports))
+        self.port_combo.setToolTip(self.tr("The controller's own MIDI output (picked for you when it is plugged in)"))
         port_row = QHBoxLayout()
         port_row.addWidget(QLabel(self.tr("Send to")))
         port_row.addWidget(self.port_combo, 1)
         # Some controllers light on 0 and go dark on 127: what the DJ saw, for every light of the chart.
         self.on_spin = QSpinBox()
         self.on_spin.setRange(0, LAST_VALUE)
-        self.on_spin.setValue(first.on_value if first else led.on_value if led else 127)
         self.on_spin.setToolTip(self.tr("The value that lights a light (Send this value on one pad tells)"))
         self.off_spin = QSpinBox()
         self.off_spin.setRange(0, LAST_VALUE)
-        self.off_spin.setValue(first.off_value if first else led.off_value if led else 0)
         self.off_spin.setToolTip(self.tr("The value that turns a light off"))
         port_row.addWidget(QLabel(self.tr("On value")))
         port_row.addWidget(self.on_spin)
@@ -115,14 +121,9 @@ class ColourChartDialog(QDialog):
         nav.addWidget(self.light_button)
         nav.addWidget(self.next_button)
 
-        grid = QGridLayout()
-        self.boxes: list[QLineEdit] = []
-        for index, feature in enumerate(self.features):
-            box = QLineEdit()
-            box.setToolTip(feature.label)
-            box.setMinimumWidth(90)
-            self.boxes.append(box)
-            grid.addWidget(box, index // max(1, columns), index % max(1, columns))
+        self._grid_host = QWidget()
+        self._grid = QGridLayout(self._grid_host)
+        self._grid.setContentsMargins(0, 0, 0, 0)
 
         self.status_label = QLabel()
         self.status_label.setWordWrap(True)
@@ -132,14 +133,63 @@ class ColourChartDialog(QDialog):
 
         layout = QVBoxLayout(self)
         layout.addWidget(intro)
+        layout.addLayout(controller_row)
         layout.addLayout(port_row)
         layout.addLayout(nav)
-        layout.addLayout(grid)
+        layout.addWidget(self._grid_host)
         layout.addStretch(1)
         layout.addWidget(self.status_label)
         layout.addWidget(self.buttons)
+        self._load(controller, features)
+        self.controller_combo.currentTextChanged.connect(self.switch_controller)
         fit_to_screen(self, 560, 640)
         keep_wrapped_text_visible(self)
+
+    # --- the controller -------------------------------------------------------------
+
+    def _load(self, controller: str, features: Sequence[Feature]) -> None:
+        self.controller = controller
+        self.features = [feature for feature in features if feature.led is not None]
+        known = load_led_data(controller)
+        # value -> colour seen: what was named before comes back, to finish or fix it
+        self.names = {}
+        for feature in self.features:
+            record = known.get(feature.id)
+            if record is not None:
+                self.names.update(record.colours)
+        first = known.get(self.features[0].id) if self.features else None
+        led = first or (self.features[0].led if self.features else None)
+        self.on_spin.setValue(led.on_value if led else 127)
+        self.off_spin.setValue(led.off_value if led else 0)
+        port = self._port_of(controller)
+        if port and self.port_combo.findText(port) >= 0:
+            self.port_combo.setCurrentText(port)
+        for box in self.boxes:
+            self._grid.removeWidget(box)
+            box.deleteLater()
+        self.boxes = []
+        columns = max(1, self._columns_of(controller))
+        for index, feature in enumerate(self.features):
+            box = QLineEdit()
+            box.setToolTip(feature.label)
+            box.setMinimumWidth(90)
+            self.boxes.append(box)
+            self._grid.addWidget(box, index // columns, index % columns)
+        self.page = 0
+        self._values = []
+
+    def switch_controller(self, controller: str) -> bool:
+        """Another controller's lights: the current ones go dark, the new ones light on page 1."""
+        if self._features_of is None or not controller or controller == self.controller:
+            return False
+        self.turn_off()
+        self._load(controller, self._features_of(controller))
+        if self.features:
+            self.show_page(0)
+        else:
+            self.page_label.clear()
+            self.status_label.setText(self.tr("This controller has no lights to chart."))
+        return True
 
     # --- pages --------------------------------------------------------------------
 

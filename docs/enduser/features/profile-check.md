@@ -109,6 +109,8 @@ button sends, so the app never takes a light for granted:
    off or you are not sure. **`On value`** and **`Off value`** are saved for
    every light too: some controllers light on 0 and go dark on 127 (the CMD
    LC-1 does). Opened again, the chart shows the colours named before.
+   **`Controller`** at the top switches to another one, and **`Send to`**
+   picks that controller's own MIDI output when it is plugged in.
 5. **`▶ Play the light show`** lights the whole category in turn, then,
    once colours are named, all the lights together in each colour (once per
    colour name); answer
