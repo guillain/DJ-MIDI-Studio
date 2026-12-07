@@ -711,13 +711,15 @@ class ProfileCheckDialog(QDialog):
         return accepted
 
     def chart_features(self, controller: str | None = None) -> list:
-        """The lights of the colour chart: the biggest category of lights (the pad grid)."""
-        if controller is None or controller == self.controller:
-            lights = self._light_features
-        elif controller in catalog.CONTROLLER_NAMES:
-            lights = light_candidates(features_for(controller))
-        else:
-            lights = []
+        """The lights of the colour chart: the category picked in the Lights tab, else the biggest one
+        (the pad grid). Lights answered Nothing lit come too: the chart is where hidden lights show."""
+        controller = controller or self.controller
+        if controller not in catalog.CONTROLLER_NAMES:
+            return []
+        section = (self.light_section_combo.currentData() or "") if controller == self.controller else ""
+        lights = light_candidates(
+            [f for f in with_dark_lights(controller, features_for(controller)) if not section or f.section == section]
+        )
         by_section: dict[str, list] = {}
         for feature in lights:
             by_section.setdefault(feature.section, []).append(feature)

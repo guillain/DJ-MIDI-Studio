@@ -458,3 +458,28 @@ def test_a_hidden_light_is_looked_for_on_every_note_and_dark_ones_can_be_asked_a
     again = next(f for f in dialog._light_features if f.id == first.id)
     assert (again.led.channel, again.led.note) == (first.led.channel, first.led.note)
     dialog.close()
+
+
+def test_the_chart_takes_the_category_picked_with_its_dark_lights():
+    from PySide6.QtWidgets import QDialog
+
+    from djmidi.atelier.led_data import load_led_data
+    from djmidi.gui.profile_check_dialog import ProfileCheckDialog
+
+    catalog.set_enabled_plugin_ids(None)
+    lc1 = "Behringer CMD LC-1"
+    sent = []
+    dialog = ProfileCheckDialog(
+        [lc1], ["TEST"], initial=lc1, output_ports=["CMD LC-1"], sender=lambda **m: sent.append(m),
+        open_probe=lambda chart: QDialog.DialogCode.Rejected,
+    )
+    assert {f.section for f in dialog.chart_features()} == {"GRID"}  # all categories: the pad grid
+    dialog.light_section_combo.setCurrentIndex(dialog.light_section_combo.findData("NUMBER"))
+    dialog.light_next()
+    dialog.nothing_lit()  # button 1 marked dark first
+    assert load_led_data(lc1)
+    numbers = dialog.chart_features()
+    assert len(numbers) == 8 and {f.section for f in numbers} == {"NUMBER"}  # button 1 is back
+    assert dialog.open_colour_chart() is False
+    assert [(m["data1"], m["data2"]) for m in sent[-8:]] == [(16 + n, n) for n in range(8)]  # page 1 at once
+    dialog.close()
