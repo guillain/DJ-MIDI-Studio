@@ -46,7 +46,9 @@ workspace), so a session can be continued another day.
 
 ## Run a check
 
-1. Pick a check on the left and read its steps.
+1. Pick a check on the left and read its steps. The checks are grouped by
+   controller, then Serato, Traktor, lights and the app; each heading says
+   how many of its checks are done.
 2. For a check that listens to the controller, click **`Start capture`**,
    do what the steps say, then click **`Stop capture`**. Every message
    received is listed. The line under the list says what the capture means.

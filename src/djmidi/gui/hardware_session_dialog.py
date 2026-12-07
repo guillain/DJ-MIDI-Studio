@@ -19,6 +19,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QListWidget,
+    QListWidgetItem,
     QPlainTextEdit,
     QPushButton,
     QVBoxLayout,
@@ -35,6 +36,7 @@ from djmidi.gui.window_size import (
 )
 from djmidi.hardware_session import (
     CHECKS,
+    CHECKS_BY_ID,
     FAIL,
     PASS,
     SKIP,
@@ -43,6 +45,7 @@ from djmidi.hardware_session import (
     TOOLS,
     HardwareSession,
     captured_from_event,
+    grouped_checks,
     load_session,
     report_text,
     save_session,
@@ -85,6 +88,7 @@ class HardwareSessionDialog(QDialog):
         self.check_list.setWordWrap(True)
         self.check_list.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.check_list.currentRowChanged.connect(self._on_check_changed)
+        self._rows: dict[str, int] = {}  # check id -> row (the group headings take rows too)
 
         self.title = QLabel("")
         font = self.title.font()
@@ -183,7 +187,7 @@ class HardwareSessionDialog(QDialog):
 
         self._loading = False
         self._refresh_list()
-        self.check_list.setCurrentRow(0)
+        self.check_list.setCurrentRow(self._rows[CHECKS[0].id])
         fit_to_screen(self, 860, 640)
         keep_wrapped_text_visible(self)
 
@@ -191,15 +195,17 @@ class HardwareSessionDialog(QDialog):
 
     @property
     def current_check(self):
-        row = self.check_list.currentRow()
-        return CHECKS[row] if 0 <= row < len(CHECKS) else None
+        item = self.check_list.currentItem()
+        check_id = item.data(Qt.ItemDataRole.UserRole) if item is not None else None
+        return CHECKS_BY_ID.get(check_id) if check_id else None
+
+    def item_of(self, check_id: str):
+        return self.check_list.item(self._rows[check_id])
 
     def select_check(self, check_id: str) -> None:
-        for row, check in enumerate(CHECKS):
-            if check.id == check_id:
-                self.check_list.setCurrentRow(row)
-                return
-        raise KeyError(check_id)
+        if check_id not in self._rows:
+            raise KeyError(check_id)
+        self.check_list.setCurrentRow(self._rows[check_id])
 
     def _on_check_changed(self, _row: int) -> None:
         self._stop_capture()
@@ -223,10 +229,31 @@ class HardwareSessionDialog(QDialog):
         current = self.check_list.currentRow()
         self.check_list.blockSignals(True)
         self.check_list.clear()
-        for check in CHECKS:
-            status = self.session.results.get(check.id)
-            status = status.status if status is not None else TODO
-            self.check_list.addItem(f"{_MARKS[status]} {_translate(check.title)}")
+        self._rows = {}
+        for group, checks in grouped_checks():
+            done = sum(
+                1 for check in checks
+                if (result := self.session.results.get(check.id)) is not None and result.status != TODO
+            )
+            heading = QListWidgetItem(
+                self.tr("{group} · {done}/{total}").format(group=_translate(group), done=done, total=len(checks))
+            )
+            heading.setFlags(Qt.ItemFlag.ItemIsEnabled)  # a heading, not a check: never selected
+            font = heading.font()
+            font.setBold(True)
+            heading.setFont(font)
+            self.check_list.addItem(heading)
+            for check in checks:
+                status = self.session.results.get(check.id)
+                status = status.status if status is not None else TODO
+                title = _translate(check.title)
+                prefix, _sep, rest = title.partition(": ")
+                if rest and prefix.strip() in group:  # "CMD LC-1: …" under "Behringer CMD LC-1": no need to repeat it
+                    title = rest[:1].upper() + rest[1:]
+                item = QListWidgetItem(f"   {_MARKS[status]} {title}")
+                item.setData(Qt.ItemDataRole.UserRole, check.id)
+                self._rows[check.id] = self.check_list.count()
+                self.check_list.addItem(item)
         self.check_list.setCurrentRow(current)
         self.check_list.blockSignals(False)
         counts = self.session.counts()

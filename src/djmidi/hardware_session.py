@@ -336,6 +336,37 @@ CHECKS: tuple[Check, ...] = (
 
 CHECKS_BY_ID = {check.id: check for check in CHECKS}
 
+# Checks that are not about one controller, by what they are about.
+GROUP_SERATO = QT_TRANSLATE_NOOP("HardwareSession", "Serato")
+GROUP_TRAKTOR = QT_TRANSLATE_NOOP("HardwareSession", "Traktor")
+GROUP_LIGHTS = QT_TRANSLATE_NOOP("HardwareSession", "Lights, any controller")
+GROUP_APP = QT_TRANSLATE_NOOP("HardwareSession", "The app")
+_GROUP_OF = {
+    "serato-learn": GROUP_SERATO,
+    "serato-output-spy": GROUP_SERATO,
+    "macros-in-serato": GROUP_SERATO,
+    "traktor-import": GROUP_TRAKTOR,
+    "traktor-learn-sync-hotcue": GROUP_TRAKTOR,
+    "atelier-led-probe": GROUP_LIGHTS,
+    "pioneer-colours": GROUP_LIGHTS,
+}
+
+
+def group_of(check: Check) -> str:
+    """The list heading a check goes under: its controller, else what it is about (English, to translate)."""
+    return check.controller or _GROUP_OF.get(check.id, GROUP_APP)
+
+
+def grouped_checks() -> list[tuple[str, list[Check]]]:
+    """The checks by group: the controllers first (in the order they come), then Serato, Traktor, lights, the app."""
+    groups: dict[str, list[Check]] = {}
+    for check in CHECKS:
+        groups.setdefault(group_of(check), []).append(check)
+    rest = (GROUP_SERATO, GROUP_TRAKTOR, GROUP_LIGHTS, GROUP_APP)
+    return [(name, items) for name, items in groups.items() if name not in rest] + [
+        (name, groups[name]) for name in rest if name in groups
+    ]
+
 
 @dataclass(frozen=True)
 class CapturedMessage:

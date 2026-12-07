@@ -6,6 +6,7 @@ import json
 from datetime import UTC, datetime
 
 import pytest
+from PySide6.QtCore import Qt
 
 from djmidi import catalog, hardware_session
 from djmidi.hardware_session import (
@@ -167,7 +168,7 @@ def test_dialog_captures_only_while_capturing_and_saves(dialog, tmp_path):
     assert "official PDF" in dialog.verdict.text()
     dialog.mark(PASS)
     assert not dialog.capturing
-    assert dialog.check_list.item(0).text().startswith("✓")
+    assert dialog.item_of(dialog.current_check.id).text().strip().startswith("✓")
     saved = load_session(tmp_path / "session.json")
     assert saved.results["ddj-xp2-loop-notes"].status == PASS
     assert len(saved.results["ddj-xp2-loop-notes"].captured) == 2
@@ -220,3 +221,25 @@ def test_main_window_routes_live_events_to_a_capture(monkeypatch):
     assert played == []
     dialog.close()
     assert window._hardware_session_dialog is None
+
+
+def test_the_checks_are_grouped_by_controller_then_by_what_they_are_about(tmp_path):
+    from djmidi.gui.hardware_session_dialog import HardwareSessionDialog
+    from djmidi.hardware_session import CHECKS, GROUP_APP, GROUP_SERATO, grouped_checks
+
+    groups = grouped_checks()
+    names = [name for name, _checks in groups]
+    assert names[0] == "DDJ-XP2" and "Behringer CMD LC-1" in names and names[-1] == GROUP_APP
+    assert names.index("Behringer CMD LC-1") < names.index(GROUP_SERATO)
+    assert sorted(c.id for _n, checks in groups for c in checks) == sorted(c.id for c in CHECKS)
+    lc1 = dict(groups)["Behringer CMD LC-1"]
+    assert [c.id for c in lc1] == ["lc1-colour-chart", "lc1-button-lights"]
+
+    dialog = HardwareSessionDialog(tmp_path / "s.json")
+    assert dialog.check_list.item(0).text().startswith("DDJ-XP2 · 0/")
+    assert not dialog.check_list.item(0).flags() & Qt.ItemFlag.ItemIsSelectable  # a heading cannot be picked
+    assert dialog.item_of("lc1-colour-chart").text().endswith("Name the grid's colours")
+    assert dialog.current_check.id == CHECKS[0].id
+    dialog.select_check("lc1-button-lights")
+    assert dialog.current_check.id == "lc1-button-lights"
+    dialog.close()
