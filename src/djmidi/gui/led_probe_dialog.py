@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
@@ -42,6 +42,7 @@ from djmidi.gui.window_size import (
 from djmidi.midi_io import send_midi_message
 
 Sender = Callable[..., None]  # send_midi_message's keyword arguments
+SWEEP_MS = 400  # one value or one channel shown that long while trying them all
 _VALUE_ROLE = Qt.ItemDataRole.UserRole + 1
 
 
@@ -94,6 +95,23 @@ class LedProbeDialog(QDialog):
         send_row.addWidget(self.value_spin)
         send_row.addWidget(self.send_button)
         send_row.addWidget(self.off_button)
+        # Trying them all: the DJ stops when the light shows (a colour, or the channel that answers).
+        self.sweep_values_button = QPushButton(self.tr("Try every value"))
+        self.sweep_values_button.setToolTip(
+            self.tr("Sends 1, 2, 3… up to 127, one at a time: stop when you see a colour, then name it")
+        )
+        self.sweep_values_button.clicked.connect(lambda: self.sweep("value"))
+        self.sweep_channels_button = QPushButton(self.tr("Try every channel"))
+        self.sweep_channels_button.setToolTip(
+            self.tr("Sends the on value on channels 1 to 16 in turn: stop when the control lights")
+        )
+        self.sweep_channels_button.clicked.connect(lambda: self.sweep("channel"))
+        sweep_row = QHBoxLayout()
+        sweep_row.addWidget(self.sweep_values_button)
+        sweep_row.addWidget(self.sweep_channels_button)
+        sweep_row.addStretch(1)
+        self.sweeping = ""  # "value" or "channel" while trying them all
+        self._sweep_timer = QTimer(self, interval=SWEEP_MS, timeout=self._sweep_step)
 
         self.colour_edit = QLineEdit()
         self.colour_edit.setPlaceholderText(self.tr("e.g. red, dim blue"))
@@ -115,6 +133,7 @@ class LedProbeDialog(QDialog):
         form.addRow(self.tr("Channel"), self.channel_spin)
         form.addRow(self.tr("Note"), self.note_spin)
         form.addRow(self.tr("Value to send"), send_row)
+        form.addRow("", sweep_row)
         form.addRow(self.tr("On value"), self.on_spin)
         form.addRow(self.tr("Off value"), self.off_spin)
         form.addRow(self.tr("Colour at this value"), colour_row)
@@ -157,6 +176,78 @@ class LedProbeDialog(QDialog):
             )
         )
         return True
+
+    # --- trying every value or channel ---------------------------------------------
+
+    def sweep(self, kind: str) -> None:
+        """Start trying every value (or channel); clicked again, stop on the one shown."""
+        if self.sweeping:
+            self.stop_sweep()
+            return
+        self.sweeping = kind
+        button = self.sweep_values_button if kind == "value" else self.sweep_channels_button
+        other = self.sweep_channels_button if kind == "value" else self.sweep_values_button
+        button.setText(self.tr("■ Stop: I see it"))
+        other.setEnabled(False)
+        if kind == "value":
+            self.value_spin.setValue(1)
+            sent = self.send(1)
+        else:
+            self.channel_spin.setValue(1)
+            sent = self.send(self.on_spin.value())
+        if sent:
+            self._sweep_timer.start()
+        else:
+            self.stop_sweep()
+
+    def _sweep_step(self) -> None:
+        if self.sweeping == "value":
+            if self.value_spin.value() >= 127:
+                self.stop_sweep(finished=True)
+                return
+            self.value_spin.setValue(self.value_spin.value() + 1)
+            sent = self.send(self.value_spin.value())
+        else:
+            if self.channel_spin.value() >= 16:
+                self.send(self.off_spin.value())
+                self.stop_sweep(finished=True)
+                return
+            self.send(self.off_spin.value())  # the channel just tried goes dark first
+            self.channel_spin.setValue(self.channel_spin.value() + 1)
+            sent = self.send(self.on_spin.value())
+        if not sent:
+            self.stop_sweep()
+
+    def stop_sweep(self, finished: bool = False) -> None:
+        kind, self.sweeping = self.sweeping, ""
+        self._sweep_timer.stop()
+        self.sweep_values_button.setText(self.tr("Try every value"))
+        self.sweep_channels_button.setText(self.tr("Try every channel"))
+        self.sweep_values_button.setEnabled(True)
+        self.sweep_channels_button.setEnabled(True)
+        if finished:
+            self.status_label.setText(
+                self.tr("Every value tried. Type a colour you saw, set its value and click Name this value.")
+                if kind == "value"
+                else self.tr("Every channel tried and nothing kept: this control may have no light of its own.")
+            )
+        elif kind == "value":
+            self.status_label.setText(
+                self.tr("Stopped at value {value}: type the colour you see and click Name this value.").format(
+                    value=self.value_spin.value()
+                )
+            )
+        elif kind == "channel":
+            self.status_label.setText(
+                self.tr("Stopped at channel {channel}: Save keeps this channel for the light.").format(
+                    channel=self.channel_spin.value()
+                )
+            )
+
+    def done(self, result: int) -> None:
+        if self.sweeping:
+            self.stop_sweep()
+        super().done(result)
 
     def _add_colour(self, value: int, name: str) -> None:
         for row in range(self.colour_list.count()):
