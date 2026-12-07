@@ -323,6 +323,7 @@ class ProfileCheckDialog(QDialog):
         self._light_index = -1
         self._show_timer = QTimer(self, timeout=self._light_show_step)
         self._show_index = -1
+        self._show_steps: list[tuple] = []
 
         layout = QVBoxLayout(page)
         layout.addWidget(intro)
@@ -703,24 +704,46 @@ class ProfileCheckDialog(QDialog):
         self._light_index = -1
         self._update_light_buttons(asking=False)
         self._show_index = -1
-        self.light_prompt.setText(self.tr("Watch the controller: each framed control should light in turn."))
+        self._show_steps = self._light_show_steps()
+        coloured = any(len(feature.led.colours) > 1 for feature, _value in self._show_steps)
+        self.light_prompt.setText(
+            self.tr("Watch the controller: each framed control should light in turn, in each colour named.")
+            if coloured
+            else self.tr("Watch the controller: each framed control should light in turn.")
+        )
         self._show_timer.start(LIGHT_SHOW_STEP_MS)
 
+    def _light_show_steps(self) -> list[tuple]:
+        """(feature, value) steps: each light in each colour named in the probe (as saved now), else on."""
+        current = {feature.id: feature for feature in features_for(self.controller)}
+        steps = []
+        for asked in self._light_features:
+            feature = current.get(asked.id, asked)
+            if feature.led is None:
+                feature = asked
+            values = [value for value, _name in feature.led.colours] or [feature.led.on_value]
+            steps.extend((feature, value) for value in values)
+        return steps
+
     def _light_show_step(self) -> None:
-        if 0 <= self._show_index < len(self._light_features):
-            led = self._light_features[self._show_index].led
-            self._send(led.channel, led.note, led.off_value)
+        steps = self._show_steps
+        if 0 <= self._show_index < len(steps):
+            feature = steps[self._show_index][0]
+            following = steps[self._show_index + 1][0] if self._show_index + 1 < len(steps) else None
+            # The same light in its next colour: no need to switch it off between.
+            if following is None or following.id != feature.id:
+                self._send(feature.led.channel, feature.led.note, feature.led.off_value)
         self._show_index += 1
-        if self._show_index >= len(self._light_features):
+        if self._show_index >= len(steps):
             self._show_timer.stop()
             self.light_photo.clear()
             self.light_prompt.setText(self.tr("Did each framed control light in turn?"))
             self.show_yes_button.setEnabled(True)
             self.show_no_button.setEnabled(True)
             return
-        feature = self._light_features[self._show_index]
+        feature, value = steps[self._show_index]
         self.light_photo.frame((feature.name,), ASKED)
-        if not self._send(feature.led.channel, feature.led.note, feature.led.on_value):
+        if not self._send(feature.led.channel, feature.led.note, value):
             self._show_timer.stop()
 
     def _light_show_answer(self, every_one: bool) -> None:

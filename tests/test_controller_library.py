@@ -270,3 +270,28 @@ def test_a_sweep_stops_at_the_end_and_when_the_probe_closes():
     probe.sweep("value")
     probe.reject()
     assert not probe.sweeping and not probe._sweep_timer.isActive()
+
+
+def test_the_light_show_plays_each_colour_named():
+    from djmidi.atelier.led_data import LedRecord, save_led_record
+    from djmidi.gui.profile_check_dialog import ProfileCheckDialog
+
+    _register()
+    sent = []
+    dialog = ProfileCheckDialog(
+        [NAME], ["TEST"], initial=NAME, output_ports=["OUT"], sender=lambda **message: sent.append(message)
+    )
+    first, second = dialog._light_features[:2]
+    # colours named after the list was built: the show reads them as saved now
+    save_led_record(NAME, LedRecord(first.id, first.led.channel, first.led.note, colours={5: "red", 9: "blue"}))
+    dialog.play_light_show()
+    assert "each colour" in dialog.light_prompt.text()
+    for _ in range(3):
+        dialog._light_show_step()
+    lit = [(m["channel_1_based"], m["data1"], m["data2"]) for m in sent]
+    # red, then blue without going dark between, then dark, then the next light at its on value
+    one, two = first.led, second.led
+    assert lit == [(one.channel, one.note, 5), (one.channel, one.note, 9), (one.channel, one.note, 0),
+                   (two.channel, two.note, 127)]
+    dialog._show_timer.stop()
+    dialog.close()
