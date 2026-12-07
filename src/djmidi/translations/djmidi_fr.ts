@@ -10198,12 +10198,20 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>{done}/{total} · {ok} conforme(s) · {bad} écart(s)</translation>
     </message>
     <message>
+        <source>Saved: {name} has no light. The light show leaves it out.</source>
+        <translation>Enregistré : {name} n&apos;a pas de lumière. Le jeu de lumières le laisse de côté.</translation>
+    </message>
+    <message>
         <source>Watch the controller: each framed control lights in turn, then all of them in each colour named.</source>
         <translation>Regardez le contrôleur : chaque commande encadrée s&apos;allume à son tour, puis toutes ensemble dans chaque couleur nommée.</translation>
     </message>
     <message>
         <source>{total} controls · {verified} verified · {mismatch} to look at · {untested} never tested · {leds} with a verified LED</source>
         <translation>{total} commandes · {verified} vérifiée(s) · {mismatch} à revoir · {untested} jamais testée(s) · {leds} avec une LED vérifiée</translation>
+    </message>
+    <message>
+        <source>none (checked)</source>
+        <translation>aucune (vérifié)</translation>
     </message>
     <message>
         <source>Report copied to the clipboard.</source>
@@ -10400,10 +10408,6 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>✓ {count} colours saved for {lights} lights. Play the light show to see them.</source>
         <translation>✓ {count} couleurs enregistrées pour {lights} lumières. Lancez le jeu de lumières pour les voir.</translation>
-    </message>
-    <message>
-        <source>Noted: nothing lit for {name}.</source>
-        <translation>Noté : rien ne s&apos;est allumé pour {name}.</translation>
     </message>
     <message>
         <source>Watch the controller: each framed control should light in turn.</source>

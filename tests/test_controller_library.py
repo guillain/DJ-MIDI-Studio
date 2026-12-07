@@ -393,3 +393,29 @@ def test_the_chart_picks_the_controller_port_and_switches_controller():
     dialog.controller_combo.setCurrentText(lc1)
     assert dialog.output_combo.currentText() == "CMD LC-1"
     dialog.close()
+
+
+def test_nothing_lit_is_saved_and_the_light_show_leaves_it_out():
+    from djmidi.atelier.features import features_for
+    from djmidi.atelier.led_data import LedRecord, load_led_data
+    from djmidi.gui.profile_check_dialog import ProfileCheckDialog
+
+    _register()
+    assert LedRecord.from_dict(LedRecord("a", 1, 2, dark=True).to_dict()).dark
+    sent = []
+    dialog = ProfileCheckDialog(
+        [NAME], ["TEST"], initial=NAME, output_ports=["OUT"], sender=lambda **message: sent.append(message)
+    )
+    count = len(dialog._light_features)
+    assert dialog.light_next()
+    first = dialog._light_features[0]
+    dialog.nothing_lit()
+    assert load_led_data(NAME)[first.id].dark and "has no light" in dialog.status.text()
+    assert next(f for f in features_for(NAME) if f.id == first.id).led is None
+    dialog.play_light_show()
+    assert first.id not in {f.id for step in dialog._show_steps for f, _v in step}
+    dialog._reset_lights()
+    assert len(dialog._light_features) == count - 1  # not asked again
+    row = next(r for r in lib.audit_controls(NAME) if r.dark)
+    assert row.leds == 1  # the same control on deck 2 still has its light
+    dialog.close()

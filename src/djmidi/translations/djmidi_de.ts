@@ -10198,12 +10198,20 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>{done}/{total} · {ok} ok · {bad} Abweichung(en)</translation>
     </message>
     <message>
+        <source>Saved: {name} has no light. The light show leaves it out.</source>
+        <translation>Gespeichert: {name} hat keine Leuchte. Die Lichtshow lässt es aus.</translation>
+    </message>
+    <message>
         <source>Watch the controller: each framed control lights in turn, then all of them in each colour named.</source>
         <translation>Beobachten Sie den Controller: Jedes umrahmte Bedienelement leuchtet nacheinander, dann alle zusammen in jeder benannten Farbe.</translation>
     </message>
     <message>
         <source>{total} controls · {verified} verified · {mismatch} to look at · {untested} never tested · {leds} with a verified LED</source>
         <translation>{total} Bedienelemente · {verified} geprüft · {mismatch} anzusehen · {untested} nie getestet · {leds} mit geprüfter LED</translation>
+    </message>
+    <message>
+        <source>none (checked)</source>
+        <translation>keine (geprüft)</translation>
     </message>
     <message>
         <source>Report copied to the clipboard.</source>
@@ -10400,10 +10408,6 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>✓ {count} colours saved for {lights} lights. Play the light show to see them.</source>
         <translation>✓ {count} Farben für {lights} Leuchten gespeichert. Spielen Sie die Lichtshow ab, um sie zu sehen.</translation>
-    </message>
-    <message>
-        <source>Noted: nothing lit for {name}.</source>
-        <translation>Notiert: Für {name} hat nichts geleuchtet.</translation>
     </message>
     <message>
         <source>Watch the controller: each framed control should light in turn.</source>

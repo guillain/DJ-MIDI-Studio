@@ -90,7 +90,9 @@ button sends, so the app never takes a light for granted:
 1. Pick the controller's output in **`Send to`** and a **`Category`**.
 2. **`Light the next one`**: the app lights one LED and frames the control
    it expects. Answer **`✓ It lit there`**, **`✗ Nothing lit`**, or pick the
-   control that lit instead and click **`Another one lit`**.
+   control that lit instead and click **`Another one lit`**. **`✗ Nothing
+   lit`** is saved as "no light": the light show and the next checks leave
+   that control out, and the audit shows **none (checked)**.
 3. **`Colours or other channel…`** (while a light is asked) opens the LED
    probe on it:
    - **`Try every value`** sends 1, 2, 3… up to 127 one at a time: click

@@ -757,9 +757,22 @@ class ProfileCheckDialog(QDialog):
         return accepted
 
     def nothing_lit(self) -> None:
+        """Nothing lit: saved as "no light", so the light show and the next checks leave it out."""
         if self._light_index >= 0:
+            feature = self._light_features[self._light_index]
+            led = feature.led
+            save_led_record(
+                self.controller,
+                LedRecord(
+                    feature.id, led.channel, led.note, led.on_value, led.off_value,
+                    source=f"light check {captures_mod.today()}", dark=True,
+                ),
+            )
+            self.libraryChanged.emit(self.controller)
             self.light_photo.recolour(BAD)
-            self.status.setText(self.tr("Noted: nothing lit for {name}.").format(name=self._light_features[self._light_index].label))
+            self.status.setText(
+                self.tr("Saved: {name} has no light. The light show leaves it out.").format(name=feature.label)
+            )
             self.light_next()
 
     def play_light_show(self) -> None:
@@ -783,7 +796,8 @@ class ProfileCheckDialog(QDialog):
         lights = []
         for asked in self._light_features:
             feature = current.get(asked.id, asked)
-            lights.append(feature if feature.led is not None else asked)
+            if feature.led is not None:  # None: checked dark since the list was made
+                lights.append(feature)
         steps: list[list[tuple]] = [[(feature, feature.led.on_value)] for feature in lights]
         names: list[str] = []
         for feature in lights:
@@ -862,7 +876,8 @@ class ProfileCheckDialog(QDialog):
                 f"{_translate_library(library_mod.STATUS_LABELS[verdict])}"
                 for software, verdict in row.per_software
             )
-            values = (row.title, row.section, status, captured, f"{row.leds_verified}/{row.leds}" if row.leds else "–")
+            light = f"{row.leds_verified}/{row.leds}" if row.leds else self.tr("none (checked)") if row.dark else "–"
+            values = (row.title, row.section, status, captured, light)
             for column, value in enumerate(values):
                 cell = QTableWidgetItem(value)
                 if column == 2 and row.status in colours:
