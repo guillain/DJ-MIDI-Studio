@@ -90,9 +90,13 @@ button sends, so the app never takes a light for granted:
 1. Pick the controller's output in **`Send to`** and a **`Category`**.
 2. **`Light the next one`**: the app lights one LED and frames the control
    it expects. Answer **`✓ It lit there`**, **`✗ Nothing lit`**, or pick the
-   control that lit instead and click **`Another one lit`**. **`✗ Nothing
-   lit`** is saved as "no light": the light show and the next checks leave
-   that control out, and the audit shows **none (checked)**.
+   control that lit instead and click **`Another one lit`**. On **`✗ Nothing
+   lit`** the app first tries a few other values on the same light (0, 1,
+   64, 2, 5), one click each: many lights stay dark on 127 and answer 0 or 1
+   (the CMD LC-1's pads light on 0 and go out on 127). When one lights, **`✓
+   It lit there`** keeps that value. After the last one, or on **`No light at
+   all`**, it is saved as "no light": the light show and the next checks
+   leave that control out, and the audit shows **none (checked)**.
 3. **`Colours or other channel…`** (while a light is asked) opens the LED
    probe on it:
    - **`Try every value`** sends 1, 2, 3… up to 127 one at a time: click
