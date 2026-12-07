@@ -34,7 +34,7 @@ devices again after you plug one in.
 |---|---|
 | A device the app doesn't know | **Teach it**: Controller Setup, to learn its controls by pressing them |
 | A controller never checked on your unit | **Check it**: the guided check of every button |
-| Its lights were never probed | **Probe its lights**: the Atelier, where each LED can be probed |
+| Its lights were never probed | **Probe its lights**: Check a Controller on its Lights tab, which lights each LED and tries the usual values for you ([guide](profile-check.md)) |
 | No light scene for it | **Create a scene**: the Atelier's scene designer |
 | An IAC bus is offline while macros send to it | **Open Audio MIDI Setup**, to turn the bus on (Window → Show MIDI Studio, IAC Driver, *Device is online*) |
 | A macro's port isn't connected | **Edit the macros** |

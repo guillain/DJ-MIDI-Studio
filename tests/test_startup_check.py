@@ -298,3 +298,16 @@ def test_simple_mode_never_pops_the_check_up_on_plug_in(monkeypatch):
     ports.append("DDJ-XP2")
     assert window.watch_plugged_devices() is None
     assert "DDJ-XP2" in window.introduction_view.setup_devices.text()
+
+
+def test_probe_its_lights_opens_the_light_check_of_that_controller(monkeypatch):
+    from djmidi.gui import main_window as mw
+
+    monkeypatch.setattr(mw, "list_input_ports", lambda: ["DDJ-XP2"])
+    monkeypatch.setattr(mw, "list_output_ports", lambda: ["DDJ-XP2"])
+    window = mw.MainWindow()
+    leds = sc.StartupItem("leds:DDJ-XP2", "DDJ-XP2", sc.TODO, "leds", sc.LEDS, "DDJ-XP2")
+    window._on_startup_action(leds)
+    dialog = window._profile_check_dialog
+    assert dialog is not None and dialog.controller == "DDJ-XP2" and dialog.tabs.currentIndex() == 1
+    dialog.close()
