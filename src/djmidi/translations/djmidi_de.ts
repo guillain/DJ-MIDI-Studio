@@ -10366,6 +10366,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Farben</translation>
     </message>
     <message>
+        <source>No light at all</source>
+        <translation>Gar kein Licht</translation>
+    </message>
+    <message>
+        <source>Stop trying other values: this control has no light</source>
+        <translation>Keine weiteren Werte probieren: dieses Bedienelement hat kein Licht</translation>
+    </message>
+    <message>
         <source>Control</source>
         <translation>Bedienelement</translation>
     </message>
@@ -10460,6 +10468,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>✓ {count} colours saved for {lights} lights. Play the light show to see them.</source>
         <translation>✓ {count} Farben für {lights} Leuchten gespeichert. Spielen Sie die Lichtshow ab, um sie zu sehen.</translation>
+    </message>
+    <message>
+        <source>Nothing on value {tried}. Now value {value} sent: is {name} lit?</source>
+        <translation>Nichts bei Wert {tried}. Jetzt Wert {value} gesendet: leuchtet {name}?</translation>
+    </message>
+    <message>
+        <source>Many lights stay dark on 127 and answer 0 or 1. {count} more values to try, one click each.</source>
+        <translation>Viele Lichter bleiben bei 127 dunkel und reagieren auf 0 oder 1. Noch {count} Werte zu probieren, je ein Klick.</translation>
     </message>
     <message>
         <source>Watch the controller: each framed control should light in turn.</source>
