@@ -360,3 +360,36 @@ def test_the_colour_chart_names_many_colours_at_once():
     again.show_page(0)
     assert again.boxes[1].text() == "red"  # named before: back in its box
     again.reject()
+
+
+def test_the_chart_picks_the_controller_port_and_switches_controller():
+    from PySide6.QtWidgets import QDialog
+
+    from djmidi.gui.profile_check_dialog import ProfileCheckDialog, controller_output
+
+    catalog.set_enabled_plugin_ids(None)
+    lc1 = "Behringer CMD LC-1"
+    ports = ["IAC Driver Bus 1", "PIONEER DDJ-XP2", "CMD LC-1"]
+    assert controller_output(lc1, ports) == "CMD LC-1" and controller_output("DDJ-XP2", ports) == "PIONEER DDJ-XP2"
+    sent = []
+    seen = {}
+
+    def chart(dialog):
+        # opened on the DDJ-XP2 by mistake: the DJ picks the LC-1 in the chart itself
+        seen["first"] = (dialog.controller, dialog.port_combo.currentText())
+        dialog.controller_combo.setCurrentText(lc1)
+        seen["then"] = (dialog.controller, dialog.port_combo.currentText(), len(dialog.boxes))
+        assert sent[-1]["output_port_name"] == "CMD LC-1"
+        return QDialog.DialogCode.Rejected
+
+    dialog = ProfileCheckDialog(
+        ["DDJ-XP2", lc1], ["TEST"], initial="DDJ-XP2", output_ports=ports,
+        sender=lambda **m: sent.append(m), open_probe=chart,
+    )
+    assert dialog.output_combo.currentText() == "PIONEER DDJ-XP2"  # not the IAC bus listed first
+    dialog.open_colour_chart()
+    assert seen["first"] == ("DDJ-XP2", "PIONEER DDJ-XP2")
+    assert seen["then"] == (lc1, "CMD LC-1", 32)
+    dialog.controller_combo.setCurrentText(lc1)
+    assert dialog.output_combo.currentText() == "CMD LC-1"
+    dialog.close()

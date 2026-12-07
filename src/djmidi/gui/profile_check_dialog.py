@@ -52,6 +52,7 @@ from djmidi.atelier import captures as captures_mod
 from djmidi.atelier import library as library_mod
 from djmidi.atelier.features import features_for
 from djmidi.atelier.led_data import LedRecord, save_led_record
+from djmidi.controller_sync import ControllerSyncSet, resolve_output_port
 from djmidi.gui.control_photo import ASKED, BAD, GOOD, ControlPhoto
 from djmidi.gui.help_button import help_button
 from djmidi.gui.help_texts import PROFILE_CHECK
@@ -393,6 +394,9 @@ class ProfileCheckDialog(QDialog):
             self.section_checks[section] = box
             self.light_section_combo.addItem(section, section)
         self.light_section_combo.blockSignals(False)
+        port = controller_output(controller, self._output_ports())
+        if port:
+            self.output_combo.setCurrentText(port)  # the controller's own output, not the first port listed
         self.photo.set_controller(controller)
         self.light_photo.set_controller(controller)
         self.photo.clear()
@@ -700,12 +704,21 @@ class ProfileCheckDialog(QDialog):
             self.light_next()
         return accepted
 
-    def chart_features(self) -> list:
-        """The lights of the colour chart: the category picked, else the biggest one (the pad grid)."""
+    def chart_features(self, controller: str | None = None) -> list:
+        """The lights of the colour chart: the biggest category of lights (the pad grid)."""
+        if controller is None or controller == self.controller:
+            lights = self._light_features
+        elif controller in catalog.CONTROLLER_NAMES:
+            lights = light_candidates(features_for(controller))
+        else:
+            lights = []
         by_section: dict[str, list] = {}
-        for feature in self._light_features:
+        for feature in lights:
             by_section.setdefault(feature.section, []).append(feature)
         return max(by_section.values(), key=len, default=[])
+
+    def _output_ports(self) -> list[str]:
+        return [self.output_combo.itemText(i) for i in range(self.output_combo.count())]
 
     def show_lights(self) -> None:
         """The Lights tab in front (Tests → Name a Controller's Colours)."""
@@ -721,19 +734,23 @@ class ProfileCheckDialog(QDialog):
         self._light_index = -1
         self._show_timer.stop()
         self._update_light_buttons(asking=False)
-        port = self.output_combo.currentText().strip()
-        definition = catalog.get_definition(self.controller)
+        ports = self._output_ports()
         chart = ColourChartDialog(
-            self.controller, features, [port] if port else [], sender=self._sender,
-            columns=definition.pad_columns or 4, parent=self,
+            self.controller, features, ports, sender=self._sender, parent=self,
+            controllers=[self.controller_combo.itemText(i) for i in range(self.controller_combo.count())],
+            features_of=self.chart_features,
+            columns_of=lambda name: catalog.get_definition(name).pad_columns or 4,
+            port_of=lambda name: controller_output(name, ports),
         )
         chart.show_page(0)
         accepted = self._open_probe(chart) == QDialog.DialogCode.Accepted
         if accepted:
-            self.libraryChanged.emit(self.controller)
+            if chart.controller != self.controller:
+                self.controller_combo.setCurrentText(chart.controller)  # the light show is about that one now
+            self.libraryChanged.emit(chart.controller)
             self.status.setText(
                 self.tr("✓ {count} colours saved for {lights} lights. Play the light show to see them.").format(
-                    count=len(chart.colours()), lights=len(features)
+                    count=len(chart.colours()), lights=len(chart.features)
                 )
             )
         chart.deleteLater()
@@ -916,6 +933,14 @@ class ProfileCheckDialog(QDialog):
         self._show_timer.stop()
         self._light_off()
         super().done(result)
+
+
+def controller_output(controller: str, ports) -> str | None:
+    """The MIDI output of `controller` among `ports` (its port names, then its sync-set guess)."""
+    for port in ports:
+        if any(match.controller.name == controller for match in catalog.detect_controller(port)):
+            return port
+    return resolve_output_port(ControllerSyncSet(controller), list(ports))
 
 
 def light_candidates(features, upper_decks: bool = False) -> list:

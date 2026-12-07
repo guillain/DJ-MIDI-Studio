@@ -808,6 +808,18 @@ Les fichiers modifiés depuis ne sont pas touchés. L&apos;annulation est elle-m
         <translation>Toutes les lumières ci-dessous sont allumées en même temps, chacune avec une autre valeur (indiquée dans sa case). Tapez la couleur de chacune, puis Page suivante, jusqu&apos;à la valeur 127. Laissez une case vide si elle est éteinte ou si vous hésitez. Enregistrer garde les couleurs pour toutes les lumières du nuancier.</translation>
     </message>
     <message>
+        <source>The controller whose lights you name</source>
+        <translation>Le contrôleur dont vous nommez les lumières</translation>
+    </message>
+    <message>
+        <source>Controller</source>
+        <translation>Contrôleur</translation>
+    </message>
+    <message>
+        <source>The controller&apos;s own MIDI output (picked for you when it is plugged in)</source>
+        <translation>La sortie MIDI du contrôleur lui-même (choisie pour vous quand il est branché)</translation>
+    </message>
+    <message>
         <source>Send to</source>
         <translation>Envoyer vers</translation>
     </message>
@@ -842,6 +854,10 @@ Les fichiers modifiés depuis ne sont pas touchés. L&apos;annulation est elle-m
     <message>
         <source>Send the values of this page again</source>
         <translation>Renvoyer les valeurs de cette page</translation>
+    </message>
+    <message>
+        <source>This controller has no lights to chart.</source>
+        <translation>Ce contrôleur n&apos;a pas de lumières pour un nuancier.</translation>
     </message>
     <message>
         <source>value {value}</source>

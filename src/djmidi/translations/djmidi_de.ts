@@ -808,6 +808,18 @@ Seitdem erneut geänderte Dateien bleiben unberührt. Das Zurücknehmen wird hie
         <translation>Alle Leuchten unten sind gleichzeitig an, jede mit einem anderen Wert (in ihrem Feld angezeigt). Geben Sie die Farbe jeder Leuchte ein, dann Nächste Seite, bis Wert 127. Lassen Sie ein Feld leer, wenn sie aus ist oder Sie unsicher sind. Speichern behält die Farben für alle Leuchten der Tafel.</translation>
     </message>
     <message>
+        <source>The controller whose lights you name</source>
+        <translation>Der Controller, dessen Leuchten Sie benennen</translation>
+    </message>
+    <message>
+        <source>Controller</source>
+        <translation>Controller</translation>
+    </message>
+    <message>
+        <source>The controller&apos;s own MIDI output (picked for you when it is plugged in)</source>
+        <translation>Der eigene MIDI-Ausgang des Controllers (für Sie gewählt, wenn er angeschlossen ist)</translation>
+    </message>
+    <message>
         <source>Send to</source>
         <translation>Senden an</translation>
     </message>
@@ -842,6 +854,10 @@ Seitdem erneut geänderte Dateien bleiben unberührt. Das Zurücknehmen wird hie
     <message>
         <source>Send the values of this page again</source>
         <translation>Die Werte dieser Seite noch einmal senden</translation>
+    </message>
+    <message>
+        <source>This controller has no lights to chart.</source>
+        <translation>Dieser Controller hat keine Leuchten für eine Farbtafel.</translation>
     </message>
     <message>
         <source>value {value}</source>
