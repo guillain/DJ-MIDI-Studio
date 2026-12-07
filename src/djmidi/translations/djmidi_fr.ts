@@ -10279,6 +10279,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Noté : rien ne s&apos;est allumé pour {name}.</translation>
     </message>
     <message>
+        <source>Watch the controller: each framed control should light in turn, in each colour named.</source>
+        <translation>Regardez le contrôleur : chaque commande encadrée doit s&apos;allumer à son tour, dans chaque couleur nommée.</translation>
+    </message>
+    <message>
         <source>Watch the controller: each framed control should light in turn.</source>
         <translation>Regardez le contrôleur : chaque commande encadrée doit s&apos;allumer à son tour.</translation>
     </message>

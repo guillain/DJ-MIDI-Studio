@@ -10279,6 +10279,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Notiert: Für {name} hat nichts geleuchtet.</translation>
     </message>
     <message>
+        <source>Watch the controller: each framed control should light in turn, in each colour named.</source>
+        <translation>Beobachten Sie den Controller: Jedes umrahmte Bedienelement sollte nacheinander leuchten, in jeder benannten Farbe.</translation>
+    </message>
+    <message>
         <source>Watch the controller: each framed control should light in turn.</source>
         <translation>Beobachten Sie den Controller: Jedes eingerahmte Bedienelement sollte nacheinander leuchten.</translation>
     </message>
