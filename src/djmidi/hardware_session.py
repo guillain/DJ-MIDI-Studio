@@ -133,6 +133,22 @@ CHECKS: tuple[Check, ...] = (
         capture=True,
     ),
     Check(
+        "every-light",
+        QT_TRANSLATE_NOOP("HardwareSession", "Any controller: find every light"),
+        QT_TRANSLATE_NOOP(
+            "HardwareSession",
+            "The way that found all 60 lights of the CMD LC-1. Close the DJ software first, or it repaints the "
+            "lights. Check a Controller → Lights, pick the controller and its output. 1) Light the next one, "
+            "category by category: when Nothing lit, the app tries 0, 1, 64, 2 and 5 itself, so answer each "
+            "value (It lit there keeps the value that lit). 2) Pads: Colour chart…, type the colour each pad "
+            "shows on each page (\"blinking\" too), Save. 3) Knobs with LEDs around: Rings of LEDs…, turn the "
+            "first knob, Go round, set the LEDs and the knobs in a row, Save. 4) Play the light show and note "
+            "any light that differs from the others.",
+        ),
+        "#600",
+        tool=TOOL_PROFILE_CHECK,
+    ),
+    Check(
         "atelier-led-probe",
         QT_TRANSLATE_NOOP("HardwareSession", "Atelier: probe the LEDs"),
         QT_TRANSLATE_NOOP(
@@ -347,6 +363,7 @@ _GROUP_OF = {
     "macros-in-serato": GROUP_SERATO,
     "traktor-import": GROUP_TRAKTOR,
     "traktor-learn-sync-hotcue": GROUP_TRAKTOR,
+    "every-light": GROUP_LIGHTS,
     "atelier-led-probe": GROUP_LIGHTS,
     "pioneer-colours": GROUP_LIGHTS,
 }

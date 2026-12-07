@@ -2990,6 +2990,14 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>Wählen Sie im Tab Atelier eine Taste jedes Controllers, klicken Sie auf Diese LED prüfen…, senden Sie ihren Wert und beobachten Sie die Taste. Speichern Sie, was aufleuchtet. Notieren Sie jede Taste, deren LED nicht auf ihre eigene Note reagiert.</translation>
     </message>
     <message>
+        <source>Any controller: find every light</source>
+        <translation>Jeder Controller: jedes Licht finden</translation>
+    </message>
+    <message>
+        <source>The way that found all 60 lights of the CMD LC-1. Close the DJ software first, or it repaints the lights. Check a Controller → Lights, pick the controller and its output. 1) Light the next one, category by category: when Nothing lit, the app tries 0, 1, 64, 2 and 5 itself, so answer each value (It lit there keeps the value that lit). 2) Pads: Colour chart…, type the colour each pad shows on each page (&quot;blinking&quot; too), Save. 3) Knobs with LEDs around: Rings of LEDs…, turn the first knob, Go round, set the LEDs and the knobs in a row, Save. 4) Play the light show and note any light that differs from the others.</source>
+        <translation>Der Weg, der alle 60 Lichter des CMD LC-1 gefunden hat. Schließen Sie zuerst die DJ-Software, sonst übermalt sie die Lichter. Controller prüfen → Leuchten, wählen Sie den Controller und seinen Ausgang. 1) Nächste einschalten, Kategorie für Kategorie: bei Nichts hat geleuchtet probiert die App selbst 0, 1, 64, 2 und 5, antworten Sie also bei jedem Wert (Dort hat es geleuchtet behält den Wert, der geleuchtet hat). 2) Pads: Farbtafel…, tippen Sie die Farbe jedes Pads auf jeder Seite ein (auch „blinkend“), Speichern. 3) Regler mit LEDs drumherum: LED-Ringe…, drehen Sie den ersten Regler, Einmal herum, stellen Sie die LEDs und die Regler in einer Reihe ein, Speichern. 4) Spielen Sie die Lichtshow ab und notieren Sie jedes Licht, das sich von den anderen unterscheidet.</translation>
+    </message>
+    <message>
         <source>Pioneer pad colours</source>
         <translation>Pad-Farben von Pioneer</translation>
     </message>

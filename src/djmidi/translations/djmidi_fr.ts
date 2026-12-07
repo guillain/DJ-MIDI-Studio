@@ -2990,6 +2990,14 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>Dans l&apos;onglet Atelier, choisissez un bouton de chaque contrôleur, cliquez sur Sonder cette LED…, envoyez sa valeur et regardez le bouton. Enregistrez ce qui s&apos;allume. Notez tout bouton dont la LED ne répond pas sur sa propre note.</translation>
     </message>
     <message>
+        <source>Any controller: find every light</source>
+        <translation>Tout contrôleur : trouver chaque lumière</translation>
+    </message>
+    <message>
+        <source>The way that found all 60 lights of the CMD LC-1. Close the DJ software first, or it repaints the lights. Check a Controller → Lights, pick the controller and its output. 1) Light the next one, category by category: when Nothing lit, the app tries 0, 1, 64, 2 and 5 itself, so answer each value (It lit there keeps the value that lit). 2) Pads: Colour chart…, type the colour each pad shows on each page (&quot;blinking&quot; too), Save. 3) Knobs with LEDs around: Rings of LEDs…, turn the first knob, Go round, set the LEDs and the knobs in a row, Save. 4) Play the light show and note any light that differs from the others.</source>
+        <translation>La méthode qui a trouvé les 60 lumières de la CMD LC-1. Fermez d&apos;abord le logiciel DJ, sinon il repeint les lumières. Vérifier un contrôleur → Lumières, choisissez le contrôleur et sa sortie. 1) Allumer la suivante, catégorie par catégorie : quand Rien ne s&apos;est allumé, l&apos;app essaie elle-même 0, 1, 64, 2 et 5, répondez donc à chaque valeur (Ça s&apos;est allumé là garde la valeur qui a allumé). 2) Pads : Nuancier…, tapez la couleur de chaque pad à chaque page (« clignotant » aussi), Enregistrer. 3) Potards entourés de LED : Anneaux de LED…, tournez le premier potard, Faire le tour, réglez les LED et les potards alignés, Enregistrer. 4) Lancez le jeu de lumières et notez toute lumière qui diffère des autres.</translation>
+    </message>
+    <message>
         <source>Pioneer pad colours</source>
         <translation>Couleurs des pads Pioneer</translation>
     </message>
@@ -10483,7 +10491,7 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
     <message>
         <source>✓ {count} rings of LEDs saved. Play the light show to see them go round.</source>
-        <translation>✓ {count} anneaux de LED enregistrés. Lancez le light show pour les voir tourner.</translation>
+        <translation>✓ {count} anneaux de LED enregistrés. Lancez le jeu de lumières pour les voir tourner.</translation>
     </message>
     <message>
         <source>Nothing on value {tried}. Now value {value} sent: is {name} lit?</source>
