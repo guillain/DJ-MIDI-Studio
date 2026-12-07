@@ -295,6 +295,11 @@ class ProfileCheckDialog(QDialog):
         )
         self.chart_button.clicked.connect(lambda: self.open_colour_chart())
         form.addRow(self.tr("Colours"), self.chart_button)
+        self.rings_button = QPushButton(self.tr("Rings of LEDs…"))
+        self.rings_button.setToolTip(self.tr("Turn a knob with LEDs around it: the app finds its ring and saves it"))
+        self.rings_button.clicked.connect(lambda: self.open_ring_finder())
+        self._ring_finder = None
+        form.addRow(self.tr("Knobs"), self.rings_button)
         self.light_prompt = QLabel(self.tr("Click Light the next one."))
         self.light_prompt.setWordWrap(True)
         font = self.light_prompt.font()
@@ -462,6 +467,8 @@ class ProfileCheckDialog(QDialog):
     def feed_event(self, event) -> bool:
         """Every live event while the dialog is open; True when the check
         consumed it (a press from the chosen input)."""
+        if self._ring_finder is not None and self._ring_finder.feed_event(event):
+            return True
         if not self.running:
             return False
         wanted = self.port_combo.currentData()
@@ -786,6 +793,36 @@ class ProfileCheckDialog(QDialog):
                 )
             )
         chart.deleteLater()
+        return accepted
+
+    def open_ring_finder(self) -> bool:
+        """Rings of LEDs…: turn a knob, watch one LED go round, save the ring (and the knobs next to it)."""
+        from djmidi.gui.ring_finder_dialog import RingFinderDialog
+
+        self._light_off()
+        self._light_index = -1
+        self._show_timer.stop()
+        self._update_light_buttons(asking=False)
+        ports = self._output_ports()
+        finder = RingFinderDialog(
+            ports, sender=self._sender, port=self.output_combo.currentText() or None, parent=self
+        )
+        self._ring_finder = finder
+        try:
+            accepted = self._open_probe(finder) == QDialog.DialogCode.Accepted
+        finally:
+            self._ring_finder = None
+        if accepted:
+            records = finder.records()
+            for record in records:
+                save_led_record(self.controller, record)
+            self.libraryChanged.emit(self.controller)
+            self.status.setText(
+                self.tr("✓ {count} rings of LEDs saved. Play the light show to see them go round.").format(
+                    count=len(records)
+                )
+            )
+        finder.deleteLater()
         return accepted
 
     def nothing_lit(self) -> None:

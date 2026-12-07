@@ -10366,6 +10366,18 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Couleurs</translation>
     </message>
     <message>
+        <source>Rings of LEDs…</source>
+        <translation>Anneaux de LED…</translation>
+    </message>
+    <message>
+        <source>Turn a knob with LEDs around it: the app finds its ring and saves it</source>
+        <translation>Tournez un potard entouré de LED : l&apos;app trouve son anneau et l&apos;enregistre</translation>
+    </message>
+    <message>
+        <source>Knobs</source>
+        <translation>Potards</translation>
+    </message>
+    <message>
         <source>No light at all</source>
         <translation>Aucune lumière</translation>
     </message>
@@ -10468,6 +10480,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>✓ {count} colours saved for {lights} lights. Play the light show to see them.</source>
         <translation>✓ {count} couleurs enregistrées pour {lights} lumières. Lancez le jeu de lumières pour les voir.</translation>
+    </message>
+    <message>
+        <source>✓ {count} rings of LEDs saved. Play the light show to see them go round.</source>
+        <translation>✓ {count} anneaux de LED enregistrés. Lancez le light show pour les voir tourner.</translation>
     </message>
     <message>
         <source>Nothing on value {tried}. Now value {value} sent: is {name} lit?</source>
@@ -11600,6 +11616,109 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Copy &amp;&amp; Open GitHub</source>
         <translation>Copier et ouvrir GitHub</translation>
+    </message>
+</context>
+<context>
+    <name>RingFinderDialog</name>
+    <message>
+        <source>Rings of LEDs</source>
+        <translation>Anneaux de LED</translation>
+    </message>
+    <message>
+        <source>Turn a knob that has a ring of LEDs around it: the app hears its message. Then Go round: one LED should go round the ring. Set how many LEDs it has and how many knobs like it stand in a row, then Save.</source>
+        <translation>Tournez un potard entouré d&apos;un anneau de LED : l&apos;app entend son message. Puis Faire le tour : une LED doit faire le tour de l&apos;anneau. Indiquez combien il a de LED et combien de potards pareils sont alignés, puis Enregistrer.</translation>
+    </message>
+    <message>
+        <source>Turn a knob that has a ring of LEDs.</source>
+        <translation>Tournez un potard entouré d&apos;un anneau de LED.</translation>
+    </message>
+    <message>
+        <source>The controller&apos;s own MIDI output</source>
+        <translation>La sortie MIDI du contrôleur lui-même</translation>
+    </message>
+    <message>
+        <source>The channel the knob sends on</source>
+        <translation>Le canal sur lequel le potard envoie</translation>
+    </message>
+    <message>
+        <source>The Control Change the knob sends (the first one of the row)</source>
+        <translation>Le Control Change envoyé par le potard (le premier de la rangée)</translation>
+    </message>
+    <message>
+        <source>How many LEDs the ring has: the last value that moved one</source>
+        <translation>Combien de LED a l&apos;anneau : la dernière valeur qui en a déplacé une</translation>
+    </message>
+    <message>
+        <source>Knobs side by side, sending the next CCs (8 on a CMD LC-1)</source>
+        <translation>Potards côte à côte, qui envoient les CC suivants (8 sur une CMD LC-1)</translation>
+    </message>
+    <message>
+        <source>Knob</source>
+        <translation>Potard</translation>
+    </message>
+    <message>
+        <source>The knobs&apos; name, numbered from 1</source>
+        <translation>Le nom des potards, numérotés à partir de 1</translation>
+    </message>
+    <message>
+        <source>Send to</source>
+        <translation>Envoyer à</translation>
+    </message>
+    <message>
+        <source>Channel</source>
+        <translation>Canal</translation>
+    </message>
+    <message>
+        <source>Control Change</source>
+        <translation>Control Change</translation>
+    </message>
+    <message>
+        <source>LEDs around</source>
+        <translation>LED autour</translation>
+    </message>
+    <message>
+        <source>Knobs in a row</source>
+        <translation>Potards alignés</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Nom</translation>
+    </message>
+    <message>
+        <source>▶ Go round</source>
+        <translation>▶ Faire le tour</translation>
+    </message>
+    <message>
+        <source>Send 1, 2, 3… to every knob of the row: one LED goes round</source>
+        <translation>Envoie 1, 2, 3… à chaque potard de la rangée : une LED fait le tour</translation>
+    </message>
+    <message>
+        <source>All off</source>
+        <translation>Tout éteindre</translation>
+    </message>
+    <message>
+        <source>Send 0 to every knob of the row</source>
+        <translation>Envoie 0 à chaque potard de la rangée</translation>
+    </message>
+    <message>
+        <source>Heard CC {cc} on channel {channel}. Click Go round and watch the ring.</source>
+        <translation>CC {cc} entendu sur le canal {channel}. Cliquez sur Faire le tour et regardez l&apos;anneau.</translation>
+    </message>
+    <message>
+        <source>Pick the controller&apos;s output port first.</source>
+        <translation>Choisissez d&apos;abord le port de sortie du contrôleur.</translation>
+    </message>
+    <message>
+        <source>Could not send: {error}</source>
+        <translation>Envoi impossible : {error}</translation>
+    </message>
+    <message>
+        <source>Did one LED go round to the last one? If it stopped early, set LEDs around to fewer; if it never reached the end, to more. Nothing lit: try another channel or turn the knob again.</source>
+        <translation>Une LED a-t-elle fait le tour jusqu&apos;à la dernière ? Si elle s&apos;est arrêtée avant, mettez moins de LED autour ; si elle n&apos;a pas atteint la fin, mettez-en plus. Rien d&apos;allumé : essayez un autre canal ou tournez à nouveau le potard.</translation>
+    </message>
+    <message>
+        <source>LED {position}…</source>
+        <translation>LED {position}…</translation>
     </message>
 </context>
 <context>

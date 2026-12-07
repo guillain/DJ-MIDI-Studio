@@ -117,6 +117,7 @@ SOURCES=(
   src/djmidi/gui/atelier_view.py
   src/djmidi/gui/led_probe_dialog.py
   src/djmidi/gui/colour_chart_dialog.py
+  src/djmidi/gui/ring_finder_dialog.py
   src/djmidi/atelier/actions.py
   src/djmidi/atelier/describe.py
   src/djmidi/atelier/remap.py
