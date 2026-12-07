@@ -2,6 +2,8 @@
 
 from types import SimpleNamespace
 
+from PySide6.QtWidgets import QApplication
+
 import djmidi.gui.main_window as main_window_mod
 from djmidi.gui.main_window import MainWindow
 from djmidi.gui.serato_learn_dialog import SeratoLearnDialog
@@ -107,3 +109,26 @@ def test_main_window_routes_the_echo_to_serato_learn(monkeypatch):
     dialog.send_now()
     window._on_live_midi_event(main_window_mod.MidiEvent("in", "1", "Note On", "0", "127", 0.0, "IAC Driver Bus 1"))
     assert 0 in dialog.heard and played == []
+
+
+def test_the_colour_chart_opens_straight_from_the_tests_menu_and_its_scenario(monkeypatch):
+    from djmidi import catalog
+    from djmidi.gui import profile_check_dialog
+    from djmidi.hardware_session import TOOL_COLOUR_CHART
+
+    catalog.set_enabled_plugin_ids(None)
+    monkeypatch.setattr(main_window_mod, "list_input_ports", lambda: ["CMD LC-1"])
+    opened = []
+    monkeypatch.setattr(profile_check_dialog.ProfileCheckDialog, "open_colour_chart", lambda self: opened.append(self))
+    window = MainWindow()
+    assert window._tests_colour_chart_action.text().replace("&", "") == "Name a Controller's Colours..."
+    window._tests_colour_chart_action.trigger()
+    dialog = window._profile_check_dialog
+    assert dialog.controller == "Behringer CMD LC-1" and dialog.tabs.currentIndex() == 1
+    QApplication.processEvents()
+    assert opened == [dialog]
+    assert any(c.tool == TOOL_COLOUR_CHART and c.controller == "Behringer CMD LC-1" for c in CHECKS)
+    window.open_test_tool(TOOL_COLOUR_CHART, "Behringer CMD LC-1")
+    QApplication.processEvents()
+    assert len(opened) == 2
+    dialog.close()

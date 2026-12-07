@@ -100,14 +100,18 @@ button sends, so the app never takes a light for granted:
    - **`Try every channel`**, for a light that stayed dark: the same note on
      channels 1 to 16 in turn; stop when the control lights.
    - **`Save`** records the light (channel, values, colours) as verified.
-4. **`Colour chart…`** names many colours at once: every light of the
+4. **`Colour chart…`** (next to **`Colours`**, or straight from **Tests →
+   Name a Controller's Colours…**) names many colours at once: every light of the
    category (the pad grid) lights together, each on another value, shown in
    its box (laid out like the grid). Type the colour each one shows,
    **`Next page`** up to value 127 (4 pages for 32 pads), then **`Save`**:
    the colours go to every light of the chart. Leave a box empty when it is
-   off or you are not sure.
-5. **`▶ Play the light show`** lights the whole category in turn, each
-   light in every colour you named; answer
+   off or you are not sure. **`On value`** and **`Off value`** are saved for
+   every light too: some controllers light on 0 and go dark on 127 (the CMD
+   LC-1 does). Opened again, the chart shows the colours named before.
+5. **`▶ Play the light show`** lights the whole category in turn, then,
+   once colours are named, all the lights together in each colour (once per
+   colour name); answer
    **`Each one lit`** or **`Some didn't`**.
 
 Each answer is recorded as verified LED data, which the
