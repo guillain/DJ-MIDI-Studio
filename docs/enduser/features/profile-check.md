@@ -138,6 +138,13 @@ Control Change, value N lights LED N, 0 clears it) are kept with the other
 lights once checked on the unit: the light show then turns one LED round
 every ring, and the audit counts them.
 
+To find them, click **`Rings of LEDs…`** (next to **`Knobs`**) and turn a
+knob that has a ring: the app hears its channel and Control Change. Click
+**`▶ Go round`**: one LED should go round the ring. Set **`LEDs around`** to
+the last LED it reached and **`Knobs in a row`** to how many knobs like it
+stand side by side (they usually send the next Control Changes: 8 on a CMD
+LC-1), name them and **`Save`**. **`All off`** clears every ring of the row.
+
 ## The audit
 
 Tab **`Audit`**: every control of the controller with its message, its
