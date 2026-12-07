@@ -234,6 +234,7 @@ def test_the_checks_are_grouped_by_controller_then_by_what_they_are_about(tmp_pa
     assert sorted(c.id for _n, checks in groups for c in checks) == sorted(c.id for c in CHECKS)
     lc1 = dict(groups)["Behringer CMD LC-1"]
     assert [c.id for c in lc1] == ["lc1-colour-chart", "lc1-button-lights"]
+    assert dict(groups)["Lights, any controller"][0].id == "every-light"
 
     dialog = HardwareSessionDialog(tmp_path / "s.json")
     assert dialog.check_list.item(0).text().startswith("DDJ-XP2 · 0/")
