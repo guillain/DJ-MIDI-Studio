@@ -111,9 +111,11 @@ class ProfileCheckDialog(QDialog):
         output_ports: Sequence[str] = (),
         judge_delay_ms: int = 0,
         sender: Callable[..., None] | None = None,
+        open_probe: Callable[[QDialog], int] | None = None,
     ) -> None:
         super().__init__(parent)
         self.setWindowTitle(self.tr("Verify a controller profile"))
+        self._open_probe = open_probe or (lambda dialog: dialog.exec())
         self._ensure_listening = ensure_listening
         self._open_url = open_url or (lambda url: QDesktopServices.openUrl(QUrl(url)))
         self._reports_dir = str(reports_dir)
@@ -294,8 +296,13 @@ class ProfileCheckDialog(QDialog):
         self.lit_other_combo.setToolTip(self.tr("The control that lit instead"))
         self.lit_other_button = QPushButton(self.tr("Another one lit"))
         self.lit_other_button.clicked.connect(self.lit_other)
+        self.probe_light_button = QPushButton(self.tr("Colours or other channel…"))
+        self.probe_light_button.setToolTip(
+            self.tr("Try every value on this light to name its colours, or every channel when nothing lit")
+        )
+        self.probe_light_button.clicked.connect(lambda: self.probe_light())
         answer_row = QHBoxLayout()
-        for widget in (self.light_next_button, self.lit_here_button, self.nothing_lit_button):
+        for widget in (self.light_next_button, self.lit_here_button, self.nothing_lit_button, self.probe_light_button):
             answer_row.addWidget(widget)
         answer_row.addStretch(1)
         other_row = QHBoxLayout()
@@ -578,7 +585,13 @@ class ProfileCheckDialog(QDialog):
         )
 
     def _update_light_buttons(self, asking: bool) -> None:
-        for widget in (self.lit_here_button, self.nothing_lit_button, self.lit_other_button, self.lit_other_combo):
+        for widget in (
+            self.lit_here_button,
+            self.nothing_lit_button,
+            self.lit_other_button,
+            self.lit_other_combo,
+            self.probe_light_button,
+        ):
             widget.setEnabled(asking)
         self.light_next_button.setEnabled(bool(self._light_features))
         self.show_button.setEnabled(bool(self._light_features))
@@ -658,6 +671,26 @@ class ProfileCheckDialog(QDialog):
                 self.tr("Recorded: this light belongs to {name}.").format(name=self.lit_other_combo.currentText())
             )
             self.light_next()
+
+    def probe_light(self) -> bool:
+        """The LED probe on the light asked: its colours (every value) or the channel it answers on."""
+        if not 0 <= self._light_index < len(self._light_features):
+            return False
+        from djmidi.gui.led_probe_dialog import LedProbeDialog
+
+        feature = self._light_features[self._light_index]
+        port = self.output_combo.currentText().strip()
+        probe = LedProbeDialog(feature, [port] if port else [], sender=self._sender, parent=self)
+        accepted = self._open_probe(probe) == QDialog.DialogCode.Accepted
+        if accepted:
+            save_led_record(self.controller, probe.record())
+            self.libraryChanged.emit(self.controller)
+            self.light_photo.recolour(GOOD)
+            self.status.setText(self.tr("✓ Light recorded, with {count} colours.").format(count=len(probe.colours())))
+        probe.deleteLater()
+        if accepted:
+            self.light_next()
+        return accepted
 
     def nothing_lit(self) -> None:
         if self._light_index >= 0:

@@ -1,6 +1,7 @@
 """Issue #451: categories, resume, SHIFT and multi-press judging in the guided
 check; the captures store; the controller library and its audit."""
 
+from djmidi import catalog
 from djmidi.atelier import captures as cap
 from djmidi.atelier import library as lib
 from djmidi.catalog._registry import ControlInfo, ControllerDefinition, register
@@ -207,3 +208,65 @@ def test_captures_and_led_files_are_not_taken_for_profiles(tmp_path):
     cap.record_capture(NAME, cap.CaptureRecord("Deck/Cue/plain", cap.OK, ("1", "NOTE", "12")), tmp_path)
     (tmp_path / "library-test.leds.json").write_text('{"format": "djmidi-leds/1", "leds": []}')
     assert load_user_profiles(tmp_path) == ([], {})
+
+
+def test_a_light_gets_its_colours_or_its_channel_from_the_probe():
+    from PySide6.QtWidgets import QDialog
+
+    from djmidi.atelier.led_data import load_led_data
+    from djmidi.gui.profile_check_dialog import ProfileCheckDialog
+
+    _register()
+    sent = []
+
+    def probe(dialog):
+        # Every value tried, stopped on 5 (red), then on 9 (blue); the light kept.
+        dialog.sweep("value")
+        for _ in range(4):
+            dialog._sweep_step()
+        dialog.sweep("value")  # stop: I see it
+        assert dialog.value_spin.value() == 5 and not dialog.sweeping
+        dialog.colour_edit.setText("red")
+        dialog.name_button.click()
+        dialog.value_spin.setValue(9)
+        dialog.colour_edit.setText("blue")
+        dialog.name_button.click()
+        # Every channel: each one goes dark before the next lights; stopped on channel 3.
+        dialog.sweep("channel")
+        dialog._sweep_step()
+        dialog._sweep_step()
+        dialog.stop_sweep()
+        assert dialog.channel_spin.value() == 3
+        assert [m["channel_1_based"] for m in sent[-5:]] == [1, 1, 2, 2, 3]
+        assert [m["data2"] for m in sent[-5:]] == [127, 0, 127, 0, 127]
+        return QDialog.DialogCode.Accepted
+
+    dialog = ProfileCheckDialog(
+        [NAME], ["TEST"], initial=NAME, output_ports=["OUT"], sender=lambda **message: sent.append(message),
+        open_probe=probe,
+    )
+    assert not dialog.probe_light_button.isEnabled()
+    assert dialog.light_next() and dialog.probe_light_button.isEnabled()
+    first = dialog._light_features[0]
+    assert dialog.probe_light()
+    record = load_led_data(NAME)[first.id]
+    assert record.channel == 3 and record.colours == {5: "red", 9: "blue"}
+    assert dialog._light_index == 1  # on to the next light
+    dialog.close()
+
+
+def test_a_sweep_stops_at_the_end_and_when_the_probe_closes():
+    from djmidi.atelier import feature_by_id
+    from djmidi.gui.led_probe_dialog import LedProbeDialog
+
+    catalog.set_enabled_plugin_ids(None)
+    sent = []
+    probe = LedProbeDialog(feature_by_id("DDJ-XP2", "deck.beat-sync@1"), ["OUT"], sender=lambda **m: sent.append(m))
+    probe.sweep("channel")
+    for _ in range(16):
+        probe._sweep_step()
+    assert not probe.sweeping and sent[-1]["data2"] == 0  # the last channel goes dark too
+    assert "nothing kept" in probe.status_label.text()
+    probe.sweep("value")
+    probe.reject()
+    assert not probe.sweeping and not probe._sweep_timer.isActive()

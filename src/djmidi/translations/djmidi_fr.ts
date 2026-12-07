@@ -4170,6 +4170,22 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Envoyer « éteinte »</translation>
     </message>
     <message>
+        <source>Try every value</source>
+        <translation>Essayer chaque valeur</translation>
+    </message>
+    <message>
+        <source>Sends 1, 2, 3… up to 127, one at a time: stop when you see a colour, then name it</source>
+        <translation>Envoie 1, 2, 3… jusqu&apos;à 127, une à la fois : arrêtez quand vous voyez une couleur, puis nommez-la</translation>
+    </message>
+    <message>
+        <source>Try every channel</source>
+        <translation>Essayer chaque canal</translation>
+    </message>
+    <message>
+        <source>Sends the on value on channels 1 to 16 in turn: stop when the control lights</source>
+        <translation>Envoie la valeur allumée sur les canaux 1 à 16 tour à tour : arrêtez quand la commande s&apos;allume</translation>
+    </message>
+    <message>
         <source>e.g. red, dim blue</source>
         <translation>par ex. rouge, bleu faible</translation>
     </message>
@@ -4220,6 +4236,26 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     <message>
         <source>Sent value {value} to channel {channel}, note {note}. What do you see?</source>
         <translation>Valeur {value} envoyée au canal {channel}, note {note}. Que voyez-vous ?</translation>
+    </message>
+    <message>
+        <source>■ Stop: I see it</source>
+        <translation>■ Stop : je la vois</translation>
+    </message>
+    <message>
+        <source>Every value tried. Type a colour you saw, set its value and click Name this value.</source>
+        <translation>Toutes les valeurs essayées. Tapez une couleur vue, réglez sa valeur et cliquez sur Nommer cette valeur.</translation>
+    </message>
+    <message>
+        <source>Every channel tried and nothing kept: this control may have no light of its own.</source>
+        <translation>Tous les canaux essayés, aucun retenu : cette commande n&apos;a peut-être pas de lumière à elle.</translation>
+    </message>
+    <message>
+        <source>Stopped at value {value}: type the colour you see and click Name this value.</source>
+        <translation>Arrêté à la valeur {value} : tapez la couleur que vous voyez et cliquez sur Nommer cette valeur.</translation>
+    </message>
+    <message>
+        <source>Stopped at channel {channel}: Save keeps this channel for the light.</source>
+        <translation>Arrêté au canal {channel} : Enregistrer garde ce canal pour la lumière.</translation>
     </message>
 </context>
 <context>
@@ -10123,6 +10159,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Une autre s&apos;est allumée</translation>
     </message>
     <message>
+        <source>Colours or other channel…</source>
+        <translation>Couleurs ou autre canal…</translation>
+    </message>
+    <message>
+        <source>Try every value on this light to name its colours, or every channel when nothing lit</source>
+        <translation>Essayer chaque valeur sur cette lumière pour nommer ses couleurs, ou chaque canal si rien ne s&apos;est allumé</translation>
+    </message>
+    <message>
         <source>▶ Play the light show</source>
         <translation>▶ Lancer le jeu de lumières</translation>
     </message>
@@ -10225,6 +10269,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Recorded: this light belongs to {name}.</source>
         <translation>Enregistré : cette lumière appartient à {name}.</translation>
+    </message>
+    <message>
+        <source>✓ Light recorded, with {count} colours.</source>
+        <translation>✓ Lumière enregistrée, avec {count} couleurs.</translation>
     </message>
     <message>
         <source>Noted: nothing lit for {name}.</source>

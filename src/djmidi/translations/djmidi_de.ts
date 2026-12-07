@@ -4170,6 +4170,22 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>„Aus“ senden</translation>
     </message>
     <message>
+        <source>Try every value</source>
+        <translation>Jeden Wert probieren</translation>
+    </message>
+    <message>
+        <source>Sends 1, 2, 3… up to 127, one at a time: stop when you see a colour, then name it</source>
+        <translation>Sendet 1, 2, 3… bis 127, einen nach dem anderen: Halten Sie an, wenn Sie eine Farbe sehen, und benennen Sie sie</translation>
+    </message>
+    <message>
+        <source>Try every channel</source>
+        <translation>Jeden Kanal probieren</translation>
+    </message>
+    <message>
+        <source>Sends the on value on channels 1 to 16 in turn: stop when the control lights</source>
+        <translation>Sendet den Wert für an nacheinander auf den Kanälen 1 bis 16: Halten Sie an, wenn das Bedienelement leuchtet</translation>
+    </message>
+    <message>
         <source>e.g. red, dim blue</source>
         <translation>z. B. rot, schwaches Blau</translation>
     </message>
@@ -4220,6 +4236,26 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     <message>
         <source>Sent value {value} to channel {channel}, note {note}. What do you see?</source>
         <translation>Wert {value} an Kanal {channel}, Note {note} gesendet. Was sehen Sie?</translation>
+    </message>
+    <message>
+        <source>■ Stop: I see it</source>
+        <translation>■ Stopp: Ich sehe es</translation>
+    </message>
+    <message>
+        <source>Every value tried. Type a colour you saw, set its value and click Name this value.</source>
+        <translation>Alle Werte probiert. Geben Sie eine gesehene Farbe ein, stellen Sie ihren Wert ein und klicken Sie auf Diesen Wert benennen.</translation>
+    </message>
+    <message>
+        <source>Every channel tried and nothing kept: this control may have no light of its own.</source>
+        <translation>Alle Kanäle probiert, keiner behalten: Dieses Bedienelement hat vielleicht kein eigenes Licht.</translation>
+    </message>
+    <message>
+        <source>Stopped at value {value}: type the colour you see and click Name this value.</source>
+        <translation>Bei Wert {value} angehalten: Geben Sie die Farbe ein, die Sie sehen, und klicken Sie auf Diesen Wert benennen.</translation>
+    </message>
+    <message>
+        <source>Stopped at channel {channel}: Save keeps this channel for the light.</source>
+        <translation>Bei Kanal {channel} angehalten: Speichern behält diesen Kanal für das Licht.</translation>
     </message>
 </context>
 <context>
@@ -10123,6 +10159,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Ein anderes hat geleuchtet</translation>
     </message>
     <message>
+        <source>Colours or other channel…</source>
+        <translation>Farben oder anderer Kanal…</translation>
+    </message>
+    <message>
+        <source>Try every value on this light to name its colours, or every channel when nothing lit</source>
+        <translation>Jeden Wert auf diesem Licht probieren, um seine Farben zu benennen, oder jeden Kanal, wenn nichts leuchtete</translation>
+    </message>
+    <message>
         <source>▶ Play the light show</source>
         <translation>▶ Lichtshow abspielen</translation>
     </message>
@@ -10225,6 +10269,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Recorded: this light belongs to {name}.</source>
         <translation>Gespeichert: Diese Leuchte gehört zu {name}.</translation>
+    </message>
+    <message>
+        <source>✓ Light recorded, with {count} colours.</source>
+        <translation>✓ Licht gespeichert, mit {count} Farben.</translation>
     </message>
     <message>
         <source>Noted: nothing lit for {name}.</source>
