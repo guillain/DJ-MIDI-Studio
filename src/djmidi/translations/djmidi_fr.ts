@@ -3114,6 +3114,22 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>Installez MIDI Monitor (gratuit, snoize.com). Dans sa fenêtre, sous Spy on output to destinations, cochez les sorties XDJ-XZ et DDJ-XP2. Serato ouvert, passez le deck gauche de la XDJ-XZ de 1 à 3 puis revenez, attendez cinq secondes, puis faites de même sur la DDJ-XP2. Enregistrez le document MIDI Monitor (File, Save) et joignez-le au ticket : si Serato indique à une manette sur quel deck elle est, l’app pourra l’indiquer à l’autre de la même façon.</translation>
     </message>
     <message>
+        <source>Serato</source>
+        <translation>Serato</translation>
+    </message>
+    <message>
+        <source>Traktor</source>
+        <translation>Traktor</translation>
+    </message>
+    <message>
+        <source>Lights, any controller</source>
+        <translation>Lumières, tout contrôleur</translation>
+    </message>
+    <message>
+        <source>The app</source>
+        <translation>L&apos;app</translation>
+    </message>
+    <message>
         <source>Nothing captured yet.</source>
         <translation>Rien n&apos;a encore été capturé.</translation>
     </message>
@@ -3191,6 +3207,10 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
     <message>
         <source>Close</source>
         <translation>Fermer</translation>
+    </message>
+    <message>
+        <source>{group} · {done}/{total}</source>
+        <translation>{group} · {done}/{total}</translation>
     </message>
     <message>
         <source>{done}/{total} checked · {passed} pass · {failed} fail · {skipped} skipped</source>

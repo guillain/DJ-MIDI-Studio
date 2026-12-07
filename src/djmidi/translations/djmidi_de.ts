@@ -3114,6 +3114,22 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>Installieren Sie MIDI Monitor (kostenlos, snoize.com). Haken Sie in seinem Fenster unter Spy on output to destinations die Ausgänge XDJ-XZ und DDJ-XP2 an. Schalten Sie bei geöffnetem Serato das linke Deck des XDJ-XZ von 1 auf 3 und zurück, warten Sie fünf Sekunden, dann dasselbe am DDJ-XP2. Speichern Sie das MIDI-Monitor-Dokument (File, Save) und hängen Sie es an das Issue an: Wenn Serato einem Controller mitteilt, auf welchem Deck er ist, kann die App das dem anderen auf dieselbe Weise mitteilen.</translation>
     </message>
     <message>
+        <source>Serato</source>
+        <translation>Serato</translation>
+    </message>
+    <message>
+        <source>Traktor</source>
+        <translation>Traktor</translation>
+    </message>
+    <message>
+        <source>Lights, any controller</source>
+        <translation>Leuchten, jeder Controller</translation>
+    </message>
+    <message>
+        <source>The app</source>
+        <translation>Die App</translation>
+    </message>
+    <message>
         <source>Nothing captured yet.</source>
         <translation>Noch nichts aufgenommen.</translation>
     </message>
@@ -3191,6 +3207,10 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
     <message>
         <source>Close</source>
         <translation>Schließen</translation>
+    </message>
+    <message>
+        <source>{group} · {done}/{total}</source>
+        <translation>{group} · {done}/{total}</translation>
     </message>
     <message>
         <source>{done}/{total} checked · {passed} pass · {failed} fail · {skipped} skipped</source>
