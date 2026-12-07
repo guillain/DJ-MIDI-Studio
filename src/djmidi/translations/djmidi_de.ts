@@ -798,6 +798,61 @@ Seitdem erneut geänderte Dateien bleiben unberührt. Das Zurücknehmen wird hie
     </message>
 </context>
 <context>
+    <name>ColourChartDialog</name>
+    <message>
+        <source>Colour chart</source>
+        <translation>Farbtafel</translation>
+    </message>
+    <message>
+        <source>Every light below is lit at once, each with another value (shown in its box). Type the colour each one shows, then Next page, up to value 127. Leave a box empty when it is off or you are not sure. Save keeps the colours for every light of the chart.</source>
+        <translation>Alle Leuchten unten sind gleichzeitig an, jede mit einem anderen Wert (in ihrem Feld angezeigt). Geben Sie die Farbe jeder Leuchte ein, dann Nächste Seite, bis Wert 127. Lassen Sie ein Feld leer, wenn sie aus ist oder Sie unsicher sind. Speichern behält die Farben für alle Leuchten der Tafel.</translation>
+    </message>
+    <message>
+        <source>Send to</source>
+        <translation>Senden an</translation>
+    </message>
+    <message>
+        <source>Previous page</source>
+        <translation>Vorherige Seite</translation>
+    </message>
+    <message>
+        <source>Next page</source>
+        <translation>Nächste Seite</translation>
+    </message>
+    <message>
+        <source>Light this page</source>
+        <translation>Diese Seite erneut senden</translation>
+    </message>
+    <message>
+        <source>Send the values of this page again</source>
+        <translation>Die Werte dieser Seite noch einmal senden</translation>
+    </message>
+    <message>
+        <source>value {value}</source>
+        <translation>Wert {value}</translation>
+    </message>
+    <message>
+        <source>Values {first}-{last} · page {page} of {pages}</source>
+        <translation>Werte {first}-{last} · Seite {page} von {pages}</translation>
+    </message>
+    <message>
+        <source>Type the colour of each light, as you see it on the controller.</source>
+        <translation>Geben Sie die Farbe jeder Leuchte ein, wie Sie sie am Controller sehen.</translation>
+    </message>
+    <message>
+        <source>Pick the controller&apos;s output port first.</source>
+        <translation>Wählen Sie zuerst den Ausgang des Controllers.</translation>
+    </message>
+    <message>
+        <source>Could not send: {error}</source>
+        <translation>Senden nicht möglich: {error}</translation>
+    </message>
+    <message>
+        <source>No colour typed yet.</source>
+        <translation>Noch keine Farbe eingegeben.</translation>
+    </message>
+</context>
+<context>
     <name>CommandPaletteDialog</name>
     <message>
         <source>{title} (on)</source>
@@ -2953,6 +3008,14 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
     <message>
         <source>Close Serato first, or it repaints the pads. Open Check a Controller, pick DDJ-XP2 and its Lights tab: the app lights one pad at a time. Answer for each one, at least the first pad mode of both decks, and note the colours you see.</source>
         <translation>Schließen Sie zuerst Serato, sonst übermalt es die Pads. Öffnen Sie Controller prüfen, wählen Sie DDJ-XP2 und den Tab Leuchten: Die App lässt ein Pad nach dem anderen leuchten. Antworten Sie für jedes, mindestens den ersten Pad-Modus beider Decks, und notieren Sie die Farben.</translation>
+    </message>
+    <message>
+        <source>CMD LC-1: name the grid&apos;s colours</source>
+        <translation>CMD LC-1: die Farben des Rasters benennen</translation>
+    </message>
+    <message>
+        <source>Open Check a Controller, pick Behringer CMD LC-1 and its Lights tab, then Colour chart…: the 32 grid pads light at once, each on another value. Type the colour each pad shows, Next page up to value 127, then Save. Play the light show: each pad should show every colour named. Also try Colours or other channel… on a number, MUTE, SOLO or RECORD button that stays dark.</source>
+        <translation>Öffnen Sie Controller prüfen, wählen Sie Behringer CMD LC-1 und den Reiter Leuchten, dann Farbtafel…: Die 32 Pads des Rasters leuchten gleichzeitig, jedes mit einem anderen Wert. Geben Sie die Farbe jedes Pads ein, Nächste Seite bis Wert 127, dann Speichern. Spielen Sie die Lichtshow ab: Jedes Pad sollte jede benannte Farbe zeigen. Probieren Sie auch Farben oder anderer Kanal… an einer Zahlen-, MUTE-, SOLO- oder RECORD-Taste, die dunkel bleibt.</translation>
     </message>
     <message>
         <source>Startup Check: each button opens its tool</source>
@@ -10183,6 +10246,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Manche nicht</translation>
     </message>
     <message>
+        <source>Colour chart…</source>
+        <translation>Farbtafel…</translation>
+    </message>
+    <message>
+        <source>Light the whole category at once, each light on another value, and name the colours you see</source>
+        <translation>Die ganze Kategorie auf einmal leuchten lassen, jede Leuchte mit einem anderen Wert, und die gesehenen Farben benennen</translation>
+    </message>
+    <message>
         <source>Control</source>
         <translation>Bedienelement</translation>
     </message>
@@ -10273,6 +10344,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>✓ Light recorded, with {count} colours.</source>
         <translation>✓ Licht gespeichert, mit {count} Farben.</translation>
+    </message>
+    <message>
+        <source>✓ {count} colours saved for {lights} lights. Play the light show to see them.</source>
+        <translation>✓ {count} Farben für {lights} Leuchten gespeichert. Spielen Sie die Lichtshow ab, um sie zu sehen.</translation>
     </message>
     <message>
         <source>Noted: nothing lit for {name}.</source>

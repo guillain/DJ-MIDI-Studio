@@ -798,6 +798,61 @@ Les fichiers modifiés depuis ne sont pas touchés. L&apos;annulation est elle-m
     </message>
 </context>
 <context>
+    <name>ColourChartDialog</name>
+    <message>
+        <source>Colour chart</source>
+        <translation>Nuancier</translation>
+    </message>
+    <message>
+        <source>Every light below is lit at once, each with another value (shown in its box). Type the colour each one shows, then Next page, up to value 127. Leave a box empty when it is off or you are not sure. Save keeps the colours for every light of the chart.</source>
+        <translation>Toutes les lumières ci-dessous sont allumées en même temps, chacune avec une autre valeur (indiquée dans sa case). Tapez la couleur de chacune, puis Page suivante, jusqu&apos;à la valeur 127. Laissez une case vide si elle est éteinte ou si vous hésitez. Enregistrer garde les couleurs pour toutes les lumières du nuancier.</translation>
+    </message>
+    <message>
+        <source>Send to</source>
+        <translation>Envoyer vers</translation>
+    </message>
+    <message>
+        <source>Previous page</source>
+        <translation>Page précédente</translation>
+    </message>
+    <message>
+        <source>Next page</source>
+        <translation>Page suivante</translation>
+    </message>
+    <message>
+        <source>Light this page</source>
+        <translation>Rallumer cette page</translation>
+    </message>
+    <message>
+        <source>Send the values of this page again</source>
+        <translation>Renvoyer les valeurs de cette page</translation>
+    </message>
+    <message>
+        <source>value {value}</source>
+        <translation>valeur {value}</translation>
+    </message>
+    <message>
+        <source>Values {first}-{last} · page {page} of {pages}</source>
+        <translation>Valeurs {first}-{last} · page {page} sur {pages}</translation>
+    </message>
+    <message>
+        <source>Type the colour of each light, as you see it on the controller.</source>
+        <translation>Tapez la couleur de chaque lumière, telle que vous la voyez sur le contrôleur.</translation>
+    </message>
+    <message>
+        <source>Pick the controller&apos;s output port first.</source>
+        <translation>Choisissez d’abord le port de sortie du contrôleur.</translation>
+    </message>
+    <message>
+        <source>Could not send: {error}</source>
+        <translation>Envoi impossible : {error}</translation>
+    </message>
+    <message>
+        <source>No colour typed yet.</source>
+        <translation>Aucune couleur tapée pour l&apos;instant.</translation>
+    </message>
+</context>
+<context>
     <name>CommandPaletteDialog</name>
     <message>
         <source>{title} (on)</source>
@@ -2953,6 +3008,14 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
     <message>
         <source>Close Serato first, or it repaints the pads. Open Check a Controller, pick DDJ-XP2 and its Lights tab: the app lights one pad at a time. Answer for each one, at least the first pad mode of both decks, and note the colours you see.</source>
         <translation>Fermez d&apos;abord Serato, sinon il repeint les pads. Ouvrez Vérifier un contrôleur, choisissez DDJ-XP2 et son onglet Lumières : l&apos;app allume un pad à la fois. Répondez pour chacun, au moins le premier mode de pads des deux decks, et notez les couleurs vues.</translation>
+    </message>
+    <message>
+        <source>CMD LC-1: name the grid&apos;s colours</source>
+        <translation>CMD LC-1 : nommer les couleurs de la grille</translation>
+    </message>
+    <message>
+        <source>Open Check a Controller, pick Behringer CMD LC-1 and its Lights tab, then Colour chart…: the 32 grid pads light at once, each on another value. Type the colour each pad shows, Next page up to value 127, then Save. Play the light show: each pad should show every colour named. Also try Colours or other channel… on a number, MUTE, SOLO or RECORD button that stays dark.</source>
+        <translation>Ouvrez Vérifier un contrôleur, choisissez Behringer CMD LC-1 et son onglet Lumières, puis Nuancier… : les 32 pads de la grille s&apos;allument en même temps, chacun sur une autre valeur. Tapez la couleur de chaque pad, Page suivante jusqu&apos;à la valeur 127, puis Enregistrer. Lancez le jeu de lumières : chaque pad doit montrer chaque couleur nommée. Essayez aussi Couleurs ou autre canal… sur un bouton numéroté, MUTE, SOLO ou RECORD qui reste éteint.</translation>
     </message>
     <message>
         <source>Startup Check: each button opens its tool</source>
@@ -10183,6 +10246,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Certaines non</translation>
     </message>
     <message>
+        <source>Colour chart…</source>
+        <translation>Nuancier…</translation>
+    </message>
+    <message>
+        <source>Light the whole category at once, each light on another value, and name the colours you see</source>
+        <translation>Allumer toute la catégorie d&apos;un coup, chaque lumière sur une autre valeur, et nommer les couleurs vues</translation>
+    </message>
+    <message>
         <source>Control</source>
         <translation>Commande</translation>
     </message>
@@ -10273,6 +10344,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>✓ Light recorded, with {count} colours.</source>
         <translation>✓ Lumière enregistrée, avec {count} couleurs.</translation>
+    </message>
+    <message>
+        <source>✓ {count} colours saved for {lights} lights. Play the light show to see them.</source>
+        <translation>✓ {count} couleurs enregistrées pour {lights} lumières. Lancez le jeu de lumières pour les voir.</translation>
     </message>
     <message>
         <source>Noted: nothing lit for {name}.</source>

@@ -295,3 +295,50 @@ def test_the_light_show_plays_each_colour_named():
                    (two.channel, two.note, 127)]
     dialog._show_timer.stop()
     dialog.close()
+
+
+def test_the_colour_chart_names_many_colours_at_once():
+    from PySide6.QtWidgets import QDialog
+
+    from djmidi.atelier.features import features_for
+    from djmidi.atelier.led_data import load_led_data
+    from djmidi.gui.colour_chart_dialog import page_count, page_values
+    from djmidi.gui.profile_check_dialog import ProfileCheckDialog
+
+    assert page_count(32) == 4 and page_count(0) == 0 and page_count(50) == 3
+    assert page_values(3, 32)[-1] == 127 and page_values(2, 50)[28:] == [None] * 22
+
+    catalog.set_enabled_plugin_ids(None)
+    lc1 = "Behringer CMD LC-1"
+    grid = [f for f in features_for(lc1) if f.section == "GRID"]
+    sent = []
+
+    def chart(dialog):
+        assert len(dialog.features) == 32 and dialog.page_label.text().startswith("Values 0-31")
+        # page 1: each pad on its own value, at once
+        assert [(m["data1"], m["data2"]) for m in sent[-32:]] == [(f.led.note, n) for n, f in enumerate(grid)]
+        dialog.boxes[1].setText("red")
+        dialog.boxes[5].setText("green")
+        dialog.next_button.click()
+        assert sent[-1]["data2"] == 63 and dialog.boxes[1].text() == ""
+        dialog.boxes[0].setText("dim red")
+        dialog.previous_button.click()
+        assert dialog.boxes[1].text() == "red"  # what was typed stays
+        dialog.boxes[5].clear()  # not sure after all
+        dialog.page = 3
+        dialog.show_page(3)
+        assert dialog.boxes[-1].placeholderText() == "value 127"
+        assert dialog.save() == 32
+        return QDialog.DialogCode.Accepted
+
+    dialog = ProfileCheckDialog(
+        [lc1], ["TEST"], initial=lc1, output_ports=["CMD LC-1"], sender=lambda **m: sent.append(m), open_probe=chart,
+    )
+    assert dialog.chart_features() == [f for f in dialog._light_features if f.section == "GRID"]
+    assert dialog.open_colour_chart()
+    leds = load_led_data(lc1)
+    assert len(leds) == 32 and leds[grid[7].id].colours == {1: "red", 32: "dim red"}
+    assert leds[grid[0].id].channel == grid[0].led.channel and leds[grid[0].id].source.startswith("colour chart")
+    assert [m["data2"] for m in sent[-32:]] == [0] * 32  # closing turns the grid off
+    assert "2 colours saved for 32 lights" in dialog.status.text()
+    dialog.close()

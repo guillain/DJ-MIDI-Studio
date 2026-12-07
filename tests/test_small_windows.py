@@ -366,6 +366,16 @@ def _led_probe():
     return LedProbeDialog(feature_by_id("DDJ-XP2", "deck.beat-sync@1"), ["DDJ-XP2"], sender=lambda **_k: None)
 
 
+def _colour_chart():
+    from djmidi import catalog
+    from djmidi.atelier import features_for
+    from djmidi.gui.colour_chart_dialog import ColourChartDialog
+
+    catalog.set_enabled_plugin_ids(None)
+    grid = [f for f in features_for("Behringer CMD LC-1") if f.section == "GRID"]
+    return ColourChartDialog("Behringer CMD LC-1", grid, ["CMD LC-1"], sender=lambda **_k: None)
+
+
 def _generate_set():
     from djmidi.gui.generate_set_dialog import GenerateSetDialog
     from djmidi.library.set_prep import SetTrack
@@ -548,6 +558,7 @@ WINDOWS = {
     "whats new": _whats_new,
     "macro steps from a controller": _feature_steps,
     "led probe": _led_probe,
+    "colour chart": _colour_chart,
     "duplicates": _duplicates,
     "health report": _health,
     "bulk tags": _bulk_tags,
