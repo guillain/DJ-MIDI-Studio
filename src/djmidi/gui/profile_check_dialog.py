@@ -315,8 +315,13 @@ class ProfileCheckDialog(QDialog):
         self.show_yes_button.clicked.connect(lambda: self._light_show_answer(True))
         self.show_no_button = QPushButton(self.tr("Some didn't"))
         self.show_no_button.clicked.connect(lambda: self._light_show_answer(False))
+        self.chart_button = QPushButton(self.tr("Colour chart…"))
+        self.chart_button.setToolTip(
+            self.tr("Light the whole category at once, each light on another value, and name the colours you see")
+        )
+        self.chart_button.clicked.connect(lambda: self.open_colour_chart())
         show_row = QHBoxLayout()
-        for button in (self.show_button, self.show_yes_button, self.show_no_button):
+        for button in (self.show_button, self.show_yes_button, self.show_no_button, self.chart_button):
             show_row.addWidget(button)
         show_row.addStretch(1)
         self._light_features: list = []
@@ -596,6 +601,7 @@ class ProfileCheckDialog(QDialog):
             widget.setEnabled(asking)
         self.light_next_button.setEnabled(bool(self._light_features))
         self.show_button.setEnabled(bool(self._light_features))
+        self.chart_button.setEnabled(len(self.chart_features()) > 1)
         self.show_yes_button.setEnabled(False)
         self.show_no_button.setEnabled(False)
 
@@ -691,6 +697,41 @@ class ProfileCheckDialog(QDialog):
         probe.deleteLater()
         if accepted:
             self.light_next()
+        return accepted
+
+    def chart_features(self) -> list:
+        """The lights of the colour chart: the category picked, else the biggest one (the pad grid)."""
+        by_section: dict[str, list] = {}
+        for feature in self._light_features:
+            by_section.setdefault(feature.section, []).append(feature)
+        return max(by_section.values(), key=len, default=[])
+
+    def open_colour_chart(self) -> bool:
+        from djmidi.gui.colour_chart_dialog import ColourChartDialog
+
+        features = self.chart_features()
+        if len(features) < 2:
+            return False
+        self._light_off()
+        self._light_index = -1
+        self._show_timer.stop()
+        self._update_light_buttons(asking=False)
+        port = self.output_combo.currentText().strip()
+        definition = catalog.get_definition(self.controller)
+        chart = ColourChartDialog(
+            self.controller, features, [port] if port else [], sender=self._sender,
+            columns=definition.pad_columns or 4, parent=self,
+        )
+        chart.show_page(0)
+        accepted = self._open_probe(chart) == QDialog.DialogCode.Accepted
+        if accepted:
+            self.libraryChanged.emit(self.controller)
+            self.status.setText(
+                self.tr("✓ {count} colours saved for {lights} lights. Play the light show to see them.").format(
+                    count=len(chart.colours()), lights=len(features)
+                )
+            )
+        chart.deleteLater()
         return accepted
 
     def nothing_lit(self) -> None:

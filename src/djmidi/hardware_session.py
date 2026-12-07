@@ -240,6 +240,20 @@ CHECKS: tuple[Check, ...] = (
         tool=TOOL_PROFILE_CHECK,
     ),
     Check(
+        "lc1-colour-chart",
+        QT_TRANSLATE_NOOP("HardwareSession", "CMD LC-1: name the grid's colours"),
+        QT_TRANSLATE_NOOP(
+            "HardwareSession",
+            "Open Check a Controller, pick Behringer CMD LC-1 and its Lights tab, then Colour chart…: the 32 "
+            "grid pads light at once, each on another value. Type the colour each pad shows, Next page up to "
+            "value 127, then Save. Play the light show: each pad should show every colour named. Also try "
+            "Colours or other channel… on a number, MUTE, SOLO or RECORD button that stays dark.",
+        ),
+        "#589",
+        controller="Behringer CMD LC-1",
+        tool=TOOL_PROFILE_CHECK,
+    ),
+    Check(
         "startup-buttons",
         QT_TRANSLATE_NOOP("HardwareSession", "Startup Check: each button opens its tool"),
         QT_TRANSLATE_NOOP(

@@ -100,7 +100,13 @@ button sends, so the app never takes a light for granted:
    - **`Try every channel`**, for a light that stayed dark: the same note on
      channels 1 to 16 in turn; stop when the control lights.
    - **`Save`** records the light (channel, values, colours) as verified.
-4. **`▶ Play the light show`** lights the whole category in turn, each
+4. **`Colour chart…`** names many colours at once: every light of the
+   category (the pad grid) lights together, each on another value, shown in
+   its box (laid out like the grid). Type the colour each one shows,
+   **`Next page`** up to value 127 (4 pages for 32 pads), then **`Save`**:
+   the colours go to every light of the chart. Leave a box empty when it is
+   off or you are not sure.
+5. **`▶ Play the light show`** lights the whole category in turn, each
    light in every colour you named; answer
    **`Each one lit`** or **`Some didn't`**.
 
