@@ -517,3 +517,30 @@ def test_rings_of_leds_are_kept_and_go_round_in_the_light_show():
     ring_sends = [(m["data1"], m["data2"]) for m in sent if m["event_type"] == "Control Change"]
     assert ring_sends[:2] == [(16, 1), (17, 1)] and ring_sends[-2:] == [(16, 0), (17, 0)]  # then cleared
     dialog.close()
+
+
+def test_many_lights_at_once_go_out_paced_and_once_more():
+    from PySide6.QtTest import QTest
+
+    from djmidi.gui.profile_check_dialog import (
+        SHOW_CHUNK,
+        ProfileCheckDialog,
+        ShowLight,
+    )
+
+    _register()
+    sent = []
+    dialog = ProfileCheckDialog(
+        [NAME], ["TEST"], initial=NAME, output_ports=["OUT"], sender=lambda **message: sent.append(message)
+    )
+    lights = [ShowLight(f"pad{n}", "", 8, 32 + n, 5, 127) for n in range(10)]
+    dialog._show_steps = [lights]
+    dialog._show_index = -1
+    dialog._light_show_step()
+    assert len(sent) == SHOW_CHUNK  # the first chunk at once, the rest a moment later
+    QTest.qWait(60)
+    assert [m["data1"] for m in sent[:10]] == list(range(32, 42))
+    QTest.qWait(250)
+    assert [m["data1"] for m in sent] == list(range(32, 42)) * 2  # the whole step once more
+    dialog._show_timer.stop()
+    dialog.close()

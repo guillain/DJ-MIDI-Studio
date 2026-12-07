@@ -89,6 +89,8 @@ _translate_library = translator("ControllerLibrary")
 _MARKS = {OK: "✓", MISMATCH: "✗", SKIPPED: "–", ODD: "?"}
 LONG_PRESS_MS = 3000
 LIGHT_SHOW_STEP_MS = 350
+SHOW_CHUNK, SHOW_CHUNK_MS = 4, 3  # lights sent together, then a short pause (a controller can drop a burst)
+SHOW_RESEND_MS = 150  # a step of many lights is sent once more after this
 SECTION_COLUMNS = 4
 
 
@@ -846,10 +848,24 @@ class ProfileCheckDialog(QDialog):
             return
         step = steps[self._show_index]
         self.light_photo.frame(tuple(light.name for light in step if light.name), ASKED)
-        for light in step:
+        if len(step) == 1:
+            if not self._send(step[0].channel, step[0].number, step[0].value, step[0].event_type):
+                self._show_timer.stop()
+            return
+        # Many lights at once: a controller can drop a message in a burst (seen on a CMD LC-1 pad), so
+        # they go out in small paced chunks, and the whole step once more a little later.
+        index = self._show_index
+        self._send_paced(step)
+        QTimer.singleShot(SHOW_RESEND_MS, lambda: self._show_index == index and self._send_paced(step))
+
+    def _send_paced(self, lights: list[ShowLight], start: int = 0) -> None:
+        chunk = lights[start : start + SHOW_CHUNK]
+        for light in chunk:
             if not self._send(light.channel, light.number, light.value, light.event_type):
                 self._show_timer.stop()
                 return
+        if start + SHOW_CHUNK < len(lights):
+            QTimer.singleShot(SHOW_CHUNK_MS, lambda: self._send_paced(lights, start + SHOW_CHUNK))
 
     def _light_show_answer(self, every_one: bool) -> None:
         self.show_yes_button.setEnabled(False)
