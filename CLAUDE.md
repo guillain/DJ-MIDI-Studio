@@ -285,7 +285,7 @@ note, unverified) unless verified LED data exists (`led_data.py`, `Controllers/<
 the LED probe). `actions.py` compiles/decompiles `FeatureAction`s (tap/press/release/value, LED on/off/value) to
 `SyncMessage`s. `describe.macro_target(output_port, simulates)` is the single direction rule (controller port →
 drive its LEDs; else `simulates` → imitate its presses). `scene.py`: LED state ↔ sync set (unknown messages kept
-in place), `scene_coverage`. Rings of LEDs stay raw Control Changes in a scene (`Scene.ring_value`/`set_ring`), edited in the Atelier's Rings tab (shown only when `led_data.rings` has some). `remap.py`: remap rules from two features. `macro_edit.py`: macro steps from clicks (main or toggle `alternate_steps`, wait steps via `wait_step_for`).
+in place), `scene_coverage`. Rings of LEDs stay raw Control Changes in a scene (`Scene.ring_value`/`set_ring`), edited in the Atelier's Rings of LEDs box (light scene mode, shown only when `led_data.rings` has some). `remap.py`: remap rules from two features. `macro_edit.py`: macro steps from clicks (main or toggle `alternate_steps`, wait steps via `wait_step_for`).
 The Atelier tab: scene designer (drafts per controller and scene, Save all / Send all; **Send to DJ software**
 plays `Scene.software_taps` — a tap per lit button — to a non-controller port, never falling back to the controller), Remap tab over MIDI
 Routing routes, Macros tab (clicks add steps; the scene's LED box hides). `gui/photo_picker.PhotoPicker` is the

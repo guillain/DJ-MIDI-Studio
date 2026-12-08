@@ -44,7 +44,7 @@ scene sets; click a line to select that control again.
 
 When the controller has rings of LEDs around its knobs (found with
 [Check a Controller → Lights → **`Rings of LEDs…`**](profile-check.md)), a
-**Rings** tab gives each ring a position: **Not set** leaves it as it is, 0
+**`Rings of LEDs`** box, under the LED box, gives each ring a position: **Not set** leaves it as it is, 0
 turns it off, N lights its LED N. The rings are saved and sent with the
 scene, and **Clear LEDs** clears them too.
 
