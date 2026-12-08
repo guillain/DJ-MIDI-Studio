@@ -462,7 +462,7 @@ surgical and logged. Qt-free modules; the tab is a thin view over `library/works
   (Qt-free `serato_check.CHECKS` → `gui/serato_check_dialog.py`: a `serato_export` test preset written as `djmidi-check.xml` into
   Serato's MIDI folder only on the DJ's click, each check sent on channel 16 after a countdown, works/fails saved in `Logs`; SHIFT and
   knob learn can't be checked from IAC), Record / Analyse a
-  set, MIDI Latency Test. New hardware checks go in `CHECKS`, not in a separate script.
+  set, MIDI Latency Test. New hardware checks go in `CHECKS`, not in a separate script. `controller_benches` adds to `CHECKS` a bench per catalog controller (every control → `TOOL_PROFILE_CHECK`, every light → `TOOL_LIGHTS`); titles are `{controller}` templates, shown with `check_title`.
 - Cheat sheet: `gui/cheat_sheet.py` (Qt-free) → PDF (`cheat_sheet_pdf.py`) or self-contained HTML.
 - Build: `scripts/build.sh` (PyInstaller; bundles `docs/`, `controllers/` and, when the `analysis` extra is installed as in CI, librosa — checked by `smoke_test_executable.py --require-analysis`), `scripts/macos_signing.sh`
   (skips cleanly without credentials), `scripts/smoke_test_executable.py --screenshot`.

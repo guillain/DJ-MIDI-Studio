@@ -174,6 +174,7 @@ from djmidi.hardware_session import (
     TOOL_ANALYSE_SET,
     TOOL_ATELIER,
     TOOL_COLOUR_CHART,
+    TOOL_LIGHTS,
     TOOL_MACROS,
     TOOL_PROFILE_CHECK,
     TOOL_RECORD_SET,
@@ -1303,6 +1304,8 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             self.open_startup_check()
         elif tool == TOOL_COLOUR_CHART:
             self.open_colour_chart(controller or None)
+        elif tool == TOOL_LIGHTS:
+            self.open_profile_check(controller or None).show_lights()
 
     def _show_helpful_notes(self) -> None:
         self.helpful_notes_dialog.show()
@@ -2578,6 +2581,9 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         one non-modal window, preselecting the controller detected on an
         input (else the one Controller Images shows)."""
         if self._profile_check_dialog is not None:
+            combo = self._profile_check_dialog.controller_combo
+            if controller and combo.findText(controller) >= 0:
+                combo.setCurrentText(controller)  # a bench of another controller: switch to it
             self._profile_check_dialog.raise_()
             self._profile_check_dialog.activateWindow()
             return self._profile_check_dialog

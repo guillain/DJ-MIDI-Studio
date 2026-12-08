@@ -73,6 +73,7 @@ TOOL_ATELIER = "atelier"
 TOOL_MACROS = "macros"
 TOOL_STARTUP_CHECK = "startup-check"
 TOOL_COLOUR_CHART = "colour-chart"
+TOOL_LIGHTS = "lights"
 TOOLS = {
     TOOL_PROFILE_CHECK: QT_TRANSLATE_NOOP("HardwareSession", "Open Check a Controller"),
     TOOL_SERATO_LEARN: QT_TRANSLATE_NOOP("HardwareSession", "Open Serato MIDI Learn"),
@@ -82,6 +83,7 @@ TOOLS = {
     TOOL_MACROS: QT_TRANSLATE_NOOP("HardwareSession", "Open the macros"),
     TOOL_STARTUP_CHECK: QT_TRANSLATE_NOOP("HardwareSession", "Open the Startup Check"),
     TOOL_COLOUR_CHART: QT_TRANSLATE_NOOP("HardwareSession", "Open the colour chart"),
+    TOOL_LIGHTS: QT_TRANSLATE_NOOP("HardwareSession", "Open its lights"),
 }
 
 
@@ -358,28 +360,50 @@ _EVERY_LIGHT_STEPS = QT_TRANSLATE_NOOP(
     "rest of the row), the colour chart on its pads, Rings of LEDs… if its knobs have some, then the light "
     "show. Note what differs from the CMD LC-1.",
 )
-
-
-def _every_light(check_id: str, title: str, controller: str) -> Check:
-    return Check(check_id, title, _EVERY_LIGHT_STEPS, "#602", controller=controller, tool=TOOL_PROFILE_CHECK)
-
-
-CHECKS += (
-    _every_light(
-        "xp2-every-light", QT_TRANSLATE_NOOP("HardwareSession", "DDJ-XP2: find every light"), "DDJ-XP2"
-    ),
-    _every_light(
-        "cmd-micro-every-light",
-        QT_TRANSLATE_NOOP("HardwareSession", "CMD Micro: find every light"),
-        "Behringer CMD Micro",
-    ),
-    _every_light(
-        "cmd-studio-4a-every-light",
-        QT_TRANSLATE_NOOP("HardwareSession", "CMD Studio 4a: find every light"),
-        "Behringer CMD Studio 4a",
-    ),
-    _every_light("xz-every-light", QT_TRANSLATE_NOOP("HardwareSession", "XDJ-XZ: find every light"), "XDJ-XZ"),
+_EVERY_CONTROL_STEPS = QT_TRANSLATE_NOOP(
+    "HardwareSession",
+    "Close the DJ software. Check a Controller opens on this controller: press each control it frames, "
+    "SHIFT layers and long presses when it asks. A control that sends something else is kept as it really "
+    "is. The Audit tab then shows what is confirmed on your unit; note anything odd.",
 )
+EVERY_CONTROL_TITLE = QT_TRANSLATE_NOOP("HardwareSession", "{controller}: check every control")
+EVERY_LIGHT_TITLE = QT_TRANSLATE_NOOP("HardwareSession", "{controller}: find every light")
+
+
+def _slug(name: str) -> str:
+    return "-".join("".join(char if char.isalnum() else " " for char in name.lower()).split())
+
+
+def controller_benches(controllers: Iterable[str]) -> tuple[Check, ...]:
+    """The test bench of each controller: every control, then every light, the way that worked on the CMD
+    LC-1. Made for every controller of the catalog, so a new one comes with its bench."""
+    benches: list[Check] = []
+    for name in controllers:
+        slug = _slug(name)
+        benches.append(
+            Check(f"{slug}-every-control", EVERY_CONTROL_TITLE, _EVERY_CONTROL_STEPS, "#451", controller=name,
+                  tool=TOOL_PROFILE_CHECK)
+        )
+        benches.append(
+            Check(f"{slug}-every-light", EVERY_LIGHT_TITLE, _EVERY_LIGHT_STEPS, "#602", controller=name,
+                  tool=TOOL_LIGHTS)
+        )
+    return tuple(benches)
+
+
+def _catalog_controllers() -> list[str]:
+    from djmidi.catalog import all_controller_definitions
+
+    return [definition.name for definition in all_controller_definitions()]
+
+
+CHECKS += controller_benches(_catalog_controllers())
+
+
+def check_title(check: Check, translate: Translate = untranslated) -> str:
+    """A check's title in the interface language, its controller filled in."""
+    return translate(check.title).replace("{controller}", check.controller)
+
 
 CHECKS_BY_ID = {check.id: check for check in CHECKS}
 
@@ -645,7 +669,7 @@ def report_text(
         result = session.results.get(check.id, CheckResult())
         lines += [
             "",
-            f"### {check.title} ({check.issue})",
+            f"### {check_title(check)} ({check.issue})",
             "",
             f"- Result: **{STATUS_LABELS[result.status]}**",
         ]

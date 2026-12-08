@@ -45,6 +45,7 @@ from djmidi.hardware_session import (
     TOOLS,
     HardwareSession,
     captured_from_event,
+    check_title,
     grouped_checks,
     load_session,
     report_text,
@@ -213,7 +214,7 @@ class HardwareSessionDialog(QDialog):
         if check is None:
             return
         result = self.session.result(check.id)
-        self.title.setText(f"{_translate(check.title)} ({check.issue})")
+        self.title.setText(f"{check_title(check, _translate)} ({check.issue})")
         self.steps.setText(_translate(check.steps))
         for widget in self._capture_widgets:
             widget.setVisible(check.capture)
@@ -246,7 +247,7 @@ class HardwareSessionDialog(QDialog):
             for check in checks:
                 status = self.session.results.get(check.id)
                 status = status.status if status is not None else TODO
-                title = _translate(check.title)
+                title = check_title(check, _translate)
                 prefix, _sep, rest = title.partition(": ")
                 if rest and prefix.strip() in group:  # "CMD LC-1: …" under "Behringer CMD LC-1": no need to repeat it
                     title = rest[:1].upper() + rest[1:]

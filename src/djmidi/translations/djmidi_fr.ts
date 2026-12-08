@@ -3014,6 +3014,10 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>Tout contrôleur : trouver chaque lumière</translation>
     </message>
     <message>
+        <source>Open its lights</source>
+        <translation>Ouvrir ses lumières</translation>
+    </message>
+    <message>
         <source>The way that found all 60 lights of the CMD LC-1. Close the DJ software first, or it repaints the lights. Check a Controller → Lights, pick the controller and its output. 1) Light the next one, category by category: when Nothing lit, the app tries 0, 1, 64, 2 and 5 itself, so answer each value (It lit there keeps the value that lit). 2) Pads: Colour chart…, type the colour each pad shows on each page (&quot;blinking&quot; too), Save. 3) Knobs with LEDs around: Rings of LEDs…, turn the first knob, Go round, set the LEDs and the knobs in a row, Save. 4) Play the light show and note any light that differs from the others.</source>
         <translation>La méthode qui a trouvé les 60 lumières de la CMD LC-1. Fermez d&apos;abord le logiciel DJ, sinon il repeint les lumières. Vérifier un contrôleur → Lumières, choisissez le contrôleur et sa sortie. 1) Allumer la suivante, catégorie par catégorie : quand Rien ne s&apos;est allumé, l&apos;app essaie elle-même 0, 1, 64, 2 et 5, répondez donc à chaque valeur (Ça s&apos;est allumé là garde la valeur qui a allumé). 2) Pads : Nuancier…, tapez la couleur de chaque pad à chaque page (« clignotant » aussi), Enregistrer. 3) Potards entourés de LED : Anneaux de LED…, tournez le premier potard, Faire le tour, réglez les LED et les potards alignés, Enregistrer. 4) Lancez le jeu de lumières et notez toute lumière qui diffère des autres.</translation>
     </message>
@@ -3110,6 +3114,18 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>Cliquez Enregistrer un set, mixez comme d&apos;habitude (au moins vingt minutes), arrêtez dans le Live Monitor puis Analyser un set. Vérifiez que les contrôles ont des noms et pas des numéros de CC, et notez les gestes répétés trouvés : ils font de bonnes macros.</translation>
     </message>
     <message>
+        <source>Close the DJ software. Check a Controller opens on this controller: press each control it frames, SHIFT layers and long presses when it asks. A control that sends something else is kept as it really is. The Audit tab then shows what is confirmed on your unit; note anything odd.</source>
+        <translation>Fermez le logiciel DJ. Vérifier un contrôleur s&apos;ouvre sur ce contrôleur : appuyez sur chaque commande encadrée, couches SHIFT et appuis longs quand il le demande. Une commande qui envoie autre chose est gardée telle qu&apos;elle est vraiment. L&apos;onglet Audit montre ensuite ce qui est confirmé sur votre appareil ; notez tout ce qui est bizarre.</translation>
+    </message>
+    <message>
+        <source>{controller}: check every control</source>
+        <translation>{controller} : vérifier chaque commande</translation>
+    </message>
+    <message>
+        <source>{controller}: find every light</source>
+        <translation>{controller} : trouver chaque lumière</translation>
+    </message>
+    <message>
         <source>Traktor: import a playlist exported by this app</source>
         <translation>Traktor : importer une playlist exportée par l&apos;application</translation>
     </message>
@@ -3144,22 +3160,6 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
     <message>
         <source>Close the DJ software, then follow Any controller: find every light (under Lights, any controller) with this controller: each light in turn (the app tries the other values, and reuses the one found for the rest of the row), the colour chart on its pads, Rings of LEDs… if its knobs have some, then the light show. Note what differs from the CMD LC-1.</source>
         <translation>Fermez le logiciel DJ, puis suivez Tout contrôleur : trouver chaque lumière (sous Lumières, tout contrôleur) avec ce contrôleur : chaque lumière tour à tour (l&apos;app essaie les autres valeurs et réutilise celle trouvée pour le reste de la rangée), le nuancier sur ses pads, Anneaux de LED… si ses potards en ont, puis le jeu de lumières. Notez ce qui diffère de la CMD LC-1.</translation>
-    </message>
-    <message>
-        <source>DDJ-XP2: find every light</source>
-        <translation>DDJ-XP2 : trouver chaque lumière</translation>
-    </message>
-    <message>
-        <source>CMD Micro: find every light</source>
-        <translation>CMD Micro : trouver chaque lumière</translation>
-    </message>
-    <message>
-        <source>CMD Studio 4a: find every light</source>
-        <translation>CMD Studio 4a : trouver chaque lumière</translation>
-    </message>
-    <message>
-        <source>XDJ-XZ: find every light</source>
-        <translation>XDJ-XZ : trouver chaque lumière</translation>
     </message>
     <message>
         <source>Serato</source>
