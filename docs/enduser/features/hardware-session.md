@@ -50,8 +50,10 @@ workspace), so a session can be continued another day.
    controller, then Serato, Traktor, lights and the app; each heading says
    how many of its checks are done. For a new controller, start with
    **Any controller: find every light** (under lights): the steps that found
-   all the lights of the CMD LC-1, in order. Each controller's heading has its own
-   **find every light** check pointing to it.
+   all the lights of the CMD LC-1, in order. Every controller of the catalog has its
+   test bench under its heading: **Check every control** (Check a Controller
+   on it) and **Find every light** (its Lights tab), each with a button that
+   opens it on that controller.
 2. For a check that listens to the controller, click **`Start capture`**,
    do what the steps say, then click **`Stop capture`**. Every message
    received is listed. The line under the list says what the capture means.
