@@ -35,6 +35,7 @@ from djmidi.atelier.features import NOTE, Feature, feature_by_id
 from djmidi.controller_sync import ControllerSyncSet, SyncMessage, normalize_scene
 
 _LED_VERBS = {LED_ON, LED_OFF, LED_VALUE}
+CONTROL_CHANGE = "Control Change"
 
 
 @dataclass
@@ -93,6 +94,36 @@ class Scene:
     @property
     def raw_messages(self) -> list[SyncMessage]:
         return [item for item in self.items if isinstance(item, SyncMessage)]
+
+    def _ring_indexes(self, ring) -> list[int]:
+        return [
+            index
+            for index, item in enumerate(self.items)
+            if isinstance(item, SyncMessage)
+            and item.event_type == CONTROL_CHANGE
+            and (item.channel, item.data1) == (ring.channel, ring.note)
+        ]
+
+    def ring_value(self, ring) -> int | None:
+        """The LED a ring of LEDs (`led_data.RING_LED` record) shows in this scene (0 = all off), None when
+        the scene leaves it alone. Rings are not catalog features: they stay Control Change messages."""
+        indexes = self._ring_indexes(ring)
+        return self.items[indexes[-1]].data2 if indexes else None
+
+    def set_ring(self, ring, value: int | None) -> None:
+        """Sets a ring to LED `value` (0 = all off), or with None leaves it out of the scene."""
+        indexes = self._ring_indexes(ring)
+        if value is None:
+            self.items = [item for index, item in enumerate(self.items) if index not in indexes]
+            return
+        if not 0 <= value <= 127:
+            raise ValueError(f"Ring value {value} is outside 0-127")
+        message = SyncMessage(CONTROL_CHANGE, ring.channel, ring.note, value)
+        if not indexes:
+            self.items.append(message)
+            return
+        self.items[indexes[0]] = message
+        self.items = [item for index, item in enumerate(self.items) if index not in indexes[1:]]
 
     def messages(self) -> tuple[SyncMessage, ...]:
         result: list[SyncMessage] = []

@@ -99,3 +99,37 @@ def test_the_main_window_stores_a_saved_scene_in_the_preferences():
     stored = window.preferences.sync_set_for("DDJ-XP2", window.preferences.active_sync_scene)
     assert stored is not None and SYNC_ON in stored.messages
     window.close()
+
+
+def test_rings_of_leds_are_set_in_the_scene_and_saved_with_it():
+    from djmidi.atelier.led_data import (
+        RING_LED,
+        LedRecord,
+        ring_id,
+        ring_label,
+        save_led_record,
+    )
+    from djmidi.atelier.scene import Scene
+
+    ring = LedRecord(ring_id("Encoder 1", 8), 8, 16, 8, 0, kind=RING_LED, positions=15)
+    assert ring_label(ring) == "Encoder 1"
+    scene = Scene("DDJ-XP2", [STRANGER])
+    scene.set_ring(ring, 5)
+    scene.set_ring(ring, 7)  # replaced in place
+    assert scene.ring_value(ring) == 7 and scene.raw_messages == [STRANGER, SyncMessage("Control Change", 8, 16, 7)]
+    scene.set_ring(ring, None)
+    assert scene.ring_value(ring) is None and scene.raw_messages == [STRANGER]
+
+    view = _view()
+    assert not view.lower_tabs.isTabVisible(view._rings_tab)  # no ring recorded: no tab
+    save_led_record("DDJ-XP2", ring)
+    view.refresh_library("DDJ-XP2")
+    assert view.lower_tabs.isTabVisible(view._rings_tab)
+    spin = view.ring_spins[ring.feature_id]
+    assert spin.value() == -1 and spin.maximum() == 15
+    spin.setValue(4)
+    assert "Ring Encoder 1: LED 4" in [view.state_list.item(i).text() for i in range(view.state_list.count())]
+    assert view.save().messages[-1] == SyncMessage("Control Change", 8, 16, 4)
+    view.load()  # read back from the saved set: the ring keeps its LED
+    view.clear_leds()
+    assert view.scene.ring_value(ring) is None and view.ring_spins[ring.feature_id].value() == -1

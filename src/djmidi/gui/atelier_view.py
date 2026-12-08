@@ -40,7 +40,7 @@ from djmidi import catalog
 from djmidi.atelier.actions import LED_OFF, LED_ON, LED_VALUE, FeatureAction
 from djmidi.atelier.describe import controller_for_port, describe_action
 from djmidi.atelier.features import Feature, feature_by_id
-from djmidi.atelier.led_data import LedRecord, save_led_record
+from djmidi.atelier.led_data import LedRecord, ring_label, rings, save_led_record
 from djmidi.atelier.remap import describe_remap, remap_rule, with_remap, without_remap
 from djmidi.atelier.scene import Scene, scene_coverage
 from djmidi.controller_sync import DEFAULT_SCENE, ControllerSyncSet
@@ -220,6 +220,16 @@ class AtelierView(QWidget):
         self.macro_panel = AtelierMacroPanel()
         self.macro_panel.targetChanged.connect(self._on_macro_target_changed)
         self.lower_tabs.addTab(self.macro_panel, self.tr("Macros"))
+        # Rings of LEDs around knobs (found with Check a Controller → Lights → Rings of LEDs…): one LED each.
+        self.rings_panel = QWidget()
+        self._rings_form = QFormLayout(self.rings_panel)
+        self.ring_spins: dict[str, QSpinBox] = {}
+        rings_scroll = QScrollArea()
+        rings_scroll.setWidgetResizable(True)
+        rings_scroll.setFrameShape(QFrame.Shape.NoFrame)
+        rings_scroll.setWidget(self.rings_panel)
+        self._rings_tab = self.lower_tabs.addTab(rings_scroll, self.tr("Rings"))
+        self.lower_tabs.setTabVisible(self._rings_tab, False)
         # The scene's LED choices mean nothing while editing a macro, and the
         # macro's step list needs their room.
         self.lower_tabs.currentChanged.connect(lambda _index: self.led_box.setVisible(not self.editing_macros))
@@ -365,6 +375,7 @@ class AtelierView(QWidget):
         self.scene = draft if draft is not None else Scene.from_sync_set(stored, controller)
         self._loaded_key = key
         self._set_feature(None)
+        self._refresh_rings()
         self._refresh_state()
         self._refresh_coverage()
         if draft is not None:
@@ -391,6 +402,7 @@ class AtelierView(QWidget):
         if controller != self.controller or self.scene is None:
             return
         feature_id = self.feature.id if self.feature is not None else None
+        self._refresh_rings()
         self._refresh_state()
         if feature_id is None or not self.select_feature(feature_id):
             self.feature_card.refresh()
@@ -662,9 +674,43 @@ class AtelierView(QWidget):
         if self.scene is None:
             return
         self.scene.clear()
+        for ring in rings(self.controller) if self.controller in catalog.CONTROLLER_NAMES else []:
+            self.scene.set_ring(ring, None)  # the rings are LEDs too
         self._mark_dirty()
         self._set_feature(self.feature)
+        self._refresh_rings()
         self._refresh_state()
+
+    def _refresh_rings(self) -> None:
+        """One spin box per ring of LEDs recorded for the controller: Not set, all off (0) or LED N."""
+        while self._rings_form.rowCount():
+            self._rings_form.removeRow(0)
+        self.ring_spins = {}
+        recorded = rings(self.controller) if self.controller in catalog.CONTROLLER_NAMES else []
+        self.lower_tabs.setTabVisible(self._rings_tab, bool(recorded))
+        for ring in recorded:
+            spin = QSpinBox()
+            spin.setRange(-1, ring.positions or 127)
+            spin.setSpecialValueText(self.tr("Not set"))
+            value = self.scene.ring_value(ring) if self.scene is not None else None
+            spin.setValue(-1 if value is None else value)
+            spin.setToolTip(self.tr("Which LED of the ring lights in this scene: 0 = all off"))
+            spin.valueChanged.connect(lambda value, ring=ring: self.set_ring(ring, value))
+            self._rings_form.addRow(ring_label(ring), spin)
+            self.ring_spins[ring.feature_id] = spin
+
+    def set_ring(self, ring: LedRecord, value: int) -> None:
+        """A ring's LED in the scene (-1 = left as it is)."""
+        if self.scene is None:
+            return
+        self.scene.set_ring(ring, None if value < 0 else value)
+        self._mark_dirty()
+        self._refresh_state()
+
+    def _ring_names(self) -> dict[tuple[int, int], str]:
+        if self.controller not in catalog.CONTROLLER_NAMES:
+            return {}
+        return {(ring.channel, ring.note): ring_label(ring) for ring in rings(self.controller)}
 
     def _refresh_state(self) -> None:
         """The list of what the scene sets, and the lit controls on the photo."""
@@ -673,6 +719,7 @@ class AtelierView(QWidget):
             self.photo.clear_leds()
         if self.scene is None:
             return
+        ring_names = self._ring_names()
         for item in self.scene.items:
             if isinstance(item, str):
                 verb = self._verb_for(item)
@@ -683,6 +730,12 @@ class AtelierView(QWidget):
                 if self.scene.values[item] > 0:
                     for key in self._cell_keys(item):
                         self.photo.set_led(key, True)
+            elif item.event_type == "Control Change" and (item.channel, item.data1) in ring_names:
+                self.state_list.addItem(
+                    self.tr("Ring {name}: LED {value}").format(name=ring_names[(item.channel, item.data1)], value=item.data2)
+                    if item.data2
+                    else self.tr("Ring {name}: off").format(name=ring_names[(item.channel, item.data1)])
+                )
             else:
                 entry = QListWidgetItem(
                     self.tr("{type} · ch {channel} · {data1} · {data2} (kept as is)").format(

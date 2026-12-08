@@ -88,6 +88,12 @@ def ring_id(control: str, channel: int) -> str:
     return f"ring.{slug}@{channel}"
 
 
+def ring_label(record: LedRecord) -> str:
+    """A ring's name for people ("Encoder 1"), from its id ("ring.encoder-1@8")."""
+    name = record.feature_id.removeprefix("ring.").rsplit("@", 1)[0].replace("-", " ").strip()
+    return name[:1].upper() + name[1:]
+
+
 def rings(controller: str, folder: Path | None = None) -> list[LedRecord]:
     """The rings of LEDs recorded for `controller`, in Control Change order."""
     found = [record for record in load_led_data(controller, folder).values() if record.kind == RING_LED]

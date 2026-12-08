@@ -187,6 +187,10 @@
         <translation>Makros</translation>
     </message>
     <message>
+        <source>Rings</source>
+        <translation>Ringe</translation>
+    </message>
+    <message>
         <source>Loaded the {scene} sync set: {count} LED(s) set.</source>
         <translation>Sync-Set {scene} geladen: {count} LED(s) gesetzt.</translation>
     </message>
@@ -313,6 +317,22 @@
     <message>
         <source>{control}: no LED message known for this control.</source>
         <translation>{control}: keine LED-Meldung für dieses Bedienelement bekannt.</translation>
+    </message>
+    <message>
+        <source>Not set</source>
+        <translation>Nicht gesetzt</translation>
+    </message>
+    <message>
+        <source>Which LED of the ring lights in this scene: 0 = all off</source>
+        <translation>Welche LED des Rings in dieser Szene leuchtet: 0 = alle aus</translation>
+    </message>
+    <message>
+        <source>Ring {name}: LED {value}</source>
+        <translation>Ring {name}: LED {value}</translation>
+    </message>
+    <message>
+        <source>Ring {name}: off</source>
+        <translation>Ring {name}: aus</translation>
     </message>
     <message>
         <source>{type} · ch {channel} · {data1} · {data2} (kept as is)</source>
