@@ -94,7 +94,9 @@ button sends, so the app never takes a light for granted:
    lit`** the app first tries a few other values on the same light (0, 1,
    64, 2, 5), one click each: many lights stay dark on 127 and answer 0 or 1
    (the CMD LC-1's pads light on 0 and go out on 127). When one lights, **`✓
-   It lit there`** keeps that value. After the last one, or on **`No light at
+   It lit there`** keeps that value, and the next lights of the same category
+   are lit with it first (the other buttons of a row usually answer the same
+   value), today and in the next checks. After the last one, or on **`No light at
    all`**, it is saved as "no light": the light show and the next checks
    leave that control out, and the audit shows **none (checked)**.
 3. **`Colours or other channel…`** (while a light is asked) opens the LED
