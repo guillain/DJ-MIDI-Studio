@@ -16,10 +16,13 @@ from djmidi.hardware_session import (
     PASS,
     SKIP,
     TODO,
+    TOOL_LIGHTS,
+    TOOL_PROFILE_CHECK,
     CapturedMessage,
     CheckResult,
     HardwareSession,
     captured_from_event,
+    check_title,
     load_session,
     report_text,
     save_session,
@@ -137,7 +140,8 @@ def test_report_lists_every_check_with_its_result():
     assert "App version: 0.48.198" in text
     assert "1 pass" in text and "1 skipped" in text
     for check in CHECKS:
-        assert check.title in text
+        assert check_title(check) in text
+    assert "### Korg nanoPAD2: find every light (#602)" in text  # every controller has its bench
     assert "Note: no Traktor here" in text
     assert "DDJ-XP2 · Note On ch 1 · 16 = 127" in text
     assert "they match the official PDF" in text
@@ -233,10 +237,12 @@ def test_the_checks_are_grouped_by_controller_then_by_what_they_are_about(tmp_pa
     assert names.index("Behringer CMD LC-1") < names.index(GROUP_SERATO)
     assert sorted(c.id for _n, checks in groups for c in checks) == sorted(c.id for c in CHECKS)
     lc1 = dict(groups)["Behringer CMD LC-1"]
-    assert [c.id for c in lc1] == ["lc1-colour-chart", "lc1-button-lights"]
+    assert [c.id for c in lc1] == [
+        "lc1-colour-chart", "lc1-button-lights", "behringer-cmd-lc-1-every-control", "behringer-cmd-lc-1-every-light"
+    ]
     assert dict(groups)["Lights, any controller"][0].id == "every-light"
-    for controller in ("DDJ-XP2", "Behringer CMD Micro", "Behringer CMD Studio 4a", "XDJ-XZ"):
-        assert any(c.id.endswith("every-light") for c in dict(groups)[controller])
+    for controller in catalog.CONTROLLER_NAMES:  # a bench for every controller of the catalog
+        assert {c.tool for c in dict(groups)[controller]} >= {TOOL_PROFILE_CHECK, TOOL_LIGHTS}
 
     dialog = HardwareSessionDialog(tmp_path / "s.json")
     assert dialog.check_list.item(0).text().startswith("DDJ-XP2 · 0/")
@@ -245,4 +251,17 @@ def test_the_checks_are_grouped_by_controller_then_by_what_they_are_about(tmp_pa
     assert dialog.current_check.id == CHECKS[0].id
     dialog.select_check("lc1-button-lights")
     assert dialog.current_check.id == "lc1-button-lights"
+    dialog.close()
+
+
+def test_a_bench_opens_the_lights_of_its_controller(monkeypatch):
+    from djmidi.gui import main_window as mw
+
+    monkeypatch.setattr(mw, "list_input_ports", list)
+    monkeypatch.setattr(mw, "list_output_ports", list)
+    window = mw.MainWindow()
+    window.open_test_tool(TOOL_PROFILE_CHECK, "DDJ-XP2")
+    window.open_test_tool(TOOL_LIGHTS, "Korg nanoPAD2")  # the same window, switched to that controller
+    dialog = window._profile_check_dialog
+    assert dialog.controller == "Korg nanoPAD2" and dialog.tabs.currentIndex() == 1
     dialog.close()
