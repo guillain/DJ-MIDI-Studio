@@ -3142,6 +3142,26 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>Installez MIDI Monitor (gratuit, snoize.com). Dans sa fenêtre, sous Spy on output to destinations, cochez les sorties XDJ-XZ et DDJ-XP2. Serato ouvert, passez le deck gauche de la XDJ-XZ de 1 à 3 puis revenez, attendez cinq secondes, puis faites de même sur la DDJ-XP2. Enregistrez le document MIDI Monitor (File, Save) et joignez-le au ticket : si Serato indique à une manette sur quel deck elle est, l’app pourra l’indiquer à l’autre de la même façon.</translation>
     </message>
     <message>
+        <source>Close the DJ software, then follow Any controller: find every light (under Lights, any controller) with this controller: each light in turn (the app tries the other values, and reuses the one found for the rest of the row), the colour chart on its pads, Rings of LEDs… if its knobs have some, then the light show. Note what differs from the CMD LC-1.</source>
+        <translation>Fermez le logiciel DJ, puis suivez Tout contrôleur : trouver chaque lumière (sous Lumières, tout contrôleur) avec ce contrôleur : chaque lumière tour à tour (l&apos;app essaie les autres valeurs et réutilise celle trouvée pour le reste de la rangée), le nuancier sur ses pads, Anneaux de LED… si ses potards en ont, puis le jeu de lumières. Notez ce qui diffère de la CMD LC-1.</translation>
+    </message>
+    <message>
+        <source>DDJ-XP2: find every light</source>
+        <translation>DDJ-XP2 : trouver chaque lumière</translation>
+    </message>
+    <message>
+        <source>CMD Micro: find every light</source>
+        <translation>CMD Micro : trouver chaque lumière</translation>
+    </message>
+    <message>
+        <source>CMD Studio 4a: find every light</source>
+        <translation>CMD Studio 4a : trouver chaque lumière</translation>
+    </message>
+    <message>
+        <source>XDJ-XZ: find every light</source>
+        <translation>XDJ-XZ : trouver chaque lumière</translation>
+    </message>
+    <message>
         <source>Serato</source>
         <translation>Serato</translation>
     </message>
