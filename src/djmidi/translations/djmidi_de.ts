@@ -187,10 +187,6 @@
         <translation>Makros</translation>
     </message>
     <message>
-        <source>Rings</source>
-        <translation>Ringe</translation>
-    </message>
-    <message>
         <source>Loaded the {scene} sync set: {count} LED(s) set.</source>
         <translation>Sync-Set {scene} geladen: {count} LED(s) gesetzt.</translation>
     </message>
@@ -273,6 +269,10 @@
     <message>
         <source>Save the scene</source>
         <translation>Szene speichern</translation>
+    </message>
+    <message>
+        <source>Rings of LEDs</source>
+        <translation>LED-Ringe</translation>
     </message>
     <message>
         <source>No light in this scene yet</source>

@@ -221,15 +221,14 @@ class AtelierView(QWidget):
         self.macro_panel.targetChanged.connect(self._on_macro_target_changed)
         self.lower_tabs.addTab(self.macro_panel, self.tr("Macros"))
         # Rings of LEDs around knobs (found with Check a Controller → Lights → Rings of LEDs…): one LED each.
+        # Part of the light scene, so shown under its LED box (the lower tabs' bar is hidden).
         self.rings_panel = QWidget()
         self._rings_form = QFormLayout(self.rings_panel)
         self.ring_spins: dict[str, QSpinBox] = {}
-        rings_scroll = QScrollArea()
-        rings_scroll.setWidgetResizable(True)
-        rings_scroll.setFrameShape(QFrame.Shape.NoFrame)
-        rings_scroll.setWidget(self.rings_panel)
-        self._rings_tab = self.lower_tabs.addTab(rings_scroll, self.tr("Rings"))
-        self.lower_tabs.setTabVisible(self._rings_tab, False)
+        self.rings_box = QGroupBox(self.tr("Rings of LEDs"))
+        rings_layout = QVBoxLayout(self.rings_box)
+        rings_layout.addWidget(self.rings_panel)
+        self.rings_box.hide()
         # The scene's LED choices mean nothing while editing a macro, and the
         # macro's step list needs their room.
         self.lower_tabs.currentChanged.connect(lambda _index: self.led_box.setVisible(not self.editing_macros))
@@ -244,6 +243,7 @@ class AtelierView(QWidget):
             self.tr("Click a control on the photo, then choose its light: on, off or a value."),
             is_empty=lambda: self.state_list.count() == 0,
         )
+        side_layout.addWidget(self.rings_box)
         side_layout.addWidget(self.lower_tabs, 1)
         side_scroll = QScrollArea()
         side_scroll.setWidgetResizable(True)
@@ -326,6 +326,12 @@ class AtelierView(QWidget):
         self.mode_hint.setText(self._mode_hints[index] if 0 <= index < len(self._mode_hints) else "")
         if hasattr(self, "scene_actions"):
             self.scene_actions.setVisible(index == 0)
+        self._show_rings()
+
+    def _show_rings(self) -> None:
+        """The rings box shows in the light scene mode, when the controller has rings recorded."""
+        if hasattr(self, "rings_box"):
+            self.rings_box.setVisible(getattr(self, "_has_rings", False) and self.lower_tabs.currentIndex() == 0)
 
     # -- lists ------------------------------------------------------------
 
@@ -687,7 +693,8 @@ class AtelierView(QWidget):
             self._rings_form.removeRow(0)
         self.ring_spins = {}
         recorded = rings(self.controller) if self.controller in catalog.CONTROLLER_NAMES else []
-        self.lower_tabs.setTabVisible(self._rings_tab, bool(recorded))
+        self._has_rings = bool(recorded)
+        self._show_rings()
         for ring in recorded:
             spin = QSpinBox()
             spin.setRange(-1, ring.positions or 127)

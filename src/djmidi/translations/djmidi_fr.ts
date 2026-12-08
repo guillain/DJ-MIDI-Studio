@@ -187,10 +187,6 @@
         <translation>Macros</translation>
     </message>
     <message>
-        <source>Rings</source>
-        <translation>Anneaux</translation>
-    </message>
-    <message>
         <source>Loaded the {scene} sync set: {count} LED(s) set.</source>
         <translation>Jeu de synchro {scene} chargé : {count} LED définie(s).</translation>
     </message>
@@ -273,6 +269,10 @@
     <message>
         <source>Save the scene</source>
         <translation>Enregistrer la scène</translation>
+    </message>
+    <message>
+        <source>Rings of LEDs</source>
+        <translation>Anneaux de LED</translation>
     </message>
     <message>
         <source>No light in this scene yet</source>
