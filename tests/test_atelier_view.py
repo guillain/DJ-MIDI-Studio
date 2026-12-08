@@ -121,10 +121,13 @@ def test_rings_of_leds_are_set_in_the_scene_and_saved_with_it():
     assert scene.ring_value(ring) is None and scene.raw_messages == [STRANGER]
 
     view = _view()
-    assert not view.lower_tabs.isTabVisible(view._rings_tab)  # no ring recorded: no tab
+    assert view.rings_box.isHidden()  # no ring recorded: no box
     save_led_record("DDJ-XP2", ring)
     view.refresh_library("DDJ-XP2")
-    assert view.lower_tabs.isTabVisible(view._rings_tab)
+    assert not view.rings_box.isHidden()  # shown in the light scene mode
+    view.lower_tabs.setCurrentIndex(1)
+    assert view.rings_box.isHidden()  # not while remapping
+    view.lower_tabs.setCurrentIndex(0)
     spin = view.ring_spins[ring.feature_id]
     assert spin.value() == -1 and spin.maximum() == 15
     spin.setValue(4)
