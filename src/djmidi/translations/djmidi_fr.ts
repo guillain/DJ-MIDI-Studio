@@ -10494,6 +10494,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>{done}/{total} · La commande encadrée est-elle allumée : {name} ?</translation>
     </message>
     <message>
+        <source>Value {value} sent first: the other {section} lights answered it.</source>
+        <translation>Valeur {value} envoyée d&apos;abord : les autres lumières {section} y ont répondu.</translation>
+    </message>
+    <message>
         <source>✓ Light recorded.</source>
         <translation>✓ Lumière enregistrée.</translation>
     </message>

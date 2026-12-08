@@ -567,12 +567,16 @@ def test_nothing_lit_tries_other_values_before_saving_no_light():
     assert sent[-2]["data2"] == 127  # it went out on 127 before the next light
 
     second = dialog._light_features[dialog._light_index]
-    for _ in range(len(LOOK_VALUES) - 1):
+    assert second.section == first.section
+    assert sent[-1]["data2"] == 0 and "Value 0 sent first" in dialog.status.text()  # the category's value first
+    for _ in range(len(LOOK_VALUES)):
         dialog.nothing_lit()
-    assert [m["data2"] for m in sent[-(len(LOOK_VALUES) - 1):]] == [v for v in LOOK_VALUES if v != 127][:-1]
-    dialog.nothing_lit()
+    assert [m["data2"] for m in sent[-len(LOOK_VALUES):]] == [127, *(v for v in LOOK_VALUES if v != 0)]
     dialog.nothing_lit()  # every value tried: no light
     assert load_led_data(NAME)[second.id].dark
+
+    dialog._reset_lights()  # the next session starts from what this unit answered
+    assert dialog._learned == {first.section: (0, 127)}
     dialog.close()
 
 
