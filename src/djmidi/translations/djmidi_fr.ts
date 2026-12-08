@@ -187,6 +187,10 @@
         <translation>Macros</translation>
     </message>
     <message>
+        <source>Rings</source>
+        <translation>Anneaux</translation>
+    </message>
+    <message>
         <source>Loaded the {scene} sync set: {count} LED(s) set.</source>
         <translation>Jeu de synchro {scene} chargé : {count} LED définie(s).</translation>
     </message>
@@ -313,6 +317,22 @@
     <message>
         <source>{control}: no LED message known for this control.</source>
         <translation>{control} : aucun message de LED connu pour ce contrôle.</translation>
+    </message>
+    <message>
+        <source>Not set</source>
+        <translation>Non réglé</translation>
+    </message>
+    <message>
+        <source>Which LED of the ring lights in this scene: 0 = all off</source>
+        <translation>Quelle LED de l&apos;anneau s&apos;allume dans cette scène : 0 = tout éteint</translation>
+    </message>
+    <message>
+        <source>Ring {name}: LED {value}</source>
+        <translation>Anneau {name} : LED {value}</translation>
+    </message>
+    <message>
+        <source>Ring {name}: off</source>
+        <translation>Anneau {name} : éteint</translation>
     </message>
     <message>
         <source>{type} · ch {channel} · {data1} · {data2} (kept as is)</source>
