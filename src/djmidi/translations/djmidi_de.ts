@@ -3142,6 +3142,26 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>Installieren Sie MIDI Monitor (kostenlos, snoize.com). Haken Sie in seinem Fenster unter Spy on output to destinations die Ausgänge XDJ-XZ und DDJ-XP2 an. Schalten Sie bei geöffnetem Serato das linke Deck des XDJ-XZ von 1 auf 3 und zurück, warten Sie fünf Sekunden, dann dasselbe am DDJ-XP2. Speichern Sie das MIDI-Monitor-Dokument (File, Save) und hängen Sie es an das Issue an: Wenn Serato einem Controller mitteilt, auf welchem Deck er ist, kann die App das dem anderen auf dieselbe Weise mitteilen.</translation>
     </message>
     <message>
+        <source>Close the DJ software, then follow Any controller: find every light (under Lights, any controller) with this controller: each light in turn (the app tries the other values, and reuses the one found for the rest of the row), the colour chart on its pads, Rings of LEDs… if its knobs have some, then the light show. Note what differs from the CMD LC-1.</source>
+        <translation>Schließen Sie die DJ-Software und folgen Sie dann Jeder Controller: jedes Licht finden (unter Leuchten, jeder Controller) mit diesem Controller: jedes Licht der Reihe nach (die App probiert die anderen Werte und nutzt den gefundenen für den Rest der Reihe), die Farbtafel auf seinen Pads, LED-Ringe… falls seine Regler welche haben, dann die Lichtshow. Notieren Sie, was sich vom CMD LC-1 unterscheidet.</translation>
+    </message>
+    <message>
+        <source>DDJ-XP2: find every light</source>
+        <translation>DDJ-XP2: jedes Licht finden</translation>
+    </message>
+    <message>
+        <source>CMD Micro: find every light</source>
+        <translation>CMD Micro: jedes Licht finden</translation>
+    </message>
+    <message>
+        <source>CMD Studio 4a: find every light</source>
+        <translation>CMD Studio 4a: jedes Licht finden</translation>
+    </message>
+    <message>
+        <source>XDJ-XZ: find every light</source>
+        <translation>XDJ-XZ: jedes Licht finden</translation>
+    </message>
+    <message>
         <source>Serato</source>
         <translation>Serato</translation>
     </message>

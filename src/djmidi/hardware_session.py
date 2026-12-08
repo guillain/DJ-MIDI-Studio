@@ -350,6 +350,37 @@ CHECKS: tuple[Check, ...] = (
     ),
 )
 
+# The CMD LC-1 way, under each other controller the maintainer has, so it shows under its heading.
+_EVERY_LIGHT_STEPS = QT_TRANSLATE_NOOP(
+    "HardwareSession",
+    "Close the DJ software, then follow Any controller: find every light (under Lights, any controller) with "
+    "this controller: each light in turn (the app tries the other values, and reuses the one found for the "
+    "rest of the row), the colour chart on its pads, Rings of LEDs… if its knobs have some, then the light "
+    "show. Note what differs from the CMD LC-1.",
+)
+
+
+def _every_light(check_id: str, title: str, controller: str) -> Check:
+    return Check(check_id, title, _EVERY_LIGHT_STEPS, "#602", controller=controller, tool=TOOL_PROFILE_CHECK)
+
+
+CHECKS += (
+    _every_light(
+        "xp2-every-light", QT_TRANSLATE_NOOP("HardwareSession", "DDJ-XP2: find every light"), "DDJ-XP2"
+    ),
+    _every_light(
+        "cmd-micro-every-light",
+        QT_TRANSLATE_NOOP("HardwareSession", "CMD Micro: find every light"),
+        "Behringer CMD Micro",
+    ),
+    _every_light(
+        "cmd-studio-4a-every-light",
+        QT_TRANSLATE_NOOP("HardwareSession", "CMD Studio 4a: find every light"),
+        "Behringer CMD Studio 4a",
+    ),
+    _every_light("xz-every-light", QT_TRANSLATE_NOOP("HardwareSession", "XDJ-XZ: find every light"), "XDJ-XZ"),
+)
+
 CHECKS_BY_ID = {check.id: check for check in CHECKS}
 
 # Checks that are not about one controller, by what they are about.
