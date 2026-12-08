@@ -52,7 +52,13 @@ from djmidi import catalog
 from djmidi.atelier import captures as captures_mod
 from djmidi.atelier import library as library_mod
 from djmidi.atelier.features import features_for
-from djmidi.atelier.led_data import LedRecord, rings, save_led_record
+from djmidi.atelier.led_data import (
+    NOTE_LED,
+    LedRecord,
+    load_led_data,
+    rings,
+    save_led_record,
+)
 from djmidi.controller_sync import ControllerSyncSet, resolve_output_port
 from djmidi.gui.control_photo import ASKED, BAD, GOOD, ControlPhoto
 from djmidi.gui.help_button import help_button
@@ -352,6 +358,10 @@ class ProfileCheckDialog(QDialog):
         self._light_features: list = []
         self._light_index = -1
         self._looked: list[int] = []  # values already tried on the light asked, after its own one
+        # (on, off) found on this unit per category: tried first on the next lights of that category
+        # (the CMD LC-1's buttons all light on 0; one found, the others light at the first try).
+        self._learned: dict[str, tuple[int, int]] = {}
+        self._first: tuple[int, int] | None = None
         self._show_timer = QTimer(self, timeout=self._light_show_step)
         self._show_index = -1
         self._show_steps: list[list[ShowLight]] = []
@@ -617,6 +627,7 @@ class ProfileCheckDialog(QDialog):
             upper_decks=self.upper_decks_box.isChecked(),
         )
         self._light_index = -1
+        self._learned = learned_values(controller, features)
         self._show_timer.stop()
         self._update_light_buttons(asking=False)
         self.light_prompt.setText(
@@ -661,14 +672,23 @@ class ProfileCheckDialog(QDialog):
     def _values(self) -> tuple[int, int]:
         """(on, off) of the light asked: its own, or the value tried last, going out on its own on value
         (which showed nothing from dark)."""
-        led = self._light_features[self._light_index].led
+        on_value, off_value = self._start()
         if self._looked:
-            return self._looked[-1], led.on_value
-        return led.on_value, led.off_value
+            return self._looked[-1], on_value
+        return on_value, off_value
+
+    def _start(self) -> tuple[int, int]:
+        """The first (on, off) tried, fixed when the light is asked: what this category answered on this
+        unit, else the light's own."""
+        feature = self._light_features[self._light_index]
+        if self._first is None:
+            self._first = self._learned.get(feature.section, (feature.led.on_value, feature.led.off_value))
+        return self._first
 
     def _next_look_value(self) -> int | None:
-        led = self._light_features[self._light_index].led
-        return next((v for v in LOOK_VALUES if v != led.on_value and v not in self._looked), None)
+        first = self._start()[0]
+        candidates = (self._light_features[self._light_index].led.on_value, *LOOK_VALUES)
+        return next((v for v in candidates if v != first and v not in self._looked), None)
 
     def light_next(self) -> bool:
         self._light_off()
@@ -680,8 +700,9 @@ class ProfileCheckDialog(QDialog):
             return False
         self._light_index += 1
         self._looked = []
+        self._first = None
         feature = self._light_features[self._light_index]
-        if not self._send(feature.led.channel, feature.led.note, feature.led.on_value):
+        if not self._send(feature.led.channel, feature.led.note, self._start()[0]):
             self._light_index -= 1
             return False
         self.light_photo.frame((feature.name,), ASKED)
@@ -690,6 +711,12 @@ class ProfileCheckDialog(QDialog):
                 done=self._light_index + 1, total=len(self._light_features), name=feature.label
             )
         )
+        if feature.section in self._learned:
+            self.status.setText(
+                self.tr("Value {value} sent first: the other {section} lights answered it.").format(
+                    value=self._start()[0], section=feature.section
+                )
+            )
         self._update_light_buttons(asking=True)
         index = self.lit_other_combo.findData(feature.id)
         if index >= 0:
@@ -699,6 +726,8 @@ class ProfileCheckDialog(QDialog):
     def _record_light(self, feature_id: str) -> None:
         sent = self._light_features[self._light_index].led
         on_value, off_value = self._values()
+        if self._looked or self._light_features[self._light_index].section in self._learned:
+            self._learned[self._light_features[self._light_index].section] = (on_value, off_value)
         source = f"light check {captures_mod.today()}"
         save_led_record(self.controller, LedRecord(feature_id, sent.channel, sent.note, on_value, off_value, source=source))
         self.libraryChanged.emit(self.controller)
@@ -1092,6 +1121,20 @@ class ShowLight(NamedTuple):
     @classmethod
     def ring(cls, record, position: int) -> ShowLight:
         return cls(record.feature_id, "", record.channel, record.note, position, record.off_value, "Control Change")
+
+
+def learned_values(controller: str, features) -> dict[str, tuple[int, int]]:
+    """(on, off) per category from the lights already seen lit on this unit whose values differ from what
+    the app assumed (127 / 0): the next lights of that category are tried with them first."""
+    section_of = {feature.id: feature.section for feature in features}
+    learned: dict[str, tuple[int, int]] = {}
+    if controller not in catalog.CONTROLLER_NAMES:
+        return learned
+    for record in load_led_data(controller).values():
+        section = section_of.get(record.feature_id)
+        if section and not record.dark and record.kind == NOTE_LED and (record.on_value, record.off_value) != (127, 0):
+            learned[section] = (record.on_value, record.off_value)
+    return learned
 
 
 def with_dark_lights(controller: str, features) -> list:

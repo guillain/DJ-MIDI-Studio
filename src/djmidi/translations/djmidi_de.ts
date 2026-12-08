@@ -10494,6 +10494,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>{done}/{total} · Leuchtet das eingerahmte Bedienelement: {name}?</translation>
     </message>
     <message>
+        <source>Value {value} sent first: the other {section} lights answered it.</source>
+        <translation>Wert {value} zuerst gesendet: die anderen {section}-Lichter haben darauf reagiert.</translation>
+    </message>
+    <message>
         <source>✓ Light recorded.</source>
         <translation>✓ Leuchte gespeichert.</translation>
     </message>
