@@ -11705,6 +11705,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Regler nebeneinander, die die nächsten CCs senden (8 auf einem CMD LC-1)</translation>
     </message>
     <message>
+        <source>The value that turns the rings off. If All off leaves them lit, try another value</source>
+        <translation>Der Wert, der die Ringe ausschaltet. Bleiben sie bei Alle aus an, probieren Sie einen anderen Wert</translation>
+    </message>
+    <message>
         <source>Knob</source>
         <translation>Regler</translation>
     </message>
@@ -11733,6 +11737,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Regler in einer Reihe</translation>
     </message>
     <message>
+        <source>Off value</source>
+        <translation>Aus-Wert</translation>
+    </message>
+    <message>
         <source>Name</source>
         <translation>Name</translation>
     </message>
@@ -11749,8 +11757,12 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Alle aus</translation>
     </message>
     <message>
-        <source>Send 0 to every knob of the row</source>
-        <translation>Sendet 0 an jeden Regler der Reihe</translation>
+        <source>Send the off value to every knob of the row</source>
+        <translation>Sendet den Aus-Wert an jeden Regler der Reihe</translation>
+    </message>
+    <message>
+        <source>Did every ring go dark? If not, change Off value (16, 64, 127…) and click All off again.</source>
+        <translation>Sind alle Ringe dunkel? Wenn nicht, ändern Sie den Aus-Wert (16, 64, 127…) und klicken Sie erneut auf Alle aus.</translation>
     </message>
     <message>
         <source>Heard CC {cc} on channel {channel}. Click Go round and watch the ring.</source>

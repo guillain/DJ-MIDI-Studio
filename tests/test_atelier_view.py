@@ -134,5 +134,12 @@ def test_rings_of_leds_are_set_in_the_scene_and_saved_with_it():
     assert "Ring Encoder 1: LED 4" in [view.state_list.item(i).text() for i in range(view.state_list.count())]
     assert view.save().messages[-1] == SyncMessage("Control Change", 8, 16, 4)
     view.load()  # read back from the saved set: the ring keeps its LED
+    dark = LedRecord(ring.feature_id, 8, 16, 8, 64, kind=RING_LED, positions=15)  # this ring goes off on 64
+    save_led_record("DDJ-XP2", dark)
+    view.refresh_library("DDJ-XP2")
+    view.ring_spins[ring.feature_id].setValue(0)
+    assert view.scene.ring_value(dark) == 64
+    view.refresh_library("DDJ-XP2")
+    assert view.ring_spins[ring.feature_id].value() == 0  # read back as all off
     view.clear_leds()
     assert view.scene.ring_value(ring) is None and view.ring_spins[ring.feature_id].value() == -1
