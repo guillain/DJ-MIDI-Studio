@@ -605,6 +605,9 @@ def test_a_knob_turned_finds_its_ring_and_the_knobs_next_to_it():
         assert not finder._timer.isActive() and "go round" in finder.status_label.text()
         ring = [(m["data1"], m["data2"]) for m in sent if m["event_type"] == "Control Change"]
         assert ring[:8] == [(16 + k, 1) for k in range(8)] and ring[-1] == (23, 3)
+        finder.off_spin.setValue(127)  # this unit's rings stay lit on 0
+        finder.clear()
+        assert [m["data2"] for m in sent[-8:]] == [127] * 8 and "go dark" in finder.status_label.text()
         return QDialog.DialogCode.Accepted
 
     dialog = ProfileCheckDialog(
@@ -618,4 +621,5 @@ def test_a_knob_turned_finds_its_ring_and_the_knobs_next_to_it():
         ("ring.encoder-2@8", 8, 17, 3, RING_LED),
     ]
     assert len(found) == 8 and "8 rings" in dialog.status.text()
+    assert {r.off_value for r in found} == {127}
     dialog.close()

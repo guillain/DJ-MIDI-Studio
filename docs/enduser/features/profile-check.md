@@ -145,7 +145,9 @@ knob that has a ring: the app hears its channel and Control Change. Click
 **`▶ Go round`**: one LED should go round the ring. Set **`LEDs around`** to
 the last LED it reached and **`Knobs in a row`** to how many knobs like it
 stand side by side (they usually send the next Control Changes: 8 on a CMD
-LC-1), name them and **`Save`**. **`All off`** clears every ring of the row.
+LC-1), name them and **`Save`**. **`All off`** sends the **`Off value`** to every ring of the row: if the
+rings stay lit, try another value until they go dark; that value is saved
+with the rings and used by the Studio (0 = all off) and the light show.
 
 ## The audit
 

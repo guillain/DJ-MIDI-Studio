@@ -700,6 +700,8 @@ class AtelierView(QWidget):
             spin.setRange(-1, ring.positions or 127)
             spin.setSpecialValueText(self.tr("Not set"))
             value = self.scene.ring_value(ring) if self.scene is not None else None
+            if value is not None and value == ring.off_value and not 0 < value <= spin.maximum():
+                value = 0  # the ring's own off value (found with Rings of LEDs…), shown as 0 = all off
             spin.setValue(-1 if value is None else value)
             spin.setToolTip(self.tr("Which LED of the ring lights in this scene: 0 = all off"))
             spin.valueChanged.connect(lambda value, ring=ring: self.set_ring(ring, value))
@@ -710,7 +712,7 @@ class AtelierView(QWidget):
         """A ring's LED in the scene (-1 = left as it is)."""
         if self.scene is None:
             return
-        self.scene.set_ring(ring, None if value < 0 else value)
+        self.scene.set_ring(ring, None if value < 0 else (ring.off_value if value == 0 else value))
         self._mark_dirty()
         self._refresh_state()
 

@@ -76,6 +76,9 @@ class RingFinderDialog(QDialog):
         self.cc_spin = _spin(0, 127, 0, self.tr("The Control Change the knob sends (the first one of the row)"))
         self.positions_spin = _spin(1, 127, 15, self.tr("How many LEDs the ring has: the last value that moved one"))
         self.knobs_spin = _spin(1, 16, 1, self.tr("Knobs side by side, sending the next CCs (8 on a CMD LC-1)"))
+        self.off_spin = _spin(
+            0, 127, 0, self.tr("The value that turns the rings off. If All off leaves them lit, try another value")
+        )
         self.name_edit = QLineEdit(self.tr("Knob"))
         self.name_edit.setToolTip(self.tr("The knobs' name, numbered from 1"))
         form = QFormLayout()
@@ -84,12 +87,13 @@ class RingFinderDialog(QDialog):
         form.addRow(self.tr("Control Change"), self.cc_spin)
         form.addRow(self.tr("LEDs around"), self.positions_spin)
         form.addRow(self.tr("Knobs in a row"), self.knobs_spin)
+        form.addRow(self.tr("Off value"), self.off_spin)
         form.addRow(self.tr("Name"), self.name_edit)
         self.round_button = QPushButton(self.tr("▶ Go round"))
         self.round_button.setToolTip(self.tr("Send 1, 2, 3… to every knob of the row: one LED goes round"))
         self.round_button.clicked.connect(self.go_round)
         self.clear_button = QPushButton(self.tr("All off"))
-        self.clear_button.setToolTip(self.tr("Send 0 to every knob of the row"))
+        self.clear_button.setToolTip(self.tr("Send the off value to every knob of the row"))
         self.clear_button.clicked.connect(self.clear)
         row = QHBoxLayout()
         row.addWidget(self.round_button)
@@ -170,7 +174,10 @@ class RingFinderDialog(QDialog):
 
     def clear(self) -> None:
         self._timer.stop()
-        self._send_all(0)
+        if self._send_all(self.off_spin.value()):
+            self.status_label.setText(
+                self.tr("Did every ring go dark? If not, change Off value (16, 64, 127…) and click All off again.")
+            )
 
     def records(self) -> list[LedRecord]:
         name = self.name_edit.text().strip() or self.tr("Knob")
@@ -183,7 +190,7 @@ class RingFinderDialog(QDialog):
                 channel,
                 self.cc_spin.value() + knob,
                 (positions + 1) // 2,
-                0,
+                self.off_spin.value(),
                 source=f"ring finder {today()}",
                 kind=RING_LED,
                 positions=positions,

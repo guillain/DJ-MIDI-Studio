@@ -11705,6 +11705,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Potards côte à côte, qui envoient les CC suivants (8 sur une CMD LC-1)</translation>
     </message>
     <message>
+        <source>The value that turns the rings off. If All off leaves them lit, try another value</source>
+        <translation>La valeur qui éteint les anneaux. Si Tout éteindre les laisse allumés, essayez une autre valeur</translation>
+    </message>
+    <message>
         <source>Knob</source>
         <translation>Potard</translation>
     </message>
@@ -11733,6 +11737,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Potards alignés</translation>
     </message>
     <message>
+        <source>Off value</source>
+        <translation>Valeur d&apos;extinction</translation>
+    </message>
+    <message>
         <source>Name</source>
         <translation>Nom</translation>
     </message>
@@ -11749,8 +11757,12 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Tout éteindre</translation>
     </message>
     <message>
-        <source>Send 0 to every knob of the row</source>
-        <translation>Envoie 0 à chaque potard de la rangée</translation>
+        <source>Send the off value to every knob of the row</source>
+        <translation>Envoie la valeur d&apos;extinction à chaque potard de la rangée</translation>
+    </message>
+    <message>
+        <source>Did every ring go dark? If not, change Off value (16, 64, 127…) and click All off again.</source>
+        <translation>Tous les anneaux se sont-ils éteints ? Sinon, changez la valeur d&apos;extinction (16, 64, 127…) et cliquez à nouveau sur Tout éteindre.</translation>
     </message>
     <message>
         <source>Heard CC {cc} on channel {channel}. Click Go round and watch the ring.</source>
