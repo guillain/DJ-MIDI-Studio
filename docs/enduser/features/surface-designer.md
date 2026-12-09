@@ -45,6 +45,11 @@ warns you when two controls would send the same one.
   controller, an 8×8 pad grid or a 2-channel mixer. A template is only a
   layout with functions Serato's own files use; every control gets the
   next free MIDI message, to change or learn from your controller.
+- **New surface → A controller of the catalog** lays out a supported
+  controller (DDJ-XP2, XDJ-XZ, CMD LC-1…): every control with the exact
+  message it sends, one matrix per section and deck, the pads in their own
+  grid (plain layer, first pad mode, decks 1 and 2). No function is set: give
+  each control its function, then **Export for Serato…**.
 - **Add a matrix** adds another grid of cells (4×2, 4×4, 8×2, 2×2, 1×4,
   8×1, or **Custom size…** up to 16×16), or a **filled matrix** (a deck,
   pads, a mixer channel, a crossfader, an FX unit, a transport row) whose

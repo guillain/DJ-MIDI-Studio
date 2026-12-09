@@ -13246,6 +13246,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Modèles</translation>
     </message>
     <message>
+        <source>A controller of the catalog</source>
+        <translation>Un contrôleur du catalogue</translation>
+    </message>
+    <message>
+        <source>Every control of a supported controller with the exact message it sends: give each one its function</source>
+        <translation>Chaque commande d&apos;un contrôleur pris en charge avec le message exact qu&apos;elle envoie : donnez une fonction à chacune</translation>
+    </message>
+    <message>
         <source>From my live set</source>
         <translation>Depuis mon live</translation>
     </message>
@@ -13542,6 +13550,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Quitter le plein écran</translation>
     </message>
     <message>
+        <source>{count} controls of the {controller} placed with the messages it sends. Now give each one its function.</source>
+        <translation>{count} commandes du {controller} placées avec les messages qu&apos;il envoie. Donnez maintenant une fonction à chacune.</translation>
+    </message>
+    <message>
         <source>New matrix</source>
         <translation>Nouvelle matrice</translation>
     </message>
@@ -13744,6 +13756,13 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Control Change</source>
         <translation>Control Change</translation>
+    </message>
+</context>
+<context>
+    <name>SurfaceFromCatalog</name>
+    <message>
+        <source>{section} · Deck {deck}</source>
+        <translation>{section} · Deck {deck}</translation>
     </message>
 </context>
 <context>
