@@ -4713,6 +4713,10 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Contrôleurs</translation>
     </message>
     <message>
+        <source>{kind} · ch {channel} · {number} · {value}</source>
+        <translation>{kind} · canal {channel} · {number} · {value}</translation>
+    </message>
+    <message>
         <source>No audio input to listen to</source>
         <translation>Aucune entrée audio à écouter</translation>
     </message>
@@ -4731,6 +4735,10 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     <message>
         <source>{tempo:.1f} BPM</source>
         <translation>{tempo:.1f} BPM</translation>
+    </message>
+    <message>
+        <source>bar {bar} · beat {beat}</source>
+        <translation>mesure {bar} · temps {beat}</translation>
     </message>
     <message>
         <source>■ Stop the clock</source>
@@ -4789,6 +4797,18 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Arrêtée</translation>
     </message>
     <message>
+        <source>Clock {tempo:.1f} BPM · bar {bar} · beat {beat}</source>
+        <translation>Clock {tempo:.1f} BPM · mesure {bar} · temps {beat}</translation>
+    </message>
+    <message>
+        <source>Starts on the master&apos;s next 1</source>
+        <translation>Démarre sur le prochain 1 du maître</translation>
+    </message>
+    <message>
+        <source>Stopped: no clock sent</source>
+        <translation>Arrêtée : aucune clock envoyée</translation>
+    </message>
+    <message>
         <source>{ms:+.0f} ms</source>
         <translation>{ms:+.0f} ms</translation>
     </message>
@@ -4811,6 +4831,18 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     <message>
         <source>Idle</source>
         <translation>Au repos</translation>
+    </message>
+    <message>
+        <source>last: {message}, {seconds:.0f} s ago</source>
+        <translation>dernier : {message}, il y a {seconds:.0f} s</translation>
+    </message>
+    <message>
+        <source>channels {channels}</source>
+        <translation>canaux {channels}</translation>
+    </message>
+    <message>
+        <source>decks {left} | {right}</source>
+        <translation>decks {left} | {right}</translation>
     </message>
 </context>
 <context>

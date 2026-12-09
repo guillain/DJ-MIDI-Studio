@@ -13,6 +13,7 @@ later (`LinkClockFollower.nudge`), or start it again on the master's next 1
 
 from __future__ import annotations
 
+import html
 import logging
 import math
 import time
@@ -62,6 +63,7 @@ class LiveDashboard(QDialog):
         open_input: Callable[[str], object] | None = None,
         now: Callable[[], float] = time.monotonic,
         audio_backend_factory: Callable[[], object] | None = None,
+        decks_for: Callable[[str], tuple[int | None, int | None] | None] = lambda _port: None,
         parent=None,
     ) -> None:
         super().__init__(parent)
@@ -70,6 +72,10 @@ class LiveDashboard(QDialog):
         self._now = now
         self._overview_tr = translator("LiveOverview")
         self._seen: dict[str, float] = {}  # controller port -> last event time
+        self._last: dict[str, str] = {}  # controller port -> its last message, as shown
+        self._channels: dict[str, set[int]] = {}
+        self._decks_for = decks_for
+        self._controller_widgets: dict[str, dict[str, QLabel]] = {}
         # Listening to one machine's sound at a time: its audio input is remembered per machine.
         self._backend_factory = audio_backend_factory
         self._backend = None
@@ -120,6 +126,7 @@ class LiveDashboard(QDialog):
         self.controllers_grid = QGridLayout(self.controllers_box)
         self._route_widgets: dict[str, dict[str, QWidget]] = {}
         self._route_keys: list[str] = []
+        self._shown_master = None
         self._clock_keys: list[str] = []
         self._controller_keys: list[str] | None = None
 
@@ -165,6 +172,13 @@ class LiveDashboard(QDialog):
         """Every live event (never consumed): a controller heard."""
         if getattr(event, "direction", "in") == "in" and getattr(event, "port", ""):
             self._seen[event.port] = self._now()
+            kind = getattr(event, "event_type", "")
+            channel = str(getattr(event, "channel", ""))
+            self._last[event.port] = self.tr("{kind} · ch {channel} · {number} · {value}").format(
+                kind=kind, channel=channel, number=getattr(event, "data1", ""), value=getattr(event, "data2", "")
+            )
+            if channel.isdigit():
+                self._channels.setdefault(event.port, set()).add(int(channel))
 
     def poll(self) -> None:
         if self._audio_input is not None and self._listening is not None:
@@ -263,7 +277,13 @@ class LiveDashboard(QDialog):
             if reading is not None and now - meter.last_tick <= 2.0:
                 view.clocks.append(live_overview.heard_clock(port, reading, master))
         view.controllers = [
-            live_overview.ControllerLine(port, now - seen)
+            live_overview.ControllerLine(
+                port,
+                now - seen,
+                self._last.get(port, ""),
+                tuple(sorted(self._channels.get(port, ()))),
+                self._decks_for(port),
+            )
             for port, seen in sorted(self._seen.items())
             if port not in self.meters
         ]
@@ -279,6 +299,7 @@ class LiveDashboard(QDialog):
             f" background: {theme_colors()['header_bg']};"
         )
         master = view.master
+        self._shown_master = master
         if master is None:
             self.master_name.setText(self.tr("No master yet"))
             self.master_tempo.setText("—")
@@ -289,7 +310,11 @@ class LiveDashboard(QDialog):
             )
             self.master_name.setText(master.name + peers)
             self.master_tempo.setText(self.tr("{tempo:.1f} BPM").format(tempo=master.tempo))
-            self.master_beat.setText(beat_dots(master.beat_in_bar))
+            self.master_beat.setText(
+                beat_dots(master.beat_in_bar)
+                + "   "
+                + self.tr("bar {bar} · beat {beat}").format(bar=master.bar, beat=master.beat_in_bar)
+            )
         started = any(route.started or route.waiting for route in view.routes)
         self.start_button.setText(self.tr("■ Stop the clock") if started else self.tr("▶ Start on the next bar"))
         self.start_button.setEnabled(bool(view.routes))
@@ -355,6 +380,18 @@ class LiveDashboard(QDialog):
             widgets["light"].setStyleSheet(f"color: {colour}; font-size: 18px;")
             widgets["light"].setToolTip(tip)
             widgets["beat"].setText(beat_dots(route.beat_in_bar))
+            master = self._shown_master
+            if route.sending and route.beat is not None and master is not None:
+                detail = self.tr("Clock {tempo:.1f} BPM · bar {bar} · beat {beat}").format(
+                    tempo=master.tempo, bar=live_overview.bar_of(route.beat), beat=route.beat_in_bar
+                )
+            elif route.waiting:
+                detail = self.tr("Starts on the master's next 1")
+            elif route.sending:
+                detail = self.tr("Sending the clock")
+            else:
+                detail = self.tr("Stopped: no clock sent")
+            widgets["name"].setText(_two_lines(route.name, detail))
             widgets["ear"].setChecked(self.listening_to == route.name)
             if route.heard_ms is None:
                 widgets["heard"].setText("…" if self.listening_to == route.name else "")
@@ -395,22 +432,38 @@ class LiveDashboard(QDialog):
                 self.clocks_grid.addWidget(widget, row, column)
 
     def _show_controllers(self, controllers: list[live_overview.ControllerLine]) -> None:
-        keys = [f"{c.port}|{c.active}" for c in controllers]
-        if keys == self._controller_keys:
-            return
-        self._controller_keys = keys
-        _clear(self.controllers_grid)
-        if not controllers:
-            self.controllers_grid.addWidget(QLabel(self.tr("Touch a controller and it shows here.")), 0, 0)
-            return
-        for row, controller in enumerate(controllers):
-            colour = STATE_COLOURS[sync_check.OK] if controller.active else theme_colors()["disabled_text"]
-            light = QLabel("●")
-            light.setStyleSheet(f"color: {colour}; font-size: 18px;")
-            state = self.tr("Playing") if controller.active else self.tr("Idle")
+        keys = [c.port for c in controllers]
+        if keys != self._controller_keys:
+            self._controller_keys = keys
+            _clear(self.controllers_grid)
+            self._controller_widgets = {}
+            if not controllers:
+                self.controllers_grid.addWidget(QLabel(self.tr("Touch a controller and it shows here.")), 0, 0)
+                return
             self.controllers_grid.setColumnStretch(1, 1)
-            for column, widget in enumerate((light, QLabel(controller.port), QLabel(state))):
-                self.controllers_grid.addWidget(widget, row, column)
+            for row, controller in enumerate(controllers):
+                widgets = {"light": QLabel("●"), "name": QLabel(), "state": QLabel()}
+                for column, key in enumerate(("light", "name", "state")):
+                    self.controllers_grid.addWidget(widgets[key], row, column)
+                self._controller_widgets[controller.port] = widgets
+        for controller in controllers:
+            widgets = self._controller_widgets[controller.port]
+            colour = STATE_COLOURS[sync_check.OK] if controller.active else theme_colors()["disabled_text"]
+            widgets["light"].setStyleSheet(f"color: {colour}; font-size: 18px;")
+            widgets["state"].setText(self.tr("Playing") if controller.active else self.tr("Idle"))
+            parts = []
+            if controller.last_message:
+                parts.append(
+                    self.tr("last: {message}, {seconds:.0f} s ago").format(
+                        message=controller.last_message, seconds=controller.seconds_ago
+                    )
+                )
+            if controller.channels:
+                parts.append(self.tr("channels {channels}").format(channels=", ".join(map(str, controller.channels))))
+            if controller.decks is not None:
+                left, right = controller.decks
+                parts.append(self.tr("decks {left} | {right}").format(left=left or "?", right=right or "?"))
+            widgets["name"].setText(_two_lines(controller.port, " · ".join(parts)))
 
     def done(self, result: int) -> None:
         self.stop_listening()
@@ -423,6 +476,15 @@ class LiveDashboard(QDialog):
                 _LOGGER.debug("Closing a dashboard port failed", exc_info=True)
         self._ports.clear()
         super().done(result)
+
+
+def _two_lines(title: str, detail: str) -> str:
+    """The name, and under it in small grey type what it is doing."""
+    title, detail = html.escape(title), html.escape(detail)
+    if not detail:
+        return f"<b>{title}</b>"
+    grey = theme_colors()["disabled_text"]
+    return f"<b>{title}</b><br><span style='color:{grey}; font-size:small'>{detail}</span>"
 
 
 def _clear(grid: QGridLayout) -> None:
