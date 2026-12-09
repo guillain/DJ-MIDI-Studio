@@ -110,6 +110,16 @@ these sources instead, then follow the same steps:
 The ticks follow the source's beat: when the sound or the taps move, the clock
 moves back onto them (beyond 2 % of a beat), so your gear stays on the beat.
 
+### Top départ
+
+Tick `Start the clock when I press a learned control`, click `Learn a start
+control` and press a control on your controller (a CUE on the XDJ-XZ, on the
+DDJ-XP2…); learn as many as you like. From then on, pressing one of them starts
+every Clock route on the next bar (routing is started if needed): all your gear
+starts together on the DJ software's beat. The press still does what it does in
+Serato. A second press while they run restarts nothing; `Stop the clock` stops
+them. `Forget the start controls` clears the list.
+
 ### Sync Console
 
 **Tests → Sync Console...** shows everything that keeps time against the beat

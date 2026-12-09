@@ -7713,6 +7713,26 @@ Lignes sélectionnées dans Configuration du contrôleur : {selected}</translati
         <translation>Avance du clic</translation>
     </message>
     <message>
+        <source>Start the clock when I press a learned control</source>
+        <translation>Démarrer l&apos;horloge quand j&apos;appuie sur une commande apprise</translation>
+    </message>
+    <message>
+        <source>Top départ: press a learned control (a CUE on your controller) and all your gear starts on the next bar</source>
+        <translation>Top départ : appuyez sur une commande apprise (un CUE de votre contrôleur) et toutes vos machines démarrent à la mesure suivante</translation>
+    </message>
+    <message>
+        <source>Learn a start control</source>
+        <translation>Apprendre une commande de départ</translation>
+    </message>
+    <message>
+        <source>Then press the control on your controller, for example a CUE</source>
+        <translation>Puis appuyez sur la commande de votre contrôleur, par exemple un CUE</translation>
+    </message>
+    <message>
+        <source>Forget the start controls</source>
+        <translation>Oublier les commandes de départ</translation>
+    </message>
+    <message>
         <source>MIDI Clock</source>
         <translation>Horloge MIDI</translation>
     </message>
@@ -7751,6 +7771,22 @@ Lignes sélectionnées dans Configuration du contrôleur : {selected}</translati
     <message>
         <source>MIDI routing stopped</source>
         <translation>Routage MIDI arrêté</translation>
+    </message>
+    <message>
+        <source>Press the control that starts everything, for example a CUE on your controller.</source>
+        <translation>Appuyez sur la commande qui lance tout, par exemple un CUE de votre contrôleur.</translation>
+    </message>
+    <message>
+        <source>No start control yet: click Learn a start control.</source>
+        <translation>Pas encore de commande de départ : cliquez sur Apprendre une commande de départ.</translation>
+    </message>
+    <message>
+        <source>Starts on: {controls}</source>
+        <translation>Démarre sur : {controls}</translation>
+    </message>
+    <message>
+        <source>Top départ! Your gear starts on the next bar.</source>
+        <translation>Top départ ! Vos machines démarrent à la mesure suivante.</translation>
     </message>
     <message>
         <source>No audio input to listen to: tap the tempo instead.</source>
