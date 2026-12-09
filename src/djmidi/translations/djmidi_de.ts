@@ -4713,6 +4713,14 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Controller</translation>
     </message>
     <message>
+        <source>No audio input to listen to</source>
+        <translation>Kein Audioeingang zum Abhören</translation>
+    </message>
+    <message>
+        <source>Where is its sound plugged in?</source>
+        <translation>Wo ist ihr Sound angeschlossen?</translation>
+    </message>
+    <message>
         <source>No master yet</source>
         <translation>Noch kein Master</translation>
     </message>
@@ -4731,6 +4739,14 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     <message>
         <source>▶ Start on the next bar</source>
         <translation>▶ Im nächsten Takt starten</translation>
+    </message>
+    <message>
+        <source>Listen to this machine&apos;s sound: how far it is from the master&apos;s beat</source>
+        <translation>Den Sound dieser Maschine abhören: wie weit sie vom Beat des Masters entfernt ist</translation>
+    </message>
+    <message>
+        <source>Measured in its sound (+ = late)</source>
+        <translation>Im Sound gemessen (+ = zu spät)</translation>
     </message>
     <message>
         <source>◀ Tick</source>
@@ -4773,12 +4789,12 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Gestoppt</translation>
     </message>
     <message>
-        <source>{ticks:+d} tick(s)</source>
-        <translation>{ticks:+d} Tick(s)</translation>
+        <source>{ms:+.0f} ms</source>
+        <translation>{ms:+.0f} ms</translation>
     </message>
     <message>
-        <source>None: every machine follows the master.</source>
-        <translation>Keine: Jede Maschine folgt dem Master.</translation>
+        <source>{ticks:+d} tick(s)</source>
+        <translation>{ticks:+d} Tick(s)</translation>
     </message>
     <message>
         <source>{ms:+.1f} ms</source>
@@ -5089,6 +5105,14 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     <message>
         <source>{name} is {ms:+.0f} ms off the beat</source>
         <translation>{name} liegt {ms:+.0f} ms neben dem Beat</translation>
+    </message>
+    <message>
+        <source>{name} sounds {ms:.0f} ms late: press Tick ▶ {count} time(s)</source>
+        <translation>{name} klingt {ms:.0f} ms zu spät: Drücken Sie {count}-mal Tick ▶</translation>
+    </message>
+    <message>
+        <source>{name} sounds {ms:.0f} ms early: press ◀ Tick {count} time(s)</source>
+        <translation>{name} klingt {ms:.0f} ms zu früh: Drücken Sie {count}-mal ◀ Tick</translation>
     </message>
 </context>
 <context>

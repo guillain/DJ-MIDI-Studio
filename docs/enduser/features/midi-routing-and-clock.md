@@ -137,8 +137,13 @@ while you play:
   tick (1/24 of a beat) later or earlier, `↻ Back on the 1` stops it and starts
   it again on the master's next bar. The master's tempo is never changed: Serato
   keeps it;
-- **Clocks heard**: a machine sending its own MIDI Clock is a second master
-  (for example an Electribe left on its internal clock);
+- `🎧` on a machine's line listens to its sound (pick the audio input it is
+  plugged into; the app remembers it): its offset from the master's beat shows
+  next to it (+ = late), and the line on top says which button to press and how
+  many times, for example *sounds 31 ms late: press Tick ▶ 2 time(s)*. One
+  machine is listened to at a time; click `🎧` again to stop;
+- **Clocks heard** (only when there is one): a machine sending its own MIDI
+  Clock is a second master (for example an Electribe left on its internal clock);
 - **Controllers**: each controller you touched, playing or idle.
 
 ### Sync Console

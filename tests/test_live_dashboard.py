@@ -77,3 +77,49 @@ def test_the_dashboard_window_shows_the_rig_and_its_buttons_act():
     later.click()
     assert abs(follower.beat_offset - 1 / 24) < 1e-9
     dashboard.close()
+
+
+def test_a_machine_heard_late_gets_the_button_to_press():
+    master = Master("Ableton Link", 125.0, 8.0)  # a tick = 20 ms at 125 BPM
+    late = RouteLine("MIDI4x4 Midi Out 2", True, True, False, 8.0, 0, 0, heard_ms=40.0)
+    state, reason = live_overview.status(Overview(master, routes=[late]))
+    assert state == sync_check.OFF and reason == "MIDI4x4 Midi Out 2 sounds 40 ms late: press Tick ▶ 2 time(s)"
+    early = RouteLine("MIDI4x4 Midi Out 2", True, True, False, 8.0, 0, 0, heard_ms=-8.0)
+    assert "early: press ◀ Tick 1 time(s)" in live_overview.status(Overview(master, routes=[early]))[1]
+    fine = RouteLine("MIDI4x4 Midi Out 2", True, True, False, 8.0, 0, 0, heard_ms=2.0)
+    assert live_overview.status(Overview(master, routes=[fine]))[0] == sync_check.OK
+
+
+def test_the_dashboard_listens_to_one_machine_at_a_time():
+    import numpy as np
+
+    from djmidi.gui.live_dashboard import LiveDashboard
+
+    follower = LinkClockFollower(["MIDI4x4 Midi Out 1"], _Link())
+    routing = SimpleNamespace(
+        master=lambda now: Master("Ableton Link", 120.0, now * 2.0, 2),
+        clock_routes=[follower],
+        start_or_stop_clock=lambda: None,
+        tap=lambda: None,
+    )
+    opened, closed = [], []
+
+    class Backend:
+        def inputs(self):
+            return ["Sound card in 1", "Sound card in 2"]
+
+        def open_input(self, name):
+            opened.append(name)
+            return SimpleNamespace(read=lambda: np.zeros((0, 2), dtype=np.float32), close=lambda: closed.append(name))
+
+    dashboard = LiveDashboard(routing, inputs=list, open_input=lambda _n: None, audio_backend_factory=Backend)
+    ear = dashboard._route_widgets["MIDI4x4 Midi Out 1"]["ear"]
+    assert ear.toolTip().startswith("Listen")
+    assert dashboard.listen("MIDI4x4 Midi Out 1", "Sound card in 2")
+    dashboard.poll()
+    dashboard.refresh()
+    assert ear.isChecked() and dashboard._route_widgets["MIDI4x4 Midi Out 1"]["heard"].text() == "…"  # not heard yet
+    assert dashboard.listen_inputs == {"MIDI4x4 Midi Out 1": "Sound card in 2"}
+    dashboard._ear_clicked("MIDI4x4 Midi Out 1", ear)  # click again: stops
+    assert closed == ["Sound card in 2"] and dashboard.listening_to is None
+    dashboard.close()
