@@ -105,6 +105,7 @@ SOURCES=(
   src/djmidi/atelier/surface_sheet.py
   src/djmidi/atelier/surface_from_serato.py
   src/djmidi/atelier/surface_templates.py
+  src/djmidi/atelier/surface_from_catalog.py
   src/djmidi/gui/startup_check_dialog.py
   src/djmidi/gui/start_hint.py
   src/djmidi/startup_check.py

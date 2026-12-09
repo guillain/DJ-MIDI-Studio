@@ -510,3 +510,29 @@ def test_the_surface_history_keeps_a_limited_number_of_steps():
     while history.undo() is not None:
         steps += 1
     assert steps == model.History.LIMIT and history.can_redo
+
+
+def test_every_catalog_controller_gives_a_surface_with_its_own_messages(tmp_path):
+    from djmidi import catalog
+    from djmidi.atelier.features import features_for
+    from djmidi.atelier.surface_from_catalog import surface_from_controller
+    from djmidi.gui import surface_designer as gui
+
+    for controller in catalog.CONTROLLER_NAMES:
+        surface = surface_from_controller(controller, controller)
+        known = {(f.input.channel, f.input.number) for f in features_for(controller)}
+        sent = [(c.channel, c.number, c.event_type) for c in surface.controls]
+        assert surface.controls and len(sent) == len(set(sent)), controller  # one control per message
+        assert all((channel, number) in known for channel, number, _type in sent), controller  # nothing invented
+        assert not any(surface.covering(p) for p in surface.panels), controller
+        assert all(not c.functions for c in surface.controls), controller  # the profile says no function
+    lc1 = surface_from_controller("Behringer CMD LC-1", "LC-1")
+    grid = next(p for p in lc1.panels if p.name == "GRID")
+    assert (grid.columns, grid.rows) == (8, 4) and len(lc1.controls_of(grid.id)) == 32
+
+    designer = gui.SurfaceDesigner(directory=lambda: tmp_path)
+    designer._fill_catalog_menu()
+    assert "DDJ-XP2" in [a.text() for a in designer.catalog_menu.actions()]
+    surface = designer.from_controller("DDJ-XP2")
+    assert designer.surface.name == "DDJ-XP2" and len(surface.controls) == 75
+    assert "75 controls" in designer.touch_label.text()

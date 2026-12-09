@@ -13246,6 +13246,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Vorlagen</translation>
     </message>
     <message>
+        <source>A controller of the catalog</source>
+        <translation>Ein Controller aus dem Katalog</translation>
+    </message>
+    <message>
+        <source>Every control of a supported controller with the exact message it sends: give each one its function</source>
+        <translation>Jedes Bedienelement eines unterstützten Controllers mit der genauen Nachricht, die es sendet: Geben Sie jedem seine Funktion</translation>
+    </message>
+    <message>
         <source>From my live set</source>
         <translation>Aus meinem Live-Set</translation>
     </message>
@@ -13542,6 +13550,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Vollbild verlassen</translation>
     </message>
     <message>
+        <source>{count} controls of the {controller} placed with the messages it sends. Now give each one its function.</source>
+        <translation>{count} Bedienelemente des {controller} mit den Nachrichten platziert, die er sendet. Geben Sie nun jedem seine Funktion.</translation>
+    </message>
+    <message>
         <source>New matrix</source>
         <translation>Neue Matrix</translation>
     </message>
@@ -13744,6 +13756,13 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Control Change</source>
         <translation>Control Change</translation>
+    </message>
+</context>
+<context>
+    <name>SurfaceFromCatalog</name>
+    <message>
+        <source>{section} · Deck {deck}</source>
+        <translation>{section} · Deck {deck}</translation>
     </message>
 </context>
 <context>

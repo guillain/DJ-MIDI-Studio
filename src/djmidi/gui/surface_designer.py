@@ -60,9 +60,10 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from djmidi import file_locations, function_names, parser, user_paths
+from djmidi import catalog, file_locations, function_names, parser, user_paths
 from djmidi.atelier import (
     serato_export,
+    surface_from_catalog,
     surface_from_serato,
     surface_from_set,
     surface_sheet,
@@ -773,6 +774,11 @@ class SurfaceDesigner(QWidget):
             action.setToolTip(template_tr(template.description))
             action.setStatusTip(template_tr(template.description))
             action.triggered.connect(lambda _checked=False, k=key: self.new_surface(k))
+        self.catalog_menu = self.new_menu.addMenu(self.tr("A controller of the catalog"))
+        self.catalog_menu.setToolTip(
+            self.tr("Every control of a supported controller with the exact message it sends: give each one its function")
+        )
+        self.catalog_menu.aboutToShow.connect(self._fill_catalog_menu)
         self.new_menu.setToolTipsVisible(True)
         self.new_button.setMenu(self.new_menu)
         self.live_button = chip(QPushButton(self.tr("From my live set")), "auto")
@@ -1406,6 +1412,26 @@ class SurfaceDesigner(QWidget):
                 [self.tr("Control"), self.tr("Why")],
                 result.skipped,
             )
+        return surface
+
+    def _fill_catalog_menu(self) -> None:
+        self.catalog_menu.clear()
+        for controller in sorted(catalog.CONTROLLER_NAMES, key=str.casefold):
+            action = self.catalog_menu.addAction(controller)
+            action.triggered.connect(lambda _checked=False, c=controller: self.from_controller(c))
+
+    def from_controller(self, controller: str) -> model.Surface:
+        """A new surface with `controller`'s catalog controls and their messages, opened."""
+        name = self._unique_name(controller)
+        surface = surface_from_catalog.surface_from_controller(controller, name, translator("SurfaceFromCatalog"))
+        model.save(surface, self.directory())
+        self.reload(select=name)
+        self.touch_label.setText(
+            self.tr(
+                "{count} controls of the {controller} placed with the messages it sends. "
+                "Now give each one its function."
+            ).format(count=len(surface.controls), controller=controller)
+        )
         return surface
 
     def from_live_set(self, path: Path, machine: str) -> model.Surface:
