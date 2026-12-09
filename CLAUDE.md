@@ -289,7 +289,7 @@ drive its LEDs; else `simulates` → imitate its presses). `scene.py`: LED state
 in place), `scene_coverage`. Rings of LEDs stay raw Control Changes in a scene (`Scene.ring_value`/`set_ring`), edited in the Atelier's Rings of LEDs box (light scene mode, shown only when `led_data.rings` has some). `remap.py`: remap rules from two features. `macro_edit.py`: macro steps from clicks (main or toggle `alternate_steps`, wait steps via `wait_step_for`).
 The Atelier tab: scene designer (drafts per controller and scene, Save all / Send all; **Send to DJ software**
 plays `Scene.software_taps` — a tap per lit button — to a non-controller port, never falling back to the controller), Remap tab over MIDI
-Routing routes, Macros tab (clicks add steps; the scene's LED box hides). `gui/photo_picker.PhotoPicker` is the
+Routing routes, Macros tab (clicks add steps; the scene's LED box hides). A press on the real controller while the Studio is shown (`AtelierView.feed_event`, in `_on_live_midi_event`'s chain after the Designer; `ensure_listening` on show) = a click on its photo (`press_feature`: scene pick, remap target, macro step). `gui/photo_picker.PhotoPicker` is the
 shared click state machine (SHIFT, pad mode per side). Real LED probing and the Pioneer colour table are still
 unverified on hardware; function assignment can now use the known tags (`function_names`, #194).
 
