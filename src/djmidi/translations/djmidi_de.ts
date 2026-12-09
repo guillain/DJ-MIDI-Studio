@@ -4721,6 +4721,10 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Controller</translation>
     </message>
     <message>
+        <source>{kind} · ch {channel} · {number} · {value}</source>
+        <translation>{kind} · Kanal {channel} · {number} · {value}</translation>
+    </message>
+    <message>
         <source>No audio input to listen to</source>
         <translation>Kein Audioeingang zum Abhören</translation>
     </message>
@@ -4739,6 +4743,10 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     <message>
         <source>{tempo:.1f} BPM</source>
         <translation>{tempo:.1f} BPM</translation>
+    </message>
+    <message>
+        <source>bar {bar} · beat {beat}</source>
+        <translation>Takt {bar} · Schlag {beat}</translation>
     </message>
     <message>
         <source>■ Stop the clock</source>
@@ -4797,6 +4805,18 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Gestoppt</translation>
     </message>
     <message>
+        <source>Clock {tempo:.1f} BPM · bar {bar} · beat {beat}</source>
+        <translation>Clock {tempo:.1f} BPM · Takt {bar} · Schlag {beat}</translation>
+    </message>
+    <message>
+        <source>Starts on the master&apos;s next 1</source>
+        <translation>Startet auf der nächsten 1 des Masters</translation>
+    </message>
+    <message>
+        <source>Stopped: no clock sent</source>
+        <translation>Gestoppt: keine Clock gesendet</translation>
+    </message>
+    <message>
         <source>{ms:+.0f} ms</source>
         <translation>{ms:+.0f} ms</translation>
     </message>
@@ -4819,6 +4839,18 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     <message>
         <source>Idle</source>
         <translation>Ruhig</translation>
+    </message>
+    <message>
+        <source>last: {message}, {seconds:.0f} s ago</source>
+        <translation>zuletzt: {message}, vor {seconds:.0f} s</translation>
+    </message>
+    <message>
+        <source>channels {channels}</source>
+        <translation>Kanäle {channels}</translation>
+    </message>
+    <message>
+        <source>decks {left} | {right}</source>
+        <translation>Decks {left} | {right}</translation>
     </message>
 </context>
 <context>

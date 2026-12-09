@@ -123,3 +123,37 @@ def test_the_dashboard_listens_to_one_machine_at_a_time():
     dashboard._ear_clicked("MIDI4x4 Midi Out 1", ear)  # click again: stops
     assert closed == ["Sound card in 2"] and dashboard.listening_to is None
     dashboard.close()
+
+
+def test_each_line_says_what_it_does_clock_bar_beat_channels_decks():
+    from djmidi.gui.live_dashboard import LiveDashboard
+
+    clock = {"t": 0.0}
+    follower = LinkClockFollower(["MIDI4x4 Midi Out 1"], _Link(), clock_fn=lambda: clock["t"])
+    follower.start_on_next_bar(now=0.0)
+    for step in range(1000):
+        clock["t"] = step * 0.01
+        follower.poll(lambda _d, _m: None, now=clock["t"])
+    routing = SimpleNamespace(
+        master=lambda now: Master("Ableton Link", 120.0, now * 2.0, 2),
+        clock_routes=[follower],
+        start_or_stop_clock=lambda: None,
+        tap=lambda: None,
+    )
+    dashboard = LiveDashboard(
+        routing, inputs=list, open_input=lambda _n: None, now=lambda: clock["t"],
+        decks_for=lambda port: (1, 4) if port == "XDJ-XZ (1)" else None,
+    )
+    assert "bar 5 · beat 4" in dashboard.master_beat.text()  # 9.99 s at 120 BPM = beat 19.98
+    route_text = dashboard._route_widgets["MIDI4x4 Midi Out 1"]["name"].text()
+    assert "Clock 120.0 BPM · bar 5 · beat 4" in route_text
+    dashboard.feed_event(
+        SimpleNamespace(direction="in", port="XDJ-XZ (1)", event_type="Note On", channel="1", data1="12", data2="127")
+    )
+    dashboard.feed_event(
+        SimpleNamespace(direction="in", port="XDJ-XZ (1)", event_type="Control Change", channel="4", data1="7", data2="64")
+    )
+    dashboard.refresh()
+    text = dashboard._controller_widgets["XDJ-XZ (1)"]["name"].text()
+    assert "Control Change · ch 4 · 7 · 64" in text and "channels 1, 4" in text and "decks 1 | 4" in text
+    dashboard.close()
