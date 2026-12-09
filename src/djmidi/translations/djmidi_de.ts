@@ -7825,6 +7825,14 @@ Ausgewählte Zeilen in der Controller-Einrichtung: {selected}</translation>
         <translation>Clock konfiguriert; drücken Sie Routing starten</translation>
     </message>
     <message>
+        <source>WAITING FOR A BEAT — play some music, turn Link on, or tap the tempo</source>
+        <translation>WARTE AUF EINEN BEAT — spielen Sie Musik, schalten Sie Link ein oder tippen Sie das Tempo</translation>
+    </message>
+    <message>
+        <source>READY — click &apos;Start the clock on the next bar&apos; to start your gear</source>
+        <translation>BEREIT — klicken Sie auf „Clock im nächsten Takt starten“, um Ihre Geräte zu starten</translation>
+    </message>
+    <message>
         <source>CLOCK ACTIVE — receiving ticks from {sources}</source>
         <translation>CLOCK AKTIV — empfängt Ticks von {sources}</translation>
     </message>

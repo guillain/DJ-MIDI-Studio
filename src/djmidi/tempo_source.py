@@ -162,6 +162,27 @@ class LinkSource:
         self.provider.close()
 
 
+class SharedProvider:
+    """One provider used by several Clock routes: closing a route doesn't close it (its owner does).
+    Each route used to open its own Link session: four Electribes meant four Link peers whose
+    Start/Stop reached each other, and the machines kept restarting (seen live, 2026-12-09)."""
+
+    def __init__(self, provider) -> None:
+        self.provider = provider
+
+    def __getattr__(self, name):
+        return getattr(self.provider, name)
+
+    def state_at(self, now: float) -> LinkState:
+        return self.provider.state_at(now)
+
+    def publish_transport(self, is_playing: bool) -> None:
+        self.provider.publish_transport(is_playing)
+
+    def close(self) -> None:
+        pass
+
+
 class AutoSource:
     """The first ready source in order (Link, the sound, the taps), kept while it stays ready. A switch
     moves the beat count on so the clock goes on counting instead of jumping back."""
@@ -229,6 +250,7 @@ __all__ = [
     "AutoSource",
     "LinkSource",
     "ListeningSource",
+    "SharedProvider",
     "TapSource",
     "TempoSource",
 ]

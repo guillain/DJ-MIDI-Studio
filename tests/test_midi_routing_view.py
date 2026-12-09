@@ -182,8 +182,7 @@ def test_routing_view_reports_link_clock_configuration_when_link_is_selected():
     view._link_followers = [FakeLinkFollower()]
     view._routing_session.running = True
     view._refresh_clock_status()
-    assert "CLOCK INACTIVE" in view._clock_status.text()
-    assert ABLETON_LINK_CLOCK_SOURCE_NAME in view._clock_status.text()
+    assert view._clock_status.text().startswith("READY")  # not started yet: ready, not broken
     assert "source port not open" not in view._clock_status.text()
     assert "start playback" in view._clock_status.toolTip()
 
@@ -658,3 +657,73 @@ def test_the_click_plays_on_the_beat_of_the_clock_source():
     view.click_box.setChecked(False)
     assert output.closed and view._click_track is None
     view.shutdown()
+
+
+def test_a_clock_nobody_started_says_ready_not_inactive():
+    """Seen live: routing on, Link followed, but the red 'no Link beats received' hid the missing click
+    on 'Start the clock on the next bar' (Serato's Link never says Play)."""
+
+    class Provider:
+        heard = True
+
+        def ready(self, _now):
+            return self.heard
+
+    class Follower:
+        started_here = False
+        waiting_for_bar = False
+        source_port_id = ABLETON_LINK_CLOCK_SOURCE_NAME
+        destination_port_ids = ("MIDI4x4 Midi Out 1",)
+        provider = Provider()
+
+        def clock_active(self, _now):
+            return False
+
+    view = MidiRoutingView()
+    view._clock_enabled.blockSignals(True)
+    view._clock_enabled.setChecked(True)
+    view._clock_enabled.blockSignals(False)
+    view.set_routing_enabled(True)
+    view._link_followers = [Follower()]
+    view._routing_session.running = True
+    view._refresh_clock_status()
+    assert view._clock_status.text().startswith("READY") and "Start the clock on the next bar" in view._clock_status.text()
+    Follower.provider.heard = False
+    view._refresh_clock_status()
+    assert view._clock_status.text().startswith("WAITING FOR A BEAT")
+
+
+def test_every_clock_route_shares_one_link_session():
+    """Four Electribes = four routes: they used to open four Link sessions whose Start/Stop reached each
+    other, so the machines kept restarting (seen live, 2026-12-09)."""
+    from djmidi.tempo_source import AUTO_CLOCK_SOURCE_NAME
+
+    made = []
+
+    class FakeProvider:
+        closed = False
+
+        def __init__(self):
+            made.append(self)
+
+        def num_peers(self):
+            return 0
+
+        def close(self):
+            self.closed = True
+
+    with patch("djmidi.gui.midi_routing_view.AalinkStateProvider", FakeProvider):
+        view = MidiRoutingView()
+        view._clock_enabled.blockSignals(True)
+        view._clock_enabled.setChecked(True)
+        view._clock_enabled.blockSignals(False)
+        for out in ("MIDI4x4 Midi Out 1", "MIDI4x4 Midi Out 2", "MIDI4x4 Midi Out 3"):
+            view._clock_destination.addItem(out)
+            view._clock_destination.setCurrentText(out)
+            view._clock_source.setCurrentText(AUTO_CLOCK_SOURCE_NAME if out.endswith("1") else ABLETON_LINK_CLOCK_SOURCE_NAME)
+            view._add_clock_route()
+        assert len(view._link_followers) == 3 and len(made) == 1  # one Link session for all
+        view._link_followers[0].close()
+        assert not made[0].closed  # closing a route keeps the shared session
+        view.shutdown()
+        assert made[0].closed
