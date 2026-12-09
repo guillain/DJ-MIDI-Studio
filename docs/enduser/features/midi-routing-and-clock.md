@@ -92,6 +92,24 @@ DJ MIDI Studio follows Link's tempo and phase and never changes it. Another
 Link app with *Start Stop Sync* (for example Ableton Live) can still start
 and stop the clock instead; the button's Start/Stop reaches it too.
 
+### Without Ableton Link
+
+No Link in your DJ software, or you'd rather not turn it on? Choose one of
+these sources instead, then follow the same steps:
+
+- `Automatic: Link, else the sound, else taps (DJ MIDI Studio)`: Link when
+  another Link app is there, else the beat heard in your sound, else your
+  taps. The line under the buttons says which one it follows.
+- `Listening to the sound (DJ MIDI Studio)`: pick the audio input that hears
+  your mix in `Sound to listen to` (a mixer's booth or record output, a sound
+  card loop). The tempo and the beats come from the sound; the app can't tell
+  which beat is the first of a bar, so click `This is the 1` on a downbeat.
+- `Tap tempo (DJ MIDI Studio)`: click `Tap` on the beat; the first tap after
+  a pause is the 1 of the bar.
+
+The ticks follow the source's beat: when the sound or the taps move, the clock
+moves back onto them (beyond 2 % of a beat), so your gear stays on the beat.
+
 You can also forward an existing Clock, for example Traktor's MIDI Clock
 output, by choosing that MIDI input as the source.
 

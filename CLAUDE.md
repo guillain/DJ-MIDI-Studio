@@ -262,6 +262,7 @@ overrides.
   with `setRowHidden` (the event is stored on each row's first item); display only, nothing else is filtered.
 - MIDI Learn (`midi_learn.py`): opens no port, rides the Live Monitor via `_ensure_learn_listening`.
 - `midi_latency.py`: round-trip probe (needs something that echoes).
+- MIDI Clock without Link: Qt-free `tempo_source.py` (`ListeningSource` over `remote_mix.beat_clock.ListeningClock` + `mark_one`, `TapSource`, `AutoSource` = Link if peers, else sound, else taps), each a `LinkStateProvider` driven by `LinkClockFollower` (ticks re-anchored on the source's beat beyond `PHASE_TOLERANCE_BEATS`, recounted on a jump); Clock panel sources + `Sound to listen to` / `Tap` / `This is the 1` (`MidiRoutingView._tempo_source`).
 - `midi_router.py` / `gui/midi_routing_view.py`: routes with value transforms and per-control `RemapRule`s;
   `replace_route` keeps a route's position; virtual remap port on macOS/Linux.
 
