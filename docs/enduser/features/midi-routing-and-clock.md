@@ -144,7 +144,14 @@ while you play:
   machine is listened to at a time; click `🎧` again to stop;
 - **Clocks heard** (only when there is one): a machine sending its own MIDI
   Clock is a second master (for example an Electribe left on its internal clock);
-- **Controllers**: each controller you touched, playing or idle.
+- **Controllers**: each controller you touched, playing or idle, with under its
+  name its last message (type, channel, number, value, how long ago), the MIDI
+  channels heard from it and, for the XDJ-XZ and the DDJ-XP2, the deck each side
+  is on (left | right).
+
+Under each machine, a grey line says what it does: the clock it sends (tempo,
+bar, beat), *Starts on the master's next 1*, or *Stopped: no clock sent*. The
+master shows its bar and beat in numbers next to the dots.
 
 ### Sync Console
 
