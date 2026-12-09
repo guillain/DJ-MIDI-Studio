@@ -99,6 +99,8 @@ button sends, so the app never takes a light for granted:
    value), today and in the next checks. After the last one, or on **`No light at
    all`**, it is saved as "no light": the light show and the next checks
    leave that control out, and the audit shows **none (checked)**.
+   A bar under the question fills as you go; at the end the app cheers with
+   the tally (lights found, lights with none).
    Each answer lights the next one by itself; **`◀ Previous`** goes back to
    the light before (or to the last one once all were asked) to answer it again.
    A light of the right deck (decks 2 and 4) is framed on the right deck.
