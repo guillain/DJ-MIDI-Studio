@@ -83,6 +83,7 @@ class SyncConsoleDialog(QDialog):
         self.table.setHorizontalHeaderLabels([self.tr("What"), self.tr("Tempo"), self.tr("Offset"), self.tr("State")])
         self.table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
         self.table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        self.table.setMinimumHeight(120)  # a few lines stay readable in a small window
         self.sound_combo = QComboBox()
         self.sound_combo.setToolTip(self.tr("The audio input a machine's sound is plugged into"))
         self.listen_button = QPushButton(self.tr("Listen to this machine"))
