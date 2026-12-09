@@ -110,6 +110,19 @@ these sources instead, then follow the same steps:
 The ticks follow the source's beat: when the sound or the taps move, the clock
 moves back onto them (beyond 2 % of a beat), so your gear stays on the beat.
 
+### A click on the beat
+
+Tick `Click on the beat` and pick an audio output (headphones, a mixer
+channel): a click plays on the beat the clock follows (its first Clock route's
+source, else the automatic one), higher on the first beat of a bar. Nothing
+plays until that source has a beat.
+
+- `Click sound`: `Click to hear`, or `Sync pulse (analogue sync input)` for
+  gear that steps on pulses from a sync jack (a cable from that output to the
+  gear's sync input; set `Clicks per beat` to what its manual says).
+- `Click ahead by`: moves the click earlier to make up for the sound card's
+  delay, until it sits on the beat you hear.
+
 You can also forward an existing Clock, for example Traktor's MIDI Clock
 output, by choosing that MIDI input as the source.
 
