@@ -234,6 +234,9 @@ class LinkClockFollower:
         self._origin_beat: float | None = None
         self._ticks = 0
         self.corrections = 0  # times the ticks were moved back onto the source's beat
+        # Catch-up (Live dashboard): beats added to the source's for this route only, when the gear it
+        # drives sits off the beat; `nudge` moves it a tick at a time.
+        self.beat_offset = 0.0
 
     @property
     def started_here(self) -> bool:
@@ -269,14 +272,47 @@ class LinkClockFollower:
         except Exception:  # the local clock works without it
             _LOGGER.debug("Link transport publish failed (playing=%s)", is_playing, exc_info=True)
 
+    def nudge(self, ticks: int = 1) -> float:
+        """Move this route's beat by `ticks` clock ticks (+ = the gear plays earlier); returns the offset."""
+        self.beat_offset += ticks / PPQN
+        _LOGGER.info("Clock to %s nudged %+d tick(s): offset %.3f beat", self.destination_port_ids, ticks, self.beat_offset)
+        return self.beat_offset
+
+    def resync(self, *, now: float | None = None) -> None:
+        """Start again on the source's next bar, offset cleared: Stop now, Start on the 1."""
+        self.beat_offset = 0.0
+        self._last_playing = False
+        self._next_tick = None
+        self._origin_beat = None
+        self.running = False
+        self._resync_stop = True
+        self.start_on_next_bar(now=now)
+
+    _resync_stop = False
+
+    def sent_position(self, *, now: float | None = None) -> tuple[float, float] | None:
+        """(tempo, beat) this route's ticks stand for now, or None when it isn't sending."""
+        if not self.running or self._origin_beat is None or self._last_tick is None:
+            return None
+        now = self.clock_fn() if now is None else now
+        state = self.provider.state_at(now)
+        beat_of_last = self._origin_beat + (self._ticks - 1) / PPQN
+        return state.tempo, beat_of_last + (now - self._last_tick) * state.tempo / 60.0
+
     def poll(self, send, *, now: float | None = None) -> int:
         now = self.clock_fn() if now is None else now
         state = self.provider.state_at(now)
+        if self.beat_offset:
+            state = LinkState(state.tempo, state.beat + self.beat_offset, state.playing)
+        if self._resync_stop:
+            self._resync_stop = False
+            self._emit(0xFC, now, send)
         if state.tempo <= 0:
             raise ValueError("Ableton Link tempo must be positive")
         count = 0
         playing = state.playing or self._started_here
         if self._start_at_beat is not None:
+            # the bar line of the route's own beat (offset included)
             to_bar = (self._start_at_beat - state.beat) * 60.0 / state.tempo
             if to_bar > 60.0 / state.tempo / PPQN:
                 playing = False  # not yet: Start goes out just before the bar

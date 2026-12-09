@@ -4679,6 +4679,125 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     </message>
 </context>
 <context>
+    <name>LiveDashboard</name>
+    <message>
+        <source>Live Dashboard</source>
+        <translation>Live-Dashboard</translation>
+    </message>
+    <message>
+        <source>Start every machine on the master&apos;s next bar, or stop them</source>
+        <translation>Startet jede Maschine im nächsten Takt des Masters oder stoppt sie</translation>
+    </message>
+    <message>
+        <source>Tap</source>
+        <translation>Tap</translation>
+    </message>
+    <message>
+        <source>Tap the tempo when no Link and no sound give it</source>
+        <translation>Tippen Sie das Tempo, wenn weder Link noch der Sound es liefern</translation>
+    </message>
+    <message>
+        <source>Master</source>
+        <translation>Master</translation>
+    </message>
+    <message>
+        <source>Machines the app drives</source>
+        <translation>Von der App gesteuerte Maschinen</translation>
+    </message>
+    <message>
+        <source>Clocks heard (machines keeping their own time)</source>
+        <translation>Empfangene Clocks (Maschinen mit eigenem Takt)</translation>
+    </message>
+    <message>
+        <source>Controllers</source>
+        <translation>Controller</translation>
+    </message>
+    <message>
+        <source>No master yet</source>
+        <translation>Noch kein Master</translation>
+    </message>
+    <message>
+        <source> · {count} Link app(s)</source>
+        <translation> · {count} Link-App(s)</translation>
+    </message>
+    <message>
+        <source>{tempo:.1f} BPM</source>
+        <translation>{tempo:.1f} BPM</translation>
+    </message>
+    <message>
+        <source>■ Stop the clock</source>
+        <translation>■ Clock stoppen</translation>
+    </message>
+    <message>
+        <source>▶ Start on the next bar</source>
+        <translation>▶ Im nächsten Takt starten</translation>
+    </message>
+    <message>
+        <source>◀ Tick</source>
+        <translation>◀ Tick</translation>
+    </message>
+    <message>
+        <source>This machine one clock tick later (it plays ahead of the beat)</source>
+        <translation>Diese Maschine einen Tick später (sie spielt vor dem Beat)</translation>
+    </message>
+    <message>
+        <source>Tick ▶</source>
+        <translation>Tick ▶</translation>
+    </message>
+    <message>
+        <source>This machine one clock tick earlier (it plays behind the beat)</source>
+        <translation>Diese Maschine einen Tick früher (sie spielt hinter dem Beat)</translation>
+    </message>
+    <message>
+        <source>↻ Back on the 1</source>
+        <translation>↻ Zurück auf die 1</translation>
+    </message>
+    <message>
+        <source>Stop this machine and start it again on the master&apos;s next bar</source>
+        <translation>Diese Maschine stoppen und im nächsten Takt des Masters neu starten</translation>
+    </message>
+    <message>
+        <source>No Clock route yet: add one in MIDI Clock.</source>
+        <translation>Noch keine Clock-Route: Fügen Sie eine in MIDI Clock hinzu.</translation>
+    </message>
+    <message>
+        <source>Sending the clock</source>
+        <translation>Sendet die Clock</translation>
+    </message>
+    <message>
+        <source>Starts on the next bar</source>
+        <translation>Startet im nächsten Takt</translation>
+    </message>
+    <message>
+        <source>Stopped</source>
+        <translation>Gestoppt</translation>
+    </message>
+    <message>
+        <source>{ticks:+d} tick(s)</source>
+        <translation>{ticks:+d} Tick(s)</translation>
+    </message>
+    <message>
+        <source>None: every machine follows the master.</source>
+        <translation>Keine: Jede Maschine folgt dem Master.</translation>
+    </message>
+    <message>
+        <source>{ms:+.1f} ms</source>
+        <translation>{ms:+.1f} ms</translation>
+    </message>
+    <message>
+        <source>Touch a controller and it shows here.</source>
+        <translation>Berühren Sie einen Controller, dann erscheint er hier.</translation>
+    </message>
+    <message>
+        <source>Playing</source>
+        <translation>Aktiv</translation>
+    </message>
+    <message>
+        <source>Idle</source>
+        <translation>Ruhig</translation>
+    </message>
+</context>
+<context>
     <name>LiveMonitorView</name>
     <message>
         <source>Creates a virtual MIDI destination named &apos;{name}&apos;. CoreMIDI won&apos;t let this app silently see what Serato sends to a real hardware output, so to monitor that direction you must manually add this virtual port as an *additional* MIDI output in Serato&apos;s own MIDI setup (alongside your real controller).</source>
@@ -4943,6 +5062,33 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     <message>
         <source>Running ({count} input(s), auto-started)</source>
         <translation>Läuft ({count} Eingang/Eingänge, automatisch gestartet)</translation>
+    </message>
+</context>
+<context>
+    <name>LiveOverview</name>
+    <message>
+        <source>Everything follows the master</source>
+        <translation>Alles folgt dem Master</translation>
+    </message>
+    <message>
+        <source>No master: add a Clock route in MIDI Clock</source>
+        <translation>Kein Master: Fügen Sie eine Clock-Route in MIDI Clock hinzu</translation>
+    </message>
+    <message>
+        <source>Ready: start the clock (button, or your top départ control)</source>
+        <translation>Bereit: Starten Sie die Clock (Taste oder Ihr Top-départ-Bedienelement)</translation>
+    </message>
+    <message>
+        <source>{name} gets no clock</source>
+        <translation>{name} erhält keine Clock</translation>
+    </message>
+    <message>
+        <source>{name} keeps its own time at {tempo:.1f} BPM</source>
+        <translation>{name} hält seinen eigenen Takt bei {tempo:.1f} BPM</translation>
+    </message>
+    <message>
+        <source>{name} is {ms:+.0f} ms off the beat</source>
+        <translation>{name} liegt {ms:+.0f} ms neben dem Beat</translation>
     </message>
 </context>
 <context>
@@ -5823,6 +5969,14 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     <message>
         <source>Search every action, tab, mapping function and library track</source>
         <translation>Jede Aktion, jeden Tab, jede Mapping-Funktion und jeden Bibliothekstrack durchsuchen</translation>
+    </message>
+    <message>
+        <source>Live Dashboard...</source>
+        <translation>Live-Dashboard...</translation>
+    </message>
+    <message>
+        <source>Who is master, whether every machine follows its tempo and beat, with catch-up buttons</source>
+        <translation>Wer Master ist, ob jede Maschine Tempo und Beat folgt, mit Aufholtasten</translation>
     </message>
     <message>
         <source>Helpful Notes...</source>

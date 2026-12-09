@@ -1,0 +1,141 @@
+"""The Live dashboard's picture of the rig at one instant. Qt-free.
+
+`overview(...)` gathers, from what the app already runs, who keeps time and who
+follows:
+
+- the **master**: the beat the MIDI Clock routes follow (Ableton Link and how
+  many apps share it, the sound heard, or taps), its tempo and where it is in
+  the bar;
+- each **Clock route** (a machine the app drives): sending or not, started or
+  waiting for its bar, the beat its ticks stand for, its catch-up offset;
+- each **MIDI Clock heard** on an input: a machine keeping its own time, i.e. a
+  second master unless it follows the same tempo and beat;
+- each **controller** heard lately.
+
+`status` says it in one word for the whole rig, with the reason.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+
+from djmidi import sync_check
+from djmidi.ableton_link import BEATS_PER_BAR
+from djmidi.i18n import QT_TRANSLATE_NOOP
+
+ACTIVE_S = 3.0  # a controller heard within this is "playing"
+
+ALL_SYNC = QT_TRANSLATE_NOOP("LiveOverview", "Everything follows the master")
+NO_MASTER = QT_TRANSLATE_NOOP("LiveOverview", "No master: add a Clock route in MIDI Clock")
+NOT_STARTED = QT_TRANSLATE_NOOP("LiveOverview", "Ready: start the clock (button, or your top départ control)")
+ROUTE_SILENT = QT_TRANSLATE_NOOP("LiveOverview", "{name} gets no clock")
+SECOND_MASTER = QT_TRANSLATE_NOOP("LiveOverview", "{name} keeps its own time at {tempo:.1f} BPM")
+OFF_BEAT = QT_TRANSLATE_NOOP("LiveOverview", "{name} is {ms:+.0f} ms off the beat")
+
+
+@dataclass(frozen=True)
+class Master:
+    name: str
+    tempo: float
+    beat: float
+    peers: int | None = None  # Link apps in the session, when the master is Link
+
+    @property
+    def beat_in_bar(self) -> int:
+        """1 to 4."""
+        return int(self.beat % BEATS_PER_BAR) + 1
+
+
+@dataclass(frozen=True)
+class RouteLine:
+    name: str  # where the clock goes
+    sending: bool
+    started: bool
+    waiting: bool
+    beat: float | None  # the beat its ticks stand for
+    offset_ticks: int
+    corrections: int
+
+    @property
+    def beat_in_bar(self) -> int | None:
+        return None if self.beat is None else int(self.beat % BEATS_PER_BAR) + 1
+
+
+@dataclass(frozen=True)
+class HeardClock:
+    port: str
+    tempo: float
+    offset_ms: float
+    state: str  # sync_check verdict against the master
+
+
+@dataclass(frozen=True)
+class ControllerLine:
+    port: str
+    seconds_ago: float
+
+    @property
+    def active(self) -> bool:
+        return self.seconds_ago <= ACTIVE_S
+
+
+@dataclass
+class Overview:
+    master: Master | None
+    routes: list[RouteLine] = field(default_factory=list)
+    clocks: list[HeardClock] = field(default_factory=list)
+    controllers: list[ControllerLine] = field(default_factory=list)
+
+
+def route_line(follower, now: float) -> RouteLine:
+    position = follower.sent_position(now=now) if hasattr(follower, "sent_position") else None
+    return RouteLine(
+        name=", ".join(follower.destination_port_ids),
+        sending=follower.clock_active(now),
+        started=bool(getattr(follower, "started_here", False)) or bool(getattr(follower, "running", False)),
+        waiting=bool(getattr(follower, "waiting_for_bar", False)),
+        beat=position[1] if position else None,
+        offset_ticks=round(getattr(follower, "beat_offset", 0.0) * 24),
+        corrections=getattr(follower, "corrections", 0),
+    )
+
+
+def heard_clock(port: str, reading: sync_check.ClockReading, master: Master | None) -> HeardClock:
+    state = sync_check.verdict(
+        tempo=reading.tempo,
+        reference_tempo=master.tempo if master else None,
+        offset_ms=reading.grid_ms,
+        jitter_ms=reading.jitter_ms,
+    )
+    return HeardClock(port, reading.tempo, reading.grid_ms, state)
+
+
+def status(view: Overview, translate=lambda text: text) -> tuple[str, str]:
+    """(sync_check verdict, reason) for the whole rig: the worst thing first."""
+    if view.master is None:
+        return sync_check.NONE, translate(NO_MASTER)
+    for clock in view.clocks:
+        if clock.state == sync_check.OFF:
+            return sync_check.OFF, translate(SECOND_MASTER).format(name=clock.port, tempo=clock.tempo)
+    started = [route for route in view.routes if route.started or route.waiting]
+    if view.routes and not started:
+        return sync_check.CHECK, translate(NOT_STARTED)
+    for route in started:
+        if not route.sending and not route.waiting:
+            return sync_check.OFF, translate(ROUTE_SILENT).format(name=route.name)
+    for clock in view.clocks:
+        if clock.state == sync_check.CHECK:
+            return sync_check.CHECK, translate(OFF_BEAT).format(name=clock.port, ms=clock.offset_ms)
+    return sync_check.OK, translate(ALL_SYNC)
+
+
+__all__ = [
+    "ControllerLine",
+    "HeardClock",
+    "Master",
+    "Overview",
+    "RouteLine",
+    "heard_clock",
+    "route_line",
+    "status",
+]

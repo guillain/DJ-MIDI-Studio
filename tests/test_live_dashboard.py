@@ -1,0 +1,79 @@
+"""Live dashboard: the master, the machines with their catch-up buttons, clocks heard, controllers."""
+
+from types import SimpleNamespace
+
+from djmidi import live_overview, sync_check
+from djmidi.ableton_link import LinkClockFollower, LinkState
+from djmidi.live_overview import Master, Overview, RouteLine
+
+
+class _Link:
+    def state_at(self, now):
+        return LinkState(120.0, now * 2.0, False)
+
+    def publish_transport(self, _playing):
+        pass
+
+    def close(self):
+        pass
+
+
+def test_catch_up_moves_one_route_by_a_tick_and_resync_restarts_it_on_the_one():
+    follower = LinkClockFollower(["Electribe"], _Link())
+    sent = []
+    follower.start_on_next_bar(now=0.0)
+    for step in range(300):
+        follower.poll(lambda _d, m: sent.append(m.data), now=step * 0.01)
+    assert sent[0] == b"\xfa"
+    tempo, beat = follower.sent_position(now=3.0)
+    assert tempo == 120.0 and abs(beat - 6.0) < 0.05  # its ticks stand for the master's beat
+    assert abs(follower.nudge(1) - 1 / 24) < 1e-9
+    follower.resync(now=3.0)
+    assert follower.beat_offset == 0 and follower.waiting_for_bar
+    sent.clear()
+    for step in range(300, 500):
+        follower.poll(lambda _d, m: sent.append(m.data), now=step * 0.01)
+    assert sent[0] == b"\xfc" and b"\xfa" in sent  # Stop now, Start on the next 1
+
+
+def test_the_rig_status_says_the_worst_first():
+    master = Master("Ableton Link", 120.0, 4.5, peers=2)
+    assert master.beat_in_bar == 1
+    assert live_overview.status(Overview(None))[0] == sync_check.NONE
+    idle = RouteLine("Electribe", sending=False, started=False, waiting=False, beat=None, offset_ticks=0, corrections=0)
+    assert live_overview.status(Overview(master, routes=[idle]))[0] == sync_check.CHECK  # ready, not started
+    playing = RouteLine("Electribe", True, True, False, 6.0, 0, 0)
+    assert live_overview.status(Overview(master, routes=[playing])) == (sync_check.OK, "Everything follows the master")
+    own = live_overview.HeardClock("MIDI4x4 Midi In 1", 173.3, 0.0, sync_check.OFF)
+    state, reason = live_overview.status(Overview(master, routes=[playing], clocks=[own]))
+    assert state == sync_check.OFF and "keeps its own time at 173.3 BPM" in reason
+
+
+def test_the_dashboard_window_shows_the_rig_and_its_buttons_act():
+    from djmidi.gui.live_dashboard import LiveDashboard, beat_dots
+
+    assert beat_dots(2) == "○ ● ○ ○" and beat_dots(None) == "· · · ·"
+    clock = {"t": 0.0}
+    follower = LinkClockFollower(["MIDI4x4 Midi Out 1"], _Link(), clock_fn=lambda: clock["t"])
+    started = []
+    routing = SimpleNamespace(
+        master=lambda now: Master("Ableton Link", 120.0, now * 2.0, 2),
+        clock_routes=[follower],
+        start_or_stop_clock=lambda: started.append(True),
+        tap=lambda: None,
+    )
+    port = SimpleNamespace(pending=[], close=lambda: None)
+    port.iter_pending = lambda: iter(port.pending)
+    dashboard = LiveDashboard(routing, inputs=lambda: ["Drum machine"], open_input=lambda _n: port, now=lambda: clock["t"])
+    assert dashboard.master_tempo.text() == "120.0 BPM" and "2 Link app(s)" in dashboard.master_name.text()
+    assert dashboard.status_label.text().startswith("Ready")
+    dashboard.start_button.click()
+    assert started
+    dashboard.feed_event(SimpleNamespace(direction="in", port="XDJ-XZ (1)"))
+    dashboard.refresh()
+    assert dashboard.controllers_grid.count() == 3  # light, name, state
+    buttons = [dashboard.routes_grid.itemAt(i).widget() for i in range(dashboard.routes_grid.count())]
+    [later] = [b for b in buttons if getattr(b, "text", lambda: "")() == "Tick ▶"]
+    later.click()
+    assert abs(follower.beat_offset - 1 / 24) < 1e-9
+    dashboard.close()

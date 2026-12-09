@@ -51,8 +51,10 @@ class ClockMeter:
 
     def __init__(self) -> None:
         self._ticks: list[tuple[float, float, float]] = []  # (time, reference beat, reference tempo)
+        self.last_tick = float("-inf")
 
     def tick(self, at: float, reference_beat: float | None = None, reference_tempo: float | None = None) -> None:
+        self.last_tick = at
         self._ticks.append((at, reference_beat if reference_beat is not None else float("nan"), reference_tempo or 0.0))
         if len(self._ticks) > KEEP_TICKS:
             del self._ticks[0]
