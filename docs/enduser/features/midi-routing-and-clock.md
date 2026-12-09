@@ -120,6 +120,27 @@ starts together on the DJ software's beat. The press still does what it does in
 Serato. A second press while they run restarts nothing; `Stop the clock` stops
 them. `Forget the start controls` clears the list.
 
+### Live Dashboard
+
+**View → Live Dashboard...** (Ctrl+Shift+L, ⌘⇧L on a Mac) shows your whole rig
+while you play:
+
+- one line on top says if everything follows the master, and if not, what to
+  fix first (a machine keeping its own time, a machine getting no clock, a
+  clock not started yet);
+- **Master**: what the Clock routes follow (Ableton Link and how many apps
+  share it, the sound heard, or your taps), its tempo in big and where it is in
+  the bar; `▶ Start on the next bar` / `■ Stop the clock`, `Tap`;
+- **Machines the app drives**: one line per Clock route with a light (sending,
+  starting on the next bar, stopped), the beat it sends and catch-up buttons
+  for when a machine slips: `◀ Tick` / `Tick ▶` move that machine one clock
+  tick (1/24 of a beat) later or earlier, `↻ Back on the 1` stops it and starts
+  it again on the master's next bar. The master's tempo is never changed: Serato
+  keeps it;
+- **Clocks heard**: a machine sending its own MIDI Clock is a second master
+  (for example an Electribe left on its internal clock);
+- **Controllers**: each controller you touched, playing or idle.
+
 ### Sync Console
 
 **Tests → Sync Console...** shows everything that keeps time against the beat
