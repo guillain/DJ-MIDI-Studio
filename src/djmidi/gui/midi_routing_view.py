@@ -53,6 +53,7 @@ from djmidi.tempo_source import (
     AutoSource,
     LinkSource,
     ListeningSource,
+    SharedProvider,
     TapSource,
 )
 
@@ -152,6 +153,8 @@ class MidiRoutingView(QWidget):
         self.audio_backend_factory = None  # tests inject one; else Qt Multimedia's, made on first use
         self._audio_backend = None
         self._listen_timer = QTimer(self, interval=20, timeout=self._feed_listening)
+        self._shared_link = None  # one Link session for every route (tempo_source.SharedProvider)
+        self._auto_source: AutoSource | None = None
         # The click (click_track): heard on an audio output, on the beat of the clock's source.
         self._click_track: ClickTrack | None = None
         self._click_output = None
@@ -507,6 +510,10 @@ class MidiRoutingView(QWidget):
         self._link_followers.clear()
         self._close_listening()
         self._stop_click()
+        self._auto_source = None
+        if self._shared_link is not None:
+            self._shared_link.close()
+            self._shared_link = None
 
     # -- the beat without Link ------------------------------------------------
 
@@ -516,15 +523,24 @@ class MidiRoutingView(QWidget):
             return self._tap_source
         if name == LISTENING_CLOCK_SOURCE_NAME:
             return self._ensure_listening()
+        if self._auto_source is not None:
+            return SharedProvider(self._auto_source)
         sources, names = [], []
         try:
-            sources.append(LinkSource(AalinkStateProvider()))
+            sources.append(LinkSource(self._link_provider()))
             names.append(ABLETON_LINK_CLOCK_SOURCE_NAME)
         except LinkBackendUnavailable as exc:
             _LOGGER.info("Automatic clock source without Link: %s", exc)
         sources += [self._ensure_listening(), self._tap_source]
         names += [LISTENING_CLOCK_SOURCE_NAME, TAP_CLOCK_SOURCE_NAME]
-        return AutoSource(sources, names)
+        self._auto_source = AutoSource(sources, names)
+        return SharedProvider(self._auto_source)
+
+    def _link_provider(self) -> SharedProvider:
+        """The one Ableton Link session every Clock route shares (made on first use)."""
+        if self._shared_link is None:
+            self._shared_link = AalinkStateProvider()
+        return SharedProvider(self._shared_link)
 
     def _backend(self):
         if self._audio_backend is None:
@@ -710,6 +726,8 @@ class MidiRoutingView(QWidget):
         now = time.monotonic()
         follower = next((f for f in self._link_followers if getattr(f, "source_port_id", "") in SOURCE_NAMES), None)
         provider = follower.provider if follower is not None else None
+        if isinstance(provider, SharedProvider):
+            provider = provider.provider
         if isinstance(provider, AutoSource):
             text = provider.describe(now, lambda source: QCoreApplication.translate("TempoSource", source))
         else:
@@ -825,7 +843,7 @@ class MidiRoutingView(QWidget):
                             LinkClockFollower(list(destinations), provider, source_port_id=source)
                         )
                         continue
-                    self._link_followers.append(LinkClockFollower(list(destinations), AalinkStateProvider()))
+                    self._link_followers.append(LinkClockFollower(list(destinations), self._link_provider()))
                 except LinkBackendUnavailable as exc:
                     _LOGGER.info("Skipped a saved Ableton Link Clock route on restore: %s", exc)
 
@@ -1016,7 +1034,7 @@ class MidiRoutingView(QWidget):
             self._link_followers.append(follower)
         elif source == ABLETON_LINK_CLOCK_SOURCE_NAME:
             try:
-                follower = LinkClockFollower([destination], AalinkStateProvider())
+                follower = LinkClockFollower([destination], self._link_provider())
             except LinkBackendUnavailable as exc:
                 _LOGGER.exception("Cannot add Ableton Link Clock route to %s", destination)
                 self._clock_status.setText(str(exc))
@@ -1114,7 +1132,34 @@ class MidiRoutingView(QWidget):
                 active_link = [follower for follower in self._link_followers if follower.clock_active(now)]
                 inactive_clocks = [clock for clock in self._clocks if clock not in active]
                 inactive_links = [follower for follower in self._link_followers if follower not in active_link]
-                if not inactive_clocks and not inactive_links:
+                # A follower nobody started yet is ready, not broken: Serato's Link never says Play,
+                # so the clock waits for "Start the clock on the next bar" (seen live, 2026-12-09).
+                idle = [
+                    follower
+                    for follower in inactive_links
+                    if not getattr(follower, "started_here", False) and not getattr(follower, "waiting_for_bar", False)
+                ]
+                if not inactive_clocks and inactive_links and idle == inactive_links and not active and not active_link:
+                    unheard = [
+                        follower
+                        for follower in idle
+                        if hasattr(getattr(follower, "provider", None), "ready") and not follower.provider.ready(now)
+                    ]
+                    if unheard:
+                        text = self.tr("WAITING FOR A BEAT — play some music, turn Link on, or tap the tempo")
+                    else:
+                        text = self.tr("READY — click 'Start the clock on the next bar' to start your gear")
+                        self._clock_status.setToolTip(
+                            self.tr(
+                                "Ableton Link is connected but no playing Link transport was detected. "
+                                "Serato's own Link integration only publishes tempo, never transport: "
+                                "press 'Start the clock on the next bar', or start "
+                                "playback in another Link app with Start Stop Sync."
+                            )
+                        )
+                    color = "#b26a00"
+                    category = "ready"
+                elif not inactive_clocks and not inactive_links:
                     sources = ", ".join(sorted({clock.source_port_id for clock in configured}))
                     text = self.tr("CLOCK ACTIVE — receiving ticks from {sources}").format(sources=sources)
                     color = "#16803c"

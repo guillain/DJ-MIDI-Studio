@@ -7825,6 +7825,14 @@ Lignes sélectionnées dans Configuration du contrôleur : {selected}</translati
         <translation>Horloge configurée ; cliquez sur Démarrer le routage</translation>
     </message>
     <message>
+        <source>WAITING FOR A BEAT — play some music, turn Link on, or tap the tempo</source>
+        <translation>EN ATTENTE D&apos;UN TEMPS — lancez de la musique, activez Link ou tapez le tempo</translation>
+    </message>
+    <message>
+        <source>READY — click &apos;Start the clock on the next bar&apos; to start your gear</source>
+        <translation>PRÊT — cliquez sur « Démarrer l&apos;horloge à la prochaine mesure » pour lancer vos machines</translation>
+    </message>
+    <message>
         <source>CLOCK ACTIVE — receiving ticks from {sources}</source>
         <translation>HORLOGE ACTIVE — tops reçus de {sources}</translation>
     </message>
