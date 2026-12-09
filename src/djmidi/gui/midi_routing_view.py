@@ -21,6 +21,7 @@ from PySide6.QtWidgets import (
     QPushButton,
     QScrollArea,
     QSizePolicy,
+    QSpinBox,
     QTableWidget,
     QTableWidgetItem,
     QVBoxLayout,
@@ -33,6 +34,7 @@ from djmidi.ableton_link import (
     LinkBackendUnavailable,
     LinkClockFollower,
 )
+from djmidi.click_track import CLICK, PULSE, ClickTrack
 from djmidi.gui import help_texts
 from djmidi.gui.help_button import help_row
 from djmidi.gui.midi_route_transform_dialog import MidiRouteTransformDialog
@@ -150,6 +152,10 @@ class MidiRoutingView(QWidget):
         self.audio_backend_factory = None  # tests inject one; else Qt Multimedia's, made on first use
         self._audio_backend = None
         self._listen_timer = QTimer(self, interval=20, timeout=self._feed_listening)
+        # The click (click_track): heard on an audio output, on the beat of the clock's source.
+        self._click_track: ClickTrack | None = None
+        self._click_output = None
+        self._click_timer = QTimer(self, interval=10, timeout=self._pump_click)
         self._routing_enabled = False
         self._clock_status_category: str | None = None
         self._clock_inactive_since: float | None = None
@@ -275,6 +281,36 @@ class MidiRoutingView(QWidget):
         clock_controls.addWidget(self.tap_button, 8, 0)
         clock_controls.addWidget(self.one_button, 8, 1)
         clock_controls.addWidget(self.beat_label, 9, 0, 1, 2)
+        self.click_box = QCheckBox(self.tr("Click on the beat"))
+        self.click_box.setToolTip(
+            self.tr("A click on an audio output, on the beat the clock follows: to hear it, or as a sync pulse")
+        )
+        self.click_box.toggled.connect(self._toggle_click)
+        self.click_output_combo = QComboBox()
+        self.click_output_combo.setToolTip(self.tr("Where the click plays: headphones, a mixer channel, a sync input"))
+        self.click_sound_combo = QComboBox()
+        self.click_sound_combo.addItem(self.tr("Click to hear"), CLICK)
+        self.click_sound_combo.addItem(self.tr("Sync pulse (analogue sync input)"), PULSE)
+        self.click_pulses_spin = QSpinBox()
+        self.click_pulses_spin.setRange(1, 4)
+        self.click_pulses_spin.setToolTip(
+            self.tr("Clicks per beat; for a sync input, what your gear's manual says it steps on")
+        )
+        self.click_offset_spin = QSpinBox()
+        self.click_offset_spin.setRange(-200, 200)
+        self.click_offset_spin.setSuffix(self.tr(" ms"))
+        self.click_offset_spin.setToolTip(self.tr("Moves the click earlier (+) to make up for the sound's delay"))
+        for widget in (self.click_output_combo, self.click_sound_combo, self.click_pulses_spin, self.click_offset_spin):
+            signal = widget.currentIndexChanged if isinstance(widget, QComboBox) else widget.valueChanged
+            signal.connect(lambda _value: self._restart_click())
+        clock_controls.addWidget(self.click_box, 10, 0)
+        clock_controls.addWidget(self.click_output_combo, 10, 1)
+        clock_controls.addWidget(QLabel(self.tr("Click sound")), 11, 0)
+        clock_controls.addWidget(self.click_sound_combo, 11, 1)
+        clock_controls.addWidget(QLabel(self.tr("Clicks per beat")), 12, 0)
+        clock_controls.addWidget(self.click_pulses_spin, 12, 1)
+        clock_controls.addWidget(QLabel(self.tr("Click ahead by")), 13, 0)
+        clock_controls.addWidget(self.click_offset_spin, 13, 1)
         self._clock_source.currentTextChanged.connect(lambda _text: self._refresh_beat_controls())
         clock_controls.setColumnStretch(1, 1)
         self._clock_panel = QGroupBox(self.tr("MIDI Clock"))
@@ -470,6 +506,7 @@ class MidiRoutingView(QWidget):
             follower.close()
         self._link_followers.clear()
         self._close_listening()
+        self._stop_click()
 
     # -- the beat without Link ------------------------------------------------
 
@@ -556,6 +593,85 @@ class MidiRoutingView(QWidget):
         if len(block):
             self._listening_source.clock.feed(block)
         self._refresh_beat_label()
+
+    # -- the click --------------------------------------------------------------
+
+    def _click_provider(self):
+        """What the click follows: the first Clock route's source, else the automatic one."""
+        follower = next(iter(self._link_followers), None)
+        provider = getattr(follower, "provider", None)
+        if provider is None:
+            if self._click_auto is None:
+                self._click_auto = self._tempo_source(AUTO_CLOCK_SOURCE_NAME)
+            provider = self._click_auto
+        return provider
+
+    _click_auto = None
+
+    def _toggle_click(self, on: bool) -> None:
+        if on:
+            if not self.click_output_combo.count():
+                try:
+                    self.click_output_combo.addItems(self._backend().outputs())
+                except Exception:
+                    _LOGGER.warning("No audio outputs for the click", exc_info=True)
+            self._restart_click()
+        else:
+            self._stop_click()
+
+    def _restart_click(self) -> None:
+        self._stop_click()
+        if not self.click_box.isChecked():
+            return
+        from djmidi.click_track import ClickTrack
+        from djmidi.remote_mix import audio
+
+        name = self.click_output_combo.currentText()
+        if not name:
+            self.beat_label.setText(self.tr("No audio output for the click."))
+            return
+        try:
+            self._click_output = self._backend().open_output(name)
+        except Exception as exc:  # noqa: BLE001 - a busy or missing device
+            _LOGGER.warning("Cannot play the click on %s: %s", name, exc)
+            self.beat_label.setText(self.tr("Cannot play the click on {name}: {error}").format(name=name, error=exc))
+            return
+        self._click_track = ClickTrack(
+            self._click_provider(),
+            audio.RATE,
+            pulses_per_beat=self.click_pulses_spin.value(),
+            sound=self.click_sound_combo.currentData() or CLICK,
+            offset_ms=self.click_offset_spin.value(),
+        )
+        _LOGGER.info("Click on %s (%s, %d per beat)", name, self._click_track.sound, self._click_track.pulses_per_beat)
+        self._click_timer.start()
+
+    def _stop_click(self) -> None:
+        self._click_timer.stop()
+        if self._click_output is not None:
+            try:
+                self._click_output.close()
+            except Exception:
+                _LOGGER.debug("Closing the click output failed", exc_info=True)
+        self._click_output, self._click_track = None, None
+
+    CLICK_QUEUE_FRAMES = 2880  # 60 ms queued ahead at 48 kHz
+
+    def _pump_click(self) -> None:
+        if self._click_output is None or self._click_track is None:
+            return
+        from djmidi.click_track import stereo
+        from djmidi.remote_mix import audio
+
+        queued = self._click_output.queued_frames()
+        frames = min(self._click_output.free_frames(), self.CLICK_QUEUE_FRAMES - queued)
+        if frames <= 0:
+            return
+        now = time.monotonic()
+        at = now + queued / audio.RATE
+        provider = self._click_track.provider
+        block = self._click_track.render(at, frames, ready=provider.ready(now) if hasattr(provider, "ready") else True)
+        self._click_output.write(stereo(block))
 
     def tap(self) -> None:
         self._tap_source.tap()
@@ -913,6 +1029,8 @@ class MidiRoutingView(QWidget):
         self._refresh_clock_table()
         self._update_clock_session()
         self._refresh_beat_controls()
+        if self.click_box.isChecked():
+            self._restart_click()  # the click follows the new route's source
 
     def _remove_clock_route(self) -> None:
         row = self._clock_table.currentRow()

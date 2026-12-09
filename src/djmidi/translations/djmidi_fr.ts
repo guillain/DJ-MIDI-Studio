@@ -7661,6 +7661,50 @@ Lignes sélectionnées dans Configuration du contrôleur : {selected}</translati
         <translation>Cliquez sur le premier temps d&apos;une mesure : les mesures de l&apos;horloge partent de là</translation>
     </message>
     <message>
+        <source>Click on the beat</source>
+        <translation>Clic sur le temps</translation>
+    </message>
+    <message>
+        <source>A click on an audio output, on the beat the clock follows: to hear it, or as a sync pulse</source>
+        <translation>Un clic sur une sortie audio, sur le temps que suit l&apos;horloge : pour l&apos;entendre, ou comme impulsion de synchro</translation>
+    </message>
+    <message>
+        <source>Where the click plays: headphones, a mixer channel, a sync input</source>
+        <translation>Où le clic est joué : casque, voie de table de mixage, entrée de synchro</translation>
+    </message>
+    <message>
+        <source>Click to hear</source>
+        <translation>Clic à entendre</translation>
+    </message>
+    <message>
+        <source>Sync pulse (analogue sync input)</source>
+        <translation>Impulsion de synchro (entrée sync analogique)</translation>
+    </message>
+    <message>
+        <source>Clicks per beat; for a sync input, what your gear&apos;s manual says it steps on</source>
+        <translation>Clics par temps ; pour une entrée sync, ce que le manuel de votre machine indique</translation>
+    </message>
+    <message>
+        <source> ms</source>
+        <translation> ms</translation>
+    </message>
+    <message>
+        <source>Moves the click earlier (+) to make up for the sound&apos;s delay</source>
+        <translation>Avance le clic (+) pour compenser le retard du son</translation>
+    </message>
+    <message>
+        <source>Click sound</source>
+        <translation>Son du clic</translation>
+    </message>
+    <message>
+        <source>Clicks per beat</source>
+        <translation>Clics par temps</translation>
+    </message>
+    <message>
+        <source>Click ahead by</source>
+        <translation>Avance du clic</translation>
+    </message>
+    <message>
         <source>MIDI Clock</source>
         <translation>Horloge MIDI</translation>
     </message>
@@ -7707,6 +7751,14 @@ Lignes sélectionnées dans Configuration du contrôleur : {selected}</translati
     <message>
         <source>Cannot listen to {name}: {error}</source>
         <translation>Impossible d&apos;écouter {name} : {error}</translation>
+    </message>
+    <message>
+        <source>No audio output for the click.</source>
+        <translation>Aucune sortie audio pour le clic.</translation>
+    </message>
+    <message>
+        <source>Cannot play the click on {name}: {error}</source>
+        <translation>Impossible de jouer le clic sur {name} : {error}</translation>
     </message>
     <message>
         <source>Bar lines set on this beat.</source>

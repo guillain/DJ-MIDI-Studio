@@ -7661,6 +7661,50 @@ Ausgewählte Zeilen in der Controller-Einrichtung: {selected}</translation>
         <translation>Klicken Sie auf den ersten Schlag eines Takts: Dort beginnen die Takte der Clock</translation>
     </message>
     <message>
+        <source>Click on the beat</source>
+        <translation>Klick auf dem Beat</translation>
+    </message>
+    <message>
+        <source>A click on an audio output, on the beat the clock follows: to hear it, or as a sync pulse</source>
+        <translation>Ein Klick auf einem Audioausgang, auf dem Beat, dem die Clock folgt: zum Hören oder als Sync-Impuls</translation>
+    </message>
+    <message>
+        <source>Where the click plays: headphones, a mixer channel, a sync input</source>
+        <translation>Wo der Klick spielt: Kopfhörer, ein Mixerkanal, ein Sync-Eingang</translation>
+    </message>
+    <message>
+        <source>Click to hear</source>
+        <translation>Klick zum Hören</translation>
+    </message>
+    <message>
+        <source>Sync pulse (analogue sync input)</source>
+        <translation>Sync-Impuls (analoger Sync-Eingang)</translation>
+    </message>
+    <message>
+        <source>Clicks per beat; for a sync input, what your gear&apos;s manual says it steps on</source>
+        <translation>Klicks pro Beat; für einen Sync-Eingang, was das Handbuch Ihres Geräts angibt</translation>
+    </message>
+    <message>
+        <source> ms</source>
+        <translation> ms</translation>
+    </message>
+    <message>
+        <source>Moves the click earlier (+) to make up for the sound&apos;s delay</source>
+        <translation>Verschiebt den Klick nach vorn (+), um die Verzögerung des Sounds auszugleichen</translation>
+    </message>
+    <message>
+        <source>Click sound</source>
+        <translation>Klicksound</translation>
+    </message>
+    <message>
+        <source>Clicks per beat</source>
+        <translation>Klicks pro Beat</translation>
+    </message>
+    <message>
+        <source>Click ahead by</source>
+        <translation>Klick vorziehen um</translation>
+    </message>
+    <message>
         <source>MIDI Clock</source>
         <translation>MIDI-Clock</translation>
     </message>
@@ -7707,6 +7751,14 @@ Ausgewählte Zeilen in der Controller-Einrichtung: {selected}</translation>
     <message>
         <source>Cannot listen to {name}: {error}</source>
         <translation>{name} kann nicht gehört werden: {error}</translation>
+    </message>
+    <message>
+        <source>No audio output for the click.</source>
+        <translation>Kein Audioausgang für den Klick.</translation>
+    </message>
+    <message>
+        <source>Cannot play the click on {name}: {error}</source>
+        <translation>Der Klick kann nicht auf {name} gespielt werden: {error}</translation>
     </message>
     <message>
         <source>Bar lines set on this beat.</source>
