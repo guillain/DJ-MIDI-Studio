@@ -638,3 +638,29 @@ def test_a_right_deck_light_is_framed_on_the_right_deck():
     assert ShowLight.of(sync[2], 127).name == "BEAT SYNC (R)"
     pad = next(f for f in features_for("DDJ-XP2") if f.name.startswith("Deck 2 Pad 1 ") and f.led)
     assert photo_names(pad)[0] in markers and photo_names(pad)[0].endswith(" (R)") and "(R) (R)" not in photo_names(pad)[0]
+
+
+def test_previous_goes_back_to_the_light_before_and_lights_it_again():
+    from djmidi.gui.profile_check_dialog import ProfileCheckDialog
+
+    _register()
+    sent = []
+    dialog = ProfileCheckDialog(
+        [NAME], ["TEST"], initial=NAME, output_ports=["OUT"], sender=lambda **message: sent.append(message)
+    )
+    assert not dialog.light_previous_button.isEnabled()  # nothing asked yet
+    dialog.light_next()
+    first, second = dialog._light_features[0], dialog._light_features[1]
+    dialog.lit_here()  # ✓ asks the next one by itself
+    assert dialog._light_index == 1 and dialog.light_previous_button.isEnabled()
+    sent.clear()
+    assert dialog.light_previous()
+    assert dialog._light_index == 0
+    assert sent[0]["data1"] == second.led.note and sent[0]["data2"] == second.led.off_value  # the second one goes out
+    assert sent[-1]["data1"] == first.led.note and sent[-1]["data2"] == first.led.on_value  # the first one lit again
+    assert not dialog.light_previous()  # nothing before the first
+    while dialog.light_next():
+        pass
+    assert dialog.light_previous_button.isEnabled()  # all asked: back to the last one
+    assert dialog.light_previous() and dialog._light_index == len(dialog._light_features) - 1
+    dialog.close()

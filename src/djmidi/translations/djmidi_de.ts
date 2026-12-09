@@ -10426,6 +10426,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Regler</translation>
     </message>
     <message>
+        <source>◀ Previous</source>
+        <translation>◀ Zurück</translation>
+    </message>
+    <message>
+        <source>Go back to the light before and answer it again</source>
+        <translation>Zurück zum vorherigen Licht, um es erneut zu beantworten</translation>
+    </message>
+    <message>
         <source>No light at all</source>
         <translation>Gar kein Licht</translation>
     </message>
