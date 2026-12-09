@@ -99,6 +99,9 @@ button sends, so the app never takes a light for granted:
    value), today and in the next checks. After the last one, or on **`No light at
    all`**, it is saved as "no light": the light show and the next checks
    leave that control out, and the audit shows **none (checked)**.
+   Each answer lights the next one by itself; **`◀ Previous`** goes back to
+   the light before (or to the last one once all were asked) to answer it again.
+   A light of the right deck (decks 2 and 4) is framed on the right deck.
 3. **`Colours or other channel…`** (while a light is asked) opens the LED
    probe on it:
    - **`Try every value`** sends 1, 2, 3… up to 127 one at a time: click
