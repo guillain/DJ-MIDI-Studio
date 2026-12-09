@@ -5891,6 +5891,14 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Quels contrôles un set enregistré a utilisés, combien de fois et dans quel ordre.</translation>
     </message>
     <message>
+        <source>S&amp;ync Console...</source>
+        <translation>Console de s&amp;ynchro...</translation>
+    </message>
+    <message>
+        <source>Is everything on the same beat? Tempo and offset of every clock, the click and a machine&apos;s sound.</source>
+        <translation>Tout est-il sur le même temps ? Tempo et décalage de chaque horloge, du clic et du son d&apos;une machine.</translation>
+    </message>
+    <message>
         <source>Couldn&apos;t start the live set recording: no MIDI input yet.</source>
         <translation>Impossible de démarrer l&apos;enregistrement du set : aucune entrée MIDI pour l&apos;instant.</translation>
     </message>
@@ -14049,6 +14057,104 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Two channels, a crossfader and an FX unit</source>
         <translation>Deux voies, un crossfader et une unité d&apos;effets</translation>
+    </message>
+</context>
+<context>
+    <name>SyncCheck</name>
+    <message>
+        <source>Aligned</source>
+        <translation>Aligné</translation>
+    </message>
+    <message>
+        <source>Close: check by ear</source>
+        <translation>Proche : vérifiez à l&apos;oreille</translation>
+    </message>
+    <message>
+        <source>Not aligned</source>
+        <translation>Pas aligné</translation>
+    </message>
+    <message>
+        <source>Nothing measured yet</source>
+        <translation>Rien de mesuré pour l&apos;instant</translation>
+    </message>
+</context>
+<context>
+    <name>SyncConsoleDialog</name>
+    <message>
+        <source>Sync Console</source>
+        <translation>Console de synchro</translation>
+    </message>
+    <message>
+        <source>Everything that keeps time, against the beat your MIDI Clock routes follow. To check a machine that sends nothing back, plug its sound into an audio input and listen to it.</source>
+        <translation>Tout ce qui tient le temps, face au temps que suivent vos routes MIDI Clock. Pour vérifier une machine qui ne renvoie rien, branchez son son sur une entrée audio et écoutez-la.</translation>
+    </message>
+    <message>
+        <source>What</source>
+        <translation>Quoi</translation>
+    </message>
+    <message>
+        <source>Tempo</source>
+        <translation>Tempo</translation>
+    </message>
+    <message>
+        <source>Offset</source>
+        <translation>Décalage</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>État</translation>
+    </message>
+    <message>
+        <source>The audio input a machine&apos;s sound is plugged into</source>
+        <translation>L&apos;entrée audio où le son d&apos;une machine est branché</translation>
+    </message>
+    <message>
+        <source>Listen to this machine</source>
+        <translation>Écouter cette machine</translation>
+    </message>
+    <message>
+        <source>Hear the machine&apos;s beat and say how far it is from the reference</source>
+        <translation>Entendre le temps de la machine et dire à quelle distance il est de la référence</translation>
+    </message>
+    <message>
+        <source>Machine&apos;s sound</source>
+        <translation>Son de la machine</translation>
+    </message>
+    <message>
+        <source>Cannot listen: {error}</source>
+        <translation>Impossible d&apos;écouter : {error}</translation>
+    </message>
+    <message>
+        <source>Stop listening</source>
+        <translation>Arrêter l&apos;écoute</translation>
+    </message>
+    <message>
+        <source>Reference</source>
+        <translation>Référence</translation>
+    </message>
+    <message>
+        <source>No Clock route: add one in MIDI Clock</source>
+        <translation>Aucune route Clock : ajoutez-en une dans MIDI Clock</translation>
+    </message>
+    <message>
+        <source>Reference: {name}</source>
+        <translation>Référence : {name}</translation>
+    </message>
+    <message>
+        <source>Clock sent to {port}</source>
+        <translation>Clock envoyée à {port}</translation>
+    </message>
+    <message>
+        <source>{ms:+.1f} ms</source>
+        <translation>{ms:+.1f} ms</translation>
+    </message>
+    <message>
+        <source>Clock heard on {port}</source>
+        <translation>Clock reçue sur {port}</translation>
+    </message>
+    <message>
+        <source>Click on {output}</source>
+        <translation>Clic sur {output}</translation>
     </message>
 </context>
 <context>
