@@ -10426,6 +10426,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Potards</translation>
     </message>
     <message>
+        <source>◀ Previous</source>
+        <translation>◀ Précédent</translation>
+    </message>
+    <message>
+        <source>Go back to the light before and answer it again</source>
+        <translation>Revenir à la lumière précédente pour y répondre à nouveau</translation>
+    </message>
+    <message>
         <source>No light at all</source>
         <translation>Aucune lumière</translation>
     </message>

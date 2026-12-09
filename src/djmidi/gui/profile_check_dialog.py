@@ -318,6 +318,9 @@ class ProfileCheckDialog(QDialog):
         self.light_photo = ControlPhoto()
         self.light_next_button = QPushButton(self.tr("Light the next one"))
         self.light_next_button.clicked.connect(self.light_next)
+        self.light_previous_button = QPushButton(self.tr("◀ Previous"))
+        self.light_previous_button.setToolTip(self.tr("Go back to the light before and answer it again"))
+        self.light_previous_button.clicked.connect(lambda: self.light_previous())
         self.lit_here_button = QPushButton(self.tr("✓ It lit there"))
         self.lit_here_button.setToolTip(self.tr("The framed control lit"))
         self.lit_here_button.clicked.connect(self.lit_here)
@@ -339,8 +342,8 @@ class ProfileCheckDialog(QDialog):
         self.probe_light_button.clicked.connect(lambda: self.probe_light())
         answer_row = QHBoxLayout()
         for widget in (
-            self.light_next_button, self.lit_here_button, self.nothing_lit_button, self.no_light_button,
-            self.probe_light_button,
+            self.light_previous_button, self.light_next_button, self.lit_here_button, self.nothing_lit_button,
+            self.no_light_button, self.probe_light_button,
         ):
             answer_row.addWidget(widget)
         answer_row.addStretch(1)
@@ -360,6 +363,7 @@ class ProfileCheckDialog(QDialog):
         show_row.addStretch(1)
         self._light_features: list = []
         self._light_index = -1
+        self._lights_done = False  # every light asked once: Previous goes back to the last one
         self._looked: list[int] = []  # values already tried on the light asked, after its own one
         # (on, off) found on this unit per category: tried first on the next lights of that category
         # (the CMD LC-1's buttons all light on 0; one found, the others light at the first try).
@@ -630,6 +634,7 @@ class ProfileCheckDialog(QDialog):
             upper_decks=self.upper_decks_box.isChecked(),
         )
         self._light_index = -1
+        self._lights_done = False
         self._learned = learned_values(controller, features)
         self._show_timer.stop()
         self._update_light_buttons(asking=False)
@@ -648,6 +653,7 @@ class ProfileCheckDialog(QDialog):
             widget.setEnabled(asking)
         self.no_light_button.setVisible(asking and bool(self._looked))
         self.light_next_button.setEnabled(bool(self._light_features))
+        self.light_previous_button.setEnabled(self._light_index > 0 or (self._light_index < 0 and self._lights_done))
         self.show_button.setEnabled(bool(self._light_features))
         self.chart_button.setEnabled(len(self.chart_features()) > 1)
         self.show_yes_button.setEnabled(False)
@@ -693,9 +699,23 @@ class ProfileCheckDialog(QDialog):
         candidates = (self._light_features[self._light_index].led.on_value, *LOOK_VALUES)
         return next((v for v in candidates if v != first and v not in self._looked), None)
 
+    def light_previous(self) -> bool:
+        """Back to the light before the one asked (or to the last one once all were asked), lit again."""
+        if self._light_index > 0:
+            target = self._light_index - 1
+        elif self._light_index < 0 and self._lights_done and self._light_features:
+            target = len(self._light_features) - 1
+        else:
+            return False
+        self._light_off()
+        # light_next puts out the light at index (already dark: with its own values) and asks the next one.
+        self._light_index, self._first, self._looked = target - 1, None, []
+        return self.light_next()
+
     def light_next(self) -> bool:
         self._light_off()
         if self._light_index + 1 >= len(self._light_features):
+            self._lights_done = True
             self._light_index = -1
             self.light_photo.clear()
             self.light_prompt.setText(self.tr("All lights asked. Play the light show to check them together."))
