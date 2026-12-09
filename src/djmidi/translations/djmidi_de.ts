@@ -7713,6 +7713,26 @@ Ausgewählte Zeilen in der Controller-Einrichtung: {selected}</translation>
         <translation>Klick vorziehen um</translation>
     </message>
     <message>
+        <source>Start the clock when I press a learned control</source>
+        <translation>Clock starten, wenn ich ein gelerntes Bedienelement drücke</translation>
+    </message>
+    <message>
+        <source>Top départ: press a learned control (a CUE on your controller) and all your gear starts on the next bar</source>
+        <translation>Top départ: Drücken Sie ein gelerntes Bedienelement (ein CUE auf Ihrem Controller) und alle Geräte starten im nächsten Takt</translation>
+    </message>
+    <message>
+        <source>Learn a start control</source>
+        <translation>Start-Bedienelement lernen</translation>
+    </message>
+    <message>
+        <source>Then press the control on your controller, for example a CUE</source>
+        <translation>Drücken Sie dann das Bedienelement auf Ihrem Controller, zum Beispiel ein CUE</translation>
+    </message>
+    <message>
+        <source>Forget the start controls</source>
+        <translation>Start-Bedienelemente vergessen</translation>
+    </message>
+    <message>
         <source>MIDI Clock</source>
         <translation>MIDI-Clock</translation>
     </message>
@@ -7751,6 +7771,22 @@ Ausgewählte Zeilen in der Controller-Einrichtung: {selected}</translation>
     <message>
         <source>MIDI routing stopped</source>
         <translation>MIDI-Routing gestoppt</translation>
+    </message>
+    <message>
+        <source>Press the control that starts everything, for example a CUE on your controller.</source>
+        <translation>Drücken Sie das Bedienelement, das alles startet, zum Beispiel ein CUE auf Ihrem Controller.</translation>
+    </message>
+    <message>
+        <source>No start control yet: click Learn a start control.</source>
+        <translation>Noch kein Start-Bedienelement: Klicken Sie auf Start-Bedienelement lernen.</translation>
+    </message>
+    <message>
+        <source>Starts on: {controls}</source>
+        <translation>Startet mit: {controls}</translation>
+    </message>
+    <message>
+        <source>Top départ! Your gear starts on the next bar.</source>
+        <translation>Top départ! Ihre Geräte starten im nächsten Takt.</translation>
     </message>
     <message>
         <source>No audio input to listen to: tap the tempo instead.</source>

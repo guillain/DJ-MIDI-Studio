@@ -56,6 +56,7 @@ from djmidi.tempo_source import (
     SharedProvider,
     TapSource,
 )
+from djmidi.top_depart import TopDepart
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -314,6 +315,24 @@ class MidiRoutingView(QWidget):
         clock_controls.addWidget(self.click_pulses_spin, 12, 1)
         clock_controls.addWidget(QLabel(self.tr("Click ahead by")), 13, 0)
         clock_controls.addWidget(self.click_offset_spin, 13, 1)
+        # Top départ: a learned press (a CUE on the DJ's controller) starts every Clock route on the next bar.
+        self.top_depart = TopDepart()
+        self.top_depart_box = QCheckBox(self.tr("Start the clock when I press a learned control"))
+        self.top_depart_box.setToolTip(
+            self.tr("Top départ: press a learned control (a CUE on your controller) and all your gear starts on the next bar")
+        )
+        self.top_depart_box.toggled.connect(lambda _on: self._refresh_top_depart())
+        self.top_learn_button = QPushButton(self.tr("Learn a start control"))
+        self.top_learn_button.setToolTip(self.tr("Then press the control on your controller, for example a CUE"))
+        self.top_learn_button.clicked.connect(self.learn_start_control)
+        self.top_clear_button = QPushButton(self.tr("Forget the start controls"))
+        self.top_clear_button.clicked.connect(self._forget_start_controls)
+        self.top_label = QLabel()
+        self.top_label.setWordWrap(True)
+        clock_controls.addWidget(self.top_depart_box, 14, 0, 1, 2)
+        clock_controls.addWidget(self.top_learn_button, 15, 0)
+        clock_controls.addWidget(self.top_clear_button, 15, 1)
+        clock_controls.addWidget(self.top_label, 16, 0, 1, 2)
         self._clock_source.currentTextChanged.connect(lambda _text: self._refresh_beat_controls())
         clock_controls.setColumnStretch(1, 1)
         self._clock_panel = QGroupBox(self.tr("MIDI Clock"))
@@ -393,6 +412,7 @@ class MidiRoutingView(QWidget):
         theme_signals.themeChanged.connect(self._refresh_clock_status)
         self.refresh_ports()
         self._refresh_beat_controls()
+        self._refresh_top_depart()
 
     def _apply_dj_style(self, *_args: object) -> None:
         """Give the routing tools a compact DJ-booth visual identity, and
@@ -535,6 +555,63 @@ class MidiRoutingView(QWidget):
         names += [LISTENING_CLOCK_SOURCE_NAME, TAP_CLOCK_SOURCE_NAME]
         self._auto_source = AutoSource(sources, names)
         return SharedProvider(self._auto_source)
+
+    # -- top départ ---------------------------------------------------------------
+
+    def learn_start_control(self) -> None:
+        self.top_depart.learn()
+        if callable(self.ensure_listening):
+            self.ensure_listening()
+        self.top_depart_box.setChecked(True)
+        self.top_label.setText(self.tr("Press the control that starts everything, for example a CUE on your controller."))
+
+    def _forget_start_controls(self) -> None:
+        self.top_depart.clear()
+        self._refresh_top_depart()
+
+    def _refresh_top_depart(self) -> None:
+        if self.top_depart.learning:
+            return
+        if not self.top_depart.triggers:
+            self.top_label.setText(self.tr("No start control yet: click Learn a start control."))
+        else:
+            controls = "; ".join(trigger.label() for trigger in self.top_depart.triggers)
+            self.top_label.setText(self.tr("Starts on: {controls}").format(controls=controls))
+        if self.top_depart_box.isChecked() and self.top_depart.triggers and callable(self.ensure_listening):
+            self.ensure_listening()
+
+    def feed_event(self, event) -> bool:
+        """A live event: learns a start control (consumed), or starts the clock on a learned one (not
+        consumed: the press still does what it does in the DJ software and the app)."""
+        if not self.top_depart.learning and not self.top_depart_box.isChecked():
+            return False
+        result = self.top_depart.feed(event)
+        if result == "learned":
+            _LOGGER.info("Top départ control learned: %s", self.top_depart.triggers[-1].label())
+            self._refresh_top_depart()
+            return True
+        if result == "start":
+            self.top_start()
+        return False
+
+    def top_start(self) -> bool:
+        """Start every Clock route on the next bar (routing started if needed); False when there is none
+        or they already run."""
+        if not self._link_followers or any(f.started_here or f.waiting_for_bar for f in self._link_followers):
+            return False
+        if not self._routing_session.running:
+            self._toggle_routing()
+            if not self._routing_session.running:
+                return False
+        for follower in self._link_followers:
+            try:
+                follower.start_on_next_bar()
+            except Exception:
+                _LOGGER.exception("Top départ: cannot start the clock on %s", follower.destination_port_ids)
+        _LOGGER.info("Top départ: %d Clock route(s) start on the next bar", len(self._link_followers))
+        self.top_label.setText(self.tr("Top départ! Your gear starts on the next bar."))
+        self._refresh_clock_status()
+        return True
 
     def clock_reference(self) -> tuple[str, object] | None:
         """(name, provider) of the beat the Clock routes follow (the first route's), for the Sync console."""
@@ -779,6 +856,8 @@ class MidiRoutingView(QWidget):
             settings.setValue("clockDestinationPort", self._clock_destination.currentText())
             settings.setValue("clockEnabled", self._clock_enabled.isChecked())
             settings.setValue("serotoVirtualInput", self._serato_virtual_checkbox.isChecked())
+            settings.setValue("topDepart", json.dumps(self.top_depart.to_json()))
+            settings.setValue("topDepartOn", self.top_depart_box.isChecked())
             settings.setValue(
                 "clocks",
                 json.dumps(
@@ -867,6 +946,9 @@ class MidiRoutingView(QWidget):
 
             self._clock_enabled.blockSignals(True)
             self._clock_enabled.setChecked(bool(settings.value("clockEnabled", False, type=bool)))
+            self.top_depart = TopDepart.from_json(_load_json_list(settings.value("topDepart", "")))
+            self.top_depart_box.setChecked(bool(settings.value("topDepartOn", False, type=bool)))
+            self._refresh_top_depart()
             self._clock_enabled.blockSignals(False)
             self._refresh_clock_status()
         finally:

@@ -727,3 +727,51 @@ def test_every_clock_route_shares_one_link_session():
         assert not made[0].closed  # closing a route keeps the shared session
         view.shutdown()
         assert made[0].closed
+
+
+def test_top_depart_a_learned_cue_starts_every_clock_route_on_the_next_bar(tmp_path):
+    from djmidi.midi_io import MidiEvent
+
+    started = []
+
+    class Follower:
+        def __init__(self, port):
+            self.destination_port_ids = (port,)
+            self.source_port_id = ABLETON_LINK_CLOCK_SOURCE_NAME
+            self.started_here = False
+            self.waiting_for_bar = False
+
+        def start_on_next_bar(self):
+            self.waiting_for_bar = True
+            started.append(self.destination_port_ids[0])
+
+        def clock_active(self, _now):
+            return False
+
+    def cue(port, velocity="127", note="12"):
+        return MidiEvent("in", "1", "Note On", note, velocity, 0.0, port)
+
+    view = MidiRoutingView()
+    view.set_routing_enabled(True)
+    listened = []
+    view.ensure_listening = lambda: listened.append(True)
+    view._link_followers = [Follower(f"MIDI4x4 Midi Out {n}") for n in (1, 2, 3, 4)]
+    view._routing_session.running = True
+    assert not view.feed_event(cue("XDJ-XZ (1)"))  # off: nothing learned, nothing started
+    view.learn_start_control()
+    assert listened and view.top_depart_box.isChecked()
+    assert view.feed_event(cue("XDJ-XZ (1)"))  # learned: the press is taken
+    assert "XDJ-XZ (1)" in view.top_label.text()
+    view.learn_start_control()
+    view.feed_event(cue("DDJ-XP2", note="20"))
+    assert not view.feed_event(cue("XDJ-XZ (1)", velocity="0"))  # a release starts nothing
+    assert not started
+    assert not view.feed_event(cue("DDJ-XP2", note="20"))  # a learned press: not taken, but...
+    assert started == [f"MIDI4x4 Midi Out {n}" for n in (1, 2, 3, 4)]  # ...every Electribe starts
+    view.feed_event(cue("XDJ-XZ (1)"))
+    assert len(started) == 4  # already starting: a second CUE doesn't restart them
+    settings = _ini_settings(tmp_path)
+    view.save_state(settings)
+    restored = MidiRoutingView()
+    restored.restore_state(settings)
+    assert len(restored.top_depart.triggers) == 2 and restored.top_depart_box.isChecked()

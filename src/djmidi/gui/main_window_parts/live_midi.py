@@ -55,6 +55,8 @@ class LiveMidiMixin:
         # for the sync set, not for a macro or a pending Learn.
         if self._record_button.isChecked():
             pass
+        elif self.midi_routing_view.feed_event(event):
+            pass  # a start control being learned (top départ); a learned one starts the clock and goes on
         elif self._profile_check_dialog is not None and self._profile_check_dialog.feed_event(event):
             pass  # a press being verified (issue #364) is neither a macro nor a Learn
         elif self._hardware_session_dialog is not None and self._hardware_session_dialog.feed_event(event):
