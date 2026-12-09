@@ -26,8 +26,10 @@ from PySide6.QtWidgets import (
     QGroupBox,
     QHBoxLayout,
     QLabel,
+    QMenu,
     QPushButton,
     QScrollArea,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
@@ -59,6 +61,7 @@ class LiveDashboard(QDialog):
         inputs: Callable[[], list[str]] | None = None,
         open_input: Callable[[str], object] | None = None,
         now: Callable[[], float] = time.monotonic,
+        audio_backend_factory: Callable[[], object] | None = None,
         parent=None,
     ) -> None:
         super().__init__(parent)
@@ -67,6 +70,13 @@ class LiveDashboard(QDialog):
         self._now = now
         self._overview_tr = translator("LiveOverview")
         self._seen: dict[str, float] = {}  # controller port -> last event time
+        # Listening to one machine's sound at a time: its audio input is remembered per machine.
+        self._backend_factory = audio_backend_factory
+        self._backend = None
+        self.listen_inputs: dict[str, str] = {}
+        self.listening_to: str | None = None
+        self._listening = None
+        self._audio_input = None
         self.meters: dict[str, sync_check.ClockMeter] = {}
         if inputs is None or open_input is None:
             from djmidi.midi_io import PolledInput, list_input_ports
@@ -105,12 +115,13 @@ class LiveDashboard(QDialog):
         self.routes_grid = QGridLayout(self.routes_box)
         self.clocks_box = QGroupBox(self.tr("Clocks heard (machines keeping their own time)"))
         self.clocks_grid = QGridLayout(self.clocks_box)
+        self.clocks_box.hide()  # shown only when a machine keeps its own time
         self.controllers_box = QGroupBox(self.tr("Controllers"))
         self.controllers_grid = QGridLayout(self.controllers_box)
         self._route_widgets: dict[str, dict[str, QWidget]] = {}
         self._route_keys: list[str] = []
         self._clock_keys: list[str] = []
-        self._controller_keys: list[str] = []
+        self._controller_keys: list[str] | None = None
 
         page = QWidget()
         column = QVBoxLayout(page)
@@ -156,6 +167,10 @@ class LiveDashboard(QDialog):
             self._seen[event.port] = self._now()
 
     def poll(self) -> None:
+        if self._audio_input is not None and self._listening is not None:
+            block = self._audio_input.read()
+            if len(block):
+                self._listening.feed(block)
         for name, port in self._ports.items():
             for message in port.iter_pending():
                 if message.type != "clock":
@@ -165,13 +180,84 @@ class LiveDashboard(QDialog):
                 meter = self.meters.setdefault(name, sync_check.ClockMeter())
                 meter.tick(at, master.beat if master else None, master.tempo if master else None)
 
+    # -- listening to a machine ------------------------------------------------------------
+
+    def _audio(self):
+        if self._backend is None:
+            if self._backend_factory is not None:
+                self._backend = self._backend_factory()
+            else:
+                from djmidi.gui.remote_mix_audio import QtAudioBackend
+
+                self._backend = QtAudioBackend()
+        return self._backend
+
+    def _ear_clicked(self, route: str, button) -> None:
+        if self.listening_to == route:
+            self.stop_listening()
+            return
+        try:
+            names = self._audio().inputs()
+        except Exception:  # noqa: BLE001 - no sound system
+            names = []
+        button.setChecked(False)
+        if not names:
+            button.setToolTip(self.tr("No audio input to listen to"))
+            return
+        menu = QMenu(button)
+        menu.addSection(self.tr("Where is its sound plugged in?"))
+        for name in names:
+            action = menu.addAction(name)
+            action.setCheckable(True)
+            action.setChecked(self.listen_inputs.get(route) == name)
+            action.triggered.connect(lambda _c=False, n=name: self.listen(route, n))
+        menu.popup(button.mapToGlobal(button.rect().bottomLeft()))
+        self._menu = menu
+
+    def listen(self, route: str, audio_input: str) -> bool:
+        """Listen to `route`'s machine on `audio_input` (one machine at a time)."""
+        from djmidi.remote_mix import audio
+        from djmidi.remote_mix.beat_clock import ListeningClock
+
+        self.stop_listening()
+        try:
+            self._audio_input = self._audio().open_input(audio_input)
+        except Exception as exc:  # noqa: BLE001 - a busy or missing device
+            _LOGGER.warning("Live dashboard cannot listen to %s: %s", audio_input, exc)
+            return False
+        self._listening = ListeningClock(audio.RATE)
+        self.listen_inputs[route] = audio_input
+        self.listening_to = route
+        self.refresh()
+        return True
+
+    def stop_listening(self) -> None:
+        if self._audio_input is not None:
+            try:
+                self._audio_input.close()
+            except Exception:
+                _LOGGER.debug("Closing the listened input failed", exc_info=True)
+        self._audio_input, self._listening, self.listening_to = None, None, None
+
+    def _heard_ms(self, now: float, master) -> float | None:
+        if self._listening is None or master is None:
+            return None
+        heard = self._listening.snapshot(now)
+        if heard is None:
+            return None
+        return sync_check.beat_offset_ms(heard.beat, master.beat, master.tempo)
+
     # -- the picture ---------------------------------------------------------------------
 
     def overview(self) -> live_overview.Overview:
         now = self._now()
         master = self.routing.master(now)
         view = live_overview.Overview(master)
-        view.routes = [live_overview.route_line(f, now) for f in self.routing.clock_routes]
+        heard = self._heard_ms(now, master)
+        view.routes = [
+            live_overview.route_line(f, now, heard if ", ".join(f.destination_port_ids) == self.listening_to else None)
+            for f in self.routing.clock_routes
+        ]
         for port, meter in self.meters.items():
             reading = meter.reading()
             if reading is not None and now - meter.last_tick <= 2.0:
@@ -224,7 +310,16 @@ class LiveDashboard(QDialog):
                     "name": QLabel(route.name),
                     "beat": QLabel(),
                     "offset": QLabel(),
+                    "heard": QLabel(),
                 }
+                ear = QToolButton()
+                ear.setText("🎧")
+                ear.setCheckable(True)
+                ear.setAutoRaise(True)
+                ear.setToolTip(self.tr("Listen to this machine's sound: how far it is from the master's beat"))
+                ear.clicked.connect(lambda _c=False, name=route.name, button=ear: self._ear_clicked(name, button))
+                widgets["ear"] = ear
+                widgets["heard"].setToolTip(self.tr("Measured in its sound (+ = late)"))
                 earlier = QPushButton(self.tr("◀ Tick"))
                 earlier.setToolTip(self.tr("This machine one clock tick later (it plays ahead of the beat)"))
                 earlier.clicked.connect(lambda _c=False, f=follower: (f.nudge(-1), self.refresh()))
@@ -235,7 +330,10 @@ class LiveDashboard(QDialog):
                 again.setToolTip(self.tr("Stop this machine and start it again on the master's next bar"))
                 again.clicked.connect(lambda _c=False, f=follower: (f.resync(), self.refresh()))
                 for column, widget in enumerate(
-                    (widgets["light"], widgets["name"], widgets["beat"], widgets["offset"], earlier, later, again)
+                    (
+                        widgets["light"], widgets["name"], widgets["beat"], widgets["offset"], widgets["ear"],
+                        widgets["heard"], earlier, later, again,
+                    )
                 ):
                     self.routes_grid.addWidget(widget, row, column)
                 self.routes_grid.setColumnStretch(1, 1)
@@ -257,6 +355,14 @@ class LiveDashboard(QDialog):
             widgets["light"].setStyleSheet(f"color: {colour}; font-size: 18px;")
             widgets["light"].setToolTip(tip)
             widgets["beat"].setText(beat_dots(route.beat_in_bar))
+            widgets["ear"].setChecked(self.listening_to == route.name)
+            if route.heard_ms is None:
+                widgets["heard"].setText("…" if self.listening_to == route.name else "")
+                widgets["heard"].setStyleSheet("")
+            else:
+                widgets["heard"].setText(self.tr("{ms:+.0f} ms").format(ms=route.heard_ms))
+                colour = STATE_COLOURS.get(route.heard_state, theme_colors()["text"])
+                widgets["heard"].setStyleSheet(f"color: {colour}; font-weight: 600;")
             widgets["offset"].setText(
                 self.tr("{ticks:+d} tick(s)").format(ticks=route.offset_ticks) if route.offset_ticks else ""
             )
@@ -267,8 +373,9 @@ class LiveDashboard(QDialog):
             return
         self._clock_keys = keys
         _clear(self.clocks_grid)
+        # Shown only when a machine keeps its own time: nothing to look at otherwise.
+        self.clocks_box.setVisible(bool(clocks))
         if not clocks:
-            self.clocks_grid.addWidget(QLabel(self.tr("None: every machine follows the master.")), 0, 0)
             return
         verdicts = translator("SyncCheck")
         for row, clock in enumerate(clocks):
@@ -306,6 +413,7 @@ class LiveDashboard(QDialog):
                 self.controllers_grid.addWidget(widget, row, column)
 
     def done(self, result: int) -> None:
+        self.stop_listening()
         self._poll_timer.stop()
         self._refresh_timer.stop()
         for port in self._ports.values():
@@ -320,8 +428,10 @@ class LiveDashboard(QDialog):
 def _clear(grid: QGridLayout) -> None:
     while grid.count():
         item = grid.takeAt(0)
-        if item.widget() is not None:
-            item.widget().deleteLater()
+        widget = item.widget()
+        if widget is not None:
+            widget.hide()  # gone at once: deleteLater waits for the event loop
+            widget.deleteLater()
 
 
 __all__ = ["LiveDashboard", "beat_dots"]

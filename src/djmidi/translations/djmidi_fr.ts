@@ -4713,6 +4713,14 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Contrôleurs</translation>
     </message>
     <message>
+        <source>No audio input to listen to</source>
+        <translation>Aucune entrée audio à écouter</translation>
+    </message>
+    <message>
+        <source>Where is its sound plugged in?</source>
+        <translation>Où son son est-il branché ?</translation>
+    </message>
+    <message>
         <source>No master yet</source>
         <translation>Pas encore de maître</translation>
     </message>
@@ -4731,6 +4739,14 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     <message>
         <source>▶ Start on the next bar</source>
         <translation>▶ Démarrer à la prochaine mesure</translation>
+    </message>
+    <message>
+        <source>Listen to this machine&apos;s sound: how far it is from the master&apos;s beat</source>
+        <translation>Écouter le son de cette machine : à quelle distance elle est du temps du maître</translation>
+    </message>
+    <message>
+        <source>Measured in its sound (+ = late)</source>
+        <translation>Mesuré dans son son (+ = en retard)</translation>
     </message>
     <message>
         <source>◀ Tick</source>
@@ -4773,12 +4789,12 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Arrêtée</translation>
     </message>
     <message>
-        <source>{ticks:+d} tick(s)</source>
-        <translation>{ticks:+d} tick(s)</translation>
+        <source>{ms:+.0f} ms</source>
+        <translation>{ms:+.0f} ms</translation>
     </message>
     <message>
-        <source>None: every machine follows the master.</source>
-        <translation>Aucune : chaque machine suit le maître.</translation>
+        <source>{ticks:+d} tick(s)</source>
+        <translation>{ticks:+d} tick(s)</translation>
     </message>
     <message>
         <source>{ms:+.1f} ms</source>
@@ -5089,6 +5105,14 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     <message>
         <source>{name} is {ms:+.0f} ms off the beat</source>
         <translation>{name} est à {ms:+.0f} ms du temps</translation>
+    </message>
+    <message>
+        <source>{name} sounds {ms:.0f} ms late: press Tick ▶ {count} time(s)</source>
+        <translation>{name} sonne {ms:.0f} ms en retard : appuyez {count} fois sur Tick ▶</translation>
+    </message>
+    <message>
+        <source>{name} sounds {ms:.0f} ms early: press ◀ Tick {count} time(s)</source>
+        <translation>{name} sonne {ms:.0f} ms en avance : appuyez {count} fois sur ◀ Tick</translation>
     </message>
 </context>
 <context>

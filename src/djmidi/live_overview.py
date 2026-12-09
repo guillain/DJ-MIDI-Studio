@@ -31,6 +31,8 @@ NOT_STARTED = QT_TRANSLATE_NOOP("LiveOverview", "Ready: start the clock (button,
 ROUTE_SILENT = QT_TRANSLATE_NOOP("LiveOverview", "{name} gets no clock")
 SECOND_MASTER = QT_TRANSLATE_NOOP("LiveOverview", "{name} keeps its own time at {tempo:.1f} BPM")
 OFF_BEAT = QT_TRANSLATE_NOOP("LiveOverview", "{name} is {ms:+.0f} ms off the beat")
+SOUNDS_LATE = QT_TRANSLATE_NOOP("LiveOverview", "{name} sounds {ms:.0f} ms late: press Tick ▶ {count} time(s)")
+SOUNDS_EARLY = QT_TRANSLATE_NOOP("LiveOverview", "{name} sounds {ms:.0f} ms early: press ◀ Tick {count} time(s)")
 
 
 @dataclass(frozen=True)
@@ -55,6 +57,11 @@ class RouteLine:
     beat: float | None  # the beat its ticks stand for
     offset_ticks: int
     corrections: int
+    heard_ms: float | None = None  # its sound against the master's beat (+ = late), while listened to
+
+    @property
+    def heard_state(self) -> str:
+        return sync_check.NONE if self.heard_ms is None else sync_check.verdict(offset_ms=self.heard_ms)
 
     @property
     def beat_in_bar(self) -> int | None:
@@ -87,7 +94,13 @@ class Overview:
     controllers: list[ControllerLine] = field(default_factory=list)
 
 
-def route_line(follower, now: float) -> RouteLine:
+def ticks_to_fix(offset_ms: float, tempo: float) -> int:
+    """How many clock ticks bring a sound `offset_ms` late (+) back on the beat (at least 1)."""
+    tick_ms = 60_000.0 / tempo / 24
+    return max(1, round(abs(offset_ms) / tick_ms))
+
+
+def route_line(follower, now: float, heard_ms: float | None = None) -> RouteLine:
     position = follower.sent_position(now=now) if hasattr(follower, "sent_position") else None
     return RouteLine(
         name=", ".join(follower.destination_port_ids),
@@ -97,6 +110,7 @@ def route_line(follower, now: float) -> RouteLine:
         beat=position[1] if position else None,
         offset_ticks=round(getattr(follower, "beat_offset", 0.0) * 24),
         corrections=getattr(follower, "corrections", 0),
+        heard_ms=heard_ms,
     )
 
 
@@ -123,6 +137,11 @@ def status(view: Overview, translate=lambda text: text) -> tuple[str, str]:
     for route in started:
         if not route.sending and not route.waiting:
             return sync_check.OFF, translate(ROUTE_SILENT).format(name=route.name)
+    for route in started:
+        if route.heard_ms is not None and route.heard_state in (sync_check.CHECK, sync_check.OFF):
+            text = SOUNDS_LATE if route.heard_ms > 0 else SOUNDS_EARLY
+            count = ticks_to_fix(route.heard_ms, view.master.tempo)
+            return route.heard_state, translate(text).format(name=route.name, ms=abs(route.heard_ms), count=count)
     for clock in view.clocks:
         if clock.state == sync_check.CHECK:
             return sync_check.CHECK, translate(OFF_BEAT).format(name=clock.port, ms=clock.offset_ms)
@@ -138,4 +157,5 @@ __all__ = [
     "heard_clock",
     "route_line",
     "status",
+    "ticks_to_fix",
 ]
