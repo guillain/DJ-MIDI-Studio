@@ -601,3 +601,60 @@ def test_a_clock_route_without_link_follows_taps_or_the_sound(tmp_path):
     restored.restore_state(settings)
     assert [f.source_port_id for f in restored._link_followers] == [TAP_CLOCK_SOURCE_NAME, LISTENING_CLOCK_SOURCE_NAME]
     restored.shutdown()
+
+
+def test_the_click_plays_on_the_beat_of_the_clock_source():
+    import numpy as np
+
+    from djmidi.click_track import PULSE
+    from djmidi.tempo_source import TAP_CLOCK_SOURCE_NAME
+
+    class FakeOutput:
+        def __init__(self):
+            self.written = []
+            self.closed = False
+
+        def free_frames(self):
+            return 4800
+
+        def queued_frames(self):
+            return 0
+
+        def write(self, samples):
+            self.written.append(np.asarray(samples))
+
+        def close(self):
+            self.closed = True
+
+    output = FakeOutput()
+
+    class FakeBackend:
+        def inputs(self):
+            return []
+
+        def outputs(self):
+            return ["Headphones"]
+
+        def open_output(self, name):
+            assert name == "Headphones"
+            return output
+
+    view = MidiRoutingView()
+    view.audio_backend_factory = FakeBackend
+    view._clock_destination.addItem("Synth")
+    view._clock_destination.setCurrentText("Synth")
+    view._clock_source.setCurrentText(TAP_CLOCK_SOURCE_NAME)
+    view._clock_enabled.setChecked(True)
+    view._add_clock_route()
+    view.click_sound_combo.setCurrentIndex(view.click_sound_combo.findData(PULSE))
+    view.click_box.setChecked(True)
+    assert view._click_track is not None and view._click_track.provider is view._tap_source
+    view._pump_click()
+    assert output.written and not output.written[-1].any()  # no tempo yet: silence, not a guess
+    view._tap_source.tap()
+    view._tap_source.tap()  # ready from now on
+    view._pump_click()
+    assert output.written[-1].shape[1] == 2
+    view.click_box.setChecked(False)
+    assert output.closed and view._click_track is None
+    view.shutdown()
