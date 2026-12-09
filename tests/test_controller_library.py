@@ -664,3 +664,21 @@ def test_previous_goes_back_to_the_light_before_and_lights_it_again():
     assert dialog.light_previous_button.isEnabled()  # all asked: back to the last one
     assert dialog.light_previous() and dialog._light_index == len(dialog._light_features) - 1
     dialog.close()
+
+
+def test_the_light_check_fills_a_bar_and_cheers_with_the_tally():
+    from djmidi.gui.profile_check_dialog import ProfileCheckDialog
+
+    _register()
+    dialog = ProfileCheckDialog([NAME], ["TEST"], initial=NAME, output_ports=["OUT"], sender=lambda **_m: None)
+    total = len(dialog._light_features)
+    assert dialog.light_progress.maximum() == total and dialog.light_progress.value() == 0
+    dialog.light_next()
+    dialog.lit_here()  # the first one lit, then the second one is asked
+    assert dialog.light_progress.value() == 1
+    dialog.no_light()  # the second one: no light
+    while dialog._light_index >= 0:
+        dialog.lit_here()
+    assert dialog.light_progress.value() == total
+    assert dialog.light_prompt.text().startswith(f"🎉 Done! {total - 1} light(s) found, 1 with no light")
+    dialog.close()
