@@ -458,7 +458,7 @@ surgical and logged. Qt-free modules; the tab is a thin view over `library/works
   `first_run.py`, `hardware_session.py` (checklist of hardware-only checks, Help menu), `problem_report.py` and
   `catalog/community.py` (pre-filled GitHub issues, nothing sent by the app), `update_check.py` (silent offline,
   never downloads), `startup_timing.py`, `midi_export.py` (Live Monitor log as SMF).
-- **Tests menu** (between Macros and Help, `MainWindow._build_tests_menu`): Hardware Scenarios (`hardware_session.CHECKS`, each
+- **Tests menu** (between Macros and Help, `MainWindow._build_tests_menu`): Test Center first (`gui/test_center.TestCenter`: startup-check items still needing the DJ on top, then the menu's own actions as cards grouped My controllers / My DJ software / My live; `MainWindow.open_test_center`), Live Dashboard, then the submenu `All Tests and Tools` (`_all_tests_menu`) with: Hardware Scenarios (`hardware_session.CHECKS`, each
   `Check.tool` → a button → `MainWindow.open_test_tool`), Check a Controller, Serato MIDI Learn (Qt-free `serato_learn.STEPS`
   → `gui/serato_learn_dialog.py`: countdown, one note on the IAC bus, its echo via the Live Monitor), Check a Serato Export
   (Qt-free `serato_check.CHECKS` → `gui/serato_check_dialog.py`: a `serato_export` test preset written as `djmidi-check.xml` into
