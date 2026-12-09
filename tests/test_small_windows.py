@@ -391,6 +391,18 @@ def _live_dashboard():
     return LiveDashboard(routing, inputs=list, open_input=lambda _n: None)
 
 
+def _test_center():
+    from PySide6.QtGui import QAction
+
+    from djmidi.gui.test_center import TestCenter
+
+    action = QAction("Check a &Controller...")
+    action.setToolTip("Press each control and answer for each light, to verify a controller's profile.")
+    center = TestCenter([("My controllers", [action, action]), ("My live", [action])])
+    center._keep = action
+    return center
+
+
 def _sync_console():
     from djmidi.gui.sync_console_dialog import SyncConsoleDialog
 
@@ -592,6 +604,7 @@ WINDOWS = {
     "colour chart": _colour_chart,
     "ring finder": _ring_finder,
     "sync console": _sync_console,
+    "test center": _test_center,
     "live dashboard": _live_dashboard,
     "duplicates": _duplicates,
     "health report": _health,

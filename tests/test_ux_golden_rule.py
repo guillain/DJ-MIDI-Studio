@@ -149,7 +149,8 @@ def test_tools_have_their_own_menu_and_view_only_changes_the_look(monkeypatch):
     tools = menus["&Tools"].actions()
     for action in (window._new_emulator_action, window._layer_map_action):
         assert action in tools and action not in menus["&View"].actions()
-    assert window._latency_action in menus["&Tests"].actions()
+    assert window._latency_action in window._all_tests_menu.actions()  # every tool one submenu away
+    assert window._test_center_action in menus["&Tests"].actions()
     assert window._tool_docks["monitor"].toggleViewAction() in tools
     assert window._helpful_notes_action in menus["&Help"].actions()
     assert window._sync_scene_label.text() == "Scene:"
