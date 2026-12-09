@@ -23,6 +23,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from pathlib import Path
+from types import SimpleNamespace
 from typing import NamedTuple
 
 from PySide6.QtCore import Qt, QTimer, QUrl, Signal
@@ -61,8 +62,10 @@ from djmidi.atelier.led_data import (
 )
 from djmidi.controller_sync import ControllerSyncSet, resolve_output_port
 from djmidi.gui.control_photo import ASKED, BAD, GOOD, ControlPhoto
+from djmidi.gui.geometry import resolve_geometry_label
 from djmidi.gui.help_button import help_button
 from djmidi.gui.help_texts import PROFILE_CHECK
+from djmidi.gui.layout import RIGHT_SUFFIX, is_definitively_right_side
 from djmidi.gui.profile_check import (
     ALL,
     MISMATCH,
@@ -705,7 +708,7 @@ class ProfileCheckDialog(QDialog):
         if not self._send(feature.led.channel, feature.led.note, self._start()[0]):
             self._light_index -= 1
             return False
-        self.light_photo.frame((feature.name,), ASKED)
+        self.light_photo.frame(photo_names(feature), ASKED)
         self.light_prompt.setText(
             self.tr("{done}/{total} · Is the framed control lit: {name}?").format(
                 done=self._light_index + 1, total=len(self._light_features), name=feature.label
@@ -869,7 +872,7 @@ class ProfileCheckDialog(QDialog):
         if not self._send(feature.led.channel, feature.led.note, value):
             self._looked.pop()
             return
-        self.light_photo.frame((feature.name,), ASKED)
+        self.light_photo.frame(photo_names(feature), ASKED)
         self.light_prompt.setText(
             self.tr("Nothing on value {tried}. Now value {value} sent: is {name} lit?").format(
                 tried=tried, value=value, name=feature.label
@@ -1102,6 +1105,17 @@ class ProfileCheckDialog(QDialog):
         super().done(result)
 
 
+def photo_names(feature) -> tuple[str, ...]:
+    """The photo markers to frame for a light: a control of the right deck (DDJ-XP2 / XDJ-XZ decks 2 and 4,
+    told by its channel) first tries its " (R)" marker, or deck 2's light was framed on deck 1."""
+    hit = SimpleNamespace(name=feature.name, channels=(str(feature.input.channel),))
+    if not is_definitively_right_side(feature.controller, feature.section, hit):
+        return (feature.name,)
+    label = resolve_geometry_label(feature.controller, feature.name) or feature.name
+    right = label if label.endswith(RIGHT_SUFFIX) else f"{label}{RIGHT_SUFFIX}"
+    return (right, feature.name)
+
+
 class ShowLight(NamedTuple):
     """One light of a light show step: what to send to light it and to put it out."""
 
@@ -1116,7 +1130,7 @@ class ShowLight(NamedTuple):
     @classmethod
     def of(cls, feature, value: int) -> ShowLight:
         led = feature.led
-        return cls(feature.id, feature.name, led.channel, led.note, value, led.off_value)
+        return cls(feature.id, photo_names(feature)[0], led.channel, led.note, value, led.off_value)
 
     @classmethod
     def ring(cls, record, position: int) -> ShowLight:
