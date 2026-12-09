@@ -109,6 +109,7 @@ SOURCES=(
   src/djmidi/gui/startup_check_dialog.py
   src/djmidi/gui/start_hint.py
   src/djmidi/startup_check.py
+  src/djmidi/tempo_source.py
   src/djmidi/gui/midi_routing_view.py
   src/djmidi/gui/midi_route_transform_dialog.py
   src/djmidi/gui/metronome_view.py

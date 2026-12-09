@@ -1,0 +1,234 @@
+"""Where the beat comes from when the MIDI Clock is not following Ableton Link. Qt-free.
+
+Each source here is a `ableton_link.LinkStateProvider`, so the existing
+`LinkClockFollower` sends MIDI Clock from it unchanged, "Start the clock on the
+next bar" included:
+
+- `ListeningSource`: the DJ's sound, through `remote_mix.beat_clock.ListeningClock`
+  (tempo and beats heard in the sound; which beat is "1" is unknown until the DJ
+  says so with `mark_one`).
+- `TapSource`: the DJ taps the beat; the first tap of a run is the "1".
+- `AutoSource`: Link when another Link app is there, else the sound once it is
+  heard clearly, else the taps.
+
+None of them drives the DJ software or reports Play: `playing` stays False, the
+clock is started with the follower's Start button, as with Serato's Link.
+"""
+
+from __future__ import annotations
+
+import logging
+import time
+from collections.abc import Callable, Sequence
+from statistics import median
+from typing import Protocol
+
+from djmidi.ableton_link import LinkState
+from djmidi.i18n import QT_TRANSLATE_NOOP
+
+_LOGGER = logging.getLogger(__name__)
+
+LISTENING_CLOCK_SOURCE_NAME = "Listening to the sound (DJ MIDI Studio)"
+TAP_CLOCK_SOURCE_NAME = "Tap tempo (DJ MIDI Studio)"
+AUTO_CLOCK_SOURCE_NAME = "Automatic: Link, else the sound, else taps (DJ MIDI Studio)"
+SOURCE_NAMES = (AUTO_CLOCK_SOURCE_NAME, LISTENING_CLOCK_SOURCE_NAME, TAP_CLOCK_SOURCE_NAME)
+
+IDLE_TEMPO = 120.0  # what a source says before it knows (the follower needs a tempo > 0)
+TAP_RESET_S = 2.0  # a pause this long starts a new run of taps (its first tap is the "1")
+TAP_KEEP = 8  # intervals averaged
+MIN_TAP_BPM, MAX_TAP_BPM = 40.0, 250.0
+
+# What `AutoSource.describe` says, marked for translation (context "TempoSource").
+FOLLOWING_LINK = QT_TRANSLATE_NOOP("TempoSource", "Following Ableton Link ({peers} other app(s))")
+FOLLOWING_SOUND = QT_TRANSLATE_NOOP("TempoSource", "Following the sound: {tempo:.1f} BPM")
+FOLLOWING_TAPS = QT_TRANSLATE_NOOP("TempoSource", "Following your taps: {tempo:.1f} BPM")
+WAITING = QT_TRANSLATE_NOOP("TempoSource", "Waiting for a beat: play some music or tap the tempo")
+
+
+class TempoSource(Protocol):
+    def state_at(self, now: float) -> LinkState: ...
+
+    def ready(self, now: float) -> bool: ...
+
+    def close(self) -> None: ...
+
+    def publish_transport(self, is_playing: bool) -> None: ...
+
+
+class _Snapshot(Protocol):
+    tempo: float
+    beat: float
+
+
+class ListeningSource:
+    """The beat heard in the DJ's sound. `clock` is a `ListeningClock` (fed elsewhere with the audio);
+    `mark_one` says the beat heard now is the first of a bar."""
+
+    def __init__(self, clock, now: Callable[[], float] = time.monotonic) -> None:
+        self.clock = clock
+        self._now = now
+        self._offset = 0.0  # added to the heard beat count so that bar lines fall on multiples of 4
+
+    def _heard(self, now: float) -> _Snapshot | None:
+        return self.clock.snapshot(now)
+
+    def ready(self, now: float) -> bool:
+        return self._heard(now) is not None
+
+    def mark_one(self, now: float | None = None) -> bool:
+        """The nearest beat to now is a "1": the bar lines move onto it. False when nothing is heard yet."""
+        now = self._now() if now is None else now
+        heard = self._heard(now)
+        if heard is None:
+            return False
+        nearest = round(heard.beat)
+        self._offset = -float(nearest)  # that beat becomes 0, a bar line
+        return True
+
+    def state_at(self, now: float) -> LinkState:
+        heard = self._heard(now)
+        if heard is None:
+            return LinkState(IDLE_TEMPO, 0.0, False)
+        return LinkState(heard.tempo, heard.beat + self._offset, False)
+
+    def publish_transport(self, is_playing: bool) -> None:
+        pass  # nothing to tell: the sound is the DJ software's own
+
+    def close(self) -> None:
+        pass  # the audio input belongs to whoever feeds the clock
+
+
+class TapSource:
+    """The beat tapped by the DJ: the tempo from the last taps, the beat on the last one, and the
+    first tap after a pause is the "1"."""
+
+    def __init__(self, now: Callable[[], float] = time.monotonic) -> None:
+        self._now = now
+        self._taps: list[float] = []
+        self._first_count = 0  # beats counted before the kept taps (they are trimmed)
+
+    def tap(self, now: float | None = None) -> None:
+        now = self._now() if now is None else now
+        if self._taps and now - self._taps[-1] > TAP_RESET_S:
+            self._taps, self._first_count = [], 0
+        self._taps.append(now)
+        if len(self._taps) > TAP_KEEP + 1:
+            self._taps.pop(0)
+            self._first_count += 1
+
+    @property
+    def tempo(self) -> float | None:
+        if len(self._taps) < 2:
+            return None
+        tempo = 60.0 / median(b - a for a, b in zip(self._taps, self._taps[1:], strict=False))
+        return tempo if MIN_TAP_BPM <= tempo <= MAX_TAP_BPM else None
+
+    def ready(self, now: float) -> bool:
+        return self.tempo is not None
+
+    def state_at(self, now: float) -> LinkState:
+        tempo = self.tempo
+        if tempo is None:
+            return LinkState(IDLE_TEMPO, 0.0, False)
+        last_beat = self._first_count + len(self._taps) - 1  # the first tap of the run is beat 0, a "1"
+        return LinkState(tempo, last_beat + (now - self._taps[-1]) * tempo / 60.0, False)
+
+    def publish_transport(self, is_playing: bool) -> None:
+        pass
+
+    def close(self) -> None:
+        pass
+
+
+class LinkSource:
+    """An `AalinkStateProvider` seen as a source: ready while another Link app is in the session."""
+
+    def __init__(self, provider) -> None:
+        self.provider = provider
+
+    def ready(self, now: float) -> bool:
+        try:
+            return self.provider.num_peers() > 0
+        except Exception:  # noqa: BLE001 - a dead Link session is simply not ready
+            return False
+
+    def state_at(self, now: float) -> LinkState:
+        return self.provider.state_at(now)
+
+    def publish_transport(self, is_playing: bool) -> None:
+        self.provider.publish_transport(is_playing)
+
+    def close(self) -> None:
+        self.provider.close()
+
+
+class AutoSource:
+    """The first ready source in order (Link, the sound, the taps), kept while it stays ready. A switch
+    moves the beat count on so the clock goes on counting instead of jumping back."""
+
+    def __init__(self, sources: Sequence[TempoSource], names: Sequence[str] = ()) -> None:
+        if not sources:
+            raise ValueError("at least one tempo source is needed")
+        self.sources = tuple(sources)
+        self.names = tuple(names) or tuple(type(s).__name__ for s in sources)
+        self.current: int | None = None
+        self._offset = 0.0
+        self._last_beat: float | None = None
+
+    def _pick(self, now: float) -> int | None:
+        if self.current is not None and self.sources[self.current].ready(now):
+            ready = [i for i, s in enumerate(self.sources) if s.ready(now)]
+            # a better source (earlier in the list) takes over as soon as it is ready
+            return ready[0] if ready and ready[0] < self.current else self.current
+        return next((i for i, s in enumerate(self.sources) if s.ready(now)), None)
+
+    def ready(self, now: float) -> bool:
+        return self._pick(now) is not None
+
+    def state_at(self, now: float) -> LinkState:
+        chosen = self._pick(now)
+        if chosen is None:
+            return LinkState(IDLE_TEMPO, self._last_beat or 0.0, False)
+        state = self.sources[chosen].state_at(now)
+        if chosen != self.current:
+            if self.current is not None or self._last_beat is not None:
+                # keep counting from where we were, on the new source's phase
+                last = self._last_beat or 0.0
+                self._offset = round(last - state.beat)
+            _LOGGER.info("Tempo source: %s", self.names[chosen])
+            self.current = chosen
+        beat = state.beat + self._offset
+        self._last_beat = beat
+        return LinkState(state.tempo, beat, state.playing)
+
+    def describe(self, now: float, translate: Callable[[str], str] = lambda text: text) -> str:
+        chosen = self._pick(now)
+        source = self.sources[chosen] if chosen is not None else None
+        if isinstance(source, LinkSource):
+            return translate(FOLLOWING_LINK).format(peers=source.provider.num_peers())
+        if isinstance(source, ListeningSource):
+            return translate(FOLLOWING_SOUND).format(tempo=source.state_at(now).tempo)
+        if isinstance(source, TapSource):
+            return translate(FOLLOWING_TAPS).format(tempo=source.state_at(now).tempo)
+        return translate(WAITING)
+
+    def publish_transport(self, is_playing: bool) -> None:
+        for source in self.sources:
+            source.publish_transport(is_playing)
+
+    def close(self) -> None:
+        for source in self.sources:
+            source.close()
+
+
+__all__ = [
+    "AUTO_CLOCK_SOURCE_NAME",
+    "LISTENING_CLOCK_SOURCE_NAME",
+    "SOURCE_NAMES",
+    "TAP_CLOCK_SOURCE_NAME",
+    "AutoSource",
+    "LinkSource",
+    "ListeningSource",
+    "TapSource",
+    "TempoSource",
+]

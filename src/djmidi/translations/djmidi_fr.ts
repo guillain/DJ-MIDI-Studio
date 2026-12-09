@@ -7637,6 +7637,30 @@ Lignes sélectionnées dans Configuration du contrôleur : {selected}</translati
         <translation>Source d&apos;horloge</translation>
     </message>
     <message>
+        <source>Sound to listen to</source>
+        <translation>Son à écouter</translation>
+    </message>
+    <message>
+        <source>The audio input that hears your mix (a mixer&apos;s booth or record output, a sound card loop)</source>
+        <translation>L&apos;entrée audio qui entend votre mix (sortie booth ou record d&apos;une table de mixage, boucle de carte son)</translation>
+    </message>
+    <message>
+        <source>Tap</source>
+        <translation>Tap</translation>
+    </message>
+    <message>
+        <source>Tap the beat: the first tap after a pause is the 1 of the bar</source>
+        <translation>Tapez le temps : le premier tap après une pause est le 1 de la mesure</translation>
+    </message>
+    <message>
+        <source>This is the 1</source>
+        <translation>C&apos;est le 1</translation>
+    </message>
+    <message>
+        <source>Click on the first beat of a bar: the clock&apos;s bars start there</source>
+        <translation>Cliquez sur le premier temps d&apos;une mesure : les mesures de l&apos;horloge partent de là</translation>
+    </message>
+    <message>
         <source>MIDI Clock</source>
         <translation>Horloge MIDI</translation>
     </message>
@@ -7645,8 +7669,8 @@ Lignes sélectionnées dans Configuration du contrôleur : {selected}</translati
         <translation>Créez une route d&apos;horloge, puis démarrez le routage pour envoyer le transport et les tops à 24 PPQN.</translation>
     </message>
     <message>
-        <source>Clock synchronization is intentionally opt-in and must be validated per software/version. Serato DJ Pro does not emit standard MIDI Clock directly. Enable Ableton Link in Serato and choose &apos;{link}&apos; to follow Link and generate MIDI Clock here.</source>
-        <translation>La synchronisation d&apos;horloge est volontairement à activer soi-même et doit être validée pour chaque logiciel et version. Serato DJ Pro n&apos;émet pas directement d&apos;horloge MIDI standard. Activez Ableton Link dans Serato et choisissez « {link} » pour suivre Link et générer ici l&apos;horloge MIDI.</translation>
+        <source>Clock synchronization is intentionally opt-in and must be validated per software/version. Serato DJ Pro does not emit standard MIDI Clock directly. Enable Ableton Link in Serato and choose &apos;{link}&apos; to follow Link and generate MIDI Clock here. Without Link, choose &apos;{auto}&apos;: the clock follows Link when it is there, else the sound it hears, else your taps.</source>
+        <translation>La synchronisation d&apos;horloge est volontairement à activer soi-même et doit être validée pour chaque logiciel et version. Serato DJ Pro n&apos;émet pas directement d&apos;horloge MIDI standard. Activez Ableton Link dans Serato et choisissez « {link} » pour suivre Link et générer ici l&apos;horloge MIDI. Sans Link, choisissez « {auto} » : l&apos;horloge suit Link quand il est là, sinon le son qu&apos;elle entend, sinon vos taps.</translation>
     </message>
     <message>
         <source>Routing is off: the routes below are kept but don&apos;t play yet.</source>
@@ -7675,6 +7699,30 @@ Lignes sélectionnées dans Configuration du contrôleur : {selected}</translati
     <message>
         <source>MIDI routing stopped</source>
         <translation>Routage MIDI arrêté</translation>
+    </message>
+    <message>
+        <source>No audio input to listen to: tap the tempo instead.</source>
+        <translation>Aucune entrée audio à écouter : tapez plutôt le tempo.</translation>
+    </message>
+    <message>
+        <source>Cannot listen to {name}: {error}</source>
+        <translation>Impossible d&apos;écouter {name} : {error}</translation>
+    </message>
+    <message>
+        <source>Bar lines set on this beat.</source>
+        <translation>Mesures calées sur ce temps.</translation>
+    </message>
+    <message>
+        <source>No beat heard yet: play some music.</source>
+        <translation>Aucun temps entendu pour l&apos;instant : lancez de la musique.</translation>
+    </message>
+    <message>
+        <source>Beat found: {tempo:.1f} BPM</source>
+        <translation>Temps trouvé : {tempo:.1f} BPM</translation>
+    </message>
+    <message>
+        <source>Waiting for a beat: play some music or tap the tempo</source>
+        <translation>En attente d&apos;un temps : lancez de la musique ou tapez le tempo</translation>
     </message>
     <message>
         <source>Cannot add route</source>
@@ -14063,6 +14111,25 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Learn a pad</source>
         <translation>Apprendre un pad</translation>
+    </message>
+</context>
+<context>
+    <name>TempoSource</name>
+    <message>
+        <source>Following Ableton Link ({peers} other app(s))</source>
+        <translation>Suit Ableton Link ({peers} autre(s) application(s))</translation>
+    </message>
+    <message>
+        <source>Following the sound: {tempo:.1f} BPM</source>
+        <translation>Suit le son : {tempo:.1f} BPM</translation>
+    </message>
+    <message>
+        <source>Following your taps: {tempo:.1f} BPM</source>
+        <translation>Suit vos taps : {tempo:.1f} BPM</translation>
+    </message>
+    <message>
+        <source>Waiting for a beat: play some music or tap the tempo</source>
+        <translation>En attente d&apos;un temps : lancez de la musique ou tapez le tempo</translation>
     </message>
 </context>
 <context>

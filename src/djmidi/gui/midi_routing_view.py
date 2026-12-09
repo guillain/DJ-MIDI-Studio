@@ -6,7 +6,7 @@ import sys
 import time
 from dataclasses import asdict, replace
 
-from PySide6.QtCore import QSettings, QTimer, Signal
+from PySide6.QtCore import QCoreApplication, QSettings, QTimer, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -43,6 +43,16 @@ from djmidi.midi_clock import MidiClockMirror
 from djmidi.midi_io import list_input_ports, list_output_ports
 from djmidi.midi_router import MidiRoute, MidiRouter, MidiValueTransform, RemapRule
 from djmidi.midi_routing_session import SERATO_CLOCK_INPUT_NAME, MidiRoutingSession
+from djmidi.tempo_source import (
+    AUTO_CLOCK_SOURCE_NAME,
+    LISTENING_CLOCK_SOURCE_NAME,
+    SOURCE_NAMES,
+    TAP_CLOCK_SOURCE_NAME,
+    AutoSource,
+    LinkSource,
+    ListeningSource,
+    TapSource,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -133,6 +143,13 @@ class MidiRoutingView(QWidget):
         self._clock: MidiClockMirror | None = None
         self._clocks: list[MidiClockMirror] = []
         self._link_followers: list[LinkClockFollower] = []
+        # MIDI Clock without Ableton Link (tempo_source): taps, and the sound heard on an audio input.
+        self._tap_source = TapSource()
+        self._listening_source: ListeningSource | None = None
+        self._audio_input = None
+        self.audio_backend_factory = None  # tests inject one; else Qt Multimedia's, made on first use
+        self._audio_backend = None
+        self._listen_timer = QTimer(self, interval=20, timeout=self._feed_listening)
         self._routing_enabled = False
         self._clock_status_category: str | None = None
         self._clock_inactive_since: float | None = None
@@ -238,6 +255,27 @@ class MidiRoutingView(QWidget):
         clock_controls.addWidget(self._clock_refresh_button, 5, 0)
         clock_controls.addWidget(self._clock_routing_button, 5, 1)
         clock_controls.addWidget(self.clock_start_button, 6, 0, 1, 2)
+        # Without Link: the beat from the sound or from taps (shown when one of those sources is picked).
+        self.sound_label = QLabel(self.tr("Sound to listen to"))
+        self.sound_combo = QComboBox()
+        self.sound_combo.setToolTip(
+            self.tr("The audio input that hears your mix (a mixer's booth or record output, a sound card loop)")
+        )
+        self.sound_combo.activated.connect(lambda _index: self._reopen_listening())
+        self.tap_button = QPushButton(self.tr("Tap"))
+        self.tap_button.setToolTip(self.tr("Tap the beat: the first tap after a pause is the 1 of the bar"))
+        self.tap_button.clicked.connect(self.tap)
+        self.one_button = QPushButton(self.tr("This is the 1"))
+        self.one_button.setToolTip(self.tr("Click on the first beat of a bar: the clock's bars start there"))
+        self.one_button.clicked.connect(self.mark_one)
+        self.beat_label = QLabel()
+        self.beat_label.setWordWrap(True)
+        clock_controls.addWidget(self.sound_label, 7, 0)
+        clock_controls.addWidget(self.sound_combo, 7, 1)
+        clock_controls.addWidget(self.tap_button, 8, 0)
+        clock_controls.addWidget(self.one_button, 8, 1)
+        clock_controls.addWidget(self.beat_label, 9, 0, 1, 2)
+        self._clock_source.currentTextChanged.connect(lambda _text: self._refresh_beat_controls())
         clock_controls.setColumnStretch(1, 1)
         self._clock_panel = QGroupBox(self.tr("MIDI Clock"))
         self._clock_panel.setObjectName("clockCard")
@@ -264,8 +302,9 @@ class MidiRoutingView(QWidget):
             self.tr(
                 "Clock synchronization is intentionally opt-in and must be validated per software/version. "
                 "Serato DJ Pro does not emit standard MIDI Clock directly. Enable Ableton Link in Serato "
-                "and choose '{link}' to follow Link and generate MIDI Clock here."
-            ).format(link=ABLETON_LINK_CLOCK_SOURCE_NAME)
+                "and choose '{link}' to follow Link and generate MIDI Clock here. Without Link, choose "
+                "'{auto}': the clock follows Link when it is there, else the sound it hears, else your taps."
+            ).format(link=ABLETON_LINK_CLOCK_SOURCE_NAME, auto=AUTO_CLOCK_SOURCE_NAME)
         )
         help_label.setWordWrap(True)
         # Golden rule: the switch that makes routes play is here, not only in
@@ -314,6 +353,7 @@ class MidiRoutingView(QWidget):
         theme_signals.themeChanged.connect(self._apply_dj_style)
         theme_signals.themeChanged.connect(self._refresh_clock_status)
         self.refresh_ports()
+        self._refresh_beat_controls()
 
     def _apply_dj_style(self, *_args: object) -> None:
         """Give the routing tools a compact DJ-booth visual identity, and
@@ -414,6 +454,7 @@ class MidiRoutingView(QWidget):
         try:
             self._routing_session.poll()
             self._refresh_clock_status()
+            self._refresh_beat_label()
         except Exception as exc:
             _LOGGER.exception("MIDI routing stopped after a poll failure")
             self._stop_routing()
@@ -428,6 +469,142 @@ class MidiRoutingView(QWidget):
         for follower in self._link_followers:
             follower.close()
         self._link_followers.clear()
+        self._close_listening()
+
+    # -- the beat without Link ------------------------------------------------
+
+    def _tempo_source(self, name: str):
+        """The provider a Clock route from `name` (one of `tempo_source.SOURCE_NAMES`) follows."""
+        if name == TAP_CLOCK_SOURCE_NAME:
+            return self._tap_source
+        if name == LISTENING_CLOCK_SOURCE_NAME:
+            return self._ensure_listening()
+        sources, names = [], []
+        try:
+            sources.append(LinkSource(AalinkStateProvider()))
+            names.append(ABLETON_LINK_CLOCK_SOURCE_NAME)
+        except LinkBackendUnavailable as exc:
+            _LOGGER.info("Automatic clock source without Link: %s", exc)
+        sources += [self._ensure_listening(), self._tap_source]
+        names += [LISTENING_CLOCK_SOURCE_NAME, TAP_CLOCK_SOURCE_NAME]
+        return AutoSource(sources, names)
+
+    def _backend(self):
+        if self._audio_backend is None:
+            if self.audio_backend_factory is not None:
+                self._audio_backend = self.audio_backend_factory()
+            else:
+                from djmidi.gui.remote_mix_audio import QtAudioBackend
+
+                self._audio_backend = QtAudioBackend()
+        return self._audio_backend
+
+    def _ensure_listening(self) -> ListeningSource:
+        if self._listening_source is None:
+            from djmidi.remote_mix import audio
+            from djmidi.remote_mix.beat_clock import ListeningClock
+
+            self._listening_source = ListeningSource(ListeningClock(audio.RATE))
+            self._refresh_sound_inputs()
+            self._reopen_listening()
+        return self._listening_source
+
+    def _refresh_sound_inputs(self) -> None:
+        current = self.sound_combo.currentText()
+        try:
+            names = self._backend().inputs()
+        except Exception:
+            _LOGGER.warning("No audio inputs for the listening clock", exc_info=True)
+            names = []
+        self.sound_combo.clear()
+        self.sound_combo.addItems(names)
+        if current in names:
+            self.sound_combo.setCurrentText(current)
+
+    def _reopen_listening(self) -> None:
+        if self._listening_source is None:
+            return
+        self._close_listening(keep_source=True)
+        name = self.sound_combo.currentText()
+        if not name:
+            self.beat_label.setText(self.tr("No audio input to listen to: tap the tempo instead."))
+            return
+        try:
+            self._audio_input = self._backend().open_input(name)
+        except Exception as exc:  # noqa: BLE001 - a busy or missing device
+            _LOGGER.warning("Cannot listen to %s: %s", name, exc)
+            self.beat_label.setText(self.tr("Cannot listen to {name}: {error}").format(name=name, error=exc))
+            return
+        _LOGGER.info("Listening clock on %s", name)
+        self._listen_timer.start()
+
+    def _close_listening(self, keep_source: bool = False) -> None:
+        self._listen_timer.stop()
+        if self._audio_input is not None:
+            try:
+                self._audio_input.close()
+            except Exception:
+                _LOGGER.debug("Closing the listening input failed", exc_info=True)
+            self._audio_input = None
+        if not keep_source:
+            self._listening_source = None
+
+    def _feed_listening(self) -> None:
+        if self._audio_input is None or self._listening_source is None:
+            return
+        block = self._audio_input.read()
+        if len(block):
+            self._listening_source.clock.feed(block)
+        self._refresh_beat_label()
+
+    def tap(self) -> None:
+        self._tap_source.tap()
+        self._refresh_beat_label()
+
+    def mark_one(self) -> bool:
+        """"This is the 1": the bars of the sound start on the beat heard now (the taps' 1 is their first tap)."""
+        marked = self._listening_source is not None and self._listening_source.mark_one()
+        self.beat_label.setText(
+            self.tr("Bar lines set on this beat.") if marked else self.tr("No beat heard yet: play some music.")
+        )
+        return marked
+
+    def _own_sources_in_use(self) -> bool:
+        return self._clock_source.currentText() in SOURCE_NAMES or any(
+            getattr(follower, "source_port_id", "") in SOURCE_NAMES for follower in self._link_followers
+        )
+
+    def _refresh_beat_controls(self) -> None:
+        shown = self._own_sources_in_use()
+        listening = shown and (
+            self._clock_source.currentText() in (AUTO_CLOCK_SOURCE_NAME, LISTENING_CLOCK_SOURCE_NAME)
+            or self._listening_source is not None
+        )
+        for widget in (self.tap_button, self.beat_label):
+            widget.setVisible(shown)
+        for widget in (self.sound_label, self.sound_combo, self.one_button):
+            widget.setVisible(listening)
+        if listening and not self.sound_combo.count():
+            self._refresh_sound_inputs()
+        self._refresh_beat_label()
+
+    def _refresh_beat_label(self) -> None:
+        if not self._own_sources_in_use():
+            return
+        now = time.monotonic()
+        follower = next((f for f in self._link_followers if getattr(f, "source_port_id", "") in SOURCE_NAMES), None)
+        provider = follower.provider if follower is not None else None
+        if isinstance(provider, AutoSource):
+            text = provider.describe(now, lambda source: QCoreApplication.translate("TempoSource", source))
+        else:
+            source = provider or self._tap_source
+            text = (
+                self.tr("Beat found: {tempo:.1f} BPM").format(tempo=source.state_at(now).tempo)
+                if source.ready(now)
+                else self.tr("Waiting for a beat: play some music or tap the tempo")
+            )
+        if self.beat_label.text() != text:
+            self.beat_label.setText(text)
 
     @property
     def router(self) -> MidiRouter:
@@ -464,7 +641,15 @@ class MidiRoutingView(QWidget):
             )
             settings.setValue(
                 "linkFollowers",
-                json.dumps([list(follower.destination_port_ids) for follower in self._link_followers]),
+                json.dumps(
+                    [
+                        {
+                            "source": getattr(follower, "source_port_id", ABLETON_LINK_CLOCK_SOURCE_NAME),
+                            "destinations": list(follower.destination_port_ids),
+                        }
+                        for follower in self._link_followers
+                    ]
+                ),
             )
         finally:
             settings.endGroup()
@@ -513,8 +698,17 @@ class MidiRoutingView(QWidget):
             if self._clocks:
                 self._clock = self._clocks[0]
 
-            for destinations in _load_json_list(settings.value("linkFollowers", "")):
+            for entry in _load_json_list(settings.value("linkFollowers", "")):
+                # older settings: a plain list of destinations, always Link
+                source = entry.get("source", "") if isinstance(entry, dict) else ABLETON_LINK_CLOCK_SOURCE_NAME
+                destinations = entry.get("destinations", []) if isinstance(entry, dict) else entry
                 try:
+                    if source in SOURCE_NAMES:
+                        provider = self._tempo_source(source)
+                        self._link_followers.append(
+                            LinkClockFollower(list(destinations), provider, source_port_id=source)
+                        )
+                        continue
                     self._link_followers.append(LinkClockFollower(list(destinations), AalinkStateProvider()))
                 except LinkBackendUnavailable as exc:
                     _LOGGER.info("Skipped a saved Ableton Link Clock route on restore: %s", exc)
@@ -535,7 +729,7 @@ class MidiRoutingView(QWidget):
         self._replace_port_combo(self._source_combo, input_names)
         destinations = [*output_names, REMAP_PORT_NAME] if VIRTUAL_OUTPUTS_SUPPORTED else output_names
         self._replace_port_combo(self._destination_combo, destinations)
-        clock_inputs = [*input_names, ABLETON_LINK_CLOCK_SOURCE_NAME]
+        clock_inputs = [*input_names, ABLETON_LINK_CLOCK_SOURCE_NAME, *SOURCE_NAMES]
         if self._serato_virtual_checkbox.isChecked():
             clock_inputs = [*clock_inputs, SERATO_CLOCK_INPUT_NAME]
         self._replace_port_combo(self._clock_source, clock_inputs)
@@ -700,7 +894,11 @@ class MidiRoutingView(QWidget):
             return
         if self._routing_session.running:
             self._stop_routing()
-        if source == ABLETON_LINK_CLOCK_SOURCE_NAME:
+        if source in SOURCE_NAMES:
+            follower = LinkClockFollower([destination], self._tempo_source(source), source_port_id=source)
+            _LOGGER.info("Clock route without Link added: %s -> %s", source, destination)
+            self._link_followers.append(follower)
+        elif source == ABLETON_LINK_CLOCK_SOURCE_NAME:
             try:
                 follower = LinkClockFollower([destination], AalinkStateProvider())
             except LinkBackendUnavailable as exc:
@@ -714,6 +912,7 @@ class MidiRoutingView(QWidget):
             self._clock = self._clocks[0]
         self._refresh_clock_table()
         self._update_clock_session()
+        self._refresh_beat_controls()
 
     def _remove_clock_route(self) -> None:
         row = self._clock_table.currentRow()
