@@ -299,7 +299,7 @@ def build_layout(controller: str) -> list[LayoutCell]:
 
 
 _COMBINED_LABEL_RE = re.compile(r"^(?P<prefix>.+ )(?P<numbers>\d+(?:/\d+)+)$")
-_RIGHT_GRID_SUFFIX = " (R)"
+_RIGHT_GRID_SUFFIX = RIGHT_SUFFIX = " (R)"
 
 
 def _geometry_label_alternatives(label: str) -> tuple[str, ...]:
@@ -477,7 +477,7 @@ def hit_matches_side(controller: str, section: str, hit: catalog.ControlInfo, ri
     return any((ch in right_channels) == right_side for ch in hit.channels)
 
 
-def _is_definitively_right_side(controller: str, section: str, hit: catalog.ControlInfo) -> bool:
+def is_definitively_right_side(controller: str, section: str, hit: catalog.ControlInfo) -> bool:
     """Unlike hit_matches_side() (a permissive filter that defaults to
     True -- "keep this candidate" -- whenever nothing is known about a
     side split), this is a strict yes/no used only to decide whether to
@@ -502,7 +502,7 @@ def presentation_key_for_hit(hit: catalog.ControlInfo) -> CellKey:
     hit, the presentation CellKey identifying which physical side it's on
     -- the merged schematic key (cell_key(hit)) suffixed " (R)" when the
     hit definitively belongs to the right physical side (per
-    _is_definitively_right_side()), or the plain merged key for anything
+    is_definitively_right_side()), or the plain merged key for anything
     else (a left-side hit, or any controller/section with no side split
     modeled).
 
@@ -514,7 +514,7 @@ def presentation_key_for_hit(hit: catalog.ControlInfo) -> CellKey:
     highlighting only the marker matching the selected control's actual
     deck, not both left and right markers at once."""
     key = cell_key(hit)
-    if _is_definitively_right_side(hit.controller, hit.section, hit):
+    if is_definitively_right_side(hit.controller, hit.section, hit):
         return (key[0], key[1], f"{key[2]}{_RIGHT_GRID_SUFFIX}")
     return key
 

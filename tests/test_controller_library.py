@@ -623,3 +623,18 @@ def test_a_knob_turned_finds_its_ring_and_the_knobs_next_to_it():
     assert len(found) == 8 and "8 rings" in dialog.status.text()
     assert {r.off_value for r in found} == {127}
     dialog.close()
+
+
+def test_a_right_deck_light_is_framed_on_the_right_deck():
+    """Deck 2's light was framed on deck 1's button (DDJ-XP2, 2026-12-09)."""
+    from djmidi.atelier.features import features_for
+    from djmidi.gui.geometry import CONTROL_GEOMETRY
+    from djmidi.gui.profile_check_dialog import ShowLight, photo_names
+
+    markers = CONTROL_GEOMETRY["DDJ-XP2"]
+    sync = {f.input.channel: f for f in features_for("DDJ-XP2") if f.name == "BEAT SYNC" and f.led}
+    assert photo_names(sync[1]) == ("BEAT SYNC",)
+    assert photo_names(sync[2])[0] == "BEAT SYNC (R)" and "BEAT SYNC (R)" in markers
+    assert ShowLight.of(sync[2], 127).name == "BEAT SYNC (R)"
+    pad = next(f for f in features_for("DDJ-XP2") if f.name.startswith("Deck 2 Pad 1 ") and f.led)
+    assert photo_names(pad)[0] in markers and photo_names(pad)[0].endswith(" (R)") and "(R) (R)" not in photo_names(pad)[0]
