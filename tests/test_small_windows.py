@@ -376,6 +376,16 @@ def _colour_chart():
     return ColourChartDialog("Behringer CMD LC-1", grid, ["CMD LC-1"], sender=lambda **_k: None)
 
 
+def _sync_console():
+    from djmidi.gui.sync_console_dialog import SyncConsoleDialog
+
+    class _Backend:
+        def inputs(self):
+            return ["Audio in"]
+
+    return SyncConsoleDialog(lambda: None, inputs=list, open_input=lambda _n: None, audio_backend_factory=_Backend)
+
+
 def _ring_finder():
     from djmidi.gui.ring_finder_dialog import RingFinderDialog
 
@@ -566,6 +576,7 @@ WINDOWS = {
     "led probe": _led_probe,
     "colour chart": _colour_chart,
     "ring finder": _ring_finder,
+    "sync console": _sync_console,
     "duplicates": _duplicates,
     "health report": _health,
     "bulk tags": _bulk_tags,

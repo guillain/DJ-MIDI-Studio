@@ -5861,6 +5861,14 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Schalten Sie Ihre Geräte nacheinander ein und nehmen Sie auf, was jedes beim Start sendet, dann mixen Sie.</translation>
     </message>
     <message>
+        <source>S&amp;ync Console...</source>
+        <translation>S&amp;ync-Konsole...</translation>
+    </message>
+    <message>
+        <source>Is everything on the same beat? Tempo and offset of every clock, the click and a machine&apos;s sound.</source>
+        <translation>Ist alles auf demselben Beat? Tempo und Versatz jeder Clock, des Klicks und des Sounds einer Maschine.</translation>
+    </message>
+    <message>
         <source>MIDI Latency Test…</source>
         <translation>MIDI-Latenztest…</translation>
     </message>
@@ -14049,6 +14057,104 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Two channels, a crossfader and an FX unit</source>
         <translation>Zwei Kanäle, ein Crossfader und eine Effekteinheit</translation>
+    </message>
+</context>
+<context>
+    <name>SyncCheck</name>
+    <message>
+        <source>Aligned</source>
+        <translation>Synchron</translation>
+    </message>
+    <message>
+        <source>Close: check by ear</source>
+        <translation>Nah dran: mit dem Ohr prüfen</translation>
+    </message>
+    <message>
+        <source>Not aligned</source>
+        <translation>Nicht synchron</translation>
+    </message>
+    <message>
+        <source>Nothing measured yet</source>
+        <translation>Noch nichts gemessen</translation>
+    </message>
+</context>
+<context>
+    <name>SyncConsoleDialog</name>
+    <message>
+        <source>Sync Console</source>
+        <translation>Sync-Konsole</translation>
+    </message>
+    <message>
+        <source>Everything that keeps time, against the beat your MIDI Clock routes follow. To check a machine that sends nothing back, plug its sound into an audio input and listen to it.</source>
+        <translation>Alles, was den Takt hält, im Vergleich zum Beat, dem Ihre MIDI-Clock-Routen folgen. Um eine Maschine zu prüfen, die nichts zurücksendet, schließen Sie ihren Sound an einen Audioeingang an und hören Sie ihn ab.</translation>
+    </message>
+    <message>
+        <source>What</source>
+        <translation>Was</translation>
+    </message>
+    <message>
+        <source>Tempo</source>
+        <translation>Tempo</translation>
+    </message>
+    <message>
+        <source>Offset</source>
+        <translation>Versatz</translation>
+    </message>
+    <message>
+        <source>State</source>
+        <translation>Status</translation>
+    </message>
+    <message>
+        <source>The audio input a machine&apos;s sound is plugged into</source>
+        <translation>Der Audioeingang, an dem der Sound einer Maschine anliegt</translation>
+    </message>
+    <message>
+        <source>Listen to this machine</source>
+        <translation>Diese Maschine abhören</translation>
+    </message>
+    <message>
+        <source>Hear the machine&apos;s beat and say how far it is from the reference</source>
+        <translation>Den Beat der Maschine hören und den Abstand zur Referenz angeben</translation>
+    </message>
+    <message>
+        <source>Machine&apos;s sound</source>
+        <translation>Sound der Maschine</translation>
+    </message>
+    <message>
+        <source>Cannot listen: {error}</source>
+        <translation>Abhören nicht möglich: {error}</translation>
+    </message>
+    <message>
+        <source>Stop listening</source>
+        <translation>Abhören beenden</translation>
+    </message>
+    <message>
+        <source>Reference</source>
+        <translation>Referenz</translation>
+    </message>
+    <message>
+        <source>No Clock route: add one in MIDI Clock</source>
+        <translation>Keine Clock-Route: Fügen Sie eine in MIDI Clock hinzu</translation>
+    </message>
+    <message>
+        <source>Reference: {name}</source>
+        <translation>Referenz: {name}</translation>
+    </message>
+    <message>
+        <source>Clock sent to {port}</source>
+        <translation>Clock gesendet an {port}</translation>
+    </message>
+    <message>
+        <source>{ms:+.1f} ms</source>
+        <translation>{ms:+.1f} ms</translation>
+    </message>
+    <message>
+        <source>Clock heard on {port}</source>
+        <translation>Clock empfangen auf {port}</translation>
+    </message>
+    <message>
+        <source>Click on {output}</source>
+        <translation>Klick auf {output}</translation>
     </message>
 </context>
 <context>

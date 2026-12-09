@@ -1178,6 +1178,22 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self._report_problem_action.triggered.connect(self._on_report_problem)
         help_menu.addAction(self._report_problem_action)
 
+    def open_sync_console(self):
+        """Tests → Sync Console: every clock against the beat the Clock routes follow (non-modal)."""
+        from djmidi.gui.sync_console_dialog import SyncConsoleDialog
+
+        routing = self.midi_routing_view
+        dialog = SyncConsoleDialog(
+            routing.clock_reference,
+            routes=lambda: routing.clock_routes,
+            click=routing.click_output_name,
+            parent=self,
+        )
+        dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        dialog.show()
+        self._sync_console = dialog
+        return dialog
+
     def _build_tests_menu(self) -> None:
         """Tests (between Macros and Help): every functional test and hardware
         validation in one place -- the scenarios first, then the tools they use."""
@@ -1208,6 +1224,9 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             ("_tests_analyse_action", self.tr("&Analyse a Set..."),
              self.tr("Which controls a recorded set used, how often and in which order."),
              lambda: self.open_test_tool(TOOL_ANALYSE_SET)),
+            ("_sync_console_action", self.tr("S&ync Console..."),
+             self.tr("Is everything on the same beat? Tempo and offset of every clock, the click and a machine's sound."),
+             lambda: self.open_sync_console()),
             ("_latency_action", self.tr("MIDI Latency Test…"),
              self.tr("Measure MIDI round-trip latency through a port or device that echoes what it receives"),
              self._on_midi_latency_test),

@@ -536,6 +536,21 @@ class MidiRoutingView(QWidget):
         self._auto_source = AutoSource(sources, names)
         return SharedProvider(self._auto_source)
 
+    def clock_reference(self) -> tuple[str, object] | None:
+        """(name, provider) of the beat the Clock routes follow (the first route's), for the Sync console."""
+        follower = next(iter(self._link_followers), None)
+        if follower is None or not hasattr(follower, "provider"):
+            return None
+        return follower.source_port_id, follower.provider
+
+    @property
+    def clock_routes(self) -> list:
+        return list(self._link_followers)
+
+    def click_output_name(self) -> str:
+        """The audio output the click plays on, "" when it is off."""
+        return self.click_output_combo.currentText() if self._click_track is not None else ""
+
     def _link_provider(self) -> SharedProvider:
         """The one Ableton Link session every Clock route shares (made on first use)."""
         if self._shared_link is None:
