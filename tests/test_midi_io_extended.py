@@ -36,7 +36,7 @@ def test_list_input_ports_can_be_disabled_for_headless_startup(monkeypatch):
 def test_open_input_stores_port():
     monitor = MidiMonitor()
     mock_port = MagicMock()
-    with patch("mido.open_input", return_value=mock_port):
+    with patch("djmidi.midi_io.open_polled_input", return_value=mock_port):
         monitor.open_input("IAC Bus 1")
     assert "IAC Bus 1" in monitor._input_ports
 
@@ -44,7 +44,7 @@ def test_open_input_stores_port():
 def test_open_input_idempotent():
     monitor = MidiMonitor()
     mock_port = MagicMock()
-    with patch("mido.open_input", return_value=mock_port):
+    with patch("djmidi.midi_io.open_polled_input", return_value=mock_port):
         monitor.open_input("IAC Bus 1")
         monitor.open_input("IAC Bus 1")  # second call should be no-op
     assert len(monitor._input_ports) == 1
@@ -53,7 +53,7 @@ def test_open_input_idempotent():
 def test_close_input_removes_and_closes_port():
     monitor = MidiMonitor()
     mock_port = MagicMock()
-    with patch("mido.open_input", return_value=mock_port):
+    with patch("djmidi.midi_io.open_polled_input", return_value=mock_port):
         monitor.open_input("IAC Bus 1")
     monitor.close_input("IAC Bus 1")
     assert "IAC Bus 1" not in monitor._input_ports
@@ -70,7 +70,7 @@ def test_close_input_unknown_name_does_not_raise():
 def test_open_virtual_monitor_creates_virtual_input():
     monitor = MidiMonitor()
     mock_port = MagicMock()
-    with patch("mido.open_input", return_value=mock_port) as mock_open:
+    with patch("djmidi.midi_io.open_polled_input", return_value=mock_port) as mock_open:
         monitor.open_virtual_monitor()
         mock_open.assert_called_once_with(MidiMonitor.VIRTUAL_MONITOR_NAME, virtual=True)
     assert monitor._virtual_port is mock_port
@@ -79,7 +79,7 @@ def test_open_virtual_monitor_creates_virtual_input():
 def test_open_virtual_monitor_idempotent():
     monitor = MidiMonitor()
     mock_port = MagicMock()
-    with patch("mido.open_input", return_value=mock_port) as mock_open:
+    with patch("djmidi.midi_io.open_polled_input", return_value=mock_port) as mock_open:
         monitor.open_virtual_monitor()
         monitor.open_virtual_monitor()
         assert mock_open.call_count == 1
@@ -88,7 +88,7 @@ def test_open_virtual_monitor_idempotent():
 def test_close_virtual_monitor_closes_and_clears():
     monitor = MidiMonitor()
     mock_port = MagicMock()
-    with patch("mido.open_input", return_value=mock_port):
+    with patch("djmidi.midi_io.open_polled_input", return_value=mock_port):
         monitor.open_virtual_monitor()
     monitor.close_virtual_monitor()
     assert monitor._virtual_port is None
@@ -105,7 +105,7 @@ def test_close_virtual_monitor_when_none_does_not_raise():
 def test_close_all_closes_inputs_and_virtual():
     monitor = MidiMonitor()
     port_a, port_b, virtual = MagicMock(), MagicMock(), MagicMock()
-    with patch("mido.open_input", side_effect=[port_a, port_b, virtual]):
+    with patch("djmidi.midi_io.open_polled_input", side_effect=[port_a, port_b, virtual]):
         monitor.open_input("Port A")
         monitor.open_input("Port B")
         monitor.open_virtual_monitor()
@@ -124,7 +124,7 @@ def test_poll_yields_events_from_input_port():
     mock_port = MagicMock()
     note_msg = mido.Message("note_on", channel=0, note=64, velocity=100)
     mock_port.iter_pending.return_value = [note_msg]
-    with patch("mido.open_input", return_value=mock_port):
+    with patch("djmidi.midi_io.open_polled_input", return_value=mock_port):
         monitor.open_input("IAC Bus 1")
     events = monitor.poll()
     assert len(events) == 1
@@ -138,7 +138,7 @@ def test_poll_filters_unsupported_message_types():
     monitor = MidiMonitor()
     mock_port = MagicMock()
     mock_port.iter_pending.return_value = [mido.Message("clock"), mido.Message("program_change", program=3)]
-    with patch("mido.open_input", return_value=mock_port):
+    with patch("djmidi.midi_io.open_polled_input", return_value=mock_port):
         monitor.open_input("IAC Bus 1")
     events = monitor.poll()
     assert events == []
@@ -149,7 +149,7 @@ def test_poll_yields_events_from_virtual_port():
     mock_virtual = MagicMock()
     cc_msg = mido.Message("control_change", channel=3, control=10, value=64)
     mock_virtual.iter_pending.return_value = [cc_msg]
-    with patch("mido.open_input", return_value=mock_virtual):
+    with patch("djmidi.midi_io.open_polled_input", return_value=mock_virtual):
         monitor.open_virtual_monitor()
     events = monitor.poll()
     assert len(events) == 1
@@ -252,3 +252,50 @@ def test_send_midi_message_rejects_unknown_event_type():
         assert False, "Expected ValueError"
     except ValueError as exc:
         assert "Unsupported event_type" in str(exc)
+
+
+def test_monitor_ports_are_polled_without_a_python_callback(monkeypatch):
+    """A callback runs Python on CoreMIDI's thread: opening another port then froze the app (2026-12-09)."""
+    import rtmidi
+
+    from djmidi import midi_io
+
+    class FakeMidiIn:
+        def __init__(self, queue_size_limit=0):
+            self.queue = [([0x90, 60, 99], 0.0), ([0xF0, 1, 2], 0.0), ([0xF7], 0.0)]
+            self.callbacks = []
+            self.deleted = False
+
+        def get_ports(self):
+            return ["CMD LC-1"]
+
+        def open_port(self, index):
+            self.opened = index
+
+        def ignore_types(self, *flags):
+            pass
+
+        def set_callback(self, func):
+            self.callbacks.append(func)
+
+        def get_message(self):
+            return self.queue.pop(0) if self.queue else None
+
+        def close_port(self):
+            pass
+
+        def delete(self):
+            self.deleted = True
+
+    monkeypatch.setattr(rtmidi, "MidiIn", FakeMidiIn)
+    monitor = MidiMonitor()
+    raw = []
+    monitor.raw_sink = lambda *args: raw.append(args[2:4])
+    monitor.open_input("CMD LC-1")
+    port = monitor._input_ports["CMD LC-1"]
+    assert isinstance(port, midi_io.PolledInput) and port._rt.callbacks == []
+    events = monitor.poll()
+    assert [(e.event_type, e.data1, e.data2) for e in events] == [("Note On", "60", "99")]
+    assert raw == [("sysex", [0xF0, 1, 2, 0xF7])]  # a SysEx split over two reads is put back together
+    monitor.close_all()
+    assert port.closed and port._rt.deleted

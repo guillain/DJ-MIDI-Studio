@@ -229,7 +229,7 @@ overrides.
 
 ### Live MIDI (`midi_io.py`, `gui/live_monitor.py`, `main_window_parts/live_midi.py`)
 
-- `MidiMonitor.poll()` from a `QTimer` (never rtmidi callbacks); `MidiEvent` strings match `model.Control`
+- `MidiMonitor.poll()` from a `QTimer` (never rtmidi callbacks: its ports are `midi_io.PolledInput`, rtmidi read with `get_message`, because mido's callback ports deadlocked CoreMIDI when a port opened while another received); `MidiEvent` strings match `model.Control`
   (1-based channel, `"Note On"`/`"Control Change"`, decimal data1). Notes, CC and **pitch bend** are converted:
   `midi_io.PITCH_BEND` events have data1 `"0"` and a 14-bit data2 (0-16383, `PITCH_BEND_CENTRE` 8192); note/CC
   consumers ignore them, the live path returns before the layouts (no selection change), the log, MIDI export,

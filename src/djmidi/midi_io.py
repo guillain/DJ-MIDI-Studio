@@ -27,6 +27,53 @@ import mido
 
 from djmidi.midi_api import MidiPortInfo
 
+# rtmidi's own queue for a port read without a callback (python-rtmidi's default is 1024).
+POLLED_QUEUE_SIZE = 8192
+
+
+class PolledInput:
+    """A MIDI input read with rtmidi's `get_message`, without a Python callback.
+
+    mido's rtmidi ports always install a callback: CoreMIDI then runs Python on
+    its own thread for every incoming message. Opening another port meanwhile
+    (rtmidi keeps the GIL in `open_port`) waited on CoreMIDI's receiver list
+    while CoreMIDI's thread, holding it, waited on the GIL: the app froze for
+    good at startup with a busy port (seen 2026-12-09, `sample` of the frozen
+    process). Without a callback no Python runs on CoreMIDI's threads."""
+
+    def __init__(self, name: str, virtual: bool = False) -> None:
+        import rtmidi
+        from mido.backends.rtmidi import _open_port
+
+        self._rt = rtmidi.MidiIn(queue_size_limit=POLLED_QUEUE_SIZE)
+        try:
+            self.name = _open_port(self._rt, name, virtual=virtual)
+        except Exception:
+            self._rt.delete()
+            raise
+        self._rt.ignore_types(False, False, True)  # as mido: keep SysEx and clock, drop active sensing
+        self._parser = mido.Parser()
+        self.closed = False
+
+    def iter_pending(self) -> Iterator[mido.Message]:
+        while not self.closed:
+            received = self._rt.get_message()
+            if received is None:
+                break
+            self._parser.feed(received[0])
+        while (message := self._parser.get_message()) is not None:
+            yield message
+
+    def close(self) -> None:
+        if not self.closed:
+            self.closed = True
+            self._rt.close_port()
+            self._rt.delete()
+
+
+def open_polled_input(name: str, virtual: bool = False) -> PolledInput:
+    return PolledInput(name, virtual=virtual)
+
 Direction = Literal["in", "out"]
 _LOGGER = logging.getLogger(__name__)
 
@@ -255,7 +302,7 @@ class MidiMonitor:
             return
         _LOGGER.info("Opening MIDI input port %r", name)
         try:
-            self._input_ports[name] = mido.open_input(name)
+            self._input_ports[name] = open_polled_input(name)
         except Exception:
             _LOGGER.exception("Failed to open MIDI input port %r", name)
             raise
@@ -278,7 +325,7 @@ class MidiMonitor:
         if self._virtual_port is None:
             _LOGGER.info("Opening virtual monitor input port %r", self.VIRTUAL_MONITOR_NAME)
             try:
-                self._virtual_port = mido.open_input(self.VIRTUAL_MONITOR_NAME, virtual=True)
+                self._virtual_port = open_polled_input(self.VIRTUAL_MONITOR_NAME, virtual=True)
             except Exception:
                 _LOGGER.exception("Failed to open virtual monitor port %r", self.VIRTUAL_MONITOR_NAME)
                 raise
