@@ -538,3 +538,66 @@ def test_clock_start_button_starts_and_stops_a_link_clock_on_the_next_bar():
     assert not follower.started_here
     assert view.clock_start_button.text() == "Start the clock on the next bar"
     view._routing_session.running = False
+
+
+def test_a_clock_route_without_link_follows_taps_or_the_sound(tmp_path):
+    """MIDI Clock without Ableton Link: tap the tempo or let the app hear it; the route is kept on restart."""
+    import numpy as np
+
+    from djmidi.tempo_source import (
+        AUTO_CLOCK_SOURCE_NAME,
+        LISTENING_CLOCK_SOURCE_NAME,
+        TAP_CLOCK_SOURCE_NAME,
+    )
+
+    class FakeInput:
+        closed = False
+
+        def read(self):
+            return np.zeros((960, 2), dtype=np.float32)
+
+        def close(self):
+            self.closed = True
+
+    class FakeBackend:
+        def __init__(self):
+            self.opened = []
+
+        def inputs(self):
+            return ["Booth out"]
+
+        def open_input(self, name):
+            self.opened.append(name)
+            return FakeInput()
+
+    backend = FakeBackend()
+    view = MidiRoutingView()
+    view.audio_backend_factory = lambda: backend
+    assert view._clock_source.findText(AUTO_CLOCK_SOURCE_NAME) >= 0
+    assert view.tap_button.isHidden()  # only for the sources without Link
+    view._clock_destination.addItem("Synth")
+    view._clock_destination.setCurrentText("Synth")
+    view._clock_source.setCurrentText(TAP_CLOCK_SOURCE_NAME)
+    assert not view.tap_button.isHidden() and view.sound_combo.isHidden()
+    view._clock_enabled.setChecked(True)
+    view._add_clock_route()
+    [follower] = view._link_followers
+    assert follower.source_port_id == TAP_CLOCK_SOURCE_NAME and follower.provider is view._tap_source
+    for beat in range(3):
+        view._tap_source.tap(100.0 + beat * 0.5)
+    assert abs(view._tap_source.tempo - 120.0) < 1e-6
+
+    view._clock_source.setCurrentText(LISTENING_CLOCK_SOURCE_NAME)
+    assert not view.sound_combo.isHidden() and not view.one_button.isHidden()
+    view._add_clock_route()
+    assert backend.opened == ["Booth out"] and view._listening_source is not None
+    view._feed_listening()  # the sound goes to the listening clock
+    assert not view.mark_one()  # silence: no beat heard yet
+    settings = _ini_settings(tmp_path)
+    view.save_state(settings)
+    view.shutdown()
+    restored = MidiRoutingView()
+    restored.audio_backend_factory = lambda: FakeBackend()
+    restored.restore_state(settings)
+    assert [f.source_port_id for f in restored._link_followers] == [TAP_CLOCK_SOURCE_NAME, LISTENING_CLOCK_SOURCE_NAME]
+    restored.shutdown()

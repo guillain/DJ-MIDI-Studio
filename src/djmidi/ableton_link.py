@@ -23,6 +23,12 @@ _LOGGER = logging.getLogger(__name__)
 ABLETON_LINK_CLOCK_SOURCE_NAME = "Ableton Link (DJ MIDI Studio)"
 PPQN = 24
 BEATS_PER_BAR = 4
+# The ticks follow the source's beat: a tick more than this far (in beats) from where the source puts
+# it is moved back onto the source's grid. Link holds its phase well under it; a listening or tapped
+# source moves more.
+PHASE_TOLERANCE_BEATS = 0.02
+# Beyond this the source jumped (a new tap run, another source): the count starts again from there.
+JUMP_BEATS = 1.0
 
 
 @dataclass(frozen=True)
@@ -223,6 +229,11 @@ class LinkClockFollower:
         # another Link app (Ableton Live) gives it.
         self._started_here = False
         self._start_at_beat: float | None = None
+        # The beat the first tick after Start stands for, and the ticks sent since: tick n is due on
+        # beat origin + n / PPQN of the source.
+        self._origin_beat: float | None = None
+        self._ticks = 0
+        self.corrections = 0  # times the ticks were moved back onto the source's beat
 
     @property
     def started_here(self) -> bool:
@@ -275,6 +286,7 @@ class LinkClockFollower:
                     count += self._emit(0xFA, now, send)
                     self.running = True
                     self._next_tick = now + max(0.0, to_bar)
+                    self._origin_beat, self._ticks = state.beat + max(0.0, to_bar) * state.tempo / 60.0, 0
                     self._last_playing = True
         state = LinkState(tempo=state.tempo, beat=state.beat, playing=playing)
         if state.playing and not self._last_playing:
@@ -295,11 +307,13 @@ class LinkClockFollower:
             self._next_tick = now + (ceil(beat_ticks - 1e-9) - beat_ticks) * (
                 60.0 / state.tempo / PPQN
             )
+            self._origin_beat, self._ticks = ceil(beat_ticks - 1e-9) / PPQN, 0
         elif not state.playing and self._last_playing:
             _LOGGER.debug("Link transport stopped -> emitting Stop to %s", self.destination_port_ids)
             count += self._emit(0xFC, now, send)
             self.running = False
             self._next_tick = None
+            self._origin_beat = None
         self._last_playing = state.playing
         if not state.playing:
             return count
@@ -307,13 +321,36 @@ class LinkClockFollower:
         interval = 60.0 / state.tempo / PPQN
         if self._next_tick is None:
             self._next_tick = now
+        if self._origin_beat is None:
+            self._origin_beat, self._ticks = state.beat + (self._next_tick - now) * state.tempo / 60.0, 0
+        self._follow_phase(state, now)
         # Bound catch-up after a GUI pause; never emit a burst of stale ticks.
         if now - self._next_tick > interval * 4:
             self._next_tick = now
+            self._origin_beat, self._ticks = state.beat, 0
         while self._next_tick <= now:
             count += self._emit(0xF8, self._next_tick, send)
             self._next_tick += interval
         return count
+
+    def _follow_phase(self, state: LinkState, now: float) -> None:
+        """Keep the next tick on the source's beat: moved when it is more than the tolerance off, the
+        count started again when the source jumped."""
+        if self._next_tick is None or self._origin_beat is None:
+            return
+        beat_of_next = self._origin_beat + self._ticks / PPQN
+        due = now + (beat_of_next - state.beat) * 60.0 / state.tempo
+        off_beats = (self._next_tick - due) * state.tempo / 60.0
+        if abs(off_beats) <= PHASE_TOLERANCE_BEATS:
+            return
+        self.corrections += 1
+        if abs(off_beats) > JUMP_BEATS or due < now - 4 * 60.0 / state.tempo / PPQN:
+            beat_ticks = state.beat * PPQN
+            self._next_tick = now + (ceil(beat_ticks - 1e-9) - beat_ticks) * 60.0 / state.tempo / PPQN
+            self._origin_beat, self._ticks = ceil(beat_ticks - 1e-9) / PPQN, 0
+            _LOGGER.debug("Clock source jumped %.2f beats: ticks counted again from beat %.3f", off_beats, state.beat)
+            return
+        self._next_tick = due  # already due: the loop below sends it now, the next ones on the grid
 
     def _emit(self, status: int, timestamp: float, send) -> int:
         message = MidiMessage(bytes((status,)), timestamp, self.source_port_id)
@@ -325,6 +362,7 @@ class LinkClockFollower:
         if status == 0xF8:
             self.stats.last_clock_time = timestamp
             self._last_tick = timestamp
+            self._ticks += 1
         return len(self.destination_port_ids)
 
     def clock_active(self, now: float, *, timeout_s: float = 0.5) -> bool:
@@ -347,6 +385,8 @@ class LinkClockFollower:
         self._next_tick = None
         self._started_here = False
         self._start_at_beat = None
+        self._origin_beat = None
+        self._ticks = 0
 
 
 __all__ = [

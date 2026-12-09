@@ -10,8 +10,11 @@ from djmidi.ableton_link import AalinkStateProvider, LinkClockFollower, LinkStat
 class _FakeLink:
     state: LinkState
     published: list = field(default_factory=list)
+    moving: bool = False  # the beat goes on with time, as a real session's does
 
-    def state_at(self, _now):
+    def state_at(self, now):
+        if self.moving:
+            return LinkState(self.state.tempo, self.state.beat + now * self.state.tempo / 60.0, self.state.playing)
         return self.state
 
     def close(self):
@@ -22,7 +25,7 @@ class _FakeLink:
 
 
 def test_link_follower_emits_start_and_24_ppqn_ticks_from_tempo():
-    provider = _FakeLink(LinkState(tempo=120, beat=0, playing=True))
+    provider = _FakeLink(LinkState(tempo=120, beat=0, playing=True), moving=True)
     follower = LinkClockFollower(["out"], provider, clock_fn=lambda: 0)
     sent = []
     assert follower.poll(lambda destination, message: sent.append((destination, message.data)), now=0) == 2
@@ -185,3 +188,24 @@ def test_reset_forgets_a_start_given_here():
     follower.reset()
     assert not follower.started_here and not follower.waiting_for_bar
     assert _run(follower, 0.0, 2.5) == []
+
+
+def test_the_ticks_follow_a_source_that_drifts_or_jumps():
+    """A listening or tapped source moves its beat: the ticks go back onto it (crossroads' idea: re-anchor
+    only beyond a small drift), and a jump starts the count again."""
+    provider = _FakeLink(LinkState(tempo=120, beat=0, playing=True), moving=True)
+    follower = LinkClockFollower(["out"], provider)
+    sent = []
+    send = lambda _d, message: sent.append(message.data)
+    for step in range(200):  # 2 s at 10 ms: 4 beats = 96 ticks + Start
+        follower.poll(send, now=step * 0.01)
+    assert sent.count(b"\xf8") in (96, 97) and follower.corrections == 0  # steady: never touched
+    provider.state = LinkState(tempo=120, beat=0.05, playing=True)  # the source slides 0.05 beat ahead
+    for step in range(200, 400):
+        follower.poll(send, now=step * 0.01)
+    assert follower.corrections == 1
+    provider.state = LinkState(tempo=120, beat=10.0, playing=True)  # a jump of several beats
+    before = sent.count(b"\xf8")
+    for step in range(400, 410):
+        follower.poll(send, now=step * 0.01)
+    assert follower.corrections == 2 and sent.count(b"\xf8") - before < 8  # no burst of catch-up ticks
