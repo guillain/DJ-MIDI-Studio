@@ -110,6 +110,18 @@ these sources instead, then follow the same steps:
 The ticks follow the source's beat: when the sound or the taps move, the clock
 moves back onto them (beyond 2 % of a beat), so your gear stays on the beat.
 
+### Sync Console
+
+**Tests → Sync Console...** shows everything that keeps time against the beat
+your Clock routes follow, refreshed four times a second: the reference and its
+tempo, each Clock route sent, each MIDI Clock heard on an input (tempo, how far
+its ticks are from the reference, how even they are), the click, and a
+machine's sound. A machine that only receives the clock sends nothing back:
+plug its audio into an input, pick it in `Machine's sound` and click
+`Listen to this machine` to see how many milliseconds it is ahead or behind.
+`Aligned` means within 0.1 BPM and 5 ms; `Close: check by ear` up to 1 BPM
+and 15 ms.
+
 ### A click on the beat
 
 Tick `Click on the beat` and pick an audio output (headphones, a mixer
