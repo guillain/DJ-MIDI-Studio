@@ -4137,6 +4137,18 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Votre musique : tags, tonalités, playlists et le set que vous allez jouer.</translation>
     </message>
     <message>
+        <source>ready for the live ★</source>
+        <translation>prêt pour le live ★</translation>
+    </message>
+    <message>
+        <source>next: {step}</source>
+        <translation>prochaine étape : {step}</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;{device}&lt;/b&gt; {dots} {done}/{total} · {what}</source>
+        <translation>&lt;b&gt;{device}&lt;/b&gt; {dots} {done}/{total} · {what}</translation>
+    </message>
+    <message>
         <source>&lt;b&gt;{device}&lt;/b&gt;: {what}</source>
         <translation>&lt;b&gt;{device}&lt;/b&gt; : {what}</translation>
     </message>
@@ -13457,6 +13469,22 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>No controller is plugged in. Plug one in, then check again.</source>
         <translation>Aucun contrôleur n&apos;est branché. Branchez-en un, puis vérifiez à nouveau.</translation>
+    </message>
+    <message>
+        <source>teach the app its controls</source>
+        <translation>apprendre ses commandes à l&apos;app</translation>
+    </message>
+    <message>
+        <source>check every control</source>
+        <translation>vérifier chaque commande</translation>
+    </message>
+    <message>
+        <source>find its lights</source>
+        <translation>trouver ses lumières</translation>
+    </message>
+    <message>
+        <source>design its light scene</source>
+        <translation>dessiner sa scène de lumières</translation>
     </message>
 </context>
 <context>
