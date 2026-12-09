@@ -967,6 +967,14 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self._command_palette_action.setToolTip(self.tr("Search every action, tab, mapping function and library track"))
         self._command_palette_action.triggered.connect(lambda _checked=False: self.open_command_palette())
         view_menu.addAction(self._command_palette_action)
+        # The whole rig at a glance while playing: master, machines, clocks, catch-up buttons.
+        self._live_dashboard_action = QAction(self.tr("Live Dashboard..."), self)
+        self._live_dashboard_action.setShortcut(QKeySequence("Ctrl+Shift+L"))
+        self._live_dashboard_action.setToolTip(
+            self.tr("Who is master, whether every machine follows its tempo and beat, with catch-up buttons")
+        )
+        self._live_dashboard_action.triggered.connect(lambda _checked=False: self.open_live_dashboard())
+        view_menu.addAction(self._live_dashboard_action)
         view_menu.addSeparator()
         self._helpful_notes_action = QAction(self.tr("Helpful Notes..."), self)
         self._helpful_notes_action.triggered.connect(self._show_helpful_notes)
@@ -1177,6 +1185,20 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         )
         self._report_problem_action.triggered.connect(self._on_report_problem)
         help_menu.addAction(self._report_problem_action)
+
+    def open_live_dashboard(self):
+        """View → Live Dashboard (non-modal; brought to the front when already open)."""
+        from djmidi.gui.live_dashboard import LiveDashboard
+
+        dashboard = getattr(self, "_live_dashboard", None)
+        if dashboard is None:
+            dashboard = LiveDashboard(self.midi_routing_view, parent=self)
+            dashboard.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+            dashboard.destroyed.connect(lambda _obj=None: setattr(self, "_live_dashboard", None))
+            self._live_dashboard = dashboard
+        dashboard.show()
+        dashboard.raise_()
+        return dashboard
 
     def open_sync_console(self):
         """Tests → Sync Console: every clock against the beat the Clock routes follow (non-modal)."""

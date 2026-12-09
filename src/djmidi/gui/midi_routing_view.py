@@ -620,6 +620,36 @@ class MidiRoutingView(QWidget):
             return None
         return follower.source_port_id, follower.provider
 
+    def master(self, now: float | None = None):
+        """The master the Clock routes follow, as `live_overview.Master`, or None without a route."""
+        from djmidi.live_overview import Master
+
+        found = self.clock_reference()
+        if found is None:
+            return None
+        name, provider = found
+        now = time.monotonic() if now is None else now
+        try:
+            state = provider.state_at(now)
+        except Exception:  # noqa: BLE001 - a source gone away
+            return None
+        inner = provider.provider if isinstance(provider, SharedProvider) else provider
+        peers = None
+        if isinstance(inner, AutoSource):  # its description already says Link and its apps
+            name = inner.describe(now, lambda text: QCoreApplication.translate("TempoSource", text))
+        elif self._shared_link is not None:
+            try:
+                peers = self._shared_link.num_peers()
+            except Exception:  # noqa: BLE001
+                peers = None
+        return Master(name, state.tempo, state.beat, peers)
+
+    def start_or_stop_clock(self) -> None:
+        """The Live dashboard's big button: same as Start the clock on the next bar / Stop the clock."""
+        if not self._routing_session.running and self._link_followers:
+            self._toggle_routing()
+        self._toggle_clock_start()
+
     @property
     def clock_routes(self) -> list:
         return list(self._link_followers)

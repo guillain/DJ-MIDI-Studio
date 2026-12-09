@@ -1,0 +1,327 @@
+"""Live → Live Dashboard: the whole rig at a glance, with catch-up buttons.
+
+Who is master, its tempo and where it is in the bar; each machine the app
+drives (its Clock route: sending, waiting for its bar, its beat, catch-up
+buttons); each MIDI Clock heard (a machine keeping its own time); each
+controller heard lately. One status line on top says whether everything
+follows the master, and if not, what to fix first.
+
+Catch-up, per machine, for when the sync slips: one clock tick earlier or
+later (`LinkClockFollower.nudge`), or start it again on the master's next 1
+(`resync`). The master's own tempo is never changed here: Serato keeps it.
+"""
+
+from __future__ import annotations
+
+import logging
+import math
+import time
+from collections.abc import Callable
+
+from PySide6.QtCore import QTimer
+from PySide6.QtWidgets import (
+    QDialog,
+    QFrame,
+    QGridLayout,
+    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QScrollArea,
+    QVBoxLayout,
+    QWidget,
+)
+
+from djmidi import live_overview, sync_check
+from djmidi.ableton_link import BEATS_PER_BAR
+from djmidi.gui.theme import colors as theme_colors
+from djmidi.gui.translation import translator
+from djmidi.gui.window_size import fit_to_screen, keep_wrapped_text_visible
+
+_LOGGER = logging.getLogger(__name__)
+POLL_MS = 2
+REFRESH_MS = 100
+STATE_COLOURS = {sync_check.OK: "#16803c", sync_check.CHECK: "#b26a00", sync_check.OFF: "#b00020"}
+
+
+def beat_dots(beat_in_bar: int | None) -> str:
+    """"● ○ ○ ○" with the beat lit; dim dots when unknown."""
+    if beat_in_bar is None:
+        return " ".join("·" for _ in range(BEATS_PER_BAR))
+    return " ".join("●" if n == beat_in_bar else "○" for n in range(1, BEATS_PER_BAR + 1))
+
+
+class LiveDashboard(QDialog):
+    def __init__(
+        self,
+        routing,
+        *,
+        inputs: Callable[[], list[str]] | None = None,
+        open_input: Callable[[str], object] | None = None,
+        now: Callable[[], float] = time.monotonic,
+        parent=None,
+    ) -> None:
+        super().__init__(parent)
+        self.setWindowTitle(self.tr("Live Dashboard"))
+        self.routing = routing
+        self._now = now
+        self._overview_tr = translator("LiveOverview")
+        self._seen: dict[str, float] = {}  # controller port -> last event time
+        self.meters: dict[str, sync_check.ClockMeter] = {}
+        if inputs is None or open_input is None:
+            from djmidi.midi_io import PolledInput, list_input_ports
+
+            inputs, open_input = list_input_ports, PolledInput
+        self._ports: dict[str, object] = {}
+        for name in inputs():
+            try:
+                self._ports[name] = open_input(name)
+            except Exception:
+                _LOGGER.info("Live dashboard cannot read %s", name, exc_info=True)
+
+        self.status_label = QLabel()
+        self.status_label.setWordWrap(True)
+        self.master_name = QLabel()
+        self.master_name.setWordWrap(True)
+        self.master_tempo = QLabel()
+        self.master_beat = QLabel()
+        self.start_button = QPushButton()
+        self.start_button.setToolTip(self.tr("Start every machine on the master's next bar, or stop them"))
+        self.start_button.clicked.connect(lambda: (self.routing.start_or_stop_clock(), self.refresh()))
+        self.tap_button = QPushButton(self.tr("Tap"))
+        self.tap_button.setToolTip(self.tr("Tap the tempo when no Link and no sound give it"))
+        self.tap_button.clicked.connect(self.routing.tap)
+        master_box = QGroupBox(self.tr("Master"))
+        master_layout = QGridLayout(master_box)
+        master_layout.addWidget(self.master_name, 0, 0, 1, 3)
+        master_layout.addWidget(self.master_tempo, 1, 0)
+        master_layout.addWidget(self.master_beat, 1, 1)
+        buttons = QHBoxLayout()
+        buttons.addWidget(self.start_button)
+        buttons.addWidget(self.tap_button)
+        master_layout.addLayout(buttons, 1, 2)
+
+        self.routes_box = QGroupBox(self.tr("Machines the app drives"))
+        self.routes_grid = QGridLayout(self.routes_box)
+        self.clocks_box = QGroupBox(self.tr("Clocks heard (machines keeping their own time)"))
+        self.clocks_grid = QGridLayout(self.clocks_box)
+        self.controllers_box = QGroupBox(self.tr("Controllers"))
+        self.controllers_grid = QGridLayout(self.controllers_box)
+        self._route_widgets: dict[str, dict[str, QWidget]] = {}
+        self._route_keys: list[str] = []
+        self._clock_keys: list[str] = []
+        self._controller_keys: list[str] = []
+
+        page = QWidget()
+        column = QVBoxLayout(page)
+        column.addWidget(self.status_label)
+        column.addWidget(master_box)
+        column.addWidget(self.routes_box)
+        column.addWidget(self.clocks_box)
+        column.addWidget(self.controllers_box)
+        column.addStretch(1)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setWidget(page)
+        layout = QVBoxLayout(self)
+        layout.addWidget(scroll)
+        self._style()
+        self._poll_timer = QTimer(self, interval=POLL_MS, timeout=self.poll)
+        self._refresh_timer = QTimer(self, interval=REFRESH_MS, timeout=self.refresh)
+        self._poll_timer.start()
+        self._refresh_timer.start()
+        keep_wrapped_text_visible(self)
+        fit_to_screen(self, 900, 700)
+        self.refresh()
+
+    def _style(self) -> None:
+        big = self.master_tempo.font()
+        big.setPointSize(big.pointSize() * 3)
+        big.setBold(True)
+        self.master_tempo.setFont(big)
+        dots = self.master_beat.font()
+        dots.setPointSize(dots.pointSize() * 2)
+        self.master_beat.setFont(dots)
+        status = self.status_label.font()
+        status.setPointSize(int(status.pointSize() * 1.4))
+        status.setBold(True)
+        self.status_label.setFont(status)
+
+    # -- what comes in ---------------------------------------------------------------
+
+    def feed_event(self, event) -> None:
+        """Every live event (never consumed): a controller heard."""
+        if getattr(event, "direction", "in") == "in" and getattr(event, "port", ""):
+            self._seen[event.port] = self._now()
+
+    def poll(self) -> None:
+        for name, port in self._ports.items():
+            for message in port.iter_pending():
+                if message.type != "clock":
+                    continue
+                at = self._now()
+                master = self.routing.master(at)
+                meter = self.meters.setdefault(name, sync_check.ClockMeter())
+                meter.tick(at, master.beat if master else None, master.tempo if master else None)
+
+    # -- the picture ---------------------------------------------------------------------
+
+    def overview(self) -> live_overview.Overview:
+        now = self._now()
+        master = self.routing.master(now)
+        view = live_overview.Overview(master)
+        view.routes = [live_overview.route_line(f, now) for f in self.routing.clock_routes]
+        for port, meter in self.meters.items():
+            reading = meter.reading()
+            if reading is not None and now - meter.last_tick <= 2.0:
+                view.clocks.append(live_overview.heard_clock(port, reading, master))
+        view.controllers = [
+            live_overview.ControllerLine(port, now - seen)
+            for port, seen in sorted(self._seen.items())
+            if port not in self.meters
+        ]
+        return view
+
+    def refresh(self) -> None:
+        view = self.overview()
+        state, reason = live_overview.status(view, self._overview_tr)
+        colour = STATE_COLOURS.get(state, theme_colors()["disabled_text"])
+        self.status_label.setText(reason)
+        self.status_label.setStyleSheet(
+            f"color: {theme_colors()['text']}; border-left: 10px solid {colour}; padding: 10px;"
+            f" background: {theme_colors()['header_bg']};"
+        )
+        master = view.master
+        if master is None:
+            self.master_name.setText(self.tr("No master yet"))
+            self.master_tempo.setText("—")
+            self.master_beat.setText(beat_dots(None))
+        else:
+            peers = (
+                self.tr(" · {count} Link app(s)").format(count=master.peers) if master.peers is not None else ""
+            )
+            self.master_name.setText(master.name + peers)
+            self.master_tempo.setText(self.tr("{tempo:.1f} BPM").format(tempo=master.tempo))
+            self.master_beat.setText(beat_dots(master.beat_in_bar))
+        started = any(route.started or route.waiting for route in view.routes)
+        self.start_button.setText(self.tr("■ Stop the clock") if started else self.tr("▶ Start on the next bar"))
+        self.start_button.setEnabled(bool(view.routes))
+        self._show_routes(view.routes)
+        self._show_clocks(view.clocks)
+        self._show_controllers(view.controllers)
+
+    def _show_routes(self, routes: list[live_overview.RouteLine]) -> None:
+        keys = [route.name for route in routes]
+        if keys != self._route_keys:
+            _clear(self.routes_grid)
+            self._route_widgets = {}
+            self._route_keys = keys
+            followers = list(self.routing.clock_routes)
+            for row, (route, follower) in enumerate(zip(routes, followers, strict=False)):
+                widgets = {
+                    "light": QLabel("●"),
+                    "name": QLabel(route.name),
+                    "beat": QLabel(),
+                    "offset": QLabel(),
+                }
+                earlier = QPushButton(self.tr("◀ Tick"))
+                earlier.setToolTip(self.tr("This machine one clock tick later (it plays ahead of the beat)"))
+                earlier.clicked.connect(lambda _c=False, f=follower: (f.nudge(-1), self.refresh()))
+                later = QPushButton(self.tr("Tick ▶"))
+                later.setToolTip(self.tr("This machine one clock tick earlier (it plays behind the beat)"))
+                later.clicked.connect(lambda _c=False, f=follower: (f.nudge(1), self.refresh()))
+                again = QPushButton(self.tr("↻ Back on the 1"))
+                again.setToolTip(self.tr("Stop this machine and start it again on the master's next bar"))
+                again.clicked.connect(lambda _c=False, f=follower: (f.resync(), self.refresh()))
+                for column, widget in enumerate(
+                    (widgets["light"], widgets["name"], widgets["beat"], widgets["offset"], earlier, later, again)
+                ):
+                    self.routes_grid.addWidget(widget, row, column)
+                self.routes_grid.setColumnStretch(1, 1)
+                self._route_widgets[route.name] = widgets
+        if not routes:
+            if not self.routes_grid.count():
+                self.routes_grid.addWidget(QLabel(self.tr("No Clock route yet: add one in MIDI Clock.")), 0, 0)
+            return
+        for route in routes:
+            widgets = self._route_widgets.get(route.name)
+            if widgets is None:
+                continue
+            if route.sending:
+                colour, tip = STATE_COLOURS[sync_check.OK], self.tr("Sending the clock")
+            elif route.waiting:
+                colour, tip = STATE_COLOURS[sync_check.CHECK], self.tr("Starts on the next bar")
+            else:
+                colour, tip = theme_colors()["disabled_text"], self.tr("Stopped")
+            widgets["light"].setStyleSheet(f"color: {colour}; font-size: 18px;")
+            widgets["light"].setToolTip(tip)
+            widgets["beat"].setText(beat_dots(route.beat_in_bar))
+            widgets["offset"].setText(
+                self.tr("{ticks:+d} tick(s)").format(ticks=route.offset_ticks) if route.offset_ticks else ""
+            )
+
+    def _show_clocks(self, clocks: list[live_overview.HeardClock]) -> None:
+        keys = [f"{c.port}|{c.state}|{c.tempo:.1f}|{c.offset_ms:.0f}" for c in clocks]
+        if keys == self._clock_keys:
+            return
+        self._clock_keys = keys
+        _clear(self.clocks_grid)
+        if not clocks:
+            self.clocks_grid.addWidget(QLabel(self.tr("None: every machine follows the master.")), 0, 0)
+            return
+        verdicts = translator("SyncCheck")
+        for row, clock in enumerate(clocks):
+            colour = STATE_COLOURS.get(clock.state, theme_colors()["disabled_text"])
+            light = QLabel("●")
+            light.setStyleSheet(f"color: {colour}; font-size: 18px;")
+            self.clocks_grid.setColumnStretch(1, 1)
+            for column, widget in enumerate(
+                (
+                    light,
+                    QLabel(clock.port),
+                    QLabel(self.tr("{tempo:.1f} BPM").format(tempo=clock.tempo)),
+                    QLabel("" if math.isnan(clock.offset_ms) else self.tr("{ms:+.1f} ms").format(ms=clock.offset_ms)),
+                    QLabel(verdicts(sync_check.VERDICT_TEXT[clock.state])),
+                )
+            ):
+                self.clocks_grid.addWidget(widget, row, column)
+
+    def _show_controllers(self, controllers: list[live_overview.ControllerLine]) -> None:
+        keys = [f"{c.port}|{c.active}" for c in controllers]
+        if keys == self._controller_keys:
+            return
+        self._controller_keys = keys
+        _clear(self.controllers_grid)
+        if not controllers:
+            self.controllers_grid.addWidget(QLabel(self.tr("Touch a controller and it shows here.")), 0, 0)
+            return
+        for row, controller in enumerate(controllers):
+            colour = STATE_COLOURS[sync_check.OK] if controller.active else theme_colors()["disabled_text"]
+            light = QLabel("●")
+            light.setStyleSheet(f"color: {colour}; font-size: 18px;")
+            state = self.tr("Playing") if controller.active else self.tr("Idle")
+            self.controllers_grid.setColumnStretch(1, 1)
+            for column, widget in enumerate((light, QLabel(controller.port), QLabel(state))):
+                self.controllers_grid.addWidget(widget, row, column)
+
+    def done(self, result: int) -> None:
+        self._poll_timer.stop()
+        self._refresh_timer.stop()
+        for port in self._ports.values():
+            try:
+                port.close()
+            except Exception:
+                _LOGGER.debug("Closing a dashboard port failed", exc_info=True)
+        self._ports.clear()
+        super().done(result)
+
+
+def _clear(grid: QGridLayout) -> None:
+    while grid.count():
+        item = grid.takeAt(0)
+        if item.widget() is not None:
+            item.widget().deleteLater()
+
+
+__all__ = ["LiveDashboard", "beat_dots"]

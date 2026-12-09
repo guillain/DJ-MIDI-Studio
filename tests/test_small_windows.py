@@ -376,6 +376,21 @@ def _colour_chart():
     return ColourChartDialog("Behringer CMD LC-1", grid, ["CMD LC-1"], sender=lambda **_k: None)
 
 
+def _live_dashboard():
+    from types import SimpleNamespace
+
+    from djmidi.gui.live_dashboard import LiveDashboard
+    from djmidi.live_overview import Master
+
+    routing = SimpleNamespace(
+        master=lambda now: Master("Ableton Link", 128.0, now * 2.0, 2),
+        clock_routes=[],
+        start_or_stop_clock=lambda: None,
+        tap=lambda: None,
+    )
+    return LiveDashboard(routing, inputs=list, open_input=lambda _n: None)
+
+
 def _sync_console():
     from djmidi.gui.sync_console_dialog import SyncConsoleDialog
 
@@ -577,6 +592,7 @@ WINDOWS = {
     "colour chart": _colour_chart,
     "ring finder": _ring_finder,
     "sync console": _sync_console,
+    "live dashboard": _live_dashboard,
     "duplicates": _duplicates,
     "health report": _health,
     "bulk tags": _bulk_tags,

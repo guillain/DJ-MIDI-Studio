@@ -47,6 +47,8 @@ class LiveMidiMixin:
     def _on_live_midi_event(self, event: MidiEvent) -> None:
         if event.direction == "in" and event.port in self._record_shared_ports:
             self._record_events.append(event)
+        if (dashboard := getattr(self, "_live_dashboard", None)) is not None:
+            dashboard.feed_event(event)  # a controller heard (never consumed)
         # An active MIDI Learn consumes the press it learns; the layouts still
         # react to it below like any other live hit. Otherwise a press bound
         # to a macro (issue #252) plays it -- never while the macro editor is
