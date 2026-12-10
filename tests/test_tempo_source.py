@@ -100,3 +100,16 @@ def test_auto_takes_link_first_then_the_sound_then_taps_and_keeps_counting():
     for step in range(60, 300):
         follower.poll(lambda _d, message: sent.append(message.data), now=step * 0.01)
     assert sent[0] == b"\xfa" and sent.count(b"\xf8") > 40  # MIDI Clock from the auto source
+
+
+def test_the_tempo_you_set_keeps_the_beat_when_it_changes():
+    from djmidi.tempo_source import SetTempoSource
+
+    source = SetTempoSource(120.0, now=lambda: 0.0)
+    assert source.ready(0.0) and source.state_at(1.0).beat == 2.0
+    source.set_tempo(60.0, now=1.0)  # beat 2 stays beat 2
+    assert source.state_at(1.0).beat == 2.0 and source.state_at(2.0).beat == 3.0
+    source.restart_bar(now=2.0)
+    assert source.state_at(2.0).beat == 0.0
+    source.set_tempo(999.0, now=2.0)
+    assert source.tempo == 300.0
