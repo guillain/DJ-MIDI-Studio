@@ -21,6 +21,13 @@
 
 ## The Tests menu
 
+**Start with `Tests → Test Center...`** (Ctrl+Shift+T, ⌘⇧T on a Mac). On top,
+*Next for your rig* lists what your plugged-in gear still needs (a controller
+never checked, lights never probed…), one button each. Below, every test as a
+card, grouped by what you want to know: **My controllers**, **My DJ software**,
+**My live**. `Live Dashboard...` sits right under it; every other tool is one
+submenu away in `All Tests and Tools`.
+
 | Entry | What it does |
 | --- | --- |
 | **Hardware Scenarios…** | The checklist below: each scenario's steps, a capture, pass / fail and a report |

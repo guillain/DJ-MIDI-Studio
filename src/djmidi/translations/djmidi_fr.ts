@@ -187,6 +187,18 @@
         <translation>Macros</translation>
     </message>
     <message>
+        <source>Design how the controller lights up: click a control or press it on your controller, choose its light, then send or save.</source>
+        <translation>Dessinez comment le contrôleur s&apos;allume : cliquez sur une commande ou appuyez dessus sur votre contrôleur, choisissez sa lumière, puis envoyez ou enregistrez.</translation>
+    </message>
+    <message>
+        <source>Make one control act as another: click or press the control to change, then the one it should become.</source>
+        <translation>Faites qu&apos;une commande agisse comme une autre : cliquez ou appuyez sur la commande à changer, puis sur celle qu&apos;elle doit devenir.</translation>
+    </message>
+    <message>
+        <source>Build a macro by clicking the photo or pressing your controller: every click or press adds a step.</source>
+        <translation>Construisez une macro en cliquant sur la photo ou en appuyant sur votre contrôleur : chaque clic ou appui ajoute une étape.</translation>
+    </message>
+    <message>
         <source>Loaded the {scene} sync set: {count} LED(s) set.</source>
         <translation>Jeu de synchro {scene} chargé : {count} LED définie(s).</translation>
     </message>
@@ -259,6 +271,14 @@
         <translation>Mode de pad ou SHIFT choisi : cliquez maintenant sur le contrôle cible.</translation>
     </message>
     <message>
+        <source>Step added from your controller: {control}.</source>
+        <translation>Étape ajoutée depuis votre contrôleur : {control}.</translation>
+    </message>
+    <message>
+        <source>{control} picked from your controller: choose its light.</source>
+        <translation>{control} choisi depuis votre contrôleur : choisissez sa lumière.</translation>
+    </message>
+    <message>
         <source>Not saved yet: click Save the scene to keep it.</source>
         <translation>Pas encore enregistré : cliquez sur Enregistrer la scène pour la garder.</translation>
     </message>
@@ -281,18 +301,6 @@
     <message>
         <source>Click a control on the photo, then choose its light: on, off or a value.</source>
         <translation>Cliquez sur un contrôle de la photo, puis choisissez sa lumière : allumée, éteinte ou une valeur.</translation>
-    </message>
-    <message>
-        <source>Design how the controller lights up: click a control, choose its light, then send or save.</source>
-        <translation>Dessinez comment le contrôleur s&apos;allume : cliquez sur un contrôle, choisissez sa lumière, puis envoyez ou enregistrez.</translation>
-    </message>
-    <message>
-        <source>Make one control act as another: click the control to change, then the one it should become.</source>
-        <translation>Faites agir un contrôle comme un autre : cliquez sur le contrôle à changer, puis sur celui qu&apos;il doit devenir.</translation>
-    </message>
-    <message>
-        <source>Build a macro by clicking the photo: every click adds a step.</source>
-        <translation>Construisez une macro en cliquant sur la photo : chaque clic ajoute une étape.</translation>
     </message>
     <message>
         <source>Light scenes</source>
@@ -6045,8 +6053,32 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>&amp;Signaler un problème...</translation>
     </message>
     <message>
+        <source>My controllers</source>
+        <translation>Mes contrôleurs</translation>
+    </message>
+    <message>
+        <source>My DJ software</source>
+        <translation>Mon logiciel DJ</translation>
+    </message>
+    <message>
+        <source>My live</source>
+        <translation>Mon live</translation>
+    </message>
+    <message>
         <source>&amp;Tests</source>
         <translation>&amp;Tests</translation>
+    </message>
+    <message>
+        <source>Test &amp;Center...</source>
+        <translation>&amp;Centre de tests...</translation>
+    </message>
+    <message>
+        <source>Every test in one place, and what your plugged-in gear still needs</source>
+        <translation>Tous les tests au même endroit, et ce qu&apos;il manque encore à votre matériel branché</translation>
+    </message>
+    <message>
+        <source>&amp;All Tests and Tools</source>
+        <translation>&amp;Tous les tests et outils</translation>
     </message>
     <message>
         <source>&amp;Hardware Scenarios...</source>
@@ -14570,6 +14602,33 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Waiting for a beat: play some music or tap the tempo</source>
         <translation>En attente d&apos;un temps : lancez de la musique ou tapez le tempo</translation>
+    </message>
+</context>
+<context>
+    <name>TestCenter</name>
+    <message>
+        <source>Test Center</source>
+        <translation>Centre de tests</translation>
+    </message>
+    <message>
+        <source>Everything to check your gear, your DJ software and your live set. Start with the first card.</source>
+        <translation>Tout pour vérifier votre matériel, votre logiciel DJ et votre live. Commencez par la première carte.</translation>
+    </message>
+    <message>
+        <source>Next for your rig</source>
+        <translation>Prochaine étape pour votre installation</translation>
+    </message>
+    <message>
+        <source>✓ Nothing waiting: your plugged-in gear is checked.</source>
+        <translation>✓ Rien en attente : votre matériel branché est vérifié.</translation>
+    </message>
+    <message>
+        <source>{device}: {what}</source>
+        <translation>{device} : {what}</translation>
+    </message>
+    <message>
+        <source>and {count} more after these.</source>
+        <translation>et {count} autre(s) ensuite.</translation>
     </message>
 </context>
 <context>
