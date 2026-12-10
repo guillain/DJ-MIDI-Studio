@@ -116,6 +116,47 @@ class StartupReport:
         ]
 
 
+# A controller's path to the live, step by step (the startup check's items say which are left).
+JOURNEY_STEPS = ("known", "never_checked", "leds", "no_scene")
+JOURNEY_TEXTS = {
+    "known": QT_TRANSLATE_NOOP("StartupCheck", "teach the app its controls"),
+    "never_checked": QT_TRANSLATE_NOOP("StartupCheck", "check every control"),
+    "leds": QT_TRANSLATE_NOOP("StartupCheck", "find its lights"),
+    "no_scene": QT_TRANSLATE_NOOP("StartupCheck", "design its light scene"),
+}
+
+
+@dataclass(frozen=True)
+class Journey:
+    device: str
+    done: int  # steps done out of len(JOURNEY_STEPS)
+    next_item: StartupItem | None  # the next step's item (its action), None when ready
+
+    @property
+    def total(self) -> int:
+        return len(JOURNEY_STEPS)
+
+    @property
+    def ready(self) -> bool:
+        return self.done == self.total
+
+
+def journeys(report: StartupReport) -> list[Journey]:
+    """Each plugged-in device's progress: known, checked, lights found, light scene designed."""
+    found = []
+    for device in report.devices:
+        items = [item for item in report.items if item.device == device and item.status != OK]
+        left = [item for item in items if item.text_key in ("unknown", *JOURNEY_STEPS[1:])]
+        if any(item.text_key == "unknown" for item in left):
+            done = 0
+        else:
+            done = len(JOURNEY_STEPS) - len(left)
+        order = {key: index for index, key in enumerate(("unknown", *JOURNEY_STEPS[1:]))}
+        next_item = min(left, key=lambda item: order[item.text_key]) if left else None
+        found.append(Journey(device, done, next_item))
+    return found
+
+
 def is_own_or_loopback(port: str) -> bool:
     return bool(_OWN_OR_LOOPBACK.match(port.strip()))
 

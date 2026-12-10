@@ -491,6 +491,10 @@ class IntroductionView(QWidget):
         self.setup_devices.setWordWrap(True)
         text.addWidget(self.setup_headline)
         text.addWidget(self.setup_devices)
+        # Each plugged-in controller's path to the live: ●●○○ 2 of 4, the next step's button.
+        self.setup_journeys = QVBoxLayout()
+        self.setup_journeys.setSpacing(4)
+        text.addLayout(self.setup_journeys)
         # What needs the DJ, right here with its button (no popup to open).
         self.setup_steps = QVBoxLayout()
         self.setup_steps.setSpacing(4)
@@ -523,6 +527,47 @@ class IntroductionView(QWidget):
         return card
 
     MAX_STEPS = 3
+
+    def set_journeys(self, journeys: list) -> None:
+        """One line per plugged-in device (startup_check.Journey): its progress dots, how far it is, and
+        the next step's button, or a ready mark."""
+        from djmidi.gui.startup_check_dialog import action_label
+        from djmidi.gui.translation import translator
+        from djmidi.startup_check import JOURNEY_STEPS, JOURNEY_TEXTS
+
+        while self.setup_journeys.count():
+            widget = self.setup_journeys.takeAt(0).widget()
+            if widget is not None:
+                widget.hide()
+                widget.deleteLater()
+        translate = translator("StartupCheck")
+        self.journey_rows: dict[str, QLabel] = {}
+        for journey in journeys:
+            row = QWidget()
+            row_layout = QHBoxLayout(row)
+            row_layout.setContentsMargins(0, 0, 0, 0)
+            dots = "●" * journey.done + "○" * (journey.total - journey.done)
+            if journey.ready:
+                what = self.tr("ready for the live ★")
+            else:
+                step = JOURNEY_STEPS[0] if journey.done == 0 else JOURNEY_STEPS[journey.done]
+                if journey.next_item is not None and journey.next_item.text_key in JOURNEY_TEXTS:
+                    step = journey.next_item.text_key
+                what = self.tr("next: {step}").format(step=translate(JOURNEY_TEXTS[step]))
+            label = QLabel(
+                self.tr("<b>{device}</b> {dots} {done}/{total} · {what}").format(
+                    device=journey.device, dots=dots, done=journey.done, total=journey.total, what=what
+                )
+            )
+            label.setWordWrap(True)
+            row_layout.addWidget(label, 1)
+            if journey.next_item is not None and journey.next_item.action is not None:
+                button = QPushButton(action_label(journey.next_item))
+                button.setProperty("chip", True)
+                button.clicked.connect(lambda _c=False, it=journey.next_item: self.setupActionRequested.emit(it))
+                row_layout.addWidget(button, 0, Qt.AlignmentFlag.AlignTop)
+            self.setup_journeys.addWidget(row)
+            self.journey_rows[journey.device] = label
 
     def set_setup_steps(self, items: list, software: list) -> None:
         """The first things that need the DJ, each with its button, and the

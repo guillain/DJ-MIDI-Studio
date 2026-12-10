@@ -289,7 +289,7 @@ drive its LEDs; else `simulates` → imitate its presses). `scene.py`: LED state
 in place), `scene_coverage`. Rings of LEDs stay raw Control Changes in a scene (`Scene.ring_value`/`set_ring`), edited in the Atelier's Rings of LEDs box (light scene mode, shown only when `led_data.rings` has some). `remap.py`: remap rules from two features. `macro_edit.py`: macro steps from clicks (main or toggle `alternate_steps`, wait steps via `wait_step_for`).
 The Atelier tab: scene designer (drafts per controller and scene, Save all / Send all; **Send to DJ software**
 plays `Scene.software_taps` — a tap per lit button — to a non-controller port, never falling back to the controller), Remap tab over MIDI
-Routing routes, Macros tab (clicks add steps; the scene's LED box hides). `gui/photo_picker.PhotoPicker` is the
+Routing routes, Macros tab (clicks add steps; the scene's LED box hides). A press on the real controller while the Studio is shown (`AtelierView.feed_event`, in `_on_live_midi_event`'s chain after the Designer; `ensure_listening` on show) = a click on its photo (`press_feature`: scene pick, remap target, macro step). `gui/photo_picker.PhotoPicker` is the
 shared click state machine (SHIFT, pad mode per side). Real LED probing and the Pioneer colour table are still
 unverified on hardware; function assignment can now use the known tags (`function_names`, #194).
 
@@ -366,7 +366,7 @@ surgical and logged. Qt-free modules; the tab is a thin view over `library/works
 - **Startup check** (golden rule): Qt-free `startup_check.check_startup` (ports vs catalog, captures, LED data, sync
   sets, macro ports; statuses ok/todo/blocking, one action per item, stable ids) → `gui/startup_check_dialog.py`
   (cards per device). Opens at startup instead of Helpful Notes when a non-dismissed item needs the DJ
-  (`ui/startup_check_dismissed`, `ui/startup_check_show`); `MainWindow._on_startup_action` opens the matching tool.
+  (`ui/startup_check_dismissed`, `ui/startup_check_show`); `MainWindow._on_startup_action` opens the matching tool. `startup_check.journeys(report)` = a `Journey` per device (known / checked / lights / scene, `next_item`) → the Dashboard's Your setup card (`IntroductionView.set_journeys`: ●●○○ 2/4, the next step's button; the step list below keeps the rest).
   Macro triggers bound in the controller's Serato XML (files named after it, `serato_files_for`, read-only) get
   **Move to <free pad>** (same pad mode, `free_pad`; `MainWindow.move_macro_trigger`). `watch_plugged_devices` (3 s,
   real app) re-checks when an input appears and opens only for items not shown yet.
@@ -458,7 +458,7 @@ surgical and logged. Qt-free modules; the tab is a thin view over `library/works
   `first_run.py`, `hardware_session.py` (checklist of hardware-only checks, Help menu), `problem_report.py` and
   `catalog/community.py` (pre-filled GitHub issues, nothing sent by the app), `update_check.py` (silent offline,
   never downloads), `startup_timing.py`, `midi_export.py` (Live Monitor log as SMF).
-- **Tests menu** (between Macros and Help, `MainWindow._build_tests_menu`): Hardware Scenarios (`hardware_session.CHECKS`, each
+- **Tests menu** (between Macros and Help, `MainWindow._build_tests_menu`): Test Center first (`gui/test_center.TestCenter`: startup-check items still needing the DJ on top, then the menu's own actions as cards grouped My controllers / My DJ software / My live; `MainWindow.open_test_center`), Live Dashboard, then the submenu `All Tests and Tools` (`_all_tests_menu`) with: Hardware Scenarios (`hardware_session.CHECKS`, each
   `Check.tool` → a button → `MainWindow.open_test_tool`), Check a Controller, Serato MIDI Learn (Qt-free `serato_learn.STEPS`
   → `gui/serato_learn_dialog.py`: countdown, one note on the IAC bus, its echo via the Live Monitor), Check a Serato Export
   (Qt-free `serato_check.CHECKS` → `gui/serato_check_dialog.py`: a `serato_export` test preset written as `djmidi-check.xml` into

@@ -311,3 +311,39 @@ def test_probe_its_lights_opens_the_light_check_of_that_controller(monkeypatch):
     dialog = window._profile_check_dialog
     assert dialog is not None and dialog.controller == "DDJ-XP2" and dialog.tabs.currentIndex() == 1
     dialog.close()
+
+
+def test_each_plugged_controller_has_a_journey_with_its_next_step():
+    from djmidi.startup_check import OK, TODO, StartupItem, StartupReport, journeys
+
+    report = StartupReport(
+        [
+            StartupItem("leds:DDJ-XP2", "DDJ-XP2", TODO, "leds", "leds", "DDJ-XP2"),
+            StartupItem("scene:DDJ-XP2", "DDJ-XP2", TODO, "no_scene", "scene", "DDJ-XP2"),
+            StartupItem("ready:CMD LC-1", "CMD LC-1", OK, "ready", None, "CMD LC-1"),
+            StartupItem("unknown:Mystery", "Mystery", TODO, "unknown", "learn"),
+        ],
+        ["DDJ-XP2", "CMD LC-1", "Mystery"],
+    )
+    xp2, lc1, mystery = journeys(report)
+    assert (xp2.done, xp2.total, xp2.next_item.text_key) == (2, 4, "leds")  # known + checked: lights next
+    assert lc1.ready and lc1.next_item is None
+    assert mystery.done == 0 and mystery.next_item.text_key == "unknown"
+
+
+def test_the_home_page_shows_each_journey():
+    from PySide6.QtWidgets import QPushButton
+
+    from djmidi.gui.introduction_view import IntroductionView
+    from djmidi.startup_check import TODO, Journey, StartupItem
+
+    view = IntroductionView()
+    item = StartupItem("leds:DDJ-XP2", "DDJ-XP2", TODO, "leds", "leds", "DDJ-XP2")
+    asked = []
+    view.setupActionRequested.connect(asked.append)
+    view.set_journeys([Journey("DDJ-XP2", 2, item), Journey("CMD LC-1", 4, None)])
+    assert "●●○○ 2/4 · next: find its lights" in view.journey_rows["DDJ-XP2"].text()
+    assert "ready for the live" in view.journey_rows["CMD LC-1"].text()
+    buttons = [view.setup_journeys.itemAt(i).widget().findChildren(QPushButton) for i in range(view.setup_journeys.count())]
+    buttons[0][0].click()
+    assert asked == [item]
