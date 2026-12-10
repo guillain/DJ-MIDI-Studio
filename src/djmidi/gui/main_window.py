@@ -1205,6 +1205,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
                 self.midi_routing_view,
                 decks_for=self._decks_for_port,
                 virtual_controllers=self._shared_controllers,
+                settings=self._layout_settings(),
                 parent=self,
             )
             dashboard.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)

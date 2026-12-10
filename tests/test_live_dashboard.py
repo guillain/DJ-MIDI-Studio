@@ -125,6 +125,47 @@ def test_the_dashboard_listens_to_one_machine_at_a_time():
     dashboard.close()
 
 
+def test_the_dashboard_remembers_each_machines_audio_input_between_sessions():
+    import numpy as np
+
+    from djmidi.gui.live_dashboard import LISTEN_INPUTS_KEY, LiveDashboard
+
+    follower = LinkClockFollower(["MIDI4x4 Midi Out 1"], _Link())
+    routing = SimpleNamespace(
+        master=lambda now: Master("Ableton Link", 120.0, now * 2.0, 2),
+        clock_routes=[follower],
+        start_or_stop_clock=lambda: None,
+        tap=lambda: None,
+    )
+
+    class Backend:
+        def inputs(self):
+            return ["Sound card in 1", "Sound card in 2"]
+
+        def open_input(self, _name):
+            return SimpleNamespace(read=lambda: np.zeros((0, 2), dtype=np.float32), close=lambda: None)
+
+    class Settings(dict):
+        def value(self, key, default=None):
+            return self.get(key, default)
+
+        def setValue(self, key, value):
+            self[key] = value
+
+    settings = Settings()
+    first = LiveDashboard(routing, inputs=list, open_input=lambda _n: None, audio_backend_factory=Backend, settings=settings)
+    assert first.listen("MIDI4x4 Midi Out 1", "Sound card in 2")
+    first.stop_listening()
+    first.close()
+    again = LiveDashboard(routing, inputs=list, open_input=lambda _n: None, audio_backend_factory=Backend, settings=settings)
+    assert again.listen_inputs == {"MIDI4x4 Midi Out 1": "Sound card in 2"}
+    again.close()
+    settings[LISTEN_INPUTS_KEY] = "not json"
+    broken = LiveDashboard(routing, inputs=list, open_input=lambda _n: None, audio_backend_factory=Backend, settings=settings)
+    assert broken.listen_inputs == {}
+    broken.close()
+
+
 def test_each_line_says_what_it_does_clock_bar_beat_channels_decks():
     from djmidi.gui.live_dashboard import LiveDashboard
 
