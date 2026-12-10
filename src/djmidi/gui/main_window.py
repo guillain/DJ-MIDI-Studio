@@ -1551,7 +1551,13 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             else self.tr("No controller plugged in: plug one in and the app takes it from there.")
         )
         self.introduction_view.set_setup_summary(headline, devices, status)
-        self.introduction_view.set_setup_steps(needing, self._find_dj_software())
+        journeys = startup_check.journeys(report)
+        self.introduction_view.set_journeys(journeys)
+        # The journeys already carry each device's next step: the list below keeps the rest.
+        next_ids = {j.next_item.id for j in journeys if j.next_item is not None}
+        self.introduction_view.set_setup_steps(
+            [item for item in needing if item.id not in next_ids], self._find_dj_software()
+        )
         self._apply_my_controllers()  # a controller plugged in or out
         open_path = Path(self.current_path).resolve() if getattr(self, "current_path", None) else None
         self.introduction_view.set_mapping_suggestions(

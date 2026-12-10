@@ -4145,6 +4145,18 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Ihre Musik: Tags, Tonarten, Playlists und das Set, das Sie spielen.</translation>
     </message>
     <message>
+        <source>ready for the live ★</source>
+        <translation>bereit für das Live ★</translation>
+    </message>
+    <message>
+        <source>next: {step}</source>
+        <translation>als Nächstes: {step}</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;{device}&lt;/b&gt; {dots} {done}/{total} · {what}</source>
+        <translation>&lt;b&gt;{device}&lt;/b&gt; {dots} {done}/{total} · {what}</translation>
+    </message>
+    <message>
         <source>&lt;b&gt;{device}&lt;/b&gt;: {what}</source>
         <translation>&lt;b&gt;{device}&lt;/b&gt;: {what}</translation>
     </message>
@@ -13489,6 +13501,22 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>No controller is plugged in. Plug one in, then check again.</source>
         <translation>Kein Controller angeschlossen. Schließen Sie einen an und prüfen Sie erneut.</translation>
+    </message>
+    <message>
+        <source>teach the app its controls</source>
+        <translation>der App seine Bedienelemente beibringen</translation>
+    </message>
+    <message>
+        <source>check every control</source>
+        <translation>jedes Bedienelement prüfen</translation>
+    </message>
+    <message>
+        <source>find its lights</source>
+        <translation>seine Lichter finden</translation>
+    </message>
+    <message>
+        <source>design its light scene</source>
+        <translation>seine Lichtszene gestalten</translation>
     </message>
 </context>
 <context>

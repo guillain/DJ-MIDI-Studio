@@ -366,7 +366,7 @@ surgical and logged. Qt-free modules; the tab is a thin view over `library/works
 - **Startup check** (golden rule): Qt-free `startup_check.check_startup` (ports vs catalog, captures, LED data, sync
   sets, macro ports; statuses ok/todo/blocking, one action per item, stable ids) → `gui/startup_check_dialog.py`
   (cards per device). Opens at startup instead of Helpful Notes when a non-dismissed item needs the DJ
-  (`ui/startup_check_dismissed`, `ui/startup_check_show`); `MainWindow._on_startup_action` opens the matching tool.
+  (`ui/startup_check_dismissed`, `ui/startup_check_show`); `MainWindow._on_startup_action` opens the matching tool. `startup_check.journeys(report)` = a `Journey` per device (known / checked / lights / scene, `next_item`) → the Dashboard's Your setup card (`IntroductionView.set_journeys`: ●●○○ 2/4, the next step's button; the step list below keeps the rest).
   Macro triggers bound in the controller's Serato XML (files named after it, `serato_files_for`, read-only) get
   **Move to <free pad>** (same pad mode, `free_pad`; `MainWindow.move_macro_trigger`). `watch_plugged_devices` (3 s,
   real app) re-checks when an input appears and opens only for items not shown yet.

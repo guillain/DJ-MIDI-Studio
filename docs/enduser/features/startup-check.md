@@ -28,6 +28,11 @@ The button opens the tool that finishes that step; nothing is changed until
 you use it. **✕** hides a line for good. **Check again** looks at your
 devices again after you plug one in.
 
+On the Dashboard, the **Your setup** card turns it into a path per plugged-in
+controller: `DDJ-XP2 ●●○○ 2/4 · next: find its lights` with the next step's
+button. The four steps are: the app knows its controls, every control checked,
+its lights found, its light scene designed. At 4/4 it is *ready for the live ★*.
+
 ## What it looks at
 
 | Line | Button |
