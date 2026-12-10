@@ -17,6 +17,7 @@ follows:
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 
 from djmidi import sync_check
@@ -98,12 +99,31 @@ class ControllerLine:
         return self.seconds_ago <= ACTIVE_S
 
 
+@dataclass(frozen=True)
+class VirtualControllerLine:
+    """A controller shared in Mix Together: a Designer surface every DJ plays."""
+
+    name: str
+    shared_by: str  # the DJ sharing it, "" = you
+    controls: int
+    djs: tuple[str, ...] = ()  # the other DJs connected
+    port: str = ""  # where its moves play here ("" = nowhere)
+    plays_others: bool = False  # the others' moves play in my DJ software too
+    last_move: str = ""  # "PLAY · 127 · DJ 2"
+    seconds_ago: float = math.inf
+
+    @property
+    def active(self) -> bool:
+        return self.seconds_ago <= ACTIVE_S
+
+
 @dataclass
 class Overview:
     master: Master | None
     routes: list[RouteLine] = field(default_factory=list)
     clocks: list[HeardClock] = field(default_factory=list)
     controllers: list[ControllerLine] = field(default_factory=list)
+    virtual: list[VirtualControllerLine] = field(default_factory=list)
 
 
 def ticks_to_fix(offset_ms: float, tempo: float) -> int:
@@ -166,6 +186,7 @@ __all__ = [
     "Master",
     "Overview",
     "RouteLine",
+    "VirtualControllerLine",
     "bar_of",
     "heard_clock",
     "route_line",

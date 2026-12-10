@@ -64,6 +64,7 @@ class LiveDashboard(QDialog):
         now: Callable[[], float] = time.monotonic,
         audio_backend_factory: Callable[[], object] | None = None,
         decks_for: Callable[[str], tuple[int | None, int | None] | None] = lambda _port: None,
+        virtual_controllers: Callable[[], list] = list,
         parent=None,
     ) -> None:
         super().__init__(parent)
@@ -75,6 +76,9 @@ class LiveDashboard(QDialog):
         self._last: dict[str, str] = {}  # controller port -> its last message, as shown
         self._channels: dict[str, set[int]] = {}
         self._decks_for = decks_for
+        self._virtual_controllers = virtual_controllers
+        self._virtual_widgets: dict[str, dict[str, QLabel]] = {}
+        self._virtual_keys: list[str] | None = None
         self._controller_widgets: dict[str, dict[str, QLabel]] = {}
         # Listening to one machine's sound at a time: its audio input is remembered per machine.
         self._backend_factory = audio_backend_factory
@@ -124,6 +128,9 @@ class LiveDashboard(QDialog):
         self.clocks_box.hide()  # shown only when a machine keeps its own time
         self.controllers_box = QGroupBox(self.tr("Controllers"))
         self.controllers_grid = QGridLayout(self.controllers_box)
+        self.virtual_box = QGroupBox(self.tr("Mix Together: shared controllers"))
+        self.virtual_grid = QGridLayout(self.virtual_box)
+        self.virtual_box.hide()  # shown only while a controller is shared with other DJs
         self._route_widgets: dict[str, dict[str, QWidget]] = {}
         self._route_keys: list[str] = []
         self._shown_master = None
@@ -137,6 +144,7 @@ class LiveDashboard(QDialog):
         column.addWidget(self.routes_box)
         column.addWidget(self.clocks_box)
         column.addWidget(self.controllers_box)
+        column.addWidget(self.virtual_box)
         column.addStretch(1)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
@@ -287,6 +295,11 @@ class LiveDashboard(QDialog):
             for port, seen in sorted(self._seen.items())
             if port not in self.meters
         ]
+        try:
+            view.virtual = list(self._virtual_controllers())
+        except Exception:
+            _LOGGER.debug("Live dashboard: no shared controllers", exc_info=True)
+            view.virtual = []
         return view
 
     def refresh(self) -> None:
@@ -321,6 +334,7 @@ class LiveDashboard(QDialog):
         self._show_routes(view.routes)
         self._show_clocks(view.clocks)
         self._show_controllers(view.controllers)
+        self._show_virtual(view.virtual)
 
     def _show_routes(self, routes: list[live_overview.RouteLine]) -> None:
         keys = [route.name for route in routes]
@@ -464,6 +478,47 @@ class LiveDashboard(QDialog):
                 left, right = controller.decks
                 parts.append(self.tr("decks {left} | {right}").format(left=left or "?", right=right or "?"))
             widgets["name"].setText(_two_lines(controller.port, " · ".join(parts)))
+
+    def _show_virtual(self, lines: list[live_overview.VirtualControllerLine]) -> None:
+        self.virtual_box.setVisible(bool(lines))
+        keys = [line.name for line in lines]
+        if keys != self._virtual_keys:
+            self._virtual_keys = keys
+            _clear(self.virtual_grid)
+            self._virtual_widgets = {}
+            self.virtual_grid.setColumnStretch(1, 1)
+            for row, line in enumerate(lines):
+                widgets = {"light": QLabel("●"), "name": QLabel(), "state": QLabel()}
+                widgets["name"].setWordWrap(True)
+                for column, key in enumerate(("light", "name", "state")):
+                    self.virtual_grid.addWidget(widgets[key], row, column)
+                self._virtual_widgets[line.name] = widgets
+        for line in lines:
+            widgets = self._virtual_widgets[line.name]
+            colour = STATE_COLOURS[sync_check.OK] if line.active else theme_colors()["disabled_text"]
+            widgets["light"].setStyleSheet(f"color: {colour}; font-size: 18px;")
+            widgets["state"].setText(self.tr("Played") if line.active else self.tr("Idle"))
+            title = (
+                self.tr("{name}, shared by {dj}").format(name=line.name, dj=line.shared_by)
+                if line.shared_by
+                else self.tr("{name}, shared by you").format(name=line.name)
+            )
+            parts = [self.tr("{count} controls").format(count=line.controls)]
+            if line.djs:
+                parts.append(self.tr("with {djs}").format(djs=", ".join(line.djs)))
+            if line.port:
+                parts.append(
+                    self.tr("plays into {port}, the others' moves too").format(port=line.port)
+                    if line.plays_others
+                    else self.tr("plays into {port}").format(port=line.port)
+                )
+            else:
+                parts.append(self.tr("no MIDI port to play into"))
+            if line.last_move:
+                parts.append(
+                    self.tr("last: {move}, {seconds:.0f} s ago").format(move=line.last_move, seconds=line.seconds_ago)
+                )
+            widgets["name"].setText(_two_lines(title, " · ".join(parts)))
 
     def done(self, result: int) -> None:
         self.stop_listening()
