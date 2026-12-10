@@ -1020,6 +1020,22 @@ Les fichiers modifiés depuis ne sont pas touchés. L&apos;annulation est elle-m
         <translation>Contour : appuyé sur votre contrôleur. Remplissage : une lumière envoyée par votre logiciel DJ au port de suivi. Quand Serato pilote lui-même le contrôleur, les lumières de ses pads n&apos;arrivent pas jusqu&apos;à l&apos;app.</translation>
     </message>
     <message>
+        <source>Mirror my controller</source>
+        <translation>Refléter mon contrôleur</translation>
+    </message>
+    <message>
+        <source>On: what you press, turn and light on your controller shows here live; its pad mode and SHIFT follow the real ones</source>
+        <translation>Activé : ce que vous appuyez, tournez et allumez sur votre contrôleur s&apos;affiche ici en direct ; son mode de pads et SHIFT suivent les vrais</translation>
+    </message>
+    <message>
+        <source>Act on my controller</source>
+        <translation>Agir sur mon contrôleur</translation>
+    </message>
+    <message>
+        <source>On: a click here lights that button on your controller, then presses it in your DJ software (the port picked under Live send)</source>
+        <translation>Activé : un clic ici allume ce bouton sur votre contrôleur, puis l&apos;appuie dans votre logiciel DJ (le port choisi sous Envoi live)</translation>
+    </message>
+    <message>
         <source>{pad}: no such pad on this controller.</source>
         <translation>{pad} : ce pad n&apos;existe pas sur ce contrôleur.</translation>
     </message>
@@ -1050,6 +1066,10 @@ Les fichiers modifiés depuis ne sont pas touchés. L&apos;annulation est elle-m
     <message>
         <source>  [pad mode set: {mode}]</source>
         <translation>  [mode de pad choisi : {mode}]</translation>
+    </message>
+    <message>
+        <source>  [lit on your controller]</source>
+        <translation>  [allumé sur votre contrôleur]</translation>
     </message>
     <message>
         <source>  [LIVE SENT: ch{channel} {kind} {data1}]</source>

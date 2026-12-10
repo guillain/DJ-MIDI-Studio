@@ -108,9 +108,10 @@ controller is shown again."""
 
 from __future__ import annotations
 
+import contextlib
 from collections.abc import Callable
 
-from PySide6.QtCore import QCoreApplication, QRectF, Qt, Signal
+from PySide6.QtCore import QCoreApplication, QRectF, Qt, QTimer, Signal
 from PySide6.QtGui import QBrush, QColor, QFont
 from PySide6.QtWidgets import (
     QComboBox,
@@ -122,6 +123,7 @@ from PySide6.QtWidgets import (
     QGraphicsView,
     QHBoxLayout,
     QLabel,
+    QPushButton,
     QScrollArea,
     QVBoxLayout,
     QWidget,
@@ -129,10 +131,11 @@ from PySide6.QtWidgets import (
 
 from djmidi import catalog, pad_colours
 from djmidi.atelier.features import Feature, feature_for_message
-from djmidi.controller_sync import ControllerSyncSet
+from djmidi.controller_sync import ControllerSyncSet, resolve_output_port
 from djmidi.gui import help_texts, layout_view
 from djmidi.gui import layout as layout_mod
 from djmidi.gui import pad_mode as pad_mode_mod
+from djmidi.gui.action_groups import chip
 from djmidi.gui.deferred_rebuild import DeferredRebuild
 from djmidi.gui.feature_card import FeatureCard
 from djmidi.gui.help_button import help_button
@@ -594,6 +597,9 @@ class EmulatorLayoutView(DeferredRebuild, QWidget):
         self._view.fitInView(self._scene.sceneRect(), Qt.AspectRatioMode.KeepAspectRatio)
 
 
+LIGHT_FLASH_MS = 150  # act: the controller's light shows this long before the press goes to the software
+
+
 class ControllerEmulatorView(QWidget):
     """Dock content for the Controller Emulator: pick a controller, click its
     schematic, see what the currently loaded mapping resolves that trigger
@@ -695,6 +701,29 @@ class ControllerEmulatorView(QWidget):
 
         self._live_send = LiveSendControl()
 
+        # Mirroring, one switch per direction: the app shows the real controller (listen), or the real
+        # controller does what is clicked here (act: its light, and the press in the DJ software).
+        self.listen_button = chip(QPushButton(self.tr("Mirror my controller")), "import")
+        self.listen_button.setCheckable(True)
+        self.listen_button.setChecked(True)
+        self.listen_button.setToolTip(
+            self.tr(
+                "On: what you press, turn and light on your controller shows here live; "
+                "its pad mode and SHIFT follow the real ones"
+            )
+        )
+        self.act_button = chip(QPushButton(self.tr("Act on my controller")), "export")
+        self.act_button.setCheckable(True)
+        self.act_button.setToolTip(
+            self.tr(
+                "On: a click here lights that button on your controller, then presses it in your DJ software "
+                "(the port picked under Live send)"
+            )
+        )
+        self.act_button.toggled.connect(self._live_send.set_active)
+        self.led_sender: Callable[..., None] | None = None  # tests inject one; else midi_io.send_midi_message
+        self.output_ports: Callable[[], list[str]] | None = None  # tests inject one; else the system's
+
         self._pad_colours = PadColourPanel()
         self._pad_colours.coloursChanged.connect(self._show_pad_colours)
         self._pad_colours.saveRequested.connect(self.padColoursSaveRequested)
@@ -727,6 +756,11 @@ class ControllerEmulatorView(QWidget):
         combo_row.addWidget(help_button(self, *help_texts.CONTROLLER_EMULATOR))
         content_layout.addLayout(combo_row)
         content_layout.addWidget(self._layers)
+        mirror_row = QHBoxLayout()
+        mirror_row.addWidget(self.listen_button)
+        mirror_row.addWidget(self.act_button)
+        mirror_row.addStretch(1)
+        content_layout.addLayout(mirror_row)
         content_layout.addWidget(self._live_send)
         content_layout.addWidget(self._pad_colours)
         content_layout.addWidget(self._emulator, 1)
@@ -761,7 +795,7 @@ class ControllerEmulatorView(QWidget):
         Uses layout.presentation_key_for_hit() -- the same side-aware key
         EmulatorLayoutView stores on its markers -- so a right-tray (deck
         2/4) hit flashes only the right marker, never both sides."""
-        if hit.controller != self._combo.currentText():
+        if hit.controller != self._combo.currentText() or not self.listen_button.isChecked():
             return
         self._emulator.flash_key(layout_mod.presentation_key_for_hit(hit))
 
@@ -779,16 +813,18 @@ class ControllerEmulatorView(QWidget):
         transient pulse. Left click-driven dry-run resolution and the
         phase-5 toggle state untouched (EmulatorLayoutView keeps them in a
         separate set)."""
-        if hit.controller != self._combo.currentText():
+        if hit.controller != self._combo.currentText() or not self.listen_button.isChecked():
             return
-        self._emulator.set_live_active(layout_mod.presentation_key_for_hit(hit), active)
+        key = layout_mod.presentation_key_for_hit(hit)
+        self._emulator.set_live_active(key, active)
+        self._follow_real_state(key, active)
 
     def set_led_from_hit(self, hit: catalog.ControlInfo, active: bool) -> None:
         """Latched LED-lit amber highlight from an output-direction MIDI note
         (Serato -> device), self-filtered to this instance's controller. The
         counterpart to set_live_active_from_hit() for the "out" direction --
         EmulatorLayoutView keeps the LED state in its own set."""
-        if hit.controller != self._combo.currentText():
+        if hit.controller != self._combo.currentText() or not self.listen_button.isChecked():
             return
         self._emulator.set_led(layout_mod.presentation_key_for_hit(hit), active)
 
@@ -798,9 +834,17 @@ class ControllerEmulatorView(QWidget):
         their controller as `key[0]`, e.g. ("XDJ-XZ", "DISPLAY",
         "Jog wheel")). No-op otherwise, so MainWindow can call it over every
         open dock unconditionally, like flash_live_hit."""
-        if key[0] != self._combo.currentText():
+        if key[0] != self._combo.currentText() or not self.listen_button.isChecked():
             return
         self._emulator.spin_jog(key, delta_ticks)
+
+    def _follow_real_state(self, key: CellKey, pressed: bool) -> None:
+        """Mirror: the real SHIFT held or let go, a real pad mode button pressed, set the same state here."""
+        if key[2].removesuffix(" (R)") == "SHIFT":
+            if pressed != self._shift_held:
+                self._toggle_shift(key)
+        elif pressed:
+            self._select_pad_mode(key)
 
     def refresh_controllers(self) -> None:
         """Repopulates the controller combo from the live registry -- call
@@ -956,12 +1000,52 @@ class ControllerEmulatorView(QWidget):
         text += self._apply_output_state(key)
         text += self._select_pad_mode(key)
         text += self._toggle_shift(key)
+        if self.act_button.isChecked() and self._light_on_controller(key):
+            text += self.tr("  [lit on your controller]")
+            QTimer.singleShot(LIGHT_FLASH_MS, lambda k=key: self._finish_act(k))
+            self._status_label.setText(text)
+            return
         sent = self._live_send.resolve_and_send(key[0], key)
         if sent is not None:
             text += self.tr("  [LIVE SENT: ch{channel} {kind} {data1}]").format(
                 channel=sent.channels[0] if sent.channels else "?", kind=sent.note_or_cc, data1=sent.data1
             )
         self._status_label.setText(text)
+
+    def _controller_port(self) -> str | None:
+        from djmidi import midi_io
+
+        ports = (self.output_ports or midi_io.list_output_ports)()
+        return resolve_output_port(ControllerSyncSet(self._combo.currentText()), ports)
+
+    def _send_led(self, port: str, channel: int, note: int, value: int) -> None:
+        from djmidi import midi_io
+
+        sender = self.led_sender or midi_io.send_midi_message
+        sender(output_port_name=port, event_type="Note On", channel_1_based=channel, data1=note, data2=value)
+
+    def _light_on_controller(self, key: CellKey) -> bool:
+        """Act: light `key`'s LED on the real controller (its own port); False when it has none or is unplugged."""
+        feature = self.feature_for_key(key)
+        led = feature.led if feature is not None else None
+        port = self._controller_port() if led is not None else None
+        if led is None or not port:
+            return False
+        try:
+            self._send_led(port, led.channel, led.note, led.on_value)
+        except Exception:  # noqa: BLE001 - a controller unplugged meanwhile
+            return False
+        self._acting = (port, led.channel, led.note, led.off_value)
+        return True
+
+    def _finish_act(self, key: CellKey) -> None:
+        """The light goes out, then the press reaches the DJ software (which may light it again itself)."""
+        acting, self._acting = getattr(self, "_acting", None), None
+        if acting is not None:
+            port, channel, note, off = acting
+            with contextlib.suppress(Exception):  # a controller unplugged meanwhile
+                self._send_led(port, channel, note, off)
+        self._live_send.resolve_and_send(key[0], key)
 
     def _apply_output_state(self, key: CellKey) -> str:
         """Phase 5's output-alias work (gui/output_state.py): finds `key`'s

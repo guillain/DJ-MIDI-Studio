@@ -1013,3 +1013,37 @@ def test_saved_pad_colours_are_read_back_from_the_sync_set():
     view.padColoursSaveRequested.connect(lambda controller, colours: emitted.append((controller, colours)))
     view._pad_colours._save_button.click()
     assert emitted and emitted[0][0] == _INPULSE and len(emitted[0][1]) == 1
+
+
+def test_mirror_follows_the_real_shift_and_pad_mode_and_can_be_turned_off():
+    view = ControllerEmulatorView(config_provider=lambda: None)
+    view._combo.setCurrentText("DDJ-XP2")
+    shift = next(h for h in catalog.lookup("7", "Note On", "64") if h.controller == "DDJ-XP2")
+    assert shift.name.startswith("SHIFT")
+    view.set_live_active_from_hit(shift, True)
+    assert view._shift_held
+    view.set_live_active_from_hit(shift, False)
+    assert not view._shift_held
+    mode = next(h for h in catalog.lookup("1", "Note On", "30") if h.controller == "DDJ-XP2")
+    view.set_live_active_from_hit(mode, True)
+    assert "(PAD MODE 2)" in view._pad_mode.values()
+    view.listen_button.setChecked(False)  # not mirroring: the real controller changes nothing here
+    view._emulator._live_active_keys.clear()
+    view.set_live_active_from_hit(shift, True)
+    assert not view._shift_held and not view._emulator._live_active_keys
+
+
+def test_act_lights_the_real_button_then_presses_it_in_the_software(monkeypatch):
+    sent, pressed = [], []
+    view = ControllerEmulatorView(config_provider=lambda: None)
+    view._combo.setCurrentText("DDJ-XP2")
+    view.output_ports = lambda: ["DDJ-XP2", "IAC Driver Bus 1"]
+    view.led_sender = lambda **message: sent.append(message)
+    monkeypatch.setattr(view._live_send, "resolve_and_send", lambda controller, key: pressed.append(key))
+    view.act_button.setChecked(True)
+    assert view._live_send.is_active()
+    key: CellKey = ("DDJ-XP2", "PAD", "Pad 1")
+    view._on_control_pressed(key)
+    assert sent and sent[0]["output_port_name"] == "DDJ-XP2" and sent[0]["data2"] > 0 and not pressed
+    view._finish_act(key)
+    assert sent[-1]["data2"] == 0 and pressed == [key]

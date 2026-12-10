@@ -222,6 +222,10 @@ class LiveSendControl(QWidget):
     def is_active(self) -> bool:
         return self._toggle_button.isChecked()
 
+    def set_active(self, on: bool) -> None:
+        """Turns live send on or off, as a click on its toggle would."""
+        self._toggle_button.setChecked(on)
+
     def selected_port(self) -> str | None:
         self._ensure_ports_scanned()
         text = self._port_combo.currentText()

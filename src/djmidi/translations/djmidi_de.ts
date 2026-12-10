@@ -1020,6 +1020,22 @@ Seitdem erneut geänderte Dateien bleiben unberührt. Das Zurücknehmen wird hie
         <translation>Umriss: auf Ihrem Controller gedrückt. Füllung: ein Licht, das Ihre DJ-Software an den Monitor-Port gesendet hat. Wenn Serato den Controller selbst steuert, erreichen seine Pad-Lichter die App nicht.</translation>
     </message>
     <message>
+        <source>Mirror my controller</source>
+        <translation>Meinen Controller spiegeln</translation>
+    </message>
+    <message>
+        <source>On: what you press, turn and light on your controller shows here live; its pad mode and SHIFT follow the real ones</source>
+        <translation>Ein: Was Sie an Ihrem Controller drücken, drehen und beleuchten, erscheint hier live; Pad-Modus und SHIFT folgen den echten</translation>
+    </message>
+    <message>
+        <source>Act on my controller</source>
+        <translation>Auf meinen Controller wirken</translation>
+    </message>
+    <message>
+        <source>On: a click here lights that button on your controller, then presses it in your DJ software (the port picked under Live send)</source>
+        <translation>Ein: Ein Klick hier lässt diese Taste an Ihrem Controller leuchten und drückt sie dann in Ihrer DJ-Software (der unter Live-Senden gewählte Port)</translation>
+    </message>
+    <message>
         <source>{pad}: no such pad on this controller.</source>
         <translation>{pad}: Dieses Pad gibt es auf diesem Controller nicht.</translation>
     </message>
@@ -1050,6 +1066,10 @@ Seitdem erneut geänderte Dateien bleiben unberührt. Das Zurücknehmen wird hie
     <message>
         <source>  [pad mode set: {mode}]</source>
         <translation>  [Pad-Modus gesetzt: {mode}]</translation>
+    </message>
+    <message>
+        <source>  [lit on your controller]</source>
+        <translation>  [an Ihrem Controller beleuchtet]</translation>
     </message>
     <message>
         <source>  [LIVE SENT: ch{channel} {kind} {data1}]</source>
