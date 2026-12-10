@@ -1201,13 +1201,23 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
 
         dashboard = getattr(self, "_live_dashboard", None)
         if dashboard is None:
-            dashboard = LiveDashboard(self.midi_routing_view, decks_for=self._decks_for_port, parent=self)
+            dashboard = LiveDashboard(
+                self.midi_routing_view,
+                decks_for=self._decks_for_port,
+                virtual_controllers=self._shared_controllers,
+                parent=self,
+            )
             dashboard.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
             dashboard.destroyed.connect(lambda _obj=None: setattr(self, "_live_dashboard", None))
             self._live_dashboard = dashboard
         dashboard.show()
         dashboard.raise_()
         return dashboard
+
+    def _shared_controllers(self) -> list:
+        """Mix Together's shared controllers, for the Live Dashboard (none before the tab is first opened)."""
+        dialog = getattr(self, "_remote_mix_dialog", None)
+        return dialog.virtual_controllers() if dialog is not None else []
 
     def open_test_center(self):
         """Tests → Test Center: the tools grouped by goal, and what the rig still needs on top."""

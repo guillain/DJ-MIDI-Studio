@@ -10,6 +10,7 @@ on the port picked here. **Play the others' moves here** off: the others' moves 
 from __future__ import annotations
 
 import logging
+import time
 from collections.abc import Callable
 from contextlib import ExitStack
 from pathlib import Path
@@ -26,7 +27,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from djmidi import midi_io, user_paths
+from djmidi import live_overview, midi_io, user_paths
 from djmidi.atelier import surface as model
 from djmidi.gui.action_groups import FlowLayout, chip
 from djmidi.gui.surface_designer import FullScreenBoard, SurfaceCanvas
@@ -63,6 +64,7 @@ class SharedSurfacePanel(QFrame):
         self._ticks = 0
         self._full_screen_window: FullScreenBoard | None = None
         self._picked = ""  # a surface sent here from the Designer
+        self._last_move: tuple[str, float] | None = None  # (what, when) for the Live Dashboard
 
         title = QLabel(self.tr("Shared controller"))
         font = title.font()
@@ -214,6 +216,7 @@ class SharedSurfacePanel(QFrame):
             self._show_surface(found)
         elif isinstance(found, shared_surface.Move):
             self.canvas.show_move(found.control, found.value)
+            self._note_move(found.control, found.value, found.sender)
             if self.sync_checkbox.isChecked():
                 self._to_software(found.control, found.value)
 
@@ -256,6 +259,7 @@ class SharedSurfacePanel(QFrame):
         """A control clicked or dragged on the board: in my DJ software and the others'."""
         self._to_software(control, value)
         if self.shared is not None:
+            self._note_move(control, value, self.shared.me)
             self._out(self.shared.play(control, value))
 
     def feed_midi_event(self, event) -> bool:
@@ -276,8 +280,33 @@ class SharedSurfacePanel(QFrame):
         if control is None:
             return False
         self.canvas.show_move(control, value)
+        self._note_move(control, value, shared.me)
         self._out(shared.play(control, value))
         return True
+
+    def _note_move(self, control: model.SurfaceControl, value: int, sender: int) -> None:
+        name = control.name or control.kind
+        self._last_move = (f"{name} · {value} · {self._name_of(sender)}", time.monotonic())
+
+    def dashboard_line(
+        self, djs: tuple[str, ...] = (), now: float | None = None
+    ) -> live_overview.VirtualControllerLine | None:
+        """The shared controller for the Live Dashboard; None while nothing is shared."""
+        shared = self.shared
+        if shared is None or shared.surface is None:
+            return None
+        now = time.monotonic() if now is None else now
+        move, at = self._last_move or ("", None)
+        return live_overview.VirtualControllerLine(
+            name=shared.surface.name,
+            shared_by="" if shared.owner == shared.me else self._name_of(shared.owner),
+            controls=len(shared.surface.controls),
+            djs=djs,
+            port=self.port_combo.currentText(),
+            plays_others=self.sync_checkbox.isChecked(),
+            last_move=move,
+            seconds_ago=now - at if at is not None else float("inf"),
+        )
 
     def _to_software(self, control: model.SurfaceControl, value: int) -> bool:
         port = self.port_combo.currentText()

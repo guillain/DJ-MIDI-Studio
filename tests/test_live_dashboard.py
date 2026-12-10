@@ -157,3 +157,31 @@ def test_each_line_says_what_it_does_clock_bar_beat_channels_decks():
     text = dashboard._controller_widgets["XDJ-XZ (1)"]["name"].text()
     assert "Control Change · ch 4 · 7 · 64" in text and "channels 1, 4" in text and "decks 1 | 4" in text
     dashboard.close()
+
+
+def test_mix_together_shared_controllers_show_only_when_shared():
+    from djmidi.gui.live_dashboard import LiveDashboard
+    from djmidi.live_overview import VirtualControllerLine
+
+    shared: list = []
+    routing = SimpleNamespace(
+        master=lambda now: None, clock_routes=[], start_or_stop_clock=lambda: None, tap=lambda: None
+    )
+    dashboard = LiveDashboard(routing, inputs=list, open_input=lambda _n: None, virtual_controllers=lambda: shared)
+    assert dashboard.virtual_box.isHidden()
+    shared.append(
+        VirtualControllerLine(
+            "Party pads", "Alex", 16, ("Alex",), "IAC Driver Bus 1", True, "PAD 1 · 127 · Alex", 1.0
+        )
+    )
+    dashboard.refresh()
+    assert not dashboard.virtual_box.isHidden()
+    widgets = dashboard._virtual_widgets["Party pads"]
+    text = widgets["name"].text()
+    assert "Party pads, shared by Alex" in text and "16 controls" in text and "with Alex" in text
+    assert "the others&#x27; moves too" in text or "the others' moves too" in text
+    assert "last: PAD 1 · 127 · Alex, 1 s ago" in text and widgets["state"].text() == "Played"
+    shared.clear()
+    dashboard.refresh()
+    assert dashboard.virtual_box.isHidden()
+    dashboard.close()

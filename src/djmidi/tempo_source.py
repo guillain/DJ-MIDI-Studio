@@ -31,7 +31,9 @@ _LOGGER = logging.getLogger(__name__)
 LISTENING_CLOCK_SOURCE_NAME = "Listening to the sound (DJ MIDI Studio)"
 TAP_CLOCK_SOURCE_NAME = "Tap tempo (DJ MIDI Studio)"
 AUTO_CLOCK_SOURCE_NAME = "Automatic: Link, else the sound, else taps (DJ MIDI Studio)"
-SOURCE_NAMES = (AUTO_CLOCK_SOURCE_NAME, LISTENING_CLOCK_SOURCE_NAME, TAP_CLOCK_SOURCE_NAME)
+SET_TEMPO_CLOCK_SOURCE_NAME = "Tempo you set (DJ MIDI Studio)"
+SOURCE_NAMES = (AUTO_CLOCK_SOURCE_NAME, SET_TEMPO_CLOCK_SOURCE_NAME, LISTENING_CLOCK_SOURCE_NAME, TAP_CLOCK_SOURCE_NAME)
+MIN_SET_BPM, MAX_SET_BPM = 20.0, 300.0
 
 IDLE_TEMPO = 120.0  # what a source says before it knows (the follower needs a tempo > 0)
 TAP_RESET_S = 2.0  # a pause this long starts a new run of taps (its first tap is the "1")
@@ -132,6 +134,46 @@ class TapSource:
             return LinkState(IDLE_TEMPO, 0.0, False)
         last_beat = self._first_count + len(self._taps) - 1  # the first tap of the run is beat 0, a "1"
         return LinkState(tempo, last_beat + (now - self._taps[-1]) * tempo / 60.0, False)
+
+    def publish_transport(self, is_playing: bool) -> None:
+        pass
+
+    def close(self) -> None:
+        pass
+
+
+class SetTempoSource:
+    """The tempo the DJ types: the app is the clock master. A tempo change keeps the beat where it is (no jump),
+    `restart_bar` makes now the 1 of a bar."""
+
+    def __init__(self, tempo: float = IDLE_TEMPO, now: Callable[[], float] = time.monotonic) -> None:
+        self._now = now
+        self._tempo = min(max(float(tempo), MIN_SET_BPM), MAX_SET_BPM)
+        self._anchor_time = now()
+        self._anchor_beat = 0.0
+
+    @property
+    def tempo(self) -> float:
+        return self._tempo
+
+    def set_tempo(self, tempo: float, now: float | None = None) -> None:
+        now = self._now() if now is None else now
+        self._anchor_beat = self._beat(now)
+        self._anchor_time = now
+        self._tempo = min(max(float(tempo), MIN_SET_BPM), MAX_SET_BPM)
+
+    def restart_bar(self, now: float | None = None) -> None:
+        self._anchor_time = self._now() if now is None else now
+        self._anchor_beat = 0.0
+
+    def _beat(self, now: float) -> float:
+        return self._anchor_beat + (now - self._anchor_time) * self._tempo / 60.0
+
+    def ready(self, now: float) -> bool:
+        return True
+
+    def state_at(self, now: float) -> LinkState:
+        return LinkState(self._tempo, self._beat(now), False)
 
     def publish_transport(self, is_playing: bool) -> None:
         pass
@@ -245,11 +287,13 @@ class AutoSource:
 __all__ = [
     "AUTO_CLOCK_SOURCE_NAME",
     "LISTENING_CLOCK_SOURCE_NAME",
+    "SET_TEMPO_CLOCK_SOURCE_NAME",
     "SOURCE_NAMES",
     "TAP_CLOCK_SOURCE_NAME",
     "AutoSource",
     "LinkSource",
     "ListeningSource",
+    "SetTempoSource",
     "SharedProvider",
     "TapSource",
     "TempoSource",
