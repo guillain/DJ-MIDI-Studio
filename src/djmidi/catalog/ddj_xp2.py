@@ -122,6 +122,9 @@ register(
         pad_lookup=_pad_lookup,
         pad_count=16,
         pad_columns=4,
+        # Measured 2026-12-10: with no DJ software the top-left pad sends note 12 and note 0 lights the
+        # bottom-left pad; with Serato running the top-left pad sends note 0.
+        pad_rows_from_bottom_with=("none",),
         section_order=("DECK", "PAD MODE", "EFFECT", "BROWSE", "OTHER", "MIDI-OUT"),
     )
 )

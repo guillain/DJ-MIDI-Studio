@@ -21,6 +21,7 @@ Live Monitor, like MIDI Learn) and routes every live event to
 
 from __future__ import annotations
 
+import re
 from collections.abc import Callable, Sequence
 from pathlib import Path
 from types import SimpleNamespace
@@ -742,7 +743,7 @@ class ProfileCheckDialog(QDialog):
         if not self._send(feature.led.channel, feature.led.note, self._start()[0]):
             self._light_index -= 1
             return False
-        self.light_photo.frame(photo_names(feature), ASKED)
+        self.light_photo.frame(photo_names(feature, self.software), ASKED)
         self.light_progress.setMaximum(max(1, len(self._light_features)))
         self.light_progress.setValue(self._light_index)
         self.light_prompt.setText(
@@ -916,7 +917,7 @@ class ProfileCheckDialog(QDialog):
         if not self._send(feature.led.channel, feature.led.note, value):
             self._looked.pop()
             return
-        self.light_photo.frame(photo_names(feature), ASKED)
+        self.light_photo.frame(photo_names(feature, self.software), ASKED)
         self.light_prompt.setText(
             self.tr("Nothing on value {tried}. Now value {value} sent: is {name} lit?").format(
                 tried=tried, value=value, name=feature.label
@@ -972,7 +973,7 @@ class ProfileCheckDialog(QDialog):
             feature = current.get(asked.id, asked)
             if feature.led is not None:  # None: checked dark since the list was made
                 lights.append(feature)
-        steps: list[list[ShowLight]] = [[ShowLight.of(feature, feature.led.on_value)] for feature in lights]
+        steps: list[list[ShowLight]] = [[ShowLight.of(feature, feature.led.on_value, self.software)] for feature in lights]
         names: list[str] = []
         for feature in lights:
             for _value, name in feature.led.colours:
@@ -983,7 +984,7 @@ class ProfileCheckDialog(QDialog):
             for feature in lights:
                 value = next((v for v, n in feature.led.colours if n == name), None)
                 if value is not None:
-                    together.append(ShowLight.of(feature, value))
+                    together.append(ShowLight.of(feature, value, self.software))
             steps.append(together)
         section = self.light_section_combo.currentData() or ""
         recorded = rings(self.controller) if self.controller in catalog.CONTROLLER_NAMES else []
@@ -1149,15 +1150,35 @@ class ProfileCheckDialog(QDialog):
         super().done(result)
 
 
-def photo_names(feature) -> tuple[str, ...]:
+def photo_names(feature, software: str = captures_mod.NO_SOFTWARE) -> tuple[str, ...]:
     """The photo markers to frame for a light: a control of the right deck (DDJ-XP2 / XDJ-XZ decks 2 and 4,
-    told by its channel) first tries its " (R)" marker, or deck 2's light was framed on deck 1."""
+    told by its channel) first tries its " (R)" marker, or deck 2's light was framed on deck 1. A pad of a
+    grid whose notes run from the bottom row up under `software` frames the pad really there."""
+    flipped = flipped_pad_label(feature, software)
     hit = SimpleNamespace(name=feature.name, channels=(str(feature.input.channel),))
     if not is_definitively_right_side(feature.controller, feature.section, hit):
-        return (feature.name,)
-    label = resolve_geometry_label(feature.controller, feature.name) or feature.name
+        return (flipped,) if flipped else (feature.name,)
+    label = flipped or resolve_geometry_label(feature.controller, feature.name) or feature.name
     right = label if label.endswith(RIGHT_SUFFIX) else f"{label}{RIGHT_SUFFIX}"
     return (right, feature.name)
+
+
+def flipped_pad_label(feature, software: str) -> str:
+    """"Pad N" of the row read upside down when the controller's pad notes run from the bottom row up under
+    `software` (`ControllerDefinition.pad_rows_from_bottom_with`); "" otherwise."""
+    if feature.controller not in catalog.CONTROLLER_NAMES:
+        return ""
+    definition = catalog.get_definition(feature.controller)
+    if software not in definition.pad_rows_from_bottom_with or not definition.pad_count:
+        return ""
+    label = (resolve_geometry_label(feature.controller, feature.name) or "").removesuffix(RIGHT_SUFFIX)
+    match = re.fullmatch(r"Pad (\d+)", label)
+    if match is None:
+        return ""
+    columns = definition.pad_columns or 4
+    rows = -(-definition.pad_count // columns)
+    row, column = divmod(int(match.group(1)) - 1, columns)
+    return f"Pad {(rows - 1 - row) * columns + column + 1}"
 
 
 class ShowLight(NamedTuple):
@@ -1172,9 +1193,9 @@ class ShowLight(NamedTuple):
     event_type: str = "Note On"
 
     @classmethod
-    def of(cls, feature, value: int) -> ShowLight:
+    def of(cls, feature, value: int, software: str = captures_mod.NO_SOFTWARE) -> ShowLight:
         led = feature.led
-        return cls(feature.id, photo_names(feature)[0], led.channel, led.note, value, led.off_value)
+        return cls(feature.id, photo_names(feature, software)[0], led.channel, led.note, value, led.off_value)
 
     @classmethod
     def ring(cls, record, position: int) -> ShowLight:
