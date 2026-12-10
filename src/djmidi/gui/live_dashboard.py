@@ -14,6 +14,7 @@ later (`LinkClockFollower.nudge`), or start it again on the master's next 1
 from __future__ import annotations
 
 import html
+import json
 import logging
 import math
 import time
@@ -54,6 +55,10 @@ def beat_dots(beat_in_bar: int | None) -> str:
     return " ".join("●" if n == beat_in_bar else "○" for n in range(1, BEATS_PER_BAR + 1))
 
 
+# Which audio input each machine's sound is plugged into (route -> input name), as JSON.
+LISTEN_INPUTS_KEY = "live_dashboard/listen_inputs"
+
+
 class LiveDashboard(QDialog):
     def __init__(
         self,
@@ -65,6 +70,7 @@ class LiveDashboard(QDialog):
         audio_backend_factory: Callable[[], object] | None = None,
         decks_for: Callable[[str], tuple[int | None, int | None] | None] = lambda _port: None,
         virtual_controllers: Callable[[], list] = list,
+        settings=None,
         parent=None,
     ) -> None:
         super().__init__(parent)
@@ -83,7 +89,9 @@ class LiveDashboard(QDialog):
         # Listening to one machine's sound at a time: its audio input is remembered per machine.
         self._backend_factory = audio_backend_factory
         self._backend = None
-        self.listen_inputs: dict[str, str] = {}
+        # QSettings-like (`value`/`setValue`) in the real app, None in tests: kept between sessions.
+        self._settings = settings
+        self.listen_inputs: dict[str, str] = self._saved_listen_inputs()
         self.listening_to: str | None = None
         self._listening = None
         self._audio_input = None
@@ -249,9 +257,22 @@ class LiveDashboard(QDialog):
             return False
         self._listening = ListeningClock(audio.RATE)
         self.listen_inputs[route] = audio_input
+        if self._settings is not None:
+            self._settings.setValue(LISTEN_INPUTS_KEY, json.dumps(self.listen_inputs))
         self.listening_to = route
         self.refresh()
         return True
+
+    def _saved_listen_inputs(self) -> dict[str, str]:
+        if self._settings is None:
+            return {}
+        try:
+            saved = json.loads(self._settings.value(LISTEN_INPUTS_KEY, "{}") or "{}")
+        except (TypeError, ValueError):
+            return {}
+        if not isinstance(saved, dict):
+            return {}
+        return {str(k): str(v) for k, v in saved.items()}
 
     def stop_listening(self) -> None:
         if self._audio_input is not None:
