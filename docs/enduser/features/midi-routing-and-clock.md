@@ -141,7 +141,7 @@ while you play:
   it again on the master's next bar. The master's tempo is never changed: Serato
   keeps it;
 - `🎧` on a machine's line listens to its sound (pick the audio input it is
-  plugged into; the app remembers it): its offset from the master's beat shows
+  plugged into; the app remembers it, even after a restart): its offset from the master's beat shows
   next to it (+ = late), and the line on top says which button to press and how
   many times, for example *sounds 31 ms late: press Tick ▶ 2 time(s)*. One
   machine is listened to at a time; click `🎧` again to stop;
