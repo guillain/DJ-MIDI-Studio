@@ -7899,6 +7899,14 @@ Lignes sélectionnées dans Configuration du contrôleur : {selected}</translati
         <translation>Source d&apos;horloge</translation>
     </message>
     <message>
+        <source>Tempo (BPM)</source>
+        <translation>Tempo (BPM)</translation>
+    </message>
+    <message>
+        <source>The tempo the clock sends: type it, use the arrows (0.1 BPM), or tap it with Tap</source>
+        <translation>Le tempo que la clock envoie : tapez-le au clavier, utilisez les flèches (0,1 BPM) ou battez-le avec Tap</translation>
+    </message>
+    <message>
         <source>Sound to listen to</source>
         <translation>Son à écouter</translation>
     </message>

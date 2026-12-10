@@ -602,6 +602,38 @@ def test_a_clock_route_without_link_follows_taps_or_the_sound(tmp_path):
     restored.shutdown()
 
 
+def test_the_app_as_clock_master_sends_the_tempo_you_set(tmp_path):
+    """Clock master: pick "Tempo you set", type the BPM (or tap it); kept on restart."""
+    from djmidi.tempo_source import SET_TEMPO_CLOCK_SOURCE_NAME
+
+    view = MidiRoutingView()
+    assert view.tempo_spin.isHidden()
+    view._clock_destination.addItem("Synth")
+    view._clock_destination.setCurrentText("Synth")
+    view._clock_source.setCurrentText(SET_TEMPO_CLOCK_SOURCE_NAME)
+    assert not view.tempo_spin.isHidden() and not view.one_button.isHidden() and view.sound_combo.isHidden()
+    view._clock_enabled.setChecked(True)
+    view._add_clock_route()
+    [follower] = view._link_followers
+    assert follower.source_port_id == SET_TEMPO_CLOCK_SOURCE_NAME and follower.provider is view._set_tempo_source
+    view.tempo_spin.setValue(126.5)
+    assert view._set_tempo_source.tempo == 126.5
+    for beat in range(3):
+        view._tap_source.tap(100.0 + beat * 0.5)
+    view.tap()  # a fourth tap long after: a new run, no tempo yet
+    assert view.tempo_spin.value() == 126.5
+    view._tap_source.tap()
+    assert view.mark_one()
+    settings = _ini_settings(tmp_path)
+    view.save_state(settings)
+    view.shutdown()
+    restored = MidiRoutingView()
+    restored.restore_state(settings)
+    assert restored.tempo_spin.value() == 126.5
+    assert [f.source_port_id for f in restored._link_followers] == [SET_TEMPO_CLOCK_SOURCE_NAME]
+    restored.shutdown()
+
+
 def test_the_click_plays_on_the_beat_of_the_clock_source():
     import numpy as np
 
