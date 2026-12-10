@@ -37,6 +37,7 @@ from djmidi.ableton_link import (
 )
 from djmidi.click_track import CLICK, PULSE, ClickTrack
 from djmidi.gui import help_texts
+from djmidi.gui.action_groups import FlowLayout
 from djmidi.gui.help_button import help_row
 from djmidi.gui.midi_route_transform_dialog import MidiRouteTransformDialog
 from djmidi.gui.theme import colors as theme_colors
@@ -266,11 +267,8 @@ class MidiRoutingView(QWidget):
         clock_controls.addWidget(self._clock_destination, 1, 1)
         clock_controls.addWidget(self._clock_enabled, 2, 0, 1, 2)
         clock_controls.addWidget(self._serato_virtual_checkbox, 3, 0, 1, 2)
-        clock_controls.addWidget(add_clock_button, 4, 0)
-        clock_controls.addWidget(remove_clock_button, 4, 1)
-        clock_controls.addWidget(self._clock_refresh_button, 5, 0)
-        clock_controls.addWidget(self._clock_routing_button, 5, 1)
-        clock_controls.addWidget(self.clock_start_button, 6, 0, 1, 2)
+        clock_controls.addWidget(_flow_row(add_clock_button, remove_clock_button, self._clock_refresh_button, self._clock_routing_button), 4, 0, 1, 2)
+        clock_controls.addWidget(_flow_row(self.clock_start_button), 6, 0, 1, 2)
         # The app as clock master: the tempo typed here (shown when that source is picked).
         self.tempo_label = QLabel(self.tr("Tempo (BPM)"))
         self.tempo_spin = QDoubleSpinBox()
@@ -302,8 +300,7 @@ class MidiRoutingView(QWidget):
         self.beat_label.setWordWrap(True)
         clock_controls.addWidget(self.sound_label, 8, 0)
         clock_controls.addWidget(self.sound_combo, 8, 1)
-        clock_controls.addWidget(self.tap_button, 9, 0)
-        clock_controls.addWidget(self.one_button, 9, 1)
+        clock_controls.addWidget(_flow_row(self.tap_button, self.one_button), 9, 0, 1, 2)
         clock_controls.addWidget(self.beat_label, 10, 0, 1, 2)
         self.click_box = QCheckBox(self.tr("Click on the beat"))
         self.click_box.setToolTip(
@@ -350,11 +347,16 @@ class MidiRoutingView(QWidget):
         self.top_label = QLabel()
         self.top_label.setWordWrap(True)
         clock_controls.addWidget(self.top_depart_box, 15, 0, 1, 2)
-        clock_controls.addWidget(self.top_learn_button, 16, 0)
-        clock_controls.addWidget(self.top_clear_button, 16, 1)
+        clock_controls.addWidget(_flow_row(self.top_learn_button, self.top_clear_button), 16, 0, 1, 2)
         clock_controls.addWidget(self.top_label, 17, 0, 1, 2)
         self._clock_source.currentTextChanged.connect(lambda _text: self._refresh_beat_controls())
         clock_controls.setColumnStretch(1, 1)
+        for combo in (
+            self._clock_source, self._clock_destination, self.sound_combo, self.click_output_combo, self.click_sound_combo
+        ):
+            # long port and source names shrink with the panel instead of widening it
+            combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+            combo.setMinimumContentsLength(8)
         self._clock_panel = QGroupBox(self.tr("MIDI Clock"))
         self._clock_panel.setObjectName("clockCard")
         self._clock_panel.setSizePolicy(
@@ -1439,3 +1441,14 @@ class MidiRoutingView(QWidget):
 
 
 __all__ = ["MidiRoutingView"]
+
+
+def _flow_row(*buttons: QWidget) -> QWidget:
+    """Buttons as wide as their text, wrapping when the panel is narrow (never stretched across it)."""
+    row = QWidget()
+    flow = FlowLayout(row)
+    for button in buttons:
+        button.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
+        flow.addWidget(button)
+    return row
+
