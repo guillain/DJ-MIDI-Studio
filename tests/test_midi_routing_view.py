@@ -3,7 +3,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from PySide6.QtCore import QSettings
-from PySide6.QtWidgets import QApplication, QDialog, QLabel
+from PySide6.QtWidgets import QApplication, QDialog, QLabel, QSizePolicy
 
 from djmidi.ableton_link import ABLETON_LINK_CLOCK_SOURCE_NAME, LinkBackendUnavailable
 from djmidi.gui import theme
@@ -807,3 +807,12 @@ def test_top_depart_a_learned_cue_starts_every_clock_route_on_the_next_bar(tmp_p
     restored = MidiRoutingView()
     restored.restore_state(settings)
     assert len(restored.top_depart.triggers) == 2 and restored.top_depart_box.isChecked()
+
+
+def test_the_clock_panel_buttons_fit_a_narrow_dock():
+    """Buttons as wide as their text, wrapping; long names shrink: the dock needs no sideways scroll."""
+    view = MidiRoutingView()
+    panel = view.take_clock_panel()
+    assert panel.minimumSizeHint().width() <= 380
+    assert view.tap_button.sizePolicy().horizontalPolicy() == QSizePolicy.Policy.Maximum
+    view.shutdown()
