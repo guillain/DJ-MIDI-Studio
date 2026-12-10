@@ -4230,6 +4230,33 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     </message>
 </context>
 <context>
+    <name>JourneyStepDialog</name>
+    <message>
+        <source>Step done</source>
+        <translation>Schritt erledigt</translation>
+    </message>
+    <message>
+        <source>🎉 &lt;b&gt;{device}&lt;/b&gt; {dots} is ready for your live!</source>
+        <translation>🎉 &lt;b&gt;{device}&lt;/b&gt; {dots} ist bereit für Ihren Live-Auftritt!</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;{device}&lt;/b&gt; {dots} {done}/{total}: one more step done.</source>
+        <translation>&lt;b&gt;{device}&lt;/b&gt; {dots} {done}/{total}: wieder ein Schritt geschafft.</translation>
+    </message>
+    <message>
+        <source>Next: {step}.</source>
+        <translation>Als Nächstes: {step}.</translation>
+    </message>
+    <message>
+        <source>Later</source>
+        <translation>Später</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+</context>
+<context>
     <name>KeepCopy</name>
     <message>
         <source>lossless</source>

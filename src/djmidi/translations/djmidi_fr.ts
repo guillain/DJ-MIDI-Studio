@@ -4230,6 +4230,33 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     </message>
 </context>
 <context>
+    <name>JourneyStepDialog</name>
+    <message>
+        <source>Step done</source>
+        <translation>Étape terminée</translation>
+    </message>
+    <message>
+        <source>🎉 &lt;b&gt;{device}&lt;/b&gt; {dots} is ready for your live!</source>
+        <translation>🎉 &lt;b&gt;{device}&lt;/b&gt; {dots} est prêt pour votre live !</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;{device}&lt;/b&gt; {dots} {done}/{total}: one more step done.</source>
+        <translation>&lt;b&gt;{device}&lt;/b&gt; {dots} {done}/{total} : une étape de plus de faite.</translation>
+    </message>
+    <message>
+        <source>Next: {step}.</source>
+        <translation>Ensuite : {step}.</translation>
+    </message>
+    <message>
+        <source>Later</source>
+        <translation>Plus tard</translation>
+    </message>
+    <message>
+        <source>OK</source>
+        <translation>OK</translation>
+    </message>
+</context>
+<context>
     <name>KeepCopy</name>
     <message>
         <source>lossless</source>

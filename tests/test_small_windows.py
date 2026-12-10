@@ -391,6 +391,13 @@ def _live_dashboard():
     return LiveDashboard(routing, inputs=list, open_input=lambda _n: None)
 
 
+def _journey_step():
+    from djmidi.gui.journey_step_dialog import JourneyStepDialog
+    from djmidi.startup_check import TODO, Journey, StartupItem
+
+    item = StartupItem("leds:DDJ-XP2", "DDJ-XP2", TODO, "leds", "leds", "DDJ-XP2")
+    return JourneyStepDialog(Journey("Pioneer DDJ-XP2 MIDI Controller", 2, item))
+
 def _test_center():
     from PySide6.QtGui import QAction
 
@@ -605,6 +612,7 @@ WINDOWS = {
     "ring finder": _ring_finder,
     "sync console": _sync_console,
     "test center": _test_center,
+    "journey step": _journey_step,
     "live dashboard": _live_dashboard,
     "duplicates": _duplicates,
     "health report": _health,

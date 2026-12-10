@@ -23,6 +23,7 @@ cd "$ROOT_DIR"
 
 SOURCES=(
   src/djmidi/deck_layers.py
+  src/djmidi/gui/journey_step_dialog.py
   src/djmidi/gui/remote_mix_dialog.py
   src/djmidi/gui/remote_mix_audio.py
   src/djmidi/gui/remote_mix_console.py
