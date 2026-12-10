@@ -58,6 +58,11 @@ Do it together, on the phone, each with a cable (not Wi-Fi) to the box.
   network** if asked.
 - ZeroTier carries the multicast Link relies on (Tailscale doesn't), which is
   why it is the one to try.
+- The Mix Together tab lists your addresses with what each reaches: the
+  ZeroTier one first (*private network you share: works from anywhere*), your
+  home one last (*home network only*: 192.168.…, it only works for a DJ on the
+  same network). **Copy my address** copies the first, and warns you when you
+  only have a home address.
 
 **2. Link on, both sides**
 
