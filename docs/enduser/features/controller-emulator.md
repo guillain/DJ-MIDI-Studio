@@ -15,6 +15,7 @@
 - [Modes, SHIFT and selections](#modes-shift-and-selections)
 - [Knobs, faders and jog wheels](#knobs-faders-and-jog-wheels)
 - [Send real MIDI (Live send)](#send-real-midi-live-send)
+- [Mirror: listen or act](#mirror-listen-or-act)
 - [Live feedback from the hardware](#live-feedback-from-the-hardware)
 - [Pad colours](#pad-colours)
 - [Every controller](#every-controller)
@@ -101,6 +102,21 @@ Switch `Live send: off` to `LIVE SEND: ON` and pick an output port (`⟳`
 refreshes the list). Every pad or button click then also sends the real MIDI
 message to that port, so the emulator can play your DJ software. Live send
 is off by default.
+
+## Mirror: listen or act
+
+Two switches above the photo make the emulator the real controller's twin, one
+per direction:
+
+- `Mirror my controller` (on by default): what you press, turn and light on
+  the real controller shows on the photo live (see below), and the emulator's
+  SHIFT and pad mode follow the real ones, so a click resolves what the unit
+  would send now. Off: the photo ignores the hardware.
+- `Act on my controller`: a click on the photo lights that button on the real
+  controller (its own port, with the light found by the light check), then,
+  a moment later, presses it in your DJ software through the Live send port
+  (it turns Live send on). The DJ software can then light it as it does for a
+  real press.
 
 ## Live feedback from the hardware
 
