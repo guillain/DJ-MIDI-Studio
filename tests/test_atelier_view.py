@@ -143,3 +143,32 @@ def test_rings_of_leds_are_set_in_the_scene_and_saved_with_it():
     assert view.ring_spins[ring.feature_id].value() == 0  # read back as all off
     view.clear_leds()
     assert view.scene.ring_value(ring) is None and view.ring_spins[ring.feature_id].value() == -1
+
+
+def test_a_press_on_the_real_controller_picks_its_control_in_the_studio():
+    from types import SimpleNamespace
+
+    from djmidi.atelier.features import features_for
+
+    view = _view()
+    listened = []
+    view.ensure_listening = lambda: listened.append(True)
+    view.show()
+    assert listened  # the Studio hears the controller while shown
+    lit = next(f for f in features_for("DDJ-XP2") if f.led is not None and f.input.kind == "NOTE" and f.deck == 1)
+
+    def press(velocity="127", port="DDJ-XP2"):
+        return SimpleNamespace(
+            direction="in", event_type="Note On", channel=str(lit.input.channel), data1=str(lit.input.number),
+            data2=velocity, port=port,
+        )
+
+    assert not view.feed_event(press(velocity="0"))  # a release does nothing
+    assert view.feed_event(press())
+    assert view.feature is not None and view.feature.id == lit.id
+    assert "picked from your controller" in view.status_label.text()
+    unknown = SimpleNamespace(direction="in", event_type="Note On", channel="16", data1="127", data2="127", port="x")
+    assert not view.feed_event(unknown)
+    view.hide()
+    assert not view.feed_event(press())  # not on screen: the press belongs to someone else
+    view.close()

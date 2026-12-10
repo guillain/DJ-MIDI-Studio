@@ -35,6 +35,11 @@ SOUNDS_LATE = QT_TRANSLATE_NOOP("LiveOverview", "{name} sounds {ms:.0f} ms late:
 SOUNDS_EARLY = QT_TRANSLATE_NOOP("LiveOverview", "{name} sounds {ms:.0f} ms early: press ◀ Tick {count} time(s)")
 
 
+def bar_of(beat: float) -> int:
+    """The bar a beat count falls in, from 1."""
+    return int(beat // BEATS_PER_BAR) + 1
+
+
 @dataclass(frozen=True)
 class Master:
     name: str
@@ -46,6 +51,10 @@ class Master:
     def beat_in_bar(self) -> int:
         """1 to 4."""
         return int(self.beat % BEATS_PER_BAR) + 1
+
+    @property
+    def bar(self) -> int:
+        return bar_of(self.beat)
 
 
 @dataclass(frozen=True)
@@ -80,6 +89,9 @@ class HeardClock:
 class ControllerLine:
     port: str
     seconds_ago: float
+    last_message: str = ""  # "Note On · ch 1 · 12 · 127"
+    channels: tuple[int, ...] = ()  # every MIDI channel heard from it
+    decks: tuple[int | None, int | None] | None = None  # (left, right) deck layer, when it says
 
     @property
     def active(self) -> bool:
@@ -154,6 +166,7 @@ __all__ = [
     "Master",
     "Overview",
     "RouteLine",
+    "bar_of",
     "heard_clock",
     "route_line",
     "status",

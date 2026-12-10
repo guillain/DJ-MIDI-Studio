@@ -436,6 +436,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             active_scene_provider=lambda: self.preferences.active_sync_scene,
         )
         self.atelier_view.saveRequested.connect(self._on_atelier_save_requested)
+        self.atelier_view.ensure_listening = self._ensure_learn_listening
         self.atelier_view.sendRequested.connect(self._on_atelier_send_requested)
         self.atelier_view.sendAllRequested.connect(self._on_atelier_send_all_requested)
         self.atelier_view.softwareSendRequested.connect(self._on_atelier_software_send_requested)
@@ -1186,13 +1187,21 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self._report_problem_action.triggered.connect(self._on_report_problem)
         help_menu.addAction(self._report_problem_action)
 
+    def _decks_for_port(self, port: str):
+        """(left, right) deck layer a controller's port last switched to (Live Monitor's DeckLayers), or None."""
+        from djmidi.deck_layers import LEFT, RIGHT, controller_for_port
+
+        layers = self.live_monitor_view.deck_layers
+        sides = layers.decks.get(controller_for_port(port))
+        return None if sides is None else (sides.get(LEFT), sides.get(RIGHT))
+
     def open_live_dashboard(self):
         """View → Live Dashboard (non-modal; brought to the front when already open)."""
         from djmidi.gui.live_dashboard import LiveDashboard
 
         dashboard = getattr(self, "_live_dashboard", None)
         if dashboard is None:
-            dashboard = LiveDashboard(self.midi_routing_view, parent=self)
+            dashboard = LiveDashboard(self.midi_routing_view, decks_for=self._decks_for_port, parent=self)
             dashboard.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
             dashboard.destroyed.connect(lambda _obj=None: setattr(self, "_live_dashboard", None))
             self._live_dashboard = dashboard

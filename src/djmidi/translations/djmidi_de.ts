@@ -187,6 +187,18 @@
         <translation>Makros</translation>
     </message>
     <message>
+        <source>Design how the controller lights up: click a control or press it on your controller, choose its light, then send or save.</source>
+        <translation>Gestalten Sie, wie der Controller leuchtet: Klicken Sie auf ein Bedienelement oder drücken Sie es auf Ihrem Controller, wählen Sie sein Licht, dann senden oder speichern.</translation>
+    </message>
+    <message>
+        <source>Make one control act as another: click or press the control to change, then the one it should become.</source>
+        <translation>Lassen Sie ein Bedienelement wie ein anderes wirken: Klicken oder drücken Sie das zu ändernde, dann das, zu dem es werden soll.</translation>
+    </message>
+    <message>
+        <source>Build a macro by clicking the photo or pressing your controller: every click or press adds a step.</source>
+        <translation>Bauen Sie ein Makro durch Klicks auf das Foto oder Drücken am Controller: Jeder Klick oder Druck fügt einen Schritt hinzu.</translation>
+    </message>
+    <message>
         <source>Loaded the {scene} sync set: {count} LED(s) set.</source>
         <translation>Sync-Set {scene} geladen: {count} LED(s) gesetzt.</translation>
     </message>
@@ -259,6 +271,14 @@
         <translation>Pad-Modus oder SHIFT gesetzt: Klicken Sie jetzt auf das Ziel.</translation>
     </message>
     <message>
+        <source>Step added from your controller: {control}.</source>
+        <translation>Schritt von Ihrem Controller hinzugefügt: {control}.</translation>
+    </message>
+    <message>
+        <source>{control} picked from your controller: choose its light.</source>
+        <translation>{control} am Controller gewählt: Wählen Sie sein Licht.</translation>
+    </message>
+    <message>
         <source>Not saved yet: click Save the scene to keep it.</source>
         <translation>Noch nicht gespeichert: Klicken Sie auf Szene speichern, um sie zu behalten.</translation>
     </message>
@@ -281,18 +301,6 @@
     <message>
         <source>Click a control on the photo, then choose its light: on, off or a value.</source>
         <translation>Klicken Sie auf ein Bedienelement im Foto und wählen Sie sein Licht: an, aus oder ein Wert.</translation>
-    </message>
-    <message>
-        <source>Design how the controller lights up: click a control, choose its light, then send or save.</source>
-        <translation>Legen Sie fest, wie der Controller leuchtet: Bedienelement anklicken, Licht wählen, dann senden oder speichern.</translation>
-    </message>
-    <message>
-        <source>Make one control act as another: click the control to change, then the one it should become.</source>
-        <translation>Lassen Sie ein Bedienelement wie ein anderes wirken: Klicken Sie auf das zu ändernde, dann auf das, das es werden soll.</translation>
-    </message>
-    <message>
-        <source>Build a macro by clicking the photo: every click adds a step.</source>
-        <translation>Bauen Sie ein Makro durch Klicken auf das Foto: Jeder Klick fügt einen Schritt hinzu.</translation>
     </message>
     <message>
         <source>Light scenes</source>
@@ -4713,6 +4721,10 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Controller</translation>
     </message>
     <message>
+        <source>{kind} · ch {channel} · {number} · {value}</source>
+        <translation>{kind} · Kanal {channel} · {number} · {value}</translation>
+    </message>
+    <message>
         <source>No audio input to listen to</source>
         <translation>Kein Audioeingang zum Abhören</translation>
     </message>
@@ -4731,6 +4743,10 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     <message>
         <source>{tempo:.1f} BPM</source>
         <translation>{tempo:.1f} BPM</translation>
+    </message>
+    <message>
+        <source>bar {bar} · beat {beat}</source>
+        <translation>Takt {bar} · Schlag {beat}</translation>
     </message>
     <message>
         <source>■ Stop the clock</source>
@@ -4789,6 +4805,18 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Gestoppt</translation>
     </message>
     <message>
+        <source>Clock {tempo:.1f} BPM · bar {bar} · beat {beat}</source>
+        <translation>Clock {tempo:.1f} BPM · Takt {bar} · Schlag {beat}</translation>
+    </message>
+    <message>
+        <source>Starts on the master&apos;s next 1</source>
+        <translation>Startet auf der nächsten 1 des Masters</translation>
+    </message>
+    <message>
+        <source>Stopped: no clock sent</source>
+        <translation>Gestoppt: keine Clock gesendet</translation>
+    </message>
+    <message>
         <source>{ms:+.0f} ms</source>
         <translation>{ms:+.0f} ms</translation>
     </message>
@@ -4811,6 +4839,18 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     <message>
         <source>Idle</source>
         <translation>Ruhig</translation>
+    </message>
+    <message>
+        <source>last: {message}, {seconds:.0f} s ago</source>
+        <translation>zuletzt: {message}, vor {seconds:.0f} s</translation>
+    </message>
+    <message>
+        <source>channels {channels}</source>
+        <translation>Kanäle {channels}</translation>
+    </message>
+    <message>
+        <source>decks {left} | {right}</source>
+        <translation>Decks {left} | {right}</translation>
     </message>
 </context>
 <context>

@@ -39,7 +39,7 @@ from PySide6.QtWidgets import (
 from djmidi import catalog
 from djmidi.atelier.actions import LED_OFF, LED_ON, LED_VALUE, FeatureAction
 from djmidi.atelier.describe import controller_for_port, describe_action
-from djmidi.atelier.features import Feature, feature_by_id
+from djmidi.atelier.features import Feature, feature_by_id, feature_for_message
 from djmidi.atelier.led_data import LedRecord, ring_label, rings, save_led_record
 from djmidi.atelier.remap import describe_remap, remap_rule, with_remap, without_remap
 from djmidi.atelier.scene import Scene, scene_coverage
@@ -284,9 +284,9 @@ class AtelierView(QWidget):
         """Light scenes · Remap · Macros, as pills over a one-line hint of
         what the selected mode does; drives `lower_tabs` (same order)."""
         self._mode_hints = [
-            self.tr("Design how the controller lights up: click a control, choose its light, then send or save."),
-            self.tr("Make one control act as another: click the control to change, then the one it should become."),
-            self.tr("Build a macro by clicking the photo: every click adds a step."),
+            self.tr("Design how the controller lights up: click a control or press it on your controller, choose its light, then send or save."),
+            self.tr("Make one control act as another: click or press the control to change, then the one it should become."),
+            self.tr("Build a macro by clicking the photo or pressing your controller: every click or press adds a step."),
         ]
         self.mode_group = QButtonGroup(self)
         self.mode_group.setExclusive(True)
@@ -616,6 +616,63 @@ class AtelierView(QWidget):
         self._set_feature(pick.feature)
         return pick.feature
 
+    ensure_listening = None  # MainWindow sets it: the Studio hears the real controller while shown
+
+    def feed_event(self, event) -> bool:
+        """A press on the real controller while the Studio is on screen: it does what a click on that
+        control in the photo does (pick it for the scene, finish a remap, add a macro step).
+        True when used; a release, another controller or an unknown message is left alone."""
+        if getattr(event, "direction", "in") != "in" or not self.isVisible() or not self.controller:
+            return False
+        if event.event_type not in ("Note On", "Control Change"):
+            return False
+        try:
+            channel, number, value = int(event.channel), int(event.data1), int(event.data2)
+        except (TypeError, ValueError):
+            return False
+        if event.event_type == "Note On" and value == 0:
+            return False
+        feature = feature_for_message(self.controller, event.event_type, channel, number)
+        if feature is None:
+            return False
+        used = self.press_feature(feature)
+        if self.photo is not None:
+            for hit in catalog.lookup(str(channel), event.event_type, str(number)):
+                if hit.controller == self.controller:
+                    key = layout_mod.presentation_key_for_hit(dataclasses.replace(hit, channels=(str(channel),)))
+                    self.photo.flash_key(key)
+                    if used:
+                        self._picker.mark_picked(key)  # framed on the photo, as a click would
+                    break
+        return used
+
+    def press_feature(self, feature: Feature) -> bool:
+        """`feature` pressed on the real controller: same outcome as clicking it on the photo."""
+        if self.editing_macros and self._remap_source is None:
+            target = self.macro_panel.target
+            if target is None or target[0] != self.controller:
+                self.status_label.setText(self.tr("Pick a macro that drives or simulates a controller first."))
+                return False
+            self.feature = feature
+            self.feature_card.set_feature(feature)
+            if not self.macro_panel.add_feature(self.controller, feature):
+                self.status_label.setText(self.tr("{control}: nothing this macro can do with it.").format(control=feature.name))
+                return False
+            self.status_label.setText(self.tr("Step added from your controller: {control}.").format(control=feature.name))
+            return True
+        if self._remap_source is not None:
+            source, self._remap_source = self._remap_source, None
+            self.add_remap(source, feature)
+            return True
+        if feature.led is None:
+            self.status_label.setText(self.tr("{control}: no LED message known for this control.").format(control=feature.name))
+            return False
+        self._set_feature(feature)
+        self.status_label.setText(
+            self.tr("{control} picked from your controller: choose its light.").format(control=feature.name)
+        )
+        return True
+
     def select_feature(self, feature_id: str) -> bool:
         feature = feature_by_id(self.controller, feature_id) if self.controller else None
         if feature is None:
@@ -839,6 +896,8 @@ class AtelierView(QWidget):
     def showEvent(self, event) -> None:
         super().showEvent(event)
         self.refresh_software_ports()
+        if callable(self.ensure_listening):
+            self.ensure_listening()  # a press on the real controller picks its control
 
     def send_to_software(self) -> ControllerSyncSet | None:
         """Emits the scene's taps for the chosen DJ-software port."""
