@@ -104,6 +104,8 @@ button sends, so the app never takes a light for granted:
    Each answer lights the next one by itself; **`◀ Previous`** goes back to
    the light before (or to the last one once all were asked) to answer it again.
    A light of the right deck (decks 2 and 4) is framed on the right deck.
+   On a DDJ-XP2 with no DJ software running, the pad rows read from the bottom up (the top-left pad
+   sends note 12, note 0 lights the bottom-left pad): the framed pad is the one that really lights.
 3. **`Colours or other channel…`** (while a light is asked) opens the LED
    probe on it:
    - **`Try every value`** sends 1, 2, 3… up to 127 one at a time: click

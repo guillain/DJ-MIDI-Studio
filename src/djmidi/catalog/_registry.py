@@ -53,6 +53,9 @@ class ControllerDefinition:
     pad_lookup: PadLookup | None = None
     pad_count: int = 0
     pad_columns: int = 4
+    # Software keys (`atelier.captures.SOFTWARE_CHOICES`) under which the pad grid's notes run from the bottom
+    # row up instead of from the top row down (a DDJ-XP2 with no DJ software running: top-left pad = note 12).
+    pad_rows_from_bottom_with: tuple[str, ...] = ()
     # Display order for gui/layout.py's non-pad sections; sections not listed
     # here are appended after, in whatever order they were first seen.
     section_order: tuple[str, ...] = ()

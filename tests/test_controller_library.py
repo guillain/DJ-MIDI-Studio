@@ -640,6 +640,22 @@ def test_a_right_deck_light_is_framed_on_the_right_deck():
     assert photo_names(pad)[0] in markers and photo_names(pad)[0].endswith(" (R)") and "(R) (R)" not in photo_names(pad)[0]
 
 
+def test_xp2_pads_are_framed_where_they_light_with_no_software():
+    """With no DJ software a DDJ-XP2's note 0 lights the bottom-left pad (top-left = note 12); with Serato the
+    top-left pad sends note 0 (measured 2026-12-10)."""
+    from djmidi.atelier.features import features_for
+    from djmidi.gui.profile_check_dialog import ShowLight, photo_names
+
+    pads = {f.name: f for f in features_for("DDJ-XP2") if f.section == "PAD" and f.led}
+    left_1, left_4 = pads["Deck 1 Pad 1 (PAD MODE 1)"], pads["Deck 1 Pad 4 (PAD MODE 1)"]
+    assert photo_names(left_1) == ("Pad 13",)
+    assert photo_names(left_4) == ("Pad 16",)
+    assert photo_names(pads["Deck 1 Pad 13 (PAD MODE 1)"]) == ("Pad 1",)
+    assert photo_names(left_1, "serato") == (left_1.name,)
+    assert photo_names(pads["Deck 2 Pad 1 (PAD MODE 1)"])[0] == "Pad 13 (R)"
+    assert ShowLight.of(left_1, 127).name == "Pad 13"
+
+
 def test_previous_goes_back_to_the_light_before_and_lights_it_again():
     from djmidi.gui.profile_check_dialog import ProfileCheckDialog
 
