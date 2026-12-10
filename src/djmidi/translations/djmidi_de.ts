@@ -6055,6 +6055,30 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Ein weiteres Fenster Controller-Emulator öffnen -- mehrere können gleichzeitig offen sein, jedes an seinen eigenen Controller gebunden</translation>
     </message>
     <message>
+        <source>My controllers</source>
+        <translation>Meine Controller</translation>
+    </message>
+    <message>
+        <source>My DJ software</source>
+        <translation>Meine DJ-Software</translation>
+    </message>
+    <message>
+        <source>My live</source>
+        <translation>Mein Live</translation>
+    </message>
+    <message>
+        <source>Test &amp;Center...</source>
+        <translation>Test-&amp;Center...</translation>
+    </message>
+    <message>
+        <source>Every test in one place, and what your plugged-in gear still needs</source>
+        <translation>Alle Tests an einem Ort, und was Ihren angeschlossenen Geräten noch fehlt</translation>
+    </message>
+    <message>
+        <source>&amp;All Tests and Tools</source>
+        <translation>&amp;Alle Tests und Werkzeuge</translation>
+    </message>
+    <message>
         <source>Name a Controller&apos;s C&amp;olours...</source>
         <translation>&amp;Farben eines Controllers benennen...</translation>
     </message>
@@ -14550,6 +14574,33 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Waiting for a beat: play some music or tap the tempo</source>
         <translation>Warte auf einen Beat: Spielen Sie Musik oder tippen Sie das Tempo</translation>
+    </message>
+</context>
+<context>
+    <name>TestCenter</name>
+    <message>
+        <source>Test Center</source>
+        <translation>Test-Center</translation>
+    </message>
+    <message>
+        <source>Everything to check your gear, your DJ software and your live set. Start with the first card.</source>
+        <translation>Alles, um Ihre Geräte, Ihre DJ-Software und Ihr Live-Set zu prüfen. Beginnen Sie mit der ersten Karte.</translation>
+    </message>
+    <message>
+        <source>Next for your rig</source>
+        <translation>Als Nächstes für Ihr Setup</translation>
+    </message>
+    <message>
+        <source>✓ Nothing waiting: your plugged-in gear is checked.</source>
+        <translation>✓ Nichts offen: Ihre angeschlossenen Geräte sind geprüft.</translation>
+    </message>
+    <message>
+        <source>{device}: {what}</source>
+        <translation>{device}: {what}</translation>
+    </message>
+    <message>
+        <source>and {count} more after these.</source>
+        <translation>und {count} weitere danach.</translation>
     </message>
 </context>
 <context>

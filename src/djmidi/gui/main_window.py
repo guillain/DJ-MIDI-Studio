@@ -1209,6 +1209,34 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         dashboard.raise_()
         return dashboard
 
+    def open_test_center(self):
+        """Tests → Test Center: the tools grouped by goal, and what the rig still needs on top."""
+        from djmidi.gui.test_center import TestCenter
+
+        groups = (
+            (self.tr("My controllers"), ("_tests_profile_check_action", "_tests_colour_chart_action", "_hardware_session_action")),
+            (self.tr("My DJ software"), ("_serato_learn_action", "_serato_check_action")),
+            (
+                self.tr("My live"),
+                (
+                    "_live_dashboard_action", "_sync_console_action", "_tests_record_action", "_tests_power_on_action",
+                    "_tests_analyse_action", "_latency_action",
+                ),
+            ),
+        )
+        center = getattr(self, "_test_center", None)
+        if center is None:
+            center = TestCenter(
+                [(title, [getattr(self, name) for name in names if hasattr(self, name)]) for title, names in groups],
+                report=self.run_startup_check,
+                on_item=self._on_startup_action,
+                parent=self,
+            )
+            self._test_center = center
+        center.show()
+        center.raise_()
+        return center
+
     def open_sync_console(self):
         """Tests → Sync Console: every clock against the beat the Clock routes follow (non-modal)."""
         from djmidi.gui.sync_console_dialog import SyncConsoleDialog
@@ -1229,6 +1257,20 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         """Tests (between Macros and Help): every functional test and hardware
         validation in one place -- the scenarios first, then the tools they use."""
         menu = self._tests_menu = self.menuBar().addMenu(self.tr("&Tests"))
+        # One door first (golden rule): the Test Center groups every test and says what the rig still
+        # needs; the Live Dashboard is the one to keep open while playing. Every tool stays one
+        # submenu away for those who know what they want.
+        self._test_center_action = QAction(self.tr("Test &Center..."), self)
+        self._test_center_action.setShortcut(QKeySequence("Ctrl+Shift+T"))
+        self._test_center_action.setToolTip(
+            self.tr("Every test in one place, and what your plugged-in gear still needs")
+        )
+        self._test_center_action.triggered.connect(lambda _checked=False: self.open_test_center())
+        menu.addAction(self._test_center_action)
+        if hasattr(self, "_live_dashboard_action"):
+            menu.addAction(self._live_dashboard_action)
+        menu.addSeparator()
+        tools_menu = self._all_tests_menu = menu.addMenu(self.tr("&All Tests and Tools"))
         entries = (
             ("_hardware_session_action", self.tr("&Hardware Scenarios..."),
              self.tr("Step-by-step checks on real controllers and DJ software, with a report to share."),
@@ -1264,13 +1306,13 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         )
         for entry in entries:
             if entry is None:
-                menu.addSeparator()
+                tools_menu.addSeparator()
                 continue
             name, text, tip, slot = entry
             action = QAction(text, self)
             action.setToolTip(tip)
             action.triggered.connect(lambda _checked=False, run=slot: run())
-            menu.addAction(action)
+            tools_menu.addAction(action)
             setattr(self, name, action)
 
     def open_power_on(self):

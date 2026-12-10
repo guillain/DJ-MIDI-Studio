@@ -6041,8 +6041,32 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>&amp;Signaler un problème...</translation>
     </message>
     <message>
+        <source>My controllers</source>
+        <translation>Mes contrôleurs</translation>
+    </message>
+    <message>
+        <source>My DJ software</source>
+        <translation>Mon logiciel DJ</translation>
+    </message>
+    <message>
+        <source>My live</source>
+        <translation>Mon live</translation>
+    </message>
+    <message>
         <source>&amp;Tests</source>
         <translation>&amp;Tests</translation>
+    </message>
+    <message>
+        <source>Test &amp;Center...</source>
+        <translation>&amp;Centre de tests...</translation>
+    </message>
+    <message>
+        <source>Every test in one place, and what your plugged-in gear still needs</source>
+        <translation>Tous les tests au même endroit, et ce qu&apos;il manque encore à votre matériel branché</translation>
+    </message>
+    <message>
+        <source>&amp;All Tests and Tools</source>
+        <translation>&amp;Tous les tests et outils</translation>
     </message>
     <message>
         <source>&amp;Hardware Scenarios...</source>
@@ -14550,6 +14574,33 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Waiting for a beat: play some music or tap the tempo</source>
         <translation>En attente d&apos;un temps : lancez de la musique ou tapez le tempo</translation>
+    </message>
+</context>
+<context>
+    <name>TestCenter</name>
+    <message>
+        <source>Test Center</source>
+        <translation>Centre de tests</translation>
+    </message>
+    <message>
+        <source>Everything to check your gear, your DJ software and your live set. Start with the first card.</source>
+        <translation>Tout pour vérifier votre matériel, votre logiciel DJ et votre live. Commencez par la première carte.</translation>
+    </message>
+    <message>
+        <source>Next for your rig</source>
+        <translation>Prochaine étape pour votre installation</translation>
+    </message>
+    <message>
+        <source>✓ Nothing waiting: your plugged-in gear is checked.</source>
+        <translation>✓ Rien en attente : votre matériel branché est vérifié.</translation>
+    </message>
+    <message>
+        <source>{device}: {what}</source>
+        <translation>{device} : {what}</translation>
+    </message>
+    <message>
+        <source>and {count} more after these.</source>
+        <translation>et {count} autre(s) ensuite.</translation>
     </message>
 </context>
 <context>

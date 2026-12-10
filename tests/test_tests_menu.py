@@ -21,7 +21,9 @@ def test_the_tests_menu_sits_between_macros_and_help():
     titles = [action.text() for action in window.menuBar().actions()]
     assert titles.index("&Tests") == titles.index("&Macros") + 1
     assert titles.index("&Help") == titles.index("&Tests") + 1
-    texts = [action.text() for action in window._tests_menu.actions()]
+    top = [action.text() for action in window._tests_menu.actions() if not action.isSeparator()]
+    assert top[0] == "Test &Center..." and "Live Dashboard..." in top  # one door first
+    texts = [action.text() for action in window._all_tests_menu.actions()]
     assert "&Hardware Scenarios..." in texts and "&Serato MIDI Learn..." in texts
     assert "MIDI Latency Test…" in texts
     help_menu = next(a.menu() for a in window.menuBar().actions() if a.text() == "&Help")
@@ -132,3 +134,24 @@ def test_the_colour_chart_opens_straight_from_the_tests_menu_and_its_scenario(mo
     QApplication.processEvents()
     assert len(opened) == 2
     dialog.close()
+
+
+def test_the_test_center_groups_every_tool_and_puts_the_rig_needs_first(monkeypatch):
+    from djmidi.startup_check import TODO, StartupItem, StartupReport
+
+    window = MainWindow()
+    item = StartupItem("xp2-leds", "DDJ-XP2", TODO, "leds", "leds", "DDJ-XP2")
+    monkeypatch.setattr(window, "run_startup_check", lambda: StartupReport([item], ["DDJ-XP2"]))
+    done = []
+    monkeypatch.setattr(window, "_on_startup_action", lambda it: done.append(it))
+    center = window.open_test_center()
+    assert {"Check a Controller", "Serato MIDI Learn", "Live Dashboard", "Sync Console"} <= set(center.cards)
+    [button] = center.next_buttons
+    assert button.text().startswith("DDJ-XP2: Its lights were never probed")
+    button.click()
+    assert done == [item]
+    opened = []
+    monkeypatch.setattr(window, "open_sync_console", lambda: opened.append(True))
+    center.cards["Sync Console"].click()  # a card plays its menu action
+    assert opened
+    window.close()
