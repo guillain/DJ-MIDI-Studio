@@ -11610,6 +11610,21 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     </message>
 </context>
 <context>
+    <name>RemoteMixAddresses</name>
+    <message>
+        <source>{address} (private network you share: works from anywhere)</source>
+        <translation>{address} (gemeinsames privates Netz: funktioniert überall)</translation>
+    </message>
+    <message>
+        <source>{address} (internet)</source>
+        <translation>{address} (Internet)</translation>
+    </message>
+    <message>
+        <source>{address} (home network only)</source>
+        <translation>{address} (nur Heimnetz)</translation>
+    </message>
+</context>
+<context>
     <name>RemoteMixDialog</name>
     <message>
         <source>Mix Together</source>
@@ -11748,6 +11763,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Gib dem anderen DJ eine deiner Adressen; damit tritt er bei.</translation>
     </message>
     <message>
+        <source>Your addresses only work on your home network. For a DJ elsewhere, both join one ZeroTier network first (see ?), then give its address.</source>
+        <translation>Ihre Adressen funktionieren nur in Ihrem Heimnetz. Für einen DJ woanders treten Sie beide zuerst einem ZeroTier-Netz bei (siehe ?) und geben dann dessen Adresse weiter.</translation>
+    </message>
+    <message>
         <source>Calling the host… they must have started too.</source>
         <translation>Host wird gerufen… er muss auch gestartet haben.</translation>
     </message>
@@ -11794,6 +11813,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Step {number} of {total}</source>
         <translation>Schritt {number} von {total}</translation>
+    </message>
+    <message>
+        <source>{address} copied, but it only works on your home network. For a DJ elsewhere, join the same ZeroTier network first (see ?): its address shows here.</source>
+        <translation>{address} kopiert, funktioniert aber nur in Ihrem Heimnetz. Für einen DJ woanders treten Sie zuerst demselben ZeroTier-Netz bei (siehe ?): Dessen Adresse erscheint hier.</translation>
     </message>
     <message>
         <source>{address} copied: send it to the other DJ.</source>

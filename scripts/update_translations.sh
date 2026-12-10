@@ -35,6 +35,7 @@ SOURCES=(
   src/djmidi/gui/remote_mix_talk.py
   src/djmidi/remote_mix/signals.py
   src/djmidi/remote_mix/probe.py
+  src/djmidi/remote_mix/addresses.py
   src/djmidi/gui/main_window.py
   src/djmidi/gui/main_window_parts/_shared.py
   src/djmidi/gui/main_window_parts/docks.py
