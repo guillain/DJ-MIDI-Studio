@@ -11,6 +11,7 @@ from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
     QDialog,
+    QDoubleSpinBox,
     QFrame,
     QGridLayout,
     QGroupBox,
@@ -36,6 +37,7 @@ from djmidi.ableton_link import (
 )
 from djmidi.click_track import CLICK, PULSE, ClickTrack
 from djmidi.gui import help_texts
+from djmidi.gui.action_groups import FlowLayout
 from djmidi.gui.help_button import help_row
 from djmidi.gui.midi_route_transform_dialog import MidiRouteTransformDialog
 from djmidi.gui.theme import colors as theme_colors
@@ -48,11 +50,15 @@ from djmidi.midi_routing_session import SERATO_CLOCK_INPUT_NAME, MidiRoutingSess
 from djmidi.tempo_source import (
     AUTO_CLOCK_SOURCE_NAME,
     LISTENING_CLOCK_SOURCE_NAME,
+    MAX_SET_BPM,
+    MIN_SET_BPM,
+    SET_TEMPO_CLOCK_SOURCE_NAME,
     SOURCE_NAMES,
     TAP_CLOCK_SOURCE_NAME,
     AutoSource,
     LinkSource,
     ListeningSource,
+    SetTempoSource,
     SharedProvider,
     TapSource,
 )
@@ -149,6 +155,7 @@ class MidiRoutingView(QWidget):
         self._link_followers: list[LinkClockFollower] = []
         # MIDI Clock without Ableton Link (tempo_source): taps, and the sound heard on an audio input.
         self._tap_source = TapSource()
+        self._set_tempo_source = SetTempoSource()  # the app is the master: the tempo the DJ types
         self._listening_source: ListeningSource | None = None
         self._audio_input = None
         self.audio_backend_factory = None  # tests inject one; else Qt Multimedia's, made on first use
@@ -260,11 +267,22 @@ class MidiRoutingView(QWidget):
         clock_controls.addWidget(self._clock_destination, 1, 1)
         clock_controls.addWidget(self._clock_enabled, 2, 0, 1, 2)
         clock_controls.addWidget(self._serato_virtual_checkbox, 3, 0, 1, 2)
-        clock_controls.addWidget(add_clock_button, 4, 0)
-        clock_controls.addWidget(remove_clock_button, 4, 1)
-        clock_controls.addWidget(self._clock_refresh_button, 5, 0)
-        clock_controls.addWidget(self._clock_routing_button, 5, 1)
-        clock_controls.addWidget(self.clock_start_button, 6, 0, 1, 2)
+        clock_controls.addWidget(_flow_row(add_clock_button, remove_clock_button, self._clock_refresh_button, self._clock_routing_button), 4, 0, 1, 2)
+        clock_controls.addWidget(_flow_row(self.clock_start_button), 6, 0, 1, 2)
+        # The app as clock master: the tempo typed here (shown when that source is picked).
+        self.tempo_label = QLabel(self.tr("Tempo (BPM)"))
+        self.tempo_spin = QDoubleSpinBox()
+        self.tempo_spin.setRange(MIN_SET_BPM, MAX_SET_BPM)
+        self.tempo_spin.setDecimals(2)
+        self.tempo_spin.setSingleStep(0.1)
+        self.tempo_spin.setValue(self._set_tempo_source.tempo)
+        self.tempo_spin.setKeyboardTracking(False)
+        self.tempo_spin.setToolTip(
+            self.tr("The tempo the clock sends: type it, use the arrows (0.1 BPM), or tap it with Tap")
+        )
+        self.tempo_spin.valueChanged.connect(self.set_tempo)
+        clock_controls.addWidget(self.tempo_label, 7, 0)
+        clock_controls.addWidget(self.tempo_spin, 7, 1)
         # Without Link: the beat from the sound or from taps (shown when one of those sources is picked).
         self.sound_label = QLabel(self.tr("Sound to listen to"))
         self.sound_combo = QComboBox()
@@ -280,11 +298,10 @@ class MidiRoutingView(QWidget):
         self.one_button.clicked.connect(self.mark_one)
         self.beat_label = QLabel()
         self.beat_label.setWordWrap(True)
-        clock_controls.addWidget(self.sound_label, 7, 0)
-        clock_controls.addWidget(self.sound_combo, 7, 1)
-        clock_controls.addWidget(self.tap_button, 8, 0)
-        clock_controls.addWidget(self.one_button, 8, 1)
-        clock_controls.addWidget(self.beat_label, 9, 0, 1, 2)
+        clock_controls.addWidget(self.sound_label, 8, 0)
+        clock_controls.addWidget(self.sound_combo, 8, 1)
+        clock_controls.addWidget(_flow_row(self.tap_button, self.one_button), 9, 0, 1, 2)
+        clock_controls.addWidget(self.beat_label, 10, 0, 1, 2)
         self.click_box = QCheckBox(self.tr("Click on the beat"))
         self.click_box.setToolTip(
             self.tr("A click on an audio output, on the beat the clock follows: to hear it, or as a sync pulse")
@@ -307,14 +324,14 @@ class MidiRoutingView(QWidget):
         for widget in (self.click_output_combo, self.click_sound_combo, self.click_pulses_spin, self.click_offset_spin):
             signal = widget.currentIndexChanged if isinstance(widget, QComboBox) else widget.valueChanged
             signal.connect(lambda _value: self._restart_click())
-        clock_controls.addWidget(self.click_box, 10, 0)
-        clock_controls.addWidget(self.click_output_combo, 10, 1)
-        clock_controls.addWidget(QLabel(self.tr("Click sound")), 11, 0)
-        clock_controls.addWidget(self.click_sound_combo, 11, 1)
-        clock_controls.addWidget(QLabel(self.tr("Clicks per beat")), 12, 0)
-        clock_controls.addWidget(self.click_pulses_spin, 12, 1)
-        clock_controls.addWidget(QLabel(self.tr("Click ahead by")), 13, 0)
-        clock_controls.addWidget(self.click_offset_spin, 13, 1)
+        clock_controls.addWidget(self.click_box, 11, 0)
+        clock_controls.addWidget(self.click_output_combo, 11, 1)
+        clock_controls.addWidget(QLabel(self.tr("Click sound")), 12, 0)
+        clock_controls.addWidget(self.click_sound_combo, 12, 1)
+        clock_controls.addWidget(QLabel(self.tr("Clicks per beat")), 13, 0)
+        clock_controls.addWidget(self.click_pulses_spin, 13, 1)
+        clock_controls.addWidget(QLabel(self.tr("Click ahead by")), 14, 0)
+        clock_controls.addWidget(self.click_offset_spin, 14, 1)
         # Top départ: a learned press (a CUE on the DJ's controller) starts every Clock route on the next bar.
         self.top_depart = TopDepart()
         self.top_depart_box = QCheckBox(self.tr("Start the clock when I press a learned control"))
@@ -329,12 +346,17 @@ class MidiRoutingView(QWidget):
         self.top_clear_button.clicked.connect(self._forget_start_controls)
         self.top_label = QLabel()
         self.top_label.setWordWrap(True)
-        clock_controls.addWidget(self.top_depart_box, 14, 0, 1, 2)
-        clock_controls.addWidget(self.top_learn_button, 15, 0)
-        clock_controls.addWidget(self.top_clear_button, 15, 1)
-        clock_controls.addWidget(self.top_label, 16, 0, 1, 2)
+        clock_controls.addWidget(self.top_depart_box, 15, 0, 1, 2)
+        clock_controls.addWidget(_flow_row(self.top_learn_button, self.top_clear_button), 16, 0, 1, 2)
+        clock_controls.addWidget(self.top_label, 17, 0, 1, 2)
         self._clock_source.currentTextChanged.connect(lambda _text: self._refresh_beat_controls())
         clock_controls.setColumnStretch(1, 1)
+        for combo in (
+            self._clock_source, self._clock_destination, self.sound_combo, self.click_output_combo, self.click_sound_combo
+        ):
+            # long port and source names shrink with the panel instead of widening it
+            combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+            combo.setMinimumContentsLength(8)
         self._clock_panel = QGroupBox(self.tr("MIDI Clock"))
         self._clock_panel.setObjectName("clockCard")
         self._clock_panel.setSizePolicy(
@@ -541,6 +563,8 @@ class MidiRoutingView(QWidget):
         """The provider a Clock route from `name` (one of `tempo_source.SOURCE_NAMES`) follows."""
         if name == TAP_CLOCK_SOURCE_NAME:
             return self._tap_source
+        if name == SET_TEMPO_CLOCK_SOURCE_NAME:
+            return self._set_tempo_source
         if name == LISTENING_CLOCK_SOURCE_NAME:
             return self._ensure_listening()
         if self._auto_source is not None:
@@ -813,10 +837,28 @@ class MidiRoutingView(QWidget):
 
     def tap(self) -> None:
         self._tap_source.tap()
+        if self._setting_tempo() and self._tap_source.tempo is not None:
+            self.tempo_spin.setValue(round(self._tap_source.tempo, 1))  # taps set the tempo you send
         self._refresh_beat_label()
+
+    def set_tempo(self, tempo: float) -> None:
+        """The clock master's tempo: the beat goes on from where it is, at the new tempo."""
+        self._set_tempo_source.set_tempo(tempo)
+        if abs(self.tempo_spin.value() - tempo) > 1e-6:
+            self.tempo_spin.setValue(tempo)
+        self._refresh_beat_label()
+
+    def _setting_tempo(self) -> bool:
+        return self._clock_source.currentText() == SET_TEMPO_CLOCK_SOURCE_NAME or any(
+            getattr(follower, "source_port_id", "") == SET_TEMPO_CLOCK_SOURCE_NAME for follower in self._link_followers
+        )
 
     def mark_one(self) -> bool:
         """"This is the 1": the bars of the sound start on the beat heard now (the taps' 1 is their first tap)."""
+        if self._setting_tempo():
+            self._set_tempo_source.restart_bar()
+            self.beat_label.setText(self.tr("Bar lines set on this beat."))
+            return True
         marked = self._listening_source is not None and self._listening_source.mark_one()
         self.beat_label.setText(
             self.tr("Bar lines set on this beat.") if marked else self.tr("No beat heard yet: play some music.")
@@ -836,8 +878,12 @@ class MidiRoutingView(QWidget):
         )
         for widget in (self.tap_button, self.beat_label):
             widget.setVisible(shown)
-        for widget in (self.sound_label, self.sound_combo, self.one_button):
+        setting = self._setting_tempo()
+        for widget in (self.tempo_label, self.tempo_spin):
+            widget.setVisible(setting)
+        for widget in (self.sound_label, self.sound_combo):
             widget.setVisible(listening)
+        self.one_button.setVisible(listening or setting)
         if listening and not self.sound_combo.count():
             self._refresh_sound_inputs()
         self._refresh_beat_label()
@@ -888,6 +934,7 @@ class MidiRoutingView(QWidget):
             settings.setValue("serotoVirtualInput", self._serato_virtual_checkbox.isChecked())
             settings.setValue("topDepart", json.dumps(self.top_depart.to_json()))
             settings.setValue("topDepartOn", self.top_depart_box.isChecked())
+            settings.setValue("setTempo", self.tempo_spin.value())
             settings.setValue(
                 "clocks",
                 json.dumps(
@@ -979,6 +1026,10 @@ class MidiRoutingView(QWidget):
             self.top_depart = TopDepart.from_json(_load_json_list(settings.value("topDepart", "")))
             self.top_depart_box.setChecked(bool(settings.value("topDepartOn", False, type=bool)))
             self._refresh_top_depart()
+            try:
+                self.set_tempo(float(settings.value("setTempo", self._set_tempo_source.tempo)))
+            except (TypeError, ValueError):
+                pass
             self._clock_enabled.blockSignals(False)
             self._refresh_clock_status()
         finally:
@@ -1390,3 +1441,14 @@ class MidiRoutingView(QWidget):
 
 
 __all__ = ["MidiRoutingView"]
+
+
+def _flow_row(*buttons: QWidget) -> QWidget:
+    """Buttons as wide as their text, wrapping when the panel is narrow (never stretched across it)."""
+    row = QWidget()
+    flow = FlowLayout(row)
+    for button in buttons:
+        button.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
+        flow.addWidget(button)
+    return row
+

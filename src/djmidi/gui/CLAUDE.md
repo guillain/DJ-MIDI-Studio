@@ -1,0 +1,107 @@
+# GUI — working notes
+
+<!-- Loaded only when working in this folder; the root CLAUDE.md links here. -->
+
+### Controller geometry (`gui/geometry.py`)
+
+`CONTROL_GEOMETRY[controller][label] = ControlGeometry(x, y, w, h, shape, color)` — fractions of the **clean**
+reference photo, measured by cropping/zooming the image (3–5x crops, saturated-component or luminance
+analysis) and **verified on the running app's overlay**, not just a rendered check. Every registered controller
+has geometry (tests needing one without use the `geometry_free_controller` fixture). Right-deck markers use a
+`" (R)"` suffix. `resolve_geometry_label` maps a live hit's catalog name to a label (shift suffixes, pad numbers,
+combined labels like `"PAD MODE 1/5"`). Keep `geometry._RIGHT_GRID_DECKS` and `layout._RIGHT_GRID_DECKS` in sync
+(`test_right_grid_tables_stay_in_sync`). User profiles can carry their own markers (`gui/geometry_editor.py`,
+mirrored by `sync_profile_geometry`).
+
+### GUI shell (`gui/main_window.py` + `gui/main_window_parts/`)
+
+`MainWindow` is split into mixins: `docks` (tool docks, emulator instances, the ☰ window menu), `mapping_views`
+(trees, layouts, selection sync, edit panel, validation), `live_midi` (live event routing and batching), `files`
+(open/save, recents, compare, backup, snapshots, deck copy), `macros`, `tools` (command palette, cheat sheet,
+Layer Map); module constants/helpers in `_shared.py` (re-exported by `main_window`). Mixins use
+`QCoreApplication.translate("MainWindow", …)` so their strings keep the `MainWindow` context. **Methods that use a
+name tests monkeypatch on `djmidi.gui.main_window`** (`list_input_ports`, `list_output_ports`, `run_sync`,
+`current_version`, dialog classes, …) stay in `main_window.py`, as do `__init__`, `_build_menu` and Qt event
+overrides.
+
+- `left_tabs` is a `gui/nav_tabs.NavTabs`: Dashboard · Controller (Setup, Images, Studio = the Atelier, Mapping →
+  By Channel / By Deck / By Controller) · Music. It keeps a flat page API (`_tab_indexes[key]`,
+  `setCurrentIndex`, `currentChanged(int)`, `tabText`) over the nested tabs; levels are styled by object name
+  (`navTop` / `navSub` / `navPills`, theme.py). Tool docks: Live Monitor, MIDI Routing, MIDI Clock, Metronome, plus any
+  number of Controller Emulator docks (`Tools → New Controller Emulator…`; only the set of open controllers
+  survives a restart).
+- Editing goes through `edit_panel.py` + `commands.py` (`QUndoStack`); the Music Library has its own undo stack.
+- Selecting anything highlights matching cells in all three `ControllerLayoutView`s (`_update_layout_selection`);
+  cross-tab navigation lands on the raw `Control` in By Channel.
+- Toggles with real side effects go in Preferences (`PluginPreferences`), not the View menu. Session-only view
+  toggles: Performance Mode, Stage Mode (`gui/stage_window.py`, fullscreen emulator + monitor + set panel).
+- `_layout_settings()` returns QSettings in the real app and `None` in tests: anything persisting UI state or
+  running only in the real app (startup sync, update check, first-run wizard, library suggestions) is gated on it.
+- PySide6 gotcha: keep Python references to widgets set via `setCornerWidget` etc. (`self._preferences_button`),
+  or they get garbage-collected.
+
+### Layout views and the emulator
+
+- `gui/layout.py` (Qt-free): `build_layout`, cell keys, `reverse_lookup(controller)` (every `ControlInfo` variant
+  per cell, pad lookups brute-forced over their bounded domain), `pick_default_variant` / `resolve_side_aware_variant`
+  (pad mode token, SHIFT), `PAD_BANK_RE`, `is_shift_variant` (a `KEY SHIFT` pad mode isn't SHIFT).
+- `gui/layout_view.py`: `ControllerLayoutView` (Mapping tabs: card grid, or real-position mode on the photo when the
+  controller has geometry), `draw_control_glyph`, `draw_reference_photo`. `gui/layer_toggles.py`: Controller /
+  MIDI / Layout display layers (one photo at a time; Layout greyed on the MIDI picture, whose crop differs).
+- `gui/controller_emulator.py`: `ControllerEmulatorView` / `EmulatorLayoutView` — click to dry-run resolve what the
+  loaded mapping binds, optional live send (`gui/live_send.py`), drag knobs/faders (display only), pad-mode and
+  SHIFT state (`gui/pad_mode.py`), radio-group output state (`gui/output_state.py`), pad colours for controllers
+  with a documented palette (`pad_colours.py`, only Hercules Inpulse 500 — never add a palette without the table).
+  Mirroring: `listen_button` (Mirror my controller: live hits/LEDs/jogs shown, `_follow_real_state` copies the real SHIFT and pad mode) and `act_button` (Act on my controller: `_light_on_controller` lights the feature's LED on the controller's port, `_finish_act` puts it out after `LIGHT_FLASH_MS` then live-sends the press).
+- `gui/controller_image_view.py`: the photo viewer with overlay, live flashes and jog notches.
+
+### Live MIDI (`midi_io.py`, `gui/live_monitor.py`, `main_window_parts/live_midi.py`)
+
+- `MidiMonitor.poll()` from a `QTimer` (never rtmidi callbacks: its ports are `midi_io.PolledInput`, rtmidi read with `get_message`, because mido's callback ports deadlocked CoreMIDI when a port opened while another received); `MidiEvent` strings match `model.Control`
+  (1-based channel, `"Note On"`/`"Control Change"`, decimal data1). Notes, CC and **pitch bend** are converted:
+  `midi_io.PITCH_BEND` events have data1 `"0"` and a 14-bit data2 (0-16383, `PITCH_BEND_CENTRE` 8192); note/CC
+  consumers ignore them, the live path returns before the layouts (no selection change), the log, MIDI export,
+  Stage Mode and hardware-session captures keep them.
+- `_on_live_midi_event` order: jog ticks (`gui/jog.py`, per-controller tables, early return) → selection, flash,
+  held state, knob values → consumers in priority (● Rec, profile check, hardware session capture, remap Learn,
+  macro editor Learn, edit-panel Learn, else macro triggers). Output-direction events (`direction == "out"`, from
+  the virtual monitor port Serato must be told to send to) drive latched LED state only.
+- **Bursts**: views redraw through `gui/deferred_rebuild.DeferredRebuild` — batch per poll
+  (`begin_batch`/`end_batch`), hidden views redraw on show, one shared flash-expiry timer. Never redraw a whole
+  scene per event. `gui/freeze_watchdog.py` logs the GUI thread's stack after 5 s without response;
+  `gui/qt_messages.install` (in `gui/app.py`) drops only Qt Multimedia's harmless "unrecognized channel" / FFmpeg lines;
+  `logging_config.enable_crash_log` + `gui/click_trail.py` (clicks on item views and shortcut keys, at DEBUG) leave traces of native crashes; `MainWindow.closeEvent` logs who closes the window (window system or code, with the Python stack) and `app.aboutToQuit` is logged.
+- **Record live set** (`session_recorder.SessionRecorder`): every polled event streamed to `Logs/live-*.jsonl`, no
+  cap (the log keeps `_MAX_ROWS` = 500); starts monitoring every input if needed, stops with monitoring.
+  "Record all" dataset (`djmidi-live-set/1`): `MidiMonitor.raw_sink` → `record_raw` keeps every other message as bytes
+  (`"b"`), inputs plugged in while recording are opened (500 ms), companions `.manifest.json` / `.tracks.jsonl`
+  (`HistoryWatcher`, read-only; Serato 4+ library DB copied at most every `LIBRARY_EVERY` s) / `.events.jsonl` (`LiveMonitorView.note_event`: deck, deck_alert, macro, port) all on the
+  monotonic `t` (+ `wall_offset`). `djmidi --record-live-set` starts it at launch. Studio lamps: `gui/on_air.OnAirLamps`
+  (menu corner + Stage Mode), polled each second from `MainWindow.on_air_lamps` (live set, ● Rec, Mix Together recording).
+  **Machines Power-On…** (Qt-free `power_on.PowerOnSession`, `gui/power_on_dialog.py`): machines switched on one at a time while recording,
+  settled after 3 s of silence (15 s while silent: an XDJ-XZ opens its two ports 10 s apart), `machine_ready` notes with counts and SysEx headers (`LiveMonitorView.power_on`).
+  **Analyse a set…**: Qt-free `set_analysis` (presses per control, jogs via `gui/jog.py` tables, sequences ≤1.5 s,
+  activity per 10 min; reads the standalone `bytes`/`b` formats too; faders/knobs named by Qt-free `continuous_controls.py`, official MIDI lists only) → `gui/set_analysis_dialog.py`.
+- Deck layers (#550, Qt-free `deck_layers.DeckLayers`): reads each controller's deck-switch message (XDJ-XZ CC 102,
+  DDJ-XP2 Note 60, value 127 on the new deck's channel) → the Live Monitor's `decks_label` (where each side is, ⚠ when
+  two controllers differ). Sends nothing. `DeckLayers.alert` → `LiveMonitorView.deckAlertChanged` →
+  `MainWindow._on_deck_alert`: `StageWindow.set_deck_alert` + a `SignalToast` over every app until they agree.
+- Live Monitor log filters (#447, Qt-free `live_filter.LogFilter`): port / direction / kind / hide jogs, applied
+  with `setRowHidden` (the event is stored on each row's first item); display only, nothing else is filtered.
+- MIDI Learn (`midi_learn.py`): opens no port, rides the Live Monitor via `_ensure_learn_listening`.
+- `midi_latency.py`: round-trip probe (needs something that echoes).
+- MIDI Clock without Link: Qt-free `tempo_source.py` (`ListeningSource` over `remote_mix.beat_clock.ListeningClock` + `mark_one`, `TapSource`, `SetTempoSource` (clock master: the BPM typed in `tempo_spin`, phase kept on change, saved as `setTempo`), `AutoSource` = Link if peers, else sound, else taps), each a `LinkStateProvider` driven by `LinkClockFollower` (ticks re-anchored on the source's beat beyond `PHASE_TOLERANCE_BEATS`, recounted on a jump); Clock panel sources + `Sound to listen to` / `Tap` / `This is the 1` (`MidiRoutingView._tempo_source`). Click: Qt-free `click_track.ClickTrack` (click or sync pulse, pulses per beat, accent on the bar, offset, no double click across blocks) rendered into a Qt Multimedia output by `MidiRoutingView._pump_click` (10 ms, 60 ms queued). One Link session for every route (`tempo_source.SharedProvider`). Sync console: Qt-free `sync_check.py` (`ClockMeter`: tempo, jitter, offset from the reference's tick grid; `beat_offset_ms`; `verdict`) → `gui/sync_console_dialog.py` (Tests → Sync Console, reads every input's clock and a machine's sound, sends nothing; reference = `MidiRoutingView.clock_reference`). Top départ: Qt-free `top_depart.py` (`TopDepart`: learned Note On presses per port; `feed` → learned / start) ← `MidiRoutingView.feed_event` (first in `_on_live_midi_event`'s chain, consumes only a learn) → `top_start` = every route `start_on_next_bar`. Live Dashboard (View, Ctrl+Shift+L): Qt-free `live_overview.py` (`Master`, `RouteLine`, `HeardClock`, `ControllerLine`, `status` worst first) → `gui/live_dashboard.py` (fed every live event by `_on_live_midi_event`, own `PolledInput`s for heard clocks; catch-up = `LinkClockFollower.nudge` (per-route `beat_offset`) / `resync` (Stop, Start on the next 1); `MidiRoutingView.master` / `start_or_stop_clock`; Mix Together's shared controller = `live_overview.VirtualControllerLine` from `SharedSurfacePanel.dashboard_line` via `RemoteMixDialog.virtual_controllers` / `MainWindow._shared_controllers`).
+- `midi_router.py` / `gui/midi_routing_view.py`: routes with value transforms and per-control `RemapRule`s;
+  `replace_route` keeps a route's position; virtual remap port on macOS/Linux.
+
+### Sync sets, scenes and macros
+
+- `controller_sync.py` (Qt-free): `SyncMessage`, `ControllerSyncSet(controller, output_port, messages, scene)`,
+  `resolve_output_port`, `run_sync` (one port open per set), `PlugInSyncTracker` (ports by identity; Windows'
+  trailing index stripped only on Windows), `sets_for_scene` (active scene, else Default). Stored one JSON per
+  (controller, scene) in the workspace's `Sync/` (`sync_store.py`), mirrored in preferences. Recorded via ● Rec or
+  Controller Setup; edited in Preferences (`gui/sync_set_editor.py`).
+- `midi_macros.py`: `MidiMacro` (steps with delays, triggers/sequences, toggle `alternate_steps`, scenes, wait
+  steps, `simulates`), stored one JSON per macro in `Macros/`; `gui/macro_player.MacroPlayer` plays without
+  blocking (shared ref-counted ports, released during long delays — Windows outputs take one client);
+  `MacroTriggerMatcher` for controller-press triggers. Export/import bundles (`djmidi-macros/1`).

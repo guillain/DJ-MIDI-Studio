@@ -4753,6 +4753,10 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Controller</translation>
     </message>
     <message>
+        <source>Mix Together: shared controllers</source>
+        <translation>Gemeinsam mixen: geteilte Controller</translation>
+    </message>
+    <message>
         <source>{kind} · ch {channel} · {number} · {value}</source>
         <translation>{kind} · Kanal {channel} · {number} · {value}</translation>
     </message>
@@ -4883,6 +4887,42 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     <message>
         <source>decks {left} | {right}</source>
         <translation>Decks {left} | {right}</translation>
+    </message>
+    <message>
+        <source>Played</source>
+        <translation>Gespielt</translation>
+    </message>
+    <message>
+        <source>{name}, shared by {dj}</source>
+        <translation>{name}, geteilt von {dj}</translation>
+    </message>
+    <message>
+        <source>{name}, shared by you</source>
+        <translation>{name}, von Ihnen geteilt</translation>
+    </message>
+    <message>
+        <source>{count} controls</source>
+        <translation>{count} Bedienelemente</translation>
+    </message>
+    <message>
+        <source>with {djs}</source>
+        <translation>mit {djs}</translation>
+    </message>
+    <message>
+        <source>plays into {port}, the others&apos; moves too</source>
+        <translation>spielt in {port}, auch die Gesten der anderen</translation>
+    </message>
+    <message>
+        <source>plays into {port}</source>
+        <translation>spielt in {port}</translation>
+    </message>
+    <message>
+        <source>no MIDI port to play into</source>
+        <translation>kein MIDI-Port zum Spielen</translation>
+    </message>
+    <message>
+        <source>last: {move}, {seconds:.0f} s ago</source>
+        <translation>zuletzt: {move}, vor {seconds:.0f} s</translation>
     </message>
 </context>
 <context>
@@ -7917,6 +7957,14 @@ Ausgewählte Zeilen in der Controller-Einrichtung: {selected}</translation>
     <message>
         <source>Clock source</source>
         <translation>Clock-Quelle</translation>
+    </message>
+    <message>
+        <source>Tempo (BPM)</source>
+        <translation>Tempo (BPM)</translation>
+    </message>
+    <message>
+        <source>The tempo the clock sends: type it, use the arrows (0.1 BPM), or tap it with Tap</source>
+        <translation>Das Tempo, das die Clock sendet: Geben Sie es ein, nutzen Sie die Pfeile (0,1 BPM) oder tippen Sie es mit Tap</translation>
     </message>
     <message>
         <source>Sound to listen to</source>
@@ -11582,6 +11630,21 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     </message>
 </context>
 <context>
+    <name>RemoteMixAddresses</name>
+    <message>
+        <source>{address} (private network you share: works from anywhere)</source>
+        <translation>{address} (gemeinsames privates Netz: funktioniert überall)</translation>
+    </message>
+    <message>
+        <source>{address} (internet)</source>
+        <translation>{address} (Internet)</translation>
+    </message>
+    <message>
+        <source>{address} (home network only)</source>
+        <translation>{address} (nur Heimnetz)</translation>
+    </message>
+</context>
+<context>
     <name>RemoteMixDialog</name>
     <message>
         <source>Mix Together</source>
@@ -11720,6 +11783,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Gib dem anderen DJ eine deiner Adressen; damit tritt er bei.</translation>
     </message>
     <message>
+        <source>Your addresses only work on your home network. For a DJ elsewhere, both join one ZeroTier network first (see ?), then give its address.</source>
+        <translation>Ihre Adressen funktionieren nur in Ihrem Heimnetz. Für einen DJ woanders treten Sie beide zuerst einem ZeroTier-Netz bei (siehe ?) und geben dann dessen Adresse weiter.</translation>
+    </message>
+    <message>
         <source>Calling the host… they must have started too.</source>
         <translation>Host wird gerufen… er muss auch gestartet haben.</translation>
     </message>
@@ -11766,6 +11833,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Step {number} of {total}</source>
         <translation>Schritt {number} von {total}</translation>
+    </message>
+    <message>
+        <source>{address} copied, but it only works on your home network. For a DJ elsewhere, join the same ZeroTier network first (see ?): its address shows here.</source>
+        <translation>{address} kopiert, funktioniert aber nur in Ihrem Heimnetz. Für einen DJ woanders treten Sie zuerst demselben ZeroTier-Netz bei (siehe ?): Dessen Adresse erscheint hier.</translation>
     </message>
     <message>
         <source>{address} copied: send it to the other DJ.</source>

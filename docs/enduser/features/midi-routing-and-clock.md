@@ -106,6 +106,9 @@ these sources instead, then follow the same steps:
   which beat is the first of a bar, so click `This is the 1` on a downbeat.
 - `Tap tempo (DJ MIDI Studio)`: click `Tap` on the beat; the first tap after
   a pause is the 1 of the bar.
+- `Tempo you set (DJ MIDI Studio)`: the app is the clock master. Type the BPM
+  in `Tempo (BPM)` (the arrows move it by 0.1), or tap it with `Tap`; a change
+  keeps the beat going, with no jump. `This is the 1` starts a bar now.
 
 The ticks follow the source's beat: when the sound or the taps move, the clock
 moves back onto them (beyond 2 % of a beat), so your gear stays on the beat.
@@ -147,7 +150,12 @@ while you play:
 - **Controllers**: each controller you touched, playing or idle, with under its
   name its last message (type, channel, number, value, how long ago), the MIDI
   channels heard from it and, for the XDJ-XZ and the DDJ-XP2, the deck each side
-  is on (left | right).
+  is on (left | right);
+- **Mix Together: shared controllers** (only while you share one with other
+  DJs in the Mix Together tab): the controller drawn in the Designer that you
+  all play, who shares it, how many controls, the DJs connected, the MIDI port
+  it plays into here (and whether the others' moves play there too), and the
+  last move (control, value, which DJ, how long ago).
 
 Under each machine, a grey line says what it does: the clock it sends (tempo,
 bar, beat), *Starts on the master's next 1*, or *Stopped: no clock sent*. The

@@ -55,6 +55,7 @@ from djmidi.gui.window_size import (
 )
 from djmidi.library import history
 from djmidi.midi_io import list_input_ports, list_output_ports, open_midi_output
+from djmidi.remote_mix import addresses as remote_addresses
 from djmidi.remote_mix import (
     audio,
     beat_clock,
@@ -79,17 +80,19 @@ BEAT_LINK, BEAT_LISTEN, BEAT_CLOCK = "link", "listen", "midi-clock"  # where the
 _COLOURS = {probe.GREEN: "#30a46c", probe.ORANGE: "#f5a524", probe.RED: "#e5484d", probe.UNKNOWN: "#8b8d98"}
 
 
-def local_addresses() -> list[str]:
-    """This computer's IPv4 addresses the other DJ could reach (a VPN such as
-    ZeroTier adds its own), loopback and link-local left out."""
+def local_addresses() -> list[tuple[str, str]]:
+    """This computer's IPv4 addresses with what each reaches (`remote_mix.addresses`), the one to give
+    first; loopback and link-local left out."""
     found = []
-    for address in QNetworkInterface.allAddresses():
-        if address.protocol() != QAbstractSocket.NetworkLayerProtocol.IPv4Protocol or address.isLoopback():
-            continue
-        text = address.toString()
-        if not text.startswith("169.254."):
-            found.append(text)
-    return found
+    for interface in QNetworkInterface.allInterfaces():
+        for entry in interface.addressEntries():
+            address = entry.ip()
+            if address.protocol() != QAbstractSocket.NetworkLayerProtocol.IPv4Protocol or address.isLoopback():
+                continue
+            text = address.toString()
+            if not text.startswith("169.254."):
+                found.append((text, remote_addresses.kind_of(text, interface.name())))
+    return remote_addresses.ordered(found)
 
 
 def _default_link() -> probe.LinkReader | None:
@@ -171,8 +174,16 @@ class RemoteMixDialog(QDialog):
         role_row.addWidget(self.listen_radio)
         role_row.addStretch(1)
 
-        found = addresses()
-        self.addresses_label = QLabel(", ".join(found) if found else self.tr("No network address found"))
+        # plain strings (older callers, tests) are told apart by the address alone
+        self.addresses = remote_addresses.ordered(
+            [item if isinstance(item, tuple) else (item, remote_addresses.kind_of(item)) for item in addresses()]
+        )
+        kind_tr = translator("RemoteMixAddresses")
+        self.addresses_label = QLabel(
+            ", ".join(kind_tr(remote_addresses.KIND_TEXT[kind]).format(address=ip) for ip, kind in self.addresses)
+            if self.addresses
+            else self.tr("No network address found")
+        )
         self.addresses_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         self.addresses_label.setWordWrap(True)
         self.address_edit = QLineEdit()
@@ -403,7 +414,12 @@ class RemoteMixDialog(QDialog):
         texts = {
             next_step.TYPE_ADDRESS: self.tr("Type the host's address (the other DJ sees theirs in this window), then start."),
             next_step.START: self.tr("Start: the lights test the line between you."),
-            next_step.GIVE_ADDRESS: self.tr("Give one of your addresses to the other DJ; they join with it."),
+            next_step.GIVE_ADDRESS: self.tr("Give one of your addresses to the other DJ; they join with it.")
+            if not self.addresses or self.addresses[0][1] != remote_addresses.HOME
+            else self.tr(
+                "Your addresses only work on your home network. For a DJ elsewhere, both join one ZeroTier "
+                "network first (see ?), then give its address."
+            ),
             next_step.WAIT_HOST: self.tr("Calling the host… they must have started too."),
             next_step.LINK: self.tr("Connected. Turn Link on in your DJ software (and tick Measure Ableton Link too)."),
             next_step.HEAR: self.tr("Connected. Pick where your master comes from and start the sound: the app listens for your beat."),
@@ -433,9 +449,19 @@ class RemoteMixDialog(QDialog):
         elif action == "start":
             self.start()
         elif action == "copy_address":
-            first = self.addresses_label.text().split(",")[0].strip()
+            if not self.addresses:
+                return
+            first, kind = self.addresses[0]
             QGuiApplication.clipboard().setText(first)
-            self.next_step_label.setText(self.tr("{address} copied: send it to the other DJ.").format(address=first))
+            if kind == remote_addresses.HOME:
+                self.next_step_label.setText(
+                    self.tr(
+                        "{address} copied, but it only works on your home network. For a DJ elsewhere, join the "
+                        "same ZeroTier network first (see ?): its address shows here."
+                    ).format(address=first)
+                )
+            else:
+                self.next_step_label.setText(self.tr("{address} copied: send it to the other DJ.").format(address=first))
         elif action == "start_sound":
             self.sound_panel.start_button.click()
             self._show_next_step()
@@ -554,6 +580,14 @@ class RemoteMixDialog(QDialog):
     @property
     def running(self) -> bool:
         return self.session is not None
+
+    def virtual_controllers(self) -> list:
+        """The controller shared with the other DJs, for the Live Dashboard (none while nothing is shared)."""
+        panel = self.sound_panel
+        me = getattr(self.surface_panel.shared, "me", None)
+        djs = tuple(panel._dj_name(dj) for dj in sorted(getattr(panel, "_roster", {}) or {}) if dj != me)
+        line = self.surface_panel.dashboard_line(djs)
+        return [line] if line is not None else []
 
     @property
     def demo(self) -> bool:
