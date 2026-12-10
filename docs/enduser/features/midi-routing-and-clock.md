@@ -106,6 +106,9 @@ these sources instead, then follow the same steps:
   which beat is the first of a bar, so click `This is the 1` on a downbeat.
 - `Tap tempo (DJ MIDI Studio)`: click `Tap` on the beat; the first tap after
   a pause is the 1 of the bar.
+- `Tempo you set (DJ MIDI Studio)`: the app is the clock master. Type the BPM
+  in `Tempo (BPM)` (the arrows move it by 0.1), or tap it with `Tap`; a change
+  keeps the beat going, with no jump. `This is the 1` starts a bar now.
 
 The ticks follow the source's beat: when the sound or the taps move, the clock
 moves back onto them (beyond 2 % of a beat), so your gear stays on the beat.

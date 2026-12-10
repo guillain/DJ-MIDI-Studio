@@ -7939,6 +7939,14 @@ Ausgewählte Zeilen in der Controller-Einrichtung: {selected}</translation>
         <translation>Clock-Quelle</translation>
     </message>
     <message>
+        <source>Tempo (BPM)</source>
+        <translation>Tempo (BPM)</translation>
+    </message>
+    <message>
+        <source>The tempo the clock sends: type it, use the arrows (0.1 BPM), or tap it with Tap</source>
+        <translation>Das Tempo, das die Clock sendet: Geben Sie es ein, nutzen Sie die Pfeile (0,1 BPM) oder tippen Sie es mit Tap</translation>
+    </message>
+    <message>
         <source>Sound to listen to</source>
         <translation>Zu hörender Sound</translation>
     </message>
