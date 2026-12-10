@@ -536,3 +536,17 @@ def test_every_catalog_controller_gives_a_surface_with_its_own_messages(tmp_path
     surface = designer.from_controller("DDJ-XP2")
     assert designer.surface.name == "DDJ-XP2" and len(surface.controls) == 75
     assert "75 controls" in designer.touch_label.text()
+
+
+def test_a_catalog_template_copies_the_real_rows_and_columns():
+    """The CMD LC-1 template was 8 buttons wide where the unit is 4 (2026-12-10)."""
+    from djmidi.atelier.surface_from_catalog import real_cells, surface_from_controller
+    from djmidi.gui.surface_designer import photo_box
+
+    surface = surface_from_controller("Behringer CMD LC-1", "LC-1", positions=photo_box("Behringer CMD LC-1"))
+    sizes = {panel.name: (panel.columns, panel.rows) for panel in surface.panels}
+    assert sizes["NUMBER"] == (4, 2) and sizes["GRID"] == (4, 8) and sizes["MUTE"] == (4, 1)
+    number = next(p for p in surface.panels if p.name == "NUMBER")
+    five = next(c for c in surface.controls if c.panel == number.id and c.name == "Button 5")
+    assert (five.column, five.row) == (0, 1)
+    assert real_cells([(0.1, 0.1, 0.1, 0.1), (0.1, 0.1, 0.1, 0.1)]) is None  # two in one cell: the plain grid

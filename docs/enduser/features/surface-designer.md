@@ -47,8 +47,9 @@ warns you when two controls would send the same one.
   next free MIDI message, to change or learn from your controller.
 - **New surface → A controller of the catalog** lays out a supported
   controller (DDJ-XP2, XDJ-XZ, CMD LC-1…): every control with the exact
-  message it sends, one matrix per section and deck, the pads in their own
-  grid (plain layer, first pad mode, decks 1 and 2). No function is set: give
+  message it sends, one matrix per section and deck, each laid out with the
+  rows and columns of the real unit (measured on its photo), top to bottom as
+  on the unit (plain layer, first pad mode, decks 1 and 2). No function is set: give
   each control its function, then **Export for Serato…**.
 - **Add a matrix** adds another grid of cells (4×2, 4×4, 8×2, 2×2, 1×4,
   8×1, or **Custom size…** up to 16×16), or a **filled matrix** (a deck,
