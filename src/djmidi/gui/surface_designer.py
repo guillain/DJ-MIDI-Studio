@@ -1423,7 +1423,9 @@ class SurfaceDesigner(QWidget):
     def from_controller(self, controller: str) -> model.Surface:
         """A new surface with `controller`'s catalog controls and their messages, opened."""
         name = self._unique_name(controller)
-        surface = surface_from_catalog.surface_from_controller(controller, name, translator("SurfaceFromCatalog"))
+        surface = surface_from_catalog.surface_from_controller(
+            controller, name, translator("SurfaceFromCatalog"), photo_box(controller)
+        )
         model.save(surface, self.directory())
         self.reload(select=name)
         self.touch_label.setText(
@@ -1875,3 +1877,25 @@ class SurfaceDesigner(QWidget):
 
 
 __all__ = ["FullScreenBoard", "SurfaceCanvas", "SurfaceDesigner"]
+
+
+def photo_box(controller: str):
+    """Where each catalog control sits on the controller's photo (`geometry`), for a template laid out as the
+    unit: (x, y, width, height) fractions, a right-deck control on its " (R)" marker; None when unknown."""
+    from types import SimpleNamespace
+
+    from djmidi.gui.geometry import CONTROL_GEOMETRY, resolve_geometry_label
+    from djmidi.gui.layout import RIGHT_SUFFIX, is_definitively_right_side
+
+    markers = CONTROL_GEOMETRY.get(controller, {})
+
+    def box(feature):
+        label = resolve_geometry_label(controller, feature.name) or feature.name
+        hit = SimpleNamespace(name=feature.name, channels=(str(feature.input.channel),))
+        if is_definitively_right_side(controller, feature.section, hit) and not label.endswith(RIGHT_SUFFIX):
+            label = f"{label}{RIGHT_SUFFIX}"
+        found = markers.get(label)
+        return (found.x, found.y, found.w, found.h) if found is not None else None
+
+    return box
+
