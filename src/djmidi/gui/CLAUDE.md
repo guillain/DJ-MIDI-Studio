@@ -52,6 +52,7 @@ overrides.
   loaded mapping binds, optional live send (`gui/live_send.py`), drag knobs/faders (display only), pad-mode and
   SHIFT state (`gui/pad_mode.py`), radio-group output state (`gui/output_state.py`), pad colours for controllers
   with a documented palette (`pad_colours.py`, only Hercules Inpulse 500 — never add a palette without the table).
+  Mirroring: `listen_button` (Mirror my controller: live hits/LEDs/jogs shown, `_follow_real_state` copies the real SHIFT and pad mode) and `act_button` (Act on my controller: `_light_on_controller` lights the feature's LED on the controller's port, `_finish_act` puts it out after `LIGHT_FLASH_MS` then live-sends the press).
 - `gui/controller_image_view.py`: the photo viewer with overlay, live flashes and jog notches.
 
 ### Live MIDI (`midi_io.py`, `gui/live_monitor.py`, `main_window_parts/live_midi.py`)
