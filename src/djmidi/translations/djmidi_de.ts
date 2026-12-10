@@ -4733,6 +4733,10 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Controller</translation>
     </message>
     <message>
+        <source>Mix Together: shared controllers</source>
+        <translation>Gemeinsam mixen: geteilte Controller</translation>
+    </message>
+    <message>
         <source>{kind} · ch {channel} · {number} · {value}</source>
         <translation>{kind} · Kanal {channel} · {number} · {value}</translation>
     </message>
@@ -4863,6 +4867,42 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     <message>
         <source>decks {left} | {right}</source>
         <translation>Decks {left} | {right}</translation>
+    </message>
+    <message>
+        <source>Played</source>
+        <translation>Gespielt</translation>
+    </message>
+    <message>
+        <source>{name}, shared by {dj}</source>
+        <translation>{name}, geteilt von {dj}</translation>
+    </message>
+    <message>
+        <source>{name}, shared by you</source>
+        <translation>{name}, von Ihnen geteilt</translation>
+    </message>
+    <message>
+        <source>{count} controls</source>
+        <translation>{count} Bedienelemente</translation>
+    </message>
+    <message>
+        <source>with {djs}</source>
+        <translation>mit {djs}</translation>
+    </message>
+    <message>
+        <source>plays into {port}, the others&apos; moves too</source>
+        <translation>spielt in {port}, auch die Gesten der anderen</translation>
+    </message>
+    <message>
+        <source>plays into {port}</source>
+        <translation>spielt in {port}</translation>
+    </message>
+    <message>
+        <source>no MIDI port to play into</source>
+        <translation>kein MIDI-Port zum Spielen</translation>
+    </message>
+    <message>
+        <source>last: {move}, {seconds:.0f} s ago</source>
+        <translation>zuletzt: {move}, vor {seconds:.0f} s</translation>
     </message>
 </context>
 <context>

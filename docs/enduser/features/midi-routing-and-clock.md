@@ -150,7 +150,12 @@ while you play:
 - **Controllers**: each controller you touched, playing or idle, with under its
   name its last message (type, channel, number, value, how long ago), the MIDI
   channels heard from it and, for the XDJ-XZ and the DDJ-XP2, the deck each side
-  is on (left | right).
+  is on (left | right);
+- **Mix Together: shared controllers** (only while you share one with other
+  DJs in the Mix Together tab): the controller drawn in the Designer that you
+  all play, who shares it, how many controls, the DJs connected, the MIDI port
+  it plays into here (and whether the others' moves play there too), and the
+  last move (control, value, which DJ, how long ago).
 
 Under each machine, a grey line says what it does: the clock it sends (tempo,
 bar, beat), *Starts on the master's next 1*, or *Stopped: no clock sent*. The

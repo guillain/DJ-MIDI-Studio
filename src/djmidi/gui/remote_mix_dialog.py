@@ -555,6 +555,14 @@ class RemoteMixDialog(QDialog):
     def running(self) -> bool:
         return self.session is not None
 
+    def virtual_controllers(self) -> list:
+        """The controller shared with the other DJs, for the Live Dashboard (none while nothing is shared)."""
+        panel = self.sound_panel
+        me = getattr(self.surface_panel.shared, "me", None)
+        djs = tuple(panel._dj_name(dj) for dj in sorted(getattr(panel, "_roster", {}) or {}) if dj != me)
+        line = self.surface_panel.dashboard_line(djs)
+        return [line] if line is not None else []
+
     @property
     def demo(self) -> bool:
         return isinstance(self.session, demo_mode.DemoSession)

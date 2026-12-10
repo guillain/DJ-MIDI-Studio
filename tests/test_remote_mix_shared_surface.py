@@ -106,12 +106,16 @@ def test_the_panel_shares_plays_and_follows_the_others(tmp_path):
     for message in guest_session.sent:
         host.receive(message)
     assert len(seen) == before and host.canvas.values[id(host.canvas.surface.controls[1])] == 90
+    line = host.dashboard_line(("DJ 2",))  # the Live Dashboard's view of it
+    assert line.name == "Shared" and line.shared_by == "" and line.djs == ("DJ 2",) and line.active
+    assert line.last_move.endswith("· 90 · DJ 2") and line.port == "IAC Driver Bus 1" and not line.plays_others
+    assert guest.dashboard_line().shared_by == "DJ 1"
     echo = MidiEvent("in", str(knob.channel), "Control Change", str(knob.number), "1", 0.0, "IAC Driver Bus 1")
     guest.canvas.played.emit(knob, 5)  # opens the IAC port
     assert not guest.feed_midi_event(echo)  # our own message coming back through the bus
 
     host.detach()
-    assert host.shared is None and host.board.isHidden()
+    assert host.shared is None and host.board.isHidden() and host.dashboard_line() is None
     assert not host.feed_midi_event(event)
 
 
