@@ -262,6 +262,8 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         # The open "Verify Profile" window (issue #364), fed every live event.
         self._profile_check_dialog: ProfileCheckDialog | None = None
         self._startup_check_dialog: StartupCheckDialog | None = None
+        self._last_journeys: list = []  # the Dashboard's journeys as last shown
+        self._journey_step_dialog = None
         self._startup_dismissed_fallback: set[str] = set()  # tests: no QSettings
         # Step 3: a device plugged in later gets the same check (real app only).
         self._startup_seen_ports: set[str] | None = None
@@ -1563,6 +1565,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         )
         self.introduction_view.set_setup_summary(headline, devices, status)
         journeys = startup_check.journeys(report)
+        self._last_journeys = journeys
         self.introduction_view.set_journeys(journeys)
         # The journeys already carry each device's next step: the list below keeps the rest.
         next_ids = {j.next_item.id for j in journeys if j.next_item is not None}
@@ -1686,6 +1689,8 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             return
         elif item.action == startup_check.IAC:
             QDesktopServices.openUrl(QUrl.fromLocalFile("/System/Applications/Utilities/Audio MIDI Setup.app"))
+        if tool is not None and item.action in (startup_check.CHECK, startup_check.LEDS):
+            self._follow_journey_step(item.device, tool)
         if item.action != startup_check.IAC and self._startup_check_dialog is not None:
             # The check window stays above the main window (a dialog over its
             # parent): left open, it hid the tab its button had just opened,
@@ -1702,6 +1707,34 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             # it (macOS): "Check it" seemed to do nothing.
             tool.raise_()
             tool.activateWindow()
+
+    def _follow_journey_step(self, device: str, tool: QDialog) -> None:
+        """When `tool` closes, say how far `device` got and offer its next step (golden rule)."""
+        before = next((j.done for j in self._last_journeys if j.device == device), None)
+        if before is None:
+            return
+        tool.finished.connect(
+            lambda _result=0: self.after_journey_step(device, before), Qt.ConnectionType.SingleShotConnection
+        )
+
+    def after_journey_step(self, device: str, before: int):
+        """The Dashboard re-checked; when `device` moved forward, a small window says so
+        and offers the next step's button. Returns that window, or None."""
+        from djmidi.gui.journey_step_dialog import JourneyStepDialog
+
+        self.update_setup_summary()
+        journey = next((j for j in self._last_journeys if j.device == device), None)
+        if journey is None or journey.done <= before:
+            return None
+        if self._journey_step_dialog is not None:
+            self._journey_step_dialog.close()
+        dialog = JourneyStepDialog(journey, self)
+        dialog.nextRequested.connect(self._on_startup_action)
+        dialog.destroyed.connect(lambda _obj=None: setattr(self, "_journey_step_dialog", None))
+        self._journey_step_dialog = dialog
+        dialog.show()
+        dialog.raise_()
+        return dialog
 
     def move_macro_trigger(self, item: StartupItem) -> bool:
         """Moves one macro trigger to the free pad the startup check found,

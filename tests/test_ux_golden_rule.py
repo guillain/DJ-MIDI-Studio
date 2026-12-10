@@ -194,3 +194,57 @@ def test_an_empty_set_says_how_to_fill_it():
 
     panel = MusicLibraryView().findChild(SetPreparationPanel)
     assert panel.list_empty_state.title_label.text() == "Your set is empty"
+
+
+def test_a_journey_step_done_offers_the_next_one():
+    from djmidi.gui.journey_step_dialog import JourneyStepDialog
+    from djmidi.startup_check import TODO, Journey, StartupItem
+
+    item = StartupItem("leds:DDJ-XP2", "DDJ-XP2", TODO, "leds", "leds", "DDJ-XP2")
+    dialog = JourneyStepDialog(Journey("DDJ-XP2", 2, item))
+    asked = []
+    dialog.nextRequested.connect(asked.append)
+    assert "●●○○ 2/4" in dialog.headline.text() and dialog.next_label.text() == "Next: find its lights."
+    assert dialog.next_button.text() == "Probe its lights" and dialog.next_button.isDefault()
+    dialog.next_button.click()
+    assert asked == [item]
+    ready = JourneyStepDialog(Journey("CMD LC-1", 4, None))
+    assert "ready for your live" in ready.headline.text() and ready.next_button is None
+
+
+def test_closing_a_check_that_moved_the_controller_forward_shows_the_next_step(monkeypatch):
+    from djmidi.startup_check import TODO, Journey, StartupItem
+
+    _mw, window = _window(monkeypatch)
+    leds = StartupItem("leds:DDJ-XP2", "DDJ-XP2", TODO, "leds", "leds", "DDJ-XP2")
+    check = StartupItem("check:DDJ-XP2", "DDJ-XP2", TODO, "never_checked", "check", "DDJ-XP2")
+    progress = [Journey("DDJ-XP2", 1, check)]
+    monkeypatch.setattr(window, "update_setup_summary", lambda *a: setattr(window, "_last_journeys", progress))
+    window._last_journeys = list(progress)
+    assert window.after_journey_step("DDJ-XP2", 1) is None  # nothing moved: nothing shown
+    progress[:] = [Journey("DDJ-XP2", 2, leds)]
+    dialog = window.after_journey_step("DDJ-XP2", 1)
+    assert dialog is not None and window._journey_step_dialog is dialog
+    opened = []
+    monkeypatch.setattr(window, "_on_startup_action", opened.append)
+    dialog.nextRequested.disconnect()
+    dialog.nextRequested.connect(window._on_startup_action)
+    dialog.next_button.click()
+    assert opened == [leds]
+
+
+def test_the_check_opened_from_a_journey_reports_back_once_when_closed(monkeypatch):
+    from PySide6.QtWidgets import QDialog
+
+    from djmidi.startup_check import Journey
+
+    _mw, window = _window(monkeypatch)
+    window._last_journeys = [Journey("DDJ-XP2", 1, None)]
+    seen = []
+    monkeypatch.setattr(window, "after_journey_step", lambda device, before: seen.append((device, before)))
+    tool = QDialog(window)
+    window._follow_journey_step("DDJ-XP2", tool)
+    window._follow_journey_step("Unplugged", tool)  # not on the Dashboard: not followed
+    tool.done(0)
+    tool.done(0)  # the profile check is reused: a later close isn't this step's
+    assert seen == [("DDJ-XP2", 1)]
