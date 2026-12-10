@@ -10696,6 +10696,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>{done}/{total} · {ok} conforme(s) · {bad} écart(s)</translation>
     </message>
     <message>
+        <source>🎉 Done! {lit} light(s) found, {dark} with no light. Play the light show to see them all.</source>
+        <translation>🎉 Terminé ! {lit} lumière(s) trouvée(s), {dark} sans lumière. Lancez le jeu de lumières pour toutes les voir.</translation>
+    </message>
+    <message>
         <source>Saved: {name} has no light. The light show leaves it out.</source>
         <translation>Enregistré : {name} n&apos;a pas de lumière. Le jeu de lumières le laisse de côté.</translation>
     </message>
@@ -10918,10 +10922,6 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Could not send: {error}</source>
         <translation>Envoi impossible : {error}</translation>
-    </message>
-    <message>
-        <source>All lights asked. Play the light show to check them together.</source>
-        <translation>Toutes les lumières ont été demandées. Lancez le jeu de lumières pour les vérifier ensemble.</translation>
     </message>
     <message>
         <source>{done}/{total} · Is the framed control lit: {name}?</source>

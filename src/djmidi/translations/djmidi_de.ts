@@ -10696,6 +10696,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>{done}/{total} · {ok} ok · {bad} Abweichung(en)</translation>
     </message>
     <message>
+        <source>🎉 Done! {lit} light(s) found, {dark} with no light. Play the light show to see them all.</source>
+        <translation>🎉 Fertig! {lit} Licht(er) gefunden, {dark} ohne Licht. Spielen Sie die Lichtshow ab, um alle zu sehen.</translation>
+    </message>
+    <message>
         <source>Saved: {name} has no light. The light show leaves it out.</source>
         <translation>Gespeichert: {name} hat keine Leuchte. Die Lichtshow lässt es aus.</translation>
     </message>
@@ -10918,10 +10922,6 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Could not send: {error}</source>
         <translation>Senden nicht möglich: {error}</translation>
-    </message>
-    <message>
-        <source>All lights asked. Play the light show to check them together.</source>
-        <translation>Alle Leuchten abgefragt. Spielen Sie die Lichtshow ab, um sie zusammen zu prüfen.</translation>
     </message>
     <message>
         <source>{done}/{total} · Is the framed control lit: {name}?</source>

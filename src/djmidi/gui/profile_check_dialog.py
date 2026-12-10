@@ -316,6 +316,11 @@ class ProfileCheckDialog(QDialog):
         font.setBold(True)
         self.light_prompt.setFont(font)
         self.light_photo = ControlPhoto()
+        # How far through the lights: a bar that fills, and a cheer at the end.
+        self.light_progress = QProgressBar()
+        self.light_progress.setTextVisible(True)
+        self.light_progress.setFormat("%v / %m")
+        self.light_progress.setValue(0)
         self.light_next_button = QPushButton(self.tr("Light the next one"))
         self.light_next_button.clicked.connect(self.light_next)
         self.light_previous_button = QPushButton(self.tr("◀ Previous"))
@@ -377,6 +382,7 @@ class ProfileCheckDialog(QDialog):
         layout.addWidget(intro)
         layout.addLayout(form)
         layout.addWidget(self.light_prompt)
+        layout.addWidget(self.light_progress)
         layout.addWidget(self.light_photo, 1)
         layout.addLayout(answer_row)
         layout.addLayout(other_row)
@@ -636,6 +642,8 @@ class ProfileCheckDialog(QDialog):
         self._light_index = -1
         self._lights_done = False
         self._learned = learned_values(controller, features)
+        self.light_progress.setMaximum(max(1, len(self._light_features)))
+        self.light_progress.setValue(0)
         self._show_timer.stop()
         self._update_light_buttons(asking=False)
         self.light_prompt.setText(
@@ -718,7 +726,13 @@ class ProfileCheckDialog(QDialog):
             self._lights_done = True
             self._light_index = -1
             self.light_photo.clear()
-            self.light_prompt.setText(self.tr("All lights asked. Play the light show to check them together."))
+            self.light_progress.setValue(self.light_progress.maximum())
+            lit, dark = self.light_tally()
+            self.light_prompt.setText(
+                self.tr("🎉 Done! {lit} light(s) found, {dark} with no light. Play the light show to see them all.").format(
+                    lit=lit, dark=dark
+                )
+            )
             self._update_light_buttons(asking=False)
             return False
         self._light_index += 1
@@ -729,6 +743,8 @@ class ProfileCheckDialog(QDialog):
             self._light_index -= 1
             return False
         self.light_photo.frame(photo_names(feature), ASKED)
+        self.light_progress.setMaximum(max(1, len(self._light_features)))
+        self.light_progress.setValue(self._light_index)
         self.light_prompt.setText(
             self.tr("{done}/{total} · Is the framed control lit: {name}?").format(
                 done=self._light_index + 1, total=len(self._light_features), name=feature.label
@@ -745,6 +761,14 @@ class ProfileCheckDialog(QDialog):
         if index >= 0:
             self.lit_other_combo.setCurrentIndex(index)
         return True
+
+    def light_tally(self) -> tuple[int, int]:
+        """(lights seen lit, lights saved as none) among the lights of this check."""
+        saved = load_led_data(self.controller) if self.controller in catalog.CONTROLLER_NAMES else {}
+        ids = {feature.id for feature in self._light_features}
+        records = [record for key, record in saved.items() if key in ids]
+        dark = sum(1 for record in records if record.dark)
+        return len(records) - dark, dark
 
     def _record_light(self, feature_id: str) -> None:
         sent = self._light_features[self._light_index].led
