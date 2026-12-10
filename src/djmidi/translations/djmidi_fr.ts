@@ -187,6 +187,18 @@
         <translation>Macros</translation>
     </message>
     <message>
+        <source>Design how the controller lights up: click a control or press it on your controller, choose its light, then send or save.</source>
+        <translation>Dessinez comment le contrôleur s&apos;allume : cliquez sur une commande ou appuyez dessus sur votre contrôleur, choisissez sa lumière, puis envoyez ou enregistrez.</translation>
+    </message>
+    <message>
+        <source>Make one control act as another: click or press the control to change, then the one it should become.</source>
+        <translation>Faites qu&apos;une commande agisse comme une autre : cliquez ou appuyez sur la commande à changer, puis sur celle qu&apos;elle doit devenir.</translation>
+    </message>
+    <message>
+        <source>Build a macro by clicking the photo or pressing your controller: every click or press adds a step.</source>
+        <translation>Construisez une macro en cliquant sur la photo ou en appuyant sur votre contrôleur : chaque clic ou appui ajoute une étape.</translation>
+    </message>
+    <message>
         <source>Loaded the {scene} sync set: {count} LED(s) set.</source>
         <translation>Jeu de synchro {scene} chargé : {count} LED définie(s).</translation>
     </message>
@@ -259,6 +271,14 @@
         <translation>Mode de pad ou SHIFT choisi : cliquez maintenant sur le contrôle cible.</translation>
     </message>
     <message>
+        <source>Step added from your controller: {control}.</source>
+        <translation>Étape ajoutée depuis votre contrôleur : {control}.</translation>
+    </message>
+    <message>
+        <source>{control} picked from your controller: choose its light.</source>
+        <translation>{control} choisi depuis votre contrôleur : choisissez sa lumière.</translation>
+    </message>
+    <message>
         <source>Not saved yet: click Save the scene to keep it.</source>
         <translation>Pas encore enregistré : cliquez sur Enregistrer la scène pour la garder.</translation>
     </message>
@@ -281,18 +301,6 @@
     <message>
         <source>Click a control on the photo, then choose its light: on, off or a value.</source>
         <translation>Cliquez sur un contrôle de la photo, puis choisissez sa lumière : allumée, éteinte ou une valeur.</translation>
-    </message>
-    <message>
-        <source>Design how the controller lights up: click a control, choose its light, then send or save.</source>
-        <translation>Dessinez comment le contrôleur s&apos;allume : cliquez sur un contrôle, choisissez sa lumière, puis envoyez ou enregistrez.</translation>
-    </message>
-    <message>
-        <source>Make one control act as another: click the control to change, then the one it should become.</source>
-        <translation>Faites agir un contrôle comme un autre : cliquez sur le contrôle à changer, puis sur celui qu&apos;il doit devenir.</translation>
-    </message>
-    <message>
-        <source>Build a macro by clicking the photo: every click adds a step.</source>
-        <translation>Construisez une macro en cliquant sur la photo : chaque clic ajoute une étape.</translation>
     </message>
     <message>
         <source>Light scenes</source>

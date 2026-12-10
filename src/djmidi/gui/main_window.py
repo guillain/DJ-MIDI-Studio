@@ -436,6 +436,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             active_scene_provider=lambda: self.preferences.active_sync_scene,
         )
         self.atelier_view.saveRequested.connect(self._on_atelier_save_requested)
+        self.atelier_view.ensure_listening = self._ensure_learn_listening
         self.atelier_view.sendRequested.connect(self._on_atelier_send_requested)
         self.atelier_view.sendAllRequested.connect(self._on_atelier_send_all_requested)
         self.atelier_view.softwareSendRequested.connect(self._on_atelier_software_send_requested)

@@ -28,6 +28,12 @@ photo and lets you change it control by control.
 
 ## Design a scene
 
+**Your controller works as a mouse here.** While the Studio is on screen,
+pressing a control on the real controller does what a click on it in the photo
+does: in *Light scenes* it picks the control (choose its light), in *Remap* it
+finishes the remap, in *Macros* it adds a step. The control flashes on the
+photo. A release, or a press on another controller, does nothing.
+
 1. Pick the **Controller** and the **Scene** (the sync scenes you already
    use, and the active one).
 2. Click a control on the photo. It works like the
