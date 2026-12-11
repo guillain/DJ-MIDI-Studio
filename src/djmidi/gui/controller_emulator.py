@@ -112,7 +112,7 @@ import contextlib
 from collections.abc import Callable
 
 from PySide6.QtCore import QCoreApplication, QRectF, Qt, QTimer, Signal
-from PySide6.QtGui import QBrush, QColor, QFont
+from PySide6.QtGui import QBrush, QColor, QFont, QPen
 from PySide6.QtWidgets import (
     QComboBox,
     QFrame,
@@ -303,6 +303,9 @@ class EmulatorLayoutView(DeferredRebuild, QWidget):
         # Pad colours painted in the owning view (issue #232): CellKey ->
         # swatch colour, drawn as the cell's resting fill.
         self._cell_colours: dict[CellKey, str] = {}
+        # Lights set from the Studio or the Designer (gui/pad_light.py): CellKey -> colour drawn,
+        # over the painted colours.
+        self._light_colours: dict[CellKey, str] = {}
         # Set by _rebuild(); resizeEvent/_fit_view() use it instead of
         # recomputing real_position_markers() on every resize.
         self._real_position_mode = False
@@ -342,6 +345,7 @@ class EmulatorLayoutView(DeferredRebuild, QWidget):
         self._live_active_keys.clear()
         self._led_keys.clear()
         self._cell_colours.clear()
+        self._light_colours.clear()
         self._rebuild()
 
     @property
@@ -354,6 +358,19 @@ class EmulatorLayoutView(DeferredRebuild, QWidget):
         if self._led_keys:
             self._led_keys.clear()
             self._rebuild()
+
+    def set_light_colour(self, key: CellKey, colour: str | None) -> None:
+        """`key` lit in `colour` (None = unlit), from the Studio or the Designer."""
+        if self._light_colours.get(key) == colour:
+            return
+        if colour:
+            self._light_colours[key] = colour
+        else:
+            self._light_colours.pop(key, None)
+        self._rebuild()
+
+    def light_colour(self, key: CellKey) -> str | None:
+        return self._light_colours.get(key)
 
     def set_cell_colours(self, colours: dict[CellKey, str]) -> None:
         """Resting fill colour per cell (painted pad colours, issue #232)."""
@@ -523,12 +540,13 @@ class EmulatorLayoutView(DeferredRebuild, QWidget):
                 bg_item.setBrush(QBrush(active))
                 bg_item.setPen(layout_view._ACTIVE_BORDER_PEN)
             else:
-                resting = QColor(self._cell_colours.get(key, marker.color))
+                lit = self._light_colours.get(key)
+                resting = QColor(lit or self._cell_colours.get(key, marker.color))
                 # A thinner wash when a photo sits behind it (keeps the real
-                # control legible), the fuller fill on the blank canvas.
-                resting.setAlpha(30 if photo_shown else 90)
+                # control legible), the fuller fill on the blank canvas; a light stands out.
+                resting.setAlpha(230 if lit else 30 if photo_shown else 90)
                 bg_item.setBrush(QBrush(resting))
-                bg_item.setPen(layout_view._BORDER_PEN)
+                bg_item.setPen(QPen(QColor(lit), 3) if lit else layout_view._BORDER_PEN)
             bg_item.setData(_KEY_ROLE, key)
             bg_item.setData(_KIND_ROLE, marker.visual_kind)
             bg_item.setToolTip(f"{self._controller} — {marker.label}")
@@ -559,7 +577,7 @@ class EmulatorLayoutView(DeferredRebuild, QWidget):
             y = cell.row * row_step
             rect = QGraphicsRectItem(QRectF(0, 0, m.cell_w, m.half_h))
             rect.setPos(x, y)
-            painted = self._cell_colours.get(cell.key)
+            painted = self._light_colours.get(cell.key) or self._cell_colours.get(cell.key)
             rect.setBrush(QBrush(QColor(painted)) if painted else layout_view._UNUSED_BRUSH)
             rect.setPen(
                 layout_view._ACTIVE_BORDER_PEN
@@ -827,6 +845,24 @@ class ControllerEmulatorView(QWidget):
         if hit.controller != self._combo.currentText() or not self.listen_button.isChecked():
             return
         self._emulator.set_led(layout_mod.presentation_key_for_hit(hit), active)
+
+    def show_light(self, feature: Feature, colour: str | None) -> CellKey | None:
+        """A colour picked in the Studio or the Designer for `feature`, shown on
+        this virtual controller when it is the same model (gui/pad_light.py).
+        Returns the cell lit, or None."""
+        if feature.controller != self._combo.currentText():
+            return None
+        event_type = "Control Change" if feature.input.kind == "CC" else "Note On"
+        hits = [
+            hit
+            for hit in catalog.lookup(str(feature.input.channel), event_type, str(feature.input.number))
+            if hit.controller == feature.controller
+        ]
+        if not hits:
+            return None
+        key = layout_mod.presentation_key_for_hit(hits[0])
+        self._emulator.set_light_colour(key, colour or None)
+        return key
 
     def spin_jog_from_key(self, key: CellKey, delta_ticks: int) -> None:
         """Turn this instance's jog glyph from a live relative jog-turn CC,

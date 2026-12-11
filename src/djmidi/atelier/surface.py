@@ -13,8 +13,8 @@ not tell them apart.
 Functions are Serato tags the app already knows from real files
 (`function_names.FUNCTION_NAMES`, which includes the public Serato-saved
 tags), with their slot: nothing here invents a tag or what a slot means. A
-pad's colour is shown in the app only: no controller palette is documented,
-so nothing is sent to a machine from it.
+pad's colour lights the real pad only through the LED data recorded for
+`Surface.controller` (the Studio's colour chart): no palette is ever assumed.
 
 Stored next to the controller profiles as ``<slug>.surface.json``
 (a sidecar file, skipped by the profile loader).
@@ -161,6 +161,7 @@ class SurfaceControl:
     panel: str = MAIN
     width: int = 1  # cells taken
     height: int = 1
+    light: int | None = None  # the LED value its named colour lights on the real pad
 
     def cells(self) -> set[tuple[int, int]]:
         return {(self.column + dx, self.row + dy) for dx in range(self.width) for dy in range(self.height)}
@@ -199,6 +200,7 @@ class SurfaceControl:
             "functions": {key: f.to_json() for key, f in sorted(self.functions.items())},
             "panel": self.panel,
             "span": [self.width, self.height],
+            **({"light": self.light} if self.light is not None else {}),
         }
 
     @classmethod
@@ -218,6 +220,7 @@ class SurfaceControl:
             panel=str(data.get("panel", MAIN)),
             width=int(data.get("span", [1, 1])[0]),
             height=int(data.get("span", [1, 1])[1]),
+            light=int(data["light"]) if isinstance(data.get("light"), int) and 0 <= data["light"] <= 127 else None,
         )
 
 
@@ -226,6 +229,9 @@ class Surface:
     name: str
     panels: list[Panel] = field(default_factory=lambda: [Panel(MAIN)])
     controls: list[SurfaceControl] = field(default_factory=list)
+    # the catalog controller it draws ("" = drawn by hand and not learned yet): its
+    # recorded LEDs are what a colour lights on the real pad
+    controller: str = ""
 
     # the first matrix's size (one-grid surfaces and older callers)
     @property
@@ -507,7 +513,7 @@ class Surface:
         control.kind = kind
         control.message_type = "" if event_type == KINDS[kind][1] else event_type
         if not control.lit:
-            control.colour = ""
+            control.colour, control.light = "", None
 
     def remove(self, control: SurfaceControl) -> None:
         self.controls.remove(control)
@@ -544,6 +550,7 @@ class Surface:
             "size": [self.columns, self.rows],
             "panels": [p.to_json() for p in self.panels],
             "controls": [c.to_json() for c in self.controls],
+            **({"controller": self.controller} if self.controller else {}),
         }
 
     @classmethod
@@ -557,7 +564,9 @@ class Surface:
         for control in controls:
             if control.panel not in known:
                 control.panel = panels[0].id
-        return cls(name=str(data.get("name", "")), panels=panels, controls=controls)
+        return cls(
+            name=str(data.get("name", "")), panels=panels, controls=controls, controller=str(data.get("controller", ""))
+        )
 
 
 def _next_number_in(name: str, step: int) -> str:

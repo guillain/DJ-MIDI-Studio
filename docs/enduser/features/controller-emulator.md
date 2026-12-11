@@ -138,6 +138,10 @@ only the **Hercules DJControl Inpulse 500**: the Pioneer / AlphaTheta MIDI
 message lists only say "colour number 1-127" without the table, and the app
 never guesses colour values.
 
+A colour picked in the [Studio](atelier.md) or the
+[Designer](surface-designer.md) also shows here: the pad is drawn in that
+colour on every open emulator of the same controller.
+
 1. Pick the **deck**, the **pad mode** and whether the colour is for the
    **SHIFT** layer. The documentation gives each pad mode and SHIFT layer its
    own LED, so each one keeps its own colours. These are the same notes the

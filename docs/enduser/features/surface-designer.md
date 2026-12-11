@@ -88,8 +88,15 @@ Click a control: the **Selected control** panel shows its settings.
 - **Slot** is Serato's slot number for that function. For **Hot cue** it reads
   as the hot cue number. What a slot means for other functions (a loop length,
   for instance) is not confirmed, so it stays a number.
-- Pads and buttons get a **Colour**. It is shown in the app only: no
-  controller's colour table is documented yet, so nothing is sent to it.
+- Pads and buttons get a **Colour**. On a surface made from a controller
+  (**A controller of the catalog**, a live set, or one learned from your
+  controller), the colour also lights the real pad, and every open
+  [Controller Emulator](controller-emulator.md) of that controller shows it:
+  - colours you named in the [Studio](atelier.md)'s colour chart show as
+    chips with their names (`bleu`, `rouge`…): click one;
+  - a light whose colours have no name yet lights in its usual colour, and
+    **Find its colours…** opens the colour chart;
+  - a control with no light recorded says **Shown in the app only**.
 
 ## MIDI messages and conflicts
 

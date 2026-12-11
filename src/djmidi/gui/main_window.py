@@ -152,6 +152,7 @@ from djmidi.gui.midi_routing_view import MidiRoutingView
 from djmidi.gui.mixxx_export_dialog import MixxxExportDialog
 from djmidi.gui.music_library_view import MusicLibraryView
 from djmidi.gui.nav_tabs import NavTabs
+from djmidi.gui.pad_light import PadLighter
 from djmidi.gui.preferences_dialog import PreferencesDialog
 from djmidi.gui.profile_check_dialog import ProfileCheckDialog
 from djmidi.gui.profile_library_dialog import ProfileLibraryDialog
@@ -446,6 +447,13 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self.atelier_view.macro_panel.macrosSaved.connect(self._on_atelier_macros_saved)
         self.atelier_view.libraryChanged.connect(self._on_controller_library_changed)
         self.atelier_view.coloursRequested.connect(lambda name: self.open_colour_chart(name or None))
+        # A colour picked in the Studio or the Designer lights the real pad and every virtual one.
+        # Only the real app reaches real ports (tests and doc captures send nothing).
+        self.pad_lighter = PadLighter(
+            views=lambda: self._emulator_views(),
+            ports=None if self._layout_settings() is not None else list,
+        )
+        self.atelier_view.light_pad = self.pad_lighter.light
         self.atelier_view.macro_panel.set_macros(self.macros)
         # Step 6: remaps go through the MIDI Routing tab's routes.
         self.atelier_view.route_labels_provider = self.midi_routing_view.route_labels
@@ -473,6 +481,8 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         # The Designer (WYSIWYG): draw a controller surface, a function per control.
         self.surface_designer = SurfaceDesigner()
         self.surface_designer.listen = self._ensure_learn_listening
+        self.surface_designer.light_pad = self.pad_lighter.light
+        self.surface_designer.coloursRequested.connect(lambda name: self.open_colour_chart(name or None))
         self.surface_designer.playTogetherRequested.connect(self._on_play_surface_together)
         self._tab_indexes["designer"] = self.left_tabs.add_page(
             "designer", self.surface_designer, self.tr("Designer"), controller_tabs

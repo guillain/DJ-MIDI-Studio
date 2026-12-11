@@ -102,7 +102,7 @@ def surface_from_controller(
     if len(placed) == len(groups):  # the unit from top to bottom, left to right
         groups = dict(sorted(groups.items(), key=lambda item: tops[item[0]]))
     pad_columns = max(1, catalog.get_definition(controller).pad_columns)
-    surface = model.Surface(name)
+    surface = model.Surface(name, controller=controller)
     default = surface.panels[0]
     y = 0
     row_section, row_height, x = None, 0, 0
