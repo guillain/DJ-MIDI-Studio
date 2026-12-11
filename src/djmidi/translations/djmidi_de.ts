@@ -115,6 +115,30 @@
         <translation>Wert</translation>
     </message>
     <message>
+        <source>Colour</source>
+        <translation>Farbe</translation>
+    </message>
+    <message>
+        <source>Paint the pads I click with this colour</source>
+        <translation>Die Pads, die ich anklicke, in dieser Farbe malen</translation>
+    </message>
+    <message>
+        <source>Pick a colour, then click pads on the photo or press them on your controller: each one takes it.</source>
+        <translation>Wählen Sie eine Farbe, dann klicken Sie Pads auf dem Foto an oder drücken Sie sie auf Ihrem Controller: Jedes übernimmt sie.</translation>
+    </message>
+    <message>
+        <source>Its colours aren&apos;t known yet: light them once on your controller and name them.</source>
+        <translation>Seine Farben sind noch nicht bekannt: Lassen Sie sie einmal auf Ihrem Controller leuchten und benennen Sie sie.</translation>
+    </message>
+    <message>
+        <source>Find its colours…</source>
+        <translation>Seine Farben finden…</translation>
+    </message>
+    <message>
+        <source>Opens the colour chart: every light shows a colour, you type its name once.</source>
+        <translation>Öffnet die Farbtabelle: Jedes Licht zeigt eine Farbe, Sie tippen ihren Namen einmal ein.</translation>
+    </message>
+    <message>
         <source>Probe this LED…</source>
         <translation>Diese LED prüfen…</translation>
     </message>
@@ -279,6 +303,18 @@
         <translation>{control} am Controller gewählt: Wählen Sie sein Licht.</translation>
     </message>
     <message>
+        <source>Light it {colour} in this scene</source>
+        <translation>In dieser Szene {colour} leuchten lassen</translation>
+    </message>
+    <message>
+        <source>{control}: {colour}. Not saved yet: click Save the scene to keep it.</source>
+        <translation>{control}: {colour}. Noch nicht gespeichert: Klicken Sie auf Szene speichern, um es zu behalten.</translation>
+    </message>
+    <message>
+        <source>{control}: no colour called {colour} recorded for it.</source>
+        <translation>{control}: Keine Farbe namens {colour} dafür aufgezeichnet.</translation>
+    </message>
+    <message>
         <source>Not saved yet: click Save the scene to keep it.</source>
         <translation>Noch nicht gespeichert: Klicken Sie auf Szene speichern, um sie zu behalten.</translation>
     </message>
@@ -333,6 +369,10 @@
     <message>
         <source>Which LED of the ring lights in this scene: 0 = all off</source>
         <translation>Welche LED des Rings in dieser Szene leuchtet: 0 = alle aus</translation>
+    </message>
+    <message>
+        <source>{control}: {colour}</source>
+        <translation>{control}: {colour}</translation>
     </message>
     <message>
         <source>Ring {name}: LED {value}</source>
@@ -3628,6 +3668,10 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>Atelier</translation>
     </message>
     <message>
+        <source>Design what a controller&apos;s LEDs show for a sync scene, on its photo, instead of recording MIDI messages.&lt;ul&gt;&lt;li&gt;Pick the controller and the scene, then click a control: pad mode buttons choose the pads&apos; bank and &lt;b&gt;SHIFT&lt;/b&gt; stays held, as in the emulator.&lt;/li&gt;&lt;li&gt;Choose what its LED does: &lt;b&gt;Off&lt;/b&gt;, &lt;b&gt;On&lt;/b&gt;, a colour by its name, or leave it as it is. Tick &lt;b&gt;Paint the pads I click with this colour&lt;/b&gt; and every pad you click (or press on your controller) takes it. A light whose colours aren&apos;t named yet offers &lt;b&gt;Find its colours…&lt;/b&gt;: each colour is shown on the unit once and you name it.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Save the scene&lt;/b&gt; stores the scene: the next Sync puts the controller in that state. &lt;b&gt;Send to controller&lt;/b&gt; tries it now without saving.&lt;/li&gt;&lt;li&gt;Edits of each controller are kept while you switch: the line under the controller names the controllers the scene covers. &lt;b&gt;Save all&lt;/b&gt; saves every controller&apos;s changes for the scene, &lt;b&gt;Send all&lt;/b&gt; sends the scene to all of them at once.&lt;/li&gt;&lt;li&gt;Messages the Atelier doesn&apos;t recognise are kept as they were.&lt;/li&gt;&lt;li&gt;To make a control act as another one through a MIDI Routing route, pick the route, click &lt;b&gt;Remap from this control&lt;/b&gt; then the target control, or &lt;b&gt;Block this control&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;In the &lt;b&gt;Macros&lt;/b&gt; tab, pick a macro: each click on the photo adds a step (an LED change, or a press the macro imitates). Set a step&apos;s delay, reorder or remove steps, then &lt;b&gt;Save macros&lt;/b&gt;. Pick &lt;b&gt;Second steps (toggle)&lt;/b&gt; to build a toggle, played every other time; &lt;b&gt;wait for a press&lt;/b&gt; adds a step that waits for that control.&lt;/li&gt;&lt;/ul&gt;LED addresses not given by a document are assumed (same note as the button) until checked on the hardware with &lt;b&gt;Probe this LED…&lt;/b&gt;.</source>
+        <translation>Gestalten Sie, was die LEDs eines Controllers für eine Sync-Szene zeigen, auf seinem Foto, statt MIDI-Meldungen aufzunehmen.&lt;ul&gt;&lt;li&gt;Wählen Sie Controller und Szene und klicken Sie auf ein Bedienelement: Pad-Modus-Tasten wählen die Bank der Pads und &lt;b&gt;SHIFT&lt;/b&gt; bleibt gehalten, wie im Emulator.&lt;/li&gt;&lt;li&gt;Wählen Sie, was seine LED tut: &lt;b&gt;Aus&lt;/b&gt;, &lt;b&gt;An&lt;/b&gt;, eine Farbe nach ihrem Namen, oder lassen Sie sie, wie sie ist. Haken Sie &lt;b&gt;Die Pads, die ich anklicke, in dieser Farbe malen&lt;/b&gt; an, und jedes angeklickte (oder auf Ihrem Controller gedrückte) Pad übernimmt sie. Ein Licht, dessen Farben noch keinen Namen haben, bietet &lt;b&gt;Seine Farben finden…&lt;/b&gt;: Jede Farbe wird einmal am Gerät gezeigt und Sie benennen sie.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Szene speichern&lt;/b&gt; speichert die Szene: Der nächste Sync bringt den Controller in diesen Zustand. &lt;b&gt;An Controller senden&lt;/b&gt; probiert sie jetzt ohne Speichern aus.&lt;/li&gt;&lt;li&gt;Die Änderungen jedes Controllers bleiben beim Wechseln erhalten: Die Zeile unter dem Controller nennt die Controller, die die Szene abdeckt. &lt;b&gt;Alle speichern&lt;/b&gt; speichert die Änderungen jedes Controllers für die Szene, &lt;b&gt;Alle senden&lt;/b&gt; sendet die Szene auf einmal an alle.&lt;/li&gt;&lt;li&gt;Meldungen, die das Atelier nicht erkennt, bleiben unverändert erhalten.&lt;/li&gt;&lt;li&gt;Damit ein Bedienelement über eine Route des MIDI-Routings wie ein anderes wirkt, wählen Sie die Route, klicken Sie auf &lt;b&gt;Von diesem Bedienelement umleiten&lt;/b&gt; und dann auf das Ziel, oder auf &lt;b&gt;Dieses Bedienelement sperren&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;Wählen Sie im Tab &lt;b&gt;Makros&lt;/b&gt; ein Makro: Jeder Klick auf das Foto fügt einen Schritt hinzu (eine LED-Änderung oder einen Tastendruck, den das Makro nachahmt). Stellen Sie die Verzögerung eines Schritts ein, ordnen oder entfernen Sie Schritte, dann &lt;b&gt;Makros speichern&lt;/b&gt;. Wählen Sie &lt;b&gt;Zweite Schritte (Umschalter)&lt;/b&gt;, um einen Umschalter zu bauen, der jedes zweite Mal spielt; &lt;b&gt;auf einen Druck warten&lt;/b&gt; fügt einen Schritt hinzu, der auf dieses Bedienelement wartet.&lt;/li&gt;&lt;/ul&gt;LED-Adressen, die kein Dokument angibt, werden angenommen (gleiche Note wie die Taste), bis sie an der Hardware mit &lt;b&gt;Diese LED prüfen…&lt;/b&gt; geprüft sind.</translation>
+    </message>
+    <message>
         <source>Controller Emulator</source>
         <translation>Controller-Emulator</translation>
     </message>
@@ -3710,10 +3754,6 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
     <message>
         <source>Every controller the app knows: the built-in profiles and the ones you installed from &lt;b&gt;Controller → Setup&lt;/b&gt;. The &lt;b&gt;Active controller for drill-down&lt;/b&gt; is the one the &lt;b&gt;Channel&lt;/b&gt;, &lt;b&gt;Controller&lt;/b&gt; and &lt;b&gt;Images&lt;/b&gt; shortcuts open. Hide controllers you don&apos;t own in ⚙ Preferences → Plugins.</source>
         <translation>Jeder Controller, den die App kennt: die integrierten Profile und die, die Sie aus der &lt;b&gt;Controller → Einrichtung&lt;/b&gt; installiert haben. Der &lt;b&gt;Aktiver Controller für Detailansicht&lt;/b&gt; ist der, den die Abkürzungen &lt;b&gt;Kanal&lt;/b&gt;, &lt;b&gt;Controller&lt;/b&gt; und &lt;b&gt;Bilder&lt;/b&gt; öffnen. Blenden Sie Controller, die Sie nicht besitzen, unter ⚙ Einstellungen → Plugins aus.</translation>
-    </message>
-    <message>
-        <source>Design what a controller&apos;s LEDs show for a sync scene, on its photo, instead of recording MIDI messages.&lt;ul&gt;&lt;li&gt;Pick the controller and the scene, then click a control: pad mode buttons choose the pads&apos; bank and &lt;b&gt;SHIFT&lt;/b&gt; stays held, as in the emulator.&lt;/li&gt;&lt;li&gt;Choose what its LED does: &lt;b&gt;Off&lt;/b&gt;, &lt;b&gt;On&lt;/b&gt;, a &lt;b&gt;Value&lt;/b&gt; (a colour on controllers that have them), or leave it as it is.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Save the scene&lt;/b&gt; stores the scene: the next Sync puts the controller in that state. &lt;b&gt;Send to controller&lt;/b&gt; tries it now without saving.&lt;/li&gt;&lt;li&gt;Edits of each controller are kept while you switch: the line under the controller names the controllers the scene covers. &lt;b&gt;Save all&lt;/b&gt; saves every controller&apos;s changes for the scene, &lt;b&gt;Send all&lt;/b&gt; sends the scene to all of them at once.&lt;/li&gt;&lt;li&gt;Messages the Atelier doesn&apos;t recognise are kept as they were.&lt;/li&gt;&lt;li&gt;To make a control act as another one through a MIDI Routing route, pick the route, click &lt;b&gt;Remap from this control&lt;/b&gt; then the target control, or &lt;b&gt;Block this control&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;In the &lt;b&gt;Macros&lt;/b&gt; tab, pick a macro: each click on the photo adds a step (an LED change, or a press the macro imitates). Set a step&apos;s delay, reorder or remove steps, then &lt;b&gt;Save macros&lt;/b&gt;. Pick &lt;b&gt;Second steps (toggle)&lt;/b&gt; to build a toggle, played every other time; &lt;b&gt;wait for a press&lt;/b&gt; adds a step that waits for that control.&lt;/li&gt;&lt;/ul&gt;LED addresses not given by a document are assumed (same note as the button) until checked on the hardware with &lt;b&gt;Probe this LED…&lt;/b&gt;.</source>
-        <translation>Gestalten Sie, was die LEDs eines Controllers für eine Sync-Szene zeigen, auf seinem Foto, statt MIDI-Meldungen aufzunehmen.&lt;ul&gt;&lt;li&gt;Wählen Sie Controller und Szene und klicken Sie auf ein Bedienelement: Pad-Modus-Tasten wählen die Bank der Pads und &lt;b&gt;SHIFT&lt;/b&gt; bleibt gehalten, wie im Emulator.&lt;/li&gt;&lt;li&gt;Wählen Sie, was seine LED tut: &lt;b&gt;Aus&lt;/b&gt;, &lt;b&gt;An&lt;/b&gt;, ein &lt;b&gt;Wert&lt;/b&gt; (eine Farbe bei Controllern, die welche haben), oder lassen Sie sie, wie sie ist.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Szene speichern&lt;/b&gt; speichert die Szene: Der nächste Sync bringt den Controller in diesen Zustand. &lt;b&gt;An Controller senden&lt;/b&gt; probiert sie jetzt ohne Speichern aus.&lt;/li&gt;&lt;li&gt;Die Änderungen jedes Controllers bleiben beim Wechseln erhalten: Die Zeile unter dem Controller nennt die Controller, die die Szene abdeckt. &lt;b&gt;Alle speichern&lt;/b&gt; speichert die Änderungen jedes Controllers für die Szene, &lt;b&gt;Alle senden&lt;/b&gt; sendet die Szene auf einmal an alle.&lt;/li&gt;&lt;li&gt;Meldungen, die das Atelier nicht erkennt, bleiben unverändert erhalten.&lt;/li&gt;&lt;li&gt;Damit ein Bedienelement über eine Route des MIDI-Routings wie ein anderes wirkt, wählen Sie die Route, klicken Sie auf &lt;b&gt;Von diesem Bedienelement umleiten&lt;/b&gt; und dann auf das Ziel, oder auf &lt;b&gt;Dieses Bedienelement sperren&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;Wählen Sie im Tab &lt;b&gt;Makros&lt;/b&gt; ein Makro: Jeder Klick auf das Foto fügt einen Schritt hinzu (eine LED-Änderung oder einen Tastendruck, den das Makro nachahmt). Stellen Sie die Verzögerung eines Schritts ein, ordnen oder entfernen Sie Schritte, dann &lt;b&gt;Makros speichern&lt;/b&gt;. Wählen Sie &lt;b&gt;Zweite Schritte (Umschalter)&lt;/b&gt;, um einen Umschalter zu bauen, der jedes zweite Mal spielt; &lt;b&gt;auf einen Druck warten&lt;/b&gt; fügt einen Schritt hinzu, der auf dieses Bedienelement wartet.&lt;/li&gt;&lt;/ul&gt;LED-Adressen, die kein Dokument angibt, werden angenommen (gleiche Note wie die Taste), bis sie an der Hardware mit &lt;b&gt;Diese LED prüfen…&lt;/b&gt; geprüft sind.</translation>
     </message>
     <message>
         <source>Play one controller with the mouse. Click a pad or button: it flashes and the status line shows what the loaded mapping binds it to. Nothing is sent unless &lt;b&gt;Live send&lt;/b&gt; is on.&lt;ul&gt;&lt;li&gt;Mode buttons (pad modes) and &lt;b&gt;SHIFT&lt;/b&gt; are remembered like on the hardware.&lt;/li&gt;&lt;li&gt;Drag knobs, faders and jog wheels vertically to move them (visual only).&lt;/li&gt;&lt;li&gt;Layers: &lt;b&gt;Controller&lt;/b&gt; photo, &lt;b&gt;MIDI&lt;/b&gt; picture (alone) and &lt;b&gt;Layout&lt;/b&gt; (the clickable controls).&lt;/li&gt;&lt;li&gt;The emulator also follows the real controller when the Live Monitor is running.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Pad colours&lt;/b&gt; (only for controllers whose documentation lists them, e.g. Hercules DJControl Inpulse 500): pick a colour, switch &lt;b&gt;Paint&lt;/b&gt; on, click pads, then &lt;b&gt;Save to sync set&lt;/b&gt;.&lt;/li&gt;&lt;/ul&gt;Open more emulators with &lt;b&gt;Tools → New Controller Emulator…&lt;/b&gt;.</source>
@@ -14050,6 +14090,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Kanal</translation>
     </message>
     <message>
+        <source>Sends</source>
+        <translation>Sendet</translation>
+    </message>
+    <message>
         <source>Colour</source>
         <translation>Farbe</translation>
     </message>
@@ -14100,6 +14144,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>{count} controls of the {controller} placed with the messages it sends. Now give each one its function.</source>
         <translation>{count} Bedienelemente des {controller} mit den Nachrichten platziert, die er sendet. Geben Sie nun jedem seine Funktion.</translation>
+    </message>
+    <message>
+        <source>Note {number} on channel {channel}</source>
+        <translation>Note {number} auf Kanal {channel}</translation>
+    </message>
+    <message>
+        <source>Control Change {number} on channel {channel}</source>
+        <translation>Control Change {number} auf Kanal {channel}</translation>
     </message>
     <message>
         <source>New matrix</source>

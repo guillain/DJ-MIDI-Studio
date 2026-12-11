@@ -95,8 +95,10 @@ Click a control: the **Selected control** panel shows its settings.
 
 Each new control gets the next free message: a **Note** for pads and buttons
 (from 36), a **Control Change** for knobs, encoders and faders (from 16), on
-channel 1. Change **Number** and **Channel** to match what your controller
-sends. A red outline means two controls send the same message on the same
+channel 1. The control's panel says it in words (**Sends**: *Note 36 on
+channel 1*): click **Learn from the controller** and press the real control
+to take its message, no number to type. Expert mode shows **Message**,
+**Number** and **Channel** to edit by hand. A red outline means two controls send the same message on the same
 channel: the DJ software couldn't tell them apart.
 
 The line under the surface says what is left: conflicts, controls without a

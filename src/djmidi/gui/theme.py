@@ -163,6 +163,10 @@ QPushButton[chip="true"] {
     border-radius: 12px;
     font-weight: 500;
 }
+QPushButton[chip="true"]:checked {
+    border: 2px solid $accent;
+    font-weight: 700;
+}
 QLabel#nowCover {
     background: $field_bg;
     border-radius: 6px;

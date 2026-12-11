@@ -550,3 +550,23 @@ def test_a_catalog_template_copies_the_real_rows_and_columns():
     five = next(c for c in surface.controls if c.panel == number.id and c.name == "Button 5")
     assert (five.column, five.row) == (0, 1)
     assert real_cells([(0.1, 0.1, 0.1, 0.1), (0.1, 0.1, 0.1, 0.1)]) is None  # two in one cell: the plain grid
+
+
+def test_simple_mode_shows_the_message_in_words_and_expert_mode_the_numbers(tmp_path):
+    from djmidi.gui import simple_mode
+    from djmidi.gui import surface_designer as gui
+
+    designer = gui.SurfaceDesigner(directory=lambda: tmp_path)
+    designer.show()
+    pad = designer.canvas.add("pad")
+    designer.canvas.select(pad)
+    designer._show_control(pad)
+    assert designer.midi_summary.isVisibleTo(designer) and not designer.number_spin.isVisibleTo(designer)
+    assert designer.midi_summary.text() == f"Note {pad.number} on channel {pad.channel}"
+    assert designer.learn_button.isVisibleTo(designer)  # Learn changes it, no number to type
+    simple_mode.apply(True)
+    try:
+        assert designer.number_spin.isVisibleTo(designer) and designer.channel_spin.isVisibleTo(designer)
+        assert not designer.midi_summary.isVisibleTo(designer)
+    finally:
+        simple_mode.apply(False)

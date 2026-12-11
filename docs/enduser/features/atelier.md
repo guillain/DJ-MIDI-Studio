@@ -41,9 +41,18 @@ photo. A release, or a press on another controller, does nothing.
    the bank the pads use, **SHIFT** stays held until you click it again,
    and the right-hand pads and buttons are deck 2. The **Feature** card
    shows the control you picked.
-3. Under **LED in this scene**, choose **Off**, **On**, a **Value** (a
-   colour on controllers that have them), or **Not set** to leave that LED
-   alone.
+3. Under **LED in this scene**, choose **Off**, **On**, a colour by its
+   name (`green`, `blue`… as you named them on your controller), or **Not
+   set** to leave that LED alone. No number to know: the colour chip lights
+   the pad in that colour.
+4. To colour many pads, pick a colour, tick **Paint the pads I click with
+   this colour**, then click pads on the photo (or press them on your
+   controller): each one takes it.
+
+A light whose colours have no name yet shows **Find its colours…**: it
+opens the colour chart, which shows each colour on your controller once so
+you can name it. The raw value (0-127) stays in Expert mode, and for lights
+whose colours aren't named.
 
 Lit controls show on the photo, and **Scene state** lists every LED the
 scene sets; click a line to select that control again.
