@@ -676,3 +676,19 @@ def test_toolbar_row_scrolls_instead_of_clipping_at_a_narrow_width():
         if child.isVisible():
             assert child.geometry().right() <= container.width(), child
     view.close()
+
+
+def test_simple_mode_images_tab_has_no_port_picker_and_no_greyed_place_button():
+    """Simple-mode audit: Live send (an output port to pick) is Expert only; Place controls… shows only for your own profiles."""
+    from djmidi.gui import simple_mode
+    from djmidi.gui.controller_image_view import ControllerImageView
+
+    view = ControllerImageView()
+    view._load("DDJ-XP2")
+    assert view._live_send.isHidden() and view._place_button.isHidden()
+    simple_mode.apply(True)
+    try:
+        assert not view._live_send.isHidden()
+    finally:
+        simple_mode.apply(False)
+    view.close()

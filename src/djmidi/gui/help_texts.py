@@ -311,7 +311,7 @@ MAPPING_VIEWS: HelpEntry = (
         "Tick the layers to show: <b>Controller</b> (the real photo), <b>MIDI</b> (the "
         "photo with its MIDI information, shown alone) and <b>Layout</b> (the app's "
         "markers), on controllers with a measured layout. Selecting anything highlights it in every view; clicking a control "
-        "jumps to its raw entry. With <b>Live send</b> on, clicking a control also sends "
+        "jumps to its raw entry. In Expert mode, with <b>Live send</b> on, clicking a control also sends "
         "its MIDI message to the chosen output (<b>⟳</b> refreshes the ports).",
     ),
     "mapping-editor.md",
@@ -401,7 +401,7 @@ CONTROLLER_IMAGES: HelpEntry = (
         "<li><b>Layout</b>: a marker on every modeled control, at its true position "
         "(measured on the Controller photo, so greyed out over the MIDI one). With the "
         "Live Monitor running, a marker flashes when you hit that control.</li>"
-        "<li><b>Live send</b> sends a clicked control's MIDI message to the chosen output.</li>"
+        "<li>In Expert mode, <b>Live send</b> sends a clicked control's MIDI message to the chosen output.</li>"
         "</ul>",
     ),
     "controller-images.md",

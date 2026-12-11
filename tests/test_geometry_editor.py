@@ -129,7 +129,7 @@ def test_main_window_places_controls_of_an_installed_profile(tmp_path, monkeypat
         monkeypatch.setattr(QMessageBox, "information", lambda *args: infos.append(args[2]))
         window.controller_image_view.set_controller("DDJ-XP2")
         assert window.open_geometry_editor() is None and "installed profile" in infos[0]
-        assert not window.controller_image_view._place_button.isEnabled()
+        assert window.controller_image_view._place_button.isHidden()  # a built-in: nothing to place
 
         profile = _install(user_paths.controllers_dir().parent / "x")
         target = user_paths.controllers_dir() / profile.name
@@ -137,7 +137,7 @@ def test_main_window_places_controls_of_an_installed_profile(tmp_path, monkeypat
         target.write_text(profile.read_text(encoding="utf-8"), encoding="utf-8")
         window._on_controller_applied(NAME)
         window.controller_image_view.set_controller(NAME)
-        assert window.controller_image_view._place_button.isEnabled()
+        assert not window.controller_image_view._place_button.isHidden()
         dialog = window.open_geometry_editor()
         dialog.set_picture(_picture(tmp_path))
         dialog._on_dragged(QPointF(10, 10), QPointF(80, 80))

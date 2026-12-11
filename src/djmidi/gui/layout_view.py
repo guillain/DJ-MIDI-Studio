@@ -25,7 +25,7 @@ from PySide6.QtWidgets import (
 )
 
 from djmidi import catalog
-from djmidi.gui import controller_image_view, help_texts
+from djmidi.gui import controller_image_view, help_texts, simple_mode
 from djmidi.gui import geometry as geometry_mod
 from djmidi.gui import jog as jog_mod
 from djmidi.gui import layout as layout_mod
@@ -706,6 +706,7 @@ class ControllerLayoutView(DeferredRebuild, QWidget):
         # switched this on.
         # Starts on a hidden tab: scan ports when first shown (issue #264).
         self._live_send = LiveSendControl(defer_port_scan=True)
+        simple_mode.expert_only(self._live_send)  # an output port to pick: Expert mode only
         controls_layout.addWidget(self._live_send)
 
         # The display layers (gui/layer_toggles.py): the real Controller

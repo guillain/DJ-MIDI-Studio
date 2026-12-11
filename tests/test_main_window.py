@@ -1577,7 +1577,10 @@ def test_glyph_only_buttons_leave_room_for_their_glyph():
     minimum size now fits inside its fixed size."""
     from PySide6.QtWidgets import QPushButton
 
+    from djmidi.gui import simple_mode
+
     window = MainWindow()
+    simple_mode.apply(True)  # Live send (and its refresh button) is an Expert-mode tool
     window._show_tool_dock("monitor")
     window.show()
     # The live-send refresh button lives in the By Channel layout view.
@@ -1595,6 +1598,7 @@ def test_glyph_only_buttons_leave_room_for_their_glyph():
         assert all(b.icon().isNull() for b in compact if b.text() == "☰")
     finally:
         window.close()
+        simple_mode.apply(False)
 
 
 def test_file_menu_is_organized_by_object():
