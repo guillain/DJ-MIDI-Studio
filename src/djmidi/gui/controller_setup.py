@@ -53,6 +53,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QLineEdit,
     QListWidget,
+    QMenu,
     QMessageBox,
     QPushButton,
     QSizePolicy,
@@ -274,21 +275,9 @@ class ControllerSetupView(QWidget):
         name_row.addWidget(name_label)
         name_row.addWidget(self._name_edit, 1)
 
-        new_button = QPushButton(self._get_icon("new"), "")
-        new_button.setToolTip(self.tr("New session"))
-        new_button.clicked.connect(self._on_new_session_clicked)
-        load_button = QPushButton(self._get_icon("open"), "")
-        load_button.setToolTip(self.tr("Load session…"))
-        load_button.clicked.connect(self._on_load_session_clicked)
-        save_button = QPushButton(self._get_icon("save"), "")
-        save_button.setToolTip(self.tr("Save session…"))
-        save_button.clicked.connect(self._on_save_session_clicked)
         start_from_button = QPushButton(self._get_icon("template"), self.tr("From a known controller…"))
         start_from_button.setToolTip(self.tr("Start from controller…"))
         start_from_button.clicked.connect(self._on_start_from_controller_clicked)
-        clear_button = QPushButton(self._get_icon("clear"), "")
-        clear_button.setToolTip(self.tr("Clear captured rows"))
-        clear_button.clicked.connect(self._on_clear_rows_clicked)
 
         self._port_list = QListWidget()
         self._port_list.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
@@ -469,10 +458,23 @@ class ControllerSetupView(QWidget):
         export_button = QPushButton(self._get_icon("export"), "")
         export_button.setToolTip(self.tr("For developers: generate a Python catalog module…"))
         export_button.clicked.connect(self._on_export_clicked)
-        submit_button = QPushButton(self._get_icon("submit"), "")
+        submit_button = QPushButton(self._get_icon("submit"), self.tr("Share…"))
         submit_button.setToolTip(self.tr("Submit to community catalog…"))
         submit_button.clicked.connect(self._on_submit_clicked)
         apply_help_button = help_button(self, *help_texts.CONTROLLER_SETUP_APPLY)
+        simple_mode.expert_only(export_button)  # a Python module: for developers
+        # The session file actions in words, behind one button (icons alone said nothing to a new DJ).
+        self.session_button = QPushButton(self._get_icon("save"), self.tr("Save or open…"))
+        self.session_button.setToolTip(self.tr("Save this work to a file, open a saved one, or start over"))
+        session_menu = QMenu(self.session_button)
+        for text, slot in (
+            (self.tr("Save this work to a file…"), self._on_save_session_clicked),
+            (self.tr("Open saved work…"), self._on_load_session_clicked),
+            (self.tr("Start a new controller"), self._on_new_session_clicked),
+            (self.tr("Clear the learned rows"), self._on_clear_rows_clicked),
+        ):
+            session_menu.addAction(text).triggered.connect(lambda _checked=False, handler=slot: handler())
+        self.session_button.setMenu(session_menu)
 
         # Session, Import and Apply/Export are merged into one "Draft" panel: a
         # single horizontal toolbar of icon actions with a caption per group.
@@ -506,7 +508,7 @@ class ControllerSetupView(QWidget):
                         self.tr("3 · Use it"),
                         [self._apply_button, check_button, export_button, submit_button, apply_help_button],
                     ),
-                    (self.tr("Session"), [new_button, load_button, save_button, clear_button]),
+                    (self.tr("Your work"), [self.session_button]),
                 ]
             )
         )
@@ -533,6 +535,7 @@ class ControllerSetupView(QWidget):
                 self.tr("Device"),
             ]
         )
+        simple_mode.on_change(self._show_columns_for_mode)
         self._table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self._table.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
         self._table.setMinimumHeight(160)
@@ -708,6 +711,17 @@ class ControllerSetupView(QWidget):
         body.setSpacing(6)
         outer.addLayout(body)
         return frame, body
+
+    def _show_columns_for_mode(self, expert: bool) -> None:
+        """Simple mode: plain column names, and how a row was learned hidden."""
+        labels = (
+            [self.tr("Channel(s)"), self.tr("Data1"), self.tr("Source"), self.tr("Device")]
+            if expert
+            else [self.tr("Channel"), self.tr("Number"), self.tr("Learned from"), self.tr("Heard from")]
+        )
+        for offset, label in enumerate(labels):
+            self._table.setHorizontalHeaderItem(3 + offset, QTableWidgetItem(label))
+        self._table.setColumnHidden(5, not expert)
 
     @staticmethod
     def _icon_button_grid(buttons: list[QPushButton], columns: int = 2) -> QGridLayout:

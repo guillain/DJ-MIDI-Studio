@@ -1022,10 +1022,10 @@ CONTROLLER_SETUP_APPLY: HelpEntry = (
         "HelpTexts",
         "Install saves this profile in your Controllers folder (Documents/DJ MIDI Studio/Controllers) "
         "with a copy of its picture, activates it in every view now, and loads it again at every "
-        "launch. Installing again under the same name updates it. \"Submit to community catalog…\" "
+        "launch. Installing again under the same name updates it. <b>Share…</b> "
         "opens a pre-filled GitHub issue with the profile JSON so it can be reviewed and shipped as "
-        "a built-in (reference images are not included). For developers, the remaining button "
-        "generates a Python catalog module instead.",
+        "a built-in (reference images are not included). In Expert mode, one more button "
+        "generates a Python catalog module for developers.",
     ),
     "controller-setup.md",
 )

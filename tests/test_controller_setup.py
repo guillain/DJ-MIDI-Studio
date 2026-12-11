@@ -1206,7 +1206,7 @@ def test_setup_has_one_draft_panel_and_renamed_midi_input():
     titles = {lbl.text() for lbl in view.findChildren(QLabel)}
     assert "Your controller profile" in titles  # the merged panel
     assert "MIDI input" in titles      # renamed from "Capture (learn from controller)"
-    assert "Session" in titles         # now a toolbar group caption, not a panel
+    assert "Your work" in titles       # the session file actions, behind one worded button
     assert "Capture (learn from controller)" not in titles
 
 
@@ -1522,4 +1522,30 @@ def test_default_tsi_file_imports_every_device(tmp_path):
     QApplication.processEvents()
     assert len(view._rows) == 16
     assert view._dirty is False
+    view.close()
+
+
+def test_simple_mode_setup_has_words_not_icons_and_plain_columns():
+    """Simple-mode audit: no unlabelled icon buttons, no developer export, plain column names."""
+    from PySide6.QtWidgets import QPushButton
+
+    from djmidi.gui import simple_mode
+
+    view = _view_with_name()
+    view.show()
+    shown = [b for b in view.findChildren(QPushButton) if b.isVisibleTo(view) and b.toolTip() != "?"]
+    profile_buttons = [b for b in shown if view.session_button.parentWidget().parentWidget().isAncestorOf(b)]
+    assert profile_buttons and all(b.text() for b in profile_buttons)  # every step button says what it does
+    assert not any(b.toolTip().startswith("For developers") for b in shown)  # Expert mode only
+    assert view.session_button.text() == "Save or open…"
+    assert [a.text() for a in view.session_button.menu().actions()] == [
+        "Save this work to a file…", "Open saved work…", "Start a new controller", "Clear the learned rows"
+    ]
+    headers = [view._table.horizontalHeaderItem(c).text() for c in range(7)]
+    assert headers[3:5] == ["Channel", "Number"] and view._table.isColumnHidden(5)
+    simple_mode.apply(True)
+    try:
+        assert view._table.horizontalHeaderItem(4).text() == "Data1" and not view._table.isColumnHidden(5)
+    finally:
+        simple_mode.apply(False)
     view.close()

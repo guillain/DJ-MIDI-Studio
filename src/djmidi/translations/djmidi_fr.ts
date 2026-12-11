@@ -1316,24 +1316,8 @@ Mappé sur : {functions}</translation>
         <translation>Nom du contrôleur :</translation>
     </message>
     <message>
-        <source>New session</source>
-        <translation>Nouvelle session</translation>
-    </message>
-    <message>
-        <source>Load session…</source>
-        <translation>Charger une session…</translation>
-    </message>
-    <message>
-        <source>Save session…</source>
-        <translation>Enregistrer la session…</translation>
-    </message>
-    <message>
         <source>Start from controller…</source>
         <translation>Partir d&apos;un contrôleur…</translation>
-    </message>
-    <message>
-        <source>Clear captured rows</source>
-        <translation>Effacer les lignes capturées</translation>
     </message>
     <message>
         <source>Refresh ports</source>
@@ -1486,10 +1470,6 @@ Mappé sur : {functions}</translation>
     <message>
         <source>Submit to community catalog…</source>
         <translation>Proposer au catalogue communautaire…</translation>
-    </message>
-    <message>
-        <source>Session</source>
-        <translation>Session</translation>
     </message>
     <message>
         <source>Learn</source>
@@ -1762,6 +1742,34 @@ Ouvrir aussi ce fichier comme mapping modifiable (Par canal / Par platine / Par 
         <translation>Installer</translation>
     </message>
     <message>
+        <source>Share…</source>
+        <translation>Partager…</translation>
+    </message>
+    <message>
+        <source>Save or open…</source>
+        <translation>Enregistrer ou ouvrir…</translation>
+    </message>
+    <message>
+        <source>Save this work to a file, open a saved one, or start over</source>
+        <translation>Enregistrer ce travail dans un fichier, en ouvrir un enregistré, ou recommencer</translation>
+    </message>
+    <message>
+        <source>Save this work to a file…</source>
+        <translation>Enregistrer ce travail dans un fichier…</translation>
+    </message>
+    <message>
+        <source>Open saved work…</source>
+        <translation>Ouvrir un travail enregistré…</translation>
+    </message>
+    <message>
+        <source>Start a new controller</source>
+        <translation>Commencer un nouveau contrôleur</translation>
+    </message>
+    <message>
+        <source>Clear the learned rows</source>
+        <translation>Effacer les lignes apprises</translation>
+    </message>
+    <message>
         <source>Your controller profile</source>
         <translation>Votre profil de contrôleur</translation>
     </message>
@@ -1788,6 +1796,22 @@ Ouvrir aussi ce fichier comme mapping modifiable (Par canal / Par platine / Par 
     <message>
         <source>3 · Use it</source>
         <translation>3 · L&apos;utiliser</translation>
+    </message>
+    <message>
+        <source>Your work</source>
+        <translation>Votre travail</translation>
+    </message>
+    <message>
+        <source>Number</source>
+        <translation>Numéro</translation>
+    </message>
+    <message>
+        <source>Learned from</source>
+        <translation>Appris par</translation>
+    </message>
+    <message>
+        <source>Heard from</source>
+        <translation>Entendu sur</translation>
     </message>
     <message>
         <source>MIDI mappings (*.xml *.tsi *.csv);;Serato XML (*.xml);;Mixxx (*.midi.xml);;Traktor TSI (*.tsi);;rekordbox CSV (*.csv)</source>
@@ -3756,6 +3780,10 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>&lt;b&gt;Charger l&apos;historique DJ&lt;/b&gt; lit l&apos;historique de Serato et de Traktor depuis &lt;i&gt;~/Music/_Serato_/History&lt;/i&gt; et &lt;i&gt;~/Music/_Traktor/History&lt;/i&gt;, ainsi que l&apos;historique des lecteurs rekordbox d&apos;un export dans &lt;i&gt;~/Music/PIONEER&lt;/i&gt; ; &lt;b&gt;Charger depuis un dossier…&lt;/b&gt; en prend un autre (une clé USB rekordbox, par exemple). Chaque session liste les pistes jouées, avec l&apos;heure et la platine ; double-cliquez sur une pour la sélectionner dans le tableau. Les lignes grises n&apos;ont été que chargées (ou pré-écoutées dans Traktor), ou ne sont pas dans vos dossiers indexés.&lt;br&gt;&lt;br&gt;&lt;b&gt;Sélectionner les jamais joués&lt;/b&gt; sélectionne les pistes visibles qu&apos;aucune session n&apos;a jouées, prêtes pour une playlist. Les fichiers d&apos;historique ne sont jamais que lus, jamais modifiés.&lt;br&gt;&lt;br&gt;Le &lt;b&gt;Journal de soirées&lt;/b&gt; ci-dessous est à vous d&apos;écrire : une note libre par soirée, non liée à une piste. &lt;b&gt;Ajouter une entrée&lt;/b&gt; l&apos;enregistre ; double-cliquez sur une entrée pour la modifier (le bouton devient &lt;b&gt;Enregistrer les modifications&lt;/b&gt;) ; &lt;b&gt;Supprimer l&apos;entrée&lt;/b&gt; retire celle(s) sélectionnée(s). Conservé uniquement dans l&apos;index de cette application.</translation>
     </message>
     <message>
+        <source>Install saves this profile in your Controllers folder (Documents/DJ MIDI Studio/Controllers) with a copy of its picture, activates it in every view now, and loads it again at every launch. Installing again under the same name updates it. &lt;b&gt;Share…&lt;/b&gt; opens a pre-filled GitHub issue with the profile JSON so it can be reviewed and shipped as a built-in (reference images are not included). In Expert mode, one more button generates a Python catalog module for developers.</source>
+        <translation>Installer enregistre ce profil dans votre dossier Controllers (Documents/DJ MIDI Studio/Controllers) avec une copie de son image, l&apos;active tout de suite dans toutes les vues et le recharge à chaque lancement. Installer à nouveau sous le même nom le met à jour. &lt;b&gt;Partager…&lt;/b&gt; ouvre une issue GitHub pré-remplie avec le JSON du profil, pour qu&apos;il puisse être relu et livré comme profil intégré (les images de référence ne sont pas incluses). En mode Expert, un bouton de plus génère un module Python de catalogue pour les développeurs.</translation>
+    </message>
+    <message>
         <source>Summarizes the loaded mapping and gives every registered controller a card: its picture, whether a connected MIDI port matches it (&lt;i&gt;MIDI: available&lt;/i&gt;), and shortcuts into the &lt;b&gt;By Channel&lt;/b&gt;, &lt;b&gt;By Controller&lt;/b&gt; and &lt;b&gt;Controller → Images&lt;/b&gt; views.&lt;br&gt;&lt;br&gt;Open a Serato &lt;tt&gt;.xml&lt;/tt&gt; or Traktor &lt;tt&gt;.tsi&lt;/tt&gt; mapping with &lt;b&gt;File → Open Mapping…&lt;/b&gt;.</source>
         <translation>Résume le mapping chargé et donne une carte à chaque contrôleur enregistré : son image, si un port MIDI branché lui correspond (&lt;i&gt;MIDI : disponible&lt;/i&gt;), et des raccourcis vers les vues &lt;b&gt;Par canal&lt;/b&gt;, &lt;b&gt;Par contrôleur&lt;/b&gt; et &lt;b&gt;Contrôleur → Images&lt;/b&gt;.&lt;br&gt;&lt;br&gt;Ouvrez un mapping Serato &lt;tt&gt;.xml&lt;/tt&gt; ou Traktor &lt;tt&gt;.tsi&lt;/tt&gt; avec &lt;b&gt;Fichier → Ouvrir un mapping…&lt;/b&gt;.</translation>
     </message>
@@ -3930,10 +3958,6 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     <message>
         <source>Apply / Export</source>
         <translation>Appliquer / Exporter</translation>
-    </message>
-    <message>
-        <source>Install saves this profile in your Controllers folder (Documents/DJ MIDI Studio/Controllers) with a copy of its picture, activates it in every view now, and loads it again at every launch. Installing again under the same name updates it. &quot;Submit to community catalog…&quot; opens a pre-filled GitHub issue with the profile JSON so it can be reviewed and shipped as a built-in (reference images are not included). For developers, the remaining button generates a Python catalog module instead.</source>
-        <translation>Installer enregistre ce profil dans votre dossier Controllers (Documents/DJ MIDI Studio/Controllers) avec une copie de son image, l&apos;active tout de suite dans toutes les vues et le recharge à chaque lancement. Installer à nouveau sous le même nom le met à jour. « Proposer au catalogue communautaire… » ouvre une issue GitHub pré-remplie avec le JSON du profil, pour qu&apos;il puisse être relu et livré comme profil intégré (les images de référence ne sont pas incluses). Pour les développeurs, le dernier bouton génère plutôt un module Python de catalogue.</translation>
     </message>
 </context>
 <context>
