@@ -142,8 +142,8 @@ For repeated playback at a fixed rate, use the
 | --- | --- |
 | `Install` | Saves the profile in your `Documents/DJ MIDI Studio/Controllers` folder (with a copy of its picture) and activates it in every controller selector, layout and emulator. It is loaded again at every launch; installing again under the same name updates it, after asking. `File → Controller Profile → Show Installed Profiles` opens the folder. |
 | `Attach reference image…` | Gives the controller a photo or diagram (PNG/JPG), shown in [Controller Images](controller-images.md). Install keeps a copy next to the profile. |
-| For developers: `Generate catalog module…` | Writes a Python profile file a maintainer can add to the app as a built-in. |
-| `Submit to community catalog…` | Validates the profile, copies it as JSON to the clipboard and opens a pre-filled GitHub issue for you to review and post. Nothing is uploaded automatically, and images are never included. |
+| For developers (Expert mode): `Generate catalog module…` | Writes a Python profile file a maintainer can add to the app as a built-in. |
+| `Share…` | Validates the profile, copies it as JSON to the clipboard and opens a pre-filled GitHub issue for you to review and post. Nothing is uploaded automatically, and images are never included. |
 
 A profile can't be installed under the name of a built-in controller, so a
 draft can never overwrite, for example, the real DDJ-XP2 profile; an
@@ -151,8 +151,14 @@ installed file reusing such a name is skipped at launch.
 
 ## Sessions
 
-`Session` → `Save session…` / `Load session…` stores the draft (name, rows,
-attached image) as a JSON file so you can continue later. The repository
+**Your work** → **Save or open…** → **Save this work to a file…** / **Open
+saved work…** stores the draft (name, rows, attached image) as a JSON file so
+you can continue later. The same menu has **Start a new controller** and
+**Clear the learned rows**.
+
+In Simple mode the table says **Channel**, **Number** and **Heard from**
+(which input the press came from); Expert mode shows the MIDI words
+(`Channel(s)`, `Data1`, `Device`) and how each row was learned (`Source`). The repository
 ships recorded sessions for the DDJ-XP2 and XDJ-XZ in `data/controllers/`.
 
 To pick up where you left off every time, set ⚙ Preferences →
