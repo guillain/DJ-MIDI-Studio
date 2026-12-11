@@ -70,7 +70,7 @@ from djmidi.atelier import (
     surface_templates,
 )
 from djmidi.atelier import surface as model
-from djmidi.gui import help_texts
+from djmidi.gui import help_texts, simple_mode
 from djmidi.gui.action_groups import FlowLayout, chip
 from djmidi.gui.help_button import help_button
 from djmidi.gui.list_dialog import show_list
@@ -988,6 +988,9 @@ class SurfaceDesigner(QWidget):
         self.channel_spin = QSpinBox()
         self.channel_spin.setRange(1, 16)
         self.channel_spin.valueChanged.connect(self._set_message)
+        # Simple mode: the message in words, read only; Learn changes it (Expert mode edits the numbers).
+        self.midi_summary = QLabel()
+        self.midi_summary.setWordWrap(True)
         self.colour_row = QWidget()
         colours = QHBoxLayout(self.colour_row)
         colours.setContentsMargins(0, 0, 0, 0)
@@ -1041,6 +1044,7 @@ class SurfaceDesigner(QWidget):
             (self.tr("Message"), self.message_combo),
             (self.tr("Number"), self.number_spin),
             (self.tr("Channel"), self.channel_spin),
+            (self.tr("Sends"), self.midi_summary),
             ("", self.learn_button),
             (self.tr("Colour"), self.colour_row),
             ("", self.colour_note),
@@ -1051,6 +1055,9 @@ class SurfaceDesigner(QWidget):
             form.addRow(title, field)
             self._fields.append((title, field))
         self._fill_functions()
+        simple_mode.on_change(
+            lambda _expert: self._show_control(self.canvas.selected) if hasattr(self, "canvas") else None
+        )
 
         # settings of the selected matrix
         self.panel_box = QGroupBox(self.tr("Selected matrix"))
@@ -1514,8 +1521,13 @@ class SurfaceDesigner(QWidget):
         self._loading = True
         try:
             self.empty_hint.setVisible(control is None)
+            raw = (self.message_combo, self.number_spin, self.channel_spin)
             for title, field in self._fields:
                 visible = control is not None and (field not in (self.colour_row, self.colour_note) or control.lit)
+                if field in raw:
+                    visible = visible and simple_mode.is_expert()
+                elif field is self.midi_summary:
+                    visible = visible and not simple_mode.is_expert()
                 title.setVisible(visible)
                 field.setVisible(visible)
             if control is None:
@@ -1535,6 +1547,12 @@ class SurfaceDesigner(QWidget):
             self.message_combo.setCurrentIndex(max(0, self.message_combo.findData(control.event_type)))
             self.number_spin.setValue(control.number)
             self.channel_spin.setValue(control.channel)
+            summary = (
+                self.tr("Note {number} on channel {channel}")
+                if control.event_type == model.NOTE
+                else self.tr("Control Change {number} on channel {channel}")
+            )
+            self.midi_summary.setText(summary.format(number=control.number, channel=control.channel))
             for swatch in self.colour_buttons:
                 swatch.setChecked(swatch.property("swatch") == control.colour)
         finally:
@@ -1599,7 +1617,7 @@ class SurfaceDesigner(QWidget):
     def _show_learned(self) -> None:
         """The message fields that just changed stand out for a moment."""
         accent = theme_colors()["accent"]
-        fields = (self.message_combo, self.number_spin, self.channel_spin)
+        fields = (self.message_combo, self.number_spin, self.channel_spin, self.midi_summary)
         for field in fields:
             field.setStyleSheet(f"border:2px solid {accent};border-radius:4px")
         QTimer.singleShot(LEARNED_MS, lambda: [field.setStyleSheet("") for field in fields])

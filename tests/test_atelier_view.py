@@ -172,3 +172,37 @@ def test_a_press_on_the_real_controller_picks_its_control_in_the_studio():
     view.hide()
     assert not view.feed_event(press())  # not on screen: the press belongs to someone else
     view.close()
+
+
+def test_a_pad_is_lit_by_colour_name_and_painted_without_any_number():
+    from djmidi.atelier.led_data import LedRecord, save_led_record
+    from djmidi.gui import simple_mode
+
+    view = _view()
+    pad3 = view.pick_key(("DDJ-XP2", "PAD", "Pad 3"))
+    # Colours not known yet: the app says so and offers the colour chart.
+    assert view.colours_hint.isVisibleTo(view) and view.find_colours_button.isVisibleTo(view)
+    asked = []
+    view.coloursRequested.connect(asked.append)
+    view.find_colours_button.click()
+    assert asked == ["DDJ-XP2"]
+    assert view.value_spin.isVisibleTo(view)  # nothing named yet: the raw value stays
+    named = {1: "vert fix", 5: "bleu", 9: "bleu", 3: "violet"}
+    save_led_record("DDJ-XP2", LedRecord(pad3.id, pad3.led.channel, pad3.led.note, colours=named))
+    pad4 = view.pick_key(("DDJ-XP2", "PAD", "Pad 4"))
+    save_led_record("DDJ-XP2", LedRecord(pad4.id, pad4.led.channel, pad4.led.note, colours={7: "bleu"}))
+    view.refresh_library("DDJ-XP2")
+    view.pick_key(("DDJ-XP2", "PAD", "Pad 3"))
+    assert list(view.colour_buttons) == ["vert fix", "violet", "bleu"]  # value order, each name once
+    assert not view.value_spin.isVisibleTo(view) and not simple_mode.is_expert()  # no number in simple mode
+    assert not view.colour_buttons["bleu"].icon().isNull()  # a blue swatch
+    view.colour_buttons["bleu"].click()
+    assert view.scene.led_value(pad3.id) == 5 and view.colour_buttons["bleu"].isChecked()
+    view.paint_check.setChecked(True)
+    view.pick_key(("DDJ-XP2", "PAD", "Pad 4"))  # painted: its own value for blue
+    assert view.scene.led_value(pad4.id) == 7
+    pad5 = view.pick_key(("DDJ-XP2", "PAD", "Pad 5"))  # no colours recorded: left alone, said so
+    assert view.scene.led_value(pad5.id) is None
+    assert view.status_label.text() == f"{pad5.name}: no colour called bleu recorded for it."
+    pad3_line = next(view.state_list.item(r).text() for r in range(view.state_list.count()) if "Pad 3" in view.state_list.item(r).text())
+    assert pad3_line.endswith(": bleu")  # the scene list names the colour, not its number

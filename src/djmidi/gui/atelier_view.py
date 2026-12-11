@@ -12,11 +12,14 @@ the scene doesn't understand are kept as they were.
 from __future__ import annotations
 
 import dataclasses
+import re
 from collections.abc import Callable
 
 from PySide6.QtCore import Qt, Signal
+from PySide6.QtGui import QColor, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (
     QButtonGroup,
+    QCheckBox,
     QComboBox,
     QDialog,
     QFormLayout,
@@ -44,8 +47,9 @@ from djmidi.atelier.led_data import LedRecord, ring_label, rings, save_led_recor
 from djmidi.atelier.remap import describe_remap, remap_rule, with_remap, without_remap
 from djmidi.atelier.scene import Scene, scene_coverage
 from djmidi.controller_sync import DEFAULT_SCENE, ControllerSyncSet
-from djmidi.gui import help_texts
+from djmidi.gui import help_texts, simple_mode
 from djmidi.gui import layout as layout_mod
+from djmidi.gui.action_groups import FlowLayout
 from djmidi.gui.atelier_macro_panel import AtelierMacroPanel
 from djmidi.gui.controller_emulator import EmulatorLayoutView
 from djmidi.gui.empty_state import EmptyState
@@ -67,6 +71,38 @@ _UNSET, _OFF, _ON, _VALUE = range(4)
 SyncSetProvider = Callable[[str, str], "ControllerSyncSet | None"]
 
 
+# Colour words a DJ types in the colour chart (English, French, German) -> a swatch for the chip.
+_SWATCHES = (
+    (("red", "rouge", "rot"), "#e0342b"),
+    (("orange",), "#f08a24"),
+    (("amber", "ambre", "bernstein"), "#f5b31b"),
+    (("yellow", "jaune", "gelb"), "#f2d22e"),
+    (("green", "vert", "verte", "grün", "grun"), "#2fb350"),
+    (("cyan", "turquoise", "türkis"), "#22c4d6"),
+    (("blue", "bleu", "bleue", "blau"), "#2f6fe0"),
+    (("purple", "violet", "violette", "lila", "mauve"), "#9147d9"),
+    (("pink", "rose", "magenta"), "#e44fa8"),
+    (("white", "blanc", "blanche", "weiß", "weiss"), "#f4f4f4"),
+)
+
+
+def colour_swatch(name: str) -> QIcon | None:
+    """A round swatch for a colour name typed on the unit ("vert clignotant" -> green), or None."""
+    words = set(re.findall(r"[a-zà-ÿß]+", name.casefold()))
+    for keys, hex_colour in _SWATCHES:
+        if words & set(keys):
+            pixmap = QPixmap(14, 14)
+            pixmap.fill(Qt.GlobalColor.transparent)
+            painter = QPainter(pixmap)
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.setPen(QColor("#555555"))
+            painter.setBrush(QColor(hex_colour))
+            painter.drawEllipse(1, 1, 12, 12)
+            painter.end()
+            return QIcon(pixmap)
+    return None
+
+
 class AtelierView(QWidget):
     """`sync_set_provider(controller, scene)` reads the stored set; saving
     emits `saveRequested(ControllerSyncSet)` and sending
@@ -80,6 +116,7 @@ class AtelierView(QWidget):
     routeTransformChanged = Signal(int, object)
     # An LED was probed here: the other views re-read the controller library.
     libraryChanged = Signal(str)
+    coloursRequested = Signal(str)  # a controller whose light colours aren't known yet: open the colour chart
     # The scene as button taps for the DJ software, aimed at a virtual port.
     softwareSendRequested = Signal(object)
 
@@ -129,7 +166,7 @@ class AtelierView(QWidget):
 
         self.feature_card = FeatureCard()
         self.led_box = led_box = QGroupBox(self.tr("LED in this scene"))
-        led_layout = QFormLayout(led_box)
+        self._led_form = led_layout = QFormLayout(led_box)
         self.led_group = QButtonGroup(self)
         radios = QVBoxLayout()
         for choice, label in (
@@ -145,7 +182,30 @@ class AtelierView(QWidget):
         self.value_spin.setRange(0, 127)
         self.value_spin.setValue(64)
         led_layout.addRow(radios)
-        led_layout.addRow(self.tr("Value"), self.value_spin)
+        # Colours by name (recorded on the unit with the colour chart): one click, no number to know.
+        self._colour_row = QWidget()
+        self._colour_chips = FlowLayout(self._colour_row)
+        self._colour_chips.setContentsMargins(0, 0, 0, 0)
+        self.colour_buttons: dict[str, QPushButton] = {}
+        led_layout.addRow(self.tr("Colour"), self._colour_row)
+        self.paint_check = QCheckBox(self.tr("Paint the pads I click with this colour"))
+        self.paint_check.setToolTip(
+            self.tr("Pick a colour, then click pads on the photo or press them on your controller: each one takes it.")
+        )
+        led_layout.addRow(self.paint_check)
+        self.colours_hint = QLabel(self.tr("Its colours aren't known yet: light them once on your controller and name them."))
+        self.colours_hint.setWordWrap(True)
+        self.find_colours_button = QPushButton(self.tr("Find its colours…"))
+        self.find_colours_button.setToolTip(
+            self.tr("Opens the colour chart: every light shows a colour, you type its name once.")
+        )
+        self.find_colours_button.clicked.connect(lambda: self.coloursRequested.emit(self.controller or ""))
+        led_layout.addRow(self.colours_hint)
+        led_layout.addRow(self.find_colours_button)
+        self._brush: str | None = None  # the colour name being painted
+        self._value_label = QLabel(self.tr("Value"))
+        led_layout.addRow(self._value_label, self.value_spin)
+        simple_mode.on_change(lambda _expert: self._show_value_row())
         # Step 5: check this LED on the hardware and record what it does.
         self.probe_button = QPushButton(self.tr("Probe this LED…"))
         self.probe_button.setToolTip(
@@ -614,6 +674,7 @@ class AtelierView(QWidget):
             return None
         self._picker.mark_picked(key)
         self._set_feature(pick.feature)
+        self._paint(pick.feature)
         return pick.feature
 
     ensure_listening = None  # MainWindow sets it: the Studio hears the real controller while shown
@@ -671,6 +732,7 @@ class AtelierView(QWidget):
         self.status_label.setText(
             self.tr("{control} picked from your controller: choose its light.").format(control=feature.name)
         )
+        self._paint(feature)
         return True
 
     def select_feature(self, feature_id: str) -> bool:
@@ -701,6 +763,83 @@ class AtelierView(QWidget):
             self.value_spin.setValue(value)
         self.value_spin.blockSignals(False)
         self.value_spin.setEnabled(feature is not None and self.led_group.checkedId() == _VALUE)
+        self._refresh_colour_chips()
+
+    # -- colours by name --------------------------------------------------
+
+    def colours_of(self, feature: Feature | None) -> dict[str, int]:
+        """The feature's recorded colours, name -> its first value (in value order)."""
+        found: dict[str, int] = {}
+        if feature is not None and feature.led is not None:
+            for value, name in feature.led.colours:
+                found.setdefault(name, value)
+        return found
+
+    def _colour_name(self, feature_id: str, value: int | None) -> str | None:
+        feature = feature_by_id(self.controller, feature_id) if self.controller else None
+        if feature is None or feature.led is None or value is None:
+            return None
+        return dict(feature.led.colours).get(value)
+
+    def _refresh_colour_chips(self) -> None:
+        while self._colour_chips.count():
+            widget = self._colour_chips.takeAt(0).widget()
+            if widget is not None:
+                widget.deleteLater()
+        self.colour_buttons = {}
+        feature = self.feature
+        colours = self.colours_of(feature)
+        current = self.scene.led_value(feature.id) if (feature is not None and self.scene is not None) else None
+        named = dict(feature.led.colours).get(current) if colours and current is not None else None
+        for name in colours:
+            button = QPushButton(name)
+            button.setProperty("chip", True)
+            button.setCheckable(True)
+            button.setChecked(name == named)
+            swatch = colour_swatch(name)
+            if swatch is not None:
+                button.setIcon(swatch)
+            button.setToolTip(self.tr("Light it {colour} in this scene").format(colour=name))
+            button.clicked.connect(lambda _c=False, n=name: self.choose_colour(n))
+            self._colour_chips.addWidget(button)
+            self.colour_buttons[name] = button
+        has_led = feature is not None and feature.led is not None
+        self._led_form.setRowVisible(self._colour_row, bool(colours))
+        self.paint_check.setVisible(bool(colours))
+        self.colours_hint.setVisible(has_led and not colours)
+        self.find_colours_button.setVisible(has_led and not colours)
+        self._show_value_row()
+
+    def _show_value_row(self) -> None:
+        """The raw value (0-127) is for Expert mode, or a light whose colours aren't named yet."""
+        raw = simple_mode.is_expert() or not self.colours_of(self.feature)
+        self._led_form.setRowVisible(self.value_spin, raw)
+        self.led_group.button(_VALUE).setVisible(raw)
+
+    def choose_colour(self, name: str) -> bool:
+        """Lights the selected control in the colour called `name` (also the brush for painting)."""
+        value = self.colours_of(self.feature).get(name)
+        if value is None:
+            return False
+        self._brush = name
+        self.set_led_choice(_VALUE, value)
+        self.status_label.setText(
+            self.tr("{control}: {colour}. Not saved yet: click Save the scene to keep it.").format(
+                control=self.feature.name, colour=name
+            )
+        )
+        return True
+
+    def _paint(self, feature: Feature) -> None:
+        """Paint mode: a pad just picked takes the brush's colour, when it knows that colour."""
+        if not self.paint_check.isChecked() or self._brush is None:
+            return
+        if not self.choose_colour(self._brush):
+            self.status_label.setText(
+                self.tr("{control}: no colour called {colour} recorded for it.").format(
+                    control=feature.name, colour=self._brush
+                )
+            )
 
     def set_led_choice(self, choice: int, value: int | None = None) -> None:
         """What the LED choice radios do (also for tests): 0 not set, 1 off,
@@ -731,6 +870,9 @@ class AtelierView(QWidget):
         self.scene.set_led(feature.id, value)
         self._mark_dirty()
         self._refresh_state()
+        named = dict(feature.led.colours).get(value) if value is not None else None
+        for name, button in self.colour_buttons.items():
+            button.setChecked(name == named)
         self.status_label.setText(self.tr("Not saved yet: click Save the scene to keep it."))
 
     def clear_leds(self) -> None:
@@ -790,6 +932,10 @@ class AtelierView(QWidget):
             if isinstance(item, str):
                 verb = self._verb_for(item)
                 text = describe_action(self.controller, verb, _verb_translate) or item
+                colour = self._colour_name(item, self.scene.values[item])
+                if colour is not None and ":" in text:
+                    # "Pad 3: LED value 5" reads "Pad 3: bleu" once the colour has a name.
+                    text = self.tr("{control}: {colour}").format(control=text.rpartition(":")[0].strip(), colour=colour)
                 entry = QListWidgetItem(text)
                 entry.setData(_FEATURE_ROLE, item)
                 self.state_list.addItem(entry)

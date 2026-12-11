@@ -445,6 +445,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self.atelier_view.softwareSendRequested.connect(self._on_atelier_software_send_requested)
         self.atelier_view.macro_panel.macrosSaved.connect(self._on_atelier_macros_saved)
         self.atelier_view.libraryChanged.connect(self._on_controller_library_changed)
+        self.atelier_view.coloursRequested.connect(lambda name: self.open_colour_chart(name or None))
         self.atelier_view.macro_panel.set_macros(self.macros)
         # Step 6: remaps go through the MIDI Routing tab's routes.
         self.atelier_view.route_labels_provider = self.midi_routing_view.route_labels
