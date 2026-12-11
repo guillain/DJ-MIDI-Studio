@@ -44,7 +44,8 @@ photo. A release, or a press on another controller, does nothing.
 3. Under **LED in this scene**, choose **Off**, **On**, a colour by its
    name (`green`, `blue`… as you named them on your controller), or **Not
    set** to leave that LED alone. No number to know: the colour chip lights
-   the pad in that colour.
+   the pad in that colour, right away on your plugged-in controller and on
+   every open [Controller Emulator](controller-emulator.md) of it.
 4. To colour many pads, pick a colour, tick **Paint the pads I click with
    this colour**, then click pads on the photo (or press them on your
    controller): each one takes it.
