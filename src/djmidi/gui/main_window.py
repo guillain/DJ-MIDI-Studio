@@ -264,6 +264,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self._startup_check_dialog: StartupCheckDialog | None = None
         self._last_journeys: list = []  # the Dashboard's journeys as last shown
         self._journey_step_dialog = None
+        self._pending_journey: tuple[str, int] | None = None  # (device, steps done) a tab step started
         self._startup_dismissed_fallback: set[str] = set()  # tests: no QSettings
         # Step 3: a device plugged in later gets the same check (real app only).
         self._startup_seen_ports: set[str] | None = None
@@ -1691,6 +1692,10 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             QDesktopServices.openUrl(QUrl.fromLocalFile("/System/Applications/Utilities/Audio MIDI Setup.app"))
         if tool is not None and item.action in (startup_check.CHECK, startup_check.LEDS):
             self._follow_journey_step(item.device, tool)
+        elif item.action in (startup_check.LEARN, startup_check.SCENE):
+            # A tab never closes: its save (profile applied, scene saved) reports back instead.
+            before = self._journey_done(item.device)
+            self._pending_journey = None if before is None else (item.device, before)
         if item.action != startup_check.IAC and self._startup_check_dialog is not None:
             # The check window stays above the main window (a dialog over its
             # parent): left open, it hid the tab its button had just opened,
@@ -1708,9 +1713,21 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             tool.raise_()
             tool.activateWindow()
 
+    def _journey_done(self, device: str) -> int | None:
+        return next((j.done for j in self._last_journeys if j.device == device), None)
+
+    def _journey_tab_step_saved(self) -> None:
+        """A profile applied or a scene saved: when it finished the journey step a tab
+        started, the Step done window offers the next one; else keep waiting."""
+        if self._pending_journey is None:
+            return
+        device, before = self._pending_journey
+        if self.after_journey_step(device, before) is not None:
+            self._pending_journey = None
+
     def _follow_journey_step(self, device: str, tool: QDialog) -> None:
         """When `tool` closes, say how far `device` got and offer its next step (golden rule)."""
-        before = next((j.done for j in self._last_journeys if j.device == device), None)
+        before = self._journey_done(device)
         if before is None:
             return
         tool.finished.connect(
@@ -2369,6 +2386,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self.preferences.set_sync_set(sync_set)
         self._save_preferences()
         self._reload_emulator_pad_colours()
+        self._journey_tab_step_saved()
         self.statusBar().showMessage(
             self.tr("Atelier scene saved in the sync set for {name} ({count} message(s))").format(
                 name=sync_set.label, count=len(sync_set.messages)
@@ -2690,6 +2708,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         if self.config is not None:
             self._refresh_layout_usage()
         self.statusBar().showMessage(self.tr("'{name}' applied for this session.").format(name=name))
+        self._journey_tab_step_saved()
 
     def open_mixxx_export(self, controller: str | None = None) -> MixxxExportDialog:
         """File → Export → Mixxx Mapping from Profile…: one non-modal window,

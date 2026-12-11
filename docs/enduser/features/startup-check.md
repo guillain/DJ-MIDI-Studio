@@ -32,9 +32,10 @@ On the Dashboard, the **Your setup** card turns it into a path per plugged-in
 controller: `DDJ-XP2 ●●○○ 2/4 · next: find its lights` with the next step's
 button. The four steps are: the app knows its controls, every control checked,
 its lights found, its light scene designed. At 4/4 it is *ready for the live ★*.
-When you close a check opened from that button and the controller moved
-forward, a small **Step done** window shows its new score and offers the next
-step's button (**Later** to stop there).
+When a step started from that button is finished (the check window closed,
+the controller taught and applied, the light scene saved) and the controller
+moved forward, a small **Step done** window shows its new score and offers the
+next step's button (**Later** to stop there).
 
 ## What it looks at
 
