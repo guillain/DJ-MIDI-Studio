@@ -154,9 +154,11 @@ def test_loaded_file_label_and_badge_show_the_software_name():
 
 def test_badge_hidden_and_description_neutral_when_nothing_loaded():
     view = IntroductionView()
+    assert view._loaded_file_label.isHidden()  # the Your files card already says nothing is open
     view.set_loaded_config_info("x.xml", 1, software_id="serato", software_name="Serato DJ")
+    assert not view._loaded_file_label.isHidden()
     view.set_loaded_config_info(None)
-    assert view._loaded_file_label.text() == "Loaded file: none"
+    assert view._loaded_file_label.isHidden()
     assert view._software_badge_label.isHidden()
     assert "Serato or Traktor" in view._description_label.text()
 
