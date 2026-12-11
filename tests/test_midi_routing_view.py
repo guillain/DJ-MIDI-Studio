@@ -618,8 +618,11 @@ def test_the_app_as_clock_master_sends_the_tempo_you_set(tmp_path):
     assert follower.source_port_id == SET_TEMPO_CLOCK_SOURCE_NAME and follower.provider is view._set_tempo_source
     view.tempo_spin.setValue(126.5)
     assert view._set_tempo_source.tempo == 126.5
+    import time
+
+    start = time.monotonic() - 60.0  # a minute before the real tap below, whatever the machine's uptime
     for beat in range(3):
-        view._tap_source.tap(100.0 + beat * 0.5)
+        view._tap_source.tap(start + beat * 0.5)
     view.tap()  # a fourth tap long after: a new run, no tempo yet
     assert view.tempo_spin.value() == 126.5
     view._tap_source.tap()
