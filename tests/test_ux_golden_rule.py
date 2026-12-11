@@ -248,3 +248,26 @@ def test_the_check_opened_from_a_journey_reports_back_once_when_closed(monkeypat
     tool.done(0)
     tool.done(0)  # the profile check is reused: a later close isn't this step's
     assert seen == [("DDJ-XP2", 1)]
+
+
+def test_teach_and_scene_steps_report_back_when_saved(monkeypatch):
+    from djmidi import startup_check as sc
+    from djmidi.startup_check import TODO, Journey, StartupItem
+
+    _mw, window = _window(monkeypatch)
+    scene = StartupItem("scene:DDJ-XP2", "DDJ-XP2", TODO, "no_scene", sc.SCENE, "DDJ-XP2")
+    window._last_journeys = [Journey("DDJ-XP2", 3, scene)]
+    window._on_startup_action(scene)  # opens the Studio tab: nothing closes there
+    assert window._pending_journey == ("DDJ-XP2", 3)
+    shown = []
+    progress = {"done": False}
+    monkeypatch.setattr(
+        window, "after_journey_step", lambda device, before: shown.append((device, before)) or (progress["done"] or None)
+    )
+    window._journey_tab_step_saved()  # saved, but the step isn't finished yet: keep waiting
+    assert window._pending_journey == ("DDJ-XP2", 3)
+    progress["done"] = True
+    window._journey_tab_step_saved()
+    assert shown == [("DDJ-XP2", 3), ("DDJ-XP2", 3)] and window._pending_journey is None
+    window._journey_tab_step_saved()  # nothing pending: nothing asked
+    assert len(shown) == 2
