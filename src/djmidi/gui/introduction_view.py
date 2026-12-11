@@ -91,6 +91,7 @@ class IntroductionView(QWidget):
 
         self._loaded_file_label = QLabel(self.tr("Loaded file: none"))
         self._loaded_file_label.setWordWrap(True)
+        self._loaded_file_label.setVisible(False)  # shown once a mapping is open
         # Bold, per-software-colored name (issue #121) -- a small always-
         # visible marker next to the loaded-file line, since the one-time
         # "which software?" dialog at File -> Open is otherwise the only
@@ -456,6 +457,8 @@ class IntroductionView(QWidget):
         software_id: str | None = None,
         software_name: str | None = None,
     ) -> None:
+        # Nothing open: the "Your files" card already says so and offers Open mapping.
+        self._loaded_file_label.setVisible(path is not None)
         if path is None:
             self._loaded_file_label.setText(self.tr("Loaded file: none"))
             self._loaded_software_id = None

@@ -271,3 +271,21 @@ def test_teach_and_scene_steps_report_back_when_saved(monkeypatch):
     assert shown == [("DDJ-XP2", 3), ("DDJ-XP2", 3)] and window._pending_journey is None
     window._journey_tab_step_saved()  # nothing pending: nothing asked
     assert len(shown) == 2
+
+
+def test_a_controller_shows_one_step_at_a_time_on_the_dashboard(monkeypatch):
+    from PySide6.QtWidgets import QPushButton
+
+    _mw, window = _window(monkeypatch, ["DDJ-XP2"])
+    window.update_setup_summary()
+    intro = window.introduction_view
+    [journey] = window._last_journeys
+    assert journey.device == "DDJ-XP2" and journey.next_item is not None
+    step_buttons = [
+        button.text()
+        for i in range(intro.setup_steps.count())
+        if intro.setup_steps.itemAt(i).widget() is not None
+        for button in intro.setup_steps.itemAt(i).widget().findChildren(QPushButton)
+    ]
+    # Its later steps (lights, scene) wait their turn: only the journey's own button is offered.
+    assert "Probe its lights" not in step_buttons and "Create a scene" not in step_buttons

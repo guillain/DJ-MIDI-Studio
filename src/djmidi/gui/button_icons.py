@@ -43,6 +43,7 @@ ROLE_KEYWORDS: tuple[tuple[str, str], ...] = (
     (r"\b(add|new|create|insert|duplicate|record|learn|capture)\b", "add"),
     (r"\b(refresh|rescan|scan|sync|reload|retry|recompute|resync|detect)\b", "auto"),
     (r"\b(clear|reset|clean|restore)\b", "clean"),
+    (r"\bevery tool\b", "list"),  # Show every tool (Expert mode): not a folder
     (r"\b(open|browse|choose|pick|show|reveal|locate|folder|file)\b", "files"),
     (r"\b(edit|rename|change|move|assign|map|write)\b", "edit"),
     (r"\b(apply|confirm|done|ok|accept|verify|check|validate|use|yes|ready)\b", "confirm"),

@@ -1568,10 +1568,19 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         journeys = startup_check.journeys(report)
         self._last_journeys = journeys
         self.introduction_view.set_journeys(journeys)
-        # The journeys already carry each device's next step: the list below keeps the rest.
+        # The journeys carry each device's steps, one at a time (its next one, one button): the
+        # list below keeps the rest, so a controller never shows three buttons at once (golden rule).
+        # "See what's missing" still lists every step.
+        journey_keys = {"unknown", *startup_check.JOURNEY_STEPS[1:]}
+        on_journey = {j.device for j in journeys}
         next_ids = {j.next_item.id for j in journeys if j.next_item is not None}
         self.introduction_view.set_setup_steps(
-            [item for item in needing if item.id not in next_ids], self._find_dj_software()
+            [
+                item
+                for item in needing
+                if item.id not in next_ids and not (item.device in on_journey and item.text_key in journey_keys)
+            ],
+            self._find_dj_software(),
         )
         self._apply_my_controllers()  # a controller plugged in or out
         open_path = Path(self.current_path).resolve() if getattr(self, "current_path", None) else None
