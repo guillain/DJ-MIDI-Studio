@@ -28,7 +28,9 @@ surgical and logged. Qt-free modules; the tab is a thin view over `library/works
   replacement: change history, unique file name, unique title+artist; `DJMIDI_DJ_HOME` keeps tests off the
   real home),
   `drive_export.py` (#454: copy a playlist's files to a drive, never moving them, FAT-safe names, resume,
-  space check, then a Traktor `.nml` of the copies; Serato/rekordbox drive layouts not written until documented),
+  space check, then a Traktor `.nml` of the copies and, on an external drive only, a Serato crate in
+  `<drive>/_Serato_/Subcrates/` (Serato support pages; tracks relative to the drive root; never over another crate,
+  `(2)`); rekordbox's drive layout not written),
   `health.py`, `stats.py`, `rename.py` / `organize.py` (inside library roots, never in protected DJ folders),
   `change_log.py` (every file write logged and revertible), `playlist_compare.py`, `gig_journal.py`.
 - Performance at ~85k tracks matters: the table model sorts itself, the proxy only filters, no-op filter changes
