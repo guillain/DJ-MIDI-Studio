@@ -16,12 +16,18 @@ shared click state machine (SHIFT, pad mode per side). Real LED probing and the 
 unverified on hardware; function assignment can now use the known tags (`function_names`, #194).
 
 **Designer** (WYSIWYG, Controller → Designer): Qt-free `atelier/surface.py` (`Surface` = `Panel` matrices of any size placed on a board
-(`Panel.x/y` in board units = 8 px, `panel_width/height`, `GAP_UNITS`; old files' `at` in half cells ×5; `Surface.snap` = magnet, `make_room` pushes covered matrices down; `History` = undo/redo snapshots, reset by `SurfaceDesigner._open`, Ctrl+Z taken via ShortcutOverride so the Edit menu keeps the mapping's; `Panel.colour` background; files without `panels` read as one grid) holding `SurfaceControl`s: kind (incl. jog, crossfader, strip), panel, cell, span `width`×`height` (`SPANS`), next free Note/CC, a `Function(tag, slot)` per "layer/deck", app-only colour, `conflicts`, `status`; saved as
+(`Panel.x/y` in board units = 8 px, `panel_width/height`, `GAP_UNITS`; old files' `at` in half cells ×5; `Surface.snap` = magnet, `make_room` pushes covered matrices down; `History` = undo/redo snapshots, reset by `SurfaceDesigner._open`, Ctrl+Z taken via ShortcutOverride so the Edit menu keeps the mapping's; `Panel.colour` background; files without `panels` read as one grid) holding `SurfaceControl`s: kind (incl. jog, crossfader, strip), panel, cell, span `width`×`height` (`SPANS`), next free Note/CC, a `Function(tag, slot)` per "layer/deck", a colour (+ `light`, the LED value of a named colour), `conflicts`, `status`; saved as
 `Controllers/<slug>.surface.json`, a profile sidecar) → `gui/surface_designer.py` (palette drag, `SurfaceCanvas` drop/move/
 select, settings panel, autosave; `SurfaceCanvas.zoom` scales the painting and `board()` maps points back,
 full screen moves the zoom bar and the board's scroll area into `_FullScreenBoard`, listening). Functions = `function_names.FUNCTION_NAMES` only.
 `SurfaceDesigner.feed_event` (live chain, before macros, only while on screen): Learn, select the control touched,
 or `Surface.add_touched` (Add each control I touch); `listen` = `_ensure_learn_listening`.
+**Lights everywhere**: `gui/pad_light.PadLighter` (MainWindow's `pad_lighter`, wired as `light_pad` on the Studio and the Designer):
+a colour picked sends the feature's recorded LED Note On to the controller's own port (real app only) and `show_light` to every
+emulator of that model (`EmulatorLayoutView.set_light_colour`, over painted colours). The Designer finds the feature through
+`Surface.controller` (catalog surfaces, live sets via `controller_for_port`, or the port of the first Learn); named colours from
+the LED data show as chips (`gui/colour_names`), else the app swatches light `on_value`; never a guessed value.
+
 **Templates**: Qt-free `atelier/surface_templates.py` (`MATRICES` filled matrices, `SURFACES` whole layouts, real tags only, next free
 messages) → New surface menu / Add a matrix menu (+ Custom size…). Reuse: `Surface.duplicate_panel(id, deck_shift)` (new messages, functions
 moved decks on), `duplicate_control`, `remove_panel(with_controls=True)`, `surface.delete`; This surface menu.

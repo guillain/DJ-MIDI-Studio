@@ -16,6 +16,7 @@ from pathlib import Path
 
 from djmidi import set_analysis
 from djmidi.atelier import surface as model
+from djmidi.atelier.describe import controller_for_port
 from djmidi.i18n import Translate, untranslated
 from djmidi.power_on import machine_of
 
@@ -71,7 +72,7 @@ def surface_from_set(
     translate: Translate = untranslated,
 ) -> model.Surface:
     """`machine`'s controls, most used first, as many as the grid holds."""
-    surface = model.Surface(name)
+    surface = model.Surface(name, controller=controller_for_port(machine) or "")
     seen: set[tuple[str, int, int]] = set()
     for rows in (analysis.buttons, analysis.continuous):
         for key, label, count in rows:

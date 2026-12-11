@@ -418,7 +418,8 @@ ATELIER: HelpEntry = (
         "<li>Choose what its LED does: <b>Off</b>, <b>On</b>, a colour by its name, or leave it as "
         "it is. Tick <b>Paint the pads I click with this colour</b> and every pad you click (or press "
         "on your controller) takes it. A light whose colours aren't named yet offers "
-        "<b>Find its colours…</b>: each colour is shown on the unit once and you name it.</li>"
+        "<b>Find its colours…</b>: each colour is shown on the unit once and you name it. The colour you "
+        "pick lights the pad on your plugged-in controller and on every open emulator of it.</li>"
         "<li><b>Save the scene</b> stores the scene: the next Sync puts the controller in "
         "that state. <b>Send to controller</b> tries it now without saving.</li>"
         "<li>Edits of each controller are kept while you switch: the line under the controller names the controllers the scene covers. <b>Save all</b> saves every controller's changes for the scene, <b>Send all</b> sends the scene to all of them at once.</li>"
@@ -599,7 +600,8 @@ SURFACE_DESIGNER: HelpEntry = (
         "Serato file, and lists what was left out (knobs and faders other than the effect knob, functions not seen in a real "
         "file yet). For a SHIFT layer, give one button the function Modifier 1: it becomes SHIFT.</li>"
         "<li><b>Cheat sheet</b>: a printable page of the surface, each control with its function per deck.</li>"
-        "<li>The functions are the Serato functions found in real mapping files. Colours are shown in the app only.</li></ul>"
+        "<li>The functions are the Serato functions found in real mapping files. A colour lights the real pad (and every open emulator of it) when the surface is a controller whose colours "
+        "you named in the Studio: pick it by name, or click <b>Find its colours…</b> first.</li></ul>"
         "Every change is saved in the Controllers folder of your workspace.",
     ),
     "surface-designer.md",

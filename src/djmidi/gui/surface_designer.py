@@ -70,10 +70,14 @@ from djmidi.atelier import (
     surface_templates,
 )
 from djmidi.atelier import surface as model
+from djmidi.atelier.describe import controller_for_port
+from djmidi.atelier.features import Feature, feature_for_message
 from djmidi.gui import help_texts, simple_mode
 from djmidi.gui.action_groups import FlowLayout, chip
+from djmidi.gui.colour_names import colour_swatch, light_colour
 from djmidi.gui.help_button import help_button
 from djmidi.gui.list_dialog import show_list
+from djmidi.gui.pad_light import no_light
 from djmidi.gui.theme import colors as theme_colors
 from djmidi.gui.theme import signals as theme_signals
 from djmidi.gui.translation import translator
@@ -741,6 +745,7 @@ class SurfaceDesigner(QWidget):
     """The Designer page: palette | surface | settings of the selected control."""
 
     playTogetherRequested = Signal(str)  # a surface's name: play it with other DJs in Mix Together
+    coloursRequested = Signal(str)  # a controller: open its colour chart
 
     def __init__(
         self,
@@ -755,6 +760,8 @@ class SurfaceDesigner(QWidget):
         self._analyses: dict[Path, object] = {}
         # Opens the MIDI inputs (MainWindow: the Live Monitor); True when one is open.
         self.listen: Callable[[], bool] = lambda: False
+        # Lights a control on the real controller and the virtual ones (MainWindow: gui/pad_light.PadLighter).
+        self.light_pad: Callable[..., bool] = no_light
 
         # top bar: which surface, layer, deck
         self.surface_combo = QComboBox()
@@ -992,7 +999,11 @@ class SurfaceDesigner(QWidget):
         self.midi_summary = QLabel()
         self.midi_summary.setWordWrap(True)
         self.colour_row = QWidget()
-        colours = QHBoxLayout(self.colour_row)
+        colour_column = QVBoxLayout(self.colour_row)
+        colour_column.setContentsMargins(0, 0, 0, 0)
+        # the app's own swatches, or the colours recorded on the real controller (Studio's colour chart)
+        self.app_swatches = QWidget()
+        colours = QHBoxLayout(self.app_swatches)
         colours.setContentsMargins(0, 0, 0, 0)
         colours.setSpacing(4)
         self.colour_buttons: list[QPushButton] = []
@@ -1010,9 +1021,21 @@ class SurfaceDesigner(QWidget):
             colours.addWidget(swatch)
             self.colour_buttons.append(swatch)
         colours.addStretch(1)
+        colour_column.addWidget(self.app_swatches)
+        self.named_colours = QWidget()
+        self._named_layout = FlowLayout(self.named_colours)
+        self._named_layout.setContentsMargins(0, 0, 0, 0)
+        self.named_buttons: dict[str, QPushButton] = {}
+        colour_column.addWidget(self.named_colours)
+        self.find_colours_button = chip(QPushButton(self.tr("Find its colours…")), "search")
+        self.find_colours_button.setToolTip(
+            self.tr("Opens the colour chart: try each value on the pad and name the colours you see")
+        )
+        self.find_colours_button.clicked.connect(lambda: self.coloursRequested.emit(self.surface.controller))
+        colour_column.addWidget(self.find_colours_button, 0, Qt.AlignmentFlag.AlignLeft)
         # one short line (a wrapped label in this form row gets clipped); the reason in the tooltip
         self.colour_note = QLabel(self.tr("Shown in the app only."))
-        self.colour_note.setToolTip(self.tr("Shown in the app only: no controller colour table is documented yet."))
+        self.colour_note.setToolTip(self.tr("Shown in the app only: no light is recorded for this control yet."))
         self.colour_note.setProperty("hint", True)
         self.duplicate_button = chip(QPushButton(self.tr("Duplicate")), "copy")
         self.duplicate_button.setToolTip(self.tr("A copy of this control on the next free place, with a new MIDI message"))
@@ -1555,6 +1578,7 @@ class SurfaceDesigner(QWidget):
             self.midi_summary.setText(summary.format(number=control.number, channel=control.channel))
             for swatch in self.colour_buttons:
                 swatch.setChecked(swatch.property("swatch") == control.colour)
+            self._show_light_choices(control)
         finally:
             self._loading = False
 
@@ -1642,6 +1666,8 @@ class SurfaceDesigner(QWidget):
         if self.learn_button.isChecked() and control is not None:
             self.learn_button.setChecked(False)
             self.surface.learn(control, event.event_type, channel, number)
+            if not self.surface.controller:
+                self.surface.controller = controller_for_port(getattr(event, "port", "")) or ""
             self.touch_label.setText(self.tr("{name} now sends {message}.").format(name=control.name, message=message))
             self._on_changed()
             self.canvas.flash(control)
@@ -1677,11 +1703,78 @@ class SurfaceDesigner(QWidget):
             return self.tr("Note {number}, channel {channel}").format(number=number, channel=channel)
         return self.tr("CC {number}, channel {channel}").format(number=number, channel=channel)
 
+    def feature_of(self, control: model.SurfaceControl) -> Feature | None:
+        """The real controller's feature `control` stands for (same message on
+        the surface's controller), or None for a surface drawn by hand."""
+        if self.surface.controller not in catalog.CONTROLLER_NAMES:
+            return None
+        return feature_for_message(self.surface.controller, control.event_type, control.channel, control.number)
+
+    def _show_light_choices(self, control: model.SurfaceControl) -> None:
+        """Named colours when the controller's chart has them, else the app's
+        swatches; the note says whether the real pad lights up."""
+        feature = self.feature_of(control)
+        led = feature.led if feature is not None else None
+        named = {name: value for value, name in reversed(led.colours)} if led is not None else {}
+        while self._named_layout.count():
+            item = self._named_layout.takeAt(0)
+            widget = item.widget() if item is not None else None
+            if widget is not None:
+                widget.deleteLater()
+        self.named_buttons = {}
+        for name, value in sorted(named.items(), key=lambda item: item[1]):
+            button = QPushButton(name)
+            button.setCheckable(True)
+            button.setProperty("chip", True)
+            icon = colour_swatch(name)
+            if icon is not None:
+                button.setIcon(icon)
+            button.setChecked(control.colour == light_colour(name) and control.light == value)
+            button.setToolTip(self.tr("Lights the pad in {colour} on your controller").format(colour=name))
+            button.clicked.connect(lambda _checked=False, n=name: self.choose_named_colour(n))
+            self._named_layout.addWidget(button)
+            self.named_buttons[name] = button
+        self.app_swatches.setVisible(not named)
+        self.named_colours.setVisible(bool(named))
+        self.find_colours_button.setVisible(led is not None and not named)
+        if led is None:
+            self.colour_note.setText(self.tr("Shown in the app only."))
+        elif named:
+            self.colour_note.setText(self.tr("Lights the pad on your controller too."))
+        else:
+            self.colour_note.setText(self.tr("Lights the pad on your controller; its colours have no names yet."))
+
+    def choose_named_colour(self, name: str) -> bool:
+        """A colour of the controller's chart: drawn here, lit on the real pad and the virtual ones."""
+        control = self._selected()
+        feature = self.feature_of(control) if control is not None else None
+        if control is None or feature is None or feature.led is None:
+            return False
+        value = next((v for v, n in feature.led.colours if n == name), None)
+        if value is None:
+            return False
+        if control.colour == light_colour(name) and control.light == value:
+            control.colour, control.light = "", None
+            self.light_pad(feature, feature.led.off_value, None)
+        else:
+            control.colour, control.light = light_colour(name), value
+            self.light_pad(feature, value, control.colour)
+        self._on_changed()
+        self._show_light_choices(control)
+        return True
+
     def _set_colour(self, colour: str) -> None:
         control = self._selected()
         if control is None:
             return
         control.colour = "" if control.colour == colour else colour
+        control.light = None
+        feature = self.feature_of(control)
+        if feature is not None and feature.led is not None:
+            # no colour names yet: the pad lights in its usual colour
+            self.light_pad(
+                feature, feature.led.on_value if control.colour else feature.led.off_value, control.colour or None
+            )
         self._on_changed()
 
     def add_matrix(self, columns: int, rows: int) -> model.Panel:

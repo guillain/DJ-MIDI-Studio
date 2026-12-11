@@ -12,11 +12,9 @@ the scene doesn't understand are kept as they were.
 from __future__ import annotations
 
 import dataclasses
-import re
 from collections.abc import Callable
 
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtGui import QColor, QIcon, QPainter, QPixmap
 from PySide6.QtWidgets import (
     QButtonGroup,
     QCheckBox,
@@ -51,11 +49,13 @@ from djmidi.gui import help_texts, simple_mode
 from djmidi.gui import layout as layout_mod
 from djmidi.gui.action_groups import FlowLayout
 from djmidi.gui.atelier_macro_panel import AtelierMacroPanel
+from djmidi.gui.colour_names import colour_swatch, light_colour
 from djmidi.gui.controller_emulator import EmulatorLayoutView
 from djmidi.gui.empty_state import EmptyState
 from djmidi.gui.feature_card import FeatureCard
 from djmidi.gui.help_button import help_button
 from djmidi.gui.led_probe_dialog import LedProbeDialog
+from djmidi.gui.pad_light import no_light
 from djmidi.gui.photo_picker import FEATURE, PAD_MODE, SHIFT, PhotoPicker
 from djmidi.gui.theme import colors as theme_colors
 from djmidi.gui.theme import signals as theme_signals
@@ -71,36 +71,6 @@ _UNSET, _OFF, _ON, _VALUE = range(4)
 SyncSetProvider = Callable[[str, str], "ControllerSyncSet | None"]
 
 
-# Colour words a DJ types in the colour chart (English, French, German) -> a swatch for the chip.
-_SWATCHES = (
-    (("red", "rouge", "rot"), "#e0342b"),
-    (("orange",), "#f08a24"),
-    (("amber", "ambre", "bernstein"), "#f5b31b"),
-    (("yellow", "jaune", "gelb"), "#f2d22e"),
-    (("green", "vert", "verte", "grün", "grun"), "#2fb350"),
-    (("cyan", "turquoise", "türkis"), "#22c4d6"),
-    (("blue", "bleu", "bleue", "blau"), "#2f6fe0"),
-    (("purple", "violet", "violette", "lila", "mauve"), "#9147d9"),
-    (("pink", "rose", "magenta"), "#e44fa8"),
-    (("white", "blanc", "blanche", "weiß", "weiss"), "#f4f4f4"),
-)
-
-
-def colour_swatch(name: str) -> QIcon | None:
-    """A round swatch for a colour name typed on the unit ("vert clignotant" -> green), or None."""
-    words = set(re.findall(r"[a-zà-ÿß]+", name.casefold()))
-    for keys, hex_colour in _SWATCHES:
-        if words & set(keys):
-            pixmap = QPixmap(14, 14)
-            pixmap.fill(Qt.GlobalColor.transparent)
-            painter = QPainter(pixmap)
-            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-            painter.setPen(QColor("#555555"))
-            painter.setBrush(QColor(hex_colour))
-            painter.drawEllipse(1, 1, 12, 12)
-            painter.end()
-            return QIcon(pixmap)
-    return None
 
 
 class AtelierView(QWidget):
@@ -129,6 +99,9 @@ class AtelierView(QWidget):
     ) -> None:
         super().__init__(parent)
         self._sync_set_provider = sync_set_provider or (lambda _controller, _scene: None)
+        # Lights the control on the real controller and the virtual ones (MainWindow: gui/pad_light.PadLighter).
+        self.light_pad: Callable[..., bool] = no_light
+        self._lit_on_controller = False
         self.ports_provider: Callable[[], list[str]] = list_output_ports
         # Step 6: the MIDI Routing tab's routes (labels, and a route's transform).
         self.route_labels_provider: Callable[[], list[str]] = list
@@ -823,11 +796,12 @@ class AtelierView(QWidget):
             return False
         self._brush = name
         self.set_led_choice(_VALUE, value)
-        self.status_label.setText(
-            self.tr("{control}: {colour}. Not saved yet: click Save the scene to keep it.").format(
-                control=self.feature.name, colour=name
-            )
+        text = (
+            self.tr("{control}: {colour}, lit on your controller. Not saved yet: click Save the scene to keep it.")
+            if self._lit_on_controller
+            else self.tr("{control}: {colour}. Not saved yet: click Save the scene to keep it.")
         )
+        self.status_label.setText(text.format(control=self.feature.name, colour=name))
         return True
 
     def _paint(self, feature: Feature) -> None:
@@ -873,7 +847,14 @@ class AtelierView(QWidget):
         named = dict(feature.led.colours).get(value) if value is not None else None
         for name, button in self.colour_buttons.items():
             button.setChecked(name == named)
-        self.status_label.setText(self.tr("Not saved yet: click Save the scene to keep it."))
+        lit = value is not None and value != feature.led.off_value
+        shown = self.light_pad(feature, value if value is not None else feature.led.off_value, light_colour(named) if lit else None)
+        self._lit_on_controller = bool(shown)
+        self.status_label.setText(
+            self.tr("Lit on your controller. Not saved yet: click Save the scene to keep it.")
+            if shown
+            else self.tr("Not saved yet: click Save the scene to keep it.")
+        )
 
     def clear_leds(self) -> None:
         if self.scene is None:
