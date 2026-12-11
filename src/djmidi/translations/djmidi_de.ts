@@ -9902,6 +9902,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Nach {folder}: {count} Datei(en) zu kopieren ({needed} MB), {free} MB frei. Ihre Dateien werden kopiert, nie verschoben; eine Traktor-Playlist der Kopien wird dort geschrieben (Traktor: Import Playlist).</translation>
     </message>
     <message>
+        <source>A Serato crate is written on the drive too: {crate}.</source>
+        <translation>Auch eine Serato-Crate wird auf das Laufwerk geschrieben: {crate}.</translation>
+    </message>
+    <message>
         <source>Copy {name} to the drive?</source>
         <translation>{name} auf das Laufwerk kopieren?</translation>
     </message>
@@ -9920,6 +9924,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Copied {count} file(s) to {folder}.</source>
         <translation>{count} Datei(en) nach {folder} kopiert.</translation>
+    </message>
+    <message>
+        <source>Serato: plug the drive in, the crate {crate} is waiting.</source>
+        <translation>Serato: Schließen Sie das Laufwerk an, die Crate {crate} wartet schon.</translation>
     </message>
     <message>
         <source>Stopped: copy again to finish, the files already there are skipped.</source>

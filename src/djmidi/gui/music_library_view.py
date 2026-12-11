@@ -3921,6 +3921,10 @@ class MusicLibraryView(QWidget):
             needed=drive_plan.needed // mb + 1,
             free=(drive_plan.free or 0) // mb,
         )
+        if drive_plan.crate_file is not None:
+            note += " " + self.tr("A Serato crate is written on the drive too: {crate}.").format(
+                crate=drive_plan.crate_file.stem
+            )
         if not confirm_list(
             parent,
             title,
@@ -3952,9 +3956,18 @@ class MusicLibraryView(QWidget):
                 break
         progress.close()
         paths = drive_export.copied_paths(drive_plan)
+        crate = None
         if paths:
             workspace.export_traktor_playlist(drive_plan.playlist_file, name, paths, db=self.db)
+            try:
+                crate = drive_export.write_serato_crate(drive_plan)
+            except OSError:
+                _LOGGER.warning("Could not write the Serato crate on %s", drive, exc_info=True)
         message = self.tr("Copied {count} file(s) to {folder}.").format(count=copied, folder=drive_plan.folder)
+        if crate is not None:
+            message += " " + self.tr("Serato: plug the drive in, the crate {crate} is waiting.").format(
+                crate=crate.stem
+            )
         if stopped:
             message += " " + self.tr("Stopped: copy again to finish, the files already there are skipped.")
         if failed:

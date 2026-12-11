@@ -84,3 +84,31 @@ def test_files_too_big_for_fat32_are_reported(tmp_path, monkeypatch):
     p = d.plan(tmp_path, "Set", [str(one)], disk_usage=lambda _p: Usage(0, 0, 10**6))
     assert p.too_big == [str(one)] and p.items == []
     assert d.plan(tmp_path, "Set", [str(one)], fat32=False).items
+
+
+def test_an_external_drive_gets_a_serato_crate_of_the_copies(tmp_path):
+    from djmidi.library.serato_library import parse_crate, write_crate_file
+
+    one, _two, three = _music(tmp_path)
+    drive = tmp_path / "USB"
+    drive.mkdir()
+    p = d.plan(drive, "Fri%%day", [str(one), str(three)], disk_usage=lambda _p: Usage(0, 0, 10**6),
+               drive_root=drive, system_root=tmp_path / "System")
+    assert p.crate_file == drive / "_Serato_" / "Subcrates" / "Fri%day.crate"  # %% would make a subcrate
+    list(d.copy(p))
+    assert d.write_serato_crate(p) == p.crate_file
+    stored = parse_crate(p.crate_file)
+    assert stored == [f"DJ MIDI Studio/Fri%%day/{one.name.replace(':', '_').replace('?', '_')}", "DJ MIDI Studio/Fri%%day/Outro.mp3"]
+    assert one.is_file() and three.is_file()  # copies, never moves
+    again = d.plan(drive, "Fri%%day", [str(one), str(three)], drive_root=drive, system_root=tmp_path / "System")
+    assert again.crate_file == p.crate_file  # a re-run rewrites our own crate
+    write_crate_file(p.crate_file, ["Music/someone else.mp3"])  # the DJ's own crate of that name
+    other = d.plan(drive, "Fri%%day", [str(one)], drive_root=drive, system_root=tmp_path / "System")
+    assert other.crate_file.name == "Fri%day (2).crate"
+    assert parse_crate(p.crate_file) == ["Music/someone else.mp3"]  # never overwritten
+
+
+def test_no_crate_on_the_system_drive(tmp_path):
+    one, _two, _three = _music(tmp_path)
+    p = d.plan(tmp_path / "USB", "Friday", [str(one)], drive_root=tmp_path, system_root=tmp_path)
+    assert p.crate_file is None and d.write_serato_crate(p) is None

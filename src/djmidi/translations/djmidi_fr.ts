@@ -9902,6 +9902,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Dans {folder} : {count} fichier(s) à copier ({needed} Mo), {free} Mo libres. Vos fichiers sont copiés, jamais déplacés ; une playlist Traktor des copies y est écrite (Traktor : Import Playlist).</translation>
     </message>
     <message>
+        <source>A Serato crate is written on the drive too: {crate}.</source>
+        <translation>Une crate Serato est aussi écrite sur le disque : {crate}.</translation>
+    </message>
+    <message>
         <source>Copy {name} to the drive?</source>
         <translation>Copier {name} sur le disque ?</translation>
     </message>
@@ -9920,6 +9924,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Copied {count} file(s) to {folder}.</source>
         <translation>{count} fichier(s) copié(s) dans {folder}.</translation>
+    </message>
+    <message>
+        <source>Serato: plug the drive in, the crate {crate} is waiting.</source>
+        <translation>Serato : branchez le disque, la crate {crate} vous attend.</translation>
     </message>
     <message>
         <source>Stopped: copy again to finish, the files already there are skipped.</source>
