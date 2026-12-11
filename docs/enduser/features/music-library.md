@@ -643,7 +643,13 @@ the list, click `Copy`.
   then renamed, so a half-copied file never looks complete.
 - A Traktor playlist of the copies (`<playlist>.nml`) is written next to
   them: on the other computer, Traktor's **Import Playlist** finds the
-  tracks on the drive. Serato and rekordbox drive layouts aren't written yet.
+  tracks on the drive.
+- On an external drive, a Serato crate of the copies is written where Serato
+  keeps a drive's crates (`_Serato_/Subcrates/<playlist>.crate`): plug the
+  drive in on the other computer and the crate shows in Serato. Never on your
+  computer's own disk (that is your Serato library), and never over a crate
+  of yours: one with the same name gets `(2)`. rekordbox's drive layout isn't
+  written yet.
 
 ## Repair Serato and Traktor playlists
 
