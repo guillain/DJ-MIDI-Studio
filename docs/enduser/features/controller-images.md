@@ -75,7 +75,8 @@ or made in [Controller Setup](controller-setup.md) — starts without a
 picture, so the layout views show it as a grid of controls. Give it its real
 layout yourself:
 
-1. Pick the controller here and click **`Place controls…`** (or
+1. Pick the controller here and click **`Place controls…`** (shown only for
+   your own profiles; or
    **`File` → `Controller Profile` → `Place Controls on a Picture…`**).
 2. **`Choose picture…`**: a flat, top-down photo or drawing of the
    controller works best.
