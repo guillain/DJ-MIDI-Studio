@@ -73,8 +73,8 @@ warns you when two controls would send the same one.
 - Changed your mind? **↶** (or Ctrl+Z) undoes the last change, **↷** (or
   Ctrl+Shift+Z) redoes it, up to 100 steps back, until you open another
   surface.
-- **New surface** starts another one; type a name in the field next to the
-  list to rename it.
+- **New surface** starts another one. The **Surface** list is also where its
+  name is typed: type over the name and press Enter to rename it.
 
 ## Give each control a function
 
