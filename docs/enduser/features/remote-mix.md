@@ -125,7 +125,8 @@ In the **Mix Together** tab (also **Tools → Mix Together…**), on both comput
 | 2 | Read out one of **Your addresses** (the ZeroTier one) | Type it in **Host's address** |
 | 3 | **Start the test** | **Start the test** |
 
-Both sides keep the same **Port** (47800 unless you change it on both). The
+Both sides keep the same **Port** (47800; Expert mode shows it, to change it
+on both). The
 first time, Windows and macOS may ask whether DJ MIDI Studio may use the
 network: allow it on private networks. Leave **Measure Ableton Link too**
 ticked so the test also compares your two Link beats.
@@ -318,7 +319,7 @@ The mixer is a console every DJ sees and moves, as on a club mixer:
   **Reverb**, both on the official mix (its recording and listeners too, never
   your monitor); then your headphones: **Cue / mix** (the cue to the left,
   the room's sound to the right) and **Phones** level;
-- **MIDI** mode: press it, click any knob or fader (the click only picks
+- **Use my controller**: press it, click any knob or fader (the click only picks
   it), then move a control of your controller; it stays on for the next one.
   Buttons too: click **Cue**, **Mute** or a strip's crossfader side, or the
   delay's time, then press a pad of your controller: each press toggles it
