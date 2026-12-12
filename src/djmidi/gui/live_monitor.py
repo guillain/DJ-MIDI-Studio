@@ -36,7 +36,7 @@ from PySide6.QtWidgets import (
 
 from djmidi import catalog, user_paths
 from djmidi.deck_layers import DeckLayers
-from djmidi.gui import help_texts
+from djmidi.gui import help_texts, simple_mode
 from djmidi.gui.empty_state import EmptyState
 from djmidi.gui.help_button import help_row
 from djmidi.gui.jog import jog_cell_keys_for_event
@@ -316,6 +316,14 @@ class LiveMonitorView(QWidget):
         layout.addWidget(top_scroll, 0)
         layout.addWidget(self._log, 1)
 
+        # Simple mode (golden rule): the log names what was pressed; the raw
+        # MIDI columns, the virtual port and the fine filters are Expert tools.
+        simple_mode.expert_only(self._virtual_checkbox)
+        simple_mode.expert_only(self._virtual_label)
+        simple_mode.expert_only(save_button)
+        self.save_log_button = save_button
+        simple_mode.on_change(self._show_for_mode)
+
         self._timer = QTimer(self)
         self._in_batch = False
         self._timer.setInterval(_POLL_INTERVAL_MS)
@@ -440,7 +448,8 @@ class LiveMonitorView(QWidget):
         row = QWidget()
         layout = QHBoxLayout(row)
         layout.setContentsMargins(0, 0, 0, 0)
-        layout.addWidget(QLabel(self.tr("Show")))
+        show_label = QLabel(self.tr("Show"))
+        layout.addWidget(show_label)
         self.filter_port = QComboBox()
         self.filter_port.addItem(self.tr("All ports"), "")
         self.filter_port.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
@@ -460,6 +469,7 @@ class LiveMonitorView(QWidget):
             box.toggled.connect(lambda _on: self._apply_filter())
             self.filter_kinds[kind] = box
             layout.addWidget(box)
+        self._expert_filters = [show_label, self.filter_port, self.filter_direction, *self.filter_kinds.values()]
         self.filter_hide_jogs = QCheckBox(self.tr("Hide jog wheels"))
         self.filter_hide_jogs.setToolTip(self.tr("Jog wheels send dozens of messages per turn."))
         self.filter_hide_jogs.toggled.connect(lambda _on: self._apply_filter())
@@ -471,6 +481,20 @@ class LiveMonitorView(QWidget):
         self.filter_direction.currentIndexChanged.connect(lambda _i: self._apply_filter())
         row.setToolTip(self.tr("Only hides log rows: monitoring, captures and Save log… keep every message."))
         return row
+
+    _RAW_COLUMNS = (1, 3, 4, 5, 6)  # Dir, Channel, Type, Data1, Data2
+
+    def _show_for_mode(self, expert: bool) -> None:
+        """Simple mode shows time, device and name; Expert adds the raw MIDI."""
+        for column in self._RAW_COLUMNS:
+            self._log.setColumnHidden(column, not expert)
+        if not expert:  # no hidden filter may keep rows hidden
+            self.filter_port.setCurrentIndex(0)
+            self.filter_direction.setCurrentIndex(0)
+            for box in self.filter_kinds.values():
+                box.setChecked(True)
+        for widget in self._expert_filters:
+            widget.setVisible(expert)
 
     def log_filter(self) -> LogFilter:
         return LogFilter(

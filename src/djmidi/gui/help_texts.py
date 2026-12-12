@@ -487,7 +487,9 @@ LIVE_MONITOR: HelpEntry = (
         "Images overlay and the emulators react to the real hardware.<br><br>"
         "It starts on its own when a mapping is loaded (⚙ Preferences). To choose ports "
         "yourself: <b>Refresh ports</b>, tick inputs, <b>Start monitoring</b>.<br><br>"
-        "To see the LED messages Serato sends back, tick <b>Create virtual monitor</b> and "
+        "Simple mode shows the time, the device and the control's name; Expert mode adds "
+        "the raw MIDI columns, the log filters and <b>Save log…</b>.<br><br>"
+        "To see the LED messages Serato sends back, in Expert mode tick <b>Create virtual monitor</b> and "
         "add <i>DJMidiStudio Monitor</i> as an extra MIDI output in Serato.<br><br>"
         "A press that fires two or more different functions on the same deck is shown in "
         "amber as <b>CONFLICT</b> and counted; Serato's identical repeated triggers are not "
@@ -626,8 +628,7 @@ MIDI_ROUTING: HelpEntry = (
     QT_TRANSLATE_NOOP(
         "HelpTexts",
         "One-way routes from a MIDI input to a MIDI output.<ol>"
-        "<li>Enable <i>MIDI routing policies</i> in ⚙ Preferences (off by default: it "
-        "touches real hardware).</li>"
+        "<li>Click <b>Turn routing on</b> (off by default: it touches real hardware).</li>"
         "<li>Pick a source and a destination, <b>Add route</b>.</li>"
         "<li>Optionally <b>Edit transform…</b> to change the channel, offset the note/CC "
         "or invert the value, or to remap single controls (one note or CC in, another out, "

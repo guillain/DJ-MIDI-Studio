@@ -189,3 +189,23 @@ def test_sync_button_emits_sync_requested():
     view.syncRequested.connect(lambda: fired.append(True))
     view._sync_button.click()
     assert fired == [True]
+
+
+def test_simple_mode_log_names_presses_without_raw_midi():
+    from djmidi.gui import simple_mode
+    from djmidi.live_filter import NOTES
+
+    view = LiveMonitorView()
+    try:
+        simple_mode.apply(True)
+        view.filter_kinds[NOTES].setChecked(False)
+        assert not view._log.isColumnHidden(5)
+        assert not view.save_log_button.isHidden()
+        simple_mode.apply(False)
+        assert all(view._log.isColumnHidden(column) for column in (1, 3, 4, 5, 6))
+        assert not view._log.isColumnHidden(7)  # Physical / Serato
+        assert view.save_log_button.isHidden() and view._virtual_checkbox.isHidden()
+        assert view.filter_port.isHidden() and not view.filter_hide_jogs.isHidden()
+        assert view.filter_kinds[NOTES].isChecked()  # no hidden filter hides rows
+    finally:
+        simple_mode.apply(False)

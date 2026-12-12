@@ -36,7 +36,7 @@ from djmidi.ableton_link import (
     LinkClockFollower,
 )
 from djmidi.click_track import CLICK, PULSE, ClickTrack
-from djmidi.gui import help_texts
+from djmidi.gui import help_texts, simple_mode
 from djmidi.gui.action_groups import FlowLayout
 from djmidi.gui.help_button import help_row
 from djmidi.gui.midi_route_transform_dialog import MidiRouteTransformDialog
@@ -387,6 +387,7 @@ class MidiRoutingView(QWidget):
             ).format(link=ABLETON_LINK_CLOCK_SOURCE_NAME, auto=AUTO_CLOCK_SOURCE_NAME)
         )
         help_label.setWordWrap(True)
+        simple_mode.expert_only(help_label)
         # Golden rule: the switch that makes routes play is here, not only in
         # Preferences.
         self.routing_off_banner = QFrame()
@@ -475,6 +476,7 @@ class MidiRoutingView(QWidget):
         if not enabled:
             self._stop_routing()
         self._routing_button.setEnabled(enabled)
+        self._routing_button.setVisible(enabled)  # the banner's Turn routing on is the one action
         self._clock_routing_button.setEnabled(enabled)
         if not enabled:
             self._routing_button.setToolTip(self.tr("Enable MIDI routing in Preferences first"))
