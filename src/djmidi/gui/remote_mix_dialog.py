@@ -40,7 +40,7 @@ from PySide6.QtWidgets import (
 )
 
 from djmidi import user_paths
-from djmidi.gui import help_texts, theme
+from djmidi.gui import help_texts, simple_mode, theme
 from djmidi.gui.help_button import help_button
 from djmidi.gui.remote_mix_audio import AudioBackend, RemoteAudioPanel
 from djmidi.gui.remote_mix_listen import ListenerPanel
@@ -234,6 +234,8 @@ class RemoteMixDialog(QDialog):
         self._beat_form = form
         form.setRowVisible(self.clock_port_combo, False)  # shown with "MIDI Clock"
         self._form = form
+        # The port only changes when both DJs change it: Expert mode.
+        simple_mode.on_change(lambda expert: form.setRowVisible(self.port_spin, expert))
 
         self.start_button = QPushButton(self.tr("Start the test"))
         self.start_button.setDefault(True)

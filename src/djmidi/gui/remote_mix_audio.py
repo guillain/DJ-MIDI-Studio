@@ -454,7 +454,7 @@ class RemoteAudioPanel(ConsoleMixin, SharedMixerMixin, QFrame):
         table_box.addLayout(cross)
         table_box.addWidget(self._build_master())
         # MIDI mode: click any knob or fader of the console, then move a control of your controller.
-        self.midi_button = QPushButton(self.tr("MIDI"))
+        self.midi_button = QPushButton(self.tr("Use my controller"))
         self.midi_button.setCheckable(True)
         self.midi_button.setToolTip(
             self.tr("MIDI mode: click a knob or fader of the console, then move a control of your controller")
