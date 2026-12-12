@@ -13850,6 +13850,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Nom de cette surface</translation>
     </message>
     <message>
+        <source>Pick a surface, or type over its name to rename it.</source>
+        <translation>Choisissez une surface, ou tapez par-dessus son nom pour la renommer.</translation>
+    </message>
+    <message>
         <source>New surface</source>
         <translation>Nouvelle surface</translation>
     </message>

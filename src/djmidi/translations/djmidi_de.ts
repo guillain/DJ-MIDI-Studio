@@ -13850,6 +13850,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Name dieser Fläche</translation>
     </message>
     <message>
+        <source>Pick a surface, or type over its name to rename it.</source>
+        <translation>Wählen Sie eine Fläche oder überschreiben Sie ihren Namen, um sie umzubenennen.</translation>
+    </message>
+    <message>
         <source>New surface</source>
         <translation>Neue Fläche</translation>
     </message>

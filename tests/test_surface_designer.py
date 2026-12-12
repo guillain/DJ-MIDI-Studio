@@ -570,3 +570,25 @@ def test_simple_mode_shows_the_message_in_words_and_expert_mode_the_numbers(tmp_
         assert not designer.midi_summary.isVisibleTo(designer)
     finally:
         simple_mode.apply(False)
+
+
+def test_the_surface_list_is_where_its_name_is_typed(tmp_path):
+    from PySide6.QtCore import Qt
+    from PySide6.QtTest import QTest
+    from PySide6.QtWidgets import QComboBox, QLineEdit
+
+    from djmidi.gui import surface_designer as gui
+
+    view = gui.SurfaceDesigner(directory=lambda: tmp_path)
+    view.show()
+    assert view.name_edit is view.surface_combo.lineEdit()  # one box, not the name twice
+    assert view.surface_combo.insertPolicy() == QComboBox.InsertPolicy.NoInsert
+    assert not [edit for edit in view.findChildren(QLineEdit)
+                if edit.placeholderText() == "Name of this surface" and edit is not view.name_edit]
+    view.name_edit.selectAll()
+    QTest.keyClicks(view.name_edit, "Club rig")
+    QTest.keyClick(view.name_edit, Qt.Key.Key_Return)
+    view.name_edit.editingFinished.emit()
+    assert view.surface.name == "Club rig"
+    assert view.surface_combo.count() == 1 and view.surface_combo.currentText() == "Club rig"
+    assert [surface.name for surface in model.load_all(tmp_path)] == ["Club rig"]
