@@ -14022,8 +14022,16 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Une matrice déplacée se colle aux bords des autres</translation>
     </message>
     <message>
+        <source>Undo</source>
+        <translation>Annuler</translation>
+    </message>
+    <message>
         <source>Undo the last change (Ctrl+Z)</source>
         <translation>Annuler le dernier changement (Ctrl+Z)</translation>
+    </message>
+    <message>
+        <source>Redo</source>
+        <translation>Rétablir</translation>
     </message>
     <message>
         <source>Redo (Ctrl+Shift+Z)</source>
