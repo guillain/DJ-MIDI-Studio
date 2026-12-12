@@ -112,7 +112,8 @@ The line under the lists names the controllers the scene covers. A
 controller with changes not saved yet is marked *(unsaved)*. Controllers
 that are part of the scene are shown in bold in the **Controller** list.
 **Save all** saves them all, and **Send all** sends the scene to every one
-of them in one go.
+of them in one go. A scene no controller has yet shows neither that line
+nor these two buttons: the status line at the bottom says what to do.
 
 ## What is kept
 
