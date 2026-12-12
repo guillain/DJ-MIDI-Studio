@@ -75,11 +75,15 @@ def test_reload_saved_drops_only_this_controllers_draft():
 def test_coverage_label_and_bold_controllers():
     view = _view({("DDJ-XP2", "Club"): CLUB})
     assert view.coverage_label.text() == "This scene covers: DDJ-XP2"
+    assert not view.coverage_label.isHidden() and not view.send_all_button.isHidden()
     index = view.controller_combo.findText("DDJ-XP2")
     assert view.controller_combo.itemData(index, Qt.ItemDataRole.FontRole).bold()
     view.scene_combo.setCurrentText("Default")
     assert view.coverage_label.text() == "No controller has a set for this scene yet."
     assert not view.send_all_button.isEnabled() and not view.save_all_button.isEnabled()
+    # Nothing to say twice: the status line already says nothing is saved.
+    assert view.coverage_label.isHidden()
+    assert view.send_all_button.isHidden() and view.save_all_button.isHidden()
 
 
 def test_save_all_saves_every_unsaved_controller_of_the_scene():

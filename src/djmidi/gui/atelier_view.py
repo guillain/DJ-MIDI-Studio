@@ -486,8 +486,13 @@ class AtelierView(QWidget):
             self.coverage_label.setText(
                 self.tr("This scene covers: {controllers}").format(controllers=", ".join(parts))
             )
+        # Golden rule: the status line below already says nothing is saved, so
+        # an empty scene shows no second line and no greyed "all" buttons.
+        self.coverage_label.setVisible(bool(covered))
         self.save_all_button.setEnabled(bool(self.unsaved_controllers()))
         self.send_all_button.setEnabled(bool(covered))
+        self.save_all_button.setVisible(self.save_all_button.isEnabled())
+        self.send_all_button.setVisible(self.send_all_button.isEnabled())
 
     def _build_remap_box(self) -> QWidget:
         """Step 6: make one control act as another (or block it) on a MIDI
