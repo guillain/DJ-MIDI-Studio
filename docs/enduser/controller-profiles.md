@@ -50,7 +50,7 @@ its report helps everyone. Check the controls you rely on with the
 difference.
 
 The manuals and MIDI message lists are bundled with the app
-(`Help → Controller References`); the full source list is in the
+(`Help → Controller References`, in Expert mode); the full source list is in the
 [controller documentation index](../../controllers/README.md).
 
 ## What a profile covers

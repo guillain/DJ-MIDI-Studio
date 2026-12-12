@@ -30,7 +30,7 @@ without artwork shows a placeholder instead of a wrong picture; a
 controller built in [Controller Setup](controller-setup.md) can carry your
 own image.
 
-The same documents are in `Help → Controller References`.
+The same documents are in `Help → Controller References` (Expert mode).
 
 ## Display layers
 

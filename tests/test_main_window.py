@@ -84,6 +84,25 @@ def test_help_menu_exposes_project_and_controller_documentation():
     window.close()
 
 
+def test_simple_mode_help_menu_keeps_dj_pages_only():
+    window = MainWindow()
+    try:
+        window.preferences.expert_mode = False
+        window.apply_expert_mode()
+        help_menu = next(menu for menu in window.findChildren(QMenu) if menu.title() == "&Help")
+        shown = {action.text() for action in help_menu.actions() if action.isVisible()}
+        assert "Project Documentation" in shown
+        assert "Controller References" not in shown
+        assert "Official and External References" not in shown
+        documentation = next(
+            menu for menu in window.findChildren(QMenu) if menu.title() == "Project Documentation"
+        )
+        pages = {action.text() for action in documentation.actions() if action.isVisible()}
+        assert "User Guide" in pages and "Architecture" not in pages
+    finally:
+        window.close()
+
+
 def test_intro_drilldown_can_open_routing_tab():
     window = MainWindow()
     window.show()
