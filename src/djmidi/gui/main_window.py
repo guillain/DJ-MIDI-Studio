@@ -1156,6 +1156,8 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
                 lambda checked=False, p=relative_path: self._open_local_help(p)
             )
             documentation_menu.addAction(action)
+            if relative_path.startswith("docs/developer/"):
+                self._expert_items.append(action)  # Simple mode: DJ pages only
 
         controller_menu = help_menu.addMenu(self.tr("Controller References"))
         for title, relative_path in _LOCAL_CONTROLLER_DOCUMENTS:
@@ -1172,6 +1174,8 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             action = QAction(title, self)
             action.triggered.connect(lambda checked=False, u=url: QDesktopServices.openUrl(QUrl(u)))
             online_menu.addAction(action)
+        # Raw MIDI message lists and outside references are Expert reading.
+        self._expert_items += [controller_menu.menuAction(), online_menu.menuAction()]
 
         help_menu.addSeparator()
         self._startup_check_action = QAction(self.tr("Startup &Check..."), self)
