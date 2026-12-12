@@ -63,19 +63,25 @@ loaded meanwhile starts the monitor right after `■ Stop`.
 | Channel, Type, Data1, Data2 | The raw MIDI message (Note On/Off, Control Change or Pitch Bend, number, value) |
 | Physical / Serato | The physical control, then the mapped function |
 
+In Simple mode the log shows only Time, Source device and Physical / Serato:
+what you pressed, by name. **Show every tool** (top right of the Dashboard) adds the
+raw MIDI columns, the full filter row, **Save log…** and the virtual monitor
+destination.
+
 A **Pitch Bend** message has no number (Data1 is 0) and a value from 0 to
 16383, 8192 being the centre. It is logged and saved with the log, but it
 never selects or lights a control.
 
 ### Filter the log
 
-The **Show** row under the controls narrows what the log shows: one port
+In Expert mode, the **Show** row under the controls narrows what the log shows: one port
 (**All ports** lists every port seen so far), **In only** or **Out only**,
 **Notes**, **CC** and **Pitch bend**, and **Hide jog wheels** (a jog sends
 dozens of messages per turn). It only hides rows: everything else —
 the drawings, captures, macros, and **Save log…** — still gets every
 message, and changing a filter shows the hidden rows again at once. The
-count on the right says how many rows are hidden.
+count on the right says how many rows are hidden. Simple mode keeps only
+**Hide jog wheels**, and switching to Simple mode shows every other row again.
 
 Physical names are matched against the source device, so a pad on one
 controller is never mistaken for the same note on another one.

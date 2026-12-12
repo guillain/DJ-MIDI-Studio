@@ -819,3 +819,17 @@ def test_the_clock_panel_buttons_fit_a_narrow_dock():
     assert panel.minimumSizeHint().width() <= 380
     assert view.tap_button.sizePolicy().horizontalPolicy() == QSizePolicy.Policy.Maximum
     view.shutdown()
+
+
+def test_routing_off_shows_one_action_and_simple_mode_hides_clock_notes():
+    from djmidi.gui import simple_mode
+    from djmidi.gui.midi_routing_view import MidiRoutingView
+
+    view = MidiRoutingView()
+    view.set_routing_enabled(False)
+    assert view._routing_button.isHidden() and not view.routing_off_banner.isHidden()
+    view.set_routing_enabled(True)
+    assert not view._routing_button.isHidden()
+    simple_mode.apply(False)
+    assert not any("Clock synchronization" in label.text() and not label.isHidden()
+                   for label in view.findChildren(QLabel))
