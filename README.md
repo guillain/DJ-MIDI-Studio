@@ -50,8 +50,9 @@ knobs turn, jog wheels spin, Serato's LED feedback lights up on screen.
 
 Scan tens of thousands of tracks, fix tags on a whole selection at once, read
 every key on the Camelot wheel, sort tracks into genre categories that follow
-your own folders and crates, and build harmonic playlists for Serato and
-Traktor — without ever touching their data inside your files.
+your own folders and crates, build harmonic playlists for Serato and
+Traktor, and mix styles (reggae / dub blocks into tek, by half or double
+time) — without ever touching their data inside your files.
 → [Music Library](docs/enduser/features/music-library.md)
 
 <p align="center"><img src="docs/images/layout/music-library.png" alt="Music Library" width="800"></p>
