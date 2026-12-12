@@ -125,6 +125,10 @@ In the **Mix Together** tab (also **Tools → Mix Together…**), on both comput
 | 2 | Read out one of **Your addresses** (the ZeroTier one) | Type it in **Host's address** |
 | 3 | **Start the test** | **Start the test** |
 
+The step card at the top shows the one thing to do next; while it offers
+**Start**, that is the button to click (**Start the test** comes back as
+**Stop** once the test runs).
+
 Both sides keep the same **Port** (47800; Expert mode shows it, to change it
 on both). The
 first time, Windows and macOS may ask whether DJ MIDI Studio may use the
