@@ -767,8 +767,13 @@ class SurfaceDesigner(QWidget):
         self.surface_combo = QComboBox()
         self.surface_combo.setMinimumContentsLength(14)
         self.surface_combo.activated.connect(lambda index: self._open(index))
-        self.name_edit = QLineEdit()
+        # Golden rule: one box for the surface, not its name twice. Pick a
+        # surface in the list, or type over its name to rename it.
+        self.surface_combo.setEditable(True)
+        self.surface_combo.setInsertPolicy(QComboBox.InsertPolicy.NoInsert)
+        self.name_edit = self.surface_combo.lineEdit()
         self.name_edit.setPlaceholderText(self.tr("Name of this surface"))
+        self.surface_combo.setToolTip(self.tr("Pick a surface, or type over its name to rename it."))
         self.name_edit.editingFinished.connect(self._rename)
         self.new_button = chip(QPushButton(self.tr("New surface")), "add")
         self.new_button.setToolTip(self.tr("A blank surface, or a ready-made layout to start from"))
@@ -862,7 +867,6 @@ class SurfaceDesigner(QWidget):
         top = FlowLayout()
         top.addWidget(QLabel(self.tr("Surface")))
         top.addWidget(self.surface_combo)
-        top.addWidget(self.name_edit)
         top.addWidget(self.new_button)
         top.addWidget(self.surface_menu_button)
         top.addWidget(self.matrix_button)
