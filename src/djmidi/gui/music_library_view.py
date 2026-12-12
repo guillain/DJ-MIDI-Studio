@@ -1151,11 +1151,11 @@ class MusicLibraryView(QWidget):
         body = QSplitter(Qt.Orientation.Horizontal)
         body.addWidget(self._build_table_panel())
         self.side_tabs = QTabWidget()
-        self.side_tabs.addTab(_scrolled(self._build_track_panel()), self.tr("Track"))
+        self._track_tab = self.side_tabs.addTab(_scrolled(self._build_track_panel()), self.tr("Track"))
         categories = self.side_tabs.addTab(_scrolled(self._build_categories_panel()), self.tr("Categories"))
         # Editing the genre families: expert (the Category filter stays).
         simple_mode.on_change(lambda expert, i=categories: self.side_tabs.setTabVisible(i, expert))
-        self.side_tabs.addTab(_scrolled(self._build_playlists_panel()), self.tr("Playlists"))
+        self._playlists_tab = self.side_tabs.addTab(_scrolled(self._build_playlists_panel()), self.tr("Playlists"))
         self._history_tab = self.side_tabs.addTab(_scrolled(self._build_history_panel()), self.tr("History"))
         self.set_panel = SetPreparationPanel(
             db=lambda: self.db,
@@ -1164,7 +1164,7 @@ class MusicLibraryView(QWidget):
             status=self.status_label.setText,
         )
         self.set_panel.saveRequested.connect(self.save_set)
-        self.side_tabs.addTab(_scrolled(self.set_panel), self.tr("Set"))
+        self._set_tab = self.side_tabs.addTab(_scrolled(self.set_panel), self.tr("Set"))
         # Five tabs overflow the side panel's width: grow it instead of
         # showing squeezed scroll arrows (the tab itself scrolls, issue #19).
         # macOS also elided the titles to "Tr…" / "Hi…" (issue #290).
@@ -1338,8 +1338,13 @@ class MusicLibraryView(QWidget):
         filters.addWidget(self.filter_edit, 1)
         filters.addWidget(self.category_filter)
         filters.addWidget(self.count_label)
-        box.addLayout(filters)
-        box.addLayout(self._build_track_filters())
+        # Filters only once there are tracks to filter (golden rule: the empty library shows Add folder alone).
+        self._filters_widget = QWidget()
+        filters_box = QVBoxLayout(self._filters_widget)
+        filters_box.setContentsMargins(0, 0, 0, 0)
+        filters_box.addLayout(filters)
+        filters_box.addLayout(self._build_track_filters())
+        box.addWidget(self._filters_widget)
 
         self.table_model = LibraryTableModel(self)
         self.proxy = LibraryFilterProxy(self)
@@ -2899,6 +2904,20 @@ class MusicLibraryView(QWidget):
         self.scan_button.setVisible(has_roots)
         self.relink_button.setVisible(has_tracks)
         self._library_tools_section.setVisible(has_tracks)
+        if hasattr(self, "_filters_widget"):
+            self._filters_widget.setVisible(has_tracks)
+        if hasattr(self, "audio_preview"):
+            self.audio_preview.setVisible(has_tracks)  # nothing to play yet
+        if hasattr(self, "_set_tab"):
+            # no track yet: nothing to edit, list or prepare; History (read from the DJ software) stays
+            for tab in (self._track_tab, self._playlists_tab, self._set_tab):
+                self.side_tabs.setTabVisible(tab, has_tracks)
+            if not has_tracks:
+                self.side_tabs.setCurrentIndex(self._history_tab)
+                self._history_shown_for_empty = True
+            elif getattr(self, "_history_shown_for_empty", False):
+                self._history_shown_for_empty = False
+                self.side_tabs.setCurrentIndex(self._track_tab)  # the first tracks: back to the track editor
         if not hasattr(self, "_folders_body"):
             return
         self._folders_summary_row.setVisible(has_tracks)

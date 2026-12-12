@@ -67,10 +67,10 @@ def test_db_opens_lazily():
     view.close_db()
 
 
-def test_audio_preview_stays_visible_below_the_scrolled_content():
+def test_audio_preview_stays_visible_below_the_scrolled_content(library):
     """At 1280x800 the player sat below the fold: it is pinned under the
-    tab's scroll area, never inside it."""
-    view = MusicLibraryView(db_path=":memory:")
+    tab's scroll area, never inside it (the player shows once there are tracks)."""
+    view, _music, _ = library
     view.resize(1200, 500)
     view.show()
     QApplication.processEvents()
