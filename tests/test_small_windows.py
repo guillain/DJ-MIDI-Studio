@@ -434,6 +434,21 @@ def _generate_set():
     return GenerateSetDialog(tracks, (), 6.0)
 
 
+def _style_blend():
+    from djmidi.gui.style_blend_dialog import StyleBlendDialog
+    from djmidi.library.metadata import TrackMetadata
+    from djmidi.library.workspace import LibraryRow
+
+    rows = [
+        LibraryRow(n, f"/{n}.mp3", False, TrackMetadata(title=f"Track {n}", bpm=72.0 * (1 + n % 2), duration=300.0),
+                   "8A", "Electro%%Dub" if n % 2 == 0 else "Tek%%PsyTrance")
+        for n in range(6)
+    ]
+    dialog = StyleBlendDialog(rows, 6.0)
+    dialog.generate()
+    return dialog
+
+
 def _whats_new():
     from djmidi.gui.whats_new_dialog import WhatsNewDialog
     from djmidi.update_check import ReleaseInfo
@@ -604,6 +619,7 @@ WINDOWS = {
     "mixxx export": _mixxx_export,
     "set order": _set_order,
     "generate set": _generate_set,
+    "style blend": _style_blend,
     "smart export": _smart_export,
     "whats new": _whats_new,
     "macro steps from a controller": _feature_steps,

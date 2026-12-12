@@ -1,0 +1,269 @@
+"""Music Library → Set → Mix styles…: a set that alternates blocks of two
+groups of styles from the library (e.g. reggae / dub with psytrance, drum &
+bass, tribe, hardcore), mixed by BPM — half or double time at each switch —
+with compatible keys preferred. Previewed before it replaces the draft."""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Sequence
+
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import (
+    QDialog,
+    QDialogButtonBox,
+    QDoubleSpinBox,
+    QFrame,
+    QGroupBox,
+    QHBoxLayout,
+    QLabel,
+    QListWidget,
+    QListWidgetItem,
+    QPushButton,
+    QScrollArea,
+    QSpinBox,
+    QTableWidget,
+    QTableWidgetItem,
+    QVBoxLayout,
+    QWidget,
+)
+
+from djmidi.gui import help_texts
+from djmidi.gui.help_button import help_row
+from djmidi.gui.window_size import (
+    ResponsiveRow,
+    fit_to_screen,
+    keep_wrapped_text_visible,
+    usable_minimum,
+)
+from djmidi.library import set_prep, style_blend
+from djmidi.library.workspace import LibraryRow
+
+STYLE_ROLE = Qt.ItemDataRole.UserRole
+# Ticked at first in each list (the maintainer's own crates name them so);
+# the DJ re-ticks freely.
+_ROOTS = re.compile(r"reggae|ragga|dub|roots|dancehall|ska", re.IGNORECASE)
+_TEK = re.compile(r"tek|psy|trance|drum|bass|dnb|jungle|tribe|core|hard", re.IGNORECASE)
+
+
+def style_of(row: LibraryRow) -> str | None:
+    """The style a track mixes as: its taxonomy category, else its genre tag."""
+    if row.category:
+        return row.category
+    genre = row.metadata.genre.strip() if row.metadata and row.metadata.genre else ""
+    return genre or None
+
+
+def style_label(style: str) -> str:
+    return style.split("%%")[-1]
+
+
+def default_side(style: str) -> int | None:
+    """0 for a reggae / ragga / dub style, 1 for a tek or bass style."""
+    family, _sep, name = style.rpartition("%%")
+    if _ROOTS.search(name) and family != "Tek" and "jungle" not in name.lower():
+        return 0
+    if family == "Tek" or _TEK.search(name):
+        return 1
+    return None
+
+
+class StyleBlendDialog(QDialog):
+    def __init__(self, rows: Sequence[LibraryRow], tolerance: float, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setWindowTitle(self.tr("Mix styles"))
+        self._tolerance = tolerance
+        self._tracks: list[style_blend.BlendTrack] = []
+        self._rows = {row.path: row for row in rows}
+        counts: dict[str, list[float]] = {}
+        for row in rows:
+            style = style_of(row)
+            if style is None or not row.bpm or row.missing:
+                continue
+            counts.setdefault(style, []).append(row.bpm)
+            self._tracks.append(
+                style_blend.BlendTrack(row.path, row.bpm, style, row.camelot_key, row.duration)
+            )
+        self.blend: style_blend.StyleBlend | None = None
+
+        intro = QLabel(
+            self.tr(
+                "Alternates blocks of two groups of styles from your library, e.g. reggae / dub and tek. Inside "
+                "a block the BPMs stay close; at each switch they may also go by half or double time (dub at 72 "
+                "into psytrance at 144). Compatible keys are preferred. Nothing changes until you use the set."
+            )
+        )
+        intro.setWordWrap(True)
+
+        self.side_lists = [QListWidget(), QListWidget()]
+        boxes = []
+        for side, title in enumerate((self.tr("Start with"), self.tr("Alternate with"))):
+            listing = self.side_lists[side]
+            usable_minimum(listing, 220, 140)
+            for style, bpms in sorted(counts.items(), key=lambda entry: (-len(entry[1]), entry[0])):
+                item = QListWidgetItem(
+                    self.tr("{style} · {count} track(s), {low:g}-{high:g} BPM").format(
+                        style=style_label(style), count=len(bpms), low=round(min(bpms)), high=round(max(bpms))
+                    )
+                )
+                item.setData(STYLE_ROLE, style)
+                item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+                item.setCheckState(Qt.CheckState.Checked if default_side(style) == side else Qt.CheckState.Unchecked)
+                listing.addItem(item)
+            listing.itemChanged.connect(self._on_ticked)
+            box = QGroupBox(title)
+            QVBoxLayout(box).addWidget(listing)
+            boxes.append(box)
+        sides = ResponsiveRow([(box, 1) for box in boxes])
+
+        self.block_spin = QSpinBox()
+        self.block_spin.setRange(1, 12)
+        self.block_spin.setValue(style_blend.DEFAULT_BLOCK_LENGTH)
+        self.block_spin.setSuffix(self.tr(" track(s) per block"))
+        self.duration_spin = QDoubleSpinBox()
+        self.duration_spin.setRange(0.0, 600.0)
+        self.duration_spin.setSingleStep(15.0)
+        self.duration_spin.setValue(90.0)
+        self.duration_spin.setSuffix(self.tr(" min"))
+        self.duration_spin.setSpecialValueText(self.tr("No limit"))
+        options = QHBoxLayout()
+        options.addWidget(QLabel(self.tr("Blocks of")))
+        options.addWidget(self.block_spin)
+        options.addWidget(QLabel(self.tr("Target duration")))
+        options.addWidget(self.duration_spin)
+        options.addStretch(1)
+
+        self.generate_button = QPushButton(self.tr("Build the mix"))
+        self.generate_button.setDefault(True)
+        self.generate_button.clicked.connect(self.generate)
+
+        self.preview = QTableWidget(0, 5)
+        self.preview.setHorizontalHeaderLabels(
+            [self.tr("Style"), self.tr("Track"), self.tr("BPM"), self.tr("Key"), self.tr("Mix in")]
+        )
+        self.preview.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
+        self.preview.horizontalHeader().setStretchLastSection(True)
+        self.preview.setColumnWidth(1, 260)
+        usable_minimum(self.preview, 360, 200)
+        self.summary_label = QLabel()
+        self.summary_label.setWordWrap(True)
+
+        self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Ok | QDialogButtonBox.StandardButton.Cancel)
+        self.use_button = self.buttons.button(QDialogButtonBox.StandardButton.Ok)
+        self.use_button.setText(self.tr("Use this set"))
+        self.use_button.setEnabled(False)
+        self.buttons.accepted.connect(self.accept)
+        self.buttons.rejected.connect(self.reject)
+
+        # The body scrolls on a small screen (issue #19); the buttons stay.
+        body = QWidget()
+        body_layout = QVBoxLayout(body)
+        body_layout.setContentsMargins(0, 0, 0, 0)
+        body_layout.addLayout(help_row(self, *help_texts.STYLE_BLEND))
+        body_layout.addWidget(intro)
+        body_layout.addWidget(sides)
+        body_layout.addLayout(options)
+        body_layout.addWidget(self.generate_button)
+        body_layout.addWidget(self.preview, 1)
+        body_layout.addWidget(self.summary_label)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setWidget(body)
+        layout = QVBoxLayout(self)
+        layout.addWidget(scroll, 1)
+        layout.addWidget(self.buttons)
+
+        fit_to_screen(self, 760, 680)
+        keep_wrapped_text_visible(self)
+        self._on_ticked()
+
+    def groups(self) -> list[set[str]]:
+        return [
+            {
+                listing.item(row).data(STYLE_ROLE)
+                for row in range(listing.count())
+                if listing.item(row).checkState() == Qt.CheckState.Checked
+            }
+            for listing in self.side_lists
+        ]
+
+    def _on_ticked(self, *_args: object) -> None:
+        start, other = self.groups()
+        both = start & other
+        if not self._tracks:
+            text = self.tr("No track has both a BPM and a genre yet: tag them, or estimate the BPMs first.")
+        elif not start or not other:
+            text = self.tr("Tick at least one style on each side.")
+        elif both:
+            text = self.tr("A style can be on one side only: {styles}.").format(
+                styles=", ".join(sorted(style_label(style) for style in both))
+            )
+        else:
+            text = self.tr("Click Build the mix.")
+        self.generate_button.setEnabled(bool(self._tracks and start and other and not both))
+        self.summary_label.setText(text)
+
+    def generate(self) -> None:
+        minutes = self.duration_spin.value()
+        self.blend = style_blend.blend_styles(
+            self._tracks,
+            self.groups(),
+            block_length=self.block_spin.value(),
+            target_duration_seconds=minutes * 60.0 if minutes > 0 else None,
+            tolerance_pct=self._tolerance,
+        )
+        by_path = {track.path: track for track in self._tracks}
+        self.preview.setRowCount(0)
+        for step in self.blend.steps:
+            track = by_path[step.path]
+            row = self.preview.rowCount()
+            self.preview.insertRow(row)
+            label = set_prep.set_track_from_row(self._rows[step.path]).label
+            cells = [style_label(track.style), label, f"{track.bpm:g}", track.camelot_key or "", self._mix_in(step)]
+            for column, text in enumerate(cells):
+                self.preview.setItem(row, column, QTableWidgetItem(text))
+        self._summarise()
+
+    def _mix_in(self, step: style_blend.BlendStep) -> str:
+        found = step.link
+        if found is None:
+            return self.tr("Opens the set")
+        parts = []
+        if found.ratio == 2.0:
+            parts.append(self.tr("Double time"))
+        elif found.ratio == 0.5:
+            parts.append(self.tr("Half time"))
+        if found.key_ok is True:
+            parts.append(self.tr("keys match"))
+        elif found.key_ok is False:
+            parts.append(self.tr("⚠ key clash"))
+        else:
+            parts.append(self.tr("key unknown"))
+        text = ", ".join(parts)
+        return text[:1].upper() + text[1:]
+
+    def _summarise(self) -> None:
+        blend = self.blend
+        assert blend is not None
+        count = len(blend.steps)
+        self.use_button.setEnabled(count > 0)
+        if count == 0:
+            self.summary_label.setText(self.tr("No track of the first side has a BPM to start from."))
+            return
+        duration = set_prep.format_duration(blend.duration_seconds) + ("" if blend.duration_known else "+")
+        text = self.tr("{count} track(s), {duration}, {switches} style switch(es).").format(
+            count=count, duration=duration, switches=blend.switches
+        )
+        if len(blend.groups_used) < 2:
+            text += " " + self.tr(
+                "No track of the other side is within reach (same, half or double BPM): widen the BPM tolerance "
+                "or tick more styles."
+            )
+        self.summary_label.setText(text)
+
+    def tracks(self) -> list[str]:
+        return self.blend.paths if self.blend else []
+
+
+__all__ = ["StyleBlendDialog", "default_side", "style_label", "style_of"]

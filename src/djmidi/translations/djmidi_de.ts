@@ -3768,6 +3768,14 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>&lt;b&gt;DJ-Verlauf laden&lt;/b&gt; liest Seratos und Traktors eigenen Verlauf aus &lt;i&gt;~/Music/_Serato_/History&lt;/i&gt; und &lt;i&gt;~/Music/_Traktor/History&lt;/i&gt; sowie den rekordbox-Player-Verlauf eines Exports in &lt;i&gt;~/Music/PIONEER&lt;/i&gt;; &lt;b&gt;Aus Ordner laden…&lt;/b&gt; nimmt einen anderen (etwa einen rekordbox-USB-Stick). Jede Sitzung listet die gespielten Titel mit Zeit und Deck auf; Doppelklick wählt ihn in der Tabelle aus. Graue Zeilen wurden nur geladen (oder in Traktor vorgehört) oder sind nicht in Ihren indizierten Ordnern.&lt;br&gt;&lt;br&gt;&lt;b&gt;Nie gespielte auswählen&lt;/b&gt; wählt die sichtbaren Titel aus, die keine Sitzung gespielt hat, bereit für eine Playlist. Verlaufsdateien werden nur gelesen, nie geändert.&lt;br&gt;&lt;br&gt;Das &lt;b&gt;Gig-Tagebuch&lt;/b&gt; unten ist Ihres zum Schreiben: eine freie Notiz pro Gig, ohne Bezug zu einem Titel. &lt;b&gt;Eintrag hinzufügen&lt;/b&gt; speichert ihn; Doppelklick auf einen Eintrag bearbeitet ihn (die Schaltfläche wird zu &lt;b&gt;Änderungen speichern&lt;/b&gt;); &lt;b&gt;Eintrag löschen&lt;/b&gt; entfernt die ausgewählten. Nur im Index dieser App gespeichert.</translation>
     </message>
     <message>
+        <source>Mix styles</source>
+        <translation>Stile mischen</translation>
+    </message>
+    <message>
+        <source>Builds a set that alternates two groups of styles from your library, for example reggae, ragga and dub with psytrance, drum &amp;amp; bass, tribe or hardcore.&lt;ol&gt;&lt;li&gt;Tick the styles to &lt;b&gt;Start with&lt;/b&gt; and the ones to &lt;b&gt;Alternate with&lt;/b&gt; (each list shows how many tracks have a BPM, and their BPM range).&lt;/li&gt;&lt;li&gt;Choose how many tracks per block and the target duration.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Build the mix&lt;/b&gt;, check the preview, then &lt;b&gt;Use this set&lt;/b&gt;.&lt;/li&gt;&lt;/ol&gt;Inside a block, each mix stays within your BPM tolerance. At a switch the BPMs may also meet by half or double time: dub at 72 BPM into psytrance at 144, ragga at 87 into drum &amp;amp; bass at 174. Compatible keys are preferred, never required: the &lt;i&gt;Mix in&lt;/i&gt; column says whether the keys match, clash or are unknown. A style comes from the track&apos;s genre category, else its genre tag.</source>
+        <translation>Baut ein Set, das zwei Gruppen von Stilen aus Ihrer Bibliothek abwechselt, zum Beispiel Reggae, Ragga und Dub mit Psytrance, Drum &amp;amp; Bass, Tribe oder Hardcore.&lt;ol&gt;&lt;li&gt;Haken Sie die Stile unter &lt;b&gt;Beginnen mit&lt;/b&gt; und die unter &lt;b&gt;Abwechseln mit&lt;/b&gt; an (jede Liste zeigt, wie viele Titel ein BPM haben, und ihren BPM-Bereich).&lt;/li&gt;&lt;li&gt;Wählen Sie die Anzahl Titel pro Block und die Zieldauer.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Mix bauen&lt;/b&gt;, prüfen Sie die Vorschau, dann &lt;b&gt;Dieses Set verwenden&lt;/b&gt;.&lt;/li&gt;&lt;/ol&gt;Innerhalb eines Blocks bleibt jeder Übergang in Ihrer BPM-Toleranz. Bei einem Wechsel dürfen sich die BPM auch über halbes oder doppeltes Tempo treffen: Dub bei 72 BPM in Psytrance bei 144, Ragga bei 87 in Drum &amp;amp; Bass bei 174. Passende Tonarten werden bevorzugt, nie verlangt: Die Spalte &lt;i&gt;Übergang&lt;/i&gt; sagt, ob die Tonarten passen, kollidieren oder unbekannt sind. Der Stil kommt aus der Genre-Kategorie des Titels, sonst aus seinem Genre-Tag.</translation>
+    </message>
+    <message>
         <source>Install saves this profile in your Controllers folder (Documents/DJ MIDI Studio/Controllers) with a copy of its picture, activates it in every view now, and loads it again at every launch. Installing again under the same name updates it. &lt;b&gt;Share…&lt;/b&gt; opens a pre-filled GitHub issue with the profile JSON so it can be reviewed and shipped as a built-in (reference images are not included). In Expert mode, one more button generates a Python catalog module for developers.</source>
         <translation>Installieren speichert dieses Profil in Ihrem Ordner Controllers (Documents/DJ MIDI Studio/Controllers) mit einer Kopie seines Bildes, aktiviert es jetzt in jeder Ansicht und lädt es bei jedem Start erneut. Erneutes Installieren unter demselben Namen aktualisiert es. &lt;b&gt;Teilen…&lt;/b&gt; öffnet ein vorausgefülltes GitHub-Issue mit der Profil-JSON, damit es geprüft und als integriertes Profil ausgeliefert werden kann (Referenzbilder sind nicht enthalten). Im Expertenmodus erzeugt eine weitere Schaltfläche ein Python-Katalogmodul für Entwickler.</translation>
     </message>
@@ -12981,6 +12989,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Erstellt ein völlig neues Set aus allen indizierten Titeln, nicht nur aus diesem Entwurf; ersetzt den Entwurf nur, wenn Sie bestätigen.</translation>
     </message>
     <message>
+        <source>Mix styles…</source>
+        <translation>Stile mischen…</translation>
+    </message>
+    <message>
+        <source>Builds a set that alternates blocks of two groups of styles (e.g. reggae / dub and tek), mixed by BPM, half or double time at each switch; replaces the draft only if you accept it.</source>
+        <translation>Baut ein Set, das Blöcke aus zwei Gruppen von Stilen abwechselt (z. B. Reggae / Dub und Tek), nach BPM gemischt, bei jedem Wechsel auch im halben oder doppelten Tempo; ersetzt den Entwurf nur, wenn Sie es übernehmen.</translation>
+    </message>
+    <message>
         <source>Load playlist</source>
         <translation>Playlist laden</translation>
     </message>
@@ -13065,6 +13081,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Set mit {count} Titeln aus der Bibliothek erstellt.</translation>
     </message>
     <message>
+        <source>Built a {count}-track style mix from the library.</source>
+        <translation>Stilmix mit {count} Titel(n) aus der Bibliothek gebaut.</translation>
+    </message>
+    <message>
         <source>Not in the indexed folders: {path}</source>
         <translation>Nicht in den indizierten Ordnern: {path}</translation>
     </message>
@@ -13123,6 +13143,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>BPM jump {change} (tolerance ±{tolerance} %)</source>
         <translation>BPM-Sprung {change} (Toleranz ±{tolerance} %)</translation>
+    </message>
+    <message>
+        <source>Half/double-time mix: {before} → {after} BPM</source>
+        <translation>Übergang im halben/doppelten Tempo: {before} → {after} BPM</translation>
     </message>
     <message>
         <source>BPM unknown</source>
@@ -13790,6 +13814,129 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Dismiss: don&apos;t show this again</source>
         <translation>Ausblenden: nicht mehr zeigen</translation>
+    </message>
+</context>
+<context>
+    <name>StyleBlendDialog</name>
+    <message>
+        <source>Mix styles</source>
+        <translation>Stile mischen</translation>
+    </message>
+    <message>
+        <source>Alternates blocks of two groups of styles from your library, e.g. reggae / dub and tek. Inside a block the BPMs stay close; at each switch they may also go by half or double time (dub at 72 into psytrance at 144). Compatible keys are preferred. Nothing changes until you use the set.</source>
+        <translation>Wechselt Blöcke aus zwei Gruppen von Stilen Ihrer Bibliothek ab, z. B. Reggae / Dub und Tek. Innerhalb eines Blocks bleiben die BPM nah beieinander; bei jedem Wechsel dürfen sie auch ins halbe oder doppelte Tempo gehen (Dub bei 72 in Psytrance bei 144). Passende Tonarten werden bevorzugt. Nichts ändert sich, bis Sie das Set verwenden.</translation>
+    </message>
+    <message>
+        <source>Start with</source>
+        <translation>Beginnen mit</translation>
+    </message>
+    <message>
+        <source>Alternate with</source>
+        <translation>Abwechseln mit</translation>
+    </message>
+    <message>
+        <source>{style} · {count} track(s), {low:g}-{high:g} BPM</source>
+        <translation>{style} · {count} Titel, {low:g}-{high:g} BPM</translation>
+    </message>
+    <message>
+        <source> track(s) per block</source>
+        <translation> Titel pro Block</translation>
+    </message>
+    <message>
+        <source> min</source>
+        <translation> Min.</translation>
+    </message>
+    <message>
+        <source>No limit</source>
+        <translation>Ohne Grenze</translation>
+    </message>
+    <message>
+        <source>Blocks of</source>
+        <translation>Blöcke zu</translation>
+    </message>
+    <message>
+        <source>Target duration</source>
+        <translation>Zieldauer</translation>
+    </message>
+    <message>
+        <source>Build the mix</source>
+        <translation>Mix bauen</translation>
+    </message>
+    <message>
+        <source>Style</source>
+        <translation>Stil</translation>
+    </message>
+    <message>
+        <source>Track</source>
+        <translation>Titel</translation>
+    </message>
+    <message>
+        <source>BPM</source>
+        <translation>BPM</translation>
+    </message>
+    <message>
+        <source>Key</source>
+        <translation>Tonart</translation>
+    </message>
+    <message>
+        <source>Mix in</source>
+        <translation>Übergang</translation>
+    </message>
+    <message>
+        <source>Use this set</source>
+        <translation>Dieses Set verwenden</translation>
+    </message>
+    <message>
+        <source>No track has both a BPM and a genre yet: tag them, or estimate the BPMs first.</source>
+        <translation>Noch kein Titel hat sowohl ein BPM als auch ein Genre: Taggen Sie sie oder schätzen Sie zuerst die BPM.</translation>
+    </message>
+    <message>
+        <source>Tick at least one style on each side.</source>
+        <translation>Haken Sie auf jeder Seite mindestens einen Stil an.</translation>
+    </message>
+    <message>
+        <source>A style can be on one side only: {styles}.</source>
+        <translation>Ein Stil kann nur auf einer Seite stehen: {styles}.</translation>
+    </message>
+    <message>
+        <source>Click Build the mix.</source>
+        <translation>Klicken Sie auf Mix bauen.</translation>
+    </message>
+    <message>
+        <source>Opens the set</source>
+        <translation>Eröffnet das Set</translation>
+    </message>
+    <message>
+        <source>Double time</source>
+        <translation>Doppeltes Tempo</translation>
+    </message>
+    <message>
+        <source>Half time</source>
+        <translation>Halbes Tempo</translation>
+    </message>
+    <message>
+        <source>keys match</source>
+        <translation>Tonarten passen</translation>
+    </message>
+    <message>
+        <source>⚠ key clash</source>
+        <translation>⚠ Tonarten kollidieren</translation>
+    </message>
+    <message>
+        <source>key unknown</source>
+        <translation>Tonart unbekannt</translation>
+    </message>
+    <message>
+        <source>No track of the first side has a BPM to start from.</source>
+        <translation>Kein Titel der ersten Seite hat ein BPM zum Starten.</translation>
+    </message>
+    <message>
+        <source>{count} track(s), {duration}, {switches} style switch(es).</source>
+        <translation>{count} Titel, {duration}, {switches} Stilwechsel.</translation>
+    </message>
+    <message>
+        <source>No track of the other side is within reach (same, half or double BPM): widen the BPM tolerance or tick more styles.</source>
+        <translation>Kein Titel der anderen Seite ist erreichbar (gleiches, halbes oder doppeltes BPM): Erweitern Sie die BPM-Toleranz oder haken Sie mehr Stile an.</translation>
     </message>
 </context>
 <context>

@@ -47,6 +47,7 @@ STATUS_UNKNOWN = "unknown"
 # Transition notes and the summary line (issue #313): English templates the
 # caller's `translate` turns into the interface language before filling in.
 _BPM_JUMP = QT_TRANSLATE_NOOP("SetPreparationPanel", "BPM jump {change} (tolerance ±{tolerance} %)")
+_TEMPO_SWITCH = QT_TRANSLATE_NOOP("SetPreparationPanel", "Half/double-time mix: {before} → {after} BPM")
 _BPM_UNKNOWN = QT_TRANSLATE_NOOP("SetPreparationPanel", "BPM unknown")
 _KEY_CLASH = QT_TRANSLATE_NOOP("SetPreparationPanel", "Key clash {before} → {after}")
 _KEY_UNKNOWN = QT_TRANSLATE_NOOP("SetPreparationPanel", "Key unknown")
@@ -146,6 +147,7 @@ class Transition:
     bpm_ok: bool | None
     key_ok: bool | None
     issues: tuple[str, ...] = field(default=())
+    tempo_ratio: float = 1.0  # 2.0 / 0.5: a half- or double-time mix (dub at 72 into psytrance at 144)
 
     @property
     def status(self) -> str:
@@ -170,10 +172,16 @@ def analyze_transition(
     """`translate` renders the `issues` notes in the interface language."""
     issues: list[str] = []
     bpm_change = bpm_ok = None
+    tempo_ratio = 1.0
     if before.bpm and after.bpm and before.bpm > 0 and after.bpm > 0:
         bpm_change = (after.bpm - before.bpm) / before.bpm * 100.0
         bpm_ok = is_bpm_compatible(before.bpm, after.bpm, bpm_tolerance_pct)
         if not bpm_ok:
+            tempo_ratio = _half_or_double(before.bpm, after.bpm, bpm_tolerance_pct)
+            bpm_ok = tempo_ratio != 1.0
+        if tempo_ratio != 1.0:
+            issues.append(translate(_TEMPO_SWITCH).format(before=f"{before.bpm:g}", after=f"{after.bpm:g}"))
+        elif not bpm_ok:
             issues.append(
                 translate(_BPM_JUMP).format(change=_format_pct(bpm_change), tolerance=f"{bpm_tolerance_pct:g}")
             )
@@ -186,7 +194,17 @@ def analyze_transition(
             issues.append(translate(_KEY_CLASH).format(before=before.camelot_key, after=after.camelot_key))
     else:
         issues.append(translate(_KEY_UNKNOWN))
-    return Transition(index, bpm_change, bpm_ok, key_ok, tuple(issues))
+    return Transition(index, bpm_change, bpm_ok, key_ok, tuple(issues), tempo_ratio)
+
+
+def _half_or_double(before: float, after: float, tolerance_pct: float) -> float:
+    """2.0 or 0.5 when `after` is within the tolerance of double or half
+    `before` (a half-time mix), else 1.0."""
+    for ratio in (2.0, 0.5):
+        target = before * ratio
+        if abs(after - target) / target * 100.0 <= tolerance_pct:
+            return ratio
+    return 1.0
 
 
 def analyze_set(

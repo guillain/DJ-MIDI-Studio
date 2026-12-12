@@ -238,3 +238,16 @@ def test_generate_set_from_library_empty_pool_is_an_empty_set():
     from djmidi.library.set_prep import generate_set_from_library
 
     assert generate_set_from_library([SetTrack("/x")]).tracks == ()
+
+
+def test_a_half_or_double_time_mix_is_compatible_and_says_so():
+    from djmidi.library.set_prep import STATUS_OK, SetTrack, analyze_transition
+
+    dub = SetTrack("dub.mp3", bpm=72.0, camelot_key="8A")
+    psy = SetTrack("psy.mp3", bpm=144.0, camelot_key="8A")
+    into_psy = analyze_transition(0, dub, psy)
+    assert into_psy.bpm_ok and into_psy.tempo_ratio == 2.0 and into_psy.status == STATUS_OK
+    assert into_psy.issues == ("Half/double-time mix: 72 → 144 BPM",)
+    assert analyze_transition(0, psy, dub).tempo_ratio == 0.5
+    far = analyze_transition(0, dub, SetTrack("hc.mp3", bpm=200.0, camelot_key="8A"))
+    assert not far.bpm_ok and far.tempo_ratio == 1.0

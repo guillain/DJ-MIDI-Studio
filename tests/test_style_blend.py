@@ -1,0 +1,67 @@
+from djmidi.library.style_blend import BlendTrack, blend_styles, link
+
+DUB = {"Electro%%Dub"}
+TEK = {"Tek%%PsyTrance", "Electro%%Drum & Bass"}
+
+
+def _track(path, bpm, style, key=None, duration=300.0):
+    return BlendTrack(path, bpm, style, key, duration)
+
+
+def test_link_goes_by_half_or_double_time_only_when_allowed():
+    dub = _track("dub", 72.0, "Electro%%Dub", "8A")
+    psy = _track("psy", 145.0, "Tek%%PsyTrance", "8A")
+    assert link(dub, psy, 6.0) is None  # same tempo only
+    found = link(dub, psy, 6.0, (1.0, 2.0, 0.5))
+    assert found.ratio == 2.0 and found.tempo_change and found.key_ok is True
+    assert round(found.gap_pct, 2) == 0.69
+    back = link(psy, dub, 6.0, (1.0, 2.0, 0.5))
+    assert back.ratio == 0.5
+    assert link(dub, _track("x", 72.5, "Electro%%Dub"), 6.0).key_ok is None  # unknown key
+
+
+def test_blocks_alternate_and_switch_by_double_time():
+    tracks = [
+        _track("dub1", 70.0, "Electro%%Dub", "8A"),
+        _track("dub2", 71.0, "Electro%%Dub", "8A"),
+        _track("dub3", 72.0, "Electro%%Dub", "9A"),
+        _track("psy1", 144.0, "Tek%%PsyTrance", "9A"),
+        _track("psy2", 145.0, "Tek%%PsyTrance", "9A"),
+        _track("dnb1", 146.0, "Electro%%Drum & Bass", "10A"),
+        _track("dub4", 73.0, "Electro%%Dub", "10A"),
+        _track("techno", 130.0, "Electro%%Techno", "8A"),  # in no group: never used
+    ]
+    blend = blend_styles(tracks, [DUB, TEK], block_length=3)
+    groups = [step.group for step in blend.steps]
+    assert groups == [0, 0, 0, 1, 1, 1, 0]
+    assert "techno" not in blend.paths
+    switch = blend.steps[3].link
+    assert switch.ratio == 2.0 and switch.key_ok is True
+    assert blend.steps[6].link.ratio == 0.5
+    assert blend.switches == 2 and blend.groups_used == {0, 1}
+
+
+def test_keys_are_preferred_not_required():
+    tracks = [
+        _track("a", 70.0, "Electro%%Dub", "8A"),
+        _track("clash", 70.5, "Electro%%Dub", "3B"),
+        _track("match", 71.5, "Electro%%Dub", "9A"),
+        _track("nokey", 70.2, "Electro%%Dub", None),
+    ]
+    blend = blend_styles(tracks, [DUB], block_length=4, start="a")
+    assert blend.paths[1] == "match"  # a compatible key beats a closer tempo
+    assert set(blend.paths) == {"a", "clash", "match", "nokey"}  # no track is refused for its key
+
+
+def test_a_block_runs_on_when_the_next_group_is_out_of_reach_and_stops_at_the_target():
+    tracks = [_track(f"dub{i}", 70.0 + i * 0.5, "Electro%%Dub") for i in range(6)]
+    tracks.append(_track("hardcore", 200.0, "Tek%%HardCore"))  # neither 1× nor 2× of ~72
+    blend = blend_styles(tracks, [DUB, {"Tek%%HardCore"}], block_length=2, target_duration_seconds=4 * 300)
+    assert len(blend.steps) == 4 and all(step.group == 0 for step in blend.steps)
+    assert blend.reached_target and blend.duration_known and blend.duration_seconds == 1200
+
+
+def test_nothing_to_blend():
+    assert blend_styles([], [DUB, TEK]).steps == ()
+    assert blend_styles([_track("psy", 145.0, "Tek%%PsyTrance")], [DUB, TEK]).steps == ()  # no opener in group 0
+    assert blend_styles([_track("dub", 70.0, "Electro%%Dub")], []).steps == ()
