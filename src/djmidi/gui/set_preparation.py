@@ -45,6 +45,7 @@ from djmidi.gui.empty_state import EmptyState
 from djmidi.gui.generate_set_dialog import GenerateSetDialog
 from djmidi.gui.help_button import help_row
 from djmidi.gui.set_order_dialog import SetOrderDialog
+from djmidi.gui.style_blend_dialog import StyleBlendDialog
 from djmidi.gui.translation import translator
 from djmidi.library import set_prep, workspace
 from djmidi.library.db import LibraryDB
@@ -80,6 +81,8 @@ def item_text(position: int, track: set_prep.SetTrack, incoming: set_prep.Transi
     details = [_format_bpm(track.bpm), track.camelot_key or ""]
     if track.energy is not None:
         details.append(f"E{track.energy}")
+    if incoming is not None and incoming.tempo_ratio != 1.0:
+        details.append("2×" if incoming.tempo_ratio > 1 else "½×")  # a half/double-time mix in
     detail = " · ".join(filter(None, details))
     marker = "⚠ " if incoming is not None and incoming.status == set_prep.STATUS_INCOMPATIBLE else ""
     return f"{marker}{position}. {track.label}" + (f"  [{detail}]" if detail else "")
@@ -265,6 +268,7 @@ class SetPreparationPanel(QWidget):
         self._previous_order: list[str] | None = None
         self.order_dialog_factory = SetOrderDialog
         self.generate_dialog_factory = GenerateSetDialog
+        self.style_blend_dialog_factory = StyleBlendDialog
 
         box = QVBoxLayout(self)
         box.addLayout(help_row(self, *help_texts.LIBRARY_SET))
@@ -316,6 +320,9 @@ class SetPreparationPanel(QWidget):
             ("generate_button", self.tr("Build a set from the library…"), self.generate_set_from_library,
              self.tr("Builds a brand-new set from every indexed track, not just this draft; replaces the draft "
                       "only if you accept it.")),
+            ("style_blend_button", self.tr("Mix styles…"), self.mix_styles,
+             self.tr("Builds a set that alternates blocks of two groups of styles (e.g. reggae / dub and tek), "
+                      "mixed by BPM, half or double time at each switch; replaces the draft only if you accept it.")),
             ("load_button", self.tr("Load playlist"), self.load_selected_playlist,
              self.tr("Replaces the draft with the playlist selected in the Playlists tab.")),
             ("save_button", self.tr("Save as playlist…"), self._on_save_clicked,
@@ -338,7 +345,7 @@ class SetPreparationPanel(QWidget):
             (self.tr("Tracks"), ("add_button", "add"), ("remove_button", "delete"), ("clear_button", "clean"),
              ("up_button", "up"), ("down_button", "down")),
             (self.tr("Order"), ("propose_button", "auto"), ("undo_order_button", "undo"),
-             ("generate_button", "smart")),
+             ("generate_button", "smart"), ("style_blend_button", "smart")),
             (self.tr("Save and export"), ("load_button", "files"), ("save_button", "save"),
              ("export_serato_button", "export"), ("export_traktor_button", "export"),
              ("export_rekordbox_button", "export")),
@@ -450,6 +457,19 @@ class SetPreparationPanel(QWidget):
             return False
         self.set_paths(dialog.tracks())
         self._status(self.tr("Built a {count}-track set from the library.").format(count=len(dialog.tracks())))
+        return True
+
+    def mix_styles(self) -> bool:
+        """Opens Mix styles: blocks of two groups of styles from the whole
+        library; replaces the draft only on accept."""
+        if not self._rows:
+            self._status(self.tr("No tracks indexed yet."))
+            return False
+        dialog = self.style_blend_dialog_factory(list(self._rows.values()), self.tolerance_spin.value(), self)
+        if dialog.exec() != QDialog.DialogCode.Accepted or not dialog.tracks():
+            return False
+        self.set_paths(dialog.tracks())
+        self._status(self.tr("Built a {count}-track style mix from the library.").format(count=len(dialog.tracks())))
         return True
 
     def _sync_from_list(self) -> None:

@@ -946,6 +946,25 @@ LIBRARY_SET: HelpEntry = (
     "music-library.md",
 )
 
+STYLE_BLEND: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "Mix styles"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "Builds a set that alternates two groups of styles from your library, for example reggae, "
+        "ragga and dub with psytrance, drum &amp; bass, tribe or hardcore.<ol>"
+        "<li>Tick the styles to <b>Start with</b> and the ones to <b>Alternate with</b> (each list "
+        "shows how many tracks have a BPM, and their BPM range).</li>"
+        "<li>Choose how many tracks per block and the target duration.</li>"
+        "<li><b>Build the mix</b>, check the preview, then <b>Use this set</b>.</li></ol>"
+        "Inside a block, each mix stays within your BPM tolerance. At a switch the BPMs may also "
+        "meet by half or double time: dub at 72 BPM into psytrance at 144, ragga at 87 into drum "
+        "&amp; bass at 174. Compatible keys are preferred, never required: the <i>Mix in</i> column "
+        "says whether the keys match, clash or are unknown. A style comes from the track's genre "
+        "category, else its genre tag.",
+    ),
+    "music-library.md",
+)
+
 MAPPING_DIFF: HelpEntry = (
     QT_TRANSLATE_NOOP("HelpTexts", "Compare mappings"),
     QT_TRANSLATE_NOOP(

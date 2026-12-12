@@ -47,7 +47,8 @@ Serato's LED feedback lights up on screen.
 Scan tens of thousands of tracks without freezing, fix tags on a whole
 selection in one step, read every key on the Camelot wheel, sort tracks into
 genre categories that follow your own folders and crates, and generate
-harmonic playlists exported to Serato crates or Traktor playlists. Serato
+harmonic playlists exported to Serato crates or Traktor playlists, or a set
+that alternates styles (reggae / dub with tek, by half or double time). Serato
 and Traktor data inside your files is never touched.
 
 → [Music Library](features/music-library.md)

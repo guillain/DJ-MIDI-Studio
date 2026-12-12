@@ -1,0 +1,81 @@
+from PySide6.QtCore import Qt
+
+from djmidi.gui.style_blend_dialog import StyleBlendDialog, default_side, style_of
+from djmidi.library.metadata import TrackMetadata
+from djmidi.library.workspace import LibraryRow
+
+
+def _row(n, bpm, category=None, genre=None, key="8A"):
+    metadata = TrackMetadata(title=f"T{n}", artist="A", genre=genre, bpm=bpm, duration=300.0)
+    return LibraryRow(n, f"/music/{n}.mp3", False, metadata, key, category)
+
+
+def test_sides_start_ticked_from_the_style_names():
+    assert default_side("Electro%%Dub") == 0 and default_side("Reggae") == 0
+    assert default_side("Tek%%RaggaTek") == 1 and default_side("Tek%%PsyTrance") == 1
+    assert default_side("Electro%%Ragga Jungle") == 1 and default_side("Electro%%Drum & Bass") == 1
+    assert default_side("Pop") is None
+    assert style_of(_row(1, 70.0, genre=" Roots ")) == "Roots"
+    assert style_of(_row(2, 70.0, category="Electro%%Dub", genre="Dub stuff")) == "Electro%%Dub"
+
+
+def test_mix_styles_builds_alternating_blocks_and_uses_the_set():
+    rows = [
+        _row(1, 70.0, "Electro%%Dub"),
+        _row(2, 71.0, "Electro%%Dub"),
+        _row(3, 142.0, "Tek%%PsyTrance"),
+        _row(4, 143.0, "Tek%%PsyTrance"),
+        _row(5, 72.0, genre="Reggae", key=None),
+        _row(6, None, "Electro%%Dub"),  # no BPM: left out
+        _row(7, 120.0, genre="Pop"),  # ticked on no side
+    ]
+    dialog = StyleBlendDialog(rows, 6.0)
+    start, other = dialog.groups()
+    assert start == {"Electro%%Dub", "Reggae"} and other == {"Tek%%PsyTrance"}
+    assert dialog.summary_label.text() == "Click Build the mix."
+    dialog.block_spin.setValue(2)
+    dialog.duration_spin.setValue(0.0)  # no limit
+    dialog.generate()
+    styles = [dialog.preview.item(row, 0).text() for row in range(dialog.preview.rowCount())]
+    assert styles[:4] == ["Dub", "Dub", "PsyTrance", "PsyTrance"] and styles[4] == "Reggae"
+    assert dialog.preview.item(2, 4).text() == "Double time, keys match"
+    assert dialog.preview.item(1, 4).text() == "Keys match"
+    assert dialog.preview.item(4, 4).text() == "Half time, key unknown"
+    assert dialog.use_button.isEnabled()
+    assert dialog.summary_label.text().startswith("5 track(s), 25:00, 2 style switch(es).")
+    assert "/music/7.mp3" not in dialog.tracks() and "/music/6.mp3" not in dialog.tracks()
+
+
+def test_a_style_on_both_sides_or_an_empty_side_is_explained():
+    dialog = StyleBlendDialog([_row(1, 70.0, "Electro%%Dub"), _row(2, 140.0, "Tek%%HardTek")], 6.0)
+    dialog.side_lists[1].item(0).setCheckState(Qt.CheckState.Checked)  # Dub on both sides
+    assert not dialog.generate_button.isEnabled()
+    assert dialog.summary_label.text() == "A style can be on one side only: Dub."
+    for row in range(dialog.side_lists[1].count()):
+        dialog.side_lists[1].item(row).setCheckState(Qt.CheckState.Unchecked)
+    assert dialog.summary_label.text() == "Tick at least one style on each side."
+    assert StyleBlendDialog([], 6.0).summary_label.text().startswith("No track has both a BPM and a genre")
+
+
+def test_the_set_panel_opens_mix_styles_and_takes_its_set():
+    from djmidi.gui.set_preparation import SetPreparationPanel
+    from djmidi.library.db import LibraryDB
+
+    db = LibraryDB(":memory:")
+    panel = SetPreparationPanel(lambda: db, list, lambda: None, lambda _text: None)
+    panel.set_rows([_row(1, 70.0, "Electro%%Dub"), _row(2, 140.0, "Tek%%PsyTrance")])
+
+    class Accepting:
+        def __init__(self, rows, tolerance, parent):
+            self.rows, self.tolerance = rows, tolerance
+
+        def exec(self):
+            return StyleBlendDialog.DialogCode.Accepted
+
+        def tracks(self):
+            return ["/music/1.mp3", "/music/2.mp3"]
+
+    panel.style_blend_dialog_factory = Accepting
+    assert panel.mix_styles()
+    assert [track.path for track in panel.tracks] == ["/music/1.mp3", "/music/2.mp3"]
+    assert panel.transitions[0].tempo_ratio == 2.0 and panel.transitions[0].status == "ok"

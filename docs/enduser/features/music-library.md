@@ -26,6 +26,7 @@
 - [Playlists](#playlists)
 - [Smart playlists](#smart-playlists)
 - [Prepare a set](#prepare-a-set)
+  - [Mix styles](#mix-styles)
 - [Import and export with DJ software](#import-and-export-with-dj-software)
 - [Copy a playlist to a drive](#copy-a-playlist-to-a-drive)
 - [Repair Serato and Traktor playlists](#repair-serato-and-traktor-playlists)
@@ -567,7 +568,7 @@ Each transition is checked with the same rules as the automatic playlists:
 
 | Look | Meaning |
 | --- | --- |
-| Red segment on the curve, `⚠` and red text in the list | The BPM jumps past your tolerance (`BPM tolerance ±`, 6 % by default), or the keys clash on the Camelot wheel. Hover the track for the reason |
+| Red segment on the curve, `⚠` and red text in the list | The BPM jumps past your tolerance (`BPM tolerance ±`, 6 % by default) and isn't half or double time either, or the keys clash on the Camelot wheel. Hover the track for the reason |
 | Dashed grey segment | A BPM or key is missing, so it can't be checked |
 | Blue segment | Compatible |
 
@@ -593,6 +594,31 @@ key-compatible neighbours) when the slowest one leads nowhere, so a lone
 outlier in your collection can't cut the set down to one track. This
 replaces the whole draft, so there's no `Back to my order` afterwards —
 cancel the dialog instead if you don't like the preview.
+
+### Mix styles
+
+Love blending reggae, ragga or dub with psytrance, drum & bass, tribe or
+hardcore? `Mix styles…` builds a set that alternates blocks of two groups
+of styles from your whole library:
+
+1. Tick the styles to **Start with** (reggae, ragga, dub… are ticked for
+   you) and the ones to **Alternate with** (tek, psy, drum & bass, hardcore…).
+   Each line shows how many tracks have a BPM and their BPM range. A style
+   is the track's [genre category](#genre-categories), else its genre tag.
+2. Choose how many tracks per block (3 by default) and the target duration.
+3. `Build the mix` previews the set: style, track, BPM, key, and how each
+   track comes in (**Mix in**). `Use this set` replaces the draft with it.
+
+Inside a block, each mix stays within your `BPM tolerance ±`. At a switch,
+the BPMs may also meet by **half or double time**: dub at 72 BPM goes into
+psytrance at 144, ragga at 87 into drum & bass at 174. Keys are preferred,
+never required: a matching key wins over a closer BPM, and **Mix in** says
+when the keys clash or are unknown. A block runs longer when the other side
+is out of reach for now, and shorter when its own side runs out.
+
+The set list checks half and double time too: a 72 → 144 mix is compatible
+(blue), marked `2×` (or `½×` the other way), and its tooltip says
+*Half/double-time mix*.
 
 The draft is remembered with the library index until you change it.
 
