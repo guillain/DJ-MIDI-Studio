@@ -47,6 +47,11 @@ and stays responsive while it works.
 1. `Add folder…` and pick one or more music folders.
 2. Click `Scan & read tags`. A progress bar runs; the window stays usable.
 
+Until the first tracks are in, the tab shows only what works: `Add folder…`
+and the **History** panel (it reads your DJ software's history). The
+filters, the player and the Track, Playlists and Set panels appear with the
+tracks.
+
 Later scans only re-read files that changed. A file that disappears, for
 example on an unplugged drive, is greyed out as *missing* instead of being
 forgotten. MP3, WAV, AIFF, FLAC, M4A, OGG and AAC files are indexed.

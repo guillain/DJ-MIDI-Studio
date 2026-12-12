@@ -485,7 +485,8 @@ def test_i_listen_shows_only_the_listener_panel_and_plays_the_mix(tmp_path):
         panel.pump()
         assert backend.devices["Speakers"].written  # the mix reaches the speakers
         dialog.host_radio.setChecked(True)  # back to DJ: listening stops
-        assert not panel.running and clients[0].closed and dialog.start_button.isVisible()
+        assert not panel.running and clients[0].closed
+        assert dialog.next_step_button.isVisible() and dialog.next_step_button.text() == "Start"  # one Start: the step card's
     finally:
         dialog.close()
 
@@ -553,3 +554,18 @@ def test_a_third_dj_gets_a_strip_and_the_mixer_follows_them(tmp_path):
         assert not panel.slot_frames["x1"].isVisible()
     finally:
         panel.close()
+
+
+def test_simple_mode_hides_the_port_and_names_the_controller_button(tmp_path):
+    """Simple-mode audit: the port only changes on both sides (Expert); the console's mapping button says what it does."""
+    from djmidi.gui import simple_mode
+
+    dialog = _dialog(tmp_path, [])
+    assert not dialog._form.isRowVisible(dialog.port_spin)
+    assert dialog.sound_panel.midi_button.text() == "Use my controller"
+    simple_mode.apply(True)
+    try:
+        assert dialog._form.isRowVisible(dialog.port_spin)
+    finally:
+        simple_mode.apply(False)
+    dialog.close()

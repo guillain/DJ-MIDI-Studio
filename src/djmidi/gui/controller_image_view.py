@@ -36,7 +36,7 @@ from PySide6.QtWidgets import (
 
 from djmidi import catalog
 from djmidi.catalog.profile import USER_PLUGIN_PREFIX
-from djmidi.gui import help_texts
+from djmidi.gui import help_texts, simple_mode
 from djmidi.gui import layout as layout_mod
 from djmidi.gui.action_groups import FlowLayout
 from djmidi.gui.geometry import CONTROL_GEOMETRY
@@ -230,6 +230,7 @@ class ControllerImageView(QWidget):
         # and only makes sense while a clickable overlay is even showing.
         # Starts on a hidden tab: scan ports when first shown (issue #264).
         self._live_send = LiveSendControl(defer_port_scan=True)
+        simple_mode.expert_only(self._live_send)  # an output port to pick: Expert mode only
 
         # The toolbar wraps onto more lines when the window is narrow (or the
         # labels long, in French or German) instead of hiding its end behind
@@ -327,7 +328,8 @@ class ControllerImageView(QWidget):
 
     def _load(self, name: str) -> None:
         definition = catalog._registry._REGISTRY.get(name)
-        self._place_button.setEnabled(
+        # only your own profiles get placed by hand: hidden rather than greyed out for the others
+        self._place_button.setVisible(
             definition is not None and (definition.plugin_id or "").startswith(USER_PLUGIN_PREFIX)
         )
         documentation = documentation_for_controller(name)

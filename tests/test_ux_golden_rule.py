@@ -188,6 +188,21 @@ def test_folders_fold_into_one_line_once_the_library_has_tracks(monkeypatch):
     assert not view._folders_body.isHidden()
 
 
+def test_an_empty_library_shows_add_folder_alone(monkeypatch):
+    from djmidi.gui.music_library_view import MusicLibraryView
+
+    view = MusicLibraryView()
+    view._update_first_steps()
+    tabs = view.side_tabs
+    assert view._filters_widget.isHidden() and view.audio_preview.isHidden()  # nothing to filter or play yet
+    assert not any(tabs.isTabVisible(t) for t in (view._track_tab, view._playlists_tab, view._set_tab))
+    assert tabs.currentIndex() == view._history_tab  # the DJ software's history works without tracks
+    monkeypatch.setattr(view.table_model, "rowCount", lambda *_a: 3)
+    view._update_first_steps()
+    assert not view._filters_widget.isHidden() and tabs.isTabVisible(view._track_tab)
+    assert tabs.currentIndex() == view._track_tab
+
+
 def test_an_empty_set_says_how_to_fill_it():
     from djmidi.gui.music_library_view import MusicLibraryView
     from djmidi.gui.set_preparation import SetPreparationPanel

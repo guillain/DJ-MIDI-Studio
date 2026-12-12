@@ -311,7 +311,7 @@ MAPPING_VIEWS: HelpEntry = (
         "Tick the layers to show: <b>Controller</b> (the real photo), <b>MIDI</b> (the "
         "photo with its MIDI information, shown alone) and <b>Layout</b> (the app's "
         "markers), on controllers with a measured layout. Selecting anything highlights it in every view; clicking a control "
-        "jumps to its raw entry. With <b>Live send</b> on, clicking a control also sends "
+        "jumps to its raw entry. In Expert mode, with <b>Live send</b> on, clicking a control also sends "
         "its MIDI message to the chosen output (<b>⟳</b> refreshes the ports).",
     ),
     "mapping-editor.md",
@@ -401,7 +401,7 @@ CONTROLLER_IMAGES: HelpEntry = (
         "<li><b>Layout</b>: a marker on every modeled control, at its true position "
         "(measured on the Controller photo, so greyed out over the MIDI one). With the "
         "Live Monitor running, a marker flashes when you hit that control.</li>"
-        "<li><b>Live send</b> sends a clicked control's MIDI message to the chosen output.</li>"
+        "<li>In Expert mode, <b>Live send</b> sends a clicked control's MIDI message to the chosen output.</li>"
         "</ul>",
     ),
     "controller-images.md",
@@ -528,8 +528,8 @@ REMOTE_MIX: HelpEntry = (
         "and types the control room's address to hear the official mix and see the tracklist. Up to four DJs can join the host: "
         "one strip each, with its crossfader side (A, B or Thru); <b>Cue</b> hears a DJ in your headphones before "
         "bringing them in, and the host can <b>Mute</b> a DJ for everyone. The console also has a <b>Gain</b> per "
-        "strip, a <b>Master</b> level, a beat-synced <b>Delay</b> and a <b>Reverb</b> on the official mix; <b>MIDI</b> "
-        "mode: click any knob or button (Cue, Mute, crossfader side), then move or press your controller; "
+        "strip, a <b>Master</b> level, a beat-synced <b>Delay</b> and a <b>Reverb</b> on the official mix; <b>Use my controller</b>: "
+        "click any knob or button (Cue, Mute, crossfader side), then move or press your controller; "
         "<b>Export my mapping…</b> shares it with the other DJ. <b>Signals</b> show big on the other DJs' "
         "screens (the next track, a drop on the next phrase, your turn); <b>Learn a pad</b> to send one "
         "from your controller. <b>Hold to talk</b> sends your microphone to the other DJs' headphones, never into the mix. The <b>Tracklist</b> lists every DJ's tracks, read from their Serato or "

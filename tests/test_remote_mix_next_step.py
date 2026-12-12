@@ -55,8 +55,10 @@ def test_the_banner_walks_the_host_through_and_its_button_does_the_step(tmp_path
     )
     try:
         assert dialog.next_step.key == "start" and dialog.next_step_number.text() == "Step 1 of 4"
+        assert dialog.start_button.isHidden()  # one Start on screen: the step card's
         dialog.next_step_button.click()
         assert dialog.running and dialog.next_step.key == "give_address"
+        assert not dialog.start_button.isHidden()  # back as Stop
         dialog.next_step_button.click()
         assert QGuiApplication.clipboard().text() == "10.147.17.5"
         sessions[0].peer = ("10.147.17.9", 50000)
