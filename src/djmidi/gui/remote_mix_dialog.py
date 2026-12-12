@@ -411,6 +411,8 @@ class RemoteMixDialog(QDialog):
     def _show_next_step(self) -> None:
         step = self.next_step = next_step.next_step(self._state())
         self.next_step_frame.setVisible(step is not None)
+        # One Start on screen: while the step card offers it, the row's own button steps aside.
+        self.start_button.setVisible(not self.listen_radio.isChecked() and (step is None or step.action != "start"))
         if step is None:
             return
         texts = {

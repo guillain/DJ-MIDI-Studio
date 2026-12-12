@@ -485,7 +485,8 @@ def test_i_listen_shows_only_the_listener_panel_and_plays_the_mix(tmp_path):
         panel.pump()
         assert backend.devices["Speakers"].written  # the mix reaches the speakers
         dialog.host_radio.setChecked(True)  # back to DJ: listening stops
-        assert not panel.running and clients[0].closed and dialog.start_button.isVisible()
+        assert not panel.running and clients[0].closed
+        assert dialog.next_step_button.isVisible() and dialog.next_step_button.text() == "Start"  # one Start: the step card's
     finally:
         dialog.close()
 
