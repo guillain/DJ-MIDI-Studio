@@ -79,3 +79,33 @@ def test_the_set_panel_opens_mix_styles_and_takes_its_set():
     assert panel.mix_styles()
     assert [track.path for track in panel.tracks] == ["/music/1.mp3", "/music/2.mp3"]
     assert panel.transitions[0].tempo_ratio == 2.0 and panel.transitions[0].status == "ok"
+
+
+class _Settings(dict):
+    def value(self, key, default=None):
+        return self.get(key, default)
+
+    def setValue(self, key, value):
+        self[key] = value
+
+
+def test_ticked_sides_block_and_duration_are_remembered():
+    rows = [_row(1, 70.0, "Electro%%Dub"), _row(2, 72.0, genre="Reggae"), _row(3, 140.0, "Tek%%HardTek")]
+    settings = _Settings()
+    first = StyleBlendDialog(rows, 6.0, settings=settings)
+    reggae = next(
+        first.side_lists[0].item(row)
+        for row in range(first.side_lists[0].count())
+        if first.side_lists[0].item(row).data(Qt.ItemDataRole.UserRole) == "Reggae"
+    )
+    reggae.setCheckState(Qt.CheckState.Unchecked)
+    first.block_spin.setValue(4)
+    first.duration_spin.setValue(120.0)
+    first.generate()
+    again = StyleBlendDialog(rows, 6.0, settings=settings)
+    assert again.groups() == [{"Electro%%Dub"}, {"Tek%%HardTek"}]
+    assert again.block_spin.value() == 4 and again.duration_spin.value() == 120.0
+    assert again.summary_label.text() == "Click Build the mix."
+    # A remembered side whose styles are all gone falls back to the defaults.
+    fresh = StyleBlendDialog([_row(4, 72.0, genre="Reggae"), rows[2]], 6.0, settings=settings)
+    assert fresh.groups() == [{"Reggae"}, {"Tek%%HardTek"}]

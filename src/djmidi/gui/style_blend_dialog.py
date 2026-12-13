@@ -5,10 +5,12 @@ with compatible keys preferred. Previewed before it replaces the draft."""
 
 from __future__ import annotations
 
+import json
 import re
 from collections.abc import Sequence
+from typing import Any
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QCoreApplication, QSettings, Qt
 from PySide6.QtWidgets import (
     QDialog,
     QDialogButtonBox,
@@ -44,6 +46,34 @@ STYLE_ROLE = Qt.ItemDataRole.UserRole
 # the DJ re-ticks freely.
 _ROOTS = re.compile(r"reggae|ragga|dub|roots|dancehall|ska", re.IGNORECASE)
 _TEK = re.compile(r"tek|psy|trance|drum|bass|dnb|jungle|tribe|core|hard", re.IGNORECASE)
+# Remembered between uses: the ticked styles of each side, block length, duration.
+_SIDES_KEY = "style_blend/sides"
+_BLOCK_KEY = "style_blend/block"
+_MINUTES_KEY = "style_blend/minutes"
+
+
+def app_settings() -> QSettings | None:
+    """The real app's settings; None in tests and screenshot helpers."""
+    if QCoreApplication.applicationName() != "DJ MIDI Studio":
+        return None
+    return QSettings("DJ MIDI Studio", "DJ MIDI Studio")
+
+
+def _saved_sides(settings: Any) -> list[set[str]] | None:
+    try:
+        sides = json.loads(str(settings.value(_SIDES_KEY, "") or ""))
+    except ValueError:
+        return None
+    if not isinstance(sides, list) or len(sides) != 2 or not all(isinstance(side, list) for side in sides):
+        return None
+    return [{str(style) for style in side} for side in sides]
+
+
+def _saved_number(settings: Any, key: str) -> float | None:
+    try:
+        return float(settings.value(key))
+    except (TypeError, ValueError):
+        return None
 
 
 def style_of(row: LibraryRow) -> str | None:
@@ -69,9 +99,18 @@ def default_side(style: str) -> int | None:
 
 
 class StyleBlendDialog(QDialog):
-    def __init__(self, rows: Sequence[LibraryRow], tolerance: float, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        rows: Sequence[LibraryRow],
+        tolerance: float,
+        parent: QWidget | None = None,
+        settings: Any = None,
+    ) -> None:
+        """`settings` is QSettings-like (`value`/`setValue`); None = the app's
+        own in the real app, nothing remembered in tests."""
         super().__init__(parent)
         self.setWindowTitle(self.tr("Mix styles"))
+        self._settings = settings if settings is not None else app_settings()
         self._tolerance = tolerance
         self._tracks: list[style_blend.BlendTrack] = []
         self._rows = {row.path: row for row in rows}
@@ -115,6 +154,15 @@ class StyleBlendDialog(QDialog):
             QVBoxLayout(box).addWidget(listing)
             boxes.append(box)
         sides = ResponsiveRow([(box, 1) for box in boxes])
+        saved = _saved_sides(self._settings) if self._settings is not None else None
+        if saved and all(saved[side] & set(counts) for side in (0, 1)):
+            for side, listing in enumerate(self.side_lists):
+                listing.blockSignals(True)
+                for row in range(listing.count()):
+                    item = listing.item(row)
+                    ticked = item.data(STYLE_ROLE) in saved[side]
+                    item.setCheckState(Qt.CheckState.Checked if ticked else Qt.CheckState.Unchecked)
+                listing.blockSignals(False)
 
         self.block_spin = QSpinBox()
         self.block_spin.setRange(1, 12)
@@ -126,6 +174,13 @@ class StyleBlendDialog(QDialog):
         self.duration_spin.setValue(90.0)
         self.duration_spin.setSuffix(self.tr(" min"))
         self.duration_spin.setSpecialValueText(self.tr("No limit"))
+        if self._settings is not None:
+            block = _saved_number(self._settings, _BLOCK_KEY)
+            minutes = _saved_number(self._settings, _MINUTES_KEY)
+            if block is not None:
+                self.block_spin.setValue(int(block))
+            if minutes is not None:
+                self.duration_spin.setValue(minutes)
         options = QHBoxLayout()
         options.addWidget(QLabel(self.tr("Blocks of")))
         options.addWidget(self.block_spin)
@@ -206,6 +261,7 @@ class StyleBlendDialog(QDialog):
 
     def generate(self) -> None:
         minutes = self.duration_spin.value()
+        self._remember()
         self.blend = style_blend.blend_styles(
             self._tracks,
             self.groups(),
@@ -224,6 +280,13 @@ class StyleBlendDialog(QDialog):
             for column, text in enumerate(cells):
                 self.preview.setItem(row, column, QTableWidgetItem(text))
         self._summarise()
+
+    def _remember(self) -> None:
+        if self._settings is None:
+            return
+        self._settings.setValue(_SIDES_KEY, json.dumps([sorted(side) for side in self.groups()]))
+        self._settings.setValue(_BLOCK_KEY, self.block_spin.value())
+        self._settings.setValue(_MINUTES_KEY, self.duration_spin.value())
 
     def _mix_in(self, step: style_blend.BlendStep) -> str:
         found = step.link
