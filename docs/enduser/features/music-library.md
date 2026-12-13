@@ -609,6 +609,9 @@ of styles from your whole library:
 3. `Build the mix` previews the set: style, track, BPM, key, and how each
    track comes in (**Mix in**). `Use this set` replaces the draft with it.
 
+Your ticks, the block length and the duration are remembered for the next
+time (as long as one ticked style of each side is still in your library).
+
 Inside a block, each mix stays within your `BPM tolerance ±`. At a switch,
 the BPMs may also meet by **half or double time**: dub at 72 BPM goes into
 psytrance at 144, ragga at 87 into drum & bass at 174. Keys are preferred,
