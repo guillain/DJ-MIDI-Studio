@@ -763,13 +763,15 @@ headphones), or point at a file outside your indexed folders — for example
 a session recorded on another computer. Only played rows count: a track
 that was only ever loaded still counts as never played.
 
-**Tracks you play from elsewhere.** When played tracks live in folders the
-library doesn't scan (for example `~/Music/zic Bass` beside
-`~/Music/Electro`), the panel says how many and from which folders, with
-`Add these folders and scan`: one click adds them as music folders and scans
-them, so `Mix styles…` and set preparation can use those tracks too. A
-folder beside a music folder is offered whole; any other track, its own
-folder. No file is touched.
+**Tracks you play from elsewhere.** A few seconds after the app starts, it
+reads your DJ history in the background (read-only). When played tracks live
+in folders the library doesn't scan (for example `~/Music/Reggae` beside
+`~/Music/Electro`), a line at the top of the `Music` tab says how many and
+from which folders, with `Add folders…`: tick the folders to add (those
+beside a music folder are ticked for you, others such as a samples folder are
+not), then `Add and scan`. Folders left unticked aren't offered again. Then
+`Mix styles…` and set preparation can use those tracks too. No file is
+touched.
 
 rekordbox sessions (`HISTORY 001`, …) are the ones a CDJ/XDJ player recorded on
 the USB stick (in `export.pdb`, else in a OneLibrary `exportLibrary.db`). rekordbox stores no play time or deck there, so those columns stay

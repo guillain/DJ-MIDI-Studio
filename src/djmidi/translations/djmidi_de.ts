@@ -8726,6 +8726,14 @@ Ausgewählte Zeilen in der Controller-Einrichtung: {selected}</translation>
         <translation>Ordner hinzufügen oder neu scannen, Duplikate finden, den Zustand der Bibliothek prüfen…</translation>
     </message>
     <message>
+        <source>Add folders…</source>
+        <translation>Ordner hinzufügen…</translation>
+    </message>
+    <message>
+        <source>Pick the folders you play from to add to the library, then scan them. No file is touched.</source>
+        <translation>Wählen Sie die Ordner, aus denen Sie spielen, für die Bibliothek aus und scannen Sie sie. Keine Datei wird verändert.</translation>
+    </message>
+    <message>
         <source>Folders this app indexes. Scanning never modifies your files.</source>
         <translation>Ordner, die diese App indiziert. Scannen ändert Ihre Dateien nie.</translation>
     </message>
@@ -9204,14 +9212,6 @@ Ausgewählte Zeilen in der Controller-Einrichtung: {selected}</translation>
     <message>
         <source>No history loaded.</source>
         <translation>Kein Verlauf geladen.</translation>
-    </message>
-    <message>
-        <source>Add these folders and scan</source>
-        <translation>Diese Ordner hinzufügen und scannen</translation>
-    </message>
-    <message>
-        <source>Adds the folders you play from to the library, then scans them. No file is touched.</source>
-        <translation>Fügt die Ordner, aus denen Sie spielen, der Bibliothek hinzu und scannt sie. Keine Datei wird verändert.</translation>
     </message>
     <message>
         <source>When</source>
@@ -10236,6 +10236,34 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>You played {count} track(s) from folder(s) the library doesn&apos;t scan: {folders}.</source>
         <translation>Sie haben {count} Track(s) aus Ordner(n) gespielt, die die Bibliothek nicht scannt: {folders}.</translation>
+    </message>
+    <message>
+        <source> and {more} more</source>
+        <translation> und {more} weitere</translation>
+    </message>
+    <message>
+        <source>Add folders</source>
+        <translation>Ordner hinzufügen</translation>
+    </message>
+    <message>
+        <source>Tracks you played are in these folders, which the library doesn&apos;t scan. Tick the ones to add:</source>
+        <translation>Von Ihnen gespielte Tracks liegen in diesen Ordnern, die die Bibliothek nicht scannt. Haken Sie die hinzuzufügenden an:</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation>Ordner</translation>
+    </message>
+    <message>
+        <source>Tracks played</source>
+        <translation>Gespielte Tracks</translation>
+    </message>
+    <message>
+        <source>Folders left unticked won&apos;t be offered again. No file is touched.</source>
+        <translation>Nicht angehakte Ordner werden nicht erneut angeboten. Keine Datei wird verändert.</translation>
+    </message>
+    <message>
+        <source>Add and scan</source>
+        <translation>Hinzufügen und scannen</translation>
     </message>
     <message>
         <source>No history found in the chosen folder(s).</source>

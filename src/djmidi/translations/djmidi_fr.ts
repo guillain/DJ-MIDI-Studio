@@ -8726,6 +8726,14 @@ Lignes sélectionnées dans Configuration du contrôleur : {selected}</translati
         <translation>Ajouter ou rescanner des dossiers, trouver les doublons, vérifier la santé de la bibliothèque…</translation>
     </message>
     <message>
+        <source>Add folders…</source>
+        <translation>Ajouter des dossiers…</translation>
+    </message>
+    <message>
+        <source>Pick the folders you play from to add to the library, then scan them. No file is touched.</source>
+        <translation>Choisissez les dossiers d&apos;où vous jouez à ajouter à la bibliothèque, puis scannez-les. Aucun fichier n&apos;est modifié.</translation>
+    </message>
+    <message>
         <source>Folders this app indexes. Scanning never modifies your files.</source>
         <translation>Dossiers indexés par cette application. Le scan ne modifie jamais vos fichiers.</translation>
     </message>
@@ -9204,14 +9212,6 @@ Lignes sélectionnées dans Configuration du contrôleur : {selected}</translati
     <message>
         <source>No history loaded.</source>
         <translation>Aucun historique chargé.</translation>
-    </message>
-    <message>
-        <source>Add these folders and scan</source>
-        <translation>Ajouter ces dossiers et scanner</translation>
-    </message>
-    <message>
-        <source>Adds the folders you play from to the library, then scans them. No file is touched.</source>
-        <translation>Ajoute à la bibliothèque les dossiers d&apos;où viennent vos morceaux joués, puis les scanne. Aucun fichier n&apos;est modifié.</translation>
     </message>
     <message>
         <source>When</source>
@@ -10236,6 +10236,34 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>You played {count} track(s) from folder(s) the library doesn&apos;t scan: {folders}.</source>
         <translation>Vous avez joué {count} morceau(x) venant de dossier(s) que la bibliothèque ne scanne pas : {folders}.</translation>
+    </message>
+    <message>
+        <source> and {more} more</source>
+        <translation> et {more} autre(s)</translation>
+    </message>
+    <message>
+        <source>Add folders</source>
+        <translation>Ajouter des dossiers</translation>
+    </message>
+    <message>
+        <source>Tracks you played are in these folders, which the library doesn&apos;t scan. Tick the ones to add:</source>
+        <translation>Des morceaux que vous avez joués se trouvent dans ces dossiers, que la bibliothèque ne scanne pas. Cochez ceux à ajouter :</translation>
+    </message>
+    <message>
+        <source>Folder</source>
+        <translation>Dossier</translation>
+    </message>
+    <message>
+        <source>Tracks played</source>
+        <translation>Morceaux joués</translation>
+    </message>
+    <message>
+        <source>Folders left unticked won&apos;t be offered again. No file is touched.</source>
+        <translation>Les dossiers laissés décochés ne seront plus proposés. Aucun fichier n&apos;est modifié.</translation>
+    </message>
+    <message>
+        <source>Add and scan</source>
+        <translation>Ajouter et scanner</translation>
     </message>
     <message>
         <source>No history found in the chosen folder(s).</source>
