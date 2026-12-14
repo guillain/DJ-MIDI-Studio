@@ -132,6 +132,7 @@ from djmidi.gui.main_window_parts._shared import (  # noqa: F401 -- re-exported
     _RECENT_SETTINGS_KEY,
     _REFERENCE_LINKS,
     _SEVERITY_COLORS,
+    _STARTUP_HISTORY_CHECK_DELAY_MS,
     _STARTUP_LIBRARY_SUGGEST_DELAY_MS,
     _STARTUP_SYNC_DELAY_MS,
     _STARTUP_UPDATE_CHECK_DELAY_MS,
@@ -614,6 +615,8 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             # Controller-triggered macros (issue #252) need the inputs open.
             QTimer.singleShot(0, self._ensure_macro_triggers_listening)
             QTimer.singleShot(_STARTUP_LIBRARY_SUGGEST_DELAY_MS, self._suggest_library_profiles)
+            # The Music tab notices played tracks outside its folders by itself.
+            QTimer.singleShot(_STARTUP_HISTORY_CHECK_DELAY_MS, self._check_played_folders)
         self._update_checker = UpdateChecker(self)
         self._update_checker.finished.connect(self._on_update_check_finished)
         self.whats_new_dialog_factory = WhatsNewDialog
@@ -2927,6 +2930,14 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         settings = self._layout_settings()
         if settings is not None:
             settings.setValue(_DISMISSED_LIBRARY_PROFILES_KEY, sorted(dismissed))
+
+    def _check_played_folders(self) -> None:
+        """Reads the DJ history in the background once the library exists
+        (never creates the library on its own)."""
+        from djmidi.library.db import default_library_db_path
+
+        if default_library_db_path().exists():
+            self.music_library_view.check_history_in_background()
 
     def _suggest_library_profiles(self, ports: list[str] | None = None, ask=None) -> list[str]:
         """At launch: a connected controller with an uninstalled library

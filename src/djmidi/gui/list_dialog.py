@@ -53,6 +53,7 @@ class ListDialog(QDialog):
         check_text: str = "",
         checked: bool = False,
         checkable: Sequence[bool] | None = None,
+        ticked: Sequence[bool] | None = None,
     ) -> None:
         super().__init__(parent)
         self.setWindowTitle(title)
@@ -82,7 +83,8 @@ class ListDialog(QDialog):
                 item.setToolTip(column, str(tip))
             if self._checkable[index]:
                 item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
-                item.setCheckState(0, Qt.CheckState.Checked)
+                start = ticked is None or ticked[index]
+                item.setCheckState(0, Qt.CheckState.Checked if start else Qt.CheckState.Unchecked)
             else:
                 item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsUserCheckable)
             self.table.addTopLevelItem(item)
@@ -123,6 +125,7 @@ class ListDialog(QDialog):
         if any(self._checkable):
             # Nothing ticked, nothing to do: the action waits for a tick.
             self.table.itemChanged.connect(lambda *_: self._update_accept())
+            self._update_accept()
 
         fit_to_screen(self, 1200, 640)
         keep_wrapped_text_visible(self)
@@ -175,10 +178,12 @@ def pick_rows(
     checkable: Sequence[bool],
     note: str = "",
     accept_text: str = "OK",
+    ticked: Sequence[bool] | None = None,
 ) -> list[int] | None:
     """Like `confirm_list`, with a tick box on each `checkable` row (all
-    ticked to start): the indexes left ticked, or None when cancelled."""
-    dialog = ListDialog(title, message, headers, rows, note, accept_text, parent, checkable=checkable)
+    ticked to start, or as `ticked` says): the indexes left ticked, or None
+    when cancelled."""
+    dialog = ListDialog(title, message, headers, rows, note, accept_text, parent, checkable=checkable, ticked=ticked)
     accepted = dialog.exec() == QDialog.DialogCode.Accepted
     ticked = dialog.ticked_rows()
     dialog.deleteLater()

@@ -1118,6 +1118,7 @@ class MusicLibraryView(QWidget):
         self.dj_running: Callable[[], list[str]] = dj_playlists.running_processes
         self._db_path = db_path
         self._executor: ThreadPoolExecutor | None = None
+        self.pick_rows = pick_rows  # tests answer the folder question
         self.smart_export_dialog_factory = SmartExportDialog
         self._analysis_future: Future | None = None
         self._db: LibraryDB | None = None
@@ -1216,6 +1217,23 @@ class MusicLibraryView(QWidget):
         self._folders_summary_row.setLayout(summary_row)
 
         box.addWidget(self._folders_summary_row)
+        # Played tracks no music folder covers: the app notices (from the DJ
+        # software's history), the DJ picks which folders to add.
+        played_row = QHBoxLayout()
+        played_row.setContentsMargins(0, 0, 0, 0)
+        self.outside_label = QLabel()
+        self.outside_label.setWordWrap(True)
+        played_row.addWidget(self.outside_label, 1)
+        self.add_outside_button = QPushButton(self.tr("Add folders…"))
+        self.add_outside_button.setToolTip(
+            self.tr("Pick the folders you play from to add to the library, then scan them. No file is touched.")
+        )
+        self.add_outside_button.clicked.connect(self.add_played_folders)
+        played_row.addWidget(self.add_outside_button)
+        self._played_folders_row = QWidget()
+        self._played_folders_row.setLayout(played_row)
+        self._played_folders_row.hide()
+        box.addWidget(self._played_folders_row)
         self._folders_body = QWidget()
         body = QVBoxLayout(self._folders_body)
         body.setContentsMargins(0, 0, 0, 0)
@@ -1786,18 +1804,6 @@ class MusicLibraryView(QWidget):
         self.history_summary = QLabel(self.tr("No history loaded."))
         self.history_summary.setWordWrap(True)
         box.addWidget(self.history_summary)
-        # Played tracks no music folder covers (the app notices, the DJ adds).
-        self.outside_label = QLabel()
-        self.outside_label.setWordWrap(True)
-        self.outside_label.hide()
-        box.addWidget(self.outside_label)
-        self.add_outside_button = QPushButton(self.tr("Add these folders and scan"))
-        self.add_outside_button.setToolTip(
-            self.tr("Adds the folders you play from to the library, then scans them. No file is touched.")
-        )
-        self.add_outside_button.clicked.connect(self.add_played_folders)
-        self.add_outside_button.hide()
-        box.addWidget(self.add_outside_button)
         self.history_tree = QTreeWidget()
         self.history_tree.setHeaderLabels([self.tr("When"), self.tr("Track"), self.tr("Deck")])
         self.history_tree.itemDoubleClicked.connect(self._on_history_item_activated)
@@ -4240,6 +4246,11 @@ class MusicLibraryView(QWidget):
         except OSError as exc:
             QMessageBox.warning(self, self.tr("History"), self.tr("Could not read the history.") + f"\n\n{exc}")
             return 0
+        self._show_history(sessions)
+        self.side_tabs.setCurrentIndex(self._history_tab)
+        return len(sessions)
+
+    def _show_history(self, sessions: list[history.HistorySession]) -> None:
         self._history_sessions = sessions
         # Issue #259: remember the play counts for smart playlists' "not
         # played for" rule (this app's index only; history stays read-only).
@@ -4249,8 +4260,6 @@ class MusicLibraryView(QWidget):
             self.refresh_smart_playlists()
         self._fill_history_tree()
         self._update_history_summary()
-        self.side_tabs.setCurrentIndex(self._history_tab)
-        return len(sessions)
 
     def _on_load_history_clicked(self) -> None:
         dirs = history.default_history_dirs()
@@ -4309,35 +4318,95 @@ class MusicLibraryView(QWidget):
         paths = [row.path for row in self.table_model.rows() if not row.missing]
         return history.never_played(paths, self._history_sessions)
 
+    _DISMISSED_FOLDERS_KEY = "played_folders_dismissed"
+
     def played_folders(self) -> list[tuple[str, int]]:
-        """Folders holding played tracks that no music folder covers."""
+        """Folders holding played tracks that no music folder covers, minus
+        the ones the DJ left unticked before."""
         if not self._history_sessions:
             return []
-        return history.played_outside(self._history_sessions, [root.path for root in self.db.list_roots()])
+        dismissed = set(self.db.get_setting(self._DISMISSED_FOLDERS_KEY, []) or [])
+        found = history.played_outside(self._history_sessions, [root.path for root in self.db.list_roots()])
+        return [(folder, count) for folder, count in found if folder not in dismissed]
+
+    def _beside_library(self, folder: str) -> bool:
+        parents = {Path(root.path).parent for root in self.db.list_roots()}
+        return Path(folder).parent in parents
 
     def _update_played_folders(self) -> None:
         folders = self.played_folders()
         if folders:
+            shown = ", ".join(f"{Path(folder).name} ({count})" for folder, count in folders[:3])
+            more = len(folders) - 3
             self.outside_label.setText(
                 self.tr("You played {count} track(s) from folder(s) the library doesn't scan: {folders}.").format(
                     count=sum(count for _folder, count in folders),
-                    folders=", ".join(f"{Path(folder).name} ({count})" for folder, count in folders),
+                    folders=shown + (self.tr(" and {more} more").format(more=more) if more > 0 else ""),
                 )
             )
-            self.outside_label.setToolTip("\n".join(folder for folder, _count in folders))
-        self.outside_label.setVisible(bool(folders))
-        self.add_outside_button.setVisible(bool(folders))
+        self._played_folders_row.setVisible(bool(folders))
 
     def add_played_folders(self) -> int:
-        """Adds every folder of `played_folders` and scans; returns how many."""
+        """Asks which of `played_folders` to add (those beside a music folder
+        ticked), adds and scans them; unticked ones aren't offered again.
+        Returns how many were added."""
         folders = self.played_folders()
-        for folder, _count in folders:
+        if not folders:
+            return 0
+        ticked = self.pick_rows(
+            self,
+            self.tr("Add folders"),
+            self.tr("Tracks you played are in these folders, which the library doesn't scan. Tick the ones to add:"),
+            [self.tr("Folder"), self.tr("Tracks played")],
+            [(folder, str(count)) for folder, count in folders],
+            [True] * len(folders),
+            note=self.tr("Folders left unticked won't be offered again. No file is touched."),
+            accept_text=self.tr("Add and scan"),
+            ticked=[self._beside_library(folder) for folder, _count in folders],
+        )
+        if ticked is None:
+            return 0
+        chosen = [folders[index][0] for index in ticked]
+        left = [folder for folder, _count in folders if folder not in chosen]
+        dismissed = list(self.db.get_setting(self._DISMISSED_FOLDERS_KEY, []) or [])
+        self.db.set_setting(self._DISMISSED_FOLDERS_KEY, sorted(set(dismissed) | set(left)))
+        for folder in chosen:
             self.db.add_root(Path(folder))
-        if folders:
+        if chosen:
             self.reload()
             self.start_scan()
         self._update_played_folders()
-        return len(folders)
+        return len(chosen)
+
+    def check_history_in_background(self) -> Future | None:
+        """Reads the DJ software's history off the GUI thread (real app, a
+        while after launch), then shows it without switching tabs: the
+        played-folders line appears by itself. Read-only."""
+        if self._history_sessions:
+            return None
+        dirs = history.default_history_dirs()
+        if not dirs:
+            return None
+        future = self._analysis_executor().submit(history.read_history, dirs)
+        timer = QTimer(self)
+        timer.setInterval(250)
+
+        def poll() -> None:
+            if not future.done():
+                return
+            timer.stop()
+            timer.deleteLater()
+            try:
+                sessions = future.result()
+            except Exception:  # a quiet check: the History button still reports errors
+                _LOGGER.warning("Background history read failed", exc_info=True)
+                return
+            if sessions and not self._history_sessions:
+                self._show_history(sessions)
+
+        timer.timeout.connect(poll)
+        timer.start()
+        return future
 
     def _update_history_summary(self) -> None:
         self._update_played_folders()
