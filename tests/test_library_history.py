@@ -279,3 +279,30 @@ def test_the_live_recorder_follows_serato_4_history(tmp_path, monkeypatch):
     assert watcher.poll() == []  # changed, but read again only after LIBRARY_EVERY seconds
     clock[0] += tracklist.LIBRARY_EVERY
     assert [(e.title, e.deck) for e in watcher.poll()] == [("B", 2)]
+
+
+def test_played_tracks_outside_the_music_folders_suggest_their_folder(tmp_path):
+    from djmidi.library.history import HistorySession, PlayedEntry, played_outside
+
+    music = tmp_path / "Music"
+    files = [
+        music / "Electro" / "Dub" / "in.mp3",  # already covered
+        music / "zic Bass" / "Drum" / "a.flac",
+        music / "zic Bass" / "b.flac",
+        music / "_Spotify-Radio" / "Radio" / "c.mp3",
+        tmp_path / "Downloads" / "d.mp3",  # not beside the library: its own folder
+    ]
+    for path in files:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"x")
+    entries = [PlayedEntry(str(path), None, "serato", "s") for path in files]
+    entries.append(PlayedEntry(str(music / "zic Bass" / "gone.mp3"), None, "serato", "s"))  # not on disk
+    entries.append(PlayedEntry(str(music / "zic Bass" / "b.flac"), None, "serato", "s"))  # played twice
+    entries.append(PlayedEntry(str(tmp_path / "Other" / "e.mp3"), None, "serato", "s", played=False))
+    sessions = [HistorySession("serato", "s", entries)]
+    assert played_outside(sessions, [music / "Electro"]) == [
+        (str(music / "zic Bass"), 2),
+        (str(tmp_path / "Downloads"), 1),
+        (str(music / "_Spotify-Radio"), 1),
+    ]
+    assert played_outside(sessions, []) == []

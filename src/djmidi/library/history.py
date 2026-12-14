@@ -493,6 +493,39 @@ def summarize_plays(sessions: Iterable[HistorySession]) -> dict[str, TrackPlays]
     return plays
 
 
+def played_outside(
+    sessions: Iterable[HistorySession],
+    roots: Iterable[str | os.PathLike[str]],
+    exists=os.path.isfile,
+) -> list[tuple[str, int]]:
+    """Folders worth adding to the library: where the played tracks that no
+    music folder covers live, with how many such tracks each, most first.
+
+    A track beside the library (same parent as a music folder, e.g.
+    ``~/Music/zic Bass/…`` next to ``~/Music/Electro``) suggests that sibling
+    folder; any other track, its own folder. Tracks gone from disk (or
+    recorded on another computer) are skipped."""
+    root_paths = [Path(root) for root in roots]
+    if not root_paths:
+        return []
+    parents = {root.parent for root in root_paths if root.parent != root.parent.parent}
+    tracks: dict[str, set[str]] = {}
+    for session in sessions:
+        for entry in session.entries:
+            if not entry.played or not entry.path:
+                continue
+            path = Path(entry.path)
+            if any(path.is_relative_to(root) for root in root_paths) or not exists(entry.path):
+                continue
+            folder = path.parent
+            for parent in parents:
+                if path.is_relative_to(parent) and len(path.relative_to(parent).parts) > 1:
+                    folder = parent / path.relative_to(parent).parts[0]
+                    break
+            tracks.setdefault(str(folder), set()).add(entry.path)
+    return sorted(((folder, len(paths)) for folder, paths in tracks.items()), key=lambda item: (-item[1], item[0]))
+
+
 def never_played(library_paths: Iterable[str], sessions: Iterable[HistorySession]) -> list[str]:
     """The library paths with no played row in `sessions`, in input order."""
     played = summarize_plays(sessions)

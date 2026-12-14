@@ -1786,6 +1786,18 @@ class MusicLibraryView(QWidget):
         self.history_summary = QLabel(self.tr("No history loaded."))
         self.history_summary.setWordWrap(True)
         box.addWidget(self.history_summary)
+        # Played tracks no music folder covers (the app notices, the DJ adds).
+        self.outside_label = QLabel()
+        self.outside_label.setWordWrap(True)
+        self.outside_label.hide()
+        box.addWidget(self.outside_label)
+        self.add_outside_button = QPushButton(self.tr("Add these folders and scan"))
+        self.add_outside_button.setToolTip(
+            self.tr("Adds the folders you play from to the library, then scans them. No file is touched.")
+        )
+        self.add_outside_button.clicked.connect(self.add_played_folders)
+        self.add_outside_button.hide()
+        box.addWidget(self.add_outside_button)
         self.history_tree = QTreeWidget()
         self.history_tree.setHeaderLabels([self.tr("When"), self.tr("Track"), self.tr("Deck")])
         self.history_tree.itemDoubleClicked.connect(self._on_history_item_activated)
@@ -4297,7 +4309,38 @@ class MusicLibraryView(QWidget):
         paths = [row.path for row in self.table_model.rows() if not row.missing]
         return history.never_played(paths, self._history_sessions)
 
+    def played_folders(self) -> list[tuple[str, int]]:
+        """Folders holding played tracks that no music folder covers."""
+        if not self._history_sessions:
+            return []
+        return history.played_outside(self._history_sessions, [root.path for root in self.db.list_roots()])
+
+    def _update_played_folders(self) -> None:
+        folders = self.played_folders()
+        if folders:
+            self.outside_label.setText(
+                self.tr("You played {count} track(s) from folder(s) the library doesn't scan: {folders}.").format(
+                    count=sum(count for _folder, count in folders),
+                    folders=", ".join(f"{Path(folder).name} ({count})" for folder, count in folders),
+                )
+            )
+            self.outside_label.setToolTip("\n".join(folder for folder, _count in folders))
+        self.outside_label.setVisible(bool(folders))
+        self.add_outside_button.setVisible(bool(folders))
+
+    def add_played_folders(self) -> int:
+        """Adds every folder of `played_folders` and scans; returns how many."""
+        folders = self.played_folders()
+        for folder, _count in folders:
+            self.db.add_root(Path(folder))
+        if folders:
+            self.reload()
+            self.start_scan()
+        self._update_played_folders()
+        return len(folders)
+
     def _update_history_summary(self) -> None:
+        self._update_played_folders()
         if not self._history_sessions:
             self.history_summary.setText(self.tr("No history found in the chosen folder(s)."))
             self.select_never_played_button.setEnabled(False)

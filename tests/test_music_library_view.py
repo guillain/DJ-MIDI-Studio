@@ -2113,3 +2113,22 @@ def test_export_a_playlist_to_a_drive_copies_the_music_and_a_traktor_playlist(li
     # Again: everything already there, nothing copied twice.
     assert view.export_playlist_to_drive(playlist, str(drive), "Friday") == 0
     assert [row[0][1] for row in lists[1][0][4]][:2] == ["already on the drive"] * 2
+
+
+def test_history_offers_the_folders_played_from_outside_the_library(library):
+    from djmidi.library.history import HistorySession, PlayedEntry
+
+    view, music, tmp_path = library
+    outside = _mp3(tmp_path / "zic Bass" / "x.mp3", title="Xray", artist="W", bpm="174", genre="DnB")
+    view._history_sessions = [
+        HistorySession("serato", "s", [PlayedEntry(str(outside), None, "serato", "s"),
+                                       PlayedEntry(str(music / "misc" / "c.mp3"), None, "serato", "s")])
+    ]
+    view._update_history_summary()
+    assert not view.add_outside_button.isHidden()
+    assert view.outside_label.text() == "You played 1 track(s) from folder(s) the library doesn't scan: zic Bass (1)."
+    assert view.add_played_folders() == 1
+    view.run_pending_job()
+    assert str(tmp_path / "zic Bass") in [root.path for root in view.db.list_roots()]
+    assert str(outside) in [row.path for row in view.table_model.rows()]
+    assert view.add_outside_button.isHidden() and view.outside_label.isHidden()
