@@ -9206,6 +9206,14 @@ Ausgewählte Zeilen in der Controller-Einrichtung: {selected}</translation>
         <translation>Kein Verlauf geladen.</translation>
     </message>
     <message>
+        <source>Add these folders and scan</source>
+        <translation>Diese Ordner hinzufügen und scannen</translation>
+    </message>
+    <message>
+        <source>Adds the folders you play from to the library, then scans them. No file is touched.</source>
+        <translation>Fügt die Ordner, aus denen Sie spielen, der Bibliothek hinzu und scannt sie. Keine Datei wird verändert.</translation>
+    </message>
+    <message>
         <source>When</source>
         <translation>Wann</translation>
     </message>
@@ -10224,6 +10232,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Not in the indexed folders.</source>
         <translation>Nicht in den indizierten Ordnern.</translation>
+    </message>
+    <message>
+        <source>You played {count} track(s) from folder(s) the library doesn&apos;t scan: {folders}.</source>
+        <translation>Sie haben {count} Track(s) aus Ordner(n) gespielt, die die Bibliothek nicht scannt: {folders}.</translation>
     </message>
     <message>
         <source>No history found in the chosen folder(s).</source>

@@ -9206,6 +9206,14 @@ Lignes sélectionnées dans Configuration du contrôleur : {selected}</translati
         <translation>Aucun historique chargé.</translation>
     </message>
     <message>
+        <source>Add these folders and scan</source>
+        <translation>Ajouter ces dossiers et scanner</translation>
+    </message>
+    <message>
+        <source>Adds the folders you play from to the library, then scans them. No file is touched.</source>
+        <translation>Ajoute à la bibliothèque les dossiers d&apos;où viennent vos morceaux joués, puis les scanne. Aucun fichier n&apos;est modifié.</translation>
+    </message>
+    <message>
         <source>When</source>
         <translation>Date</translation>
     </message>
@@ -10224,6 +10232,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Not in the indexed folders.</source>
         <translation>Hors des dossiers indexés.</translation>
+    </message>
+    <message>
+        <source>You played {count} track(s) from folder(s) the library doesn&apos;t scan: {folders}.</source>
+        <translation>Vous avez joué {count} morceau(x) venant de dossier(s) que la bibliothèque ne scanne pas : {folders}.</translation>
     </message>
     <message>
         <source>No history found in the chosen folder(s).</source>
