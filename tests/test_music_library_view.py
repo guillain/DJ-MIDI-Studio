@@ -2171,3 +2171,63 @@ def test_history_is_read_in_the_background_without_switching_tabs(library, monke
     assert view._history_sessions and view.side_tabs.currentIndex() == tab
     assert "Reggae (1)" in view.outside_label.text()
     assert view.check_history_in_background() is None  # already loaded
+
+
+def test_an_alias_that_contradicts_the_genre_tags_is_noticed_and_removed(tmp_path):
+    from djmidi import taxonomy
+    from djmidi.library import workspace
+
+    music = tmp_path / "music"
+    for n in range(10):
+        _mp3(music / "Big" / f"p{n}.mp3", title=f"P{n}", artist="A", bpm="145", genre="PsyTrance")
+    _mp3(music / "Big" / "d.mp3", title="D", artist="A", bpm="72", genre="Dub")  # agrees: not counted
+    view = MusicLibraryView(db_path=":memory:")
+    try:
+        view.add_root(music)
+        view.start_scan()
+        view.run_pending_job()
+        assert view._alias_row.isHidden()
+        workspace.add_category_alias(view.db, "Electro%%Dub", "Big")  # the folder name, as a careless alias
+        view.reload()
+        assert not view._alias_row.isHidden()
+        assert view.alias_label.text() == (
+            "The alias “Big” (folder) files 10 track(s) under Electro / Dub while their genre tags say Tek / PsyTrance."
+        )
+        [conflict] = workspace.alias_conflicts(view.db)
+        assert (conflict.canonical, conflict.alias, conflict.tracks) == ("Electro%%Dub", "Big", 10)
+        view.pick_rows = lambda *args, **kwargs: [0]
+        assert view.review_alias_conflicts() == 1
+        assert "Big" not in taxonomy.get_category("Electro%%Dub").aliases
+        assert view._alias_row.isHidden()
+        assert {row.category for row in view.table_model.rows() if row.metadata.genre == "PsyTrance"} == {
+            "Tek%%PsyTrance"
+        }
+        # Kept on purpose: not offered again.
+        workspace.add_category_alias(view.db, "Electro%%Dub", "Big")
+        view.pick_rows = lambda *args, **kwargs: []
+        view.reload()
+        assert view.review_alias_conflicts() == 0 and view.alias_conflicts() == []
+        view._update_alias_check(force=True)
+        assert view._alias_row.isHidden()
+    finally:
+        view.close_db()
+
+
+def test_an_alias_is_removed_from_the_categories_panel(library, monkeypatch):
+    from djmidi import taxonomy
+    from djmidi.library import workspace
+
+    view, _music, _tmp = library
+    workspace.add_category_alias(view.db, "Electro%%Dub", "Oops")
+    view.reload()
+    item = next(
+        view.category_tree.topLevelItem(i).child(j)
+        for i in range(view.category_tree.topLevelItemCount())
+        for j in range(view.category_tree.topLevelItem(i).childCount())
+        if view.category_tree.topLevelItem(i).child(j).data(0, Qt.ItemDataRole.UserRole) == "Electro%%Dub"
+    )
+    view.category_tree.setCurrentItem(item)
+    monkeypatch.setattr(mlv.QInputDialog, "getItem", lambda *args, **kwargs: ("Oops", True))
+    view._on_remove_alias_clicked()
+    assert "Oops" not in taxonomy.get_category("Electro%%Dub").aliases
+    assert view.status_label.text() == "Alias “Oops” removed."

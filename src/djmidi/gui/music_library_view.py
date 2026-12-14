@@ -1234,6 +1234,24 @@ class MusicLibraryView(QWidget):
         self._played_folders_row.setLayout(played_row)
         self._played_folders_row.hide()
         box.addWidget(self._played_folders_row)
+        # A crate or folder alias that contradicts the tracks' own genre tags
+        # (e.g. crate "Tek" filed under a drum & bass category).
+        alias_row = QHBoxLayout()
+        alias_row.setContentsMargins(0, 0, 0, 0)
+        self.alias_label = QLabel()
+        self.alias_label.setWordWrap(True)
+        alias_row.addWidget(self.alias_label, 1)
+        self.review_aliases_button = QPushButton(self.tr("Review aliases…"))
+        self.review_aliases_button.setToolTip(
+            self.tr("Lists the aliases that file tracks against their genre tags, to remove the wrong ones.")
+        )
+        self.review_aliases_button.clicked.connect(self.review_alias_conflicts)
+        alias_row.addWidget(self.review_aliases_button)
+        self._alias_row = QWidget()
+        self._alias_row.setLayout(alias_row)
+        self._alias_row.hide()
+        box.addWidget(self._alias_row)
+        self._alias_check_signature: object = None
         self._folders_body = QWidget()
         body = QVBoxLayout(self._folders_body)
         body.setContentsMargins(0, 0, 0, 0)
@@ -1661,6 +1679,8 @@ class MusicLibraryView(QWidget):
         self.rename_category_button = QPushButton(self.tr("Rename…"))
         self.merge_button = QPushButton(self.tr("Merge into…"))
         self.delete_category_button = QPushButton(self.tr("Delete"))
+        self.remove_alias_button = QPushButton(self.tr("Remove alias…"))
+        self.remove_alias_button.clicked.connect(self._on_remove_alias_clicked)
         self.new_category_button.clicked.connect(self._on_new_category_clicked)
         self.alias_button.clicked.connect(self._on_add_alias_clicked)
         self.rename_category_button.clicked.connect(self._on_rename_category_clicked)
@@ -1673,6 +1693,7 @@ class MusicLibraryView(QWidget):
                 self.rename_category_button,
                 self.merge_button,
                 self.delete_category_button,
+                self.remove_alias_button,
             )
         ):
             grid.addWidget(button, index // 3, index % 3)
@@ -3559,6 +3580,90 @@ class MusicLibraryView(QWidget):
             item.setData(0, Qt.ItemDataRole.UserRole, category.canonical)
             family_item.addChild(item)
         self.category_tree.expandAll()
+        self._update_alias_check()
+
+    _KEPT_ALIASES_KEY = "alias_conflicts_kept"
+
+    @staticmethod
+    def _alias_key(conflict: workspace.AliasConflict) -> str:
+        return f"{conflict.canonical}|{conflict.alias}|{conflict.source}"
+
+    def alias_conflicts(self) -> list[workspace.AliasConflict]:
+        """Aliases filing tracks against their genre tags, minus the ones the
+        DJ chose to keep."""
+        kept = set(self.db.get_setting(self._KEPT_ALIASES_KEY, []) or [])
+        return [conflict for conflict in workspace.alias_conflicts(self.db) if self._alias_key(conflict) not in kept]
+
+    def _update_alias_check(self, force: bool = False) -> None:
+        # Re-checked only when the tracks, folders or aliases changed.
+        signature = (
+            self.table_model.rowCount(),
+            tuple(root.path for root in self.db.list_roots()),
+            tuple((category.canonical, tuple(sorted(category.aliases))) for category in taxonomy.all_categories()),
+        )
+        if signature == self._alias_check_signature and not force:
+            return
+        self._alias_check_signature = signature
+        conflicts = self.alias_conflicts()
+        if conflicts:
+            first = conflicts[0]
+            text = self.tr(
+                "The alias “{alias}” ({source}) files {count} track(s) under {category} while their genre tags "
+                "say {genres}."
+            ).format(
+                alias=first.alias,
+                source=self._source_text(first.source),
+                count=first.tracks,
+                category=category_label(first.canonical),
+                genres=", ".join(category_label(name) for name, _count in first.genres[:3]),
+            )
+            if len(conflicts) > 1:
+                text += " " + self.tr("{more} other alias(es) too.").format(more=len(conflicts) - 1)
+            self.alias_label.setText(text)
+        self._alias_row.setVisible(bool(conflicts))
+
+    def _source_text(self, source: str) -> str:
+        return self.tr("crate") if source == "crate" else self.tr("folder")
+
+    def review_alias_conflicts(self) -> int:
+        """Lists the conflicting aliases, all ticked: the ticked ones are
+        removed, the others kept and not offered again. Returns how many
+        were removed."""
+        conflicts = self.alias_conflicts()
+        if not conflicts:
+            return 0
+        ticked = self.pick_rows(
+            self,
+            self.tr("Review aliases"),
+            self.tr(
+                "These aliases file tracks, by their crate or folder name, under a category their own genre tag "
+                "contradicts. Tick the aliases to remove:"
+            ),
+            [self.tr("Alias"), self.tr("From"), self.tr("Files under"), self.tr("Tracks"), self.tr("Their genre tags say")],
+            [
+                (
+                    conflict.alias,
+                    self._source_text(conflict.source),
+                    category_label(conflict.canonical),
+                    str(conflict.tracks),
+                    ", ".join(f"{category_label(name)} ({count})" for name, count in conflict.genres),
+                )
+                for conflict in conflicts
+            ],
+            [True] * len(conflicts),
+            note=self.tr("Only this app's categories change; no file and no crate is touched. Unticked aliases are kept."),
+            accept_text=self.tr("Remove ticked aliases"),
+        )
+        if ticked is None:
+            return 0
+        kept = list(self.db.get_setting(self._KEPT_ALIASES_KEY, []) or [])
+        kept += [self._alias_key(conflict) for index, conflict in enumerate(conflicts) if index not in ticked]
+        self.db.set_setting(self._KEPT_ALIASES_KEY, sorted(set(kept)))
+        for index in ticked:
+            workspace.remove_category_alias(self.db, conflicts[index].canonical, conflicts[index].alias)
+        self._after_category_change(self.tr("{count} alias(es) removed.").format(count=len(ticked)))
+        self._update_alias_check(force=True)
+        return len(ticked)
 
     def selected_category(self) -> str | None:
         item = self.category_tree.currentItem()
@@ -3601,6 +3706,30 @@ class MusicLibraryView(QWidget):
                 lambda: (
                     workspace.add_category_alias(self.db, canonical, alias),
                     self.tr("Alias “{alias}” added.").format(alias=alias),
+                )[1]
+            )
+
+    def _on_remove_alias_clicked(self) -> None:
+        canonical = self.selected_category()
+        if canonical is None:
+            return
+        aliases = sorted(taxonomy.get_category(canonical).aliases)
+        if not aliases:
+            self.status_label.setText(self.tr("{category} has no alias.").format(category=category_label(canonical)))
+            return
+        alias, ok = QInputDialog.getItem(
+            self,
+            self.tr("Remove alias"),
+            self.tr("Alias of {category} to remove:").format(category=category_label(canonical)),
+            aliases,
+            0,
+            False,
+        )
+        if ok and alias:
+            self._category_action(
+                lambda: (
+                    workspace.remove_category_alias(self.db, canonical, alias),
+                    self.tr("Alias “{alias}” removed.").format(alias=alias),
                 )[1]
             )
 

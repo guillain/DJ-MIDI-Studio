@@ -471,6 +471,15 @@ then the genre tag, since a genre tag alone is often wrong.
 - The **Categories** panel shows track counts and lets you create, rename,
   merge and delete categories and aliases (`DnB`, `D&B` and `Drum and Bass`
   can all mean `Drum & Bass`).
+- **Wrong aliases are noticed.** When an alias files tracks, through their
+  crate or folder name, under a category their own genre tag contradicts
+  (for example a crate `Tek` made an alias of a drum & bass category, so
+  psytrance and hardtek tracks land there), a line at the top of the
+  `Music` tab says so, with `Review aliases…`: every such alias with how many
+  tracks it files and what their tags say. Ticked aliases are removed;
+  unticked ones are kept and not offered again. `Remove alias…` in the
+  Categories panel removes any alias by hand. Only this app's categories
+  change: no file and no crate is touched.
 
 ![Music Library: Categories panel](../../images/layout/music-library-categories.png)
 

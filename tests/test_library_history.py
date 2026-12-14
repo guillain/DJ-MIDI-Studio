@@ -306,3 +306,13 @@ def test_played_tracks_outside_the_music_folders_suggest_their_folder(tmp_path):
         (str(music / "_Spotify-Radio"), 1),
     ]
     assert played_outside(sessions, []) == []
+
+
+def test_remove_alias_and_matched_alias():
+    from djmidi import taxonomy
+
+    taxonomy.add_alias("Electro%%Dub", "Big Crate")
+    match = taxonomy.resolve_category("Other", crate_hint="big crate")
+    assert match.confidence == "alias" and taxonomy.matched_alias(match) == "Big Crate"
+    assert taxonomy.matched_alias(taxonomy.resolve_category("Dub")) is None  # exact, not an alias
+    assert "Big Crate" not in taxonomy.remove_alias("Electro%%Dub", " big  crate ").aliases

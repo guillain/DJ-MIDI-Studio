@@ -31,8 +31,10 @@ from djmidi.taxonomy._registry import (
     all_categories,
     families,
     get_category,
+    matched_alias,
     merge_categories,
     register,
+    remove_alias,
     resolve_category,
     unregister,
 )
@@ -82,8 +84,10 @@ __all__ = [
     "discover_plugins",
     "families",
     "get_category",
+    "matched_alias",
     "merge_categories",
     "register",
+    "remove_alias",
     "resolve_category",
     "unregister",
 ]

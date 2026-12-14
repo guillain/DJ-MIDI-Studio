@@ -8734,6 +8734,14 @@ Lignes sélectionnées dans Configuration du contrôleur : {selected}</translati
         <translation>Choisissez les dossiers d&apos;où vous jouez à ajouter à la bibliothèque, puis scannez-les. Aucun fichier n&apos;est modifié.</translation>
     </message>
     <message>
+        <source>Review aliases…</source>
+        <translation>Revoir les alias…</translation>
+    </message>
+    <message>
+        <source>Lists the aliases that file tracks against their genre tags, to remove the wrong ones.</source>
+        <translation>Liste les alias qui classent des morceaux contre leurs tags de genre, pour retirer les mauvais.</translation>
+    </message>
+    <message>
         <source>Folders this app indexes. Scanning never modifies your files.</source>
         <translation>Dossiers indexés par cette application. Le scan ne modifie jamais vos fichiers.</translation>
     </message>
@@ -9024,6 +9032,10 @@ Lignes sélectionnées dans Configuration du contrôleur : {selected}</translati
     <message>
         <source>Delete</source>
         <translation>Supprimer</translation>
+    </message>
+    <message>
+        <source>Remove alias…</source>
+        <translation>Retirer un alias…</translation>
     </message>
     <message>
         <source>No playlist yet</source>
@@ -9762,6 +9774,58 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Les données Serato/Traktor ne sont jamais touchées.</translation>
     </message>
     <message>
+        <source>The alias “{alias}” ({source}) files {count} track(s) under {category} while their genre tags say {genres}.</source>
+        <translation>L&apos;alias « {alias} » ({source}) classe {count} morceau(x) dans {category} alors que leurs tags de genre disent {genres}.</translation>
+    </message>
+    <message>
+        <source>{more} other alias(es) too.</source>
+        <translation>{more} autre(s) alias aussi.</translation>
+    </message>
+    <message>
+        <source>crate</source>
+        <translation>crate</translation>
+    </message>
+    <message>
+        <source>folder</source>
+        <translation>dossier</translation>
+    </message>
+    <message>
+        <source>Review aliases</source>
+        <translation>Revoir les alias</translation>
+    </message>
+    <message>
+        <source>These aliases file tracks, by their crate or folder name, under a category their own genre tag contradicts. Tick the aliases to remove:</source>
+        <translation>Ces alias classent des morceaux, par le nom de leur crate ou de leur dossier, dans une catégorie que leur propre tag de genre contredit. Cochez les alias à retirer :</translation>
+    </message>
+    <message>
+        <source>Alias</source>
+        <translation>Alias</translation>
+    </message>
+    <message>
+        <source>From</source>
+        <translation>Depuis</translation>
+    </message>
+    <message>
+        <source>Files under</source>
+        <translation>Classe dans</translation>
+    </message>
+    <message>
+        <source>Their genre tags say</source>
+        <translation>Leurs tags de genre disent</translation>
+    </message>
+    <message>
+        <source>Only this app&apos;s categories change; no file and no crate is touched. Unticked aliases are kept.</source>
+        <translation>Seules les catégories de cette app changent ; aucun fichier ni crate n&apos;est modifié. Les alias décochés sont gardés.</translation>
+    </message>
+    <message>
+        <source>Remove ticked aliases</source>
+        <translation>Retirer les alias cochés</translation>
+    </message>
+    <message>
+        <source>{count} alias(es) removed.</source>
+        <translation>{count} alias retiré(s).</translation>
+    </message>
+    <message>
         <source>New category</source>
         <translation>Nouvelle catégorie</translation>
     </message>
@@ -9788,6 +9852,22 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Alias “{alias}” added.</source>
         <translation>Alias « {alias} » ajouté.</translation>
+    </message>
+    <message>
+        <source>{category} has no alias.</source>
+        <translation>{category} n&apos;a aucun alias.</translation>
+    </message>
+    <message>
+        <source>Remove alias</source>
+        <translation>Retirer un alias</translation>
+    </message>
+    <message>
+        <source>Alias of {category} to remove:</source>
+        <translation>Alias de {category} à retirer :</translation>
+    </message>
+    <message>
+        <source>Alias “{alias}” removed.</source>
+        <translation>Alias « {alias} » retiré.</translation>
     </message>
     <message>
         <source>Rename category</source>

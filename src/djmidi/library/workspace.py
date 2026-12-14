@@ -366,6 +366,66 @@ def add_category_alias(db: LibraryDB, canonical: str, alias: str) -> Category:
     return category
 
 
+def remove_category_alias(db: LibraryDB, canonical: str, alias: str) -> Category:
+    category = taxonomy.remove_alias(canonical, alias)
+    db.save_category(_stored(category))
+    return category
+
+
+@dataclass(frozen=True)
+class AliasConflict:
+    """An alias that files tracks, through their crate or folder name, under
+    a category their own genre tag contradicts (the tag names another
+    category exactly or by alias)."""
+
+    canonical: str
+    alias: str
+    source: str  # "crate" or "folder"
+    tracks: int
+    genres: tuple[tuple[str, int], ...]  # the categories the tags name, most first
+
+
+def alias_conflicts(db: LibraryDB, minimum: int = 10) -> list[AliasConflict]:
+    """Aliases worth a second look: each one through which at least
+    `minimum` tracks land in a category their genre tag disagrees with.
+    Read-only; most tracks first."""
+    roots = {root.id: root.path for root in db.list_roots()}
+    crates = crate_hints(db)
+    resolved: dict[tuple[str | None, str | None, str | None], taxonomy.CategoryMatch] = {}
+    by_genre: dict[str, taxonomy.CategoryMatch] = {}
+    found: dict[tuple[str, str, str], dict[str, int]] = {}
+    for record, metadata in db.list_tracks_with_metadata():
+        genre = (metadata.genre or "").strip() if metadata else ""
+        if not genre:
+            continue
+        hints = (genre, folder_hint(record.path, roots.get(record.root_id)), crates.get(record.path))
+        match = _resolve(hints, resolved)
+        alias = taxonomy.matched_alias(match)
+        if alias is None or match.source not in ("crate", "folder") or match.category is None:
+            continue
+        own = by_genre.get(genre)
+        if own is None:
+            own = by_genre[genre] = taxonomy.resolve_category(genre)
+        if own.confidence not in ("exact", "alias") or own.category is None:
+            continue
+        if own.category.canonical == match.category.canonical:
+            continue
+        counts = found.setdefault((match.category.canonical, alias, match.source), {})
+        counts[own.category.canonical] = counts.get(own.category.canonical, 0) + 1
+    conflicts = [
+        AliasConflict(
+            canonical,
+            alias,
+            source,
+            sum(counts.values()),
+            tuple(sorted(counts.items(), key=lambda item: (-item[1], item[0]))),
+        )
+        for (canonical, alias, source), counts in found.items()
+        if sum(counts.values()) >= minimum
+    ]
+    return sorted(conflicts, key=lambda conflict: (-conflict.tracks, conflict.canonical, conflict.alias))
+
+
 def rename_category(db: LibraryDB, canonical: str, new_name: str) -> Category:
     """Renames in place, keeping the old name as an alias so tracks already
     tagged/filed under it still resolve."""
