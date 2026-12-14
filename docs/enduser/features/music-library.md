@@ -619,6 +619,11 @@ never required: a matching key wins over a closer BPM, and **Mix in** says
 when the keys clash or are unknown. A block runs longer when the other side
 is out of reach for now, and shorter when its own side runs out.
 
+Tick `One style per block, in turn` (under **Alternate with**) to play the
+other side's styles one at a time, with a block of the first side between
+them: dub → psytrance → dub → drum & bass → dub → tribe… in the list's order.
+A style out of reach for now is skipped until a later turn.
+
 The set list checks half and double time too: a 72 → 144 mix is compatible
 (blue), marked `2×` (or `½×` the other way), and its tooltip says
 *Half/double-time mix*.

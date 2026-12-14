@@ -65,3 +65,15 @@ def test_nothing_to_blend():
     assert blend_styles([], [DUB, TEK]).steps == ()
     assert blend_styles([_track("psy", 145.0, "Tek%%PsyTrance")], [DUB, TEK]).steps == ()  # no opener in group 0
     assert blend_styles([_track("dub", 70.0, "Electro%%Dub")], []).steps == ()
+
+
+def test_an_order_rotates_the_other_styles_with_the_first_between():
+    from djmidi.library.style_blend import BlendTrack, blend_styles
+
+    tracks = [BlendTrack(f"/dub{n}", 70.0 + n * 0.1, "Dub", "8A", 300.0) for n in range(6)]
+    tracks += [BlendTrack(f"/psy{n}", 142.0 + n * 0.1, "Psy", "8A", 300.0) for n in range(2)]
+    tracks += [BlendTrack(f"/dnb{n}", 140.0 + n * 0.1, "DnB", "8A", 300.0) for n in range(2)]
+    tracks += [BlendTrack("/tribe", 300.0, "Tribe", "8A", 300.0)]  # out of reach: skipped, not a dead end
+    blend = blend_styles(tracks, [{"Dub"}, {"Psy"}, {"DnB"}, {"Tribe"}], block_length=2, order=[0, 1, 0, 2, 0, 3])
+    groups = [step.group for step in blend.steps]
+    assert groups == [0, 0, 1, 1, 0, 0, 2, 2, 0, 0]
