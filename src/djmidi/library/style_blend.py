@@ -118,16 +118,20 @@ def blend_styles(
     target_duration_seconds: float | None = None,
     tolerance_pct: float = 6.0,
     start: str | None = None,
+    order: Sequence[int] | None = None,
 ) -> StyleBlend:
     """A set that plays `block_length` tracks of group 0, then of group 1, …
     and around again, each mix within `tolerance_pct` (switches also by half
     or double time), until `target_duration_seconds` (or as long as it goes).
+    `order` gives the round of groups instead (e.g. ``[0, 1, 0, 2]``: roots,
+    psy, roots, drum & bass); it starts with group 0.
 
     A block ends early when its group has no compatible track left, and runs
-    longer when the next group can't be reached from it yet. Tries a few
-    openers of group 0 and keeps the longest result."""
-    groups = [frozenset(styles) for styles in groups if styles]
-    if not groups:
+    longer when no later group of the round can be reached from it yet (an
+    unreachable group is skipped). Tries a few openers of group 0 and keeps
+    the longest result."""
+    groups = [frozenset(styles) for styles in groups]
+    if not any(groups):
         return StyleBlend((), 0.0, False, False)
     block_length = max(1, block_length)
     pool = [
@@ -141,10 +145,13 @@ def blend_styles(
     by_group = {index: _Group(tracks_of) for index, tracks_of in members.items()}
     if 0 not in by_group:
         return StyleBlend((), 0.0, False, False)
-    group_by_path = {track.path: index for track, index in pool}
+    rounds = [index for index in (order if order is not None else range(len(groups))) if index in by_group]
+    if not rounds or rounds[0] != 0:
+        rounds = [0, *rounds]
+    wanted = set(rounds)
 
     def build(opener: BlendTrack) -> StyleBlend:
-        return _walk(opener, by_group, group_by_path, len(groups), block_length, target_duration_seconds, tolerance_pct)
+        return _walk(opener, by_group, rounds, block_length, target_duration_seconds, tolerance_pct)
 
     openers = [track for track in by_group[0].tracks if start is None or track.path == start]
     if start is not None:
@@ -156,7 +163,7 @@ def blend_styles(
         result = build(opener)
         if best is None or _score(result) > _score(best):
             best = result
-        if (best.reached_target or len(best.steps) >= MAX_BLEND_LENGTH) and len(best.groups_used) == len(groups):
+        if (best.reached_target or len(best.steps) >= MAX_BLEND_LENGTH) and best.groups_used >= wanted:
             break
     assert best is not None
     return best
@@ -199,8 +206,7 @@ def _onward_counts(tracks: Sequence[BlendTrack], tolerance_pct: float) -> dict[s
 def _walk(
     opener: BlendTrack,
     by_group: Mapping[int, _Group],
-    group_by_path: Mapping[str, int],
-    group_count: int,
+    rounds: Sequence[int],
     block_length: int,
     target: float | None,
     tolerance_pct: float,
@@ -208,26 +214,37 @@ def _walk(
     used = {opener.path}
     steps = [BlendStep(opener.path, 0, None)]
     durations = [opener.duration]
-    current, group, in_block = opener, 0, 1
+    current, position, in_block = opener, 0, 1
 
     def running() -> float:
         return sum(seconds or DEFAULT_TRACK_SECONDS for seconds in durations)
 
+    def switch() -> tuple[int, list] | None:
+        """The next group of the round reachable from `current`, skipping
+        unreachable ones: its position and options."""
+        group = rounds[position]
+        for ahead in range(1, len(rounds)):
+            later = (position + ahead) % len(rounds)
+            if rounds[later] == group:
+                continue
+            found = _options(current, by_group, rounds[later], used, tolerance_pct, True)
+            if found:
+                return later, found
+        return None
+
     while len(steps) < MAX_BLEND_LENGTH and (target is None or running() < target):
-        next_group = (group + 1) % group_count
-        switching = in_block >= block_length and next_group != group
-        options = _options(current, by_group, next_group if switching else group, used, tolerance_pct, switching)
-        if not options and switching:
-            options = _options(current, by_group, group, used, tolerance_pct, False)  # the block runs on
-            switching = False
-        elif not options and not switching and group_count > 1:
-            options = _options(current, by_group, next_group, used, tolerance_pct, True)  # the block ends early
-            switching = bool(options)
+        group = rounds[position]
+        same = None if in_block >= block_length else _options(current, by_group, group, used, tolerance_pct, False)
+        moved = switch() if not same else None
+        if moved is not None:
+            position, options = moved  # a new block (or this one ended early)
+        else:
+            options = same or _options(current, by_group, group, used, tolerance_pct, False)  # the block runs on
         if not options:
             break
-        chosen, found = _pick(options, by_group, next_group if switching else group, used, tolerance_pct)
-        group = group_by_path[chosen.path] if switching else group
-        in_block = 1 if switching else in_block + 1
+        group = rounds[position]
+        chosen, found = _pick(options, by_group, group, used, tolerance_pct)
+        in_block = 1 if moved is not None else in_block + 1
         used.add(chosen.path)
         steps.append(BlendStep(chosen.path, group, found))
         durations.append(chosen.duration)

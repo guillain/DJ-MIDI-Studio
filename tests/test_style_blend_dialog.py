@@ -109,3 +109,21 @@ def test_ticked_sides_block_and_duration_are_remembered():
     # A remembered side whose styles are all gone falls back to the defaults.
     fresh = StyleBlendDialog([_row(4, 72.0, genre="Reggae"), rows[2]], 6.0, settings=settings)
     assert fresh.groups() == [{"Reggae"}, {"Tek%%HardTek"}]
+
+
+def test_one_style_per_block_rotates_the_other_side():
+    rows = [_row(n, 70.0 + n * 0.1, "Electro%%Dub") for n in range(1, 7)]
+    rows += [_row(n, 142.0 + n * 0.1, "Tek%%PsyTrance") for n in (11, 12, 13)]
+    rows += [_row(n, 140.0 + n * 0.1, "Tek%%Tribe") for n in (21, 22)]
+    settings = _Settings()
+    dialog = StyleBlendDialog(rows, 6.0, settings=settings)
+    assert dialog.rounds()[1] is None  # off: the tek styles mix in one block
+    dialog.rotate_check.setChecked(True)
+    groups, order = dialog.rounds()
+    assert groups == [{"Electro%%Dub"}, {"Tek%%PsyTrance"}, {"Tek%%Tribe"}] and order == [0, 1, 0, 2]
+    dialog.block_spin.setValue(2)
+    dialog.duration_spin.setValue(0.0)
+    dialog.generate()
+    styles = [dialog.preview.item(row, 0).text() for row in range(dialog.preview.rowCount())]
+    assert styles[:8] == ["Dub", "Dub", "PsyTrance", "PsyTrance", "Dub", "Dub", "Tribe", "Tribe"]
+    assert StyleBlendDialog(rows, 6.0, settings=settings).rotate_check.isChecked()

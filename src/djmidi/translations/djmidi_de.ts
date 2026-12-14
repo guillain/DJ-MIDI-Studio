@@ -13879,6 +13879,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>{style} · {count} Titel, {low:g}-{high:g} BPM</translation>
     </message>
     <message>
+        <source>One style per block, in turn</source>
+        <translation>Ein Stil pro Block, abwechselnd</translation>
+    </message>
+    <message>
+        <source>Each block of this side plays one of its styles, the next block the next one, with a block of the first side between them.</source>
+        <translation>Jeder Block dieser Seite spielt einen ihrer Stile, der nächste Block den nächsten, mit einem Block der ersten Seite dazwischen.</translation>
+    </message>
+    <message>
         <source> track(s) per block</source>
         <translation> Titel pro Block</translation>
     </message>

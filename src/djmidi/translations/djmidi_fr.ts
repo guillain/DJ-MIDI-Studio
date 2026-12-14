@@ -13879,6 +13879,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>{style} · {count} morceau(x), {low:g}-{high:g} BPM</translation>
     </message>
     <message>
+        <source>One style per block, in turn</source>
+        <translation>Un style par bloc, à tour de rôle</translation>
+    </message>
+    <message>
+        <source>Each block of this side plays one of its styles, the next block the next one, with a block of the first side between them.</source>
+        <translation>Chaque bloc de ce côté joue un de ses styles, le bloc suivant le style suivant, avec un bloc du premier côté entre les deux.</translation>
+    </message>
+    <message>
         <source> track(s) per block</source>
         <translation> morceau(x) par bloc</translation>
     </message>

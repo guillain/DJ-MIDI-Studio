@@ -12,6 +12,7 @@ from typing import Any
 
 from PySide6.QtCore import QCoreApplication, QSettings, Qt
 from PySide6.QtWidgets import (
+    QCheckBox,
     QDialog,
     QDialogButtonBox,
     QDoubleSpinBox,
@@ -50,6 +51,7 @@ _TEK = re.compile(r"tek|psy|trance|drum|bass|dnb|jungle|tribe|core|hard", re.IGN
 _SIDES_KEY = "style_blend/sides"
 _BLOCK_KEY = "style_blend/block"
 _MINUTES_KEY = "style_blend/minutes"
+_ROTATE_KEY = "style_blend/rotate"
 
 
 def app_settings() -> QSettings | None:
@@ -151,7 +153,18 @@ class StyleBlendDialog(QDialog):
                 listing.addItem(item)
             listing.itemChanged.connect(self._on_ticked)
             box = QGroupBox(title)
-            QVBoxLayout(box).addWidget(listing)
+            box_layout = QVBoxLayout(box)
+            box_layout.addWidget(listing)
+            if side == 1:
+                # dub → psy → dub → drum & bass → dub → tribe…
+                self.rotate_check = QCheckBox(self.tr("One style per block, in turn"))
+                self.rotate_check.setToolTip(
+                    self.tr(
+                        "Each block of this side plays one of its styles, the next block the next one, with a "
+                        "block of the first side between them."
+                    )
+                )
+                box_layout.addWidget(self.rotate_check)
             boxes.append(box)
         sides = ResponsiveRow([(box, 1) for box in boxes])
         saved = _saved_sides(self._settings) if self._settings is not None else None
@@ -181,6 +194,8 @@ class StyleBlendDialog(QDialog):
                 self.block_spin.setValue(int(block))
             if minutes is not None:
                 self.duration_spin.setValue(minutes)
+            rotate = self._settings.value(_ROTATE_KEY, False)
+            self.rotate_check.setChecked(rotate is True or str(rotate).lower() == "true")
         options = QHBoxLayout()
         options.addWidget(QLabel(self.tr("Blocks of")))
         options.addWidget(self.block_spin)
@@ -243,6 +258,24 @@ class StyleBlendDialog(QDialog):
             for listing in self.side_lists
         ]
 
+    def rounds(self) -> tuple[list[set[str]], list[int] | None]:
+        """The groups and their round: the two sides in turn, or, with One
+        style per block, the first side between each style of the other
+        (in the list's order)."""
+        start, other = self.groups()
+        listing = self.side_lists[1]
+        ticked = [
+            listing.item(row).data(STYLE_ROLE)
+            for row in range(listing.count())
+            if listing.item(row).checkState() == Qt.CheckState.Checked
+        ]
+        if not self.rotate_check.isChecked() or len(ticked) < 2:
+            return [start, other], None
+        order: list[int] = []
+        for index in range(1, len(ticked) + 1):
+            order += [0, index]
+        return [start, *({style} for style in ticked)], order
+
     def _on_ticked(self, *_args: object) -> None:
         start, other = self.groups()
         both = start & other
@@ -262,12 +295,14 @@ class StyleBlendDialog(QDialog):
     def generate(self) -> None:
         minutes = self.duration_spin.value()
         self._remember()
+        groups, order = self.rounds()
         self.blend = style_blend.blend_styles(
             self._tracks,
-            self.groups(),
+            groups,
             block_length=self.block_spin.value(),
             target_duration_seconds=minutes * 60.0 if minutes > 0 else None,
             tolerance_pct=self._tolerance,
+            order=order,
         )
         by_path = {track.path: track for track in self._tracks}
         self.preview.setRowCount(0)
@@ -287,6 +322,7 @@ class StyleBlendDialog(QDialog):
         self._settings.setValue(_SIDES_KEY, json.dumps([sorted(side) for side in self.groups()]))
         self._settings.setValue(_BLOCK_KEY, self.block_spin.value())
         self._settings.setValue(_MINUTES_KEY, self.duration_spin.value())
+        self._settings.setValue(_ROTATE_KEY, self.rotate_check.isChecked())
 
     def _mix_in(self, step: style_blend.BlendStep) -> str:
         found = step.link
