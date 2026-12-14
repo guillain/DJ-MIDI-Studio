@@ -301,6 +301,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self._pair_splitters: list[QSplitter] = []
         self._pair_ratio_by_id: dict[int, float] = {}
         self._last_controller_detection: tuple[str, ...] = ()
+        self._detection_question: QMessageBox | None = None
         self._performance_mode = False
         self._performance_saved_ratios: dict[int, float] | None = None
         # Stage Mode (issue #230): the full-screen emulator + compact monitor
@@ -725,16 +726,33 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         if best is None:
             return
         if detection.needs_confirmation and self.preferences.detection_policy == "ask":
-            answer = QMessageBox.question(
-                self,
+            # Asked without blocking: this can fire while the window is still
+            # being built, and a modal question there held back everything
+            # after it (a live set recording started at launch waited 21 min).
+            previous = self._detection_question
+            if previous is not None:
+                previous.close()
+            box = QMessageBox(
+                QMessageBox.Icon.Question,
                 self.tr("MIDI controller detected"),
                 self.tr("Enable '{name}'?\n{score}% confidence — {reason}").format(
                     name=best.name, score=best.score, reason=best.reasons[0]
                 ),
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                self,
             )
-            if answer != QMessageBox.StandardButton.Yes:
-                return
+            box.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+            name, score, reason = best.name, best.score, best.reasons[0]
+
+            def answered(result: int) -> None:
+                self._detection_question = None
+                if result == QMessageBox.StandardButton.Yes:
+                    self._apply_detected_controller(name, score, reason)
+
+            box.finished.connect(answered)
+            self._detection_question = box
+            box.open()
+            return
         elif detection.needs_confirmation:
             self.statusBar().showMessage(
                 self.tr("Detected controller suggestion: {name} ({score}% confidence).").format(
