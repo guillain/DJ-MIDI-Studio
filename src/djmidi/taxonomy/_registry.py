@@ -92,6 +92,29 @@ def add_alias(canonical: str, alias: str) -> Category:
     return updated
 
 
+def remove_alias(canonical: str, alias: str) -> Category:
+    """Drops `alias` (compared case- and space-insensitively) from a category."""
+    category = get_category(canonical)
+    gone = _normalize(alias)
+    updated = dc_replace(category, aliases=frozenset(a for a in category.aliases if _normalize(a) != gone))
+    register(updated, replace=True)
+    return updated
+
+
+def matched_alias(match: CategoryMatch) -> str | None:
+    """The alias of `match.category` an "alias" match went through (its own
+    spelling), else None: `Tek` for a crate hint `Tek` filed under a
+    category carrying the alias `Tek`."""
+    if match.confidence != "alias" or match.category is None or not match.matched_text:
+        return None
+    texts = [match.matched_text]
+    hierarchical = _split_hierarchical(match.matched_text)
+    if hierarchical is not None:
+        texts.append(hierarchical[1])
+    wanted = {_normalize(text) for text in texts}
+    return next((alias for alias in sorted(match.category.aliases) if _normalize(alias) in wanted), None)
+
+
 def merge_categories(keep: str, absorb: str) -> Category:
     """Merges `absorb` into `keep`: `absorb`'s own name and aliases become
     aliases of `keep`, and `absorb` is removed from the registry. `keep`

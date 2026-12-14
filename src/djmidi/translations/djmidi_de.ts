@@ -8734,6 +8734,14 @@ Ausgewählte Zeilen in der Controller-Einrichtung: {selected}</translation>
         <translation>Wählen Sie die Ordner, aus denen Sie spielen, für die Bibliothek aus und scannen Sie sie. Keine Datei wird verändert.</translation>
     </message>
     <message>
+        <source>Review aliases…</source>
+        <translation>Aliase prüfen…</translation>
+    </message>
+    <message>
+        <source>Lists the aliases that file tracks against their genre tags, to remove the wrong ones.</source>
+        <translation>Listet die Aliase, die Tracks gegen ihre Genre-Tags einordnen, um die falschen zu entfernen.</translation>
+    </message>
+    <message>
         <source>Folders this app indexes. Scanning never modifies your files.</source>
         <translation>Ordner, die diese App indiziert. Scannen ändert Ihre Dateien nie.</translation>
     </message>
@@ -9024,6 +9032,10 @@ Ausgewählte Zeilen in der Controller-Einrichtung: {selected}</translation>
     <message>
         <source>Delete</source>
         <translation>Löschen</translation>
+    </message>
+    <message>
+        <source>Remove alias…</source>
+        <translation>Alias entfernen…</translation>
     </message>
     <message>
         <source>No playlist yet</source>
@@ -9762,6 +9774,58 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Serato-/Traktor-Daten werden nie angerührt.</translation>
     </message>
     <message>
+        <source>The alias “{alias}” ({source}) files {count} track(s) under {category} while their genre tags say {genres}.</source>
+        <translation>Der Alias „{alias}“ ({source}) ordnet {count} Track(s) unter {category} ein, obwohl ihre Genre-Tags {genres} sagen.</translation>
+    </message>
+    <message>
+        <source>{more} other alias(es) too.</source>
+        <translation>Auch {more} weitere(r) Alias(e).</translation>
+    </message>
+    <message>
+        <source>crate</source>
+        <translation>Crate</translation>
+    </message>
+    <message>
+        <source>folder</source>
+        <translation>Ordner</translation>
+    </message>
+    <message>
+        <source>Review aliases</source>
+        <translation>Aliase prüfen</translation>
+    </message>
+    <message>
+        <source>These aliases file tracks, by their crate or folder name, under a category their own genre tag contradicts. Tick the aliases to remove:</source>
+        <translation>Diese Aliase ordnen Tracks über den Namen ihrer Crate oder ihres Ordners einer Kategorie zu, der ihr eigener Genre-Tag widerspricht. Haken Sie die zu entfernenden Aliase an:</translation>
+    </message>
+    <message>
+        <source>Alias</source>
+        <translation>Alias</translation>
+    </message>
+    <message>
+        <source>From</source>
+        <translation>Aus</translation>
+    </message>
+    <message>
+        <source>Files under</source>
+        <translation>Ordnet ein unter</translation>
+    </message>
+    <message>
+        <source>Their genre tags say</source>
+        <translation>Ihre Genre-Tags sagen</translation>
+    </message>
+    <message>
+        <source>Only this app&apos;s categories change; no file and no crate is touched. Unticked aliases are kept.</source>
+        <translation>Nur die Kategorien dieser App ändern sich; keine Datei und keine Crate wird verändert. Nicht angehakte Aliase bleiben.</translation>
+    </message>
+    <message>
+        <source>Remove ticked aliases</source>
+        <translation>Angehakte Aliase entfernen</translation>
+    </message>
+    <message>
+        <source>{count} alias(es) removed.</source>
+        <translation>{count} Alias(e) entfernt.</translation>
+    </message>
+    <message>
         <source>New category</source>
         <translation>Neue Kategorie</translation>
     </message>
@@ -9788,6 +9852,22 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Alias “{alias}” added.</source>
         <translation>Alias „{alias}“ hinzugefügt.</translation>
+    </message>
+    <message>
+        <source>{category} has no alias.</source>
+        <translation>{category} hat keinen Alias.</translation>
+    </message>
+    <message>
+        <source>Remove alias</source>
+        <translation>Alias entfernen</translation>
+    </message>
+    <message>
+        <source>Alias of {category} to remove:</source>
+        <translation>Zu entfernender Alias von {category}:</translation>
+    </message>
+    <message>
+        <source>Alias “{alias}” removed.</source>
+        <translation>Alias „{alias}“ entfernt.</translation>
     </message>
     <message>
         <source>Rename category</source>
