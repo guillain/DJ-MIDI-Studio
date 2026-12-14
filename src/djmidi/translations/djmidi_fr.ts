@@ -13860,6 +13860,7 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <name>StyleBlendDialog</name>
     <message>
         <source>Mix styles</source>
+        <extracomment>Where a track&apos;s style comes from (combo data, English keys).</extracomment>
         <translation>Mélanger les styles</translation>
     </message>
     <message>
@@ -13881,6 +13882,22 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>One style per block, in turn</source>
         <translation>Un style par bloc, à tour de rôle</translation>
+    </message>
+    <message>
+        <source>Genre categories</source>
+        <translation>Catégories de genre</translation>
+    </message>
+    <message>
+        <source>Genre tags</source>
+        <translation>Tags de genre</translation>
+    </message>
+    <message>
+        <source>Genre categories group tracks by your crates, folders and genre aliases. Genre tags use each file&apos;s own genre (spellings such as Drum &amp; Bass and Drum and Bass count as one).</source>
+        <translation>Les catégories de genre regroupent les morceaux selon vos crates, dossiers et alias de genre. Les tags de genre utilisent le genre de chaque fichier (des écritures comme Drum &amp; Bass et Drum and Bass comptent pour un seul).</translation>
+    </message>
+    <message>
+        <source>Styles from</source>
+        <translation>Styles depuis</translation>
     </message>
     <message>
         <source>Each block of this side plays one of its styles, the next block the next one, with a block of the first side between them.</source>

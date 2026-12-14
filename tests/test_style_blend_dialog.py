@@ -127,3 +127,31 @@ def test_one_style_per_block_rotates_the_other_side():
     styles = [dialog.preview.item(row, 0).text() for row in range(dialog.preview.rowCount())]
     assert styles[:8] == ["Dub", "Dub", "PsyTrance", "PsyTrance", "Dub", "Dub", "Tribe", "Tribe"]
     assert StyleBlendDialog(rows, 6.0, settings=settings).rotate_check.isChecked()
+
+
+def test_genre_tags_merge_spellings_and_skip_copies_and_dj_mixes():
+    from djmidi.gui.style_blend_dialog import genre_key
+
+    assert len({genre_key(g) for g in ("Drum & Bass", "Drum and Bass", "Drum'n'Bass", "Drum 'n' Bass", "drum n bass")}) == 1
+    assert genre_key("DubStep") == genre_key("Dubstep")
+    assert default_side("RaggaTek") == 1 and default_side("DubStep") is None
+    rows = [
+        _row(1, 140.0, "Electro%%DnB_jungle_pungle", genre="PsyTrance"),
+        _row(2, 141.0, "Electro%%DnB_jungle_pungle", genre="Drum and Bass"),
+        _row(3, 142.0, "Electro%%DnB_jungle_pungle", genre="Drum & Bass"),
+        _row(4, 143.0, "Electro%%DnB_jungle_pungle", genre="Drum & Bass"),
+        _row(5, 70.0, "Electro%%Dub", genre="Dub"),
+    ]
+    copy = LibraryRow(6, "/copy/5.mp3", False, rows[4].metadata, "8A", "Electro%%Dub")  # same artist + title
+    mix = LibraryRow(7, "/mix.mp3", False, TrackMetadata(title="Mix", artist="A", genre="Dub", bpm=70.0, duration=3600.0), None, None)
+    settings = _Settings()
+    dialog = StyleBlendDialog([*rows, copy, mix], 6.0, settings=settings)
+    listed = [dialog.side_lists[0].item(i).data(Qt.ItemDataRole.UserRole) for i in range(dialog.side_lists[0].count())]
+    assert listed == ["Electro%%DnB_jungle_pungle", "Electro%%Dub"]
+    dialog.source_combo.setCurrentIndex(1)  # Genre tags
+    labels = [dialog.side_lists[1].item(i).text() for i in range(dialog.side_lists[1].count())]
+    assert labels[0].startswith("Drum & Bass · 3 track(s)")  # the commonest spelling names it
+    assert any(label.startswith("Dub · 1 track(s)") for label in labels)  # one copy, no DJ mix
+    assert dialog.groups() == [{"Dub"}, {"Drum & Bass", "PsyTrance"}]
+    dialog.generate()
+    assert StyleBlendDialog(rows, 6.0, settings=settings).source() == "genre"

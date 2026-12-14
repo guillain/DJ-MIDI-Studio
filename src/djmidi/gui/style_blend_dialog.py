@@ -7,12 +7,15 @@ from __future__ import annotations
 
 import json
 import re
+from collections import Counter
 from collections.abc import Sequence
+from dataclasses import replace
 from typing import Any
 
 from PySide6.QtCore import QCoreApplication, QSettings, Qt
 from PySide6.QtWidgets import (
     QCheckBox,
+    QComboBox,
     QDialog,
     QDialogButtonBox,
     QDoubleSpinBox,
@@ -52,6 +55,14 @@ _SIDES_KEY = "style_blend/sides"
 _BLOCK_KEY = "style_blend/block"
 _MINUTES_KEY = "style_blend/minutes"
 _ROTATE_KEY = "style_blend/rotate"
+_SOURCE_KEY = "style_blend/source"
+# A known length outside this range is a DJ mix, an intro or a sample, not a
+# track to mix (seconds).
+MIN_TRACK_SECONDS = 60.0
+MAX_TRACK_SECONDS = 20 * 60.0
+#: Where a track's style comes from (combo data, English keys).
+FROM_CATEGORY = "category"
+FROM_GENRE = "genre"
 
 
 def app_settings() -> QSettings | None:
@@ -78,12 +89,29 @@ def _saved_number(settings: Any, key: str) -> float | None:
         return None
 
 
-def style_of(row: LibraryRow) -> str | None:
-    """The style a track mixes as: its taxonomy category, else its genre tag."""
-    if row.category:
+def style_of(row: LibraryRow, source: str = FROM_CATEGORY) -> str | None:
+    """The style a track mixes as: its taxonomy category, else its genre tag
+    (or the genre tag alone, `FROM_GENRE`)."""
+    if source == FROM_CATEGORY and row.category:
         return row.category
     genre = row.metadata.genre.strip() if row.metadata and row.metadata.genre else ""
     return genre or None
+
+
+def _identity(row: LibraryRow) -> tuple[str, str] | None:
+    """Artist and title, to play one copy of a track only."""
+    metadata = row.metadata
+    if metadata is None or not (metadata.title or "").strip():
+        return None
+    return ((metadata.artist or "").strip().lower(), metadata.title.strip().lower())
+
+
+def genre_key(genre: str) -> str:
+    """One key for the spellings of a genre tag: Drum & Bass, Drum and Bass,
+    Drum'n'Bass and drum n bass; DubStep and Dubstep."""
+    text = genre.lower().replace("&", " and ")
+    text = re.sub(r"\s*'?\bn\b'?\s*", " and ", text)
+    return re.sub(r"[^0-9a-z]", "", text) or genre
 
 
 def style_label(style: str) -> str:
@@ -93,7 +121,9 @@ def style_label(style: str) -> str:
 def default_side(style: str) -> int | None:
     """0 for a reggae / ragga / dub style, 1 for a tek or bass style."""
     family, _sep, name = style.rpartition("%%")
-    if _ROOTS.search(name) and family != "Tek" and "jungle" not in name.lower():
+    if "tek" in name.lower():  # RaggaTek is tek, not ragga
+        return 1
+    if _ROOTS.search(name) and "step" not in name.lower() and family != "Tek" and "jungle" not in name.lower():
         return 0
     if family == "Tek" or _TEK.search(name):
         return 1
@@ -116,15 +146,6 @@ class StyleBlendDialog(QDialog):
         self._tolerance = tolerance
         self._tracks: list[style_blend.BlendTrack] = []
         self._rows = {row.path: row for row in rows}
-        counts: dict[str, list[float]] = {}
-        for row in rows:
-            style = style_of(row)
-            if style is None or not row.bpm or row.missing:
-                continue
-            counts.setdefault(style, []).append(row.bpm)
-            self._tracks.append(
-                style_blend.BlendTrack(row.path, row.bpm, style, row.camelot_key, row.duration)
-            )
         self.blend: style_blend.StyleBlend | None = None
 
         intro = QLabel(
@@ -136,21 +157,27 @@ class StyleBlendDialog(QDialog):
         )
         intro.setWordWrap(True)
 
+        # Categories come from crates, folders and aliases; when those lump
+        # styles together, the genre tags may tell them apart.
+        self.source_combo = QComboBox()
+        self.source_combo.addItem(self.tr("Genre categories"), FROM_CATEGORY)
+        self.source_combo.addItem(self.tr("Genre tags"), FROM_GENRE)
+        self.source_combo.setToolTip(
+            self.tr(
+                "Genre categories group tracks by your crates, folders and genre aliases. Genre tags use each "
+                "file's own genre (spellings such as Drum & Bass and Drum and Bass count as one)."
+            )
+        )
+        source_row = QHBoxLayout()
+        source_row.addWidget(QLabel(self.tr("Styles from")))
+        source_row.addWidget(self.source_combo)
+        source_row.addStretch(1)
+
         self.side_lists = [QListWidget(), QListWidget()]
         boxes = []
         for side, title in enumerate((self.tr("Start with"), self.tr("Alternate with"))):
             listing = self.side_lists[side]
             usable_minimum(listing, 220, 140)
-            for style, bpms in sorted(counts.items(), key=lambda entry: (-len(entry[1]), entry[0])):
-                item = QListWidgetItem(
-                    self.tr("{style} · {count} track(s), {low:g}-{high:g} BPM").format(
-                        style=style_label(style), count=len(bpms), low=round(min(bpms)), high=round(max(bpms))
-                    )
-                )
-                item.setData(STYLE_ROLE, style)
-                item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
-                item.setCheckState(Qt.CheckState.Checked if default_side(style) == side else Qt.CheckState.Unchecked)
-                listing.addItem(item)
             listing.itemChanged.connect(self._on_ticked)
             box = QGroupBox(title)
             box_layout = QVBoxLayout(box)
@@ -167,15 +194,10 @@ class StyleBlendDialog(QDialog):
                 box_layout.addWidget(self.rotate_check)
             boxes.append(box)
         sides = ResponsiveRow([(box, 1) for box in boxes])
-        saved = _saved_sides(self._settings) if self._settings is not None else None
-        if saved and all(saved[side] & set(counts) for side in (0, 1)):
-            for side, listing in enumerate(self.side_lists):
-                listing.blockSignals(True)
-                for row in range(listing.count()):
-                    item = listing.item(row)
-                    ticked = item.data(STYLE_ROLE) in saved[side]
-                    item.setCheckState(Qt.CheckState.Checked if ticked else Qt.CheckState.Unchecked)
-                listing.blockSignals(False)
+        if self._settings is not None and self._settings.value(_SOURCE_KEY, FROM_CATEGORY) == FROM_GENRE:
+            self.source_combo.setCurrentIndex(1)
+        self._fill_lists(remembered=True)
+        self.source_combo.currentIndexChanged.connect(lambda _index: self._on_source_changed())
 
         self.block_spin = QSpinBox()
         self.block_spin.setRange(1, 12)
@@ -231,6 +253,7 @@ class StyleBlendDialog(QDialog):
         body_layout.setContentsMargins(0, 0, 0, 0)
         body_layout.addLayout(help_row(self, *help_texts.STYLE_BLEND))
         body_layout.addWidget(intro)
+        body_layout.addLayout(source_row)
         body_layout.addWidget(sides)
         body_layout.addLayout(options)
         body_layout.addWidget(self.generate_button)
@@ -257,6 +280,62 @@ class StyleBlendDialog(QDialog):
             }
             for listing in self.side_lists
         ]
+
+    def source(self) -> str:
+        return self.source_combo.currentData()
+
+    def _fill_lists(self, remembered: bool = False) -> None:
+        """Lists every style with a BPM'd track on both sides, ticked by name
+        (or as remembered)."""
+        source = self.source()
+        self._tracks = []
+        counts: dict[str, list[float]] = {}
+        spellings: dict[str, Counter[str]] = {}
+        seen: set[tuple[str, str]] = set()
+        for row in self._rows.values():
+            style = style_of(row, source)
+            if style is None or not row.bpm or row.missing:
+                continue
+            if row.duration is not None and not MIN_TRACK_SECONDS <= row.duration <= MAX_TRACK_SECONDS:
+                continue
+            identity = _identity(row)
+            if identity is not None:
+                if identity in seen:
+                    continue  # another copy of a track already listed
+                seen.add(identity)
+            if source == FROM_GENRE:
+                spellings.setdefault(genre_key(style), Counter())[style] += 1
+            self._tracks.append(style_blend.BlendTrack(row.path, row.bpm, style, row.camelot_key, row.duration))
+        if spellings:
+            # One style per spelling family, named by its commonest spelling.
+            names = {key: counter.most_common(1)[0][0] for key, counter in spellings.items()}
+            self._tracks = [replace(track, style=names[genre_key(track.style)]) for track in self._tracks]
+        for track in self._tracks:
+            counts.setdefault(track.style, []).append(track.bpm)
+        saved = _saved_sides(self._settings) if remembered and self._settings is not None else None
+        use_saved = bool(saved and all(saved[side] & set(counts) for side in (0, 1)))
+        for side, listing in enumerate(self.side_lists):
+            listing.blockSignals(True)
+            listing.clear()
+            for style, bpms in sorted(counts.items(), key=lambda entry: (-len(entry[1]), entry[0])):
+                item = QListWidgetItem(
+                    self.tr("{style} · {count} track(s), {low:g}-{high:g} BPM").format(
+                        style=style_label(style), count=len(bpms), low=round(min(bpms)), high=round(max(bpms))
+                    )
+                )
+                item.setData(STYLE_ROLE, style)
+                item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+                ticked = style in saved[side] if use_saved and saved else default_side(style) == side
+                item.setCheckState(Qt.CheckState.Checked if ticked else Qt.CheckState.Unchecked)
+                listing.addItem(item)
+            listing.blockSignals(False)
+
+    def _on_source_changed(self) -> None:
+        self._fill_lists()
+        self.blend = None
+        self.preview.setRowCount(0)
+        self.use_button.setEnabled(False)
+        self._on_ticked()
 
     def rounds(self) -> tuple[list[set[str]], list[int] | None]:
         """The groups and their round: the two sides in turn, or, with One
@@ -323,6 +402,7 @@ class StyleBlendDialog(QDialog):
         self._settings.setValue(_BLOCK_KEY, self.block_spin.value())
         self._settings.setValue(_MINUTES_KEY, self.duration_spin.value())
         self._settings.setValue(_ROTATE_KEY, self.rotate_check.isChecked())
+        self._settings.setValue(_SOURCE_KEY, self.source())
 
     def _mix_in(self, step: style_blend.BlendStep) -> str:
         found = step.link
