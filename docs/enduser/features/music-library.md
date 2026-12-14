@@ -605,6 +605,12 @@ of styles from your whole library:
    you) and the ones to **Alternate with** (tek, psy, drum & bass, hardcore…).
    Each line shows how many tracks have a BPM and their BPM range. A style
    is the track's [genre category](#genre-categories), else its genre tag.
+   When your crates or aliases lump styles together (a psytrance track
+   filed under a broad crate), switch `Styles from` to **Genre tags**: each
+   file's own genre, with spellings such as *Drum & Bass* and *Drum and
+   Bass* counted as one. Copies of a track (same artist and title) are
+   played once, and DJ mixes, intros and samples (over 20 min or under 1
+   min) are left out.
 2. Choose how many tracks per block (3 by default) and the target duration.
 3. `Build the mix` previews the set: style, track, BPM, key, and how each
    track comes in (**Mix in**). `Use this set` replaces the draft with it.
