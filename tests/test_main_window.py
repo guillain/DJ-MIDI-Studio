@@ -1774,3 +1774,24 @@ def test_live_inpulse_500_shift_encoder_push_flashes_its_marker(monkeypatch):
     assert "AUTOLOOP (press)" in flashed
     assert "BROWSE (press)" in flashed
     window.close()
+
+
+def test_controller_detection_question_never_blocks_startup(monkeypatch):
+    """The question used to be a modal QMessageBox.question: asked while the
+    window was built, it held a launch-time live set recording for 21 min."""
+    from PySide6.QtWidgets import QMessageBox
+
+    from djmidi.gui import main_window as module
+    from djmidi.integration_detection import DetectionCandidate, DetectionResult
+
+    candidate = DetectionCandidate("controller", "x", "Some Controller", 70, ("port name",))
+    monkeypatch.setattr(module, "detect_controller_ports", lambda *_a, **_k: DetectionResult((candidate,), "ports"))
+    window = MainWindow()
+    window.preferences.detection_policy = "ask"
+    applied = []
+    monkeypatch.setattr(window, "_apply_detected_controller", lambda *args: applied.append(args))
+    window._on_midi_ports_changed(["Some Port"])  # returns at once: nothing blocks
+    box = window._detection_question
+    assert box is not None and box.isVisible() and not applied
+    box.button(QMessageBox.StandardButton.Yes).click()
+    assert applied == [("Some Controller", 70, "port name")] and window._detection_question is None
