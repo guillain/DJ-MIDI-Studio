@@ -11,6 +11,7 @@ there. Nothing here reads or writes a file.
 
 from __future__ import annotations
 
+import random
 from bisect import bisect_left, bisect_right
 from collections.abc import Collection, Mapping, Sequence
 from dataclasses import dataclass, field
@@ -27,6 +28,9 @@ KEY_UNKNOWN_COST = 0.5
 KEY_CLASH_COST = 1.5
 OPENERS_TRIED = 8
 LOOKAHEAD = 12
+# Another version (a seed) picks among the options this close to the best one,
+# so a variation never trades a matching key for an unknown one.
+VARIATION_MARGIN = 0.5
 
 
 @dataclass(frozen=True)
@@ -119,6 +123,7 @@ def blend_styles(
     tolerance_pct: float = 6.0,
     start: str | None = None,
     order: Sequence[int] | None = None,
+    seed: int | None = None,
 ) -> StyleBlend:
     """A set that plays `block_length` tracks of group 0, then of group 1, …
     and around again, each mix within `tolerance_pct` (switches also by half
@@ -129,7 +134,9 @@ def blend_styles(
     A block ends early when its group has no compatible track left, and runs
     longer when no later group of the round can be reached from it yet (an
     unreachable group is skipped). Tries a few openers of group 0 and keeps
-    the longest result."""
+    the longest result. A `seed` gives another version: other openers, and
+    a pick among the near-best options instead of always the best."""
+    rng = random.Random(seed) if seed is not None else None
     groups = [frozenset(styles) for styles in groups]
     if not any(groups):
         return StyleBlend((), 0.0, False, False)
@@ -151,13 +158,16 @@ def blend_styles(
     wanted = set(rounds)
 
     def build(opener: BlendTrack) -> StyleBlend:
-        return _walk(opener, by_group, rounds, block_length, target_duration_seconds, tolerance_pct)
+        return _walk(opener, by_group, rounds, block_length, target_duration_seconds, tolerance_pct, rng)
 
     openers = [track for track in by_group[0].tracks if start is None or track.path == start]
     if start is not None:
         return build(openers[0]) if openers else StyleBlend((), 0.0, False, False)
     onward = _onward_counts(by_group[0].tracks, tolerance_pct)
     ranked = sorted(openers, key=lambda track: (-onward[track.path], track.path))
+    if rng is not None:
+        ranked = ranked[: OPENERS_TRIED * 4]
+        rng.shuffle(ranked)
     best: StyleBlend | None = None
     for opener in ranked[:OPENERS_TRIED]:
         result = build(opener)
@@ -210,6 +220,7 @@ def _walk(
     block_length: int,
     target: float | None,
     tolerance_pct: float,
+    rng: random.Random | None = None,
 ) -> StyleBlend:
     used = {opener.path}
     steps = [BlendStep(opener.path, 0, None)]
@@ -243,7 +254,7 @@ def _walk(
         if not options:
             break
         group = rounds[position]
-        chosen, found = _pick(options, by_group, group, used, tolerance_pct)
+        chosen, found = _pick(options, by_group, group, used, tolerance_pct, rng)
         in_block = 1 if moved is not None else in_block + 1
         used.add(chosen.path)
         steps.append(BlendStep(chosen.path, group, found))
@@ -283,17 +294,24 @@ def _pick(
     group: int,
     used: set[str],
     tolerance_pct: float,
+    rng: random.Random | None = None,
 ) -> tuple[BlendTrack, Link]:
     """The cheapest option that still leads somewhere: among the cheapest few,
-    one with a track of its own group to follow beats a dead end."""
+    one with a track of its own group to follow beats a dead end. With `rng`,
+    the near-best options come in a random order."""
     members = by_group.get(group)
-    for _cost, candidate, connection in options[:LOOKAHEAD]:
+    first = options[:LOOKAHEAD]
+    if rng is not None:
+        close = [option for option in first if option[0] < options[0][0] + VARIATION_MARGIN]
+        rng.shuffle(close)
+        first = close + [option for option in first if option not in close]
+    for _cost, candidate, connection in first:
         if members is not None and any(
             other.path not in used and other.path != candidate.path
             for other in members.near(candidate.bpm, tolerance_pct)
         ):
             return candidate, connection
-    _cost, candidate, connection = options[0]
+    _cost, candidate, connection = first[0]
     return candidate, connection
 
 

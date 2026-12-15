@@ -147,6 +147,7 @@ class StyleBlendDialog(QDialog):
         self._tracks: list[style_blend.BlendTrack] = []
         self._rows = {row.path: row for row in rows}
         self.blend: style_blend.StyleBlend | None = None
+        self._version = 0
 
         intro = QLabel(
             self.tr(
@@ -228,6 +229,15 @@ class StyleBlendDialog(QDialog):
         self.generate_button = QPushButton(self.tr("Build the mix"))
         self.generate_button.setDefault(True)
         self.generate_button.clicked.connect(self.generate)
+        self.another_button = QPushButton(self.tr("Another version"))
+        self.another_button.setToolTip(
+            self.tr("Build the mix again from other tracks, still in tempo and with keys preferred.")
+        )
+        self.another_button.setEnabled(False)
+        self.another_button.clicked.connect(self.another_version)
+        build_row = QHBoxLayout()
+        build_row.addWidget(self.generate_button, 1)
+        build_row.addWidget(self.another_button)
 
         self.preview = QTableWidget(0, 5)
         self.preview.setHorizontalHeaderLabels(
@@ -256,7 +266,7 @@ class StyleBlendDialog(QDialog):
         body_layout.addLayout(source_row)
         body_layout.addWidget(sides)
         body_layout.addLayout(options)
-        body_layout.addWidget(self.generate_button)
+        body_layout.addLayout(build_row)
         body_layout.addWidget(self.preview, 1)
         body_layout.addWidget(self.summary_label)
         scroll = QScrollArea()
@@ -335,6 +345,7 @@ class StyleBlendDialog(QDialog):
         self.blend = None
         self.preview.setRowCount(0)
         self.use_button.setEnabled(False)
+        self.another_button.setEnabled(False)
         self._on_ticked()
 
     def rounds(self) -> tuple[list[set[str]], list[int] | None]:
@@ -368,10 +379,22 @@ class StyleBlendDialog(QDialog):
             )
         else:
             text = self.tr("Click Build the mix.")
-        self.generate_button.setEnabled(bool(self._tracks and start and other and not both))
+        ready = bool(self._tracks and start and other and not both)
+        self.generate_button.setEnabled(ready)
+        self.another_button.setEnabled(ready and self.blend is not None)
         self.summary_label.setText(text)
 
     def generate(self) -> None:
+        """The best mix for the ticked styles (always the same one)."""
+        self._version = 0
+        self._build()
+
+    def another_version(self) -> None:
+        """Another mix as good as it gets, from other openers and picks."""
+        self._version += 1
+        self._build()
+
+    def _build(self) -> None:
         minutes = self.duration_spin.value()
         self._remember()
         groups, order = self.rounds()
@@ -382,6 +405,7 @@ class StyleBlendDialog(QDialog):
             target_duration_seconds=minutes * 60.0 if minutes > 0 else None,
             tolerance_pct=self._tolerance,
             order=order,
+            seed=self._version or None,
         )
         by_path = {track.path: track for track in self._tracks}
         self.preview.setRowCount(0)
@@ -427,6 +451,7 @@ class StyleBlendDialog(QDialog):
         assert blend is not None
         count = len(blend.steps)
         self.use_button.setEnabled(count > 0)
+        self.another_button.setEnabled(count > 0)
         if count == 0:
             self.summary_label.setText(self.tr("No track of the first side has a BPM to start from."))
             return
