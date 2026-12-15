@@ -13,6 +13,7 @@ from dataclasses import replace
 from typing import Any
 
 from PySide6.QtCore import QCoreApplication, QSettings, Qt
+from PySide6.QtGui import QColor
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -22,6 +23,7 @@ from PySide6.QtWidgets import (
     QFrame,
     QGroupBox,
     QHBoxLayout,
+    QHeaderView,
     QLabel,
     QListWidget,
     QListWidgetItem,
@@ -34,7 +36,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from djmidi.gui import help_texts
+from djmidi.gui import help_texts, theme
 from djmidi.gui.help_button import help_row
 from djmidi.gui.window_size import (
     ResponsiveRow,
@@ -244,8 +246,10 @@ class StyleBlendDialog(QDialog):
             [self.tr("Style"), self.tr("Track"), self.tr("BPM"), self.tr("Key"), self.tr("Mix in")]
         )
         self.preview.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
-        self.preview.horizontalHeader().setStretchLastSection(True)
-        self.preview.setColumnWidth(1, 260)
+        header = self.preview.horizontalHeader()
+        for column in (0, 2, 3, 4):
+            header.setSectionResizeMode(column, QHeaderView.ResizeMode.ResizeToContents)
+        header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)  # the track takes what is left
         usable_minimum(self.preview, 360, 200)
         self.summary_label = QLabel()
         self.summary_label.setWordWrap(True)
@@ -409,6 +413,8 @@ class StyleBlendDialog(QDialog):
         )
         by_path = {track.path: track for track in self._tracks}
         self.preview.setRowCount(0)
+        colours = theme.colors()
+        previous: int | None = None
         for step in self.blend.steps:
             track = by_path[step.path]
             row = self.preview.rowCount()
@@ -416,7 +422,17 @@ class StyleBlendDialog(QDialog):
             label = set_prep.set_track_from_row(self._rows[step.path]).label
             cells = [style_label(track.style), label, f"{track.bpm:g}", track.camelot_key or "", self._mix_in(step)]
             for column, text in enumerate(cells):
-                self.preview.setItem(row, column, QTableWidgetItem(text))
+                item = QTableWidgetItem(text)
+                item.setToolTip(text)
+                self.preview.setItem(row, column, item)
+            # Each block shows at a glance: its style in the side's colour, bold where it starts.
+            style_item = self.preview.item(row, 0)
+            style_item.setForeground(QColor(colours["accent" if step.group == 0 else "title"]))
+            if step.group != previous:
+                font = style_item.font()
+                font.setBold(True)
+                style_item.setFont(font)
+            previous = step.group
         self._summarise()
 
     def _remember(self) -> None:

@@ -172,3 +172,17 @@ def test_another_version_builds_a_different_mix():
     assert any(list(version) != first for version in seen)
     dialog.generate()
     assert dialog.tracks() == first  # Build the mix is the best one again
+
+
+def test_the_preview_shows_where_each_block_starts():
+    rows = [_row(n, 70.0 + n * 0.1, "Electro%%Dub") for n in range(1, 5)]
+    rows += [_row(n, 142.0 + n * 0.1, "Tek%%PsyTrance") for n in range(11, 15)]
+    dialog = StyleBlendDialog(rows, 6.0, settings=_Settings())
+    dialog.block_spin.setValue(2)
+    dialog.duration_spin.setValue(0.0)
+    dialog.generate()
+    bold = [dialog.preview.item(row, 0).font().bold() for row in range(4)]
+    assert bold == [True, False, True, False]  # Dub, Dub, PsyTrance, PsyTrance
+    colours = {dialog.preview.item(row, 0).foreground().color().name() for row in range(4)}
+    assert len(colours) == 2  # one colour per side
+    assert dialog.preview.item(0, 4).toolTip() == dialog.preview.item(0, 4).text()
