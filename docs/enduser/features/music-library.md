@@ -622,7 +622,8 @@ of styles from your whole library:
    min) are left out.
 2. Choose how many tracks per block (3 by default) and the target duration.
 3. `Build the mix` previews the set: style, track, BPM, key, and how each
-   track comes in (**Mix in**). Not quite it? `Another version` builds a
+   track comes in (**Mix in**); each side has its colour and a block's
+   first track is in bold. Not quite it? `Another version` builds a
    different mix from other tracks, under the same rules (tempo, half/double
    time at a switch, keys preferred); `Build the mix` gives the best one
    again. `Use this set` replaces the draft with it.
