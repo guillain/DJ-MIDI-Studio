@@ -77,3 +77,17 @@ def test_an_order_rotates_the_other_styles_with_the_first_between():
     blend = blend_styles(tracks, [{"Dub"}, {"Psy"}, {"DnB"}, {"Tribe"}], block_length=2, order=[0, 1, 0, 2, 0, 3])
     groups = [step.group for step in blend.steps]
     assert groups == [0, 0, 1, 1, 0, 0, 2, 2, 0, 0]
+
+
+def test_another_version_varies_the_tracks_but_keeps_the_rules():
+    tracks = [_track(f"dub{i}", 70.0 + i * 0.2, "Electro%%Dub", "8A") for i in range(20)]
+    tracks += [_track(f"psy{i}", 142.0 + i * 0.3, "Tek%%PsyTrance", "8A") for i in range(20)]
+    tracks.append(_track("clash", 70.1, "Electro%%Dub", "3B"))
+    best = blend_styles(tracks, [DUB, TEK], block_length=3, target_duration_seconds=3600)
+    assert blend_styles(tracks, [DUB, TEK], block_length=3, target_duration_seconds=3600) == best  # no seed: stable
+    versions = [blend_styles(tracks, [DUB, TEK], 3, 3600, seed=seed) for seed in (1, 2, 3)]
+    assert any(version.paths != best.paths for version in versions)
+    for version in versions:
+        assert version.reached_target and version.groups_used == {0, 1}
+        assert "clash" not in version.paths  # a variation never trades a matching key for a clash
+        assert all(step.link is None or step.link.key_ok for step in version.steps)

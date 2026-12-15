@@ -155,3 +155,20 @@ def test_genre_tags_merge_spellings_and_skip_copies_and_dj_mixes():
     assert dialog.groups() == [{"Dub"}, {"Drum & Bass", "PsyTrance"}]
     dialog.generate()
     assert StyleBlendDialog(rows, 6.0, settings=settings).source() == "genre"
+
+
+def test_another_version_builds_a_different_mix():
+    rows = [_row(n, 70.0 + n * 0.1, "Electro%%Dub") for n in range(1, 21)]
+    rows += [_row(n, 142.0 + n * 0.1, "Tek%%PsyTrance") for n in range(31, 51)]
+    dialog = StyleBlendDialog(rows, 6.0, settings=_Settings())
+    assert not dialog.another_button.isEnabled()  # nothing built yet
+    dialog.generate()
+    first = dialog.tracks()
+    assert dialog.another_button.isEnabled() and first
+    seen = set()
+    for _ in range(3):
+        dialog.another_version()
+        seen.add(tuple(dialog.tracks()))
+    assert any(list(version) != first for version in seen)
+    dialog.generate()
+    assert dialog.tracks() == first  # Build the mix is the best one again
