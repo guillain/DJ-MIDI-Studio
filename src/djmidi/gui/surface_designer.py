@@ -60,7 +60,14 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from djmidi import catalog, file_locations, function_names, parser, user_paths
+from djmidi import (
+    catalog,
+    file_locations,
+    function_categories,
+    function_names,
+    parser,
+    user_paths,
+)
 from djmidi.atelier import (
     serato_export,
     surface_from_catalog,
@@ -1539,9 +1546,22 @@ class SurfaceDesigner(QWidget):
     def _fill_functions(self) -> None:
         self.function_combo.clear()
         self.function_combo.addItem(self.tr("No function"), None)
-        for tag in sorted(function_names.FUNCTION_NAMES, key=lambda t: function_names.function_name(t).casefold()):
-            self.function_combo.addItem(function_names.function_name(tag), tag)
-            self.function_combo.setItemData(self.function_combo.count() - 1, tag, Qt.ItemDataRole.ToolTipRole)
+        # Grouped by category (Transport, Hot cues, Loops, Effects...): a bold
+        # heading that can't be picked, then its functions, indented.
+        translate = translator("FunctionCategories")
+        tags = sorted(function_names.FUNCTION_NAMES, key=lambda t: function_names.function_name(t).casefold())
+        model_items = self.function_combo.model()
+        for category, members in function_categories.grouped(tags):
+            self.function_combo.insertSeparator(self.function_combo.count())
+            self.function_combo.addItem(function_categories.category_label(category, translate).upper(), None)
+            heading = model_items.item(self.function_combo.count() - 1)
+            heading.setEnabled(False)
+            font = heading.font()
+            font.setBold(True)
+            heading.setFont(font)
+            for tag in members:
+                self.function_combo.addItem("    " + function_names.function_name(tag), tag)
+                self.function_combo.setItemData(self.function_combo.count() - 1, tag, Qt.ItemDataRole.ToolTipRole)
 
     def _show_control(self, control: model.SurfaceControl | None) -> None:
         self._loading = True

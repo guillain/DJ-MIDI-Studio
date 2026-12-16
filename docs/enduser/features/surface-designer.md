@@ -84,7 +84,12 @@ Click a control: the **Selected control** panel shows its settings.
   layer and deck you are setting. A control can do something different on
   each of them; the surface shows the functions of the layer and deck chosen.
 - **Function** lists the Serato functions found in real mapping files (the
-  same names as the Mapping tabs). Choose **No function** to clear it.
+  same names as the Mapping tabs), grouped by category: Transport (Play,
+  Cue, Sync…), Hot cues, Loops, Beat jump, Tempo and key, Beat grid and
+  quantize, Effects, Sampler, Flip, Mixer, Library and loading, Screen and
+  layout, DVS and inputs, Modifiers (SHIFT), then Other. A function's
+  category comes from its own name; one whose name doesn't say what it does
+  stays in Other. Choose **No function** to clear it.
 - **Slot** is Serato's slot number for that function. For **Hot cue** it reads
   as the hot cue number. What a slot means for other functions (a loop length,
   for instance) is not confirmed, so it stays a number.
