@@ -2231,3 +2231,26 @@ def test_an_alias_is_removed_from_the_categories_panel(library, monkeypatch):
     view._on_remove_alias_clicked()
     assert "Oops" not in taxonomy.get_category("Electro%%Dub").aliases
     assert view.status_label.text() == "Alias “Oops” removed."
+
+
+def test_mix_styles_opens_from_the_playlists_panel_into_the_set(library):
+    view, _music, _tmp = library
+    opened = []
+
+    class Accepting:
+        def __init__(self, rows, tolerance, parent):
+            opened.append(len(rows))
+
+        def exec(self):
+            return QDialog.DialogCode.Accepted
+
+        def tracks(self):
+            return [row.path for row in rows]
+
+    rows = view.table_model.rows()[:2]
+    view.set_panel.style_blend_dialog_factory = Accepting
+    view.side_tabs.setCurrentIndex(view._playlists_tab)
+    view.mix_styles_button.click()
+    assert opened == [3]
+    assert view.side_tabs.currentIndex() == view._set_tab
+    assert [track.path for track in view.set_panel.tracks] == [row.path for row in rows]

@@ -9082,6 +9082,14 @@ Lignes sélectionnées dans Configuration du contrôleur : {selected}</translati
         <translation>Tous les morceaux affichés ordonnés en un parcours mixable (chaque étape compatible en BPM et en tonalité, BPM croissant, décroissant ou stable), à partir du morceau actuel. Les morceaux qui ne rentrent pas vont dans une playlist de restes séparée.</translation>
     </message>
     <message>
+        <source>Mix styles…</source>
+        <translation>Mélanger les styles…</translation>
+    </message>
+    <message>
+        <source>A set that alternates blocks of two groups of styles (reggae / dub and tek, say), in tempo by same, half or double BPM. Opens in the Set panel.</source>
+        <translation>Un set qui alterne des blocs de deux groupes de styles (reggae / dub et tek, par exemple), en tempo par BPM identique, demi ou double. S&apos;ouvre dans le panneau Set.</translation>
+    </message>
+    <message>
         <source>New smart playlist…</source>
         <translation>Nouvelle playlist intelligente…</translation>
     </message>

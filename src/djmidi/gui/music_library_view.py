@@ -1727,6 +1727,9 @@ class MusicLibraryView(QWidget):
              self.tr("Every visible track ordered as a mixable path (each step compatible in BPM and key, "
                      "BPM rising, falling or flat), from the current track. Tracks that don't fit go to "
                      "a separate leftovers playlist.")),
+            ("mix_styles_button", self.tr("Mix styles…"), self.open_mix_styles,
+             self.tr("A set that alternates blocks of two groups of styles (reggae / dub and tek, say), "
+                     "in tempo by same, half or double BPM. Opens in the Set panel.")),
             ("new_smart_button", self.tr("New smart playlist…"), self._on_new_smart_clicked,
              self.tr("A saved set of rules (category, BPM range, key, not played for…) re-evaluated against "
                      "the whole library after every scan and on demand.")),
@@ -1780,7 +1783,7 @@ class MusicLibraryView(QWidget):
             setattr(self, attr, button)
         sections = (
             (self.tr("Create"), ("new_playlist_button", "add"), ("generate_button", "auto"),
-             ("match_button", "auto"), ("path_button", "auto")),
+             ("match_button", "auto"), ("path_button", "auto"), ("mix_styles_button", "auto")),
             (self.tr("Smart playlists"), ("new_smart_button", "smart"), ("edit_smart_button", "edit"),
              ("refresh_smart_button", "auto"), ("export_smart_button", "export")),
             (self.tr("Import"), ("import_serato_button", "import"), ("import_traktor_button", "import"),
@@ -3882,6 +3885,12 @@ class MusicLibraryView(QWidget):
         if name:
             self.create_playlist(name, paths, workspace.SOURCE_GENERATED)
             self.status_label.setText(self.tr("{count} compatible track(s) found.").format(count=len(paths) - 1))
+
+    def open_mix_styles(self) -> bool:
+        """Mix styles from the Playlists panel: shows the Set panel, where
+        the mix lands, and opens the dialog there."""
+        self.side_tabs.setCurrentIndex(self._set_tab)
+        return self.set_panel.mix_styles()
 
     def _on_path_clicked(self) -> None:
         """Issue #191's path mode: every visible track as one mixable path,
