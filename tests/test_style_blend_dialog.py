@@ -219,3 +219,21 @@ def test_fresh_tracks_first_leaves_aside_what_was_played_lately():
     assert rows[0].path not in dialog.tracks() and rows[8].path not in dialog.tracks()
     assert "None played in the last 30 days." in dialog.summary_label.text()
     assert StyleBlendDialog(rows, 6.0, settings=settings, played=played, now=now).fresh_check.isChecked()
+
+
+def test_another_track_here_swaps_only_the_selected_row():
+    rows = [_row(n, 70.0 + n * 0.1, "Electro%%Dub") for n in range(1, 9)]
+    rows += [_row(n, 140.0 + n * 0.2, "Tek%%PsyTrance") for n in range(11, 19)]
+    dialog = StyleBlendDialog(rows, 6.0, settings=_Settings())
+    dialog.duration_spin.setValue(30.0)
+    dialog.generate()
+    assert not dialog.swap_button.isEnabled()
+    before = dialog.tracks()
+    dialog.preview.selectRow(1)
+    assert dialog.swap_button.isEnabled()
+    dialog.swap_button.click()
+    after = dialog.tracks()
+    assert after[1] != before[1] and after[:1] == before[:1] and after[2:] == before[2:]
+    assert dialog.preview.currentRow() == 1
+    dialog.swap_button.click()
+    assert dialog.tracks()[1] not in {before[1], after[1]}  # never offers a swapped-out track again

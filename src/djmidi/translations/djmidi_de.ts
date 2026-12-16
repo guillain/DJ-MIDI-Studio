@@ -14064,6 +14064,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Übergang</translation>
     </message>
     <message>
+        <source>Another track here</source>
+        <translation>Ein anderer Titel hier</translation>
+    </message>
+    <message>
+        <source>Replaces the selected track with another of its style that mixes from the track before and into the one after.</source>
+        <translation>Ersetzt den gewählten Titel durch einen anderen seines Stils, der vom Titel davor und in den danach übergeht.</translation>
+    </message>
+    <message>
         <source>Use this set</source>
         <translation>Dieses Set verwenden</translation>
     </message>
@@ -14082,6 +14090,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Click Build the mix.</source>
         <translation>Klicken Sie auf Mix bauen.</translation>
+    </message>
+    <message>
+        <source>No other track mixes in here, from the one before and into the one after.</source>
+        <translation>Kein anderer Titel passt hier, vom Titel davor und in den danach.</translation>
     </message>
     <message>
         <source>Opens the set</source>

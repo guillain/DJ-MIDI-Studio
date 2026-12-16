@@ -120,3 +120,22 @@ def test_tracks_to_avoid_are_left_aside_while_others_mix_in():
     assert fresh.reached_target and not avoid & set(fresh.paths)
     everything = blend_styles(tracks, [DUB, TEK], block_length=3, avoid=avoid)  # no target: all of them
     assert len(everything.steps) == 16 and everything.paths[0] not in avoid  # used last, never to open
+
+
+def test_swap_step_keeps_the_mix_on_both_sides():
+    from djmidi.library.style_blend import swap_step
+
+    tracks = [_track(f"dub{i}", 70.0 + i * 0.2, "Electro%%Dub", "8A") for i in range(6)]
+    tracks += [_track(f"psy{i}", 140.0 + i * 0.4, "Tek%%PsyTrance", "8A") for i in range(6)]
+    tracks.append(_track("far", 90.0, "Electro%%Dub", "8A"))  # mixes with nothing
+    blend = blend_styles(tracks, [DUB, TEK], block_length=2, target_duration_seconds=6 * 300)
+    middle = 2  # the first psy track: a switch from dub, by double time
+    swapped = swap_step(blend, middle, tracks, [DUB, TEK])
+    assert swapped is not None and swapped.paths[middle] != blend.paths[middle]
+    assert swapped.paths[middle].startswith("psy") and "far" not in swapped.paths
+    assert swapped.steps[middle].link.ratio == 2.0 and swapped.steps[middle + 1].link is not None
+    assert swapped.paths[:middle] == blend.paths[:middle] and swapped.paths[middle + 1:] == blend.paths[middle + 1:]
+    tried = {blend.paths[middle], swapped.paths[middle]}
+    again = swap_step(swapped, middle, tracks, [DUB, TEK], tried=tried)
+    assert again is None or again.paths[middle] not in tried
+    assert swap_step(blend, 99, tracks, [DUB, TEK]) is None
