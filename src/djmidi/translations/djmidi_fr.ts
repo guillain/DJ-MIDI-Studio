@@ -14064,6 +14064,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Enchaînement</translation>
     </message>
     <message>
+        <source>Another track here</source>
+        <translation>Un autre morceau ici</translation>
+    </message>
+    <message>
+        <source>Replaces the selected track with another of its style that mixes from the track before and into the one after.</source>
+        <translation>Remplace le morceau sélectionné par un autre de son style qui s&apos;enchaîne depuis le morceau d&apos;avant et vers celui d&apos;après.</translation>
+    </message>
+    <message>
         <source>Use this set</source>
         <translation>Utiliser ce set</translation>
     </message>
@@ -14082,6 +14090,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Click Build the mix.</source>
         <translation>Cliquez sur Construire le mix.</translation>
+    </message>
+    <message>
+        <source>No other track mixes in here, from the one before and into the one after.</source>
+        <translation>Aucun autre morceau ne s&apos;enchaîne ici, depuis celui d&apos;avant et vers celui d&apos;après.</translation>
     </message>
     <message>
         <source>Opens the set</source>

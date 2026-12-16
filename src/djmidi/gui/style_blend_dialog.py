@@ -159,6 +159,8 @@ class StyleBlendDialog(QDialog):
         self._tracks: list[style_blend.BlendTrack] = []
         self._rows = {row.path: row for row in rows}
         self.blend: style_blend.StyleBlend | None = None
+        self._blend_groups: list[set[str]] = []
+        self._swapped_out: set[str] = set()
         self._version = 0
 
         intro = QLabel(
@@ -270,9 +272,6 @@ class StyleBlendDialog(QDialog):
         )
         self.another_button.setEnabled(False)
         self.another_button.clicked.connect(self.another_version)
-        build_row = QHBoxLayout()
-        build_row.addWidget(self.generate_button, 1)
-        build_row.addWidget(self.another_button)
 
         self.preview = QTableWidget(0, 5)
         self.preview.setHorizontalHeaderLabels(
@@ -284,6 +283,23 @@ class StyleBlendDialog(QDialog):
             header.setSectionResizeMode(column, QHeaderView.ResizeMode.ResizeToContents)
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.Stretch)  # the track takes what is left
         usable_minimum(self.preview, 360, 200)
+        self.preview.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
+        self.preview.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
+        self.swap_button = QPushButton(self.tr("Another track here"))
+        self.swap_button.setToolTip(
+            self.tr("Replaces the selected track with another of its style that mixes from the track before "
+                    "and into the one after.")
+        )
+        self.swap_button.setEnabled(False)
+        self.swap_button.clicked.connect(self.swap_selected)
+        self.preview.itemSelectionChanged.connect(
+            lambda: self.swap_button.setEnabled(self.blend is not None and self.preview.currentRow() >= 0)
+        )
+        self.preview.itemDoubleClicked.connect(lambda _item: self.swap_selected())
+        build_row = QHBoxLayout()
+        build_row.addWidget(self.generate_button, 1)
+        build_row.addWidget(self.another_button)
+        build_row.addWidget(self.swap_button)
         self.summary_label = QLabel()
         self.summary_label.setWordWrap(True)
 
@@ -447,6 +463,34 @@ class StyleBlendDialog(QDialog):
             rising=self.rising_check.isChecked(),
             avoid=self._recent if self.fresh_check.isChecked() else frozenset(),
         )
+        self._blend_groups = groups
+        self._swapped_out: set[str] = set()
+        self._show_blend()
+
+    def swap_selected(self) -> bool:
+        """Another track in the selected row's place: the best one of the same
+        style group that mixes from the track before and into the one after.
+        The tracks swapped out are not offered again."""
+        row = self.preview.currentRow()
+        if self.blend is None or row < 0:
+            return False
+        old = self.blend.steps[row].path
+        swapped = style_blend.swap_step(
+            self.blend, row, self._tracks, self._blend_groups, self._tolerance, self._swapped_out
+        )
+        if swapped is None:
+            self.summary_label.setText(
+                self.tr("No other track mixes in here, from the one before and into the one after.")
+            )
+            return False
+        self._swapped_out.add(old)
+        self.blend = swapped
+        self._show_blend()
+        self.preview.selectRow(row)
+        return True
+
+    def _show_blend(self) -> None:
+        assert self.blend is not None
         by_path = {track.path: track for track in self._tracks}
         self.preview.setRowCount(0)
         colours = theme.colors()

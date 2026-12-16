@@ -364,6 +364,67 @@ def _pick(
     return candidate, connection
 
 
+def swap_step(
+    blend: StyleBlend,
+    index: int,
+    tracks: Sequence[BlendTrack],
+    groups: Sequence[Collection[str]],
+    tolerance_pct: float = 6.0,
+    tried: Collection[str] = (),
+) -> StyleBlend | None:
+    """`blend` with its `index`-th track replaced by the best other track of
+    the same group that mixes from the track before and into the track after
+    (same rules: 1× inside a block, also ½×/2× at a switch); None when there is
+    none. `tried` = paths not to offer again (the ones already swapped out)."""
+    if not 0 <= index < len(blend.steps):
+        return None
+    by_path = {track.path: track for track in tracks}
+    step = blend.steps[index]
+    before = blend.steps[index - 1] if index > 0 else None
+    after = blend.steps[index + 1] if index + 1 < len(blend.steps) else None
+    used = set(blend.paths) | set(tried)
+    wanted = frozenset(groups[step.group]) if step.group < len(groups) else frozenset()
+
+    def ratios(first: BlendStep, second_group: int) -> Sequence[float]:
+        return (1.0,) if first.group == second_group else SWITCH_RATIOS
+
+    best: tuple[float, str, BlendTrack, Link | None] | None = None
+    for candidate in tracks:
+        if candidate.path in used or candidate.style not in wanted or not candidate.bpm or candidate.bpm <= 0:
+            continue
+        cost = 0.0
+        into: Link | None = None
+        if before is not None:
+            into = link(by_path[before.path], candidate, tolerance_pct, ratios(before, step.group))
+            if into is None:
+                continue
+            cost += link_cost(into, tolerance_pct)
+        if after is not None:
+            onward = link(candidate, by_path[after.path], tolerance_pct, ratios(step, after.group))
+            if onward is None:
+                continue
+            cost += link_cost(onward, tolerance_pct)
+        if best is None or (cost, candidate.path) < best[:2]:
+            best = (cost, candidate.path, candidate, into)
+    if best is None:
+        return None
+    chosen = best[2]
+    steps = list(blend.steps)
+    steps[index] = BlendStep(chosen.path, step.group, best[3])
+    if after is not None:
+        steps[index + 1] = BlendStep(
+            after.path, after.group, link(chosen, by_path[after.path], tolerance_pct, ratios(step, after.group))
+        )
+    durations = [by_path[s.path].duration for s in steps]
+    return StyleBlend(
+        tuple(steps),
+        sum(seconds or 0.0 for seconds in durations),
+        all(durations),
+        blend.reached_target,
+        blend.groups_used,
+    )
+
+
 __all__ = [
     "DEFAULT_BLOCK_LENGTH",
     "SWITCH_RATIOS",
@@ -375,4 +436,5 @@ __all__ = [
     "group_of",
     "link",
     "link_cost",
+    "swap_step",
 ]
