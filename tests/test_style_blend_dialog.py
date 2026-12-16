@@ -66,7 +66,7 @@ def test_the_set_panel_opens_mix_styles_and_takes_its_set():
     panel.set_rows([_row(1, 70.0, "Electro%%Dub"), _row(2, 140.0, "Tek%%PsyTrance")])
 
     class Accepting:
-        def __init__(self, rows, tolerance, parent):
+        def __init__(self, rows, tolerance, parent, **_kwargs):
             self.rows, self.tolerance = rows, tolerance
 
         def exec(self):
@@ -200,3 +200,22 @@ def test_tempo_climbs_through_the_set_when_asked():
     tempos = [bpm / 2 if bpm > 100 else bpm for bpm in bpms]
     assert tempos[0] == min(tempos) and tempos[-1] >= max(tempos) - 0.5
     assert StyleBlendDialog(rows, 6.0, settings=settings).rising_check.isChecked()  # remembered
+
+
+def test_fresh_tracks_first_leaves_aside_what_was_played_lately():
+    from datetime import datetime, timedelta
+
+    now = datetime(2026, 12, 16, 20, 0).astimezone()
+    rows = [_row(n, 70.0 + n * 0.1, "Electro%%Dub") for n in range(1, 9)]
+    rows += [_row(n, 140.0 + n * 0.2, "Tek%%PsyTrance") for n in range(11, 19)]
+    played = {rows[0].path: now - timedelta(days=2), rows[8].path: now - timedelta(days=3),
+              rows[1].path: now - timedelta(days=90), rows[2].path: None}
+    assert not StyleBlendDialog(rows, 6.0, settings=_Settings()).fresh_check.isEnabled()  # no history
+    settings = _Settings()
+    dialog = StyleBlendDialog(rows, 6.0, settings=settings, played=played, now=now)
+    dialog.duration_spin.setValue(30.0)
+    dialog.fresh_check.setChecked(True)
+    dialog.generate()
+    assert rows[0].path not in dialog.tracks() and rows[8].path not in dialog.tracks()
+    assert "None played in the last 30 days." in dialog.summary_label.text()
+    assert StyleBlendDialog(rows, 6.0, settings=settings, played=played, now=now).fresh_check.isChecked()

@@ -31,6 +31,9 @@ LOOKAHEAD = 12
 # Another version (a seed) picks among the options this close to the best one,
 # so a variation never trades a matching key for an unknown one.
 VARIATION_MARGIN = 0.5
+# A track to avoid (played lately) costs about an unknown key and a half: taken
+# only when nothing fresh follows as well.
+AVOID_COST = 0.75
 
 
 @dataclass(frozen=True)
@@ -125,6 +128,7 @@ def blend_styles(
     order: Sequence[int] | None = None,
     seed: int | None = None,
     rising: bool = False,
+    avoid: Collection[str] = frozenset(),
 ) -> StyleBlend:
     """A set that plays `block_length` tracks of group 0, then of group 1, …
     and around again, each mix within `tolerance_pct` (switches also by half
@@ -139,7 +143,10 @@ def blend_styles(
     a pick among the near-best options instead of always the best. `rising`
     makes the tempo climb: it opens in the slowest quarter of group 0 and
     aims, track after track, at a tempo that rises evenly to group 0's
-    fast end (its 90th percentile) by the end (half/double time count as the same tempo)."""
+    fast end (its 90th percentile) by the end (half/double time count as the same tempo).
+    Tracks in `avoid` (paths, e.g. played lately) cost more: used only when
+    nothing else follows as well, and never as the opener if another can."""
+    avoid = frozenset(avoid)
     rng = random.Random(seed) if seed is not None else None
     groups = [frozenset(styles) for styles in groups]
     if not any(groups):
@@ -162,7 +169,7 @@ def blend_styles(
     wanted = set(rounds)
 
     def build(opener: BlendTrack) -> StyleBlend:
-        return _walk(opener, by_group, rounds, block_length, target_duration_seconds, tolerance_pct, rng, climb)
+        return _walk(opener, by_group, rounds, block_length, target_duration_seconds, tolerance_pct, rng, climb, avoid)
 
     climb: tuple[float, float] | None = None
     if rising:
@@ -178,6 +185,8 @@ def blend_styles(
         firsts = by_group[0].tracks
         low = firsts[: max(1, len(firsts) // 4)][-1].bpm
         ranked = [track for track in ranked if track.bpm <= low]
+    if avoid:
+        ranked = [track for track in ranked if track.path not in avoid] or ranked
     if rng is not None:
         ranked = ranked[: OPENERS_TRIED * 4]
         rng.shuffle(ranked)
@@ -235,6 +244,7 @@ def _walk(
     tolerance_pct: float,
     rng: random.Random | None = None,
     climb: tuple[float, float] | None = None,
+    avoid: frozenset[str] = frozenset(),
 ) -> StyleBlend:
     """`climb` = (the tempo to end at, over how many seconds): each pick
     aims at the tempo due at that point of the set."""
@@ -262,7 +272,7 @@ def _walk(
             later = (position + ahead) % len(rounds)
             if rounds[later] == group:
                 continue
-            found = _options(current, by_group, rounds[later], used, tolerance_pct, True, aim())
+            found = _options(current, by_group, rounds[later], used, tolerance_pct, True, aim(), avoid)
             if found:
                 return later, found
         return None
@@ -270,13 +280,13 @@ def _walk(
     while len(steps) < MAX_BLEND_LENGTH and (target is None or running() < target):
         group = rounds[position]
         same = (
-            None if in_block >= block_length else _options(current, by_group, group, used, tolerance_pct, False, aim())
+            None if in_block >= block_length else _options(current, by_group, group, used, tolerance_pct, False, aim(), avoid)
         )
         moved = switch() if not same else None
         if moved is not None:
             position, options = moved  # a new block (or this one ended early)
         else:
-            options = same or _options(current, by_group, group, used, tolerance_pct, False, aim())  # the block runs on
+            options = same or _options(current, by_group, group, used, tolerance_pct, False, aim(), avoid)  # the block runs on
         if not options:
             break
         group = rounds[position]
@@ -300,6 +310,7 @@ def _options(
     tolerance_pct: float,
     switching: bool,
     aim: tuple[float, float] | None = None,
+    avoid: frozenset[str] = frozenset(),
 ) -> list[tuple[float, BlendTrack, Link]]:
     """The tracks of `group` that can follow `current`, cheapest first. With
     `aim` = (current's tempo in the set's frame, the tempo due now), the BPM
@@ -319,6 +330,8 @@ def _options(
                 frame, due = aim
                 reached = frame * candidate.bpm / (current.bpm * connection.ratio)
                 cost += (abs(reached - due) / due * 100.0 - connection.gap_pct) / tolerance_pct
+            if candidate.path in avoid:
+                cost += AVOID_COST
             found.append((cost, candidate, connection))
     found.sort(key=lambda option: (option[0], option[1].path))
     return found
