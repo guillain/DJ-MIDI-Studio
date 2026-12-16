@@ -18,6 +18,7 @@
 - [Record a whole live set](#record-a-whole-live-set)
 - [Record your machines' power-on](#record-your-machines-power-on)
 - [Analyse a recorded set](#analyse-a-recorded-set)
+- [Save a set as a dataset](#save-a-set-as-a-dataset)
 - [Limits](#limits)
 - [Related](#related)
 
@@ -210,16 +211,22 @@ on the next one, then your DJ software. The table counts what each machine
 sent and lists the first bytes of its SysEx messages (not decoded). **Start
 the mix** closes the window; the recording goes on, and the events file keeps
 a `machine_ready` row per machine so the power-on stays apart from the mix.
+While the window is open, new MIDI inputs are looked for every 0.1 s (0.5 s
+otherwise), so as little as possible of a machine's first messages is missed.
+**Analyse the recording** opens the analysis of what is recorded so far.
 
 ![Machines Power-On: the XDJ-XZ started, the DDJ-XP2 being listened to](../../images/layout/power-on.png)
 
 ## Analyse a recorded set
 
 **Analyse a set…** opens a recording from the `Logs` folder and shows what
-it says about how you play. Nothing is changed.
+it says about how you play. Nothing is changed. Once you stop a recording,
+**Analyse this set** appears under the record button: one click opens it.
 
 | Tab | What it shows |
 |---|---|
+| **Machines** | Every MIDI input in the order it appeared: when it was plugged in, when it had started (Machines Power-On), its first message, its message and clock-tick counts, the first bytes of its SysEx, and when it was unplugged. Times are from the start of the recording |
+| **Clocks** | Each MIDI Clock heard (drum machines, grooveboxes…), from when to when, and its tempo counted over the whole run. A ⚠ line above the tabs names a machine that is not at the tempo of the others, nor at their double or half |
 | **Tracks** | The tracks played (minute into the set, deck, title), each with the buttons pressed until the next one. A set recorded without its tracklist takes it from the DJ software's history over the set's time (Serato DJ Pro 4+ library, Traktor, read-only) |
 | **Buttons** | Every press per physical control (deck told apart by its channel), most used first |
 | **Jogs, knobs and faders** | The continuous controls that moved, by number of messages; named from the maker's MIDI list where we have it (XDJ-XZ mixer, EQ, COLOR, tempo; DDJ-XP2 touch strip and browse), else shown as `CC n · ch c` |
@@ -229,6 +236,23 @@ it says about how you play. Nothing is changed.
 Controls are named by your controllers' profiles; one no profile knows
 keeps its note or CC number and channel. Recordings made by the earlier
 standalone recorder script open too.
+
+## Save a set as a dataset
+
+**Save as a dataset** in the analysis window gathers everything about the set
+in one folder, `Datasets/<recording name>` in your workspace:
+
+- the recording and its companion files (manifest, events, tracks), copied:
+  the files in `Logs` stay as they are;
+- `Sync/`: your sync scene files, as they are when you save;
+- `analysis.md`: the analysis written out (machines, clocks, tracks, most
+  pressed buttons, sequences), in the app's language;
+- `dataset.json`: the recording's name, the active sync scene and the list
+  of files.
+
+Saving again replaces that folder's files. A typical session: **Tests →
+Machines Power-On…**, switch each machine on, record your init scenes, mix,
+stop the recording, **Analyse this set**, **Save as a dataset**.
 
 ## Limits
 
