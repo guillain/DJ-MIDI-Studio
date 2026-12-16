@@ -2885,6 +2885,69 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
     </message>
 </context>
 <context>
+    <name>FunctionCategories</name>
+    <message>
+        <source>Transport</source>
+        <translation>Transport</translation>
+    </message>
+    <message>
+        <source>Hot cues</source>
+        <translation>Hot Cues</translation>
+    </message>
+    <message>
+        <source>Loops</source>
+        <translation>Loops</translation>
+    </message>
+    <message>
+        <source>Beat jump</source>
+        <translation>Beat Jump</translation>
+    </message>
+    <message>
+        <source>Tempo and key</source>
+        <translation>Tempo und Tonart</translation>
+    </message>
+    <message>
+        <source>Beat grid and quantize</source>
+        <translation>Beatgrid und Quantize</translation>
+    </message>
+    <message>
+        <source>Effects</source>
+        <translation>Effekte</translation>
+    </message>
+    <message>
+        <source>Sampler</source>
+        <translation>Sampler</translation>
+    </message>
+    <message>
+        <source>Flip</source>
+        <translation>Flip</translation>
+    </message>
+    <message>
+        <source>Mixer</source>
+        <translation>Mixer</translation>
+    </message>
+    <message>
+        <source>Library and loading</source>
+        <translation>Bibliothek und Laden</translation>
+    </message>
+    <message>
+        <source>Screen and layout</source>
+        <translation>Bildschirm und Layout</translation>
+    </message>
+    <message>
+        <source>DVS and inputs</source>
+        <translation>DVS und Eingänge</translation>
+    </message>
+    <message>
+        <source>Modifiers (SHIFT)</source>
+        <translation>Modifier (SHIFT)</translation>
+    </message>
+    <message>
+        <source>Other</source>
+        <translation>Sonstiges</translation>
+    </message>
+</context>
+<context>
     <name>FunctionNames</name>
     <message>
         <source>{name} · slot {slot}</source>

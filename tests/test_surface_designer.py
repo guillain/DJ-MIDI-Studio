@@ -592,3 +592,20 @@ def test_the_surface_list_is_where_its_name_is_typed(tmp_path):
     assert view.surface.name == "Club rig"
     assert view.surface_combo.count() == 1 and view.surface_combo.currentText() == "Club rig"
     assert [surface.name for surface in model.load_all(tmp_path)] == ["Club rig"]
+
+
+def test_the_function_list_is_grouped_by_category(tmp_path):
+    from djmidi.gui import surface_designer as gui
+
+    designer = gui.SurfaceDesigner(directory=lambda: tmp_path)
+    combo = designer.function_combo
+    model_items = combo.model()
+    headings = [
+        combo.itemText(row) for row in range(combo.count())
+        if model_items.item(row) is not None and combo.itemText(row) and not model_items.item(row).isEnabled()
+    ]
+    assert headings[:3] == ["TRANSPORT", "HOT CUES", "LOOPS"] and headings[-1] == "OTHER"
+    play, loop_roll = combo.findData("play"), combo.findData("auto_loop_roll_specific_length")
+    assert combo.findText("TRANSPORT") < play < combo.findText("HOT CUES") < combo.findText("LOOPS") < loop_roll
+    assert combo.itemData(play, gui.Qt.ItemDataRole.ToolTipRole) == "play"
+    assert combo.findData(None) == 0  # "No function" first

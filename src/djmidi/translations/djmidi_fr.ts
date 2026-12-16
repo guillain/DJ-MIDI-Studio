@@ -2885,6 +2885,69 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
     </message>
 </context>
 <context>
+    <name>FunctionCategories</name>
+    <message>
+        <source>Transport</source>
+        <translation>Lecture</translation>
+    </message>
+    <message>
+        <source>Hot cues</source>
+        <translation>Hot cues</translation>
+    </message>
+    <message>
+        <source>Loops</source>
+        <translation>Boucles</translation>
+    </message>
+    <message>
+        <source>Beat jump</source>
+        <translation>Saut de beat</translation>
+    </message>
+    <message>
+        <source>Tempo and key</source>
+        <translation>Tempo et tonalité</translation>
+    </message>
+    <message>
+        <source>Beat grid and quantize</source>
+        <translation>Grille et quantize</translation>
+    </message>
+    <message>
+        <source>Effects</source>
+        <translation>Effets</translation>
+    </message>
+    <message>
+        <source>Sampler</source>
+        <translation>Sampler</translation>
+    </message>
+    <message>
+        <source>Flip</source>
+        <translation>Flip</translation>
+    </message>
+    <message>
+        <source>Mixer</source>
+        <translation>Mixeur</translation>
+    </message>
+    <message>
+        <source>Library and loading</source>
+        <translation>Bibliothèque et chargement</translation>
+    </message>
+    <message>
+        <source>Screen and layout</source>
+        <translation>Écran et disposition</translation>
+    </message>
+    <message>
+        <source>DVS and inputs</source>
+        <translation>DVS et entrées</translation>
+    </message>
+    <message>
+        <source>Modifiers (SHIFT)</source>
+        <translation>Modificateurs (SHIFT)</translation>
+    </message>
+    <message>
+        <source>Other</source>
+        <translation>Autres</translation>
+    </message>
+</context>
+<context>
     <name>FunctionNames</name>
     <message>
         <source>{name} · slot {slot}</source>
