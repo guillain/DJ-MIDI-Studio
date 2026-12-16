@@ -14012,6 +14012,18 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Commence par les morceaux les plus lents du premier côté et monte régulièrement jusqu&apos;à ses plus rapides à la fin.</translation>
     </message>
     <message>
+        <source>Fresh tracks first</source>
+        <translation>Morceaux frais d&apos;abord</translation>
+    </message>
+    <message>
+        <source>Leaves aside the tracks you played in the last {days} days, unless nothing else mixes in.</source>
+        <translation>Met de côté les morceaux joués ces {days} derniers jours, sauf si rien d&apos;autre ne s&apos;enchaîne.</translation>
+    </message>
+    <message>
+        <source>Needs your DJ history: Music → History reads it (Serato, Traktor or rekordbox).</source>
+        <translation>Il faut votre historique DJ : Musique → Historique le lit (Serato, Traktor ou rekordbox).</translation>
+    </message>
+    <message>
         <source>Blocks of</source>
         <translation>Blocs de</translation>
     </message>
@@ -14102,6 +14114,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>{count} track(s), {duration}, {switches} style switch(es).</source>
         <translation>{count} morceau(x), {duration}, {switches} changement(s) de style.</translation>
+    </message>
+    <message>
+        <source>{count} played in the last {days} days (nothing fresher mixed in).</source>
+        <translation>{count} joué(s) ces {days} derniers jours (rien de plus frais ne s&apos;enchaînait).</translation>
+    </message>
+    <message>
+        <source>None played in the last {days} days.</source>
+        <translation>Aucun joué ces {days} derniers jours.</translation>
     </message>
     <message>
         <source>No track of the other side is within reach (same, half or double BPM): widen the BPM tolerance or tick more styles.</source>

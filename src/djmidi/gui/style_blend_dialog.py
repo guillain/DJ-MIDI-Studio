@@ -8,8 +8,9 @@ from __future__ import annotations
 import json
 import re
 from collections import Counter
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import replace
+from datetime import datetime, timedelta
 from typing import Any
 
 from PySide6.QtCore import QCoreApplication, QSettings, Qt
@@ -58,6 +59,9 @@ _BLOCK_KEY = "style_blend/block"
 _MINUTES_KEY = "style_blend/minutes"
 _ROTATE_KEY = "style_blend/rotate"
 _RISING_KEY = "style_blend/rising"
+_FRESH_KEY = "style_blend/fresh"
+# Played this recently = left aside by Fresh tracks first.
+FRESH_DAYS = 30
 _SOURCE_KEY = "style_blend/source"
 # A known length outside this range is a DJ mix, an intro or a sample, not a
 # track to mix (seconds).
@@ -140,13 +144,18 @@ class StyleBlendDialog(QDialog):
         tolerance: float,
         parent: QWidget | None = None,
         settings: Any = None,
+        played: Mapping[str, datetime | None] | None = None,
+        now: datetime | None = None,
     ) -> None:
         """`settings` is QSettings-like (`value`/`setValue`); None = the app's
-        own in the real app, nothing remembered in tests."""
+        own in the real app, nothing remembered in tests. `played` = each
+        played track's last play (from the DJ history), for Fresh tracks first."""
         super().__init__(parent)
         self.setWindowTitle(self.tr("Mix styles"))
         self._settings = settings if settings is not None else app_settings()
         self._tolerance = tolerance
+        since = (now or datetime.now().astimezone()) - timedelta(days=FRESH_DAYS)
+        self._recent = frozenset(path for path, last in (played or {}).items() if last is not None and last >= since)
         self._tracks: list[style_blend.BlendTrack] = []
         self._rows = {row.path: row for row in rows}
         self.blend: style_blend.StyleBlend | None = None
@@ -217,6 +226,17 @@ class StyleBlendDialog(QDialog):
         self.rising_check.setToolTip(
             self.tr("Opens with the slowest tracks of the first side and rises evenly to its fastest by the end.")
         )
+        self.fresh_check = QCheckBox(self.tr("Fresh tracks first"))
+        if played:
+            self.fresh_check.setToolTip(
+                self.tr("Leaves aside the tracks you played in the last {days} days, unless nothing else mixes in.")
+                .format(days=FRESH_DAYS)
+            )
+        else:
+            self.fresh_check.setEnabled(False)
+            self.fresh_check.setToolTip(
+                self.tr("Needs your DJ history: Music → History reads it (Serato, Traktor or rekordbox).")
+            )
         if self._settings is not None:
             block = _saved_number(self._settings, _BLOCK_KEY)
             minutes = _saved_number(self._settings, _MINUTES_KEY)
@@ -228,13 +248,18 @@ class StyleBlendDialog(QDialog):
             self.rotate_check.setChecked(rotate is True or str(rotate).lower() == "true")
             rising = self._settings.value(_RISING_KEY, False)
             self.rising_check.setChecked(rising is True or str(rising).lower() == "true")
+            fresh = self._settings.value(_FRESH_KEY, False)
+            self.fresh_check.setChecked(bool(played) and (fresh is True or str(fresh).lower() == "true"))
         options = QHBoxLayout()
         options.addWidget(QLabel(self.tr("Blocks of")))
         options.addWidget(self.block_spin)
         options.addWidget(QLabel(self.tr("Target duration")))
         options.addWidget(self.duration_spin)
-        options.addWidget(self.rising_check)
         options.addStretch(1)
+        choices = QHBoxLayout()  # on their own row: the options row stays narrow
+        choices.addWidget(self.rising_check)
+        choices.addWidget(self.fresh_check)
+        choices.addStretch(1)
 
         self.generate_button = QPushButton(self.tr("Build the mix"))
         self.generate_button.setDefault(True)
@@ -278,6 +303,7 @@ class StyleBlendDialog(QDialog):
         body_layout.addLayout(source_row)
         body_layout.addWidget(sides)
         body_layout.addLayout(options)
+        body_layout.addLayout(choices)
         body_layout.addLayout(build_row)
         body_layout.addWidget(self.preview, 1)
         body_layout.addWidget(self.summary_label)
@@ -419,6 +445,7 @@ class StyleBlendDialog(QDialog):
             order=order,
             seed=self._version or None,
             rising=self.rising_check.isChecked(),
+            avoid=self._recent if self.fresh_check.isChecked() else frozenset(),
         )
         by_path = {track.path: track for track in self._tracks}
         self.preview.setRowCount(0)
@@ -452,6 +479,8 @@ class StyleBlendDialog(QDialog):
         self._settings.setValue(_MINUTES_KEY, self.duration_spin.value())
         self._settings.setValue(_ROTATE_KEY, self.rotate_check.isChecked())
         self._settings.setValue(_RISING_KEY, self.rising_check.isChecked())
+        if self.fresh_check.isEnabled():
+            self._settings.setValue(_FRESH_KEY, self.fresh_check.isChecked())
         self._settings.setValue(_SOURCE_KEY, self.source())
 
     def _mix_in(self, step: style_blend.BlendStep) -> str:
@@ -485,6 +514,15 @@ class StyleBlendDialog(QDialog):
         text = self.tr("{count} track(s), {duration}, {switches} style switch(es).").format(
             count=count, duration=duration, switches=blend.switches
         )
+        if self.fresh_check.isChecked():
+            again = sum(1 for path in blend.paths if path in self._recent)
+            text += " " + (
+                self.tr("{count} played in the last {days} days (nothing fresher mixed in).").format(
+                    count=again, days=FRESH_DAYS
+                )
+                if again
+                else self.tr("None played in the last {days} days.").format(days=FRESH_DAYS)
+            )
         if len(blend.groups_used) < 2:
             text += " " + self.tr(
                 "No track of the other side is within reach (same, half or double BPM): widen the BPM tolerance "

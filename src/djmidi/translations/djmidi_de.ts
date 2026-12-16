@@ -14012,6 +14012,18 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Beginnt mit den langsamsten Titeln der ersten Seite und steigt gleichmäßig bis zu ihren schnellsten am Ende.</translation>
     </message>
     <message>
+        <source>Fresh tracks first</source>
+        <translation>Frische Titel zuerst</translation>
+    </message>
+    <message>
+        <source>Leaves aside the tracks you played in the last {days} days, unless nothing else mixes in.</source>
+        <translation>Lässt die in den letzten {days} Tagen gespielten Titel beiseite, außer nichts anderes passt.</translation>
+    </message>
+    <message>
+        <source>Needs your DJ history: Music → History reads it (Serato, Traktor or rekordbox).</source>
+        <translation>Braucht Ihren DJ-Verlauf: Musik → Verlauf liest ihn (Serato, Traktor oder rekordbox).</translation>
+    </message>
+    <message>
         <source>Blocks of</source>
         <translation>Blöcke zu</translation>
     </message>
@@ -14102,6 +14114,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>{count} track(s), {duration}, {switches} style switch(es).</source>
         <translation>{count} Titel, {duration}, {switches} Stilwechsel.</translation>
+    </message>
+    <message>
+        <source>{count} played in the last {days} days (nothing fresher mixed in).</source>
+        <translation>{count} in den letzten {days} Tagen gespielt (nichts Frischeres passte).</translation>
+    </message>
+    <message>
+        <source>None played in the last {days} days.</source>
+        <translation>Keiner in den letzten {days} Tagen gespielt.</translation>
     </message>
     <message>
         <source>No track of the other side is within reach (same, half or double BPM): widen the BPM tolerance or tick more styles.</source>

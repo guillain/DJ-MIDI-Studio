@@ -47,7 +47,7 @@ from djmidi.gui.help_button import help_row
 from djmidi.gui.set_order_dialog import SetOrderDialog
 from djmidi.gui.style_blend_dialog import StyleBlendDialog
 from djmidi.gui.translation import translator
-from djmidi.library import set_prep, workspace
+from djmidi.library import set_prep, smart_playlist, workspace
 from djmidi.library.db import LibraryDB
 
 # Drag payload from the library table: newline-separated track paths.
@@ -465,7 +465,11 @@ class SetPreparationPanel(QWidget):
         if not self._rows:
             self._status(self.tr("No tracks indexed yet."))
             return False
-        dialog = self.style_blend_dialog_factory(list(self._rows.values()), self.tolerance_spin.value(), self)
+        db = self._db()
+        played = smart_playlist.last_played_map(db.play_stats()) if db is not None else {}
+        dialog = self.style_blend_dialog_factory(
+            list(self._rows.values()), self.tolerance_spin.value(), self, played=played
+        )
         if dialog.exec() != QDialog.DialogCode.Accepted or not dialog.tracks():
             return False
         self.set_paths(dialog.tracks())

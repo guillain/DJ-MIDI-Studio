@@ -110,3 +110,13 @@ def test_a_rising_tempo_opens_low_and_climbs_evenly():
     assert climb[0] == 68.0 and climb[-1] >= 73.0
     assert all(after >= before - 0.6 for before, after in pairwise(climb))  # no real drop
     assert rising.groups_used == {0, 1} and len(rising.steps) >= 20
+
+
+def test_tracks_to_avoid_are_left_aside_while_others_mix_in():
+    tracks = [_track(f"dub{i}", 70.0 + i * 0.1, "Electro%%Dub", "8A") for i in range(8)]
+    tracks += [_track(f"psy{i}", 140.0 + i * 0.2, "Tek%%PsyTrance", "8A") for i in range(8)]
+    avoid = {"dub0", "dub1", "psy0", "psy1"}
+    fresh = blend_styles(tracks, [DUB, TEK], block_length=3, target_duration_seconds=12 * 300, avoid=avoid)
+    assert fresh.reached_target and not avoid & set(fresh.paths)
+    everything = blend_styles(tracks, [DUB, TEK], block_length=3, avoid=avoid)  # no target: all of them
+    assert len(everything.steps) == 16 and everything.paths[0] not in avoid  # used last, never to open

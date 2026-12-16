@@ -634,6 +634,11 @@ tracks of the first side and aims, track after track, at a tempo that climbs
 evenly to that side's fast end by the target duration (half or double time
 count as the same tempo, so dub at 70 and psytrance at 140 sit at one level).
 
+**Fresh tracks first** leaves aside the tracks you played in the last 30
+days (from your Serato, Traktor or rekordbox history, which the app reads at
+startup): one of them comes in only when nothing else mixes in, and the
+summary says how many.
+
 Your ticks, the block length and the duration are remembered for the next
 time (as long as one ticked style of each side is still in your library).
 

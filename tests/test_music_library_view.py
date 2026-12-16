@@ -2238,7 +2238,7 @@ def test_mix_styles_opens_from_the_playlists_panel_into_the_set(library):
     opened = []
 
     class Accepting:
-        def __init__(self, rows, tolerance, parent):
+        def __init__(self, rows, tolerance, parent, **_kwargs):
             opened.append(len(rows))
 
         def exec(self):
