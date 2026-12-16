@@ -194,6 +194,7 @@ tools (pandas, a notebook):
 | `live-….jsonl` | Every MIDI message, time `t` in seconds |
 | `live-….tracks.jsonl` | Each track Serato or Traktor's history shows played (title, artist, file, deck), read while you play, on the same clock |
 | `live-….events.jsonl` | What the app saw: deck changes of each controller, deck warnings, macros played, controllers plugged in or out |
+| `live-….system.log` | On a Mac: the system's own lines about USB devices and the MIDI driver while recording (macOS `log stream`, nothing sent anywhere), read by **Analyse a set** for the **USB** tab |
 | `live-….manifest.json` | What was plugged in, the app version, the mapping file (name and fingerprint), the time zone, and `wall_offset`: `t + wall_offset` is the clock time |
 
 To record every set without thinking about it, tick **Record every live set
@@ -226,6 +227,7 @@ it says about how you play. Nothing is changed. Once you stop a recording,
 | Tab | What it shows |
 |---|---|
 | **Machines** | Every MIDI input in the order it appeared: when it was plugged in, when it had started (Machines Power-On), its first message, its message and clock-tick counts, the first bytes of its SysEx, and when it was unplugged. Times are from the start of the recording |
+| **USB** | On a Mac: every USB device macOS saw arriving (with its speed) or leaving (with the reason: unplugged, hub powered off…) while recording, from the system's own log kept beside the recording (`.system.log`). The **USB** column of **Machines** is when the machine's device arrived: a few tenths of a second before its MIDI port opens |
 | **Clocks** | Each MIDI Clock heard (drum machines, grooveboxes…), from when to when, and its tempo counted over the whole run. A ⚠ line above the tabs names a machine that is not at the tempo of the others, nor at their double or half |
 | **Tracks** | The tracks played (minute into the set, deck, title), each with the buttons pressed until the next one. A set recorded without its tracklist takes it from the DJ software's history over the set's time (Serato DJ Pro 4+ library, Traktor, read-only) |
 | **Buttons** | Every press per physical control (deck told apart by its channel), most used first |
@@ -242,7 +244,8 @@ standalone recorder script open too.
 **Save as a dataset** in the analysis window gathers everything about the set
 in one folder, `Datasets/<recording name>` in your workspace:
 
-- the recording and its companion files (manifest, events, tracks), copied:
+- the recording and its companion files (manifest, events, tracks, the
+  macOS system log), copied:
   the files in `Logs` stay as they are;
 - `Sync/`: your sync scene files, as they are when you save;
 - `analysis.md`: the analysis written out (machines, clocks, tracks, most

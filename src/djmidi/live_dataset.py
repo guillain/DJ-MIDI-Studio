@@ -25,6 +25,8 @@ from djmidi.session_recorder import (
     read_rows,
 )
 from djmidi.set_analysis import SetAnalysis
+from djmidi.system_usb_log import SYSTEM_LOG_SUFFIX, UsbEvent, matches_port
+from djmidi.system_usb_log import read as read_usb_log
 
 PPQN = 24  # MIDI Clock ticks per beat
 CLOCK_GAP_S = 2.0  # a clock silent this long has stopped: what follows is a new run
@@ -42,6 +44,7 @@ class MachineStart:
     what it sent (clock ticks apart) and whether it went away."""
 
     port: str
+    usb_at: float | None = None  # macOS saw its USB device (the recording's system log)
     added_at: float | None = None  # None: already open when the recording started
     ready_at: float | None = None
     first_message_at: float | None = None
@@ -79,6 +82,7 @@ class LiveDataset:
     start_t: float = 0.0
     machines: list[MachineStart] = field(default_factory=list)
     clocks: list[ClockRun] = field(default_factory=list)
+    usb: list[tuple[float, UsbEvent]] = field(default_factory=list)  # (seconds from the start, event)
 
     def reference_clock(self) -> ClockRun | None:
         """The clock heard the longest: the one the others are compared to."""
@@ -97,12 +101,14 @@ class LiveDataset:
         ]
 
 
-def _start_time(path: Path, first_row_t: float | None) -> float:
+def _clock_base(path: Path, first_row_t: float | None) -> tuple[float, float | None]:
+    """The recording's start on its own clock, and the offset to Unix time (None: unknown)."""
     try:
         manifest = json.loads(companion(path, MANIFEST_SUFFIX).read_text(encoding="utf-8"))
-        return float(manifest["started"]) - float(manifest["wall_offset"])
+        offset = float(manifest["wall_offset"])
+        return float(manifest["started"]) - offset, offset
     except (OSError, ValueError, KeyError, TypeError):
-        return first_row_t or 0.0
+        return first_row_t or 0.0, None
 
 
 def _sysex_header(data: object) -> str:
@@ -131,7 +137,7 @@ def read_dataset(path: str | Path) -> LiveDataset:
             continue
         first_t = t if first_t is None else min(first_t, t)
         rows.append((t, port, row))
-    start = _start_time(path, first_t)
+    start, wall_offset = _clock_base(path, first_t)
     for t, port, row in rows:
         entry = machine(port)
         if row.get("type") == "clock":
@@ -162,10 +168,24 @@ def read_dataset(path: str | Path) -> LiveDataset:
                     entry = machine(str(port))
                     entry.ready_at = entry.ready_at if entry.ready_at is not None else at - start
     result = LiveDataset(start_t=start, machines=sorted(machines.values(), key=lambda m: (*m.order_key, m.port)))
+    if wall_offset is not None:
+        result.usb = [(event.wall - wall_offset - start, event) for event in read_usb_log(companion(path, SYSTEM_LOG_SUFFIX))]
+        for entry in result.machines:
+            entry.usb_at = _usb_arrival(entry, result.usb)
     for port, times in ticks.items():
         result.clocks.extend(clock_runs(port, [t - start for t in times]))
     result.clocks.sort(key=lambda run: (run.start, run.port))
     return result
+
+
+def _usb_arrival(machine: MachineStart, usb: list[tuple[float, UsbEvent]]) -> float | None:
+    """When macOS last saw the machine's USB device arrive before its MIDI port appeared."""
+    seen = [at for at, event in usb if event.plugged and matches_port(event, machine.port)]
+    if not seen:
+        return None
+    opened = min((t for t in (machine.added_at, machine.first_message_at) if t is not None), default=None)
+    before = [at for at in seen if opened is None or at <= opened + 1.0]
+    return before[-1] if before else seen[0]
 
 
 def clock_runs(port: str, times: Iterable[float]) -> list[ClockRun]:
@@ -191,8 +211,8 @@ def clock_runs(port: str, times: Iterable[float]) -> list[ClockRun]:
 def _clock(seconds: float | None) -> str:
     if seconds is None:
         return "—"
-    minutes, rest = divmod(max(0.0, seconds), 60)
-    return f"{int(minutes)}:{rest:04.1f}"
+    minutes, rest = divmod(abs(seconds), 60)
+    return f"{'-' if seconds < 0 else ''}{int(minutes)}:{rest:04.1f}"
 
 
 MACHINES_TITLE = QT_TRANSLATE_NOOP("LiveDataset", "Machines, in the order they appeared")
@@ -206,6 +226,7 @@ SUMMARY = QT_TRANSLATE_NOOP("LiveDataset", "{minutes} min · {events} MIDI event
 SCENE_LINE = QT_TRANSLATE_NOOP("LiveDataset", "Sync scene: {scene}")
 MACHINE_HEADERS = (
     QT_TRANSLATE_NOOP("LiveDataset", "Machine"),
+    QT_TRANSLATE_NOOP("LiveDataset", "USB"),
     QT_TRANSLATE_NOOP("LiveDataset", "Plugged in"),
     QT_TRANSLATE_NOOP("LiveDataset", "Started"),
     QT_TRANSLATE_NOOP("LiveDataset", "First message"),
@@ -213,6 +234,16 @@ MACHINE_HEADERS = (
     QT_TRANSLATE_NOOP("LiveDataset", "Clock ticks"),
     QT_TRANSLATE_NOOP("LiveDataset", "SysEx"),
     QT_TRANSLATE_NOOP("LiveDataset", "Unplugged"),
+)
+USB_TITLE = QT_TRANSLATE_NOOP("LiveDataset", "USB devices seen by macOS")
+USB_PLUGGED = QT_TRANSLATE_NOOP("LiveDataset", "plugged in")
+USB_UNPLUGGED = QT_TRANSLATE_NOOP("LiveDataset", "unplugged")
+USB_HEADERS = (
+    QT_TRANSLATE_NOOP("LiveDataset", "At"),
+    QT_TRANSLATE_NOOP("LiveDataset", "Event"),
+    QT_TRANSLATE_NOOP("LiveDataset", "Device"),
+    QT_TRANSLATE_NOOP("LiveDataset", "Vendor:product"),
+    QT_TRANSLATE_NOOP("LiveDataset", "Detail"),
 )
 CLOCK_HEADERS = (
     QT_TRANSLATE_NOOP("LiveDataset", "Machine"),
@@ -225,6 +256,7 @@ CLOCK_HEADERS = (
 def machine_row(machine: MachineStart) -> list[str]:
     return [
         machine.port,
+        _clock(machine.usb_at),
         _clock(machine.added_at),
         _clock(machine.ready_at),
         _clock(machine.first_message_at),
@@ -232,6 +264,16 @@ def machine_row(machine: MachineStart) -> list[str]:
         str(machine.clock_ticks),
         ", ".join(f"{header} ×{count}" for header, count in machine.sysex.items()),
         ", ".join(_clock(at) for at in machine.gone_at),
+    ]
+
+
+def usb_row(at: float, event: UsbEvent, translate: Translate = lambda text: text) -> list[str]:
+    return [
+        _clock(at),
+        translate(USB_PLUGGED if event.plugged else USB_UNPLUGGED),
+        event.name,
+        f"{event.vendor}:{event.product}",
+        event.detail,
     ]
 
 
@@ -275,6 +317,9 @@ def report(
         lines.append(translate(SCENE_LINE).format(scene=scene))
     lines += ["", f"## {translate(MACHINES_TITLE)}", ""]
     lines += _md_table(map(translate, MACHINE_HEADERS), (machine_row(m) for m in dataset.machines))
+    if dataset.usb:
+        lines += ["", f"## {translate(USB_TITLE)}", ""]
+        lines += _md_table(map(translate, USB_HEADERS), (usb_row(at, event, translate) for at, event in dataset.usb))
     lines += ["", f"## {translate(CLOCKS_TITLE)}", ""]
     if dataset.clocks:
         lines += _md_table(map(translate, CLOCK_HEADERS), (clock_row(run) for run in dataset.clocks))
@@ -312,7 +357,7 @@ def create_dataset(
     folder = Path(root) / path.name.removesuffix(".jsonl")
     folder.mkdir(parents=True, exist_ok=True)
     copied = []
-    for source in (path, *(companion(path, suffix) for suffix in (MANIFEST_SUFFIX, EVENTS_SUFFIX, TRACKS_SUFFIX))):
+    for source in (path, *(companion(path, suffix) for suffix in (MANIFEST_SUFFIX, EVENTS_SUFFIX, TRACKS_SUFFIX, SYSTEM_LOG_SUFFIX))):
         if source.is_file():
             shutil.copy2(source, folder / source.name)
             copied.append(source.name)
@@ -339,6 +384,7 @@ __all__ = [
     "CLOCK_HEADERS",
     "DATASET_INFO",
     "MACHINE_HEADERS",
+    "USB_HEADERS",
     "ClockRun",
     "LiveDataset",
     "MachineStart",
@@ -349,4 +395,5 @@ __all__ = [
     "off_tempo_lines",
     "read_dataset",
     "report",
+    "usb_row",
 ]

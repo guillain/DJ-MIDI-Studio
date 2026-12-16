@@ -389,6 +389,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self.live_monitor_view.deckAlertChanged.connect(self._on_deck_alert)
         self.live_monitor_view.manifest_provider = self._live_set_manifest
         self.live_monitor_view.active_scene_provider = lambda: self.preferences.active_sync_scene
+        self.live_monitor_view.capture_system_log = self._layout_settings() is not None  # real app only
         self._auto_recording_done = False
         self._deck_alert_toast = None  # over every app while controllers differ (#550)
         self.live_monitor_view.syncRequested.connect(self._on_sync_controllers)
