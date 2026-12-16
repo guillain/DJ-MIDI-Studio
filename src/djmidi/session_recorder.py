@@ -154,6 +154,12 @@ class SessionRecorder:
             self._handle.flush()
             self._last_flush = now
 
+    def flush(self) -> None:
+        """Writes what is buffered, so the file can be read while recording goes on."""
+        if self._handle is not None:
+            self._handle.flush()
+            self._last_flush = self._clock()
+
     def add_track(self, at: float, source: str, title: str, artist: str = "", path: str = "",
                   deck: int | None = None, duration: float | None = None) -> None:
         """A track the DJ software's history shows played at `at` (Unix time)."""

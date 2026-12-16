@@ -137,6 +137,7 @@ from djmidi.gui.main_window_parts._shared import (  # noqa: F401 -- re-exported
     _STARTUP_SYNC_DELAY_MS,
     _STARTUP_UPDATE_CHECK_DELAY_MS,
     MAPPING_COLUMN_MIN_WIDTH,
+    POWER_ON_PORT_CHECK_MS,
     _detection_translate,
     _human_size,
     _live_ready_translate,
@@ -387,6 +388,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self.live_monitor_view = LiveMonitorView(on_event=self._on_live_midi_event)
         self.live_monitor_view.deckAlertChanged.connect(self._on_deck_alert)
         self.live_monitor_view.manifest_provider = self._live_set_manifest
+        self.live_monitor_view.active_scene_provider = lambda: self.preferences.active_sync_scene
         self._auto_recording_done = False
         self._deck_alert_toast = None  # over every app while controllers differ (#550)
         self.live_monitor_view.syncRequested.connect(self._on_sync_controllers)
@@ -1378,12 +1380,16 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         monitor = self.live_monitor_view
         if not monitor.is_recording and monitor.start_recording() is None:
             self.statusBar().showMessage(self.tr("Couldn't start the live set recording: no MIDI input yet."), 8000)
-        dialog = PowerOnDialog(self, note=monitor.note_event)
+        dialog = PowerOnDialog(self, note=monitor.note_event, analyse=monitor.analyse_last)
         monitor.power_on = dialog.session
+        # Machines starting up: open each new port within 0.1 s, not 0.5 s,
+        # so as little as possible of what it sends first is missed.
+        monitor.set_port_check_interval(POWER_ON_PORT_CHECK_MS)
         dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
 
         def closed() -> None:
             monitor.power_on = None
+            monitor.set_port_check_interval(None)
             self._power_on_dialog = None
 
         dialog.finishedPowerOn.connect(closed)

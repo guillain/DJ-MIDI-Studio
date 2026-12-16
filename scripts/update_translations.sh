@@ -102,6 +102,7 @@ SOURCES=(
   src/djmidi/gui/live_monitor.py
   src/djmidi/gui/set_analysis_dialog.py
   src/djmidi/gui/power_on_dialog.py
+  src/djmidi/live_dataset.py
   src/djmidi/gui/surface_designer.py
   src/djmidi/atelier/surface.py
   src/djmidi/atelier/serato_export.py

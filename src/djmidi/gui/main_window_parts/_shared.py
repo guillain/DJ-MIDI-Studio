@@ -66,6 +66,8 @@ _STARTUP_UPDATE_CHECK_DELAY_MS = 3000
 _STARTUP_LIBRARY_SUGGEST_DELAY_MS = 4500
 # Reading Serato/Traktor/rekordbox history takes ~2 s (off the GUI thread).
 _STARTUP_HISTORY_CHECK_DELAY_MS = 15000
+# Machines Power-On: new inputs opened within 0.1 s while machines start.
+POWER_ON_PORT_CHECK_MS = 100
 _DISMISSED_LIBRARY_PROFILES_KEY = "library/dismissed_profiles"
 _LAST_UPDATE_CHECK_SETTINGS_KEY = "updates/last_check"
 _LAST_ANNOUNCED_VERSION_SETTINGS_KEY = "updates/last_announced_version"
