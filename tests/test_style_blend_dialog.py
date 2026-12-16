@@ -194,12 +194,12 @@ def test_tempo_climbs_through_the_set_when_asked():
     settings = _Settings()
     dialog = StyleBlendDialog(rows, 6.0, settings=settings)
     dialog.duration_spin.setValue(0.0)
-    dialog.rising_check.setChecked(True)
+    dialog.curve_combo.setCurrentIndex(dialog.curve_combo.findData("rise"))
     dialog.generate()
     bpms = [float(dialog.preview.item(row, 2).text()) for row in range(dialog.preview.rowCount())]
     tempos = [bpm / 2 if bpm > 100 else bpm for bpm in bpms]
     assert tempos[0] == min(tempos) and tempos[-1] >= max(tempos) - 0.5
-    assert StyleBlendDialog(rows, 6.0, settings=settings).rising_check.isChecked()  # remembered
+    assert StyleBlendDialog(rows, 6.0, settings=settings).curve() == "rise"  # remembered
 
 
 def test_fresh_tracks_first_leaves_aside_what_was_played_lately():
@@ -210,15 +210,15 @@ def test_fresh_tracks_first_leaves_aside_what_was_played_lately():
     rows += [_row(n, 140.0 + n * 0.2, "Tek%%PsyTrance") for n in range(11, 19)]
     played = {rows[0].path: now - timedelta(days=2), rows[8].path: now - timedelta(days=3),
               rows[1].path: now - timedelta(days=90), rows[2].path: None}
-    assert not StyleBlendDialog(rows, 6.0, settings=_Settings()).fresh_check.isEnabled()  # no history
+    assert not StyleBlendDialog(rows, 6.0, settings=_Settings()).fresh_combo.isEnabled()  # no history
     settings = _Settings()
     dialog = StyleBlendDialog(rows, 6.0, settings=settings, played=played, now=now)
     dialog.duration_spin.setValue(30.0)
-    dialog.fresh_check.setChecked(True)
+    dialog.fresh_combo.setCurrentIndex(dialog.fresh_combo.findData("last"))
     dialog.generate()
     assert rows[0].path not in dialog.tracks() and rows[8].path not in dialog.tracks()
     assert "None played in the last 30 days." in dialog.summary_label.text()
-    assert StyleBlendDialog(rows, 6.0, settings=settings, played=played, now=now).fresh_check.isChecked()
+    assert StyleBlendDialog(rows, 6.0, settings=settings, played=played, now=now).fresh_choice() == "last"
 
 
 def test_another_track_here_swaps_only_the_selected_row():
@@ -231,9 +231,56 @@ def test_another_track_here_swaps_only_the_selected_row():
     before = dialog.tracks()
     dialog.preview.selectRow(1)
     assert dialog.swap_button.isEnabled()
-    dialog.swap_button.click()
+    dialog.swap_selected()
     after = dialog.tracks()
     assert after[1] != before[1] and after[:1] == before[:1] and after[2:] == before[2:]
     assert dialog.preview.currentRow() == 1
-    dialog.swap_button.click()
+    dialog.swap_selected()
     assert dialog.tracks()[1] not in {before[1], after[1]}  # never offers a swapped-out track again
+
+
+def test_weights_blocks_per_side_curve_strength_and_played_tracks():
+    from datetime import datetime, timedelta
+
+    now = datetime(2026, 12, 16, 20, 0).astimezone()
+    rows = [_row(n, 68.0 + n * 0.5, "Electro%%Dub") for n in range(1, 13)]
+    rows += [_row(n, 136.0 + (n - 20), "Tek%%PsyTrance") for n in range(21, 33)]
+    played = {rows[0].path: now - timedelta(days=10), rows[1].path: now - timedelta(days=50)}
+    settings = _Settings({"style_blend/rising": "true", "style_blend/fresh": "true"})  # the old ticks
+    dialog = StyleBlendDialog(rows, 6.0, settings=settings, played=played, now=now)
+    assert dialog.curve() == "rise" and dialog.fresh_choice() == "last"  # carried over
+    assert dialog.strength_combo.isEnabled()
+    dialog.curve_combo.setCurrentIndex(0)
+    assert not dialog.strength_combo.isEnabled()  # steady: no strength
+    dialog.duration_spin.setValue(0.0)
+    dialog.block_spin.setValue(3)
+    dialog.other_block_spin.setValue(1)
+    dialog.fresh_days_spin.setValue(60)
+    dialog.fresh_combo.setCurrentIndex(dialog.fresh_combo.findData("never"))
+    dialog.generate()
+    styles = [dialog.preview.item(row, 0).text() for row in range(dialog.preview.rowCount())]
+    assert styles[:8] == ["Dub", "Dub", "Dub", "PsyTrance", "Dub", "Dub", "Dub", "PsyTrance"]
+    assert rows[0].path not in dialog.tracks() and rows[1].path not in dialog.tracks()  # 60 days, never
+    again = StyleBlendDialog(rows, 6.0, settings=settings, played=played, now=now)
+    assert (again.other_block_spin.value(), again.fresh_days_spin.value(), again.fresh_choice()) == (1, 60, "never")
+
+
+def test_another_track_here_lists_the_candidates_to_pick_from():
+    from datetime import datetime, timedelta
+
+    now = datetime(2026, 12, 16, 20, 0).astimezone()
+    rows = [_row(n, 70.0 + n * 0.1, "Electro%%Dub") for n in range(1, 9)]
+    rows += [_row(n, 140.0 + n * 0.2, "Tek%%PsyTrance") for n in range(11, 19)]
+    dialog = StyleBlendDialog(rows, 6.0, settings=_Settings(), played={rows[7].path: now - timedelta(days=1)}, now=now)
+    dialog.duration_spin.setValue(30.0)
+    dialog.generate()
+    dialog.preview.selectRow(1)
+    menu = dialog.swap_menu()
+    actions = [action for action in menu.actions() if action.isEnabled()]
+    options = dialog.swap_options()
+    assert len(actions) == len(options) > 1
+    assert all("BPM" in action.text() for action in actions)
+    assert any("played lately" in action.text() for action in actions) == (rows[7].path in {o.track.path for o in options})
+    chosen = options[-1].track.path  # not the best one: the DJ's pick
+    actions[-1].trigger()
+    assert dialog.tracks()[1] == chosen

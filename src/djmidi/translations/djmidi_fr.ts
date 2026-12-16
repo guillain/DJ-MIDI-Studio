@@ -13964,8 +13964,108 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Alterner avec</translation>
     </message>
     <message>
+        <source>same</source>
+        <translation>pareil</translation>
+    </message>
+    <message>
+        <source>How many tracks of the other side per block: their weight in the mix.</source>
+        <translation>Combien de morceaux de l&apos;autre côté par bloc : leur poids dans le mix.</translation>
+    </message>
+    <message>
+        <source>How many tracks of the first side per block: their weight in the mix.</source>
+        <translation>Combien de morceaux du premier côté par bloc : leur poids dans le mix.</translation>
+    </message>
+    <message>
+        <source>Steady</source>
+        <translation>Stable</translation>
+    </message>
+    <message>
+        <source>Climbs through the set</source>
+        <translation>Monte au fil du set</translation>
+    </message>
+    <message>
+        <source>Falls through the set</source>
+        <translation>Descend au fil du set</translation>
+    </message>
+    <message>
+        <source>Climbs, then comes back down</source>
+        <translation>Monte, puis redescend</translation>
+    </message>
+    <message>
+        <source>The tempo across the set, from the first side&apos;s slow tracks to its fast ones (half or double time count as the same tempo).</source>
+        <translation>Le tempo au fil du set, des morceaux lents du premier côté à ses rapides (demi ou double tempo comptent comme le même tempo).</translation>
+    </message>
+    <message>
+        <source>Loose</source>
+        <translation>Léger</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation>Moyen</translation>
+    </message>
+    <message>
+        <source>Strict</source>
+        <translation>Strict</translation>
+    </message>
+    <message>
+        <source>Loose: smooth mixes and keys first. Strict: the curve first, even over keys.</source>
+        <translation>Léger : enchaînements doux et tonalités d&apos;abord. Strict : la courbe d&apos;abord, même avant les tonalités.</translation>
+    </message>
+    <message>
+        <source> days</source>
+        <translation> jours</translation>
+    </message>
+    <message>
+        <source>like any other</source>
+        <translation>comme les autres</translation>
+    </message>
+    <message>
+        <source>less often</source>
+        <translation>moins souvent</translation>
+    </message>
+    <message>
+        <source>only when nothing else mixes in</source>
+        <translation>seulement si rien d&apos;autre ne s&apos;enchaîne</translation>
+    </message>
+    <message>
+        <source>never</source>
+        <translation>jamais</translation>
+    </message>
+    <message>
+        <source>Tracks per block:</source>
+        <translation>Morceaux par bloc :</translation>
+    </message>
+    <message>
+        <source>first side</source>
+        <translation>premier côté</translation>
+    </message>
+    <message>
+        <source>other side</source>
+        <translation>autre côté</translation>
+    </message>
+    <message>
+        <source>Tempo</source>
+        <translation>Tempo</translation>
+    </message>
+    <message>
+        <source>Strength</source>
+        <translation>Force</translation>
+    </message>
+    <message>
+        <source>Tracks played in the last</source>
+        <translation>Morceaux joués ces derniers</translation>
+    </message>
+    <message>
+        <source>Lists the tracks of its style that mix from the track before and into the one after: pick the one to put in place of the selected track.</source>
+        <translation>Liste les morceaux de son style qui s&apos;enchaînent depuis celui d&apos;avant et vers celui d&apos;après : choisissez celui qui remplace le morceau sélectionné.</translation>
+    </message>
+    <message>
         <source>{style} · {count} track(s), {low:g}-{high:g} BPM</source>
         <translation>{style} · {count} morceau(x), {low:g}-{high:g} BPM</translation>
+    </message>
+    <message>
+        <source>{count} played in the last {days} days.</source>
+        <translation>{count} joué(s) ces {days} derniers jours.</translation>
     </message>
     <message>
         <source>One style per block, in turn</source>
@@ -13992,10 +14092,6 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Chaque bloc de ce côté joue un de ses styles, le bloc suivant le style suivant, avec un bloc du premier côté entre les deux.</translation>
     </message>
     <message>
-        <source> track(s) per block</source>
-        <translation> morceau(x) par bloc</translation>
-    </message>
-    <message>
         <source> min</source>
         <translation> min</translation>
     </message>
@@ -14004,28 +14100,8 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Sans limite</translation>
     </message>
     <message>
-        <source>Tempo climbs through the set</source>
-        <translation>Le tempo monte au fil du set</translation>
-    </message>
-    <message>
-        <source>Opens with the slowest tracks of the first side and rises evenly to its fastest by the end.</source>
-        <translation>Commence par les morceaux les plus lents du premier côté et monte régulièrement jusqu&apos;à ses plus rapides à la fin.</translation>
-    </message>
-    <message>
-        <source>Fresh tracks first</source>
-        <translation>Morceaux frais d&apos;abord</translation>
-    </message>
-    <message>
-        <source>Leaves aside the tracks you played in the last {days} days, unless nothing else mixes in.</source>
-        <translation>Met de côté les morceaux joués ces {days} derniers jours, sauf si rien d&apos;autre ne s&apos;enchaîne.</translation>
-    </message>
-    <message>
         <source>Needs your DJ history: Music → History reads it (Serato, Traktor or rekordbox).</source>
         <translation>Il faut votre historique DJ : Musique → Historique le lit (Serato, Traktor ou rekordbox).</translation>
-    </message>
-    <message>
-        <source>Blocks of</source>
-        <translation>Blocs de</translation>
     </message>
     <message>
         <source>Target duration</source>
@@ -14068,10 +14144,6 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Un autre morceau ici</translation>
     </message>
     <message>
-        <source>Replaces the selected track with another of its style that mixes from the track before and into the one after.</source>
-        <translation>Remplace le morceau sélectionné par un autre de son style qui s&apos;enchaîne depuis le morceau d&apos;avant et vers celui d&apos;après.</translation>
-    </message>
-    <message>
         <source>Use this set</source>
         <translation>Utiliser ce set</translation>
     </message>
@@ -14100,6 +14172,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Ouvre le set</translation>
     </message>
     <message>
+        <source>played lately</source>
+        <translation>joué récemment</translation>
+    </message>
+    <message>
         <source>Double time</source>
         <translation>Double tempo</translation>
     </message>
@@ -14126,10 +14202,6 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>{count} track(s), {duration}, {switches} style switch(es).</source>
         <translation>{count} morceau(x), {duration}, {switches} changement(s) de style.</translation>
-    </message>
-    <message>
-        <source>{count} played in the last {days} days (nothing fresher mixed in).</source>
-        <translation>{count} joué(s) ces {days} derniers jours (rien de plus frais ne s&apos;enchaînait).</translation>
     </message>
     <message>
         <source>None played in the last {days} days.</source>

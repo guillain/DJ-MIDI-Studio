@@ -13964,8 +13964,108 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Abwechseln mit</translation>
     </message>
     <message>
+        <source>same</source>
+        <translation>gleich</translation>
+    </message>
+    <message>
+        <source>How many tracks of the other side per block: their weight in the mix.</source>
+        <translation>Wie viele Titel der anderen Seite pro Block: ihr Gewicht im Mix.</translation>
+    </message>
+    <message>
+        <source>How many tracks of the first side per block: their weight in the mix.</source>
+        <translation>Wie viele Titel der ersten Seite pro Block: ihr Gewicht im Mix.</translation>
+    </message>
+    <message>
+        <source>Steady</source>
+        <translation>Gleichmäßig</translation>
+    </message>
+    <message>
+        <source>Climbs through the set</source>
+        <translation>Steigt im Lauf des Sets</translation>
+    </message>
+    <message>
+        <source>Falls through the set</source>
+        <translation>Fällt im Lauf des Sets</translation>
+    </message>
+    <message>
+        <source>Climbs, then comes back down</source>
+        <translation>Steigt, dann wieder hinunter</translation>
+    </message>
+    <message>
+        <source>The tempo across the set, from the first side&apos;s slow tracks to its fast ones (half or double time count as the same tempo).</source>
+        <translation>Das Tempo über das Set, von den langsamen Titeln der ersten Seite zu ihren schnellen (halbes oder doppeltes Tempo zählt als dasselbe Tempo).</translation>
+    </message>
+    <message>
+        <source>Loose</source>
+        <translation>Locker</translation>
+    </message>
+    <message>
+        <source>Medium</source>
+        <translation>Mittel</translation>
+    </message>
+    <message>
+        <source>Strict</source>
+        <translation>Streng</translation>
+    </message>
+    <message>
+        <source>Loose: smooth mixes and keys first. Strict: the curve first, even over keys.</source>
+        <translation>Locker: sanfte Übergänge und Tonarten zuerst. Streng: die Kurve zuerst, sogar vor den Tonarten.</translation>
+    </message>
+    <message>
+        <source> days</source>
+        <translation> Tage</translation>
+    </message>
+    <message>
+        <source>like any other</source>
+        <translation>wie jeder andere</translation>
+    </message>
+    <message>
+        <source>less often</source>
+        <translation>seltener</translation>
+    </message>
+    <message>
+        <source>only when nothing else mixes in</source>
+        <translation>nur wenn nichts anderes passt</translation>
+    </message>
+    <message>
+        <source>never</source>
+        <translation>nie</translation>
+    </message>
+    <message>
+        <source>Tracks per block:</source>
+        <translation>Titel pro Block:</translation>
+    </message>
+    <message>
+        <source>first side</source>
+        <translation>erste Seite</translation>
+    </message>
+    <message>
+        <source>other side</source>
+        <translation>andere Seite</translation>
+    </message>
+    <message>
+        <source>Tempo</source>
+        <translation>Tempo</translation>
+    </message>
+    <message>
+        <source>Strength</source>
+        <translation>Stärke</translation>
+    </message>
+    <message>
+        <source>Tracks played in the last</source>
+        <translation>Gespielte Titel der letzten</translation>
+    </message>
+    <message>
+        <source>Lists the tracks of its style that mix from the track before and into the one after: pick the one to put in place of the selected track.</source>
+        <translation>Listet die Titel seines Stils, die vom Titel davor und in den danach übergehen: wählen Sie den, der den gewählten Titel ersetzt.</translation>
+    </message>
+    <message>
         <source>{style} · {count} track(s), {low:g}-{high:g} BPM</source>
         <translation>{style} · {count} Titel, {low:g}-{high:g} BPM</translation>
+    </message>
+    <message>
+        <source>{count} played in the last {days} days.</source>
+        <translation>{count} in den letzten {days} Tagen gespielt.</translation>
     </message>
     <message>
         <source>One style per block, in turn</source>
@@ -13992,10 +14092,6 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Jeder Block dieser Seite spielt einen ihrer Stile, der nächste Block den nächsten, mit einem Block der ersten Seite dazwischen.</translation>
     </message>
     <message>
-        <source> track(s) per block</source>
-        <translation> Titel pro Block</translation>
-    </message>
-    <message>
         <source> min</source>
         <translation> Min.</translation>
     </message>
@@ -14004,28 +14100,8 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Ohne Grenze</translation>
     </message>
     <message>
-        <source>Tempo climbs through the set</source>
-        <translation>Das Tempo steigt im Lauf des Sets</translation>
-    </message>
-    <message>
-        <source>Opens with the slowest tracks of the first side and rises evenly to its fastest by the end.</source>
-        <translation>Beginnt mit den langsamsten Titeln der ersten Seite und steigt gleichmäßig bis zu ihren schnellsten am Ende.</translation>
-    </message>
-    <message>
-        <source>Fresh tracks first</source>
-        <translation>Frische Titel zuerst</translation>
-    </message>
-    <message>
-        <source>Leaves aside the tracks you played in the last {days} days, unless nothing else mixes in.</source>
-        <translation>Lässt die in den letzten {days} Tagen gespielten Titel beiseite, außer nichts anderes passt.</translation>
-    </message>
-    <message>
         <source>Needs your DJ history: Music → History reads it (Serato, Traktor or rekordbox).</source>
         <translation>Braucht Ihren DJ-Verlauf: Musik → Verlauf liest ihn (Serato, Traktor oder rekordbox).</translation>
-    </message>
-    <message>
-        <source>Blocks of</source>
-        <translation>Blöcke zu</translation>
     </message>
     <message>
         <source>Target duration</source>
@@ -14068,10 +14144,6 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Ein anderer Titel hier</translation>
     </message>
     <message>
-        <source>Replaces the selected track with another of its style that mixes from the track before and into the one after.</source>
-        <translation>Ersetzt den gewählten Titel durch einen anderen seines Stils, der vom Titel davor und in den danach übergeht.</translation>
-    </message>
-    <message>
         <source>Use this set</source>
         <translation>Dieses Set verwenden</translation>
     </message>
@@ -14100,6 +14172,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Eröffnet das Set</translation>
     </message>
     <message>
+        <source>played lately</source>
+        <translation>kürzlich gespielt</translation>
+    </message>
+    <message>
         <source>Double time</source>
         <translation>Doppeltes Tempo</translation>
     </message>
@@ -14126,10 +14202,6 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>{count} track(s), {duration}, {switches} style switch(es).</source>
         <translation>{count} Titel, {duration}, {switches} Stilwechsel.</translation>
-    </message>
-    <message>
-        <source>{count} played in the last {days} days (nothing fresher mixed in).</source>
-        <translation>{count} in den letzten {days} Tagen gespielt (nichts Frischeres passte).</translation>
     </message>
     <message>
         <source>None played in the last {days} days.</source>

@@ -14,7 +14,7 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from PySide6.QtCore import QCoreApplication, QSettings, Qt
-from PySide6.QtGui import QColor
+from PySide6.QtGui import QColor, QCursor
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -28,6 +28,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QListWidget,
     QListWidgetItem,
+    QMenu,
     QPushButton,
     QScrollArea,
     QSpinBox,
@@ -60,6 +61,15 @@ _MINUTES_KEY = "style_blend/minutes"
 _ROTATE_KEY = "style_blend/rotate"
 _RISING_KEY = "style_blend/rising"
 _FRESH_KEY = "style_blend/fresh"
+_OTHER_BLOCK_KEY = "style_blend/other_block"
+_CURVE_KEY = "style_blend/curve"
+_STRENGTH_KEY = "style_blend/curve_strength"
+_FRESH_DAYS_KEY = "style_blend/fresh_days"
+_FRESH_WEIGHT_KEY = "style_blend/fresh_weight"
+# Tempo curve strengths (the curve's weight against BPM gaps and keys).
+STRENGTHS = (("loose", 0.4), ("medium", 1.0), ("strict", 2.5))
+# What to do with the tracks played lately: their extra cost (None = never).
+FRESH_CHOICES = (("any", 0.0), ("fewer", 0.4), ("last", 3.0), ("never", None))
 # Played this recently = left aside by Fresh tracks first.
 FRESH_DAYS = 30
 _SOURCE_KEY = "style_blend/source"
@@ -87,6 +97,12 @@ def _saved_sides(settings: Any) -> list[set[str]] | None:
     if not isinstance(sides, list) or len(sides) != 2 or not all(isinstance(side, list) for side in sides):
         return None
     return [{str(style) for style in side} for side in sides]
+
+
+def _select_data(combo: QComboBox, data: object) -> None:
+    index = combo.findData(data)
+    if index >= 0:
+        combo.setCurrentIndex(index)
 
 
 def _saved_number(settings: Any, key: str) -> float | None:
@@ -154,8 +170,6 @@ class StyleBlendDialog(QDialog):
         self.setWindowTitle(self.tr("Mix styles"))
         self._settings = settings if settings is not None else app_settings()
         self._tolerance = tolerance
-        since = (now or datetime.now().astimezone()) - timedelta(days=FRESH_DAYS)
-        self._recent = frozenset(path for path, last in (played or {}).items() if last is not None and last >= since)
         self._tracks: list[style_blend.BlendTrack] = []
         self._rows = {row.path: row for row in rows}
         self.blend: style_blend.StyleBlend | None = None
@@ -217,51 +231,110 @@ class StyleBlendDialog(QDialog):
         self.block_spin = QSpinBox()
         self.block_spin.setRange(1, 12)
         self.block_spin.setValue(style_blend.DEFAULT_BLOCK_LENGTH)
-        self.block_spin.setSuffix(self.tr(" track(s) per block"))
+        self.other_block_spin = QSpinBox()
+        self.other_block_spin.setRange(0, 12)
+        self.other_block_spin.setSpecialValueText(self.tr("same"))
+        self.other_block_spin.setToolTip(self.tr("How many tracks of the other side per block: their weight in the mix."))
+        self.block_spin.setToolTip(self.tr("How many tracks of the first side per block: their weight in the mix."))
         self.duration_spin = QDoubleSpinBox()
         self.duration_spin.setRange(0.0, 600.0)
         self.duration_spin.setSingleStep(15.0)
         self.duration_spin.setValue(90.0)
         self.duration_spin.setSuffix(self.tr(" min"))
         self.duration_spin.setSpecialValueText(self.tr("No limit"))
-        self.rising_check = QCheckBox(self.tr("Tempo climbs through the set"))
-        self.rising_check.setToolTip(
-            self.tr("Opens with the slowest tracks of the first side and rises evenly to its fastest by the end.")
+        self.curve_combo = QComboBox()
+        for curve, text in (
+            (style_blend.STEADY, self.tr("Steady")),
+            (style_blend.RISE, self.tr("Climbs through the set")),
+            (style_blend.FALL, self.tr("Falls through the set")),
+            (style_blend.PEAK, self.tr("Climbs, then comes back down")),
+        ):
+            self.curve_combo.addItem(text, curve)
+        self.curve_combo.setToolTip(
+            self.tr("The tempo across the set, from the first side's slow tracks to its fast ones (half or double "
+                    "time count as the same tempo).")
         )
-        self.fresh_check = QCheckBox(self.tr("Fresh tracks first"))
-        if played:
-            self.fresh_check.setToolTip(
-                self.tr("Leaves aside the tracks you played in the last {days} days, unless nothing else mixes in.")
-                .format(days=FRESH_DAYS)
-            )
-        else:
-            self.fresh_check.setEnabled(False)
-            self.fresh_check.setToolTip(
-                self.tr("Needs your DJ history: Music → History reads it (Serato, Traktor or rekordbox).")
-            )
+        self.strength_combo = QComboBox()
+        for key, text in zip(
+            (key for key, _weight in STRENGTHS), (self.tr("Loose"), self.tr("Medium"), self.tr("Strict")), strict=True
+        ):
+            self.strength_combo.addItem(text, key)
+        self.strength_combo.setCurrentIndex(1)
+        self.strength_combo.setToolTip(
+            self.tr("Loose: smooth mixes and keys first. Strict: the curve first, even over keys.")
+        )
+        self.curve_combo.currentIndexChanged.connect(
+            lambda _index: self.strength_combo.setEnabled(self.curve() != style_blend.STEADY)
+        )
+        self.fresh_days_spin = QSpinBox()
+        self.fresh_days_spin.setRange(1, 365)
+        self.fresh_days_spin.setValue(FRESH_DAYS)
+        self.fresh_days_spin.setSuffix(self.tr(" days"))
+        self.fresh_combo = QComboBox()
+        for key, text in zip(
+            (key for key, _cost in FRESH_CHOICES),
+            (self.tr("like any other"), self.tr("less often"), self.tr("only when nothing else mixes in"),
+             self.tr("never")),
+            strict=True,
+        ):
+            self.fresh_combo.addItem(text, key)
+        self._played = played or {}
+        self._now = now
+        if not played:
+            for widget in (self.fresh_days_spin, self.fresh_combo):
+                widget.setEnabled(False)
+                widget.setToolTip(
+                    self.tr("Needs your DJ history: Music → History reads it (Serato, Traktor or rekordbox).")
+                )
         if self._settings is not None:
             block = _saved_number(self._settings, _BLOCK_KEY)
             minutes = _saved_number(self._settings, _MINUTES_KEY)
             if block is not None:
                 self.block_spin.setValue(int(block))
+            other = _saved_number(self._settings, _OTHER_BLOCK_KEY)
+            if other is not None:
+                self.other_block_spin.setValue(int(other))
             if minutes is not None:
                 self.duration_spin.setValue(minutes)
             rotate = self._settings.value(_ROTATE_KEY, False)
             self.rotate_check.setChecked(rotate is True or str(rotate).lower() == "true")
-            rising = self._settings.value(_RISING_KEY, False)
-            self.rising_check.setChecked(rising is True or str(rising).lower() == "true")
-            fresh = self._settings.value(_FRESH_KEY, False)
-            self.fresh_check.setChecked(bool(played) and (fresh is True or str(fresh).lower() == "true"))
+            rising = self._settings.value(_RISING_KEY, False)  # before curves: a tick
+            curve = self._settings.value(_CURVE_KEY, None) or (
+                style_blend.RISE if rising is True or str(rising).lower() == "true" else style_blend.STEADY
+            )
+            _select_data(self.curve_combo, curve)
+            _select_data(self.strength_combo, self._settings.value(_STRENGTH_KEY, "medium"))
+            days = _saved_number(self._settings, _FRESH_DAYS_KEY)
+            if days is not None:
+                self.fresh_days_spin.setValue(int(days))
+            fresh = self._settings.value(_FRESH_KEY, False)  # before choices: a tick
+            weight = self._settings.value(_FRESH_WEIGHT_KEY, None) or (
+                "last" if fresh is True or str(fresh).lower() == "true" else "any"
+            )
+            if played:
+                _select_data(self.fresh_combo, weight)
+        self.strength_combo.setEnabled(self.curve() != style_blend.STEADY)
+        # One row per setting, so each stays readable in every language.
         options = QHBoxLayout()
-        options.addWidget(QLabel(self.tr("Blocks of")))
+        options.addWidget(QLabel(self.tr("Tracks per block:")))
+        options.addWidget(QLabel(self.tr("first side")))
         options.addWidget(self.block_spin)
+        options.addWidget(QLabel(self.tr("other side")))
+        options.addWidget(self.other_block_spin)
         options.addWidget(QLabel(self.tr("Target duration")))
         options.addWidget(self.duration_spin)
         options.addStretch(1)
-        choices = QHBoxLayout()  # on their own row: the options row stays narrow
-        choices.addWidget(self.rising_check)
-        choices.addWidget(self.fresh_check)
-        choices.addStretch(1)
+        tempo_row = QHBoxLayout()
+        tempo_row.addWidget(QLabel(self.tr("Tempo")))
+        tempo_row.addWidget(self.curve_combo)
+        tempo_row.addWidget(QLabel(self.tr("Strength")))
+        tempo_row.addWidget(self.strength_combo)
+        tempo_row.addStretch(1)
+        fresh_row = QHBoxLayout()
+        fresh_row.addWidget(QLabel(self.tr("Tracks played in the last")))
+        fresh_row.addWidget(self.fresh_days_spin)
+        fresh_row.addWidget(self.fresh_combo)
+        fresh_row.addStretch(1)
 
         self.generate_button = QPushButton(self.tr("Build the mix"))
         self.generate_button.setDefault(True)
@@ -287,15 +360,15 @@ class StyleBlendDialog(QDialog):
         self.preview.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
         self.swap_button = QPushButton(self.tr("Another track here"))
         self.swap_button.setToolTip(
-            self.tr("Replaces the selected track with another of its style that mixes from the track before "
-                    "and into the one after.")
+            self.tr("Lists the tracks of its style that mix from the track before and into the one after: "
+                    "pick the one to put in place of the selected track.")
         )
         self.swap_button.setEnabled(False)
-        self.swap_button.clicked.connect(self.swap_selected)
+        self.swap_button.clicked.connect(lambda _checked=False: self._open_swap_menu())
         self.preview.itemSelectionChanged.connect(
             lambda: self.swap_button.setEnabled(self.blend is not None and self.preview.currentRow() >= 0)
         )
-        self.preview.itemDoubleClicked.connect(lambda _item: self.swap_selected())
+        self.preview.itemDoubleClicked.connect(lambda _item: self._open_swap_menu(QCursor.pos()))
         build_row = QHBoxLayout()
         build_row.addWidget(self.generate_button, 1)
         build_row.addWidget(self.another_button)
@@ -319,7 +392,8 @@ class StyleBlendDialog(QDialog):
         body_layout.addLayout(source_row)
         body_layout.addWidget(sides)
         body_layout.addLayout(options)
-        body_layout.addLayout(choices)
+        body_layout.addLayout(tempo_row)
+        body_layout.addLayout(fresh_row)
         body_layout.addLayout(build_row)
         body_layout.addWidget(self.preview, 1)
         body_layout.addWidget(self.summary_label)
@@ -455,28 +529,76 @@ class StyleBlendDialog(QDialog):
         self.blend = style_blend.blend_styles(
             self._tracks,
             groups,
-            block_length=self.block_spin.value(),
+            block_length=(self.block_spin.value(), self.other_block_spin.value() or self.block_spin.value()),
             target_duration_seconds=minutes * 60.0 if minutes > 0 else None,
             tolerance_pct=self._tolerance,
             order=order,
             seed=self._version or None,
-            rising=self.rising_check.isChecked(),
-            avoid=self._recent if self.fresh_check.isChecked() else frozenset(),
+            curve=self.curve(),
+            curve_weight=dict(STRENGTHS)[self.strength_combo.currentData()],
+            avoid=self.recent() if self.fresh_choice() != "any" else frozenset(),
+            avoid_cost=dict(FRESH_CHOICES)[self.fresh_choice()],
         )
         self._blend_groups = groups
         self._swapped_out: set[str] = set()
         self._show_blend()
 
-    def swap_selected(self) -> bool:
-        """Another track in the selected row's place: the best one of the same
-        style group that mixes from the track before and into the one after.
-        The tracks swapped out are not offered again."""
+    def curve(self) -> str:
+        return self.curve_combo.currentData()
+
+    def fresh_choice(self) -> str:
+        return self.fresh_combo.currentData() if self.fresh_combo.isEnabled() else "any"
+
+    def recent(self) -> frozenset[str]:
+        """The tracks played in the last `fresh_days_spin` days."""
+        since = (self._now or datetime.now().astimezone()) - timedelta(days=self.fresh_days_spin.value())
+        return frozenset(path for path, last in self._played.items() if last is not None and last >= since)
+
+    def swap_options(self) -> list[style_blend.SwapOption]:
+        """The tracks that can take the selected row's place, best first."""
+        row = self.preview.currentRow()
+        if self.blend is None or row < 0:
+            return []
+        return style_blend.swap_options(
+            self.blend, row, self._tracks, self._blend_groups, self._tolerance, self._swapped_out
+        )
+
+    def swap_menu(self) -> QMenu:
+        """The candidates for the selected row, to pick one: track, BPM, key,
+        how it mixes in and out; the ones played lately are marked."""
+        menu = QMenu(self)
+        options = self.swap_options()
+        if not options:
+            action = menu.addAction(self.tr("No other track mixes in here, from the one before and into the one after."))
+            action.setEnabled(False)
+        recent = self.recent()
+        for option in options:
+            label = set_prep.set_track_from_row(self._rows[option.track.path]).label
+            parts = [label, f"{option.track.bpm:g} BPM"]
+            if option.track.camelot_key:
+                parts.append(option.track.camelot_key)
+            parts.append(self._describe(option.into) if option.into else self.tr("Opens the set"))
+            if option.track.path in recent:
+                parts.append(self.tr("played lately"))
+            action = menu.addAction(" · ".join(parts))
+            action.triggered.connect(lambda _checked=False, path=option.track.path: self.swap_selected(path))
+        return menu
+
+    def _open_swap_menu(self, position=None) -> None:
+        menu = self.swap_menu()
+        menu.popup(position if position is not None else self.swap_button.mapToGlobal(self.swap_button.rect().bottomLeft()))
+
+    def swap_selected(self, path: str | None = None) -> bool:
+        """Another track in the selected row's place: `path` (one of
+        `swap_options`), else the best one of the same style group that mixes
+        from the track before and into the one after. The tracks swapped out
+        are not offered again."""
         row = self.preview.currentRow()
         if self.blend is None or row < 0:
             return False
         old = self.blend.steps[row].path
         swapped = style_blend.swap_step(
-            self.blend, row, self._tracks, self._blend_groups, self._tolerance, self._swapped_out
+            self.blend, row, self._tracks, self._blend_groups, self._tolerance, self._swapped_out, path
         )
         if swapped is None:
             self.summary_label.setText(
@@ -522,15 +644,18 @@ class StyleBlendDialog(QDialog):
         self._settings.setValue(_BLOCK_KEY, self.block_spin.value())
         self._settings.setValue(_MINUTES_KEY, self.duration_spin.value())
         self._settings.setValue(_ROTATE_KEY, self.rotate_check.isChecked())
-        self._settings.setValue(_RISING_KEY, self.rising_check.isChecked())
-        if self.fresh_check.isEnabled():
-            self._settings.setValue(_FRESH_KEY, self.fresh_check.isChecked())
+        self._settings.setValue(_OTHER_BLOCK_KEY, self.other_block_spin.value())
+        self._settings.setValue(_CURVE_KEY, self.curve())
+        self._settings.setValue(_STRENGTH_KEY, self.strength_combo.currentData())
+        if self.fresh_combo.isEnabled():
+            self._settings.setValue(_FRESH_DAYS_KEY, self.fresh_days_spin.value())
+            self._settings.setValue(_FRESH_WEIGHT_KEY, self.fresh_choice())
         self._settings.setValue(_SOURCE_KEY, self.source())
 
     def _mix_in(self, step: style_blend.BlendStep) -> str:
-        found = step.link
-        if found is None:
-            return self.tr("Opens the set")
+        return self._describe(step.link) if step.link is not None else self.tr("Opens the set")
+
+    def _describe(self, found: style_blend.Link) -> str:
         parts = []
         if found.ratio == 2.0:
             parts.append(self.tr("Double time"))
@@ -558,14 +683,14 @@ class StyleBlendDialog(QDialog):
         text = self.tr("{count} track(s), {duration}, {switches} style switch(es).").format(
             count=count, duration=duration, switches=blend.switches
         )
-        if self.fresh_check.isChecked():
-            again = sum(1 for path in blend.paths if path in self._recent)
+        if self.fresh_choice() != "any":
+            recent = self.recent()
+            days = self.fresh_days_spin.value()
+            again = sum(1 for path in blend.paths if path in recent)
             text += " " + (
-                self.tr("{count} played in the last {days} days (nothing fresher mixed in).").format(
-                    count=again, days=FRESH_DAYS
-                )
+                self.tr("{count} played in the last {days} days.").format(count=again, days=days)
                 if again
-                else self.tr("None played in the last {days} days.").format(days=FRESH_DAYS)
+                else self.tr("None played in the last {days} days.").format(days=days)
             )
         if len(blend.groups_used) < 2:
             text += " " + self.tr(
