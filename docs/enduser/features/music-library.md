@@ -627,7 +627,9 @@ of styles from your whole library. It is in the **Set** panel, and in
    first track is in bold. Not quite it? `Another version` builds a
    different mix from other tracks, under the same rules (tempo, half/double
    time at a switch, keys preferred); `Build the mix` gives the best one
-   again. `Use this set` replaces the draft with it.
+   again. One track you don't want? Select it and click `Another track here`
+   (or double-click it): only that one changes, for another of its style
+   that mixes from the track before and into the one after. `Use this set` replaces the draft with it.
 
 **Tempo climbs through the set** makes the mix rise: it opens with the slowest
 tracks of the first side and aims, track after track, at a tempo that climbs
