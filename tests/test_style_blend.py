@@ -139,3 +139,23 @@ def test_swap_step_keeps_the_mix_on_both_sides():
     again = swap_step(swapped, middle, tracks, [DUB, TEK], tried=tried)
     assert again is None or again.paths[middle] not in tried
     assert swap_step(blend, 99, tracks, [DUB, TEK]) is None
+
+
+def test_curves_strength_blocks_per_side_and_left_out_tracks():
+    tracks = [_track(f"dub{i}", 68.0 + i * 0.5, "Electro%%Dub", "8A") for i in range(12)]
+    tracks += [_track(f"psy{i}", 136.0 + i, "Tek%%PsyTrance", "8A") for i in range(12)]
+    by_path = {track.path: track for track in tracks}
+
+    def tempos(blend):
+        return [by_path[p].bpm / (2 if by_path[p].bpm > 100 else 1) for p in blend.paths]
+
+    target = 12 * 300
+    fall = tempos(blend_styles(tracks, [DUB, TEK], 3, target, curve="fall"))
+    assert fall[0] >= 72.0 and fall[-1] < fall[0]
+    peak = tempos(blend_styles(tracks, [DUB, TEK], 3, target, curve="peak"))
+    top = peak.index(max(peak))
+    assert 0 < top < len(peak) - 1 and peak[-1] < max(peak)
+    sides = blend_styles(tracks, [DUB, TEK], (3, 1), target)
+    assert [step.group for step in sides.steps][:8] == [0, 0, 0, 1, 0, 0, 0, 1]
+    out = blend_styles(tracks, [DUB, TEK], 3, avoid={"dub0", "psy0"}, avoid_cost=None)
+    assert {"dub0", "psy0"}.isdisjoint(out.paths) and len(out.steps) == 22
