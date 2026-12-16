@@ -608,7 +608,8 @@ cancel the dialog instead if you don't like the preview.
 
 Love blending reggae, ragga or dub with psytrance, drum & bass, tribe or
 hardcore? `Mix styles…` builds a set that alternates blocks of two groups
-of styles from your whole library:
+of styles from your whole library. It is in the **Set** panel, and in
+**Playlists → Create**:
 
 1. Tick the styles to **Start with** (reggae, ragga, dub… are ticked for
    you) and the ones to **Alternate with** (tek, psy, drum & bass, hardcore…).
