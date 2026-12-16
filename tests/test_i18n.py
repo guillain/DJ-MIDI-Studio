@@ -1157,11 +1157,12 @@ def test_cheat_sheet_shows_french(french, geometry_free_controller):
     from djmidi.parser import parse_file
 
     sheets = cheat_sheet.build_sheets(
-        parse_file(_SAMPLE_MAPPING), [geometry_free_controller], translator("FunctionNames"), translator("CheatSheet")
+        parse_file(_SAMPLE_MAPPING), [geometry_free_controller], translator("FunctionNames"), translator("CheatSheet"),
+        translator("FunctionCategories"),
     )
     assert [sheet.title for sheet in sheets] == [f"{geometry_free_controller} — commandes mappées", "Noms des fonctions"]
     glossary = sheets[-1].entries[0]
-    assert glossary.section == "Nom" and glossary.functions[0].startswith("Tag Serato : ")
+    assert glossary.section == "Boucles" and glossary.functions[0].startswith("Tag Serato : ")  # its category
 
     class RecordingPainter(QPainter):
         def __init__(self, device):

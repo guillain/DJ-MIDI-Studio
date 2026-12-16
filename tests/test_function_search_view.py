@@ -136,3 +136,19 @@ def test_selecting_a_result_on_by_controller_stays_there_and_edits_that_control(
         assert window.controller_layout_view._selected_keys == _keys_for(result)
     finally:
         window.close()
+
+
+def test_functions_can_be_browsed_and_searched_by_category():
+    view = FunctionSearchView()
+    assert not view.category_combo.isVisibleTo(view)  # no mapping yet
+    view.set_config(parse_file(FIXTURE))
+    keys = [view.category_combo.itemData(row) for row in range(view.category_combo.count())]
+    assert keys[0] is None and "loops" in keys and "effects" not in keys  # only what the mapping uses
+    view.set_category("loops")
+    assert view.result_count() > 0 and "of this category" in view.summary.text()
+    assert all(view.result_at(row).tag.startswith("auto_loop") for row in range(view.result_count()))
+    view.set_query("deck 2")
+    assert view.result_count() > 0
+    assert all(view.result_at(row).deck_id == "2" for row in range(view.result_count()))
+    view.set_config(parse_file(FIXTURE))
+    assert view.category() == "loops"  # kept on reload

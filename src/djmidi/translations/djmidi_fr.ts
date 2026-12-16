@@ -760,10 +760,6 @@ Les fichiers modifiés depuis ne sont pas touchés. L&apos;annulation est elle-m
         <translation>Noms des fonctions</translation>
     </message>
     <message>
-        <source>Name</source>
-        <translation>Nom</translation>
-    </message>
-    <message>
         <source>Serato tag: {tag}</source>
         <translation>Tag Serato : {tag}</translation>
     </message>
@@ -2975,8 +2971,24 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>Quelle commande déclenche cette fonction ? Cherche dans les noms de fonctions, la platine (deck) et le slot.</translation>
     </message>
     <message>
+        <source>Show only one category of functions: Transport, Loops, Effects…</source>
+        <translation>N&apos;afficher qu&apos;une catégorie de fonctions : Lecture, Boucles, Effets…</translation>
+    </message>
+    <message>
+        <source>All categories</source>
+        <translation>Toutes les catégories</translation>
+    </message>
+    <message>
+        <source>{category} ({count})</source>
+        <translation>{category} ({count})</translation>
+    </message>
+    <message>
         <source>Open a mapping to search its functions.</source>
         <translation>Ouvrez un mapping pour chercher ses fonctions.</translation>
+    </message>
+    <message>
+        <source>{count} of this category: select one to show its controls.</source>
+        <translation>{count} dans cette catégorie : sélectionnez-en une pour voir ses contrôles.</translation>
     </message>
     <message>
         <source>{count} functions in this mapping.</source>

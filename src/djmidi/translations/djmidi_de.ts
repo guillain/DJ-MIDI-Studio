@@ -760,10 +760,6 @@ Seitdem erneut geänderte Dateien bleiben unberührt. Das Zurücknehmen wird hie
         <translation>Funktionsnamen</translation>
     </message>
     <message>
-        <source>Name</source>
-        <translation>Name</translation>
-    </message>
-    <message>
         <source>Serato tag: {tag}</source>
         <translation>Serato-Tag: {tag}</translation>
     </message>
@@ -2975,8 +2971,24 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>Welches Bedienelement löst diese Funktion aus? Durchsucht Funktionsnamen, Deck und Slot.</translation>
     </message>
     <message>
+        <source>Show only one category of functions: Transport, Loops, Effects…</source>
+        <translation>Nur eine Kategorie von Funktionen zeigen: Transport, Loops, Effekte…</translation>
+    </message>
+    <message>
+        <source>All categories</source>
+        <translation>Alle Kategorien</translation>
+    </message>
+    <message>
+        <source>{category} ({count})</source>
+        <translation>{category} ({count})</translation>
+    </message>
+    <message>
         <source>Open a mapping to search its functions.</source>
         <translation>Öffnen Sie ein Mapping, um seine Funktionen zu durchsuchen.</translation>
+    </message>
+    <message>
+        <source>{count} of this category: select one to show its controls.</source>
+        <translation>{count} in dieser Kategorie: wählen Sie eine, um ihre Bedienelemente zu zeigen.</translation>
     </message>
     <message>
         <source>{count} functions in this mapping.</source>

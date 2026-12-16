@@ -106,6 +106,10 @@ def test_build_sheets_on_the_real_fixture(geometry_free_controller):
     # Paper has no tooltip: a last page maps each readable name to its tag.
     assert glossary.title == cs.GLOSSARY_TITLE
     assert ("Codfather ST", ("Serato tag: codfather_st",)) in [(e.control, e.functions) for e in glossary.entries]
+    # By category, the category in the section column: Loops before Other.
+    sections = [e.section for e in glossary.entries]
+    assert sections.index("Loops") < sections.index("Other") and sections[-1] == "Other"
+    assert ("Other", "Codfather ST") in [(e.section, e.control) for e in glossary.entries]
 
 
 def test_ddj_800_and_flx4_print_their_pads_on_the_photo(monkeypatch):
