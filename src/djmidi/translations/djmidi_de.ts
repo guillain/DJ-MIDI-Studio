@@ -9082,6 +9082,14 @@ Ausgewählte Zeilen in der Controller-Einrichtung: {selected}</translation>
         <translation>Alle sichtbaren Tracks als mixbarer Pfad geordnet (jeder Schritt in BPM und Tonart kompatibel, BPM steigend, fallend oder gleichbleibend), ab dem aktuellen Track. Tracks, die nicht passen, kommen in eine eigene Reste-Playlist.</translation>
     </message>
     <message>
+        <source>Mix styles…</source>
+        <translation>Stile mischen…</translation>
+    </message>
+    <message>
+        <source>A set that alternates blocks of two groups of styles (reggae / dub and tek, say), in tempo by same, half or double BPM. Opens in the Set panel.</source>
+        <translation>Ein Set, das Blöcke aus zwei Gruppen von Stilen abwechselt (etwa Reggae / Dub und Tek), im Tempo über gleiche, halbe oder doppelte BPM. Öffnet sich im Set-Bereich.</translation>
+    </message>
+    <message>
         <source>New smart playlist…</source>
         <translation>Neue intelligente Playlist…</translation>
     </message>
