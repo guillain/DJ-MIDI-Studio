@@ -13,6 +13,7 @@ from __future__ import annotations
 from PySide6.QtCore import QCoreApplication, Qt, Signal
 from PySide6.QtWidgets import (
     QAbstractItemView,
+    QComboBox,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -22,6 +23,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from djmidi import function_categories
 from djmidi.function_search import (
     FunctionResult,
     index_functions,
@@ -77,6 +79,11 @@ class FunctionSearchView(QWidget):
         row.addWidget(self.search_field, 1)
         row.addWidget(help_button(self, *help_texts.FUNCTION_SEARCH))
         layout.addLayout(row)
+        # Browse by category (Loops, Effects...) with or without a search.
+        self.category_combo = QComboBox()
+        self.category_combo.setToolTip(self.tr("Show only one category of functions: Transport, Loops, Effects…"))
+        self.category_combo.currentIndexChanged.connect(lambda _index: self._refresh())
+        layout.addWidget(self.category_combo)
 
         self.summary = QLabel()
         self.summary.setWordWrap(True)
@@ -90,11 +97,40 @@ class FunctionSearchView(QWidget):
         self.results.setMinimumHeight(90)
         self.results.itemSelectionChanged.connect(self._on_selection_changed)
         layout.addWidget(self.results, 1)
+        self._fill_categories()
         self._refresh()
 
     def set_config(self, config: MidiConfig | None) -> None:
         self._index = index_functions(config) if config is not None else []
+        self._fill_categories()
         self._refresh()
+
+    def category(self) -> str | None:
+        """The category key shown, None for all."""
+        return self.category_combo.currentData()
+
+    def set_category(self, key: str | None) -> None:
+        index = self.category_combo.findData(key)
+        self.category_combo.setCurrentIndex(max(0, index))
+
+    def _fill_categories(self) -> None:
+        """All categories, then each one this mapping uses with its count;
+        the one shown stays chosen while it still has functions."""
+        chosen = self.category()
+        translate = translator("FunctionCategories")
+        self.category_combo.blockSignals(True)
+        self.category_combo.clear()
+        self.category_combo.addItem(self.tr("All categories"), None)
+        for category, members in function_categories.grouped(result.tag for result in self._index):
+            self.category_combo.addItem(
+                self.tr("{category} ({count})").format(
+                    category=function_categories.category_label(category, translate), count=len(members)
+                ),
+                category.key,
+            )
+        self.category_combo.setCurrentIndex(max(0, self.category_combo.findData(chosen)))
+        self.category_combo.setVisible(bool(self._index))
+        self.category_combo.blockSignals(False)
 
     def set_query(self, text: str) -> None:
         self.search_field.setText(text)
@@ -115,11 +151,21 @@ class FunctionSearchView(QWidget):
             self.summary.setText(self.tr("Open a mapping to search its functions."))
             self.results.setVisible(False)
             return
-        matches = search_functions(self._index, query)
+        chosen = self.category()
+        if chosen is not None and not query.strip():
+            matches = [result for result in self._index if function_categories.category_of(result.tag).key == chosen]
+        else:
+            matches = search_functions(self._index, query)
+            if chosen is not None:
+                matches = [result for result in matches if function_categories.category_of(result.tag).key == chosen]
         # Hidden until there's something to list, so the panel stays one
         # line tall above the edit panel the rest of the time.
         self.results.setVisible(bool(matches))
-        if not query.strip():
+        if not query.strip() and chosen is not None:
+            self.summary.setText(
+                self.tr("{count} of this category: select one to show its controls.").format(count=len(matches))
+            )
+        elif not query.strip():
             self.summary.setText(self.tr("{count} functions in this mapping.").format(count=len(self._index)))
         elif not matches:
             self.summary.setText(self.tr("No function matches “{query}”.").format(query=query.strip()))

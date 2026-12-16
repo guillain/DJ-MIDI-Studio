@@ -130,6 +130,11 @@ control bound to it.
 - French keywords work too, whatever the interface language, and mix with
   the English ones: `platine 2` = `deck 2`, `emplacement 3` = `slot 3`,
   `sortie` / `voyant` = `output`, `clic` / `appui` = `click`.
+- The list under the field picks a **category** (Transport, Hot cues,
+  Loops, Effects…, each with how many functions the mapping has in it):
+  with an empty field it lists that whole category, with words it keeps
+  only the matches of that category. The same categories group the
+  functions of the [Designer](surface-designer.md).
 
 Each result shows the function, its deck and slot, then the MIDI trigger
 and the physical control it resolves to (hover for every controller that

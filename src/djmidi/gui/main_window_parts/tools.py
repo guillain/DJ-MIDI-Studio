@@ -148,7 +148,8 @@ class ToolsMixin:
                 return None
             path = Path(path_str)
         sheets = cheat_sheet.build_sheets(
-            self.config, controllers, translator("FunctionNames"), translator("CheatSheet")
+            self.config, controllers, translator("FunctionNames"), translator("CheatSheet"),
+            translator("FunctionCategories"),
         )
         source = self.current_path.name if self.current_path is not None else None
         try:

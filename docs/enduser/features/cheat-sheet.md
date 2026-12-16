@@ -66,7 +66,7 @@ connected right now and the one shown in
   device.
 - The footer names the mapping file and the export date.
 - A last **Function names** page lists every short name used with the
-  Serato tag it stands for.
+  Serato tag it stands for, by category (Transport, Loops, Effects…).
 - The page titles, column headings, legend, page numbers and footer are in
   the [interface language](interface-language.md): a sheet exported from the
   French interface is in French (`Antisèche`, `Commande`, `Fonction`).

@@ -37,7 +37,7 @@ from __future__ import annotations
 from collections import Counter
 from dataclasses import dataclass, field, replace
 
-from djmidi import catalog
+from djmidi import catalog, function_categories
 from djmidi.function_names import FUNCTION_NAMES, function_label
 from djmidi.gui import geometry as geometry_mod
 from djmidi.gui import layout as layout_mod
@@ -83,7 +83,6 @@ class Sheet:
 
 
 GLOSSARY_TITLE = QT_TRANSLATE_NOOP("CheatSheet", "Function names")
-_GLOSSARY_SECTION = QT_TRANSLATE_NOOP("CheatSheet", "Name")
 _GLOSSARY_TAG = QT_TRANSLATE_NOOP("CheatSheet", "Serato tag: {tag}")
 _TITLE_TABLE = QT_TRANSLATE_NOOP("CheatSheet", "{controller} — mapped controls")
 _TITLE_BANK = QT_TRANSLATE_NOOP("CheatSheet", "{controller} — pads {bank}")
@@ -288,20 +287,29 @@ def _table_entries(
     return entries
 
 
-def glossary_sheet(config: MidiConfig, labels: Translate = untranslated) -> Sheet | None:
+def glossary_sheet(
+    config: MidiConfig, labels: Translate = untranslated, categories: Translate = untranslated
+) -> Sheet | None:
     """A table of every readable function name the mapping's input
     elements use, next to its raw tag -- the printed stand-in for the
-    tooltips the app shows. None when every function prints raw anyway.
-    `labels` translates the "CheatSheet" words."""
+    tooltips the app shows -- by category (Transport, Loops...), the
+    category in the section column. None when every function prints raw
+    anyway. `labels` translates the "CheatSheet" words, `categories` the
+    "FunctionCategories" ones."""
     tags = sorted(
         {group.tag for group in build_mapping_groups(config) if group.event == "click" and group.tag in FUNCTION_NAMES},
         key=lambda tag: FUNCTION_NAMES[tag],
     )
     if not tags:
         return None
-    section = labels(_GLOSSARY_SECTION)
     entries = tuple(
-        SheetEntry(section, FUNCTION_NAMES[tag], (labels(_GLOSSARY_TAG).format(tag=tag),)) for tag in tags
+        SheetEntry(
+            function_categories.category_label(category, categories),
+            FUNCTION_NAMES[tag],
+            (labels(_GLOSSARY_TAG).format(tag=tag),),
+        )
+        for category, members in function_categories.grouped(tags)
+        for tag in members
     )
     return Sheet("", labels(GLOSSARY_TITLE), "table", entries)
 
@@ -311,6 +319,7 @@ def build_sheets(
     controllers: list[str],
     translate: Translate = untranslated,
     labels: Translate = untranslated,
+    categories: Translate = untranslated,
 ) -> list[Sheet]:
     """The cheat sheet's logical pages for `controllers`, in that order.
 
@@ -390,7 +399,7 @@ def build_sheets(
                     tuple(rest),
                 )
             )
-    if controllers and (glossary := glossary_sheet(config, labels)) is not None:
+    if controllers and (glossary := glossary_sheet(config, labels, categories)) is not None:
         sheets.append(glossary)
     return sheets
 
