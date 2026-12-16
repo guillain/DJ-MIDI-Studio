@@ -1,3 +1,5 @@
+from itertools import pairwise
+
 from djmidi.library.style_blend import BlendTrack, blend_styles, link
 
 DUB = {"Electro%%Dub"}
@@ -91,3 +93,20 @@ def test_another_version_varies_the_tracks_but_keeps_the_rules():
         assert version.reached_target and version.groups_used == {0, 1}
         assert "clash" not in version.paths  # a variation never trades a matching key for a clash
         assert all(step.link is None or step.link.key_ok for step in version.steps)
+
+
+def test_a_rising_tempo_opens_low_and_climbs_evenly():
+    tracks = [_track(f"dub{i}", 68.0 + (i * 7) % 12 * 0.5, "Electro%%Dub", "8A") for i in range(12)]
+    tracks += [_track(f"psy{i}", 136.0 + (i * 5) % 12, "Tek%%PsyTrance", "8A") for i in range(12)]
+    by_path = {track.path: track for track in tracks}
+
+    def tempos(blend):  # at the dub tempo: psytrance counts half
+        return [by_path[p].bpm / (2 if by_path[p].bpm > 100 else 1) for p in blend.paths]
+
+    flat = tempos(blend_styles(tracks, [DUB, TEK], block_length=3))
+    rising = blend_styles(tracks, [DUB, TEK], block_length=3, rising=True)
+    climb = tempos(rising)
+    assert flat != sorted(flat)  # without it the tempo wanders
+    assert climb[0] == 68.0 and climb[-1] >= 73.0
+    assert all(after >= before - 0.6 for before, after in pairwise(climb))  # no real drop
+    assert rising.groups_used == {0, 1} and len(rising.steps) >= 20

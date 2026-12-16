@@ -57,6 +57,7 @@ _SIDES_KEY = "style_blend/sides"
 _BLOCK_KEY = "style_blend/block"
 _MINUTES_KEY = "style_blend/minutes"
 _ROTATE_KEY = "style_blend/rotate"
+_RISING_KEY = "style_blend/rising"
 _SOURCE_KEY = "style_blend/source"
 # A known length outside this range is a DJ mix, an intro or a sample, not a
 # track to mix (seconds).
@@ -212,6 +213,10 @@ class StyleBlendDialog(QDialog):
         self.duration_spin.setValue(90.0)
         self.duration_spin.setSuffix(self.tr(" min"))
         self.duration_spin.setSpecialValueText(self.tr("No limit"))
+        self.rising_check = QCheckBox(self.tr("Tempo climbs through the set"))
+        self.rising_check.setToolTip(
+            self.tr("Opens with the slowest tracks of the first side and rises evenly to its fastest by the end.")
+        )
         if self._settings is not None:
             block = _saved_number(self._settings, _BLOCK_KEY)
             minutes = _saved_number(self._settings, _MINUTES_KEY)
@@ -221,11 +226,14 @@ class StyleBlendDialog(QDialog):
                 self.duration_spin.setValue(minutes)
             rotate = self._settings.value(_ROTATE_KEY, False)
             self.rotate_check.setChecked(rotate is True or str(rotate).lower() == "true")
+            rising = self._settings.value(_RISING_KEY, False)
+            self.rising_check.setChecked(rising is True or str(rising).lower() == "true")
         options = QHBoxLayout()
         options.addWidget(QLabel(self.tr("Blocks of")))
         options.addWidget(self.block_spin)
         options.addWidget(QLabel(self.tr("Target duration")))
         options.addWidget(self.duration_spin)
+        options.addWidget(self.rising_check)
         options.addStretch(1)
 
         self.generate_button = QPushButton(self.tr("Build the mix"))
@@ -410,6 +418,7 @@ class StyleBlendDialog(QDialog):
             tolerance_pct=self._tolerance,
             order=order,
             seed=self._version or None,
+            rising=self.rising_check.isChecked(),
         )
         by_path = {track.path: track for track in self._tracks}
         self.preview.setRowCount(0)
@@ -442,6 +451,7 @@ class StyleBlendDialog(QDialog):
         self._settings.setValue(_BLOCK_KEY, self.block_spin.value())
         self._settings.setValue(_MINUTES_KEY, self.duration_spin.value())
         self._settings.setValue(_ROTATE_KEY, self.rotate_check.isChecked())
+        self._settings.setValue(_RISING_KEY, self.rising_check.isChecked())
         self._settings.setValue(_SOURCE_KEY, self.source())
 
     def _mix_in(self, step: style_blend.BlendStep) -> str:

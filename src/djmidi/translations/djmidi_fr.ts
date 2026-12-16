@@ -13996,6 +13996,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Sans limite</translation>
     </message>
     <message>
+        <source>Tempo climbs through the set</source>
+        <translation>Le tempo monte au fil du set</translation>
+    </message>
+    <message>
+        <source>Opens with the slowest tracks of the first side and rises evenly to its fastest by the end.</source>
+        <translation>Commence par les morceaux les plus lents du premier côté et monte régulièrement jusqu&apos;à ses plus rapides à la fin.</translation>
+    </message>
+    <message>
         <source>Blocks of</source>
         <translation>Blocs de</translation>
     </message>
