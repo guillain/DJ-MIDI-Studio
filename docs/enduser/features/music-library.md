@@ -628,6 +628,11 @@ of styles from your whole library:
    time at a switch, keys preferred); `Build the mix` gives the best one
    again. `Use this set` replaces the draft with it.
 
+**Tempo climbs through the set** makes the mix rise: it opens with the slowest
+tracks of the first side and aims, track after track, at a tempo that climbs
+evenly to that side's fast end by the target duration (half or double time
+count as the same tempo, so dub at 70 and psytrance at 140 sit at one level).
+
 Your ticks, the block length and the duration are remembered for the next
 time (as long as one ticked style of each side is still in your library).
 
