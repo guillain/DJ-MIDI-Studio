@@ -621,27 +621,37 @@ of styles from your whole library. It is in the **Set** panel, and in
    Bass* counted as one. Copies of a track (same artist and title) are
    played once, and DJ mixes, intros and samples (over 20 min or under 1
    min) are left out.
-2. Choose how many tracks per block (3 by default) and the target duration.
+2. Set the weights (each is remembered for the next time):
+   - **Tracks per block**: how many tracks of the **first side** and of the
+     **other side** (`same` = as many as the first side) — `3` and `1` plays
+     mostly dub with a short tek burst.
+   - **Target duration** (or `No limit`).
+   - **Tempo**: `Steady` (wherever the mixes take it), `Climbs through the
+     set`, `Falls through the set` or `Climbs, then comes back down` (a peak
+     two thirds in), with a **Strength**: `Loose` keeps smooth mixes and
+     keys first, `Strict` follows the curve even over keys.
+   - **Tracks played in the last** `30 days` (from your Serato, Traktor or
+     rekordbox history, read at startup): `like any other`, `less often`,
+     `only when nothing else mixes in` or `never`. The summary says how
+     many of them the mix still uses.
 3. `Build the mix` previews the set: style, track, BPM, key, and how each
    track comes in (**Mix in**); each side has its colour and a block's
    first track is in bold. Not quite it? `Another version` builds a
    different mix from other tracks, under the same rules (tempo, half/double
    time at a switch, keys preferred); `Build the mix` gives the best one
    again. One track you don't want? Select it and click `Another track here`
-   (or double-click it): only that one changes, for another of its style
-   that mixes from the track before and into the one after. `Use this set` replaces the draft with it.
+   (or double-click it): a list of the tracks of its style that mix from
+   the track before and into the one after, best first, with BPM, key, how
+   each comes in and *played lately* when it applies. Pick one: only that
+   row changes. `Use this set` replaces the draft with it.
 
-**Tempo climbs through the set** makes the mix rise: it opens with the slowest
-tracks of the first side and aims, track after track, at a tempo that climbs
-evenly to that side's fast end by the target duration (half or double time
-count as the same tempo, so dub at 70 and psytrance at 140 sit at one level).
+With a tempo curve, the mix opens with the slowest tracks of the first side
+(the fastest for `Falls`) and aims, track after track, at the tempo due at
+that point of the set, between that side's slow and fast ends; half or
+double time count as the same tempo, so dub at 70 and psytrance at 140 sit at
+one level.
 
-**Fresh tracks first** leaves aside the tracks you played in the last 30
-days (from your Serato, Traktor or rekordbox history, which the app reads at
-startup): one of them comes in only when nothing else mixes in, and the
-summary says how many.
-
-Your ticks, the block length and the duration are remembered for the next
+Your ticks and every setting are remembered for the next
 time (as long as one ticked style of each side is still in your library).
 
 Inside a block, each mix stays within your `BPM tolerance ±`. At a switch,
