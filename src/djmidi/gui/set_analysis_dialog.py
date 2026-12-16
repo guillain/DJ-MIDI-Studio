@@ -34,10 +34,12 @@ from djmidi.gui.window_size import (
 from djmidi.live_dataset import (
     CLOCK_HEADERS,
     MACHINE_HEADERS,
+    USB_HEADERS,
     LiveDataset,
     clock_row,
     machine_row,
     off_tempo_lines,
+    usb_row,
 )
 from djmidi.set_analysis import (
     ACTIVITY_SLICE_S,
@@ -136,7 +138,7 @@ class SetAnalysisDialog(QDialog):
             )
             self.tracks_table.setToolTip(self.tr("Presses: buttons pressed from this track to the next one."))
             self.tabs.addTab(self.tracks_table, self.tr("Tracks"))
-        self.machines_table = self.clocks_table = None
+        self.machines_table = self.clocks_table = self.usb_table = None
         if dataset is not None and dataset.machines:
             self.machines_table = _table(
                 [texts(text) for text in MACHINE_HEADERS], [machine_row(machine) for machine in dataset.machines]
@@ -146,6 +148,15 @@ class SetAnalysisDialog(QDialog):
                         "(Machines Power-On), its first message, what it sent. Times from the start of the recording.")
             )
             self.tabs.addTab(self.machines_table, self.tr("Machines"))
+        if dataset is not None and dataset.usb:
+            self.usb_table = _table(
+                [texts(text) for text in USB_HEADERS], [usb_row(at, event, texts) for at, event in dataset.usb]
+            )
+            self.usb_table.setToolTip(
+                self.tr("What macOS logged while recording: each USB device arriving (with its speed) or "
+                        "leaving (with the reason). A machine reaches the Mac here before its MIDI port opens.")
+            )
+            self.tabs.addTab(self.usb_table, self.tr("USB"))
         if dataset is not None and dataset.clocks:
             self.clocks_table = _table([texts(text) for text in CLOCK_HEADERS], [clock_row(run) for run in dataset.clocks])
             self.clocks_table.setToolTip(

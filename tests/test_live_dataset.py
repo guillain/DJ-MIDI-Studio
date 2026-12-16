@@ -89,7 +89,7 @@ def test_the_dataset_folder_holds_the_set_the_scenes_and_the_analysis(tmp_path):
     (sync / "ddj-xp2.setup-1-0.json").write_text("{}", encoding="utf-8")
     dataset = read_dataset(path)
     text = report("live-20261216-130931", dataset, analyse(load_set(path)), scene="Setup 1.0")
-    assert "## Machines, in the order they appeared" in text and "| XDJ-XZ (2) | 0:10.0 | 0:15.0 |" in text
+    assert "## Machines, in the order they appeared" in text and "| XDJ-XZ (2) | — | 0:10.0 | 0:15.0 |" in text
     assert "Sync scene: Setup 1.0" in text and "⚠ MIDI4x4 Midi In 2" in text
     folder = create_dataset(path, tmp_path / "Datasets", text, sync_folder=sync, scene="Setup 1.0")
     names = sorted(p.relative_to(folder).as_posix() for p in folder.rglob("*") if p.is_file())
@@ -145,3 +145,59 @@ def test_new_ports_are_looked_for_faster_while_machines_power_on():
     assert view._ports_timer.interval() == 100
     view.set_port_check_interval(None)
     assert view._ports_timer.interval() == PORT_CHECK_MS
+
+
+SYSTEM_LOG = """\
+2026-12-16 13:09:53.104 Df kernel[0:147ca6e] (IOUSBHostFamily) AppleUSB20HubPort@02141100: AppleUSBHostPort::enumerateDeviceComplete_block_invoke: enumerated 0x2b73/002d/0116 (XDJ-XZ (2) / 6) at 480 Mbps
+2026-12-16 13:09:53.300 I  MIDIServer[1425:3334] [com.apple.coremidi:usbmdm] something else
+2026-12-16 13:12:06.976 Df kernel[0:1] (IOUSBHostFamily) AppleUSB20HubPort@02142000: AppleUSBHostPort::enumerateDeviceComplete_block_invoke: enumerated 0x1acc/1a0b/0100 (MIDI4x4 / 7) at 12 Mbps
+2026-12-16 13:20:00.000 Df kernel[0:2] (IOUSBHostFamily) AppleUSB20HubPort@02141200: AppleUSBHostPort::terminateDevice: destroying 0x2b73/002c/0126 (XDJ-XZ (1)): port is powering off
+"""
+
+
+def test_the_system_log_says_when_macos_saw_each_usb_device(tmp_path):
+    from datetime import datetime
+
+    from djmidi import system_usb_log
+
+    events = system_usb_log.parse(SYSTEM_LOG.splitlines())
+    assert [(e.plugged, e.name, e.vendor, e.product, e.detail) for e in events] == [
+        (True, "XDJ-XZ (2)", "2b73", "002d", "480 Mbps"),
+        (True, "MIDI4x4", "1acc", "1a0b", "12 Mbps"),
+        (False, "XDJ-XZ (1)", "2b73", "002c", "port is powering off"),
+    ]
+    assert system_usb_log.matches_port(events[1], "MIDI4x4 Midi In 3")
+    assert not system_usb_log.matches_port(events[0], "XDJ-XZ (1)")
+    assert not system_usb_log.available("linux")
+
+    path = _recording(tmp_path)
+    started = datetime(2026, 12, 16, 13, 9, 43).astimezone().timestamp()  # XZ (2) USB at 10.104 s
+    (tmp_path / "live-20261216-130931.manifest.json").write_text(
+        json.dumps({"started": started, "wall_offset": started - 100.0}), encoding="utf-8"
+    )
+    (tmp_path / "live-20261216-130931.system.log").write_text(SYSTEM_LOG, encoding="utf-8")
+    dataset = read_dataset(path)
+    xz2 = dataset.machines[0]
+    assert xz2.port == "XDJ-XZ (2)" and round(xz2.usb_at, 3) == 10.104
+    assert dataset.machines[2].usb_at is not None  # MIDI4x4 Midi In 3, by the device's name
+    assert len(dataset.usb) == 3 and "## USB devices seen by macOS" in report("x", dataset)
+    dialog = SetAnalysisDialog(analyse(load_set(path)), path, dataset=dataset)
+    assert "USB" in [dialog.tabs.tabText(i) for i in range(dialog.tabs.count())]
+    assert dialog.usb_table.item(0, 2).text() == "XDJ-XZ (2)"
+    dialog.close()
+    folder = create_dataset(path, tmp_path / "Datasets", "text")
+    assert (folder / "live-20261216-130931.system.log").is_file()
+
+
+def test_the_system_log_is_captured_only_when_asked(tmp_path, monkeypatch):
+    view = LiveMonitorView()
+    started = []
+    monkeypatch.setattr("djmidi.gui.live_monitor.QProcess.start", lambda self, *args: started.append(args))
+    view._start_system_log(tmp_path / "live-1.jsonl")
+    assert started == [] and view._system_log is None  # tests and docs: off
+    view.capture_system_log = True
+    monkeypatch.setattr("djmidi.system_usb_log.available", lambda: True)
+    view._start_system_log(tmp_path / "live-1.jsonl")
+    assert started and started[0][1][0] == "stream"
+    view._stop_system_log()
+    assert view._system_log is None

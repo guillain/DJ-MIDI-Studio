@@ -3799,10 +3799,6 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>Analyse du set</translation>
     </message>
     <message>
-        <source>What a live set recorded with &lt;b&gt;Record live set&lt;/b&gt; says about how you play. Read-only.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Tracks&lt;/b&gt;: the tracks played, with the presses made during each (taken afterwards from the DJ software&apos;s history when the set has no tracklist).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Buttons&lt;/b&gt;: every press per physical control, most used first.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Jogs, knobs and faders&lt;/b&gt;: the continuous controls that moved, by message count.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Sequences&lt;/b&gt;: two different buttons pressed within 1.5 s, and how often: candidates for a macro.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Activity&lt;/b&gt;: presses per 10 minutes.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Machines&lt;/b&gt;: every MIDI input in the order it appeared: when it was plugged in, when it had started, its first message, its SysEx, and when it was unplugged.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Clocks&lt;/b&gt;: each MIDI Clock heard and its tempo; a ⚠ line names a machine that is not at the tempo of the others (nor at its double or half).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Save as a dataset&lt;/b&gt;: copies the recording, your sync scenes and this analysis, written out, into one folder of Datasets in your workspace. The recording itself is left as it is.&lt;/li&gt;&lt;/ul&gt;A control no profile knows keeps its raw note or CC number and channel.</source>
-        <translation>Ce qu&apos;un set enregistré avec &lt;b&gt;Enregistrer le set&lt;/b&gt; dit de votre façon de jouer. Lecture seule.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Morceaux&lt;/b&gt; : les morceaux joués, avec les appuis faits pendant chacun (repris ensuite de l&apos;historique du logiciel DJ quand le live n&apos;a pas de tracklist).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Boutons&lt;/b&gt; : chaque appui par contrôle physique, les plus utilisés d&apos;abord.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Jogs, potards et faders&lt;/b&gt; : les contrôles continus qui ont bougé, par nombre de messages.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Enchaînements&lt;/b&gt; : deux boutons différents pressés à moins de 1,5 s d&apos;intervalle, et combien de fois : des candidats pour une macro.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Activité&lt;/b&gt; : appuis par tranche de 10 minutes.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Machines&lt;/b&gt; : chaque entrée MIDI dans l&apos;ordre où elle est apparue : quand elle a été branchée, quand elle avait démarré, son premier message, ses SysEx, et quand elle a été débranchée.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Horloges&lt;/b&gt; : chaque horloge MIDI entendue et son tempo ; une ligne ⚠ nomme une machine qui n&apos;est pas au tempo des autres (ni au double ni à la moitié).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Enregistrer comme dataset&lt;/b&gt; : copie l&apos;enregistrement, vos scènes de synchronisation et cette analyse, rédigée, dans un dossier de Datasets de votre espace de travail. L&apos;enregistrement lui-même reste tel quel.&lt;/li&gt;&lt;/ul&gt;Un contrôle qu&apos;aucun profil ne connaît garde son numéro de note ou de CC et son canal.</translation>
-    </message>
-    <message>
         <source>Designer</source>
         <translation>Designer</translation>
     </message>
@@ -3889,6 +3885,10 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
     <message>
         <source>Mix Together</source>
         <translation>Mixer ensemble</translation>
+    </message>
+    <message>
+        <source>What a live set recorded with &lt;b&gt;Record live set&lt;/b&gt; says about how you play. Read-only.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Tracks&lt;/b&gt;: the tracks played, with the presses made during each (taken afterwards from the DJ software&apos;s history when the set has no tracklist).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Buttons&lt;/b&gt;: every press per physical control, most used first.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Jogs, knobs and faders&lt;/b&gt;: the continuous controls that moved, by message count.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Sequences&lt;/b&gt;: two different buttons pressed within 1.5 s, and how often: candidates for a macro.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Activity&lt;/b&gt;: presses per 10 minutes.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Machines&lt;/b&gt;: every MIDI input in the order it appeared: when it was plugged in, when it had started, its first message, its SysEx, and when it was unplugged. &lt;b&gt;USB&lt;/b&gt;: when macOS saw its USB device (macOS: the recording keeps the system&apos;s USB log; that tab lists every device arriving or leaving).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Clocks&lt;/b&gt;: each MIDI Clock heard and its tempo; a ⚠ line names a machine that is not at the tempo of the others (nor at its double or half).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Save as a dataset&lt;/b&gt;: copies the recording, your sync scenes and this analysis, written out, into one folder of Datasets in your workspace. The recording itself is left as it is.&lt;/li&gt;&lt;/ul&gt;A control no profile knows keeps its raw note or CC number and channel.</source>
+        <translation>Ce qu&apos;un set enregistré avec &lt;b&gt;Enregistrer le set&lt;/b&gt; dit de votre façon de jouer. Lecture seule.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Morceaux&lt;/b&gt; : les morceaux joués, avec les appuis faits pendant chacun (repris ensuite de l&apos;historique du logiciel DJ quand le live n&apos;a pas de tracklist).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Boutons&lt;/b&gt; : chaque appui par contrôle physique, les plus utilisés d&apos;abord.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Jogs, potards et faders&lt;/b&gt; : les contrôles continus qui ont bougé, par nombre de messages.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Enchaînements&lt;/b&gt; : deux boutons différents pressés à moins de 1,5 s d&apos;intervalle, et combien de fois : des candidats pour une macro.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Activité&lt;/b&gt; : appuis par tranche de 10 minutes.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Machines&lt;/b&gt; : chaque entrée MIDI dans l&apos;ordre où elle est apparue : quand elle a été branchée, quand elle avait démarré, son premier message, ses SysEx, et quand elle a été débranchée. &lt;b&gt;USB&lt;/b&gt; : quand macOS a vu son appareil USB (Mac : l&apos;enregistrement garde le journal USB du système ; cet onglet liste chaque appareil qui arrive ou qui part).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Horloges&lt;/b&gt; : chaque horloge MIDI entendue et son tempo ; une ligne ⚠ nomme une machine qui n&apos;est pas au tempo des autres (ni au double ni à la moitié).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Enregistrer comme dataset&lt;/b&gt; : copie l&apos;enregistrement, vos scènes de synchronisation et cette analyse, rédigée, dans un dossier de Datasets de votre espace de travail. L&apos;enregistrement lui-même reste tel quel.&lt;/li&gt;&lt;/ul&gt;Un contrôle qu&apos;aucun profil ne connaît garde son numéro de note ou de CC et son canal.</translation>
     </message>
     <message>
         <source>One-way routes from a MIDI input to a MIDI output.&lt;ol&gt;&lt;li&gt;Click &lt;b&gt;Turn routing on&lt;/b&gt; (off by default: it touches real hardware).&lt;/li&gt;&lt;li&gt;Pick a source and a destination, &lt;b&gt;Add route&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;Optionally &lt;b&gt;Edit transform…&lt;/b&gt; to change the channel, offset the note/CC or invert the value, or to remap single controls (one note or CC in, another out, or blocked). To remap a controller, route it to &lt;i&gt;DJ MIDI Studio Remap&lt;/i&gt; and pick that port in your DJ software instead of the controller (macOS / Linux).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Start routing&lt;/b&gt;. Only the ports your routes use are opened.&lt;/li&gt;&lt;/ol&gt;Routes that would loop back on themselves are refused.</source>
@@ -5150,6 +5150,10 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Machine</translation>
     </message>
     <message>
+        <source>USB</source>
+        <translation>USB</translation>
+    </message>
+    <message>
         <source>Plugged in</source>
         <translation>Branchée</translation>
     </message>
@@ -5176,6 +5180,38 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     <message>
         <source>Unplugged</source>
         <translation>Débranchée</translation>
+    </message>
+    <message>
+        <source>USB devices seen by macOS</source>
+        <translation>Appareils USB vus par macOS</translation>
+    </message>
+    <message>
+        <source>plugged in</source>
+        <translation>branché</translation>
+    </message>
+    <message>
+        <source>unplugged</source>
+        <translation>débranché</translation>
+    </message>
+    <message>
+        <source>At</source>
+        <translation>À</translation>
+    </message>
+    <message>
+        <source>Event</source>
+        <translation>Événement</translation>
+    </message>
+    <message>
+        <source>Device</source>
+        <translation>Appareil</translation>
+    </message>
+    <message>
+        <source>Vendor:product</source>
+        <translation>Fabricant:produit</translation>
+    </message>
+    <message>
+        <source>Detail</source>
+        <translation>Détail</translation>
     </message>
     <message>
         <source>From</source>
@@ -13108,6 +13144,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Machines</source>
         <translation>Machines</translation>
+    </message>
+    <message>
+        <source>What macOS logged while recording: each USB device arriving (with its speed) or leaving (with the reason). A machine reaches the Mac here before its MIDI port opens.</source>
+        <translation>Ce que macOS a noté pendant l&apos;enregistrement : chaque appareil USB qui arrive (avec sa vitesse) ou qui part (avec la raison). Une machine arrive ici sur le Mac avant que son port MIDI s&apos;ouvre.</translation>
+    </message>
+    <message>
+        <source>USB</source>
+        <translation>USB</translation>
     </message>
     <message>
         <source>Each MIDI Clock heard, from when to when, and its tempo counted over the whole run.</source>

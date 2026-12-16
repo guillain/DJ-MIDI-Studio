@@ -14,7 +14,7 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
-from PySide6.QtCore import QT_TRANSLATE_NOOP, Qt, QTimer, Signal
+from PySide6.QtCore import QT_TRANSLATE_NOOP, QProcess, Qt, QTimer, Signal
 from PySide6.QtGui import QBrush, QColor
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -34,7 +34,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from djmidi import catalog, live_dataset, user_paths
+from djmidi import catalog, live_dataset, system_usb_log, user_paths
 from djmidi.deck_layers import DeckLayers
 from djmidi.gui import help_texts, simple_mode
 from djmidi.gui.empty_state import EmptyState
@@ -50,7 +50,7 @@ from djmidi.live_filter import BEND, CC, NOTES, LogFilter
 from djmidi.midi_export import write_midi_file
 from djmidi.midi_io import MidiEvent, MidiMonitor, list_input_ports
 from djmidi.model import MidiConfig
-from djmidi.session_recorder import SessionRecorder
+from djmidi.session_recorder import SessionRecorder, companion
 from djmidi.set_analysis import analyse, load_set, load_tracks
 from djmidi.validator import DeckConflict, TriggerKey, find_deck_conflicts
 
@@ -155,6 +155,9 @@ class LiveMonitorView(QWidget):
         # the active sync scene, kept with a set saved as a dataset
         self.active_scene_provider: Callable[[], str | None] | None = None
         self.last_recording: Path | None = None
+        # macOS: the system's USB and MIDI-driver lines beside the recording (real app only).
+        self.capture_system_log = False
+        self._system_log: QProcess | None = None
         # Set while the menu bar's ● Rec records (issue #307): Start/Stop and
         # the port choice are frozen, and an auto-start is deferred to unlock.
         self._lock_reason: str | None = None
@@ -675,11 +678,30 @@ class LiveMonitorView(QWidget):
             return None
         self._recorder = recorder
         self._monitor.raw_sink = self._on_raw
+        self._start_system_log(path)
         self._start_history_watch()
         self._ports_timer.start()
         self._record_button.setText(self.tr("Stop recording"))
         self._update_recording_label()
         return path
+
+    def _start_system_log(self, path: Path) -> None:
+        """macOS's log of USB devices arriving and leaving, and of its MIDI driver, while recording."""
+        if not self.capture_system_log or not system_usb_log.available():
+            return
+        process = QProcess(self)
+        process.setStandardOutputFile(str(companion(path, system_usb_log.SYSTEM_LOG_SUFFIX)))
+        process.setStandardErrorFile(QProcess.nullDevice())
+        process.start(str(system_usb_log.LOG_TOOL), system_usb_log.stream_arguments())
+        self._system_log = process
+
+    def _stop_system_log(self) -> None:
+        process, self._system_log = self._system_log, None
+        if process is not None:
+            process.terminate()
+            if not process.waitForFinished(2000):
+                process.kill()
+                process.waitForFinished(1000)
 
     def _on_raw(self, port: str, direction: str, kind: str, data: list[int], timestamp: float) -> None:
         if self._recorder is not None:
@@ -777,6 +799,7 @@ class LiveMonitorView(QWidget):
         self._ports_timer.stop()
         self._history_watcher = None
         self._monitor.raw_sink = None
+        self._stop_system_log()
         path = recorder.stop()
         self._recorder = None
         self._record_button.setText(self.tr("Record live set"))
