@@ -186,3 +186,17 @@ def test_the_preview_shows_where_each_block_starts():
     colours = {dialog.preview.item(row, 0).foreground().color().name() for row in range(4)}
     assert len(colours) == 2  # one colour per side
     assert dialog.preview.item(0, 4).toolTip() == dialog.preview.item(0, 4).text()
+
+
+def test_tempo_climbs_through_the_set_when_asked():
+    rows = [_row(n, 68.0 + (n * 7) % 12 * 0.5, "Electro%%Dub") for n in range(1, 13)]
+    rows += [_row(n, 136.0 + (n * 5) % 12, "Tek%%PsyTrance") for n in range(21, 33)]
+    settings = _Settings()
+    dialog = StyleBlendDialog(rows, 6.0, settings=settings)
+    dialog.duration_spin.setValue(0.0)
+    dialog.rising_check.setChecked(True)
+    dialog.generate()
+    bpms = [float(dialog.preview.item(row, 2).text()) for row in range(dialog.preview.rowCount())]
+    tempos = [bpm / 2 if bpm > 100 else bpm for bpm in bpms]
+    assert tempos[0] == min(tempos) and tempos[-1] >= max(tempos) - 0.5
+    assert StyleBlendDialog(rows, 6.0, settings=settings).rising_check.isChecked()  # remembered

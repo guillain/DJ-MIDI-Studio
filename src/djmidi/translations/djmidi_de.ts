@@ -13996,6 +13996,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Ohne Grenze</translation>
     </message>
     <message>
+        <source>Tempo climbs through the set</source>
+        <translation>Das Tempo steigt im Lauf des Sets</translation>
+    </message>
+    <message>
+        <source>Opens with the slowest tracks of the first side and rises evenly to its fastest by the end.</source>
+        <translation>Beginnt mit den langsamsten Titeln der ersten Seite und steigt gleichmäßig bis zu ihren schnellsten am Ende.</translation>
+    </message>
+    <message>
         <source>Blocks of</source>
         <translation>Blöcke zu</translation>
     </message>

@@ -124,6 +124,7 @@ def blend_styles(
     start: str | None = None,
     order: Sequence[int] | None = None,
     seed: int | None = None,
+    rising: bool = False,
 ) -> StyleBlend:
     """A set that plays `block_length` tracks of group 0, then of group 1, …
     and around again, each mix within `tolerance_pct` (switches also by half
@@ -135,7 +136,10 @@ def blend_styles(
     longer when no later group of the round can be reached from it yet (an
     unreachable group is skipped). Tries a few openers of group 0 and keeps
     the longest result. A `seed` gives another version: other openers, and
-    a pick among the near-best options instead of always the best."""
+    a pick among the near-best options instead of always the best. `rising`
+    makes the tempo climb: it opens in the slowest quarter of group 0 and
+    aims, track after track, at a tempo that rises evenly to group 0's
+    fast end (its 90th percentile) by the end (half/double time count as the same tempo)."""
     rng = random.Random(seed) if seed is not None else None
     groups = [frozenset(styles) for styles in groups]
     if not any(groups):
@@ -158,13 +162,22 @@ def blend_styles(
     wanted = set(rounds)
 
     def build(opener: BlendTrack) -> StyleBlend:
-        return _walk(opener, by_group, rounds, block_length, target_duration_seconds, tolerance_pct, rng)
+        return _walk(opener, by_group, rounds, block_length, target_duration_seconds, tolerance_pct, rng, climb)
 
+    climb: tuple[float, float] | None = None
+    if rising:
+        plan = target_duration_seconds or min(len(pool), MAX_BLEND_LENGTH) * DEFAULT_TRACK_SECONDS
+        firsts = by_group[0].tracks  # by BPM: aim at the 90th percentile, not a stray outlier
+        climb = (firsts[min(len(firsts) - 1, len(firsts) * 9 // 10)].bpm, plan)
     openers = [track for track in by_group[0].tracks if start is None or track.path == start]
     if start is not None:
         return build(openers[0]) if openers else StyleBlend((), 0.0, False, False)
     onward = _onward_counts(by_group[0].tracks, tolerance_pct)
     ranked = sorted(openers, key=lambda track: (-onward[track.path], track.path))
+    if rising:  # open in the slowest quarter of the first side, end at its fastest
+        firsts = by_group[0].tracks
+        low = firsts[: max(1, len(firsts) // 4)][-1].bpm
+        ranked = [track for track in ranked if track.bpm <= low]
     if rng is not None:
         ranked = ranked[: OPENERS_TRIED * 4]
         rng.shuffle(ranked)
@@ -221,14 +234,25 @@ def _walk(
     target: float | None,
     tolerance_pct: float,
     rng: random.Random | None = None,
+    climb: tuple[float, float] | None = None,
 ) -> StyleBlend:
+    """`climb` = (the tempo to end at, over how many seconds): each pick
+    aims at the tempo due at that point of the set."""
     used = {opener.path}
     steps = [BlendStep(opener.path, 0, None)]
     durations = [opener.duration]
     current, position, in_block = opener, 0, 1
+    tempo = opener.bpm  # the current track's tempo in the opener's frame (half/double time undone)
 
     def running() -> float:
         return sum(seconds or DEFAULT_TRACK_SECONDS for seconds in durations)
+
+    def aim() -> tuple[float, float] | None:
+        if climb is None:
+            return None
+        end, plan = climb
+        done = min(1.0, running() / plan) if plan > 0 else 1.0
+        return tempo, opener.bpm + (end - opener.bpm) * done
 
     def switch() -> tuple[int, list] | None:
         """The next group of the round reachable from `current`, skipping
@@ -238,19 +262,21 @@ def _walk(
             later = (position + ahead) % len(rounds)
             if rounds[later] == group:
                 continue
-            found = _options(current, by_group, rounds[later], used, tolerance_pct, True)
+            found = _options(current, by_group, rounds[later], used, tolerance_pct, True, aim())
             if found:
                 return later, found
         return None
 
     while len(steps) < MAX_BLEND_LENGTH and (target is None or running() < target):
         group = rounds[position]
-        same = None if in_block >= block_length else _options(current, by_group, group, used, tolerance_pct, False)
+        same = (
+            None if in_block >= block_length else _options(current, by_group, group, used, tolerance_pct, False, aim())
+        )
         moved = switch() if not same else None
         if moved is not None:
             position, options = moved  # a new block (or this one ended early)
         else:
-            options = same or _options(current, by_group, group, used, tolerance_pct, False)  # the block runs on
+            options = same or _options(current, by_group, group, used, tolerance_pct, False, aim())  # the block runs on
         if not options:
             break
         group = rounds[position]
@@ -259,6 +285,7 @@ def _walk(
         used.add(chosen.path)
         steps.append(BlendStep(chosen.path, group, found))
         durations.append(chosen.duration)
+        tempo *= chosen.bpm / (current.bpm * found.ratio)
         current = chosen
     total = sum(seconds or 0.0 for seconds in durations)
     reached = target is not None and running() >= target
@@ -272,7 +299,11 @@ def _options(
     used: set[str],
     tolerance_pct: float,
     switching: bool,
+    aim: tuple[float, float] | None = None,
 ) -> list[tuple[float, BlendTrack, Link]]:
+    """The tracks of `group` that can follow `current`, cheapest first. With
+    `aim` = (current's tempo in the set's frame, the tempo due now), the BPM
+    cost is the distance to the tempo due instead of the gap."""
     ratios = SWITCH_RATIOS if switching else (1.0,)
     found = []
     seen: set[str] = set()
@@ -283,7 +314,12 @@ def _options(
         seen.add(candidate.path)
         connection = link(current, candidate, tolerance_pct, ratios)
         if connection is not None:
-            found.append((link_cost(connection, tolerance_pct), candidate, connection))
+            cost = link_cost(connection, tolerance_pct)
+            if aim is not None and tolerance_pct > 0:
+                frame, due = aim
+                reached = frame * candidate.bpm / (current.bpm * connection.ratio)
+                cost += (abs(reached - due) / due * 100.0 - connection.gap_pct) / tolerance_pct
+            found.append((cost, candidate, connection))
     found.sort(key=lambda option: (option[0], option[1].path))
     return found
 
