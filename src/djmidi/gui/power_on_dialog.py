@@ -41,6 +41,7 @@ class PowerOnDialog(QDialog):
         parent: QWidget | None = None,
         note: Note | None = None,
         clock: Callable[[], float] = time.monotonic,
+        analyse: Callable[[], object] | None = None,
     ) -> None:
         super().__init__(parent)
         self.setObjectName("powerOn")
@@ -84,6 +85,15 @@ class PowerOnDialog(QDialog):
 
         buttons = QHBoxLayout()
         buttons.addStretch(1)
+        self.analyse_button = None
+        if analyse is not None:
+            self.analyse_button = QPushButton(self.tr("Analyse the recording"))
+            self.analyse_button.setToolTip(
+                self.tr("What the recording holds so far: each machine's start, the clocks and their tempo. "
+                        "Save it as a dataset from there.")
+            )
+            self.analyse_button.clicked.connect(lambda: analyse())
+            buttons.addWidget(self.analyse_button)
         self.mix_button = QPushButton(self.tr("Start the mix"))
         self.mix_button.setToolTip(self.tr("Close this window; the live set recording goes on."))
         self.mix_button.setDefault(True)

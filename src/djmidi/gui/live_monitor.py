@@ -34,7 +34,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from djmidi import catalog, user_paths
+from djmidi import catalog, live_dataset, user_paths
 from djmidi.deck_layers import DeckLayers
 from djmidi.gui import help_texts, simple_mode
 from djmidi.gui.empty_state import EmptyState
@@ -45,6 +45,7 @@ from djmidi.gui.port_list_utils import refresh_checked_port_list
 from djmidi.gui.scroll_utils import AutoSizeScrollArea
 from djmidi.gui.set_analysis_dialog import SetAnalysisDialog
 from djmidi.gui.translation import translator
+from djmidi.live_dataset import LiveDataset
 from djmidi.live_filter import BEND, CC, NOTES, LogFilter
 from djmidi.midi_export import write_midi_file
 from djmidi.midi_io import MidiEvent, MidiMonitor, list_input_ports
@@ -54,6 +55,8 @@ from djmidi.set_analysis import analyse, load_set, load_tracks
 from djmidi.validator import DeckConflict, TriggerKey, find_deck_conflicts
 
 _MAX_ROWS = 500
+# How often a live set recording looks for newly plugged inputs.
+PORT_CHECK_MS = 500
 _POLL_INTERVAL_MS = 30
 # A read whose events take longer than this to handle is logged as a warning:
 # the GUI thread is busy that long (issue: freezes under MIDI bursts).
@@ -145,10 +148,13 @@ class LiveMonitorView(QWidget):
         # ... and every MIDI input plugged in while recording, from its first
         # message (a controller's power-on handshake).
         self._ports_timer = QTimer(self)
-        self._ports_timer.setInterval(500)
+        self._ports_timer.setInterval(PORT_CHECK_MS)
         self._ports_timer.timeout.connect(self._open_new_inputs)
         # extra manifest values from the main window (mapping file, …)
         self.manifest_provider: Callable[[], dict[str, object]] | None = None
+        # the active sync scene, kept with a set saved as a dataset
+        self.active_scene_provider: Callable[[], str | None] | None = None
+        self.last_recording: Path | None = None
         # Set while the menu bar's ● Rec records (issue #307): Start/Stop and
         # the port choice are frozen, and an auto-start is deferred to unlock.
         self._lock_reason: str | None = None
@@ -209,6 +215,12 @@ class LiveMonitorView(QWidget):
             self.tr("Opens a recorded live set and shows which controls you used, how often and in which order.")
         )
         self._analyse_button.clicked.connect(self.choose_set_to_analyse)
+        self.analyse_last_button = QPushButton(self.tr("Analyse this set"))
+        self.analyse_last_button.setToolTip(
+            self.tr("The set you just recorded: the machines, the clocks, the controls you used. Save it as a dataset from there.")
+        )
+        self.analyse_last_button.clicked.connect(self.analyse_last)
+        self.analyse_last_button.hide()  # shown once a recording stopped
         # Which deck each controller side is on, and when two differ (golden rule).
         self.deck_layers = DeckLayers()
         self.deck_alert = ""  # the short warning while two controllers differ
@@ -250,6 +262,7 @@ class LiveMonitorView(QWidget):
         controls_layout.addWidget(save_button)
         controls_layout.addWidget(self._record_button)
         controls_layout.addWidget(self._recording_label)
+        controls_layout.addWidget(self.analyse_last_button)
         controls_layout.addWidget(self.decks_label)
         controls_layout.addWidget(self._analyse_button)
         controls_layout.addWidget(self._sync_button)
@@ -746,6 +759,10 @@ class LiveMonitorView(QWidget):
             self.note_event("port_gone", port=name)
             self._monitor.close_input(name)
 
+    def set_port_check_interval(self, milliseconds: int | None) -> None:
+        """How often a recording looks for new inputs; None = the usual."""
+        self._ports_timer.setInterval(milliseconds or PORT_CHECK_MS)
+
     def note_event(self, kind: str, **data: object) -> None:
         """Something worth keeping in the live set recording (a macro played, …)."""
         if self._recorder is not None:
@@ -763,6 +780,8 @@ class LiveMonitorView(QWidget):
         path = recorder.stop()
         self._recorder = None
         self._record_button.setText(self.tr("Record live set"))
+        self.last_recording = path
+        self.analyse_last_button.setVisible(path is not None)
         self._show_recording_text(
             self.tr("Recorded {count} event(s) to {file}").format(count=recorder.count, file=str(path))
         )
@@ -776,19 +795,53 @@ class LiveMonitorView(QWidget):
         if path_str:
             self.analyse_set(Path(path_str))
 
+    def analyse_last(self) -> SetAnalysisDialog | None:
+        """The recording going on (read as it stands), else the last one stopped."""
+        if self._recorder is not None and self._recorder.path is not None:
+            self._recorder.flush()
+            return self.analyse_set(self._recorder.path)
+        if self.last_recording is not None:
+            return self.analyse_set(self.last_recording)
+        self.choose_set_to_analyse()
+        return None
+
+    def _active_scene(self) -> str | None:
+        try:
+            return self.active_scene_provider() if self.active_scene_provider is not None else None
+        except Exception:  # noqa: BLE001 -- the scene name is a detail
+            return None
+
+    def save_dataset(self, path: Path, analysis, dataset: LiveDataset) -> Path:
+        """Copies the set, the sync scenes and its written analysis into Datasets/<set>/."""
+        scene = self._active_scene()
+        text = live_dataset.report(
+            path.name.removesuffix(".jsonl"), dataset, analysis, scene, translator("LiveDataset")
+        )
+        return live_dataset.create_dataset(
+            path,
+            user_paths.subfolder(user_paths.DATASETS),
+            text,
+            sync_folder=user_paths.subfolder(user_paths.SYNC),
+            scene=scene,
+        )
+
     def analyse_set(self, path: Path) -> SetAnalysisDialog | None:
         """Opens the analysis of the recording at ``path`` (non-modal)."""
         try:
             tracks, source = load_tracks(path, self.history_dirs)
             analysis = analyse(load_set(path), tracks=tracks)
             analysis.tracks_source = source
+            dataset = live_dataset.read_dataset(path)
         except OSError as exc:
             self._show_recording_text(self.tr("Couldn't read {file}: {error}").format(file=path.name, error=exc))
             return None
-        if not analysis.events:
+        if not analysis.events and not dataset.machines:
             self._show_recording_text(self.tr("{file} holds no MIDI event to analyse.").format(file=path.name))
             return None
-        dialog = SetAnalysisDialog(analysis, path, parent=self)
+        dialog = SetAnalysisDialog(
+            analysis, path, parent=self, dataset=dataset,
+            save_dataset=lambda: self.save_dataset(path, analysis, dataset),
+        )
         dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         dialog.show()
         return dialog

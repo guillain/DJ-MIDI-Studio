@@ -3,6 +3,7 @@ buttons, continuous controls, sequences and activity. Read-only."""
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 
 from PySide6.QtCore import Qt
@@ -13,6 +14,7 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QHeaderView,
     QLabel,
+    QPushButton,
     QTableWidget,
     QTableWidgetItem,
     QTabWidget,
@@ -22,11 +24,20 @@ from PySide6.QtWidgets import (
 
 from djmidi.gui import help_texts
 from djmidi.gui.help_button import help_button
+from djmidi.gui.translation import translator
 from djmidi.gui.window_size import (
     fit_to_screen,
     keep_tab_titles_whole,
     keep_wrapped_text_visible,
     usable_minimum,
+)
+from djmidi.live_dataset import (
+    CLOCK_HEADERS,
+    MACHINE_HEADERS,
+    LiveDataset,
+    clock_row,
+    machine_row,
+    off_tempo_lines,
 )
 from djmidi.set_analysis import (
     ACTIVITY_SLICE_S,
@@ -62,7 +73,14 @@ def _table(headers: list[str], rows: list[list[object]]) -> QTableWidget:
 
 
 class SetAnalysisDialog(QDialog):
-    def __init__(self, analysis: SetAnalysis, path: Path | None = None, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        analysis: SetAnalysis,
+        path: Path | None = None,
+        parent: QWidget | None = None,
+        dataset: LiveDataset | None = None,
+        save_dataset: Callable[[], Path] | None = None,
+    ) -> None:
         super().__init__(parent)
         self.setWindowTitle(self.tr("Set analysis"))
         fit_to_screen(self, 900, 600)
@@ -91,6 +109,14 @@ class SetAnalysisDialog(QDialog):
         header.addWidget(self.summary_label, 1)
         header.addWidget(help_button(self, *help_texts.SET_ANALYSIS), 0, Qt.AlignmentFlag.AlignTop)
         box.addLayout(header)
+        self.dataset = dataset
+        texts = translator("LiveDataset")
+        warnings = off_tempo_lines(dataset, texts) if dataset is not None else []
+        self.tempo_warning = QLabel("<br>".join(warnings))
+        self.tempo_warning.setObjectName("setTempoWarning")
+        self.tempo_warning.setWordWrap(True)
+        self.tempo_warning.setVisible(bool(warnings))
+        box.addWidget(self.tempo_warning)
 
         self.tabs = QTabWidget()
         keep_tab_titles_whole(self.tabs, scroll=False)
@@ -110,6 +136,22 @@ class SetAnalysisDialog(QDialog):
             )
             self.tracks_table.setToolTip(self.tr("Presses: buttons pressed from this track to the next one."))
             self.tabs.addTab(self.tracks_table, self.tr("Tracks"))
+        self.machines_table = self.clocks_table = None
+        if dataset is not None and dataset.machines:
+            self.machines_table = _table(
+                [texts(text) for text in MACHINE_HEADERS], [machine_row(machine) for machine in dataset.machines]
+            )
+            self.machines_table.setToolTip(
+                self.tr("Every MIDI input, in the order it appeared: when it was plugged in, when it had started "
+                        "(Machines Power-On), its first message, what it sent. Times from the start of the recording.")
+            )
+            self.tabs.addTab(self.machines_table, self.tr("Machines"))
+        if dataset is not None and dataset.clocks:
+            self.clocks_table = _table([texts(text) for text in CLOCK_HEADERS], [clock_row(run) for run in dataset.clocks])
+            self.clocks_table.setToolTip(
+                self.tr("Each MIDI Clock heard, from when to when, and its tempo counted over the whole run.")
+            )
+            self.tabs.addTab(self.clocks_table, self.tr("Clocks"))
         self.buttons_table = _table(
             [self.tr("Control"), self.tr("Port"), self.tr("Presses")],
             [[name, key.port, count] for key, name, count in analysis.buttons],
@@ -140,10 +182,38 @@ class SetAnalysisDialog(QDialog):
         self.tabs.addTab(self.activity_table, self.tr("Activity"))
         box.addWidget(self.tabs, 1)
 
+        self._save_dataset = save_dataset
+        self.dataset_label = QLabel()
+        self.dataset_label.setWordWrap(True)
+        self.dataset_label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        self.dataset_label.hide()
+        box.addWidget(self.dataset_label)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         buttons.rejected.connect(self.reject)
+        self.dataset_button = None
+        if save_dataset is not None:
+            self.dataset_button = QPushButton(self.tr("Save as a dataset"))
+            self.dataset_button.setToolTip(
+                self.tr("Copies the recording, your sync scenes and this analysis, written out, "
+                        "into one folder of Datasets in your workspace.")
+            )
+            self.dataset_button.clicked.connect(self.save)
+            buttons.addButton(self.dataset_button, QDialogButtonBox.ButtonRole.ActionRole)
         box.addWidget(buttons)
         keep_wrapped_text_visible(self)
+
+    def save(self) -> Path | None:
+        if self._save_dataset is None:
+            return None
+        try:
+            folder = self._save_dataset()
+        except OSError as exc:
+            self.dataset_label.setText(self.tr("Couldn't save the dataset: {error}").format(error=exc))
+            self.dataset_label.show()
+            return None
+        self.dataset_label.setText(self.tr("Dataset saved in {folder}").format(folder=str(folder)))
+        self.dataset_label.show()
+        return folder
 
 
 __all__ = ["SetAnalysisDialog"]

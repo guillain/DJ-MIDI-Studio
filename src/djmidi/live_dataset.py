@@ -1,0 +1,352 @@
+"""A live set recording as a dataset: how the machines started, the MIDI Clocks heard, and one
+folder holding everything (the recording and its companions, the sync scenes, a written analysis).
+
+Qt-free. Reads only the recording; `create_dataset` writes only inside the folder it is given.
+Times are minutes or seconds from the start of the recording.
+"""
+
+from __future__ import annotations
+
+import json
+import shutil
+from collections import defaultdict
+from collections.abc import Iterable
+from dataclasses import dataclass, field
+from datetime import datetime
+from pathlib import Path
+
+from djmidi.i18n import QT_TRANSLATE_NOOP, Translate
+from djmidi.session_recorder import (
+    EVENTS_SUFFIX,
+    MANIFEST_SUFFIX,
+    TRACKS_SUFFIX,
+    companion,
+    read_recording,
+    read_rows,
+)
+from djmidi.set_analysis import SetAnalysis
+
+PPQN = 24  # MIDI Clock ticks per beat
+CLOCK_GAP_S = 2.0  # a clock silent this long has stopped: what follows is a new run
+MIN_RUN_TICKS = PPQN * 2  # shorter runs give no tempo
+SAME_TEMPO_BPM = 0.5
+DATASET_INFO = "dataset.json"
+ANALYSIS_FILE = "analysis.md"
+DATASET_SYNC_FOLDER = "Sync"
+DATASET_FORMAT = "djmidi-live-dataset/1"
+
+
+@dataclass
+class MachineStart:
+    """One MIDI input during the recording: when it appeared, when the Power-On window saw it settle,
+    what it sent (clock ticks apart) and whether it went away."""
+
+    port: str
+    added_at: float | None = None  # None: already open when the recording started
+    ready_at: float | None = None
+    first_message_at: float | None = None
+    messages: int = 0
+    clock_ticks: int = 0
+    first_tick_at: float | None = None
+    sysex: dict[str, int] = field(default_factory=dict)  # first bytes, as hex → count
+    gone_at: list[float] = field(default_factory=list)
+
+    @property
+    def order_key(self) -> tuple[float, float]:
+        """Plugged in first, then (ports of one interface plugged in together) first to speak."""
+        heard = min((t for t in (self.first_message_at, self.first_tick_at) if t is not None), default=float("inf"))
+        return (round(self.added_at) if self.added_at is not None else heard, heard)  # same second = together
+
+
+@dataclass(frozen=True)
+class ClockRun:
+    """A MIDI Clock heard without a pause on one input, and its tempo (ticks counted over the run,
+    so the bursts in which a MIDI interface passes them on don't matter)."""
+
+    port: str
+    start: float
+    end: float
+    ticks: int
+
+    @property
+    def tempo(self) -> float:
+        span = self.end - self.start
+        return (self.ticks - 1) / PPQN / span * 60.0 if span > 0 else 0.0
+
+
+@dataclass
+class LiveDataset:
+    start_t: float = 0.0
+    machines: list[MachineStart] = field(default_factory=list)
+    clocks: list[ClockRun] = field(default_factory=list)
+
+    def reference_clock(self) -> ClockRun | None:
+        """The clock heard the longest: the one the others are compared to."""
+        return max(self.clocks, key=lambda run: run.ticks, default=None)
+
+    def off_tempo(self) -> list[ClockRun]:
+        """Clocks neither at the reference's tempo nor at its double or half."""
+        reference = self.reference_clock()
+        if reference is None:
+            return []
+        aim = reference.tempo
+        return [
+            run
+            for run in self.clocks
+            if min(abs(run.tempo - aim), abs(run.tempo * 2 - aim), abs(run.tempo / 2 - aim)) > SAME_TEMPO_BPM
+        ]
+
+
+def _start_time(path: Path, first_row_t: float | None) -> float:
+    try:
+        manifest = json.loads(companion(path, MANIFEST_SUFFIX).read_text(encoding="utf-8"))
+        return float(manifest["started"]) - float(manifest["wall_offset"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return first_row_t or 0.0
+
+
+def _sysex_header(data: object) -> str:
+    if not isinstance(data, list):
+        return ""
+    return " ".join(f"{byte:02X}" for byte in data[:6] if isinstance(byte, int))
+
+
+def read_dataset(path: str | Path) -> LiveDataset:
+    """The machines and clocks of the recording at ``path``."""
+    path = Path(path)
+    machines: dict[str, MachineStart] = {}
+    ticks: dict[str, list[float]] = defaultdict(list)
+    first_t: float | None = None
+
+    def machine(port: str) -> MachineStart:
+        return machines.setdefault(port, MachineStart(port))
+
+    rows = []
+    for row in read_recording(path):
+        try:
+            t, port = float(row["t"]), str(row.get("port", row.get("p", "")))  # type: ignore[arg-type]
+        except (KeyError, TypeError, ValueError):
+            continue
+        if row.get("dir", "in") != "in" or not port:
+            continue
+        first_t = t if first_t is None else min(first_t, t)
+        rows.append((t, port, row))
+    start = _start_time(path, first_t)
+    for t, port, row in rows:
+        entry = machine(port)
+        if row.get("type") == "clock":
+            entry.clock_ticks += 1
+            if entry.first_tick_at is None:
+                entry.first_tick_at = t - start
+            ticks[port].append(t)
+            continue
+        entry.messages += 1
+        if entry.first_message_at is None:
+            entry.first_message_at = t - start
+        if row.get("type") == "sysex":
+            header = _sysex_header(row.get("b", row.get("bytes")))
+            entry.sysex[header] = entry.sysex.get(header, 0) + 1
+    for event in read_rows(companion(path, EVENTS_SUFFIX)):
+        kind, at = event.get("kind"), event.get("t")
+        if not isinstance(at, (int, float)):
+            continue
+        if kind == "port_added" and event.get("port"):
+            entry = machine(str(event["port"]))
+            entry.added_at = entry.added_at if entry.added_at is not None else at - start
+        elif kind == "port_gone" and event.get("port"):
+            machine(str(event["port"])).gone_at.append(at - start)
+        elif kind == "machine_ready":
+            ports = event.get("ports")
+            for port in ports if isinstance(ports, list) else [event.get("machine")]:
+                if port:
+                    entry = machine(str(port))
+                    entry.ready_at = entry.ready_at if entry.ready_at is not None else at - start
+    result = LiveDataset(start_t=start, machines=sorted(machines.values(), key=lambda m: (*m.order_key, m.port)))
+    for port, times in ticks.items():
+        result.clocks.extend(clock_runs(port, [t - start for t in times]))
+    result.clocks.sort(key=lambda run: (run.start, run.port))
+    return result
+
+
+def clock_runs(port: str, times: Iterable[float]) -> list[ClockRun]:
+    """The unbroken runs of clock ticks in ``times`` (seconds, in order)."""
+    runs: list[ClockRun] = []
+    run_start: float = 0.0
+    previous: float | None = None
+    count = 0
+    for at in times:
+        if previous is not None and at - previous > CLOCK_GAP_S:
+            if count >= MIN_RUN_TICKS:
+                runs.append(ClockRun(port, run_start, previous, count))
+            count = 0
+        if count == 0:
+            run_start = at
+        count += 1
+        previous = at
+    if previous is not None and count >= MIN_RUN_TICKS:
+        runs.append(ClockRun(port, run_start, previous, count))
+    return runs
+
+
+def _clock(seconds: float | None) -> str:
+    if seconds is None:
+        return "—"
+    minutes, rest = divmod(max(0.0, seconds), 60)
+    return f"{int(minutes)}:{rest:04.1f}"
+
+
+MACHINES_TITLE = QT_TRANSLATE_NOOP("LiveDataset", "Machines, in the order they appeared")
+CLOCKS_TITLE = QT_TRANSLATE_NOOP("LiveDataset", "MIDI Clocks")
+NO_CLOCK = QT_TRANSLATE_NOOP("LiveDataset", "No MIDI Clock heard.")
+OFF_TEMPO = QT_TRANSLATE_NOOP("LiveDataset", "⚠ {port} runs at {tempo} BPM, not at the tempo of {reference} ({aim} BPM).")
+TRACKS_TITLE = QT_TRANSLATE_NOOP("LiveDataset", "Tracks")
+BUTTONS_TITLE = QT_TRANSLATE_NOOP("LiveDataset", "Most pressed buttons")
+SEQUENCES_TITLE = QT_TRANSLATE_NOOP("LiveDataset", "Sequences")
+SUMMARY = QT_TRANSLATE_NOOP("LiveDataset", "{minutes} min · {events} MIDI event(s) · {presses} button press(es)")
+SCENE_LINE = QT_TRANSLATE_NOOP("LiveDataset", "Sync scene: {scene}")
+MACHINE_HEADERS = (
+    QT_TRANSLATE_NOOP("LiveDataset", "Machine"),
+    QT_TRANSLATE_NOOP("LiveDataset", "Plugged in"),
+    QT_TRANSLATE_NOOP("LiveDataset", "Started"),
+    QT_TRANSLATE_NOOP("LiveDataset", "First message"),
+    QT_TRANSLATE_NOOP("LiveDataset", "Messages"),
+    QT_TRANSLATE_NOOP("LiveDataset", "Clock ticks"),
+    QT_TRANSLATE_NOOP("LiveDataset", "SysEx"),
+    QT_TRANSLATE_NOOP("LiveDataset", "Unplugged"),
+)
+CLOCK_HEADERS = (
+    QT_TRANSLATE_NOOP("LiveDataset", "Machine"),
+    QT_TRANSLATE_NOOP("LiveDataset", "From"),
+    QT_TRANSLATE_NOOP("LiveDataset", "To"),
+    QT_TRANSLATE_NOOP("LiveDataset", "Tempo (BPM)"),
+)
+
+
+def machine_row(machine: MachineStart) -> list[str]:
+    return [
+        machine.port,
+        _clock(machine.added_at),
+        _clock(machine.ready_at),
+        _clock(machine.first_message_at),
+        str(machine.messages),
+        str(machine.clock_ticks),
+        ", ".join(f"{header} ×{count}" for header, count in machine.sysex.items()),
+        ", ".join(_clock(at) for at in machine.gone_at),
+    ]
+
+
+def clock_row(run: ClockRun) -> list[str]:
+    return [run.port, _clock(run.start), _clock(run.end), f"{run.tempo:.1f}"]
+
+
+def off_tempo_lines(dataset: LiveDataset, translate: Translate = lambda text: text) -> list[str]:
+    reference = dataset.reference_clock()
+    return [
+        translate(OFF_TEMPO).format(
+            port=run.port, tempo=f"{run.tempo:.1f}", reference=reference.port, aim=f"{reference.tempo:.1f}"
+        )
+        for run in dataset.off_tempo()
+    ] if reference is not None else []
+
+
+def _md_table(headers: Iterable[str], rows: Iterable[list[str]]) -> list[str]:
+    headers = list(headers)
+    lines = ["| " + " | ".join(headers) + " |", "|" + "---|" * len(headers)]
+    lines += ["| " + " | ".join(cell.replace("|", "/") for cell in row) + " |" for row in rows]
+    return lines
+
+
+def report(
+    name: str,
+    dataset: LiveDataset,
+    analysis: SetAnalysis | None = None,
+    scene: str | None = None,
+    translate: Translate = lambda text: text,
+    limit: int = 15,
+) -> str:
+    """The written analysis of the set (Markdown)."""
+    lines = [f"# {name}", ""]
+    if analysis is not None:
+        lines.append(translate(SUMMARY).format(
+            minutes=f"{analysis.duration_s / 60:.0f}", events=analysis.events, presses=analysis.presses
+        ))
+    if scene:
+        lines.append("")
+        lines.append(translate(SCENE_LINE).format(scene=scene))
+    lines += ["", f"## {translate(MACHINES_TITLE)}", ""]
+    lines += _md_table(map(translate, MACHINE_HEADERS), (machine_row(m) for m in dataset.machines))
+    lines += ["", f"## {translate(CLOCKS_TITLE)}", ""]
+    if dataset.clocks:
+        lines += _md_table(map(translate, CLOCK_HEADERS), (clock_row(run) for run in dataset.clocks))
+        warnings = off_tempo_lines(dataset, translate)
+        if warnings:
+            lines += [""] + warnings
+    else:
+        lines.append(translate(NO_CLOCK))
+    if analysis is not None and analysis.tracks:
+        lines += ["", f"## {translate(TRACKS_TITLE)}", ""]
+        for play, presses in analysis.tracks:
+            title = f"{play.title} — {play.artist}" if play.artist else play.title
+            deck = f" (deck {play.deck})" if play.deck is not None else ""
+            lines.append(f"- {_clock(play.t - analysis.start_t)} {title}{deck} · {presses}")
+    if analysis is not None and analysis.buttons:
+        lines += ["", f"## {translate(BUTTONS_TITLE)}", ""]
+        lines += [f"- {name_} ({key.port}) × {count}" for key, name_, count in analysis.buttons[:limit]]
+    if analysis is not None and analysis.sequences:
+        lines += ["", f"## {translate(SEQUENCES_TITLE)}", ""]
+        lines += [f"- {first} → {then} × {count}" for first, then, count in analysis.sequences[:limit]]
+    return "\n".join(lines) + "\n"
+
+
+def create_dataset(
+    path: str | Path,
+    root: str | Path,
+    analysis_text: str,
+    sync_folder: str | Path | None = None,
+    scene: str | None = None,
+    now: datetime | None = None,
+) -> Path:
+    """Copies the recording at ``path`` with its companions, the sync scene files of ``sync_folder``
+    and the written analysis into ``root/<recording name>/`` (made again if it exists); returns it."""
+    path = Path(path)
+    folder = Path(root) / path.name.removesuffix(".jsonl")
+    folder.mkdir(parents=True, exist_ok=True)
+    copied = []
+    for source in (path, *(companion(path, suffix) for suffix in (MANIFEST_SUFFIX, EVENTS_SUFFIX, TRACKS_SUFFIX))):
+        if source.is_file():
+            shutil.copy2(source, folder / source.name)
+            copied.append(source.name)
+    if sync_folder is not None and Path(sync_folder).is_dir():
+        target = folder / DATASET_SYNC_FOLDER
+        target.mkdir(exist_ok=True)
+        for scene_file in sorted(Path(sync_folder).glob("*.json")):
+            shutil.copy2(scene_file, target / scene_file.name)
+            copied.append(f"{DATASET_SYNC_FOLDER}/{scene_file.name}")
+    (folder / ANALYSIS_FILE).write_text(analysis_text, encoding="utf-8")
+    info = {
+        "format": DATASET_FORMAT,
+        "recording": path.name,
+        "scene": scene,
+        "created": (now or datetime.now().astimezone()).isoformat(timespec="seconds"),
+        "files": [*copied, ANALYSIS_FILE],
+    }
+    (folder / DATASET_INFO).write_text(json.dumps(info, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return folder
+
+
+__all__ = [
+    "ANALYSIS_FILE",
+    "CLOCK_HEADERS",
+    "DATASET_INFO",
+    "MACHINE_HEADERS",
+    "ClockRun",
+    "LiveDataset",
+    "MachineStart",
+    "clock_row",
+    "clock_runs",
+    "create_dataset",
+    "machine_row",
+    "off_tempo_lines",
+    "read_dataset",
+    "report",
+]

@@ -571,7 +571,13 @@ SET_ANALYSIS: HelpEntry = (
         "<li><b>Jogs, knobs and faders</b>: the continuous controls that moved, by message count.</li>"
         "<li><b>Sequences</b>: two different buttons pressed within 1.5 s, and how often: "
         "candidates for a macro.</li>"
-        "<li><b>Activity</b>: presses per 10 minutes.</li></ul>"
+        "<li><b>Activity</b>: presses per 10 minutes.</li>"
+        "<li><b>Machines</b>: every MIDI input in the order it appeared: when it was plugged in, when it had "
+        "started, its first message, its SysEx, and when it was unplugged.</li>"
+        "<li><b>Clocks</b>: each MIDI Clock heard and its tempo; a ⚠ line names a machine that is not at the "
+        "tempo of the others (nor at its double or half).</li>"
+        "<li><b>Save as a dataset</b>: copies the recording, your sync scenes and this analysis, written out, "
+        "into one folder of Datasets in your workspace. The recording itself is left as it is.</li></ul>"
         "A control no profile knows keeps its raw note or CC number and channel.",
     ),
     "live-monitor.md",
@@ -617,6 +623,8 @@ POWER_ON: HelpEntry = (
         "<li>Turn the machines on one at a time: a new MIDI input is listened to from the moment it appears.</li>"
         "<li>A machine silent for 3 s (15 s if it has sent nothing yet) shows <b>✓ started</b>: turn on the next one.</li>"
         "<li><b>SysEx</b>: the first bytes of each system-exclusive message, as received. Their meaning is not decoded.</li>"
+        "<li><b>Analyse the recording</b>: what the recording holds so far (each machine's start, the clocks and "
+        "their tempo), to save as a dataset.</li>"
         "<li><b>Start the mix</b> closes the window; the live set recording goes on.</li></ul>"
         "What a machine sends before its input opens (the first half second) can't be heard.",
     ),

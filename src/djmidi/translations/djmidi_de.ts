@@ -3799,6 +3799,10 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>Set-Analyse</translation>
     </message>
     <message>
+        <source>What a live set recorded with &lt;b&gt;Record live set&lt;/b&gt; says about how you play. Read-only.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Tracks&lt;/b&gt;: the tracks played, with the presses made during each (taken afterwards from the DJ software&apos;s history when the set has no tracklist).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Buttons&lt;/b&gt;: every press per physical control, most used first.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Jogs, knobs and faders&lt;/b&gt;: the continuous controls that moved, by message count.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Sequences&lt;/b&gt;: two different buttons pressed within 1.5 s, and how often: candidates for a macro.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Activity&lt;/b&gt;: presses per 10 minutes.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Machines&lt;/b&gt;: every MIDI input in the order it appeared: when it was plugged in, when it had started, its first message, its SysEx, and when it was unplugged.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Clocks&lt;/b&gt;: each MIDI Clock heard and its tempo; a ⚠ line names a machine that is not at the tempo of the others (nor at its double or half).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Save as a dataset&lt;/b&gt;: copies the recording, your sync scenes and this analysis, written out, into one folder of Datasets in your workspace. The recording itself is left as it is.&lt;/li&gt;&lt;/ul&gt;A control no profile knows keeps its raw note or CC number and channel.</source>
+        <translation>Was ein mit &lt;b&gt;Live-Set aufnehmen&lt;/b&gt; aufgenommenes Set über Ihre Spielweise verrät. Nur lesend.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Titel&lt;/b&gt;: die gespielten Titel, mit den Tastendrücken während jedes Titels (nachträglich aus dem Verlauf der DJ-Software, wenn das Set keine Titelliste hat).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Tasten&lt;/b&gt;: jeder Druck pro physischem Bedienelement, die meistgenutzten zuerst.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Jogs, Regler und Fader&lt;/b&gt;: die bewegten kontinuierlichen Bedienelemente, nach Anzahl der Nachrichten.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Abfolgen&lt;/b&gt;: zwei verschiedene Tasten innerhalb von 1,5 s gedrückt, und wie oft: Kandidaten für ein Makro.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Aktivität&lt;/b&gt;: Tastendrücke pro 10 Minuten.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Geräte&lt;/b&gt;: jeder MIDI-Eingang in der Reihenfolge seines Erscheinens: wann er angeschlossen wurde, wann er gestartet war, seine erste Nachricht, seine SysEx und wann er getrennt wurde.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Clocks&lt;/b&gt;: jede gehörte MIDI-Clock und ihr Tempo; eine ⚠-Zeile nennt ein Gerät, das nicht im Tempo der anderen läuft (auch nicht im doppelten oder halben).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Als Datensatz speichern&lt;/b&gt;: kopiert die Aufnahme, Ihre Sync-Szenen und diese Analyse, ausgeschrieben, in einen Ordner von Datasets in Ihrem Arbeitsbereich. Die Aufnahme selbst bleibt unverändert.&lt;/li&gt;&lt;/ul&gt;Ein Bedienelement, das kein Profil kennt, behält seine Noten- oder CC-Nummer und seinen Kanal.</translation>
+    </message>
+    <message>
         <source>Designer</source>
         <translation>Designer</translation>
     </message>
@@ -3811,8 +3815,8 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>Einschalten der Geräte</translation>
     </message>
     <message>
-        <source>What each machine sends when it is switched on, kept apart from the mix that follows.&lt;ul&gt;&lt;li&gt;Turn the machines on one at a time: a new MIDI input is listened to from the moment it appears.&lt;/li&gt;&lt;li&gt;A machine silent for 3 s (15 s if it has sent nothing yet) shows &lt;b&gt;✓ started&lt;/b&gt;: turn on the next one.&lt;/li&gt;&lt;li&gt;&lt;b&gt;SysEx&lt;/b&gt;: the first bytes of each system-exclusive message, as received. Their meaning is not decoded.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Start the mix&lt;/b&gt; closes the window; the live set recording goes on.&lt;/li&gt;&lt;/ul&gt;What a machine sends before its input opens (the first half second) can&apos;t be heard.</source>
-        <translation>Was jedes Gerät beim Einschalten sendet, getrennt vom folgenden Mix.&lt;ul&gt;&lt;li&gt;Schalten Sie die Geräte nacheinander ein: Ein neuer MIDI-Eingang wird ab seinem Erscheinen abgehört.&lt;/li&gt;&lt;li&gt;Ein Gerät, das 3 s (15 s, falls es noch nichts gesendet hat) still ist, zeigt &lt;b&gt;✓ gestartet&lt;/b&gt;: Schalten Sie das nächste ein.&lt;/li&gt;&lt;li&gt;&lt;b&gt;SysEx&lt;/b&gt;: die ersten Bytes jeder System-Exclusive-Nachricht, wie empfangen. Ihre Bedeutung wird nicht entschlüsselt.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Mix starten&lt;/b&gt; schließt das Fenster; die Aufnahme des Sets läuft weiter.&lt;/li&gt;&lt;/ul&gt;Was ein Gerät sendet, bevor sein Eingang geöffnet ist (die erste halbe Sekunde), ist nicht hörbar.</translation>
+        <source>What each machine sends when it is switched on, kept apart from the mix that follows.&lt;ul&gt;&lt;li&gt;Turn the machines on one at a time: a new MIDI input is listened to from the moment it appears.&lt;/li&gt;&lt;li&gt;A machine silent for 3 s (15 s if it has sent nothing yet) shows &lt;b&gt;✓ started&lt;/b&gt;: turn on the next one.&lt;/li&gt;&lt;li&gt;&lt;b&gt;SysEx&lt;/b&gt;: the first bytes of each system-exclusive message, as received. Their meaning is not decoded.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Analyse the recording&lt;/b&gt;: what the recording holds so far (each machine&apos;s start, the clocks and their tempo), to save as a dataset.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Start the mix&lt;/b&gt; closes the window; the live set recording goes on.&lt;/li&gt;&lt;/ul&gt;What a machine sends before its input opens (the first half second) can&apos;t be heard.</source>
+        <translation>Was jedes Gerät beim Einschalten sendet, getrennt vom folgenden Mix.&lt;ul&gt;&lt;li&gt;Schalten Sie die Geräte nacheinander ein: Ein neuer MIDI-Eingang wird ab seinem Erscheinen abgehört.&lt;/li&gt;&lt;li&gt;Ein Gerät, das 3 s (15 s, falls es noch nichts gesendet hat) still ist, zeigt &lt;b&gt;✓ gestartet&lt;/b&gt;: Schalten Sie das nächste ein.&lt;/li&gt;&lt;li&gt;&lt;b&gt;SysEx&lt;/b&gt;: die ersten Bytes jeder System-Exclusive-Nachricht, wie empfangen. Ihre Bedeutung wird nicht entschlüsselt.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Aufnahme analysieren&lt;/b&gt;: was die Aufnahme bisher enthält (der Start jedes Geräts, die Clocks und ihr Tempo), um es als Datensatz zu speichern.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Mix starten&lt;/b&gt; schließt das Fenster; die Aufnahme des Sets läuft weiter.&lt;/li&gt;&lt;/ul&gt;Was ein Gerät sendet, bevor sein Eingang geöffnet ist (die erste halbe Sekunde), ist nicht hörbar.</translation>
     </message>
     <message>
         <source>MIDI Routing</source>
@@ -3885,10 +3889,6 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
     <message>
         <source>Mix Together</source>
         <translation>Gemeinsam mixen</translation>
-    </message>
-    <message>
-        <source>What a live set recorded with &lt;b&gt;Record live set&lt;/b&gt; says about how you play. Read-only.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Tracks&lt;/b&gt;: the tracks played, with the presses made during each (taken afterwards from the DJ software&apos;s history when the set has no tracklist).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Buttons&lt;/b&gt;: every press per physical control, most used first.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Jogs, knobs and faders&lt;/b&gt;: the continuous controls that moved, by message count.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Sequences&lt;/b&gt;: two different buttons pressed within 1.5 s, and how often: candidates for a macro.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Activity&lt;/b&gt;: presses per 10 minutes.&lt;/li&gt;&lt;/ul&gt;A control no profile knows keeps its raw note or CC number and channel.</source>
-        <translation>Was ein mit &lt;b&gt;Live-Set aufnehmen&lt;/b&gt; aufgenommenes Set über Ihre Spielweise verrät. Nur lesend.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Titel&lt;/b&gt;: die gespielten Titel, mit den Tastendrücken während jedes Titels (nachträglich aus dem Verlauf der DJ-Software, wenn das Set keine Titelliste hat).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Tasten&lt;/b&gt;: jeder Druck pro physischem Bedienelement, die meistgenutzten zuerst.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Jogs, Regler und Fader&lt;/b&gt;: die bewegten kontinuierlichen Bedienelemente, nach Anzahl der Nachrichten.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Abfolgen&lt;/b&gt;: zwei verschiedene Tasten innerhalb von 1,5 s gedrückt, und wie oft: Kandidaten für ein Makro.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Aktivität&lt;/b&gt;: Tastendrücke pro 10 Minuten.&lt;/li&gt;&lt;/ul&gt;Ein Bedienelement, das kein Profil kennt, behält seine Noten- oder CC-Nummer und seinen Kanal.</translation>
     </message>
     <message>
         <source>One-way routes from a MIDI input to a MIDI output.&lt;ol&gt;&lt;li&gt;Click &lt;b&gt;Turn routing on&lt;/b&gt; (off by default: it touches real hardware).&lt;/li&gt;&lt;li&gt;Pick a source and a destination, &lt;b&gt;Add route&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;Optionally &lt;b&gt;Edit transform…&lt;/b&gt; to change the channel, offset the note/CC or invert the value, or to remap single controls (one note or CC in, another out, or blocked). To remap a controller, route it to &lt;i&gt;DJ MIDI Studio Remap&lt;/i&gt; and pick that port in your DJ software instead of the controller (macOS / Linux).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Start routing&lt;/b&gt;. Only the ports your routes use are opened.&lt;/li&gt;&lt;/ol&gt;Routes that would loop back on themselves are refused.</source>
@@ -5108,6 +5108,89 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     </message>
 </context>
 <context>
+    <name>LiveDataset</name>
+    <message>
+        <source>Machines, in the order they appeared</source>
+        <translation>Geräte, in der Reihenfolge ihres Erscheinens</translation>
+    </message>
+    <message>
+        <source>MIDI Clocks</source>
+        <translation>MIDI-Clocks</translation>
+    </message>
+    <message>
+        <source>No MIDI Clock heard.</source>
+        <translation>Keine MIDI-Clock gehört.</translation>
+    </message>
+    <message>
+        <source>⚠ {port} runs at {tempo} BPM, not at the tempo of {reference} ({aim} BPM).</source>
+        <translation>⚠ {port} läuft mit {tempo} BPM, nicht im Tempo von {reference} ({aim} BPM).</translation>
+    </message>
+    <message>
+        <source>Tracks</source>
+        <translation>Titel</translation>
+    </message>
+    <message>
+        <source>Most pressed buttons</source>
+        <translation>Meistgedrückte Tasten</translation>
+    </message>
+    <message>
+        <source>Sequences</source>
+        <translation>Abfolgen</translation>
+    </message>
+    <message>
+        <source>{minutes} min · {events} MIDI event(s) · {presses} button press(es)</source>
+        <translation>{minutes} min · {events} MIDI-Ereignis(se) · {presses} Tastendruck/-drücke</translation>
+    </message>
+    <message>
+        <source>Sync scene: {scene}</source>
+        <translation>Sync-Szene: {scene}</translation>
+    </message>
+    <message>
+        <source>Machine</source>
+        <translation>Gerät</translation>
+    </message>
+    <message>
+        <source>Plugged in</source>
+        <translation>Angeschlossen</translation>
+    </message>
+    <message>
+        <source>Started</source>
+        <translation>Gestartet</translation>
+    </message>
+    <message>
+        <source>First message</source>
+        <translation>Erste Nachricht</translation>
+    </message>
+    <message>
+        <source>Messages</source>
+        <translation>Nachrichten</translation>
+    </message>
+    <message>
+        <source>Clock ticks</source>
+        <translation>Clock-Ticks</translation>
+    </message>
+    <message>
+        <source>SysEx</source>
+        <translation>SysEx</translation>
+    </message>
+    <message>
+        <source>Unplugged</source>
+        <translation>Getrennt</translation>
+    </message>
+    <message>
+        <source>From</source>
+        <translation>Von</translation>
+    </message>
+    <message>
+        <source>To</source>
+        <translation>Bis</translation>
+    </message>
+    <message>
+        <source>Tempo (BPM)</source>
+        <translation>Tempo (BPM)</translation>
+    </message>
+</context>
+<context>
     <name>LiveMonitorView</name>
     <message>
         <source>Creates a virtual MIDI destination named &apos;{name}&apos;. CoreMIDI won&apos;t let this app silently see what Serato sends to a real hardware output, so to monitor that direction you must manually add this virtual port as an *additional* MIDI output in Serato&apos;s own MIDI setup (alongside your real controller).</source>
@@ -5164,6 +5247,14 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     <message>
         <source>Opens a recorded live set and shows which controls you used, how often and in which order.</source>
         <translation>Öffnet ein aufgenommenes Live-Set und zeigt, welche Bedienelemente Sie wie oft und in welcher Reihenfolge benutzt haben.</translation>
+    </message>
+    <message>
+        <source>Analyse this set</source>
+        <translation>Dieses Set analysieren</translation>
+    </message>
+    <message>
+        <source>The set you just recorded: the machines, the clocks, the controls you used. Save it as a dataset from there.</source>
+        <translation>Das gerade aufgenommene Set: die Geräte, die Clocks, die benutzten Bedienelemente. Von dort als Datensatz speichern.</translation>
     </message>
     <message>
         <source>Each controller switches between decks 1/3 and 2/4 on its own, and Serato follows each one. This line says where they stand and warns when two of them play different decks.</source>
@@ -10621,6 +10712,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>SysEx</translation>
     </message>
     <message>
+        <source>Analyse the recording</source>
+        <translation>Aufnahme analysieren</translation>
+    </message>
+    <message>
+        <source>What the recording holds so far: each machine&apos;s start, the clocks and their tempo. Save it as a dataset from there.</source>
+        <translation>Was die Aufnahme bisher enthält: der Start jedes Geräts, die Clocks und ihr Tempo. Von dort als Datensatz speichern.</translation>
+    </message>
+    <message>
         <source>Start the mix</source>
         <translation>Mix starten</translation>
     </message>
@@ -13003,6 +13102,22 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Titel</translation>
     </message>
     <message>
+        <source>Every MIDI input, in the order it appeared: when it was plugged in, when it had started (Machines Power-On), its first message, what it sent. Times from the start of the recording.</source>
+        <translation>Jeder MIDI-Eingang, in der Reihenfolge seines Erscheinens: wann er angeschlossen wurde, wann er gestartet war (Geräte einschalten), seine erste Nachricht, was er gesendet hat. Zeiten ab Beginn der Aufnahme.</translation>
+    </message>
+    <message>
+        <source>Machines</source>
+        <translation>Geräte</translation>
+    </message>
+    <message>
+        <source>Each MIDI Clock heard, from when to when, and its tempo counted over the whole run.</source>
+        <translation>Jede gehörte MIDI-Clock, von wann bis wann, und ihr über die ganze Dauer gezähltes Tempo.</translation>
+    </message>
+    <message>
+        <source>Clocks</source>
+        <translation>Clocks</translation>
+    </message>
+    <message>
         <source>Buttons</source>
         <translation>Tasten</translation>
     </message>
@@ -13041,6 +13156,22 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Activity</source>
         <translation>Aktivität</translation>
+    </message>
+    <message>
+        <source>Save as a dataset</source>
+        <translation>Als Datensatz speichern</translation>
+    </message>
+    <message>
+        <source>Copies the recording, your sync scenes and this analysis, written out, into one folder of Datasets in your workspace.</source>
+        <translation>Kopiert die Aufnahme, Ihre Sync-Szenen und diese Analyse, ausgeschrieben, in einen Ordner von Datasets in Ihrem Arbeitsbereich.</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t save the dataset: {error}</source>
+        <translation>Datensatz konnte nicht gespeichert werden: {error}</translation>
+    </message>
+    <message>
+        <source>Dataset saved in {folder}</source>
+        <translation>Datensatz gespeichert in {folder}</translation>
     </message>
 </context>
 <context>
