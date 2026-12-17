@@ -66,4 +66,9 @@ def continuous_name(controller: str | None, channel: int, number: int) -> tuple[
     return _TABLES.get(controller or "", {}).get((channel, number))
 
 
-__all__ = ["continuous_name"]
+def table(controller: str | None) -> dict[tuple[int, int], tuple[str, str]]:
+    """Every documented continuous control of `controller`: (channel, CC) → (section, name)."""
+    return dict(_TABLES.get(controller or "", {}))
+
+
+__all__ = ["continuous_name", "table"]

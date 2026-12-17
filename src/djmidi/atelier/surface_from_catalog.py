@@ -19,11 +19,11 @@ from collections.abc import Callable
 
 from djmidi import catalog
 from djmidi.atelier import surface as model
-from djmidi.atelier.features import CC, Feature, features_for
+from djmidi.atelier.features import CC, Feature, FeatureInput, features_for
 from djmidi.i18n import QT_TRANSLATE_NOOP, Translate, untranslated
 
 _TYPES = {CC: model.CC}
-_KINDS = {"pad": "pad", "knob": "knob", "fader": "fader", "jog": "jog"}
+_KINDS = {"pad": "pad", "knob": "knob", "fader": "fader", "jog": "jog", "crossfader": "crossfader", "strip": "strip"}
 ROW_COLUMNS = 8  # buttons per row of a section's matrix
 DECK_NAME = QT_TRANSLATE_NOOP("SurfaceFromCatalog", "{section} · Deck {deck}")
 
@@ -34,7 +34,8 @@ def catalog_controls(controller: str) -> list[Feature]:
     seen: set[tuple[str, int, int]] = set()
     chosen = []
     for feature in features_for(controller):
-        if feature.shift or (feature.deck is not None and feature.deck > 2):
+        the_shift_button = short_name(feature).upper() == "SHIFT"  # SHIFT itself is a button of the plain layer
+        if (feature.shift and not the_shift_button) or (feature.deck is not None and feature.deck > 2):
             continue
         if feature.bank is not None and feature.bank != first_bank.setdefault(feature.section, feature.bank):
             continue
@@ -44,6 +45,48 @@ def catalog_controls(controller: str) -> list[Feature]:
         seen.add(message)
         chosen.append(feature)
     return chosen
+
+
+def _extra(controller: str, section: str, name: str, kind: str, deck: int | None, channel: int, number: int) -> Feature:
+    return Feature(
+        id=f"extra.{section}.{name}@{channel}.{number}", controller=controller, section=section, name=name, kind=kind,
+        deck=deck, shift=False, bank=None, input=FeatureInput(CC, channel, number), led=None,
+    )
+
+
+def _continuous_kind(name: str) -> str:
+    upper = name.upper()
+    if "CROSSFADER" in upper and "ASSIGN" not in upper:
+        return "crossfader"
+    if "FADER" in upper or upper.startswith("TEMPO"):
+        return "fader"
+    return "strip" if "STRIP" in upper else "knob"
+
+
+def extra_controls(controller: str) -> list[Feature]:
+    """What the catalog leaves out but official documents give: the jogs (`gui.jog` tables) and the faders and
+    knobs (`continuous_controls`), decks 1-2, one message each (the coarse one of a fine/coarse pair)."""
+    from djmidi import continuous_controls
+    from djmidi.gui.jog import jog_turn_messages
+
+    found = [_extra(controller, "JOG", "Jog wheel", "jog", deck, channel, number)
+             for deck, channel, number in jog_turn_messages(controller)]
+    rows = sorted(continuous_controls.table(controller).items())
+    names_by_channel: dict[str, set[int]] = {}
+    for (channel, _number), (_section, name) in rows:
+        names_by_channel.setdefault(name, set()).add(channel)
+    seen: set[tuple[int, str]] = set()
+    for (channel, number), (section, name) in rows:
+        if "(fine)" in name or (channel, name) in seen:  # one message per control (the coarse, the first)
+            continue
+        seen.add((channel, name))
+        deck_match = re.search(r" · Deck (\d)$", name)
+        deck = int(deck_match.group(1)) if deck_match else (channel if section == "DECK" else None)
+        if deck is not None and deck > 2:
+            continue
+        label = f"{name} (ch {channel})" if deck is None and len(names_by_channel[name]) > 1 else name
+        found.append(_extra(controller, section, label, _continuous_kind(name), deck, channel, number))
+    return found
 
 
 def short_name(feature: Feature) -> str:
@@ -88,17 +131,29 @@ def surface_from_controller(
     """A new surface with `controller`'s catalog controls and their messages, laid out as on the unit
     when `positions` knows where each one is on its photo."""
     groups: dict[tuple[str, int | None], list[Feature]] = {}
-    for feature in catalog_controls(controller):
+    chosen = catalog_controls(controller)
+    taken = {(f.input.kind, f.input.channel, f.input.number) for f in chosen}
+    chosen += [f for f in extra_controls(controller) if (f.input.kind, f.input.channel, f.input.number) not in taken]
+    for feature in chosen:
         groups.setdefault((feature.section, feature.deck), []).append(feature)
     placed: dict[tuple[str, int | None], tuple[list[tuple[int, int]], int, int]] = {}
     tops: dict[tuple[str, int | None], tuple[float, float]] = {}
-    for key, features in groups.items():
+    for key, features in list(groups.items()):
         boxes = [positions(feature) for feature in features]
-        if all(boxes):
-            found = real_cells(boxes)  # type: ignore[arg-type]
-            if found is not None:
-                placed[key] = found
-                tops[key] = (min(b[1] for b in boxes), min(b[0] for b in boxes))  # type: ignore[index]
+        known = [i for i, box in enumerate(boxes) if box]
+        found = real_cells([boxes[i] for i in known]) if known else None  # type: ignore[misc]
+        if found is None:
+            continue
+        cells, columns, rows = found
+        # the controls the photo doesn't place yet go in a row of their own, under the others
+        rest = [i for i in range(len(features)) if i not in known]
+        extra_rows = math.ceil(len(rest) / max(columns, 1)) if rest else 0
+        if rows + extra_rows > model.MAX_SIZE:
+            continue
+        groups[key] = [features[i] for i in known] + [features[i] for i in rest]
+        cells = cells + [(n % columns, rows + n // columns) for n in range(len(rest))]
+        placed[key] = (cells, columns, rows + extra_rows)
+        tops[key] = (min(boxes[i][1] for i in known), min(boxes[i][0] for i in known))  # type: ignore[index]
     if len(placed) == len(groups):  # the unit from top to bottom, left to right
         groups = dict(sorted(groups.items(), key=lambda item: tops[item[0]]))
     pad_columns = max(1, catalog.get_definition(controller).pad_columns)
@@ -134,4 +189,4 @@ def surface_from_controller(
     return surface
 
 
-__all__ = ["DECK_NAME", "catalog_controls", "real_cells", "short_name", "surface_from_controller"]
+__all__ = ["DECK_NAME", "catalog_controls", "extra_controls", "real_cells", "short_name", "surface_from_controller"]

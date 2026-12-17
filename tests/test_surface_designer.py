@@ -515,12 +515,15 @@ def test_the_surface_history_keeps_a_limited_number_of_steps():
 def test_every_catalog_controller_gives_a_surface_with_its_own_messages(tmp_path):
     from djmidi import catalog
     from djmidi.atelier.features import features_for
-    from djmidi.atelier.surface_from_catalog import surface_from_controller
+    from djmidi.atelier.surface_from_catalog import (
+        extra_controls,
+        surface_from_controller,
+    )
     from djmidi.gui import surface_designer as gui
 
     for controller in catalog.CONTROLLER_NAMES:
         surface = surface_from_controller(controller, controller)
-        known = {(f.input.channel, f.input.number) for f in features_for(controller)}
+        known = {(f.input.channel, f.input.number) for f in [*features_for(controller), *extra_controls(controller)]}
         sent = [(c.channel, c.number, c.event_type) for c in surface.controls]
         assert surface.controls and len(sent) == len(set(sent)), controller  # one control per message
         assert all((channel, number) in known for channel, number, _type in sent), controller  # nothing invented
@@ -534,8 +537,8 @@ def test_every_catalog_controller_gives_a_surface_with_its_own_messages(tmp_path
     designer._fill_catalog_menu()
     assert "DDJ-XP2" in [a.text() for a in designer.catalog_menu.actions()]
     surface = designer.from_controller("DDJ-XP2")
-    assert designer.surface.name == "DDJ-XP2" and len(surface.controls) == 75
-    assert "75 controls" in designer.touch_label.text()
+    assert designer.surface.name == "DDJ-XP2" and len(surface.controls) == 79  # + SHIFT, BROWSE, 2 strips
+    assert "79 controls" in designer.touch_label.text()
 
 
 def test_a_catalog_template_copies_the_real_rows_and_columns():
@@ -609,3 +612,22 @@ def test_the_function_list_is_grouped_by_category(tmp_path):
     assert combo.findText("TRANSPORT") < play < combo.findText("HOT CUES") < combo.findText("LOOPS") < loop_roll
     assert combo.itemData(play, gui.Qt.ItemDataRole.ToolTipRole) == "play"
     assert combo.findData(None) == 0  # "No function" first
+
+
+def test_a_catalog_template_has_shift_the_jogs_and_the_documented_faders():
+    """SHIFT was left out as a SHIFT variant; jogs and faders are outside the catalog but documented."""
+    from djmidi.atelier.surface_from_catalog import surface_from_controller
+    from djmidi.gui.surface_designer import photo_box
+
+    xz = surface_from_controller("XDJ-XZ", "XZ", positions=photo_box("XDJ-XZ"))
+    by_name = {}
+    for control in xz.controls:
+        by_name.setdefault(control.name, []).append(control)
+    assert "SHIFT" in by_name
+    jogs = by_name["Jog wheel"]
+    assert {(j.kind, j.channel, j.number) for j in jogs} == {("jog", 1, 33), ("jog", 2, 33)}
+    assert by_name["CROSSFADER"][0].kind == "crossfader" and by_name["CROSSFADER"][0].channel == 5
+    assert {c.channel for c in by_name["TEMPO"]} == {1, 2} and by_name["TEMPO"][0].kind == "fader"
+    assert "TEMPO (fine)" not in by_name
+    inpulse = surface_from_controller("Hercules DJControl Inpulse 500", "I", positions=photo_box("Hercules DJControl Inpulse 500"))
+    assert {(c.channel, c.number) for c in inpulse.controls if c.kind == "jog"} == {(2, 9), (3, 9)}

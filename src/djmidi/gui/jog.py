@@ -148,6 +148,26 @@ _INPULSE_500_JOG_KEYS: dict[str, CellKey] = {
 }
 
 
+def jog_turn_messages(controller: str) -> list[tuple[int, int, int]]:
+    """(deck, channel, CC) of the jog-turn message of decks 1 and 2, from the tables above (the wheel-side
+    CC 0x21 when the controller has it, else its lowest documented one); [] for a controller without one."""
+
+    def pick(numbers: frozenset[str]) -> int:
+        return int("33" if "33" in numbers else min(numbers, key=int))
+
+    for numbers, key in _SINGLE_JOG_RULES:
+        if key[0] == controller:
+            return [(1, 1, pick(numbers)), (2, 2, pick(numbers))]
+    for numbers, left, _right in _TWO_JOG_RULES:
+        if left[0] == controller:
+            return [(1, 1, pick(numbers)), (2, 2, pick(numbers))]
+    if controller == "DDJ-FLX4":
+        return [(1, 1, pick(_DDJ_FLX4_JOG_DATA1)), (2, 2, pick(_DDJ_FLX4_JOG_DATA1))]
+    if controller == _INPULSE_500:
+        return [(1, 2, pick(_INPULSE_500_JOG_DATA1)), (2, 3, pick(_INPULSE_500_JOG_DATA1))]
+    return []
+
+
 def decode_twos_complement_delta(value: object) -> int:
     """Signed tick delta for a 7-bit two's-complement relative jog value
     (``0x01..0x3F`` = +1..+63 clockwise, ``0x7F..0x40`` = -1..-64), ``0``
