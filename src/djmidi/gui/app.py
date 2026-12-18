@@ -44,6 +44,11 @@ def build_argument_parser() -> argparse.ArgumentParser:
         help=argparse.SUPPRESS,  # CI: exit 0 when BPM/key analysis works in this build, else 3
     )
     parser.add_argument(
+        "--self-check-rekordbox",
+        action="store_true",
+        help=argparse.SUPPRESS,  # CI: exit 0 when rekordbox master.db reading works in this build, else 3
+    )
+    parser.add_argument(
         "--self-check-opus",
         action="store_true",
         help=argparse.SUPPRESS,  # CI: exit 0 when Mix Together's Opus and EQ work in this build, else 3
@@ -119,6 +124,15 @@ def run(argv: list[str] | None = None) -> int:
             logger.info("Opus self-check passed")
             return 0
         logger.error("Opus self-check failed: %s", problem)
+        return 3
+    if arguments.self_check_rekordbox:
+        from djmidi.library.rekordbox_master import self_check as rekordbox_self_check
+
+        problem = rekordbox_self_check()
+        if problem is None:
+            logger.info("rekordbox self-check passed")
+            return 0
+        logger.error("rekordbox self-check failed: %s", problem)
         return 3
     if arguments.self_check_analysis:
         from djmidi.library.analysis import self_check

@@ -150,6 +150,13 @@ generated WAV, reads it back and estimates its BPM and key inside the packaged
 app (`analysis.self_check`), then exits 0, or 3 with the reason in the log. The
 job fails when the build lacks working analysis.
 
+They also pass `--require-rekordbox`: the executable runs
+`--self-check-rekordbox` (`rekordbox_master.self_check`), which loads
+pyrekordbox and opens an encrypted SQLCipher database in memory, so a build
+that lost either fails. `scripts/build.sh --strict` (used by both workflows,
+except on the Intel runner that has no librosa) fails the build when the
+`analysis` or `rekordbox` extra is missing, instead of only warning.
+
 Run it locally against a built executable:
 
 ```bash

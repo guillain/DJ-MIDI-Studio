@@ -168,3 +168,22 @@ def test_the_opus_self_check_flag(monkeypatch, tmp_path):
     assert app_module.run(["--self-check-opus", *log]) == (0 if opus.unavailable() is None else 3)
     monkeypatch.setattr(opus, "self_check", lambda: "PyAV is not installed")
     assert app_module.run(["--self-check-opus", *log]) == 3
+
+
+def test_self_check_rekordbox_reports_through_the_exit_status(monkeypatch, tmp_path):
+    """The packaged app's ``--self-check-rekordbox``: 0 when pyrekordbox and
+    SQLCipher work in the build, 3 otherwise; no window opens."""
+    from djmidi.gui import app as app_module
+    from djmidi.library import rekordbox_master
+
+    log = ["--log-file", str(tmp_path / "djmidi.log")]
+    monkeypatch.setattr(rekordbox_master, "self_check", lambda: None)
+    assert app_module.run(["--self-check-rekordbox", *log]) == 0
+    monkeypatch.setattr(rekordbox_master, "self_check", lambda: "pyrekordbox is not installed")
+    assert app_module.run(["--self-check-rekordbox", *log]) == 3
+
+
+def test_rekordbox_self_check_passes_here():
+    from djmidi.library import rekordbox_master
+
+    assert rekordbox_master.self_check() is None

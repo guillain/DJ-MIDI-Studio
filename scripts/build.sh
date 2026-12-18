@@ -12,6 +12,7 @@ APP_NAME="DJMidiStudio"
 BUILD_PY_PACKAGE=1
 BUILD_EXECUTABLE=1
 NOTARIZE=1
+STRICT=0
 MACOS_SIGNING_IDENTITY="${MACOS_SIGNING_IDENTITY:-}"
 
 while [[ $# -gt 0 ]]; do
@@ -24,6 +25,9 @@ while [[ $# -gt 0 ]]; do
       ;;
     --skip-notarize)
       NOTARIZE=0
+      ;;
+    --strict)
+      STRICT=1
       ;;
     --sign-identity)
       if [[ $# -lt 2 ]]; then
@@ -38,7 +42,10 @@ while [[ $# -gt 0 ]]; do
 Usage:
   scripts/build.sh [--skip-python-package] [--skip-executable]
                     [--sign-identity "Developer ID Application: ..."]
-                    [--skip-notarize]
+                    [--skip-notarize] [--strict]
+
+--strict fails when an optional extra (librosa, pyrekordbox) is missing
+instead of building an executable without that feature.
 
 macOS signing/notarization (scripts/macos_signing.sh) runs only when its
 credentials are in the environment; see docs/developer/cicd/macos-signing.md.
@@ -87,6 +94,7 @@ if uv run python -c "import librosa" >/dev/null 2>&1; then
   echo "==> BPM/key analysis (librosa) will be bundled"
 else
   echo "WARNING: librosa is not installed: the executable will have no BPM/key analysis (uv sync --extra analysis)" >&2
+  [[ "$STRICT" -eq 1 ]] && exit 1
 fi
 
 # rekordbox's master.db (the optional 'rekordbox' extra: pyrekordbox and its
@@ -96,6 +104,7 @@ if uv run python -c "import pyrekordbox" >/dev/null 2>&1; then
   echo "==> rekordbox master.db reading (pyrekordbox) will be bundled"
 else
   echo "WARNING: pyrekordbox is not installed: the executable will not read rekordbox's master.db (uv sync --extra rekordbox)" >&2
+  [[ "$STRICT" -eq 1 ]] && exit 1
 fi
 
 if [[ "$BUILD_PY_PACKAGE" -eq 1 ]]; then
