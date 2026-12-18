@@ -624,6 +624,8 @@ POWER_ON: HelpEntry = (
         "HelpTexts",
         "What each machine sends when it is switched on, kept apart from the mix that follows.<ul>"
         "<li>Turn the machines on one at a time: a new MIDI input is listened to from the moment it appears.</li>"
+        "<li>The machines of your last power-on are listed first, in their order, as <b>○ to turn on</b>: the line "
+        "above says which one comes next.</li>"
         "<li>A machine silent for 3 s (15 s if it has sent nothing yet) shows <b>✓ started</b>: turn on the next one.</li>"
         "<li><b>SysEx</b>: the first bytes of each system-exclusive message, as received. Their meaning is not decoded.</li>"
         "<li><b>Analyse the recording</b>: what the recording holds so far (each machine's start, the clocks and "

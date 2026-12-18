@@ -16,12 +16,17 @@ from __future__ import annotations
 
 import re
 from collections import Counter
+from collections.abc import Iterable
 from dataclasses import dataclass, field
+from pathlib import Path
+
+from djmidi.session_recorder import EVENTS_SUFFIX, read_rows
 
 QUIET_S = 3.0  # seconds without a message: the machine has finished starting
 # A machine that has sent nothing yet may still be opening its ports: an
 # XDJ-XZ showed its two inputs 10 s apart (2026-11-29), silent both times.
 SILENT_START_S = 15.0
+TOGETHER_S = 1.0  # ports appearing this close are one switch (a MIDI interface's inputs)
 SYSEX_HEADER_BYTES = 6  # F0, manufacturer id, model: enough to tell messages apart
 _PORT_INDEX = re.compile(r"\s*\(\d+\)$")
 _SKIPPED = ("iac driver", "djmidi")  # virtual buses: not machines
@@ -110,4 +115,66 @@ class PowerOnSession:
         return [m for m in self.machines.values() if not m.settled(now)]
 
 
-__all__ = ["QUIET_S", "SILENT_START_S", "MachineInit", "PowerOnSession", "is_machine_port", "machine_of"]
+def power_on_steps(rows: Iterable[dict[str, object]]) -> list[list[str]]:
+    """The machines of the last power-on in a recording's events, in the order they
+    finished starting; machines whose ports appeared together make one step."""
+    rows = list(rows)
+    starts = [index for index, row in enumerate(rows) if row.get("kind") == "power_on_start"]
+    if not starts:
+        return []
+    added: dict[str, float] = {}
+    order: list[str] = []
+    for row in rows[starts[-1]:]:
+        kind, at = row.get("kind"), row.get("t")
+        if kind == "power_on_end":
+            break
+        if kind == "port_added" and isinstance(at, (int, float)) and is_machine_port(str(row.get("port", ""))):
+            added.setdefault(machine_of(str(row["port"])), float(at))
+        elif kind == "machine_ready" and row.get("machine"):
+            name = str(row["machine"])
+            if is_machine_port(name) and name not in order:
+                order.append(name)
+    steps: list[list[str]] = []
+    for name in order:
+        at = added.get(name)
+        if steps and at is not None:
+            first = added.get(steps[-1][0])
+            if first is not None and abs(at - first) <= TOGETHER_S:
+                steps[-1].append(name)
+                continue
+        steps.append([name])
+    return steps
+
+
+def last_power_on(logs: Path, exclude: Path | None = None) -> list[list[str]]:
+    """The steps of the latest recorded power-on in ``logs`` (the recording ``exclude`` aside)."""
+    skipped = exclude.with_suffix("").name if exclude is not None else None
+    try:
+        files = sorted(Path(logs).glob(f"*{EVENTS_SUFFIX}"), reverse=True)  # live-YYYYMMDD-HHMMSS: newest first
+    except OSError:
+        return []
+    for path in files:
+        if skipped is not None and path.name == skipped + EVENTS_SUFFIX:
+            continue
+        try:
+            steps = power_on_steps(read_rows(path))
+        except (OSError, ValueError):
+            continue
+        if steps:
+            return steps
+    return []
+
+
+def step_label(step: list[str]) -> str:
+    """One name for a step: "MIDI4x4 Midi In" for its four inputs, else the names joined."""
+    if len(step) == 1:
+        return step[0]
+    prefix = step[0]
+    for name in step[1:]:
+        while not name.startswith(prefix):
+            prefix = prefix[:-1]
+    prefix = prefix.rstrip(" -_(")
+    return prefix if len(prefix) >= 3 else " + ".join(step)
+
+
+__all__ = ["QUIET_S", "SILENT_START_S", "MachineInit", "PowerOnSession", "is_machine_port", "last_power_on", "machine_of", "power_on_steps", "step_label"]

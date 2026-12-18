@@ -95,3 +95,59 @@ def test_a_kill_closes_the_window_as_a_click_would(monkeypatch):
     handlers[signal.SIGTERM](signal.SIGTERM, None)
     assert not window.isVisible()
     wake.stop()
+
+
+# The maintainer's 2026-12-16 power-on, as the recording's events keep it (no power_on_end: the
+# app quit with the window open).
+DEC16 = [
+    {"t": 0.0, "kind": "power_on_start"},
+    {"t": 10.3, "kind": "port_added", "port": "XDJ-XZ (2)"},
+    {"t": 20.0, "kind": "port_added", "port": "XDJ-XZ (1)"},
+    {"t": 35.3, "kind": "machine_ready", "machine": "XDJ-XZ"},
+    {"t": 54.0, "kind": "port_added", "port": "DDJ-XP2"},
+    {"t": 69.2, "kind": "machine_ready", "machine": "DDJ-XP2"},
+    {"t": 144.0, "kind": "port_added", "port": "MIDI4x4 Midi In 1"},
+    {"t": 144.1, "kind": "port_added", "port": "MIDI4x4 Midi In 2"},
+    {"t": 144.1, "kind": "port_added", "port": "IAC Driver Bus 1"},
+    {"t": 159.2, "kind": "machine_ready", "machine": "MIDI4x4 Midi In 1"},
+    {"t": 159.2, "kind": "machine_ready", "machine": "MIDI4x4 Midi In 2"},
+]
+
+
+def test_the_last_power_on_gives_the_order_machines_switched_on_together_in_one_step(tmp_path):
+    import json
+
+    from djmidi.power_on import last_power_on, power_on_steps, step_label
+
+    steps = power_on_steps(DEC16)
+    assert steps == [["XDJ-XZ"], ["DDJ-XP2"], ["MIDI4x4 Midi In 1", "MIDI4x4 Midi In 2"]]
+    assert [step_label(step) for step in steps] == ["XDJ-XZ", "DDJ-XP2", "MIDI4x4 Midi In"]
+    assert step_label(["XDJ-XZ", "EA-1"]) == "XDJ-XZ + EA-1"
+
+    def events(name, rows):
+        (tmp_path / f"{name}.events.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
+
+    events("live-20261216-130931", DEC16)
+    events("live-20261217-200000", [{"t": 1.0, "kind": "port_added", "port": "DDJ-XP2"}])  # no power-on: skipped
+    events("live-20261218-171155", [{"t": 0.0, "kind": "power_on_start"}])  # the one going on
+    assert last_power_on(tmp_path, exclude=tmp_path / "live-20261218-171155.jsonl") == steps
+    assert last_power_on(tmp_path / "missing") == []
+
+
+def test_the_window_says_which_machine_to_turn_on_next_as_last_time():
+    from djmidi.gui.power_on_dialog import PowerOnDialog
+
+    now = [0.0]
+    dialog = PowerOnDialog(clock=lambda: now[0], previous=[["XDJ-XZ"], ["DDJ-XP2"]])
+    assert dialog.next_step.text() == "Turn on XDJ-XZ first, as last time."
+    assert [dialog.table.item(row, 1).text() for row in range(2)] == ["○ to turn on", "○ to turn on"]
+    dialog.session.port_seen("XDJ-XZ (1)", 0.0)
+    now[0] = SILENT_START_S + 1
+    dialog.refresh()
+    assert dialog.next_step.text() == "✓ XDJ-XZ has started. Next, as last time: turn on DDJ-XP2."
+    assert dialog.table.item(0, 1).text() == "✓ started" and dialog.table.rowCount() == 2
+    dialog.session.port_seen("DDJ-XP2", now[0])
+    now[0] += SILENT_START_S + 1
+    dialog.refresh()
+    assert "start the DJ software" in dialog.next_step.text()
+    dialog.close()

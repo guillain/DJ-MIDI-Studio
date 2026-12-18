@@ -1426,7 +1426,10 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         monitor = self.live_monitor_view
         if not monitor.is_recording and monitor.start_recording() is None:
             self.statusBar().showMessage(self.tr("Couldn't start the live set recording: no MIDI input yet."), 8000)
-        dialog = PowerOnDialog(self, note=monitor.note_event, analyse=monitor.analyse_last)
+        from djmidi.power_on import last_power_on
+
+        previous = last_power_on(user_paths.subfolder(user_paths.LOGS), exclude=monitor.recording_path)
+        dialog = PowerOnDialog(self, note=monitor.note_event, analyse=monitor.analyse_last, previous=previous)
         monitor.power_on = dialog.session
         # Machines starting up: open each new port within 0.1 s, not 0.5 s,
         # so as little as possible of what it sends first is missed.

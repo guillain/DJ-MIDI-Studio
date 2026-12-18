@@ -660,6 +660,11 @@ class LiveMonitorView(QWidget):
     def is_recording(self) -> bool:
         return self._recorder is not None and self._recorder.is_recording
 
+    @property
+    def recording_path(self) -> Path | None:
+        """The live set recording going on, None when none is."""
+        return self._recorder.path if self.is_recording else None
+
     def _toggle_recording(self) -> None:
         if self.is_recording:
             self.stop_recording()

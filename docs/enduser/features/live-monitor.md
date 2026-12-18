@@ -223,6 +223,13 @@ While the window is open, new MIDI inputs are looked for every 0.1 s (0.5 s
 otherwise), so as little as possible of a machine's first messages is missed.
 **Analyse the recording** opens the analysis of what is recorded so far.
 
+The window remembers your last power-on: its machines are listed first, in
+the order they started, marked **○ to turn on**, and the big line says which
+one comes next (`✓ XDJ-XZ has started. Next, as last time: turn on
+DDJ-XP2.`). Machines that came up together, such as the inputs of a MIDI
+interface, count as one step. A machine that wasn't there last time is
+simply added.
+
 ![Machines Power-On: the XDJ-XZ started, the DDJ-XP2 being listened to](../../images/layout/power-on.png)
 
 ## Analyse a recorded set

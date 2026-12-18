@@ -3890,10 +3890,6 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>Einschalten der Geräte</translation>
     </message>
     <message>
-        <source>What each machine sends when it is switched on, kept apart from the mix that follows.&lt;ul&gt;&lt;li&gt;Turn the machines on one at a time: a new MIDI input is listened to from the moment it appears.&lt;/li&gt;&lt;li&gt;A machine silent for 3 s (15 s if it has sent nothing yet) shows &lt;b&gt;✓ started&lt;/b&gt;: turn on the next one.&lt;/li&gt;&lt;li&gt;&lt;b&gt;SysEx&lt;/b&gt;: the first bytes of each system-exclusive message, as received. Their meaning is not decoded.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Analyse the recording&lt;/b&gt;: what the recording holds so far (each machine&apos;s start, the clocks and their tempo), to save as a dataset.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Start the mix&lt;/b&gt; closes the window; the live set recording goes on.&lt;/li&gt;&lt;/ul&gt;What a machine sends before its input opens (the first half second) can&apos;t be heard.</source>
-        <translation>Was jedes Gerät beim Einschalten sendet, getrennt vom folgenden Mix.&lt;ul&gt;&lt;li&gt;Schalten Sie die Geräte nacheinander ein: Ein neuer MIDI-Eingang wird ab seinem Erscheinen abgehört.&lt;/li&gt;&lt;li&gt;Ein Gerät, das 3 s (15 s, falls es noch nichts gesendet hat) still ist, zeigt &lt;b&gt;✓ gestartet&lt;/b&gt;: Schalten Sie das nächste ein.&lt;/li&gt;&lt;li&gt;&lt;b&gt;SysEx&lt;/b&gt;: die ersten Bytes jeder System-Exclusive-Nachricht, wie empfangen. Ihre Bedeutung wird nicht entschlüsselt.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Aufnahme analysieren&lt;/b&gt;: was die Aufnahme bisher enthält (der Start jedes Geräts, die Clocks und ihr Tempo), um es als Datensatz zu speichern.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Mix starten&lt;/b&gt; schließt das Fenster; die Aufnahme des Sets läuft weiter.&lt;/li&gt;&lt;/ul&gt;Was ein Gerät sendet, bevor sein Eingang geöffnet ist (die erste halbe Sekunde), ist nicht hörbar.</translation>
-    </message>
-    <message>
         <source>MIDI Routing</source>
         <translation>MIDI-Routing</translation>
     </message>
@@ -3964,6 +3960,10 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
     <message>
         <source>Mix Together</source>
         <translation>Gemeinsam mixen</translation>
+    </message>
+    <message>
+        <source>What each machine sends when it is switched on, kept apart from the mix that follows.&lt;ul&gt;&lt;li&gt;Turn the machines on one at a time: a new MIDI input is listened to from the moment it appears.&lt;/li&gt;&lt;li&gt;The machines of your last power-on are listed first, in their order, as &lt;b&gt;○ to turn on&lt;/b&gt;: the line above says which one comes next.&lt;/li&gt;&lt;li&gt;A machine silent for 3 s (15 s if it has sent nothing yet) shows &lt;b&gt;✓ started&lt;/b&gt;: turn on the next one.&lt;/li&gt;&lt;li&gt;&lt;b&gt;SysEx&lt;/b&gt;: the first bytes of each system-exclusive message, as received. Their meaning is not decoded.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Analyse the recording&lt;/b&gt;: what the recording holds so far (each machine&apos;s start, the clocks and their tempo), to save as a dataset.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Start the mix&lt;/b&gt; closes the window; the live set recording goes on.&lt;/li&gt;&lt;/ul&gt;What a machine sends before its input opens (the first half second) can&apos;t be heard.</source>
+        <translation>Was jedes Gerät beim Einschalten sendet, getrennt vom folgenden Mix.&lt;ul&gt;&lt;li&gt;Schalten Sie die Geräte nacheinander ein: Ein neuer MIDI-Eingang wird ab seinem Erscheinen abgehört.&lt;/li&gt;&lt;li&gt;Die Geräte Ihres letzten Einschaltens stehen zuerst da, in ihrer Reihenfolge, als &lt;b&gt;○ einzuschalten&lt;/b&gt;: Die Zeile darüber sagt, welches als Nächstes kommt.&lt;/li&gt;&lt;li&gt;Ein Gerät, das 3 s (15 s, falls es noch nichts gesendet hat) still ist, zeigt &lt;b&gt;✓ gestartet&lt;/b&gt;: Schalten Sie das nächste ein.&lt;/li&gt;&lt;li&gt;&lt;b&gt;SysEx&lt;/b&gt;: die ersten Bytes jeder System-Exclusive-Nachricht, wie empfangen. Ihre Bedeutung wird nicht entschlüsselt.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Aufnahme analysieren&lt;/b&gt;: was die Aufnahme bisher enthält (der Start jedes Geräts, die Clocks und ihr Tempo), um es als Datensatz zu speichern.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Mix starten&lt;/b&gt; schließt das Fenster; die Aufnahme des Sets läuft weiter.&lt;/li&gt;&lt;/ul&gt;Was ein Gerät sendet, bevor sein Eingang geöffnet ist (die erste halbe Sekunde), ist nicht hörbar.</translation>
     </message>
     <message>
         <source>One-way routes from a MIDI input to a MIDI output.&lt;ol&gt;&lt;li&gt;Click &lt;b&gt;Turn routing on&lt;/b&gt; (off by default: it touches real hardware).&lt;/li&gt;&lt;li&gt;Pick a source and a destination, &lt;b&gt;Add route&lt;/b&gt;.&lt;/li&gt;&lt;li&gt;Optionally &lt;b&gt;Edit transform…&lt;/b&gt; to change the channel, offset the note/CC or invert the value, or to remap single controls (one note or CC in, another out, or blocked). To remap a controller, route it to &lt;i&gt;DJ MIDI Studio Remap&lt;/i&gt; and pick that port in your DJ software instead of the controller (macOS / Linux).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Start routing&lt;/b&gt;. Only the ports your routes use are opened.&lt;/li&gt;&lt;/ol&gt;Routes that would loop back on themselves are refused.</source>
@@ -10871,6 +10871,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>SysEx</translation>
     </message>
     <message>
+        <source>○ to turn on</source>
+        <translation>○ einzuschalten</translation>
+    </message>
+    <message>
         <source>Analyse the recording</source>
         <translation>Aufnahme analysieren</translation>
     </message>
@@ -10889,6 +10893,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Listening to {machine}… wait for ✓.</source>
         <translation>{machine} wird abgehört… warten Sie auf ✓.</translation>
+    </message>
+    <message>
+        <source>Turn on {machine} first, as last time.</source>
+        <translation>Schalten Sie zuerst {machine} ein, wie beim letzten Mal.</translation>
+    </message>
+    <message>
+        <source>✓ {machine} has started. Next, as last time: turn on {next}.</source>
+        <translation>✓ {machine} ist gestartet. Als Nächstes, wie beim letzten Mal: Schalten Sie {next} ein.</translation>
     </message>
     <message>
         <source>✓ {machine} has started. Turn on the next machine, or start the DJ software.</source>
