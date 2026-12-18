@@ -2013,6 +2013,18 @@ class SurfaceDesigner(QWidget):
 __all__ = ["FullScreenBoard", "SurfaceCanvas", "SurfaceDesigner"]
 
 
+# Template controls whose marker carries another name: the touch strips are the FX LEVEL strips, the
+# browse knob's turn and push are the Rotary Selector.
+_TEMPLATE_PLACES: dict[str, dict[str, str]] = {
+    "DDJ-XP2": {
+        "TOUCH STRIP (ch 5)": "FX LEVEL",
+        "TOUCH STRIP (ch 6)": "Slide FX 2",
+        "BROWSE rotate": "Rotary Selector",
+        "Rotary Selector (press)": "Rotary Selector",
+    },
+}
+
+
 def photo_box(controller: str):
     """Where each catalog control sits on the controller's photo (`geometry`), for a template laid out as the
     unit: (x, y, width, height) fractions, a right-deck control on its " (R)" marker; None when unknown."""
@@ -2025,6 +2037,10 @@ def photo_box(controller: str):
     by_case = {label.upper(): found for label, found in markers.items()}  # "TEMPO" (catalog) on "Tempo" (photo)
 
     def box(feature):
+        placed = _TEMPLATE_PLACES.get(controller, {}).get(feature.name)
+        if placed is not None:  # already the side's own marker
+            found = markers.get(placed)
+            return (found.x, found.y, found.w, found.h) if found is not None else None
         label = resolve_geometry_label(controller, feature.name) or feature.name
         hit = SimpleNamespace(name=feature.name, channels=(str(feature.input.channel),))
         if is_definitively_right_side(controller, feature.section, hit) and not label.endswith(RIGHT_SUFFIX):

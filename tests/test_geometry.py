@@ -365,14 +365,14 @@ def test_resolve_geometry_label_extracts_pad_number_from_ddj_rev1_pad_names():
 
 def test_numark_mixtrack_pro_fx_geometry_covers_every_catalog_entry():
     """Every physical control of the Numark profile has a marker on each
-    side (" (R)" = deck 2), except the CUE/PFL buttons -- the reference
-    diagram's numbered badge covers them -- and the BEAT JUMP / SAMPLE 2
+    side (" (R)" = deck 2), the CUE/PFL buttons included (v0.50.22: under the
+    diagram's numbered badge, measured on their visible edge), except the BEAT JUMP / SAMPLE 2
     pad modes, which are the mode buttons' SHIFT layer. LOAD sits between
     the decks, one per deck. v0.47.89 measured the transport and pads; the
     rest came with the Mixxx-derived profile (issue #372)."""
     sided = {
         "PLAY/PAUSE", "CUE", "SYNC", "LOOP", "SHIFT", "SCRATCH", "PITCH BEND UP", "PITCH BEND DOWN",
-        "HOT CUE", "AUTO LOOP", "FADER CUTS", "SAMPLE", "LOOP HALF", "LOOP DOUBLE",
+        "HOT CUE", "AUTO LOOP", "FADER CUTS", "SAMPLE", "LOOP HALF", "LOOP DOUBLE", "PFL",
     }
     assert set(CONTROL_GEOMETRY["Numark Mixtrack Pro FX"]) == (
         sided
@@ -816,7 +816,7 @@ def test_behringer_cmd_lc_1_geometry_covers_every_catalog_entry_in_13_rows_of_4(
 
 # Catalog entries with no marker, each for a stated reason: the DDJ-800's
 # LINE/PHONO switch is on the rear panel; nothing else is left out.
-_FLX4_800_UNPLACED = {"DDJ-FLX4": set(), "DDJ-800": {"LINE/PHONO SW"}}
+_FLX4_800_UNPLACED: dict[str, set[str]] = {"DDJ-FLX4": set(), "DDJ-800": set()}  # LINE/PHONO SW: v0.50.22
 # Entries that are one shared button rather than one per deck.
 _SINGLE_MARKER = {
     "DDJ-FLX4": {"BROWSE", "LOAD DECK 1", "LOAD DECK 2", "MASTER CUE", "SMART CFX", "SMART FADER",
