@@ -235,3 +235,47 @@ def test_machines_lost_during_the_set_are_flagged_first_with_the_reason_macos_ga
     dialog = SetAnalysisDialog(analyse(load_set(path)), path, dataset=dataset)
     assert not dialog.tempo_warning.isHidden() and "went away" in dialog.tempo_warning.text()
     dialog.close()
+
+
+def test_a_machine_lost_while_recording_is_said_at_once_over_every_app(tmp_path, monkeypatch):
+    from djmidi.gui import live_monitor as live_monitor_mod
+    from djmidi.gui.main_window import MainWindow
+    from djmidi.session_recorder import SessionRecorder
+
+    class Inputs:
+        raw_sink = None
+
+        def __init__(self):
+            self.input_names = ["XDJ-XZ (1)", "DDJ-XP2"]
+
+        def open_input(self, name):
+            self.input_names.append(name)
+
+        def close_input(self, name):
+            self.input_names.remove(name)
+
+    window = MainWindow()
+    view = window.live_monitor_view
+    view._monitor = Inputs()
+    view._recorder = SessionRecorder(tmp_path)
+    view._recorder.start({})
+    monkeypatch.setattr(live_monitor_mod, "list_input_ports", lambda: ["DDJ-XP2"])
+    view._open_new_inputs()
+    assert view.machine_alert == "⚠ XDJ-XZ (1) disconnected: check the cable"
+    toast = window._deck_alert_toast
+    assert toast is not None and toast.isVisible() and toast.label.text() == view.machine_alert
+    assert "⚠ XDJ-XZ (1) disconnected at" in view._recording_label.text()
+    assert view._machine_alert_timer.isActive()  # the big window goes after a while, the line stays
+
+    monkeypatch.setattr(live_monitor_mod, "list_input_ports", lambda: ["DDJ-XP2", "XDJ-XZ (1)"])
+    view._open_new_inputs()  # plugged back in
+    assert view.machine_alert == "" and not toast.isVisible()
+    assert "disconnected" not in view._recording_label.text()
+
+    view.power_on = object()  # while machines power on, a port going away is expected
+    monkeypatch.setattr(live_monitor_mod, "list_input_ports", lambda: ["DDJ-XP2"])
+    view._open_new_inputs()
+    assert view.machine_alert == "" and view.lost_inputs == {}
+    view.power_on = None
+    view.stop_recording()
+    window.close()

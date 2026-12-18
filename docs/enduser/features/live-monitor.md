@@ -182,6 +182,13 @@ to see the Live Monitor. The other recordings light their own lamp: **REC
 setup** while ● Rec records the controllers' setup, **REC mix** while Mix
 Together records the mix.
 
+If a machine goes away while you record (a cable pulled, a hub switched
+off), the app says so at once: a red **⚠ XDJ-XZ (1) disconnected: check the
+cable** window blinks over every app, Serato included, and in Stage Mode for
+20 seconds, and a line under the record button keeps the time it went away.
+Both go as soon as the machine is back. While the **Machines Power-On**
+window is open nothing is said: machines come and go on purpose then.
+
 Everything that goes through MIDI is kept, not only buttons and faders:
 SysEx, MIDI Clock, start/stop, aftertouch and program changes are written
 as their raw bytes. A controller switched on while recording is opened at

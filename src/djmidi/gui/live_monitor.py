@@ -57,6 +57,7 @@ from djmidi.validator import DeckConflict, TriggerKey, find_deck_conflicts
 _MAX_ROWS = 500
 # How often a live set recording looks for newly plugged inputs.
 PORT_CHECK_MS = 500
+MACHINE_ALERT_MS = 20_000  # how long the big "disconnected" warning stays over every app
 _POLL_INTERVAL_MS = 30
 # A read whose events take longer than this to handle is logged as a warning:
 # the GUI thread is busy that long (issue: freezes under MIDI bursts).
@@ -116,6 +117,8 @@ class LiveMonitorView(QWidget):
     eventReceived = Signal(object)  # MidiEvent
     # The short "controllers on different decks" warning, "" once they agree (#550).
     deckAlertChanged = Signal(str)
+    # A machine went away during a recorded set ("" once back or after MACHINE_ALERT_MS).
+    machineAlertChanged = Signal(str)
     # Around every read's events (one MIDI poll), so views redraw once.
     batchStarted = Signal()
     batchFinished = Signal()
@@ -227,6 +230,12 @@ class LiveMonitorView(QWidget):
         # Which deck each controller side is on, and when two differ (golden rule).
         self.deck_layers = DeckLayers()
         self.deck_alert = ""  # the short warning while two controllers differ
+        self.lost_inputs: dict[str, float] = {}  # recorded inputs gone during the set → when (Unix)
+        self.machine_alert = ""
+        self._machine_alert_timer = QTimer(self)
+        self._machine_alert_timer.setSingleShot(True)
+        self._machine_alert_timer.setInterval(MACHINE_ALERT_MS)
+        self._machine_alert_timer.timeout.connect(lambda: self._set_machine_alert(""))
         self.decks_label = QLabel()
         self.decks_label.setWordWrap(True)
         self.decks_label.setToolTip(
@@ -775,11 +784,34 @@ class LiveMonitorView(QWidget):
                 continue
             _LOGGER.info("Recording: new MIDI input %r", name)
             self.note_event("port_added", port=name)
+            if self.lost_inputs.pop(name, None) is not None:
+                self._machine_lost_changed()
             if self.power_on is not None:
                 self.power_on.port_seen(name, time.monotonic())
         for name in opened - set(names):
             self.note_event("port_gone", port=name)
             self._monitor.close_input(name)
+            if self.power_on is None:  # while machines power on, ports come and go on purpose
+                self.lost_inputs[name] = time.time()
+                self._machine_lost_changed()
+
+    def _machine_lost_changed(self) -> None:
+        """A recorded input went away or came back: the big warning and the recording line follow."""
+        lost = list(self.lost_inputs)
+        self._set_machine_alert(
+            self.tr("⚠ {machines} disconnected: check the cable").format(machines=", ".join(lost)) if lost else ""
+        )
+        if self._recorder is not None:
+            self._update_recording_label()
+
+    def _set_machine_alert(self, text: str) -> None:
+        if text:
+            self._machine_alert_timer.start()
+        else:
+            self._machine_alert_timer.stop()
+        if text != self.machine_alert:
+            self.machine_alert = text
+            self.machineAlertChanged.emit(text)
 
     def set_port_check_interval(self, milliseconds: int | None) -> None:
         """How often a recording looks for new inputs; None = the usual."""
@@ -800,6 +832,8 @@ class LiveMonitorView(QWidget):
         self._history_watcher = None
         self._monitor.raw_sink = None
         self._stop_system_log()
+        self.lost_inputs.clear()
+        self._set_machine_alert("")
         path = recorder.stop()
         self._recorder = None
         self._record_button.setText(self.tr("Record live set"))
@@ -878,6 +912,10 @@ class LiveMonitorView(QWidget):
         text = self.tr("● Recording: {count} event(s) to {file}").format(count=recorder.count, file=recorder.path.name)
         if recorder.track_count:
             text += " · " + self.tr("{count} track(s) played").format(count=recorder.track_count)
+        for port, at in self.lost_inputs.items():
+            text += "\n" + self.tr("⚠ {port} disconnected at {time}").format(
+                port=port, time=time.strftime("%H:%M:%S", time.localtime(at))
+            )
         self._show_recording_text(text)
 
     def _clear_log(self) -> None:

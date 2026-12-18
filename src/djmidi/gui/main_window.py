@@ -387,6 +387,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
 
         self.live_monitor_view = LiveMonitorView(on_event=self._on_live_midi_event)
         self.live_monitor_view.deckAlertChanged.connect(self._on_deck_alert)
+        self.live_monitor_view.machineAlertChanged.connect(self._on_deck_alert)
         self.live_monitor_view.manifest_provider = self._live_set_manifest
         self.live_monitor_view.active_scene_provider = lambda: self.preferences.active_sync_scene
         self.live_monitor_view.capture_system_log = self._layout_settings() is not None  # real app only
@@ -2639,7 +2640,8 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             )
             window.closed.connect(self._on_stage_window_closed)
             self._stage_window = window
-            window.set_deck_alert(self.live_monitor_view.deck_alert)
+            view = self.live_monitor_view
+            window.set_deck_alert("\n".join(alert for alert in (view.deck_alert, view.machine_alert) if alert))
             window.showFullScreen()
             self.live_monitor_view.ensure_monitoring_started()
             self.statusBar().showMessage(self.tr("Stage mode on — press Esc to exit"))
@@ -2670,10 +2672,12 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         tolerance = self.music_library_view.set_panel.tolerance_spin.value()
         return suggest_next_tracks(current, self._stage_candidates, set_paths, tolerance)
 
-    def _on_deck_alert(self, text: str) -> None:
-        """Two controllers play different decks (or agree again, text ""): a
-        big line in Stage Mode and a small window over every app, Serato
-        included, until they agree (#550)."""
+    def _on_deck_alert(self, _text: str = "") -> None:
+        """Two controllers play different decks (or agree again), or a machine went
+        away during a recorded set: a big line in Stage Mode and a small window over
+        every app, Serato included, while it lasts (#550)."""
+        view = self.live_monitor_view
+        text = "\n".join(alert for alert in (view.deck_alert, view.machine_alert) if alert)
         if self._stage_window is not None:
             self._stage_window.set_deck_alert(text)
         blink = getattr(self, "_deck_alert_blink", None)

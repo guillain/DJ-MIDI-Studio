@@ -5540,6 +5540,10 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Arrêter l&apos;enregistrement</translation>
     </message>
     <message>
+        <source>⚠ {machines} disconnected: check the cable</source>
+        <translation>⚠ {machines} déconnecté : vérifiez le câble</translation>
+    </message>
+    <message>
         <source>Recorded {count} event(s) to {file}</source>
         <translation>{count} événement(s) enregistré(s) dans {file}</translation>
     </message>
@@ -5566,6 +5570,10 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     <message>
         <source>{count} track(s) played</source>
         <translation>{count} morceau(x) joué(s)</translation>
+    </message>
+    <message>
+        <source>⚠ {port} disconnected at {time}</source>
+        <translation>⚠ {port} déconnecté à {time}</translation>
     </message>
     <message>
         <source>No MIDI events to save.</source>

@@ -5540,6 +5540,10 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Aufnahme stoppen</translation>
     </message>
     <message>
+        <source>⚠ {machines} disconnected: check the cable</source>
+        <translation>⚠ {machines} getrennt: Kabel prüfen</translation>
+    </message>
+    <message>
         <source>Recorded {count} event(s) to {file}</source>
         <translation>{count} Ereignis(se) in {file} aufgenommen</translation>
     </message>
@@ -5566,6 +5570,10 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     <message>
         <source>{count} track(s) played</source>
         <translation>{count} Track(s) gespielt</translation>
+    </message>
+    <message>
+        <source>⚠ {port} disconnected at {time}</source>
+        <translation>⚠ {port} getrennt um {time}</translation>
     </message>
     <message>
         <source>No MIDI events to save.</source>
