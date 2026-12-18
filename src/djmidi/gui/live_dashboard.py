@@ -128,6 +128,7 @@ class LiveDashboard(QDialog):
         self.force_spin.setSingleStep(0.1)
         self.force_spin.setValue(120.0)
         self.force_spin.setSuffix(" BPM")
+        self.force_spin.setKeyboardTracking(False)  # the value counts once typed (Enter or leaving the box)
         self.force_spin.setToolTip(self.tr("The tempo to impose on Serato, the Link apps and the machines"))
         self.force_button = QPushButton(self.tr("Force this tempo everywhere"))
         self.force_button.setToolTip(
@@ -138,6 +139,7 @@ class LiveDashboard(QDialog):
         self.force_result.setWordWrap(True)
         self._force_spin_touched = False
         self.force_spin.valueChanged.connect(lambda _value: setattr(self, "_force_spin_touched", True))
+        self.force_spin.lineEdit().textEdited.connect(lambda _text: setattr(self, "_force_spin_touched", True))
         master_box = QGroupBox(self.tr("Master"))
         master_layout = QGridLayout(master_box)
         master_layout.addWidget(self.master_name, 0, 0, 1, 3)
@@ -384,7 +386,8 @@ class LiveDashboard(QDialog):
             )
             self.master_name.setText(master.name + peers)
             self.master_tempo.setText(self.tr("{tempo:.1f} BPM").format(tempo=master.tempo))
-            if not self._force_spin_touched:  # starts on the master's tempo until the DJ types one
+            # starts on the master's tempo until the DJ types one; never while the DJ is in the box
+            if not self._force_spin_touched and not self.force_spin.hasFocus():
                 self.force_spin.blockSignals(True)
                 self.force_spin.setValue(round(master.tempo, 1))
                 self.force_spin.blockSignals(False)

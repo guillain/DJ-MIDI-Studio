@@ -241,6 +241,11 @@ def test_force_this_tempo_everywhere_sends_it_once_and_says_where():
     )
     dashboard = LiveDashboard(routing, inputs=list, open_input=lambda _n: None, now=lambda: 0.0)
     assert dashboard.force_spin.value() == 179.9  # starts on the master's tempo
+    dashboard.force_spin.lineEdit().selectAll()
+    dashboard.force_spin.lineEdit().insert("16")  # half typed: a refresh must not overwrite it
+    dashboard.force_spin.lineEdit().textEdited.emit("16")
+    dashboard.refresh()
+    assert dashboard.force_spin.lineEdit().text().startswith("16")
     dashboard.force_spin.setValue(174.0)
     dashboard.refresh()
     assert dashboard.force_spin.value() == 174.0  # the DJ's value is kept
