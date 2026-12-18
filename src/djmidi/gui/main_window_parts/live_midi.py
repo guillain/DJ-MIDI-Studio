@@ -167,10 +167,12 @@ class LiveMidiMixin:
         is_press = event.event_type == "Note On" and (value or 0) > 0
         lookup_type = "Note On" if event.event_type == "Note Off" else event.event_type
 
-        self._update_layout_selection(event.channel, lookup_type, event.data1)
+        if event.port and not catalog.controllers_on_port(event.port):
+            return  # a machine on a MIDI interface, not a controller: its notes light no control
+        hits = catalog.hits_heard_on(event.port, catalog.lookup(event.channel, lookup_type, event.data1))
+        self._update_layout_selection(event.channel, lookup_type, event.data1, hits=hits)
         if not (event.channel and event.event_type and event.data1):
             return
-        hits = catalog.lookup(event.channel, lookup_type, event.data1)
         # Same reasoning as _update_layout_selection(): flash/value/hold only
         # the physical marker the live hit's own deck actually belongs to,
         # not both sides of a split cell.

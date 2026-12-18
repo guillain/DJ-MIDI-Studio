@@ -151,6 +151,27 @@ def lookup(channel: str | None, event_type: str | None, data1: str | None) -> li
     return results
 
 
+_PORT_CONTROLLERS: dict[tuple[str, tuple[str, ...]], frozenset[str]] = {}
+
+
+def controllers_on_port(port: str) -> frozenset[str]:
+    """The catalog controllers a MIDI input port belongs to, by its name (`detect_controller`), cached."""
+    key = (port, tuple(active_controller_names()))
+    if key not in _PORT_CONTROLLERS:
+        _PORT_CONTROLLERS[key] = frozenset(match.controller.name for match in detect_controller(port))
+    return _PORT_CONTROLLERS[key]
+
+
+def hits_heard_on(port: str, hits: list[ControlInfo]) -> list[ControlInfo]:
+    """Only the hits of the controller(s) the port belongs to: a drum machine's notes on a MIDI interface
+    must not light the XDJ-XZ's pad mode buttons that share its channel and note. A port that is no
+    catalog controller gives none; an event without a port (built by hand) keeps them all."""
+    if not port:
+        return hits
+    controllers = controllers_on_port(port)
+    return [hit for hit in hits if hit.controller in controllers]
+
+
 __all__ = [
     "CONTROLLER_NAMES",
     "DISCOVERY_DIAGNOSTICS",
@@ -162,9 +183,11 @@ __all__ = [
     "active_controller_definitions",
     "active_controller_names",
     "all_controller_definitions",
+    "controllers_on_port",
     "detect_controller",
     "discover_plugins",
     "get_definition",
+    "hits_heard_on",
     "lookup",
     "make_sequential_pad_lookup",
     "register",

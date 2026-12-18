@@ -314,6 +314,26 @@ def test_on_live_midi_event_updates_layout_selections():
     window.close()
 
 
+def test_a_live_note_lights_only_the_controller_of_its_port():
+    """A drum machine on a MIDI interface plays ch 1 note 39 = the XDJ-XZ's BEAT LOOP (+SHIFT) pad mode
+    button: it lit that button on every note (2026-12-18). Only the XDJ-XZ's own port lights it now."""
+    from djmidi import catalog
+    from djmidi.midi_io import MidiEvent
+
+    def event(port):
+        return MidiEvent(direction="in", channel="1", event_type="Note On", data1="39", data2="64", timestamp=0.0,
+                         port=port)
+
+    window = _loaded_window()
+    window._on_live_midi_event(event("MIDI4x4 Midi In 1"))
+    assert window.layout_view._selected_keys == set()
+    window._on_live_midi_event(event("XDJ-XZ"))
+    assert {key[0] for key in window.layout_view._selected_keys} == {"XDJ-XZ"}
+    assert catalog.controllers_on_port("MIDI4x4 Midi In 1") == frozenset()
+    assert len(catalog.hits_heard_on("", catalog.lookup("1", "Note On", "39"))) > 1
+    window.close()
+
+
 def test_on_live_midi_event_records_the_value_for_knob_fader_animation():
     from djmidi.midi_io import MidiEvent
     window = _loaded_window()
