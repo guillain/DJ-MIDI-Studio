@@ -209,3 +209,13 @@ def test_the_ticks_follow_a_source_that_drifts_or_jumps():
     for step in range(400, 410):
         follower.poll(send, now=step * 0.01)
     assert follower.corrections == 2 and sent.count(b"\xf8") - before < 8  # no burst of catch-up ticks
+
+
+def test_tests_never_join_the_real_link_session():
+    """conftest's guard: without a test's own fake, opening Link fails like a missing backend."""
+    import pytest
+
+    from djmidi.ableton_link import LinkBackendUnavailable
+
+    with pytest.raises(LinkBackendUnavailable):
+        AalinkStateProvider(120.0)
