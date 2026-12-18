@@ -453,9 +453,13 @@ class MappingViewsMixin:
                         return True
         return False
 
-    def _update_layout_selection(self, channel: str | None, event_type: str | None, control_no: str | None) -> None:
+    def _update_layout_selection(
+        self, channel: str | None, event_type: str | None, control_no: str | None, hits=None
+    ) -> None:
         keys: set[layout_mod.CellKey] = set()
-        if channel and event_type and control_no:
+        if hits is not None:  # a live event's hits, already kept to its port's controller
+            keys = {layout_mod.presentation_key_for_hit(hit) for hit in hits}
+        elif channel and event_type and control_no:
             # presentation_key_for_hit() (not the merged cell_key()) so
             # selecting a control mapped to, say, DDJ-XP2's deck 2/4 pad
             # grid highlights only that physical marker, not both left and

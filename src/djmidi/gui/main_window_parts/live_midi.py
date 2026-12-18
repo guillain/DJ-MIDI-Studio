@@ -130,6 +130,10 @@ class LiveMidiMixin:
         jog_keys = jog_mod.jog_cell_keys_for_event(
             event.channel, event.event_type, event.data1
         )
+        if jog_keys and event.port:  # a jog turns only on its own controller's port
+            jog_keys = [key for key in jog_keys if key[0] in catalog.controllers_on_port(event.port)]
+            if not jog_keys:
+                return
         if jog_keys:
             # Each controller decodes its own relative encoding (the
             # Inpulse 500 is two's complement, the rest 0x40-centred).
@@ -167,10 +171,12 @@ class LiveMidiMixin:
         is_press = event.event_type == "Note On" and (value or 0) > 0
         lookup_type = "Note On" if event.event_type == "Note Off" else event.event_type
 
-        self._update_layout_selection(event.channel, lookup_type, event.data1)
+        if event.port and not catalog.controllers_on_port(event.port):
+            return  # a machine on a MIDI interface, not a controller: its notes light no control
+        hits = catalog.hits_heard_on(event.port, catalog.lookup(event.channel, lookup_type, event.data1))
+        self._update_layout_selection(event.channel, lookup_type, event.data1, hits=hits)
         if not (event.channel and event.event_type and event.data1):
             return
-        hits = catalog.lookup(event.channel, lookup_type, event.data1)
         # Same reasoning as _update_layout_selection(): flash/value/hold only
         # the physical marker the live hit's own deck actually belongs to,
         # not both sides of a split cell.

@@ -62,6 +62,7 @@ overrides.
   `midi_io.PITCH_BEND` events have data1 `"0"` and a 14-bit data2 (0-16383, `PITCH_BEND_CENTRE` 8192); note/CC
   consumers ignore them, the live path returns before the layouts (no selection change), the log, MIDI export,
   Stage Mode and hardware-session captures keep them.
+- Live hits light only the controller of the event's port (`catalog.hits_heard_on` / `controllers_on_port`): a port that is no catalog controller (a drum machine on a MIDI interface) lights nothing.
 - `_on_live_midi_event` order: jog ticks (`gui/jog.py`, per-controller tables, early return) → selection, flash,
   held state, knob values → consumers in priority (● Rec, profile check, hardware session capture, remap Learn,
   macro editor Learn, edit-panel Learn, else macro triggers). Output-direction events (`direction == "out"`, from
