@@ -215,16 +215,16 @@ CONTROL_GEOMETRY: dict[str, dict[str, ControlGeometry]] = {
         # callout-annotated xdj-xz-midi.png, a different crop/aspect. Left
         # tray = deck 1 (also deck 3).
         # Green: play state, matching the PLAY/PAUSE LED's real color.
-        "PLAY/PAUSE": ControlGeometry(0.0210, 0.8819, 0.0520, 0.0961, "circle", "#3ea86b"),
+        "PLAY/PAUSE": ControlGeometry(0.0269, 0.8900, 0.0400, 0.0747, "circle", "#3ea86b"),
         # Amber: matches the CUE LED's real color.
-        "CUE": ControlGeometry(0.0220, 0.7829, 0.0510, 0.0951, "circle", "#e0954a"),
+        "CUE": ControlGeometry(0.0269, 0.7924, 0.0400, 0.0747, "circle", "#e0954a"),
         # Blue: the conventional DJ-gear "sync" accent color. The white SYNC
         # ring in the BEAT SYNC pair beside the jog wheel.
-        "SYNC": ControlGeometry(0.2980, 0.4677, 0.0270, 0.0270, "circle", "#4a90d9"),
+        "SYNC": ControlGeometry(0.3030, 0.4742, 0.0117, 0.0217, "circle", "#4a90d9"),
         # Display-only (continuous, not a discrete catalog trigger): the
         # jog wheel and the tempo fader still deserve a place in the overlay.
-        "Jog wheel": ControlGeometry(0.0620, 0.3096, 0.2160, 0.3782, "circle", "#586b82"),
-        "Tempo": ControlGeometry(0.2980, 0.6868, 0.0260, 0.2752, "rect", "#6fa8c9"),
+        "Jog wheel": ControlGeometry(0.0509, 0.3060, 0.2448, 0.4573, "circle", "#586b82"),
+        "Tempo": ControlGeometry(0.3005, 0.6899, 0.0265, 0.2683, "rect", "#6fa8c9"),
         # Muted neutral: a modifier key, not a function. The small [SHIFT]
         # button below DIRECTION on the left tray -- added in v0.47.68 so the
         # Controller Emulator's SHIFT-held state has a marker to click here
@@ -232,10 +232,10 @@ CONTROL_GEOMETRY: dict[str, dict[str, ControlGeometry]] = {
         "SHIFT": ControlGeometry(0.0185, 0.6218, 0.0260, 0.0340, "rect", "#5f6b7a"),
         # Gray-blue: matches DDJ-XP2's PAD MODE utility accent -- these
         # select what the 8-pad grid below does.
-        "HOT CUE": ControlGeometry(0.0910, 0.7919, 0.0570, 0.0160, "rect", "#7a8aa0"),
-        "BEAT LOOP": ControlGeometry(0.1520, 0.7919, 0.0560, 0.0160, "rect", "#7a8aa0"),
-        "SLIP LOOP": ControlGeometry(0.2120, 0.7919, 0.0560, 0.0160, "rect", "#7a8aa0"),
-        "BEAT JUMP": ControlGeometry(0.2720, 0.7919, 0.0530, 0.0160, "rect", "#7a8aa0"),
+        "HOT CUE": ControlGeometry(0.1044, 0.7920, 0.0298, 0.0137, "rect", "#7a8aa0"),
+        "BEAT LOOP": ControlGeometry(0.1406, 0.7920, 0.0295, 0.0137, "rect", "#7a8aa0"),
+        "SLIP LOOP": ControlGeometry(0.1767, 0.7920, 0.0295, 0.0137, "rect", "#7a8aa0"),
+        "BEAT JUMP": ControlGeometry(0.2127, 0.7920, 0.0298, 0.0137, "rect", "#7a8aa0"),
         # Salmon-pink: matches DDJ-XP2's pad grid accent -- same physical
         # role. Re-measured in the issue-#118 pass ("layout" session), twice:
         # the first pass (w 0.060->0.046, h 0.068->0.055) only fixed pad
@@ -287,19 +287,21 @@ CONTROL_GEOMETRY: dict[str, dict[str, ControlGeometry]] = {
         # XDJ-XZ's other DECK entries (PLAY/PAUSE, CUE, SYNC, SHIFT, HOT
         # CUE, ...) carry no deck info in their name at all -- same
         # limitation as DDJ-1000/DDJ-REV1/DDJ-FLX10's non-pad entries.
-        "PLAY/PAUSE (R)": ControlGeometry(0.6750, 0.8819, 0.0520, 0.0961, "circle", "#3ea86b"),
-        "CUE (R)": ControlGeometry(0.6750, 0.7829, 0.0510, 0.0951, "circle", "#e0954a"),
-        "SYNC (R)": ControlGeometry(0.9400, 0.4677, 0.0270, 0.0270, "circle", "#4a90d9"),
-        "Jog wheel (R)": ControlGeometry(0.7186, 0.3413, 0.2160, 0.3782, "circle", "#586b82"),
-        "Tempo (R)": ControlGeometry(0.9430, 0.6868, 0.0260, 0.2752, "rect", "#6fa8c9"),
+        "PLAY/PAUSE (R)": ControlGeometry(0.6801, 0.8897, 0.0403, 0.0747, "circle", "#3ea86b"),
+        "CUE (R)": ControlGeometry(0.6801, 0.7922, 0.0403, 0.0747, "circle", "#e0954a"),
+        "SYNC (R)": ControlGeometry(0.9561, 0.4742, 0.0117, 0.0217, "circle", "#4a90d9"),
+        "Jog wheel (R)": ControlGeometry(0.7043, 0.3060, 0.2448, 0.4573, "circle", "#586b82"),
+        "Tempo (R)": ControlGeometry(0.9538, 0.6899, 0.0261, 0.2683, "rect", "#6fa8c9"),
         "SHIFT (R)": ControlGeometry(0.6725, 0.6218, 0.0260, 0.0340, "rect", "#5f6b7a"),
         # x re-measured -- the previous fractions drifted further off the
         # real button the further right they went (a ~0.066 gap by BEAT
         # JUMP), not just imprecise like the left side's minor rounding.
-        "HOT CUE (R)": ControlGeometry(0.7450, 0.7919, 0.0530, 0.0160, "rect", "#7a8aa0"),
-        "BEAT LOOP (R)": ControlGeometry(0.8030, 0.7919, 0.0550, 0.0160, "rect", "#7a8aa0"),
-        "SLIP LOOP (R)": ControlGeometry(0.8620, 0.7919, 0.0550, 0.0160, "rect", "#7a8aa0"),
-        "BEAT JUMP (R)": ControlGeometry(0.9210, 0.7919, 0.0520, 0.0160, "rect", "#7a8aa0"),
+        "HOT CUE (R)": ControlGeometry(0.7575, 0.7920, 0.0292, 0.0137, "rect", "#7a8aa0"),
+        "BEAT LOOP (R)": ControlGeometry(0.7937, 0.7920, 0.0297, 0.0137, "rect", "#7a8aa0"),
+        "SLIP LOOP (R)": ControlGeometry(0.8300, 0.7920, 0.0295, 0.0137, "rect", "#7a8aa0"),
+        "BEAT JUMP (R)": ControlGeometry(0.8662, 0.7920, 0.0295, 0.0137, "rect", "#7a8aa0"),
+        # v0.50.21: PLAY/PAUSE, CUE, SYNC, jogs, Tempo and PAD MODE re-measured the same way (the
+        # old boxes overlapped TEMPO RESET, BEAT SYNC MASTER and their neighbours).
         # v0.50.20 (2026-12-18): the rest of the deck buttons, the mixer, Beat FX, Sound Color FX and
         # master, each measured on gridded crops of reference.png (fractions of the full image).
         # Mixer columns run 3-1-2-4: deck 1 = channel 1 (2nd column), deck 2 = channel 2 (3rd).
