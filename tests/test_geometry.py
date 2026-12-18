@@ -52,16 +52,14 @@ def test_xdj_xz_transport_geometry_covers_the_expected_controls():
 
 
 def test_xdj_xz_every_physical_control_has_a_place_on_the_photo():
-    """v0.50.20: every catalog/documented control of decks 1-2 has a marker, except the long presses
-    (their button's place), the jog touch (the jog's) and the two FX selectors' positions."""
+    """v0.50.20: every catalog/documented control of decks 1-2 has a marker (the long presses share their
+    button's). v0.50.23: the jog touch sits on the jog, the Beat FX selectors' positions on their knob."""
     from djmidi.atelier.surface_from_catalog import catalog_controls, extra_controls
     from djmidi.gui.surface_designer import photo_box
 
     box = photo_box("XDJ-XZ")
     missing = {f.name for f in [*catalog_controls("XDJ-XZ"), *extra_controls("XDJ-XZ")] if box(f) is None}
-    assert {n for n in missing if not n.startswith(("EFFECT SELECT:", "CH SELECT:"))} == {
-        "Jog dial touch", "BEAT EFFECT ON/OFF (= X-PAD press)",
-    }
+    assert missing == set()
 
 
 def test_xdj_xz_right_deck_entries_do_not_overlap_their_left_counterparts():
@@ -366,8 +364,8 @@ def test_resolve_geometry_label_extracts_pad_number_from_ddj_rev1_pad_names():
 def test_numark_mixtrack_pro_fx_geometry_covers_every_catalog_entry():
     """Every physical control of the Numark profile has a marker on each
     side (" (R)" = deck 2), the CUE/PFL buttons included (v0.50.22: under the
-    diagram's numbered badge, measured on their visible edge), except the BEAT JUMP / SAMPLE 2
-    pad modes, which are the mode buttons' SHIFT layer. LOAD sits between
+    diagram's numbered badge, measured on their visible edge), the BEAT JUMP / SAMPLE 2
+    pad modes (the CUE / Sampler mode buttons' SHIFT layer) take their button's place in a template. LOAD sits between
     the decks, one per deck. v0.47.89 measured the transport and pads; the
     rest came with the Mixxx-derived profile (issue #372)."""
     sided = {
@@ -996,3 +994,16 @@ def test_right_grid_tables_stay_in_sync():
     from djmidi.gui import geometry, layout
 
     assert geometry._RIGHT_GRID_DECKS == layout._RIGHT_GRID_DECKS
+
+
+def test_mixtrack_shift_pad_modes_sit_on_their_mode_button_in_a_template():
+    """v0.50.23: Mixxx's script ties BEAT JUMP to the CUE (hot cue) mode button and SAMPLE 2 to Sampler."""
+    from djmidi.atelier.surface_from_catalog import catalog_controls
+    from djmidi.gui.surface_designer import photo_box
+
+    box = photo_box("Numark Mixtrack Pro FX")
+    by_key = {(f.name, f.input.channel): box(f) for f in catalog_controls("Numark Mixtrack Pro FX")}
+    for channel in (5, 6):
+        assert by_key[("BEAT JUMP", channel)] == by_key[("HOT CUE", channel)] is not None
+        assert by_key[("SAMPLE 2", channel)] == by_key[("SAMPLE", channel)] is not None
+    assert by_key[("HOT CUE", 5)] != by_key[("HOT CUE", 6)]
