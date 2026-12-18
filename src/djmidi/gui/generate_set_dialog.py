@@ -6,14 +6,19 @@ from __future__ import annotations
 
 from collections.abc import Collection, Sequence
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
     QDoubleSpinBox,
+    QGridLayout,
+    QGroupBox,
     QHBoxLayout,
     QLabel,
+    QLineEdit,
     QListWidget,
+    QListWidgetItem,
     QPushButton,
     QVBoxLayout,
     QWidget,
@@ -65,11 +70,48 @@ class GenerateSetDialog(QDialog):
         options.addWidget(self.duration_spin)
         options.addWidget(self.direction_combo, 1)
 
+        # Filters: which tracks the set may use (styles, words in the tags and comments, words to leave out).
+        self.style_list = QListWidget()
+        self.style_list.setToolTip(self.tr("Tick the styles the set may use; none ticked = every style"))
+        for style, count in set_prep.style_counts(self._candidates):
+            item = QListWidgetItem(self.tr("{style} ({count})").format(style=style, count=count))
+            item.setData(Qt.ItemDataRole.UserRole, style)
+            item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
+            item.setCheckState(Qt.CheckState.Unchecked)
+            self.style_list.addItem(item)
+        usable_minimum(self.style_list, 220, 90)
+        self.style_list.setMaximumHeight(130)
+        self.style_list.itemChanged.connect(self._update_match_count)
+        self.contains_edit = QLineEdit()
+        self.contains_edit.setPlaceholderText(self.tr("e.g. dub, vocal, warm-up"))
+        self.contains_edit.setToolTip(
+            self.tr("Only tracks with every word in their comment, genre, title, artist, album or file name")
+        )
+        self.contains_edit.setClearButtonEnabled(True)
+        self.contains_edit.textChanged.connect(self._update_match_count)
+        self.leave_out_edit = QLineEdit()
+        self.leave_out_edit.setPlaceholderText(self.tr("e.g. remix, intro"))
+        self.leave_out_edit.setToolTip(self.tr("Leaves out tracks with any of these words in the same places"))
+        self.leave_out_edit.setClearButtonEnabled(True)
+        self.leave_out_edit.textChanged.connect(self._update_match_count)
+        self.match_label = QLabel()
+        filters_box = QGroupBox(self.tr("Filters"))
+        filters = QGridLayout(filters_box)
+        filters.addWidget(QLabel(self.tr("Styles")), 0, 0)
+        filters.addWidget(self.style_list, 1, 0, 4, 1)
+        filters.addWidget(QLabel(self.tr("Contains")), 0, 1)
+        filters.addWidget(self.contains_edit, 1, 1)
+        filters.addWidget(QLabel(self.tr("Leave out")), 2, 1)
+        filters.addWidget(self.leave_out_edit, 3, 1)
+        filters.addWidget(self.match_label, 4, 1, Qt.AlignmentFlag.AlignTop)
+        filters.setColumnStretch(0, 1)
+        filters.setColumnStretch(1, 1)
+
         self.generate_button = QPushButton(self.tr("Generate"))
         self.generate_button.clicked.connect(self.generate)
 
         self.preview_list = QListWidget()
-        usable_minimum(self.preview_list, 320, 220)
+        usable_minimum(self.preview_list, 320, 160)
         self.summary_label = QLabel()
         self.summary_label.setWordWrap(True)
 
@@ -82,19 +124,39 @@ class GenerateSetDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.addWidget(intro)
         layout.addLayout(options)
+        layout.addWidget(filters_box)
         layout.addWidget(self.generate_button)
         layout.addWidget(self.preview_list, 1)
         layout.addWidget(self.summary_label)
         layout.addWidget(self.buttons)
 
-        fit_to_screen(self, 640, 520)
+        fit_to_screen(self, 680, 620)
         keep_wrapped_text_visible(self)
+        self._update_match_count()
+
+    def current_filter(self) -> set_prep.SetFilter:
+        styles = frozenset(
+            self.style_list.item(row).data(Qt.ItemDataRole.UserRole)
+            for row in range(self.style_list.count())
+            if self.style_list.item(row).checkState() == Qt.CheckState.Checked
+        )
+        return set_prep.SetFilter(styles, self.contains_edit.text(), self.leave_out_edit.text())
+
+    def filtered_candidates(self) -> list[set_prep.SetTrack]:
+        return set_prep.filter_tracks(self._candidates, self.current_filter())
+
+    def _update_match_count(self, *_args) -> None:
+        count = len(self.filtered_candidates())
+        self.match_label.setText(
+            self.tr("{count} of {total} tracks match").format(count=count, total=len(self._candidates))
+        )
+        self.generate_button.setEnabled(count > 0)
 
     def generate(self) -> None:
         minutes = self.duration_spin.value()
         target = minutes * 60.0 if minutes > 0 else None
         self.generated = set_prep.generate_set_from_library(
-            self._candidates, target, self._tolerance, self.direction_combo.currentData(), exclude=self._exclude
+            self.filtered_candidates(), target, self._tolerance, self.direction_combo.currentData(), exclude=self._exclude
         )
         by_path = {track.path: track for track in self._candidates}
         self.preview_list.clear()

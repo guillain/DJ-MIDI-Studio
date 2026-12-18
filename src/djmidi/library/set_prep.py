@@ -104,6 +104,18 @@ class SetTrack:
     indexed: bool = True
     note: str | None = None  # the stage note (phase 6 item 3)
     duration: float | None = None  # seconds, from the file's own stream header (issue #403)
+    genre: str | None = None
+    comment: str | None = None
+    album: str | None = None
+    category: str | None = None  # the taxonomy's canonical `Family%%Name`
+
+    @property
+    def style(self) -> str | None:
+        """What the track is, for the filters: its taxonomy category's name, else its genre tag."""
+        if self.category:
+            return self.category.split("%%")[-1]
+        genre = (self.genre or "").strip()
+        return genre or None
 
     @property
     def label(self) -> str:
@@ -124,7 +136,54 @@ def set_track_from_row(row: LibraryRow) -> SetTrack:
         indexed=not row.missing,
         note=row.note,
         duration=row.duration,
+        genre=metadata.genre if metadata else None,
+        comment=metadata.comment if metadata else None,
+        album=metadata.album if metadata else None,
+        category=row.category,
     )
+
+
+@dataclass(frozen=True)
+class SetFilter:
+    """Which library tracks a generated set may use: one of `styles` (none = every style), every word of
+    `contains` somewhere in its tags or file name (comment included), none of the words of `leave_out`."""
+
+    styles: frozenset[str] = frozenset()
+    contains: str = ""
+    leave_out: str = ""
+
+
+def _searched_text(track: SetTrack) -> str:
+    parts = (track.title, track.artist, track.album, track.genre, track.comment, track.category, Path(track.path).name)
+    return " ".join(part for part in parts if part).casefold()
+
+
+def filter_tracks(tracks: Iterable[SetTrack], wanted: SetFilter) -> list[SetTrack]:
+    """The tracks `wanted` keeps (case-insensitive words)."""
+    styles = {style.casefold() for style in wanted.styles}
+    needed = wanted.contains.casefold().split()
+    refused = wanted.leave_out.casefold().split()
+    kept = []
+    for track in tracks:
+        if styles and (track.style or "").casefold() not in styles:
+            continue
+        text = _searched_text(track) if needed or refused else ""
+        if any(word not in text for word in needed) or any(word in text for word in refused):
+            continue
+        kept.append(track)
+    return kept
+
+
+def style_counts(tracks: Iterable[SetTrack]) -> list[tuple[str, int]]:
+    """Every style of `tracks` with its number of tracks, most common first (spellings differing only in
+    case counted together, under the most common spelling)."""
+    counts: dict[str, dict[str, int]] = {}
+    for track in tracks:
+        if track.style:
+            spellings = counts.setdefault(track.style.casefold(), {})
+            spellings[track.style] = spellings.get(track.style, 0) + 1
+    found = [(max(spellings, key=spellings.get), sum(spellings.values())) for spellings in counts.values()]
+    return sorted(found, key=lambda item: (-item[1], item[0].casefold()))
 
 
 def resolve_set_tracks(paths: Iterable[str], rows: Mapping[str, LibraryRow]) -> list[SetTrack]:

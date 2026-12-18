@@ -1918,6 +1918,36 @@ def test_generate_set_dialog_previews_before_accepting(library):
     dialog.close()
 
 
+def test_the_set_builder_filters_by_style_and_words_in_the_comments():
+    from PySide6.QtCore import Qt
+
+    from djmidi.gui.generate_set_dialog import GenerateSetDialog
+
+    tracks = [
+        set_prep.SetTrack("/m/a.mp3", "A", bpm=174.0, camelot_key="8A", genre="Drum & Bass", comment="warm-up vocal"),
+        set_prep.SetTrack("/m/b.mp3", "B", bpm=175.0, camelot_key="8A", genre="drum & bass", comment="peak"),
+        set_prep.SetTrack("/m/c.mp3", "C", bpm=80.0, camelot_key="9A", genre="Dub", category="Reggae%%Dub"),
+        set_prep.SetTrack("/m/d.mp3", "D (Remix)", bpm=140.0, camelot_key="8A", genre="Dubstep"),
+    ]
+    assert set_prep.style_counts(tracks) == [("Drum & Bass", 2), ("Dub", 1), ("Dubstep", 1)]
+    assert [t.title for t in set_prep.filter_tracks(tracks, set_prep.SetFilter(frozenset({"drum & bass"})))] == [
+        "A", "B",
+    ]
+    assert [t.title for t in set_prep.filter_tracks(tracks, set_prep.SetFilter(contains="VOCAL warm"))] == ["A"]
+    assert [t.title for t in set_prep.filter_tracks(tracks, set_prep.SetFilter(leave_out="remix peak"))] == ["A", "C"]
+
+    dialog = GenerateSetDialog(tracks, (), tolerance=6.0)
+    assert dialog.match_label.text() == "4 of 4 tracks match"
+    dialog.style_list.item(0).setCheckState(Qt.CheckState.Checked)  # Drum & Bass
+    assert dialog.match_label.text() == "2 of 4 tracks match"
+    dialog.contains_edit.setText("dubplate")
+    assert dialog.match_label.text() == "0 of 4 tracks match" and not dialog.generate_button.isEnabled()
+    dialog.contains_edit.clear()
+    dialog.generate()
+    assert set(dialog.tracks()) <= {"/m/a.mp3", "/m/b.mp3"} and dialog.tracks()
+    dialog.close()
+
+
 def test_a_stage_note_is_saved_in_the_index_and_reaches_the_stage(library):
     from djmidi.library.workspace import consolidate
     from djmidi.stage import stage_set_view

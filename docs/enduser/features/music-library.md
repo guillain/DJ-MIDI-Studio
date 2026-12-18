@@ -595,7 +595,12 @@ Don't want to hand-pick every track? `Build a set from the library…`
 builds one from scratch out of your whole indexed collection instead of
 reordering the draft: pick a target duration (or `No limit`) and a
 direction, click `Generate` to preview the chain and its running time, and
-`Use this set` replaces the draft with it. It stops as soon as the target
+`Use this set` replaces the draft with it. **Filters** choose which tracks it
+may use: tick one or more `Styles` (the track's category, else its genre tag;
+none ticked = every style), type words in `Contains` (every word must be in
+the comment, genre, title, artist, album or file name) or in `Leave out` (any
+of these words leaves the track out); the count under them says how many
+tracks match. It stops as soon as the target
 duration is reached (a running total from each track's own audio length,
 `+` when some aren't known yet) or when no more tracks chain. It starts
 from the best-connected tracks (the ones with the most BPM- and
