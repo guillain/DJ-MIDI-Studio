@@ -97,9 +97,9 @@ def local_addresses() -> list[tuple[str, str]]:
 
 def _default_link() -> probe.LinkReader | None:
     try:
-        from djmidi.ableton_link import AalinkStateProvider, LinkBackendUnavailable
+        from djmidi.ableton_link import LinkBackendUnavailable, open_app_session
 
-        provider = AalinkStateProvider()
+        provider = open_app_session()  # the app's one Link session, shared with the MIDI Clock
     except (ImportError, LinkBackendUnavailable) as exc:
         _LOGGER.info("Ableton Link unavailable for the connection test: %s", exc)
         return None

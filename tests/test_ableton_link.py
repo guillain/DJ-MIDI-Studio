@@ -240,3 +240,37 @@ def test_aalink_provider_reads_the_beat_in_bars_of_four():
             assert provider._link.quantum == 4.0
         finally:
             provider.close()
+
+
+def test_every_module_shares_the_apps_one_link_session():
+    """MIDI Clock routes and Mix Together read the same session (one peer, one way of reading the bar);
+    it closes when its last user closes."""
+    from djmidi.ableton_link import open_app_session
+
+    made = []
+
+    class Provider:
+        closed = False
+
+        def __init__(self):
+            made.append(self)
+
+        def state_at(self, _now):
+            return LinkState(120.0, 1.0, False)
+
+        def num_peers(self):
+            return 1
+
+        def close(self):
+            self.closed = True
+
+    clock = open_app_session(Provider)
+    mix = open_app_session(Provider)
+    assert len(made) == 1 and clock.num_peers() == 1 and mix.state_at(0).beat == 1.0
+    clock.close()
+    clock.close()  # twice counts once
+    assert not made[0].closed
+    mix.close()
+    assert made[0].closed
+    open_app_session(Provider)
+    assert len(made) == 2  # a new session after the last one closed
