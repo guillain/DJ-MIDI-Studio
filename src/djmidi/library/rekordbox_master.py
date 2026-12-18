@@ -97,6 +97,30 @@ def available() -> bool:
     return True
 
 
+def self_check() -> str | None:
+    """Load pyrekordbox's database modules and open an encrypted SQLCipher
+    database in memory: ``None`` when it works, else what failed. The packaged
+    app runs it with ``--self-check-rekordbox`` (scripts/smoke_test_executable.py)
+    to prove the build embeds pyrekordbox and its SQLCipher wheel."""
+    try:
+        import pyrekordbox  # noqa: F401
+        import sqlcipher3
+        from pyrekordbox.masterdb import MasterDatabase  # noqa: F401
+        from pyrekordbox.onelibrary import OneLibrary  # noqa: F401
+    except ImportError as error:
+        return f"{type(error).__name__}: {error}"
+    try:
+        connection = sqlcipher3.connect(":memory:")
+        connection.execute("PRAGMA key = 'djmidi-self-check'")
+        connection.execute("CREATE TABLE check_table (value INTEGER)")
+        connection.execute("INSERT INTO check_table VALUES (1)")
+        row = connection.execute("SELECT value FROM check_table").fetchone()
+        connection.close()
+    except Exception as error:  # noqa: BLE001 - reported, not hidden
+        return f"{type(error).__name__}: {error}"
+    return None if row == (1,) else f"unexpected result {row}"
+
+
 def _open_with_pyrekordbox(path: Path) -> tuple[Any, Callable[[], None]]:
     try:
         if is_onelibrary(path):

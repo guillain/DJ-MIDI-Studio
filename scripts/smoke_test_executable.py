@@ -94,6 +94,11 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="also check that Mix Together's Opus compression (PyAV) works in the build",
     )
+    parser.add_argument(
+        "--require-rekordbox",
+        action="store_true",
+        help="also check that rekordbox master.db reading (pyrekordbox + SQLCipher) works in the build",
+    )
     parser.add_argument("--executable", type=Path, default=None, help=argparse.SUPPRESS)
     args = parser.parse_args(argv)
 
@@ -116,6 +121,10 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.require_opus:
         status = _self_check(executable, root, environment, "--self-check-opus", "Opus")
+        if status != 0:
+            return status
+    if args.require_rekordbox:
+        status = _self_check(executable, root, environment, "--self-check-rekordbox", "rekordbox")
         if status != 0:
             return status
     if args.require_analysis:
