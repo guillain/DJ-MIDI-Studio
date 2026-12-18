@@ -1,4 +1,5 @@
 import os
+import sys
 import tempfile
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
@@ -41,6 +42,23 @@ def _qapp():
     to exist before construction; tests run headless via QT_QPA_PLATFORM."""
     app = QApplication.instance() or QApplication([])
     yield app
+
+
+class _NoRealLink:
+    """Stands in for `aalink.Link` during tests: opening it fails like a missing backend."""
+
+    def __init__(self, *args, **kwargs):
+        raise RuntimeError("tests never join the real Ableton Link session")
+
+
+@pytest.fixture(autouse=True)
+def _never_join_the_real_link_session(monkeypatch):
+    """A test must never become a peer of the DJ's real Link session: a pytest left hanging for six days
+    stayed in it while Serato played (2026-12-18). Tests that need a Link fake `aalink` themselves
+    (`patch.dict("sys.modules", {"aalink": ...})`), which overrides this one."""
+    import types
+
+    monkeypatch.setitem(sys.modules, "aalink", types.SimpleNamespace(Link=_NoRealLink))
 
 
 @pytest.fixture(autouse=True)

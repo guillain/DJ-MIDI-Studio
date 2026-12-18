@@ -49,7 +49,7 @@ bash scripts/update_translations.sh               # lupdate + lrelease (FR, DE)
 ```
 
 `tests/conftest.py` creates a `QApplication` (`QT_QPA_PLATFORM=offscreen`), gives **every test its own
-workspace and preferences file**, pins the library DB to `:memory:`, restores the controller / taxonomy /
+workspace and preferences file**, pins the library DB to `:memory:`, never joins the real Ableton Link session (a fake `aalink` that refuses; tests fake their own), restores the controller / taxonomy /
 geometry registries and the plugin-enablement filter after each test, deletes leftover top-level widgets, and
 never installs a translator (the suite always sees English). Tests run in parallel: never share state through a
 fixed file path; use `tmp_path`.
