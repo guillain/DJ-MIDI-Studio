@@ -226,3 +226,60 @@ def test_mix_together_shared_controllers_show_only_when_shared():
     dashboard.refresh()
     assert dashboard.virtual_box.isHidden()
     dashboard.close()
+
+
+def test_force_this_tempo_everywhere_sends_it_once_and_says_where():
+    from djmidi.gui.live_dashboard import LiveDashboard
+
+    forced = []
+    routing = SimpleNamespace(
+        master=lambda now: Master("Ableton Link", 179.9, now * 2.0, 2),
+        clock_routes=[],
+        start_or_stop_clock=lambda: None,
+        tap=lambda: None,
+        force_tempo=lambda tempo: forced.append(tempo) or ["link", "machines"],
+    )
+    dashboard = LiveDashboard(routing, inputs=list, open_input=lambda _n: None, now=lambda: 0.0)
+    assert dashboard.force_spin.value() == 179.9  # starts on the master's tempo
+    dashboard.force_spin.lineEdit().selectAll()
+    dashboard.force_spin.lineEdit().insert("16")  # half typed: a refresh must not overwrite it
+    dashboard.force_spin.lineEdit().textEdited.emit("16")
+    dashboard.refresh()
+    assert dashboard.force_spin.lineEdit().text().startswith("16")
+    dashboard.force_spin.setValue(174.0)
+    dashboard.refresh()
+    assert dashboard.force_spin.value() == 174.0  # the DJ's value is kept
+    dashboard.force_button.click()
+    assert forced == [174.0]
+    assert dashboard.force_result.text().startswith("✓ 174.0 BPM sent to Ableton Link")
+    dashboard.close()
+
+
+def test_the_routing_forces_the_tempo_on_link_and_the_set_tempo_clock(monkeypatch):
+    """It glides from the session's tempo to the new one (an instant jump made Serato's decks lose their phase)."""
+    from djmidi.gui import midi_routing_view
+    from djmidi.tempo_source import RAMP_SECONDS, RAMP_STEP_SECONDS, tempo_ramp
+
+    proposed = []
+
+    class Provider:
+        def state_at(self, _now):
+            return LinkState(120.0, 0.0, False)
+
+        def set_tempo(self, tempo):
+            proposed.append(tempo)
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(midi_routing_view, "AalinkStateProvider", Provider)
+    view = midi_routing_view.MidiRoutingView()
+    assert view.force_tempo(128.0) == ["link"]
+    assert view._ramp_timer.isActive() and len(proposed) == 1 and 120.0 < proposed[0] < 121.0
+    while view._ramp:
+        view._ramp_step()
+    assert not view._ramp_timer.isActive()
+    assert proposed == tempo_ramp(120.0, 128.0) and len(proposed) == round(RAMP_SECONDS / RAMP_STEP_SECONDS)
+    assert proposed == sorted(proposed) and view.tempo_spin.value() == 128.0
+    assert tempo_ramp(128.0, 128.0) == [128.0]
+    view.close()

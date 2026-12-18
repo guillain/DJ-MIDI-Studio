@@ -162,6 +162,9 @@ class MidiRoutingView(QWidget):
         self._audio_backend = None
         self._listen_timer = QTimer(self, interval=20, timeout=self._feed_listening)
         self._shared_link = None  # one Link session for every route (tempo_source.SharedProvider)
+        self._ramp: list[float] = []  # a forced tempo's glide, one step per tick of _ramp_timer
+        self._ramp_to_link = False
+        self._ramp_timer: QTimer | None = None
         self._auto_source: AutoSource | None = None
         # The click (click_track): heard on an audio output, on the beat of the clock's source.
         self._click_track: ClickTrack | None = None
@@ -849,6 +852,51 @@ class MidiRoutingView(QWidget):
         if abs(self.tempo_spin.value() - tempo) > 1e-6:
             self.tempo_spin.setValue(tempo)
         self._refresh_beat_label()
+
+    def force_tempo(self, tempo: float) -> list[str]:
+        """Impose a tempo once on everything the app can reach: the tempo the app sends (the machines on a
+        "Tempo you set" clock) and the Ableton Link session (Serato and every Link app; machines following
+        Link follow too). It glides there over `RAMP_SECONDS` like a pitch fader (an instant jump made
+        Serato's decks lose their phase). Whoever changes the tempo afterwards wins. Returns what is reached:
+        "machines", "link"."""
+        from djmidi.tempo_source import RAMP_STEP_SECONDS, tempo_ramp
+
+        reached = ["machines"] if self._setting_tempo() else []
+        start = self._set_tempo_source.tempo
+        try:
+            if self._shared_link is None:
+                self._shared_link = AalinkStateProvider()
+            start = self._shared_link.state_at(time.monotonic()).tempo
+            reached.append("link")
+            if "machines" not in reached and self._link_followers:
+                reached.append("machines")  # their routes follow Link, at this tempo
+        except LinkBackendUnavailable:
+            _LOGGER.warning("Force tempo: Ableton Link is unavailable", exc_info=True)
+        self._ramp = tempo_ramp(start, tempo)
+        self._ramp_to_link = "link" in reached
+        if self._ramp_timer is None:
+            self._ramp_timer = QTimer(self, interval=round(RAMP_STEP_SECONDS * 1000), timeout=self._ramp_step)
+        self._ramp_step()
+        if self._ramp:
+            self._ramp_timer.start()
+        _LOGGER.info("Tempo forced %.2f -> %.2f BPM: %s", start, tempo, ", ".join(reached) or "nothing reached")
+        return reached
+
+    def _ramp_step(self) -> None:
+        """One step of a forced tempo's glide."""
+        if not self._ramp:
+            if self._ramp_timer is not None:
+                self._ramp_timer.stop()
+            return
+        tempo = self._ramp.pop(0)
+        self.set_tempo(tempo)
+        if self._ramp_to_link and self._shared_link is not None:
+            try:
+                self._shared_link.set_tempo(tempo)
+            except LinkBackendUnavailable:
+                self._ramp_to_link = False
+        if not self._ramp and self._ramp_timer is not None:
+            self._ramp_timer.stop()
 
     def _setting_tempo(self) -> bool:
         return self._clock_source.currentText() == SET_TEMPO_CLOCK_SOURCE_NAME or any(

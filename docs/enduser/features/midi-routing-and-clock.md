@@ -133,13 +133,19 @@ while you play:
   clock not started yet);
 - **Master**: what the Clock routes follow (Ableton Link and how many apps
   share it, the sound heard, or your taps), its tempo in big and where it is in
-  the bar; `▶ Start on the next bar` / `■ Stop the clock`, `Tap`;
+  the bar; `▶ Start on the next bar` / `■ Stop the clock`, `Tap`.
+  `Force this tempo everywhere` sends the BPM next to it once to the Ableton
+  Link session (Serato and every Link app) and to the machines; a ✓ says what it
+  reached. The tempo glides there in about 2 seconds, as a pitch fader would,
+  so the decks keep their beats together. It is imposed once: whoever changes the tempo afterwards (a pitch
+  fader in Serato) wins. Controllers such as the XDJ-XZ have no tempo input:
+  in Serato their decks follow Serato;
 - **Machines the app drives**: one line per Clock route with a light (sending,
   starting on the next bar, stopped), the beat it sends and catch-up buttons
   for when a machine slips: `◀ Tick` / `Tick ▶` move that machine one clock
   tick (1/24 of a beat) later or earlier, `↻ Back on the 1` stops it and starts
-  it again on the master's next bar. The master's tempo is never changed: Serato
-  keeps it;
+  it again on the master's next bar. These buttons never change the master's
+  tempo (only `Force this tempo everywhere` does);
 - `🎧` on a machine's line listens to its sound (pick the audio input it is
   plugged into; the app remembers it, even after a restart): its offset from the master's beat shows
   next to it (+ = late), and the line on top says which button to press and how

@@ -4919,6 +4919,18 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Tapez le tempo quand ni Link ni le son ne le donnent</translation>
     </message>
     <message>
+        <source>The tempo to impose on Serato, the Link apps and the machines</source>
+        <translation>Le tempo à imposer à Serato, aux apps Link et aux machines</translation>
+    </message>
+    <message>
+        <source>Force this tempo everywhere</source>
+        <translation>Imposer ce tempo partout</translation>
+    </message>
+    <message>
+        <source>Sends this tempo once to the Ableton Link session (Serato, Link apps) and to the machines</source>
+        <translation>Envoie ce tempo une fois à la session Ableton Link (Serato, apps Link) et aux machines</translation>
+    </message>
+    <message>
         <source>Master</source>
         <translation>Maître</translation>
     </message>
@@ -4949,6 +4961,22 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     <message>
         <source>Where is its sound plugged in?</source>
         <translation>Où son son est-il branché ?</translation>
+    </message>
+    <message>
+        <source>Ableton Link (Serato, Link apps)</source>
+        <translation>Ableton Link (Serato, apps Link)</translation>
+    </message>
+    <message>
+        <source>the machines</source>
+        <translation>les machines</translation>
+    </message>
+    <message>
+        <source>✓ {tempo:.1f} BPM sent to {targets}</source>
+        <translation>✓ {tempo:.1f} BPM envoyé à {targets}</translation>
+    </message>
+    <message>
+        <source>Nothing reached: no Link and no machine on a clock</source>
+        <translation>Rien n’a été atteint : ni Link, ni machine sur une horloge</translation>
     </message>
     <message>
         <source>No master yet</source>
