@@ -3,6 +3,7 @@ buttons, continuous controls, sequences and activity. Read-only."""
 
 from __future__ import annotations
 
+import html
 from collections.abc import Callable
 from pathlib import Path
 
@@ -38,8 +39,8 @@ from djmidi.live_dataset import (
     LiveDataset,
     clock_row,
     machine_row,
-    off_tempo_lines,
     usb_row,
+    warning_lines,
 )
 from djmidi.set_analysis import (
     ACTIVITY_SLICE_S,
@@ -113,8 +114,8 @@ class SetAnalysisDialog(QDialog):
         box.addLayout(header)
         self.dataset = dataset
         texts = translator("LiveDataset")
-        warnings = off_tempo_lines(dataset, texts) if dataset is not None else []
-        self.tempo_warning = QLabel("<br>".join(warnings))
+        warnings = warning_lines(dataset, texts) if dataset is not None else []
+        self.tempo_warning = QLabel("<br>".join(html.escape(line) for line in warnings))
         self.tempo_warning.setObjectName("setTempoWarning")
         self.tempo_warning.setWordWrap(True)
         self.tempo_warning.setVisible(bool(warnings))

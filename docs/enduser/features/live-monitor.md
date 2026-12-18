@@ -224,6 +224,12 @@ otherwise), so as little as possible of a machine's first messages is missed.
 it says about how you play. Nothing is changed. Once you stop a recording,
 **Analyse this set** appears under the record button: one click opens it.
 
+Above the tabs, ⚠ lines list what deserves a look after the set: a machine
+whose MIDI port went away while you played (with the reason macOS gave, such
+as *hardware connection lost*), USB devices macOS lost together (a hub and
+what hangs on it make one line), and a clock off the others' tempo. The
+written analysis of a dataset starts with the same list, under **To check**.
+
 | Tab | What it shows |
 |---|---|
 | **Machines** | Every MIDI input in the order it appeared: when it was plugged in, when it had started (Machines Power-On), its first message, its message and clock-tick counts, the first bytes of its SysEx, and when it was unplugged. Times are from the start of the recording |
