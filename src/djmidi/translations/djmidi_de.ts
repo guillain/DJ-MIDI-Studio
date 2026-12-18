@@ -3035,12 +3035,56 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>Zieldauer</translation>
     </message>
     <message>
+        <source>Tick the styles the set may use; none ticked = every style</source>
+        <translation>Haken Sie die Stile an, die das Set nutzen darf; keiner angehakt = alle Stile</translation>
+    </message>
+    <message>
+        <source>{style} ({count})</source>
+        <translation>{style} ({count})</translation>
+    </message>
+    <message>
+        <source>e.g. dub, vocal, warm-up</source>
+        <translation>z. B. dub, vocal, warm-up</translation>
+    </message>
+    <message>
+        <source>Only tracks with every word in their comment, genre, title, artist, album or file name</source>
+        <translation>Nur Tracks mit jedem Wort in Kommentar, Genre, Titel, Interpret, Album oder Dateiname</translation>
+    </message>
+    <message>
+        <source>e.g. remix, intro</source>
+        <translation>z. B. remix, intro</translation>
+    </message>
+    <message>
+        <source>Leaves out tracks with any of these words in the same places</source>
+        <translation>Lässt Tracks weg, die eines dieser Wörter an denselben Stellen haben</translation>
+    </message>
+    <message>
+        <source>Filters</source>
+        <translation>Filter</translation>
+    </message>
+    <message>
+        <source>Styles</source>
+        <translation>Stile</translation>
+    </message>
+    <message>
+        <source>Contains</source>
+        <translation>Enthält</translation>
+    </message>
+    <message>
+        <source>Leave out</source>
+        <translation>Weglassen</translation>
+    </message>
+    <message>
         <source>Generate</source>
         <translation>Generieren</translation>
     </message>
     <message>
         <source>Use this set</source>
         <translation>Dieses Set verwenden</translation>
+    </message>
+    <message>
+        <source>{count} of {total} tracks match</source>
+        <translation>{count} von {total} Tracks passen</translation>
     </message>
     <message>
         <source>No compatible tracks found -- every candidate needs a BPM and a key tag.</source>
