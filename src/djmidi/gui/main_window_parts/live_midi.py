@@ -130,6 +130,10 @@ class LiveMidiMixin:
         jog_keys = jog_mod.jog_cell_keys_for_event(
             event.channel, event.event_type, event.data1
         )
+        if jog_keys and event.port:  # a jog turns only on its own controller's port
+            jog_keys = [key for key in jog_keys if key[0] in catalog.controllers_on_port(event.port)]
+            if not jog_keys:
+                return
         if jog_keys:
             # Each controller decodes its own relative encoding (the
             # Inpulse 500 is two's complement, the rest 0x40-centred).
