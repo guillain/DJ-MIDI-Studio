@@ -550,14 +550,14 @@ CONTROL_GEOMETRY: dict[str, dict[str, ControlGeometry]] = {
         "EFFECT 1": ControlGeometry(0.0363, 0.0730, 0.0429, 0.0379, "circle", "#9b6fd9"),
         "EFFECT 2": ControlGeometry(0.0363, 0.1667, 0.0429, 0.0379, "circle", "#9b6fd9"),
         "EFFECT 3": ControlGeometry(0.0363, 0.2603, 0.0429, 0.0379, "circle", "#9b6fd9"),
-        "TOUCH STRIP HOLD": ControlGeometry(0.0138, 0.9017, 0.0612, 0.0435, "rect", "#8fa0b3"),
+        "TOUCH STRIP HOLD": ControlGeometry(0.0360, 0.9000, 0.0423, 0.0387, "rect", "#8fa0b3"),
         # Display-only (continuous, not a discrete catalog trigger).
-        "FX LEVEL": ControlGeometry(0.0148, 0.4321, 0.0429, 0.4049, "rect", "#6fa8c9"),
+        "FX LEVEL": ControlGeometry(0.0333, 0.4316, 0.0483, 0.4245, "rect", "#6fa8c9"),
         # SLIDE FX 2 bank (right, decks 2/4) -- previously entirely unmodeled.
         "EFFECT 1 (R)": ControlGeometry(0.9199, 0.0730, 0.0429, 0.0379, "circle", "#9b6fd9"),
         "EFFECT 2 (R)": ControlGeometry(0.9199, 0.1667, 0.0429, 0.0379, "circle", "#9b6fd9"),
         "EFFECT 3 (R)": ControlGeometry(0.9199, 0.2603, 0.0429, 0.0379, "circle", "#9b6fd9"),
-        "TOUCH STRIP HOLD (R)": ControlGeometry(0.9060, 0.9017, 0.0612, 0.0435, "rect", "#8fa0b3"),
+        "TOUCH STRIP HOLD (R)": ControlGeometry(0.9200, 0.9000, 0.0440, 0.0387, "rect", "#8fa0b3"),
         # Named "Slide FX 2" directly, not "FX LEVEL (R)": the schematic's
         # own cell_key_for_geometry_label() strips a trailing " (R)" *before*
         # consulting _LABEL_ALIASES, so a "FX LEVEL (R)" label would resolve
@@ -565,7 +565,7 @@ CONTROL_GEOMETRY: dict[str, dict[str, ControlGeometry]] = {
         # left fader's cell instead of its own -- same reason the previous
         # layout_view._RIGHT_MIRROR_GEOMETRY copy of this fader used this
         # exact name rather than an " (R)" suffix.
-        "Slide FX 2": ControlGeometry(0.9167, 0.4321, 0.0397, 0.4015, "rect", "#6fa8c9"),
+        "Slide FX 2": ControlGeometry(0.9183, 0.4316, 0.0483, 0.4245, "rect", "#6fa8c9"),
         # Amber: loop/quantize cluster (left, decks 1/3).
         "4 BEAT LOOP": ControlGeometry(0.1168, 0.0730, 0.0977, 0.0368, "rect", "#d9954a"),
         "1/2X": ControlGeometry(0.1168, 0.1667, 0.0419, 0.0368, "rect", "#d9954a"),
@@ -575,7 +575,7 @@ CONTROL_GEOMETRY: dict[str, dict[str, ControlGeometry]] = {
         # Blue: matches XDJ-XZ's SYNC accent color -- same function family.
         "BEAT SYNC": ControlGeometry(0.3606, 0.1667, 0.0429, 0.0379, "rect", "#4a90d9"),
         # Amber: matches XDJ-XZ's CUE accent color -- same function family.
-        "SILENT CUE": ControlGeometry(0.2403, 0.2615, 0.0408, 0.0323, "rect", "#e0954a"),
+        "SILENT CUE": ControlGeometry(0.2383, 0.2604, 0.0433, 0.0392, "rect", "#e0954a"),
         "KEY -": ControlGeometry(0.3047, 0.2603, 0.0429, 0.0379, "rect", "#7a8aa0"),
         "KEY +": ControlGeometry(0.3606, 0.2603, 0.0429, 0.0379, "rect", "#7a8aa0"),
         # Loop/quantize cluster (right, decks 2/4) -- previously entirely
@@ -587,20 +587,20 @@ CONTROL_GEOMETRY: dict[str, dict[str, ControlGeometry]] = {
         "2X (R)": ControlGeometry(0.8394, 0.1667, 0.0440, 0.0390, "rect", "#d9954a"),
         "QUANTIZE (R)": ControlGeometry(0.7181, 0.0663, 0.0440, 0.0457, "circle", "#4ab8a0"),
         "BEAT SYNC (R)": ControlGeometry(0.6515, 0.1667, 0.0429, 0.0390, "rect", "#4a90d9"),
-        "SILENT CUE (R)": ControlGeometry(0.7245, 0.2626, 0.0344, 0.0323, "rect", "#e0954a"),
+        "SILENT CUE (R)": ControlGeometry(0.7173, 0.2604, 0.0433, 0.0392, "rect", "#e0954a"),
         "KEY - (R)": ControlGeometry(0.5957, 0.2603, 0.0440, 0.0379, "rect", "#7a8aa0"),
         "KEY + (R)": ControlGeometry(0.6515, 0.2603, 0.0429, 0.0379, "rect", "#7a8aa0"),
         # Magenta: a slate/gray marker is nearly invisible against this
         # knob's bright chrome finish, unlike every other DDJ-XP2 button.
         # Single physical control, centered between the two decks/pad banks
         # -- no right-side copy.
-        "Rotary Selector": ControlGeometry(0.4303, 0.0339, 0.0966, 0.1004, "circle", "#c9548f"),
+        "Rotary Selector": ControlGeometry(0.4620, 0.0425, 0.0760, 0.1076, "circle", "#c9548f"),
         # Green: matches PLAY/PAUSE's accent color -- loading leads to playback.
         "LOAD DECK 1/3": ControlGeometry(0.3047, 0.0730, 0.0977, 0.0368, "rect", "#3ea86b"),
         "LOAD DECK 2/4": ControlGeometry(0.5957, 0.0730, 0.0988, 0.0379, "rect", "#3ea86b"),
         # Muted neutral: a modifier key, not a function. Single physical
         # button (channel 7, shared by all 4 decks) -- no right-side copy.
-        "SHIFT": ControlGeometry(0.4830, 0.2682, 0.0344, 0.0223, "rect", "#5f6b7a"),
+        "SHIFT": ControlGeometry(0.4780, 0.2605, 0.0440, 0.0391, "rect", "#5f6b7a"),
     },
     "Numark Mixtrack Pro FX": {
         # v0.47.89 (issue #103): re-measured from scratch against a brand new
@@ -704,6 +704,9 @@ CONTROL_GEOMETRY: dict[str, dict[str, ControlGeometry]] = {
         "LOOP DOUBLE (R)": ControlGeometry(0.9420, 0.8611, 0.0240, 0.0337, "rect", "#7a8aa0"),
         "LOAD DECK 1": ControlGeometry(0.4565, 0.0684, 0.0150, 0.0316, "circle", "#4a90d9"),
         "LOAD DECK 2": ControlGeometry(0.5400, 0.0684, 0.0150, 0.0316, "circle", "#4a90d9"),
+        # v0.50.22: the channel CUE (PFL) buttons, under the manual's callouts 13 (measured on the visible edge).
+        "PFL": ControlGeometry(0.4548, 0.5442, 0.0276, 0.0568, "circle", "#e0954a"),
+        "PFL (R)": ControlGeometry(0.5285, 0.5442, 0.0276, 0.0568, "circle", "#e0954a"),
     },
     "DDJ-1000": {
         # Re-measured against the clean render controllers/hardware/pioneer/DDJ-1000/reference.png
@@ -819,7 +822,7 @@ CONTROL_GEOMETRY: dict[str, dict[str, ControlGeometry]] = {
         # platter. Blue-grey, matching XDJ-XZ/DDJ-1000's "Jog wheel". Turned
         # by ControllerLayoutView.spin_jog from live relative jog MIDI
         # (v0.47.65, gui/jog.py) -- decorative, no catalog entry.
-        "Jog wheel": ControlGeometry(0.0440, 0.1995, 0.2720, 0.5142, "circle", "#586b82"),
+        "Jog wheel": ControlGeometry(0.0312, 0.1990, 0.2976, 0.5304, "circle", "#586b82"),
         # Green: matches PLAY/PAUSE's accent color on the other controllers.
         "PLAY/PAUSE": ControlGeometry(0.0300, 0.8644, 0.0480, 0.0851, "circle", "#3ea86b"),
         # Amber: matches CUE's accent color on the other controllers.
@@ -907,7 +910,7 @@ CONTROL_GEOMETRY: dict[str, dict[str, ControlGeometry]] = {
         # DDJ-1000/DDJ-REV1: resolve_geometry_label only keys off deck
         # number for pad-numbered hits, and DDJ-FLX10's non-pad ControlInfo
         # names carry no "Deck N" prefix to resolve a deck from.
-        "Jog wheel (R)": ControlGeometry(0.6840, 0.1995, 0.2720, 0.5142, "circle", "#586b82"),
+        "Jog wheel (R)": ControlGeometry(0.6712, 0.1990, 0.2964, 0.5304, "circle", "#586b82"),
         "PLAY/PAUSE (R)": ControlGeometry(0.6690, 0.8644, 0.0480, 0.0851, "circle", "#3ea86b"),
         "CUE (R)": ControlGeometry(0.6690, 0.7527, 0.0480, 0.0851, "circle", "#e0954a"),
         "BEAT SYNC (R)": ControlGeometry(0.9160, 0.7145, 0.0180, 0.0213, "rect", "#4a90d9"),
@@ -1358,6 +1361,9 @@ CONTROL_GEOMETRY: dict[str, dict[str, ControlGeometry]] = {
         "Pad 6 (R)": ControlGeometry(0.7770, 0.8716, 0.0375, 0.0718, "rect", "#e0708f"),
         "Pad 7 (R)": ControlGeometry(0.8235, 0.8716, 0.0375, 0.0718, "rect", "#e0708f"),
         "Pad 8 (R)": ControlGeometry(0.8700, 0.8716, 0.0375, 0.0718, "rect", "#e0708f"),
+        # v0.50.22: the channel input switches (PHONO/LINE) above each TRIM.
+        "LINE/PHONO SW": ControlGeometry(0.4288, 0.1556, 0.0296, 0.0236, "rect", "#7a8aa0"),
+        "LINE/PHONO SW (R)": ControlGeometry(0.5424, 0.1556, 0.0272, 0.0236, "rect", "#7a8aa0"),
     },
     # ---- end DDJ-800 -------------------------------------------------------
     # ---- DDJ-REV5 (issue #339) -------------------------------------------
