@@ -20,6 +20,7 @@ without being rewritten.
 
 from __future__ import annotations
 
+import re
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
@@ -196,6 +197,58 @@ def decompile(
     return result
 
 
+def lights_left_on(controller: str, messages: Sequence[SyncMessage]) -> tuple[SyncMessage, ...]:
+    """``messages`` as sent towards the controller, with each press of a lit button kept lit.
+
+    ● Rec keeps a button's press and its release; replayed to the controller,
+    the release (velocity 0) put the LED out right after the press lit it, so a
+    recorded scene left every light off. Here a press on a button that has an
+    LED, right followed by its release, keeps its value and loses the release;
+    a pad mode lit that way puts out the one lit before on that deck. Anything else is kept as is; an unknown controller is left alone."""
+    features = None
+    for name in dict.fromkeys((controller, re.sub(r"\s*\(\d+\)$", "", controller))):  # "XDJ-XZ (2)": its 2nd port
+        try:
+            features = features_for(name)
+            break
+        except ValueError:
+            continue
+    if features is None:
+        return tuple(messages)
+    by_led = {(f.led.channel, f.led.note): f for f in features if f.led is not None}
+    kept: list[SyncMessage] = []
+    lit_modes: dict[tuple[int | None, bool], Feature] = {}  # the pad mode lit on each deck
+    index = 0
+    while index < len(messages):
+        message = messages[index]
+        key = (message.channel, message.data1)
+        feature = by_led.get(key)
+        following = messages[index + 1] if index + 1 < len(messages) else None
+        tapped = (
+            feature is not None
+            and message.event_type == "Note On"
+            and message.data2 > 0
+            and following is not None
+            and _is_release(following, key)
+        )
+        if not tapped:
+            kept.append(message)
+            index += 1
+            continue
+        if _is_pad_mode(feature):
+            # One pad mode per deck: the one lit before goes out.
+            before = lit_modes.get((feature.deck, feature.shift))
+            if before is not None and before.id != feature.id and before.led is not None:
+                kept.append(SyncMessage("Note On", before.led.channel, before.led.note, before.led.off_value))
+            lit_modes[(feature.deck, feature.shift)] = feature
+        kept.append(message)  # the press, its value as recorded; its release is dropped
+        index += 2
+    return tuple(kept)
+
+
+def _is_pad_mode(feature: Feature) -> bool:
+    return feature.kind == "button" and feature.name.upper().startswith("PAD MODE")
+
+
 def _is_release(message: SyncMessage, key: tuple[int, int]) -> bool:
     if (message.channel, message.data1) != key:
         return False
@@ -222,5 +275,6 @@ __all__ = [
     "compile_action",
     "compile_actions",
     "decompile",
+    "lights_left_on",
     "verbs_for",
 ]

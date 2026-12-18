@@ -30,6 +30,7 @@ from djmidi.atelier.actions import (
     FeatureAction,
     compile_action,
     decompile,
+    lights_left_on,
 )
 from djmidi.atelier.features import NOTE, Feature, feature_by_id
 from djmidi.controller_sync import ControllerSyncSet, SyncMessage, normalize_scene
@@ -49,7 +50,7 @@ class Scene:
     @classmethod
     def from_messages(cls, controller: str, messages: Iterable[SyncMessage]) -> Scene:
         scene = cls(controller)
-        messages = list(messages)
+        messages = list(lights_left_on(controller, list(messages)))  # what ⟳ Sync leaves lit
         # Towards the controller, decompile reads one item per message. Only LED
         # actions become scene lights; anything else (a Control Change that
         # matches one of the controller's knobs, say) stays the raw message.

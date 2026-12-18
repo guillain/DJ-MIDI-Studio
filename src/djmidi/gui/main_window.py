@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import dataclasses
 import logging
+import re
 import sys
 from datetime import UTC, datetime
 from pathlib import Path
@@ -59,6 +60,7 @@ from djmidi import (
     sync_store,
     user_paths,
 )
+from djmidi.atelier.actions import lights_left_on
 from djmidi.atelier.captures import captures_file
 from djmidi.atelier.led_data import led_file
 from djmidi.catalog.library import (
@@ -204,6 +206,18 @@ from djmidi.update_check import ReleaseInfo, current_version, is_check_due, is_n
 
 _LOGGER = logging.getLogger("djmidi.gui.main_window")
 
+
+
+def _supported_software(controller: str) -> tuple[str, ...]:
+    """The DJ programs that drive ``controller`` natively ("XDJ-XZ (2)" = the XDJ-XZ's second port)."""
+    from djmidi import catalog
+
+    for name in dict.fromkeys((controller, re.sub(r"\s*\(\d+\)$", "", controller))):
+        try:
+            return tuple(catalog.get_definition(name).supported_software)
+        except ValueError:
+            continue
+    return ()
 
 class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFilesMixin, MacrosMixin, ToolsMixin, QMainWindow):
     def __init__(self) -> None:
@@ -2015,8 +2029,28 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             return []
         ports = list_output_ports()
         results = run_sync(self._aim_sync_sets(sync_sets, ports), ports)
-        self.statusBar().showMessage(summarize_results(results, _sync_translate), 10_000)
+        message = summarize_results(results, _sync_translate)
+        warning = self._lights_driven_by_software(results)
+        self.statusBar().showMessage(f"{message} · {warning}" if warning else message, 20_000 if warning else 10_000)
         return results
+
+    def _lights_driven_by_software(self, results: list[SyncResult]) -> str:
+        """While Serato (say) runs, it lights the controllers it supports from its own state and may
+        replace what ⟳ Sync just sent: one line naming them, "" when no such program runs."""
+        synced = [result.controller for result in results if result.ok]
+        if not synced:
+            return ""
+        lines = []
+        for program in self._find_dj_software():
+            if not program.running:
+                continue
+            driven = [name for name in synced if program.id in _supported_software(name)]
+            if driven:
+                lines.append(
+                    self.tr("{software} is running: it lights {controllers} from its own state and may replace "
+                            "the scene's lights.").format(software=program.name, controllers=", ".join(driven))
+                )
+        return " ".join(lines)
 
     def _sync_at_startup(self, ports: list[str] | None = None) -> list[SyncResult]:
         """Launch-time Sync: silent when nothing is recorded, status bar only.
@@ -2330,7 +2364,11 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
                 10_000,
             )
             return []
-        sync_sets = [sync_set.in_scene(scene) for sync_set in recorded]
+        # A press and its release replayed to the controller would leave its light off: keep it lit.
+        sync_sets = [
+            sync_set.with_messages(lights_left_on(sync_set.controller, sync_set.messages)).in_scene(scene)
+            for sync_set in recorded
+        ]
         stored = {
             sync_set.controller: existing
             for sync_set in sync_sets
@@ -2403,7 +2441,8 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
                 same = [port for port in ports if self._controller_name_for_port(port) == sync_set.controller]
                 if len(same) == 1:
                     sync_set = ControllerSyncSet(sync_set.controller, same[0], sync_set.messages, sync_set.scene)
-            aimed.append(sync_set)
+            # Sets recorded before ● Rec kept lights lit hold press + release pairs: send them lit.
+            aimed.append(sync_set.with_messages(lights_left_on(sync_set.controller, sync_set.messages)))
         return aimed
 
     def _relayout_menu_corner(self) -> None:
