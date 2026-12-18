@@ -2881,6 +2881,37 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
     </message>
 </context>
 <context>
+    <name>ForceTempoRow</name>
+    <message>
+        <source>The tempo to impose on Serato, the Link apps and the machines</source>
+        <translation>Das Tempo, das Serato, den Link-Apps und den Maschinen vorgegeben wird</translation>
+    </message>
+    <message>
+        <source>Force this tempo everywhere</source>
+        <translation>Dieses Tempo überall erzwingen</translation>
+    </message>
+    <message>
+        <source>Sends this tempo once to the Ableton Link session (Serato, Link apps) and to the machines</source>
+        <translation>Sendet dieses Tempo einmal an die Ableton-Link-Sitzung (Serato, Link-Apps) und an die Maschinen</translation>
+    </message>
+    <message>
+        <source>Ableton Link (Serato, Link apps)</source>
+        <translation>Ableton Link (Serato, Link-Apps)</translation>
+    </message>
+    <message>
+        <source>the machines</source>
+        <translation>die Maschinen</translation>
+    </message>
+    <message>
+        <source>Nothing reached: no Link and no machine on a clock</source>
+        <translation>Nichts erreicht: kein Link und keine Maschine an einer Clock</translation>
+    </message>
+    <message>
+        <source>✓ {tempo:.1f} BPM sent to {targets}</source>
+        <translation>✓ {tempo:.1f} BPM gesendet an {targets}</translation>
+    </message>
+</context>
+<context>
     <name>FunctionCategories</name>
     <message>
         <source>Transport</source>
@@ -4963,18 +4994,6 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Tippen Sie das Tempo, wenn weder Link noch der Sound es liefern</translation>
     </message>
     <message>
-        <source>The tempo to impose on Serato, the Link apps and the machines</source>
-        <translation>Das Tempo, das Serato, den Link-Apps und den Maschinen vorgegeben wird</translation>
-    </message>
-    <message>
-        <source>Force this tempo everywhere</source>
-        <translation>Dieses Tempo überall erzwingen</translation>
-    </message>
-    <message>
-        <source>Sends this tempo once to the Ableton Link session (Serato, Link apps) and to the machines</source>
-        <translation>Sendet dieses Tempo einmal an die Ableton-Link-Sitzung (Serato, Link-Apps) und an die Maschinen</translation>
-    </message>
-    <message>
         <source>Master</source>
         <translation>Master</translation>
     </message>
@@ -5005,22 +5024,6 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     <message>
         <source>Where is its sound plugged in?</source>
         <translation>Wo ist ihr Sound angeschlossen?</translation>
-    </message>
-    <message>
-        <source>Ableton Link (Serato, Link apps)</source>
-        <translation>Ableton Link (Serato, Link-Apps)</translation>
-    </message>
-    <message>
-        <source>the machines</source>
-        <translation>die Maschinen</translation>
-    </message>
-    <message>
-        <source>✓ {tempo:.1f} BPM sent to {targets}</source>
-        <translation>✓ {tempo:.1f} BPM gesendet an {targets}</translation>
-    </message>
-    <message>
-        <source>Nothing reached: no Link and no machine on a clock</source>
-        <translation>Nichts erreicht: kein Link und keine Maschine an einer Clock</translation>
     </message>
     <message>
         <source>No master yet</source>
@@ -6496,6 +6499,14 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Wer Master ist, ob jede Maschine Tempo und Beat folgt, mit Aufholtasten</translation>
     </message>
     <message>
+        <source>Force a Tempo Everywhere...</source>
+        <translation>Ein Tempo überall erzwingen...</translation>
+    </message>
+    <message>
+        <source>Impose a tempo once on Serato and the Link apps (Ableton Link) and on the machines</source>
+        <translation>Gibt Serato, den Link-Apps (Ableton Link) und den Maschinen einmal ein Tempo vor</translation>
+    </message>
+    <message>
         <source>Helpful Notes...</source>
         <translation>Hilfreiche Hinweise...</translation>
     </message>
@@ -6506,6 +6517,14 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     <message>
         <source>Open another Controller Emulator window -- several may be open at once, each bound to its own controller</source>
         <translation>Ein weiteres Fenster Controller-Emulator öffnen -- mehrere können gleichzeitig offen sein, jedes an seinen eigenen Controller gebunden</translation>
+    </message>
+    <message>
+        <source>Force a Tempo Everywhere</source>
+        <translation>Ein Tempo überall erzwingen</translation>
+    </message>
+    <message>
+        <source>Tempo (BPM) to send once to Serato, the Link apps and the machines:</source>
+        <translation>Tempo (BPM), das einmal an Serato, die Link-Apps und die Maschinen gesendet wird:</translation>
     </message>
     <message>
         <source>My controllers</source>

@@ -283,3 +283,37 @@ def test_the_routing_forces_the_tempo_on_link_and_the_set_tempo_clock(monkeypatc
     assert proposed == sorted(proposed) and view.tempo_spin.value() == 128.0
     assert tempo_ramp(128.0, 128.0) == [128.0]
     view.close()
+
+
+def test_the_midi_clock_panel_and_the_view_menu_force_the_tempo_too(monkeypatch):
+    from djmidi.gui import main_window as main_window_module
+    from djmidi.gui import midi_routing_view
+
+    proposed = []
+
+    class Provider:
+        def state_at(self, _now):
+            return LinkState(120.0, 0.0, False)
+
+        def set_tempo(self, tempo):
+            proposed.append(tempo)
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(midi_routing_view, "AalinkStateProvider", Provider)
+    window = main_window_module.MainWindow()
+    routing = window.midi_routing_view
+    routing.force_row.spin.setValue(126.0)
+    assert routing.force_row.force() == ["link"]
+    assert routing.force_row.result.text().startswith("✓ 126.0 BPM sent to Ableton Link")
+    while routing._ramp:
+        routing._ramp_step()
+    assert proposed[-1] == 126.0
+    asked = []
+    reached = window.ask_and_force_tempo(ask=lambda start: (asked.append(start), (131.5, True))[1])
+    assert reached == ["link"] and routing.force_row.result.text().startswith("✓ 131.5 BPM")
+    assert "131.5 BPM" in window.statusBar().currentMessage()
+    assert window.ask_and_force_tempo(ask=lambda _start: (0.0, False)) == []
+    assert window._force_tempo_action.text() == "Force a Tempo Everywhere..."
+    window.close()

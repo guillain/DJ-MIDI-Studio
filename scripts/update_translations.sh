@@ -128,6 +128,7 @@ SOURCES=(
   src/djmidi/gui/ring_finder_dialog.py
   src/djmidi/gui/sync_console_dialog.py
   src/djmidi/gui/live_dashboard.py
+  src/djmidi/gui/force_tempo.py
   src/djmidi/gui/test_center.py
   src/djmidi/atelier/actions.py
   src/djmidi/atelier/describe.py

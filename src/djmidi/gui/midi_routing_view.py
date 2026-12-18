@@ -272,6 +272,11 @@ class MidiRoutingView(QWidget):
         clock_controls.addWidget(self._clock_enabled, 2, 0, 1, 2)
         clock_controls.addWidget(self._serato_virtual_checkbox, 3, 0, 1, 2)
         clock_controls.addWidget(_flow_row(add_clock_button, remove_clock_button, self._clock_refresh_button, self._clock_routing_button), 4, 0, 1, 2)
+        # Force this tempo everywhere, as in the Live Dashboard: once, to Link (Serato) and the machines.
+        from djmidi.gui.force_tempo import ForceTempoRow
+
+        self.force_row = ForceTempoRow(self.force_tempo, self._master_tempo)
+        clock_controls.addWidget(self.force_row, 5, 0, 1, 2)
         clock_controls.addWidget(_flow_row(self.clock_start_button), 6, 0, 1, 2)
         # The app as clock master: the tempo typed here (shown when that source is picked).
         self.tempo_label = QLabel(self.tr("Tempo (BPM)"))
@@ -853,6 +858,10 @@ class MidiRoutingView(QWidget):
         if abs(self.tempo_spin.value() - tempo) > 1e-6:
             self.tempo_spin.setValue(tempo)
         self._refresh_beat_label()
+
+    def _master_tempo(self) -> float | None:
+        master = self.master()
+        return master.tempo if master is not None else None
 
     def force_tempo(self, tempo: float) -> list[str]:
         """Impose a tempo once on everything the app can reach: the tempo the app sends (the machines on a

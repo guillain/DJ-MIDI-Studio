@@ -1,0 +1,118 @@
+"""Force this tempo everywhere: a BPM box, the button and a ✓ line saying what was reached. The same row
+sits in the Live Dashboard's Master box and in the MIDI Clock panel (`MidiRoutingView.force_tempo` does the
+work: the tempo glides once to the Ableton Link session and the machines)."""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+
+from PySide6.QtCore import QCoreApplication, QTimer, Signal
+from PySide6.QtWidgets import (
+    QDoubleSpinBox,
+    QLabel,
+    QPushButton,
+    QSizePolicy,
+    QVBoxLayout,
+    QWidget,
+)
+
+from djmidi.tempo_source import MAX_SET_BPM, MIN_SET_BPM
+
+FOLLOW_MS = 500  # how often the box follows the master's tempo, until the DJ types one
+
+
+class ForceTempoRow(QWidget):
+    """`force(tempo)` returns what it reached ("link", "machines"); `current_tempo()` the master's tempo
+    (None without one), shown in the box until the DJ types a value."""
+
+    forced = Signal(float)
+
+    def __init__(
+        self,
+        force: Callable[[float], list[str]],
+        current_tempo: Callable[[], float | None] = lambda: None,
+        parent: QWidget | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self._force = force
+        self._current_tempo = current_tempo
+        self.spin = QDoubleSpinBox()
+        self.spin.setRange(MIN_SET_BPM, MAX_SET_BPM)
+        self.spin.setDecimals(1)
+        self.spin.setSingleStep(0.1)
+        self.spin.setValue(120.0)
+        self.spin.setSuffix(" BPM")
+        self.spin.setKeyboardTracking(False)  # the value counts once typed (Enter or leaving the box)
+        self.spin.setToolTip(self.tr("The tempo to impose on Serato, the Link apps and the machines"))
+        self.button = QPushButton(self.tr("Force this tempo everywhere"))
+        self.button.setToolTip(
+            self.tr("Sends this tempo once to the Ableton Link session (Serato, Link apps) and to the machines")
+        )
+        self.button.clicked.connect(self.force)
+        self.result = QLabel()
+        self.result.setWordWrap(True)
+        self.touched = False
+        self.spin.valueChanged.connect(self._touch)
+        self.spin.lineEdit().textEdited.connect(self._touch)
+        # The box and the button wrap in a narrow dock; the ✓ line goes under them.
+        from djmidi.gui.action_groups import FlowLayout
+
+        self.button.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
+        controls = QWidget()
+        flow = FlowLayout(controls)
+        flow.setContentsMargins(0, 0, 0, 0)
+        flow.addWidget(self.spin)
+        flow.addWidget(self.button)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(controls)
+        layout.addWidget(self.result)
+        self._timer = QTimer(self, interval=FOLLOW_MS, timeout=self.follow)
+        self._timer.start()
+        self.follow()
+
+    def _touch(self, *_args) -> None:
+        self.touched = True
+
+    def follow(self, tempo: float | None = None) -> None:
+        """Show the master's tempo in the box, until the DJ types one; never while the DJ is in the box."""
+        if self.touched or self.spin.hasFocus():
+            return
+        if tempo is None:
+            try:
+                tempo = self._current_tempo()
+            except Exception:  # noqa: BLE001 - a source gone away: keep the box as it is
+                tempo = None
+        if tempo is None:
+            return
+        self.spin.blockSignals(True)
+        self.spin.setValue(round(tempo, 1))
+        self.spin.blockSignals(False)
+
+    def force(self) -> list[str]:
+        """Force this tempo everywhere: once, the last one to change the tempo afterwards wins."""
+        tempo = self.spin.value()
+        reached = self._force(tempo)
+        self.show_result(tempo, reached)
+        self.forced.emit(tempo)
+        return reached
+
+    def show_result(self, tempo: float, reached: list[str]) -> None:
+        self.result.setText(describe_result(tempo, reached))
+
+
+def describe_result(tempo: float, reached: list[str]) -> str:
+    """The ✓ line: where the tempo went, or that nothing was reached."""
+
+    names = {
+        "link": QCoreApplication.translate("ForceTempoRow", "Ableton Link (Serato, Link apps)"),
+        "machines": QCoreApplication.translate("ForceTempoRow", "the machines"),
+    }
+    if not reached:
+        return QCoreApplication.translate("ForceTempoRow", "Nothing reached: no Link and no machine on a clock")
+    return QCoreApplication.translate("ForceTempoRow", "✓ {tempo:.1f} BPM sent to {targets}").format(
+        tempo=tempo, targets=", ".join(names[key] for key in reached)
+    )
+
+
+__all__ = ["ForceTempoRow", "describe_result"]

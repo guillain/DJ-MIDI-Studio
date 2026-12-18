@@ -1014,6 +1014,13 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         )
         self._live_dashboard_action.triggered.connect(lambda _checked=False: self.open_live_dashboard())
         view_menu.addAction(self._live_dashboard_action)
+        # The same as the Live Dashboard's and the MIDI Clock panel's button, from the menu or Ctrl+K.
+        self._force_tempo_action = QAction(self.tr("Force a Tempo Everywhere..."), self)
+        self._force_tempo_action.setToolTip(
+            self.tr("Impose a tempo once on Serato and the Link apps (Ableton Link) and on the machines")
+        )
+        self._force_tempo_action.triggered.connect(lambda _checked=False: self.ask_and_force_tempo())
+        view_menu.addAction(self._force_tempo_action)
         view_menu.addSeparator()
         self._helpful_notes_action = QAction(self.tr("Helpful Notes..."), self)
         self._helpful_notes_action.triggered.connect(self._show_helpful_notes)
@@ -1236,6 +1243,29 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         layers = self.live_monitor_view.deck_layers
         sides = layers.decks.get(controller_for_port(port))
         return None if sides is None else (sides.get(LEFT), sides.get(RIGHT))
+
+    def ask_and_force_tempo(self, ask=None) -> list[str]:
+        """View → Force a Tempo Everywhere…: asks the BPM (the master's tempo first), then forces it."""
+        from djmidi.gui.force_tempo import describe_result
+        from djmidi.tempo_source import MAX_SET_BPM, MIN_SET_BPM
+
+        routing = self.midi_routing_view
+        current = routing._master_tempo() or routing.tempo_spin.value()
+        if ask is None:
+            def ask(start):
+                return QInputDialog.getDouble(
+                    self, self.tr("Force a Tempo Everywhere"),
+                    self.tr("Tempo (BPM) to send once to Serato, the Link apps and the machines:"),
+                    round(start, 1), MIN_SET_BPM, MAX_SET_BPM, 1,
+                )
+        tempo, ok = ask(current)
+        if not ok:
+            return []
+        reached = routing.force_tempo(tempo)
+        text = describe_result(tempo, reached)
+        routing.force_row.show_result(tempo, reached)
+        self.statusBar().showMessage(text, 8000)
+        return reached
 
     def open_live_dashboard(self):
         """View → Live Dashboard (non-modal; brought to the front when already open)."""
