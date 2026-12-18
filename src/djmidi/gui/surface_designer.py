@@ -2025,6 +2025,28 @@ _TEMPLATE_PLACES: dict[str, dict[str, str]] = {
 }
 
 
+# Template controls that sit on another control's marker of the same side (the " (R)" suffix still applies):
+# the jog touch is the jog, the Mixtrack's BEAT JUMP / SAMPLE 2 modes are the SHIFT layer of its CUE (hot cue)
+# and Sampler mode buttons (Mixxx's script: their `unshiftedControl`), the XDJ-XZ's Beat FX selector positions
+# are their knob. A key ending in ":" matches every name it starts.
+_SHARED_PLACES: dict[str, dict[str, str]] = {
+    "XDJ-XZ": {
+        "Jog dial touch": "Jog wheel",
+        "BEAT EFFECT ON/OFF (= X-PAD press)": "BEAT EFFECT ON/OFF",
+        "EFFECT SELECT:": "EFFECT SELECT",
+        "CH SELECT:": "CH SELECT",
+    },
+    "Numark Mixtrack Pro FX": {"BEAT JUMP": "HOT CUE", "SAMPLE 2": "SAMPLE"},
+}
+
+
+def _shared_place(controller: str, name: str) -> str | None:
+    for key, place in _SHARED_PLACES.get(controller, {}).items():
+        if name == key or (key.endswith(":") and name.startswith(key)):
+            return place
+    return None
+
+
 def photo_box(controller: str):
     """Where each catalog control sits on the controller's photo (`geometry`), for a template laid out as the
     unit: (x, y, width, height) fractions, a right-deck control on its " (R)" marker; None when unknown."""
@@ -2041,7 +2063,7 @@ def photo_box(controller: str):
         if placed is not None:  # already the side's own marker
             found = markers.get(placed)
             return (found.x, found.y, found.w, found.h) if found is not None else None
-        label = resolve_geometry_label(controller, feature.name) or feature.name
+        label = _shared_place(controller, feature.name) or resolve_geometry_label(controller, feature.name) or feature.name
         hit = SimpleNamespace(name=feature.name, channels=(str(feature.input.channel),))
         if is_definitively_right_side(controller, feature.section, hit) and not label.endswith(RIGHT_SUFFIX):
             label = f"{label}{RIGHT_SUFFIX}"

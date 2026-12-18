@@ -387,6 +387,10 @@ CONTROL_GEOMETRY: dict[str, dict[str, ControlGeometry]] = {
         "FREQUENCY MID": ControlGeometry(0.6207, 0.5782, 0.0130, 0.0179, "rect", "#4a90d9"),
         "FREQUENCY HI": ControlGeometry(0.6400, 0.5782, 0.0130, 0.0179, "rect", "#4a90d9"),
         "LEVEL DEPTH": ControlGeometry(0.6182, 0.8256, 0.0180, 0.0335, "circle", "#8a8f99"),
+        # v0.50.23: the Beat FX selectors (one marker per knob, every position on it) and ON/OFF.
+        "EFFECT SELECT": ControlGeometry(0.6190, 0.6241, 0.0163, 0.0304, "circle", "#8a8f99"),
+        "CH SELECT": ControlGeometry(0.6190, 0.6884, 0.0163, 0.0304, "circle", "#8a8f99"),
+        "BEAT EFFECT ON/OFF": ControlGeometry(0.6145, 0.9036, 0.0250, 0.0466, "circle", "#4a90d9"),
     },
     "DDJ-REV1": {
         # Re-measured against the clean render controllers/hardware/pioneer/DDJ-REV1/reference.png
