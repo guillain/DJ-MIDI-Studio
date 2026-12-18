@@ -28,7 +28,7 @@ from djmidi.gui.window_size import (
     keep_wrapped_text_visible,
     usable_minimum,
 )
-from djmidi.power_on import MachineInit, PowerOnSession
+from djmidi.power_on import MachineInit, PowerOnSession, step_label
 
 Note = Callable[..., None]  # LiveMonitorView.note_event(kind, **data)
 
@@ -42,6 +42,7 @@ class PowerOnDialog(QDialog):
         note: Note | None = None,
         clock: Callable[[], float] = time.monotonic,
         analyse: Callable[[], object] | None = None,
+        previous: list[list[str]] | None = None,
     ) -> None:
         super().__init__(parent)
         self.setObjectName("powerOn")
@@ -50,6 +51,8 @@ class PowerOnDialog(QDialog):
         self._note = note or (lambda *_a, **_k: None)
         self._clock = clock
         self._rows: dict[str, int] = {}
+        # The machines of the last power-on, in the order they started: the guide this time.
+        self.previous = [step for step in previous or [] if step]
 
         layout = QVBoxLayout(self)
         header = QHBoxLayout()
@@ -82,6 +85,9 @@ class PowerOnDialog(QDialog):
         self.table.horizontalHeader().setStretchLastSection(True)
         usable_minimum(self.table, 360, 120)
         layout.addWidget(self.table, 1)
+        for step in self.previous:
+            for name in step:
+                self._row_for(name, self.tr("○ to turn on"))
 
         buttons = QHBoxLayout()
         buttons.addStretch(1)
@@ -117,8 +123,16 @@ class PowerOnDialog(QDialog):
         for machine in self.session.machines.values():
             self._show(machine, machine.settled(now))
         listening = self.session.listening(now)
+        coming = self.next_previous_step()
         if listening:
             text = self.tr("Listening to {machine}… wait for ✓.").format(machine=listening[0].machine)
+        elif coming is not None and not self.session.machines:
+            text = self.tr("Turn on {machine} first, as last time.").format(machine=step_label(coming))
+        elif coming is not None:
+            last = list(self.session.machines.values())[-1]
+            text = self.tr("✓ {machine} has started. Next, as last time: turn on {next}.").format(
+                machine=last.machine, next=step_label(coming)
+            )
         elif self.session.machines:
             last = list(self.session.machines.values())[-1]
             text = self.tr("✓ {machine} has started. Turn on the next machine, or start the DJ software.").format(
@@ -128,11 +142,21 @@ class PowerOnDialog(QDialog):
             text = self.tr("Turn on your first machine.")
         self.next_step.setText(text)
 
-    def _show(self, machine: MachineInit, settled: bool) -> None:
-        row = self._rows.get(machine.machine)
+    def next_previous_step(self) -> list[str] | None:
+        """The first machine (or machines switched on together) of the last power-on not on yet."""
+        return next((step for step in self.previous if not any(name in self.session.machines for name in step)), None)
+
+    def _row_for(self, name: str, status: str) -> int:
+        row = self._rows.get(name)
         if row is None:
-            row = self._rows[machine.machine] = self.table.rowCount()
+            row = self._rows[name] = self.table.rowCount()
             self.table.insertRow(row)
+            for column, text in enumerate((name, status, "", "")):
+                self.table.setItem(row, column, QTableWidgetItem(text))
+        return row
+
+    def _show(self, machine: MachineInit, settled: bool) -> None:
+        row = self._row_for(machine.machine, "")
         status = self.tr("✓ started") if settled else self.tr("● listening…")
         sysex = ", ".join(f"{header} ×{count}" for header, count in machine.sysex_headers.items())
         for column, text in enumerate((machine.machine, status, str(machine.messages), sysex)):
