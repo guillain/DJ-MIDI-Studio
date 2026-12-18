@@ -6623,6 +6623,10 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Die Aufnahme des Sets konnte nicht starten: noch kein MIDI-Eingang.</translation>
     </message>
     <message>
+        <source>{software} is running: it lights {controllers} from its own state and may replace the scene&apos;s lights.</source>
+        <translation>{software} läuft: es beleuchtet {controllers} nach seinem eigenen Zustand und kann die Lichter der Szene ersetzen.</translation>
+    </message>
+    <message>
         <source>REC set</source>
         <translation>REC Set</translation>
     </message>

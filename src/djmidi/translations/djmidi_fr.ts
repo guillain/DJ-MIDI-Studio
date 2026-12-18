@@ -6713,6 +6713,10 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Cliquez sur ● Enr, appuyez sur les commandes à envoyer à l&apos;initialisation, puis sur ■ Arrêt -- ou, dans Configuration du contrôleur, lancez l&apos;apprentissage, appuyez sur les commandes, puis cliquez sur « Enregistrer comme jeu de synchronisation ».</translation>
     </message>
     <message>
+        <source>{software} is running: it lights {controllers} from its own state and may replace the scene&apos;s lights.</source>
+        <translation>{software} est ouvert : il allume {controllers} selon son propre état et peut remplacer les lumières de la scène.</translation>
+    </message>
+    <message>
         <source>Plugged in -- </source>
         <translation>Branché -- </translation>
     </message>

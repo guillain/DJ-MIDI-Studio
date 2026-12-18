@@ -92,6 +92,17 @@ recording are dropped), through one connection to its output port that
 stays open for the whole set. The status bar shows how many controllers were
 synced and which ones were not connected.
 
+Sync talks to the controller only: it sets its **lights**, it doesn't press
+its buttons, so the DJ software's functions don't change. A button you
+pressed while recording stays **lit** after Sync: the press is sent, its
+release (which would put the light out at once) is not. Pad modes are one
+per deck: lighting PAD MODE 5 puts out the PAD MODE 1 lit earlier in the
+same set. The Studio shows that same state.
+
+When Serato (or another DJ program) is running, it lights the controllers
+it supports from its own state and may replace the scene's lights a moment
+later: the status bar says so after Sync, naming those controllers.
+
 ## Sync at launch
 
 With ⚙ **Preferences** → **Sync controllers at launch** ticked (the
