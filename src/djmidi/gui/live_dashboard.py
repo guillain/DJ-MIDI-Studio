@@ -23,6 +23,7 @@ from collections.abc import Callable
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import (
     QDialog,
+    QDoubleSpinBox,
     QFrame,
     QGridLayout,
     QGroupBox,
@@ -119,6 +120,24 @@ class LiveDashboard(QDialog):
         self.tap_button = QPushButton(self.tr("Tap"))
         self.tap_button.setToolTip(self.tr("Tap the tempo when no Link and no sound give it"))
         self.tap_button.clicked.connect(self.routing.tap)
+        from djmidi.tempo_source import MAX_SET_BPM, MIN_SET_BPM
+
+        self.force_spin = QDoubleSpinBox()
+        self.force_spin.setRange(MIN_SET_BPM, MAX_SET_BPM)
+        self.force_spin.setDecimals(1)
+        self.force_spin.setSingleStep(0.1)
+        self.force_spin.setValue(120.0)
+        self.force_spin.setSuffix(" BPM")
+        self.force_spin.setToolTip(self.tr("The tempo to impose on Serato, the Link apps and the machines"))
+        self.force_button = QPushButton(self.tr("Force this tempo everywhere"))
+        self.force_button.setToolTip(
+            self.tr("Sends this tempo once to the Ableton Link session (Serato, Link apps) and to the machines")
+        )
+        self.force_button.clicked.connect(self.force_tempo)
+        self.force_result = QLabel()
+        self.force_result.setWordWrap(True)
+        self._force_spin_touched = False
+        self.force_spin.valueChanged.connect(lambda _value: setattr(self, "_force_spin_touched", True))
         master_box = QGroupBox(self.tr("Master"))
         master_layout = QGridLayout(master_box)
         master_layout.addWidget(self.master_name, 0, 0, 1, 3)
@@ -128,6 +147,11 @@ class LiveDashboard(QDialog):
         buttons.addWidget(self.start_button)
         buttons.addWidget(self.tap_button)
         master_layout.addLayout(buttons, 1, 2)
+        force_row = QHBoxLayout()
+        force_row.addWidget(self.force_spin)
+        force_row.addWidget(self.force_button)
+        force_row.addWidget(self.force_result, 1)
+        master_layout.addLayout(force_row, 2, 0, 1, 3)
 
         self.routes_box = QGroupBox(self.tr("Machines the app drives"))
         self.routes_grid = QGridLayout(self.routes_box)
@@ -323,6 +347,22 @@ class LiveDashboard(QDialog):
             view.virtual = []
         return view
 
+    def force_tempo(self) -> list[str]:
+        """Force this tempo everywhere: once, the last one to change the tempo afterwards wins."""
+        tempo = self.force_spin.value()
+        reached = self.routing.force_tempo(tempo)
+        names = {"link": self.tr("Ableton Link (Serato, Link apps)"), "machines": self.tr("the machines")}
+        if reached:
+            self.force_result.setText(
+                self.tr("✓ {tempo:.1f} BPM sent to {targets}").format(
+                    tempo=tempo, targets=", ".join(names[key] for key in reached)
+                )
+            )
+        else:
+            self.force_result.setText(self.tr("Nothing reached: no Link and no machine on a clock"))
+        self.refresh()
+        return reached
+
     def refresh(self) -> None:
         view = self.overview()
         state, reason = live_overview.status(view, self._overview_tr)
@@ -344,6 +384,10 @@ class LiveDashboard(QDialog):
             )
             self.master_name.setText(master.name + peers)
             self.master_tempo.setText(self.tr("{tempo:.1f} BPM").format(tempo=master.tempo))
+            if not self._force_spin_touched:  # starts on the master's tempo until the DJ types one
+                self.force_spin.blockSignals(True)
+                self.force_spin.setValue(round(master.tempo, 1))
+                self.force_spin.blockSignals(False)
             self.master_beat.setText(
                 beat_dots(master.beat_in_bar)
                 + "   "

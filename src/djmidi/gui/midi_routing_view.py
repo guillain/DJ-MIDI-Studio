@@ -850,6 +850,27 @@ class MidiRoutingView(QWidget):
             self.tempo_spin.setValue(tempo)
         self._refresh_beat_label()
 
+    def force_tempo(self, tempo: float) -> list[str]:
+        """Impose a tempo once on everything the app can reach: the tempo the app sends (the machines on a
+        "Tempo you set" clock) and the Ableton Link session (Serato and every Link app; machines following
+        Link follow too). Whoever changes the tempo afterwards wins. Returns what was reached: "machines",
+        "link"."""
+        reached = []
+        self.set_tempo(tempo)
+        if self._setting_tempo():
+            reached.append("machines")
+        try:
+            if self._shared_link is None:
+                self._shared_link = AalinkStateProvider()
+            self._shared_link.set_tempo(tempo)
+            reached.append("link")
+            if "machines" not in reached and self._link_followers:
+                reached.append("machines")  # their routes follow Link, now at this tempo
+        except LinkBackendUnavailable:
+            _LOGGER.warning("Force tempo: Ableton Link is unavailable", exc_info=True)
+        _LOGGER.info("Tempo forced to %.2f BPM: %s", tempo, ", ".join(reached) or "nothing reached")
+        return reached
+
     def _setting_tempo(self) -> bool:
         return self._clock_source.currentText() == SET_TEMPO_CLOCK_SOURCE_NAME or any(
             getattr(follower, "source_port_id", "") == SET_TEMPO_CLOCK_SOURCE_NAME for follower in self._link_followers
