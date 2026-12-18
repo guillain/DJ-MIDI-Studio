@@ -2022,13 +2022,14 @@ def photo_box(controller: str):
     from djmidi.gui.layout import RIGHT_SUFFIX, is_definitively_right_side
 
     markers = CONTROL_GEOMETRY.get(controller, {})
+    by_case = {label.upper(): found for label, found in markers.items()}  # "TEMPO" (catalog) on "Tempo" (photo)
 
     def box(feature):
         label = resolve_geometry_label(controller, feature.name) or feature.name
         hit = SimpleNamespace(name=feature.name, channels=(str(feature.input.channel),))
         if is_definitively_right_side(controller, feature.section, hit) and not label.endswith(RIGHT_SUFFIX):
             label = f"{label}{RIGHT_SUFFIX}"
-        found = markers.get(label)
+        found = markers.get(label) or by_case.get(label.upper())
         return (found.x, found.y, found.w, found.h) if found is not None else None
 
     return box

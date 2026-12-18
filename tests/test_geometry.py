@@ -43,12 +43,25 @@ def test_xdj_xz_transport_geometry_covers_the_expected_controls():
         "SLIP LOOP",
         "BEAT JUMP",
     }
-    assert set(CONTROL_GEOMETRY["XDJ-XZ"]) == (
+    assert set(CONTROL_GEOMETRY["XDJ-XZ"]) >= (
         non_pad
         | {f"{name} (R)" for name in non_pad}
         | {f"Pad {n}" for n in range(1, 9)}
         | {f"Pad {n} (R)" for n in range(1, 9)}
     )
+
+
+def test_xdj_xz_every_physical_control_has_a_place_on_the_photo():
+    """v0.50.20: every catalog/documented control of decks 1-2 has a marker, except the long presses
+    (their button's place), the jog touch (the jog's) and the two FX selectors' positions."""
+    from djmidi.atelier.surface_from_catalog import catalog_controls, extra_controls
+    from djmidi.gui.surface_designer import photo_box
+
+    box = photo_box("XDJ-XZ")
+    missing = {f.name for f in [*catalog_controls("XDJ-XZ"), *extra_controls("XDJ-XZ")] if box(f) is None}
+    assert {n for n in missing if not n.startswith(("EFFECT SELECT:", "CH SELECT:"))} == {
+        "Jog dial touch", "BEAT EFFECT ON/OFF (= X-PAD press)",
+    }
 
 
 def test_xdj_xz_right_deck_entries_do_not_overlap_their_left_counterparts():
@@ -277,7 +290,7 @@ def test_resolve_geometry_label_finds_the_shared_marker_for_a_combined_label():
 def test_resolve_geometry_label_returns_none_for_an_unmodeled_control():
     assert resolve_geometry_label("DDJ-XP2", "SHIFT") == "SHIFT"  # sanity: this one IS modeled
     assert resolve_geometry_label("DDJ-XP2", "Rotary Selector (+SHIFT press)") == "Rotary Selector"
-    assert resolve_geometry_label("XDJ-XZ", "LOOP IN") is None  # not modeled yet
+    assert resolve_geometry_label("XDJ-XZ", "TIME") is None  # not in the catalog
     assert resolve_geometry_label("__unknown_controller__", "PLAY/PAUSE") is None
 
 

@@ -112,14 +112,18 @@ def _lines(centres: list[float], sizes: list[float]) -> list[int]:
 
 def real_cells(boxes: list[Box]) -> tuple[list[tuple[int, int]], int, int] | None:
     """(column, row) of each control as on the unit, with the matrix's columns and rows; None when two
-    controls would share a cell or the matrix would be too big."""
-    columns = _lines([x + w / 2 for x, _y, w, _h in boxes], [w for _x, _y, w, _h in boxes])
-    rows = _lines([y + h / 2 for _x, y, _w, h in boxes], [h for _x, _y, _w, h in boxes])
-    cells = list(zip(columns, rows, strict=True))
-    width, height = max(columns) + 1, max(rows) + 1
-    if len(set(cells)) != len(cells) or width > model.MAX_SIZE or height > model.MAX_SIZE:
-        return None
-    return cells, width, height
+    controls would share a cell or the matrix would be too big. A wide area (a whole deck) is read with
+    coarser lines until it fits."""
+    for factor in (0.5, 1.0, 1.5, 2.0):
+        columns = _lines([x + w / 2 for x, _y, w, _h in boxes], [factor * w for _x, _y, w, _h in boxes])
+        rows = _lines([y + h / 2 for _x, y, _w, h in boxes], [factor * h for _x, _y, _w, h in boxes])
+        cells = list(zip(columns, rows, strict=True))
+        width, height = max(columns) + 1, max(rows) + 1
+        if len(set(cells)) != len(cells):
+            return None
+        if width <= model.MAX_SIZE and height <= model.MAX_SIZE:
+            return cells, width, height
+    return None
 
 
 def surface_from_controller(
@@ -140,7 +144,8 @@ def surface_from_controller(
     tops: dict[tuple[str, int | None], tuple[float, float]] = {}
     for key, features in list(groups.items()):
         boxes = [positions(feature) for feature in features]
-        known = [i for i, box in enumerate(boxes) if box]
+        seen_boxes: set[Box] = set()  # a long press shares its button's place: the first one takes it
+        known = [i for i, box in enumerate(boxes) if box and not (box in seen_boxes or seen_boxes.add(box))]
         found = real_cells([boxes[i] for i in known]) if known else None  # type: ignore[misc]
         if found is None:
             continue
