@@ -106,6 +106,11 @@ class AalinkStateProvider:
                 # on real hardware, see TODO.md.
                 if hasattr(self._link, "start_stop_sync_enabled"):
                     self._link.start_stop_sync_enabled = True
+                # The beat is read in bars of BEATS_PER_BAR, as Serato shares them: aalink's quantum is 1 by
+                # default, and with it the beat's place in the bar is the app's own -- seen live 2026-12-18:
+                # about one beat off Serato's bar, so the Electribes started their 1 on another beat.
+                if hasattr(type(self._link), "quantum") or hasattr(self._link, "quantum"):
+                    self._link.quantum = float(BEATS_PER_BAR)
                 self._ready.set()
                 await asyncio.to_thread(self._closed.wait)
             except BaseException as exc:  # noqa: BLE001 - propagate backend diagnostics

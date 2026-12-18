@@ -219,3 +219,24 @@ def test_tests_never_join_the_real_link_session():
 
     with pytest.raises(LinkBackendUnavailable):
         AalinkStateProvider(120.0)
+
+
+def test_aalink_provider_reads_the_beat_in_bars_of_four():
+    """aalink's quantum is 1 by default: the beat's place in the bar was then the app's own, about one
+    beat off Serato's bar (seen live, 2026-12-18), and the Electribes started their 1 on another beat."""
+
+    class FakeLink:
+        enabled = False
+        quantum = 1.0
+
+        def __init__(self, tempo):
+            self.tempo = tempo
+            self.beat = 0.0
+            self.playing = False
+
+    with patch.dict("sys.modules", {"aalink": type("Module", (), {"Link": FakeLink})}):
+        provider = AalinkStateProvider(120.0)
+        try:
+            assert provider._link.quantum == 4.0
+        finally:
+            provider.close()
