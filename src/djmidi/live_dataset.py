@@ -219,6 +219,11 @@ MACHINES_TITLE = QT_TRANSLATE_NOOP("LiveDataset", "Machines, in the order they a
 CLOCKS_TITLE = QT_TRANSLATE_NOOP("LiveDataset", "MIDI Clocks")
 NO_CLOCK = QT_TRANSLATE_NOOP("LiveDataset", "No MIDI Clock heard.")
 OFF_TEMPO = QT_TRANSLATE_NOOP("LiveDataset", "⚠ {port} runs at {tempo} BPM, not at the tempo of {reference} ({aim} BPM).")
+PORT_LOST = QT_TRANSLATE_NOOP("LiveDataset", "⚠ {port} went away at {at}.")
+PORT_LOST_USB = QT_TRANSLATE_NOOP("LiveDataset", "⚠ {port} went away at {at} (macOS: {detail}).")
+USB_LOST = QT_TRANSLATE_NOOP("LiveDataset", "⚠ macOS lost the USB device {device} at {at} ({detail}).")
+USB_LOST_MANY = QT_TRANSLATE_NOOP("LiveDataset", "⚠ macOS lost {count} USB devices at {at} ({detail}): {devices}.")
+WARNINGS_TITLE = QT_TRANSLATE_NOOP("LiveDataset", "To check")
 TRACKS_TITLE = QT_TRANSLATE_NOOP("LiveDataset", "Tracks")
 BUTTONS_TITLE = QT_TRANSLATE_NOOP("LiveDataset", "Most pressed buttons")
 SEQUENCES_TITLE = QT_TRANSLATE_NOOP("LiveDataset", "Sequences")
@@ -291,6 +296,67 @@ def off_tempo_lines(dataset: LiveDataset, translate: Translate = lambda text: te
     ] if reference is not None else []
 
 
+USB_CASCADE_S = 2.0  # USB devices lost together (a hub and what hangs on it) make one line
+USB_MATCH_S = 2.0  # a USB device lost this close to a MIDI port going away is that port's machine
+
+
+def lost_lines(dataset: LiveDataset, translate: Translate = lambda text: text) -> list[str]:
+    """Machines whose MIDI port went away during the recording and USB devices macOS lost, in time order
+    (with the reason macOS gave, when its log was kept)."""
+    found: list[tuple[float, str]] = []
+    explained: set[int] = set()
+    for machine in dataset.machines:
+        for at in machine.gone_at:
+            match = next(
+                (
+                    index
+                    for index, (usb_at, event) in enumerate(dataset.usb)
+                    if not event.plugged and matches_port(event, machine.port) and abs(usb_at - at) <= USB_MATCH_S
+                ),
+                None,
+            )
+            if match is None:
+                found.append((at, translate(PORT_LOST).format(port=machine.port, at=_clock(at))))
+                continue
+            explained.add(match)
+            detail = dataset.usb[match][1].detail
+            text = PORT_LOST_USB if detail else PORT_LOST
+            found.append((at, translate(text).format(port=machine.port, at=_clock(at), detail=detail)))
+    cascade: list[UsbEvent] = []
+    cascade_at = 0.0
+
+    def close_cascade() -> None:
+        if not cascade:
+            return
+        names = list(dict.fromkeys(event.name for event in cascade))
+        detail = cascade[0].detail or "—"
+        if len(names) == 1:
+            found.append((cascade_at, translate(USB_LOST).format(device=names[0], at=_clock(cascade_at), detail=detail)))
+        else:
+            found.append((cascade_at, translate(USB_LOST_MANY).format(
+                count=len(names), at=_clock(cascade_at), detail=detail, devices=", ".join(names)
+            )))
+        cascade.clear()
+
+    for index, (at, event) in enumerate(dataset.usb):
+        if event.plugged or index in explained or at < 0:
+            continue  # before the recording: the DJ was still setting up
+        if any(matches_port(event, machine.port) and machine.gone_at for machine in dataset.machines):
+            continue  # its machine's line already says it went away
+        if cascade and at - cascade_at > USB_CASCADE_S:
+            close_cascade()
+        if not cascade:
+            cascade_at = at
+        cascade.append(event)
+    close_cascade()
+    return [text for _, text in sorted(found, key=lambda item: item[0])]
+
+
+def warning_lines(dataset: LiveDataset, translate: Translate = lambda text: text) -> list[str]:
+    """Everything worth a look after the set: machines lost on the way, then clocks off the tempo."""
+    return lost_lines(dataset, translate) + off_tempo_lines(dataset, translate)
+
+
 def _md_table(headers: Iterable[str], rows: Iterable[list[str]]) -> list[str]:
     headers = list(headers)
     lines = ["| " + " | ".join(headers) + " |", "|" + "---|" * len(headers)]
@@ -315,6 +381,9 @@ def report(
     if scene:
         lines.append("")
         lines.append(translate(SCENE_LINE).format(scene=scene))
+    lost = lost_lines(dataset, translate)
+    if lost:
+        lines += ["", f"## {translate(WARNINGS_TITLE)}", ""] + [f"- {line}" for line in lost]
     lines += ["", f"## {translate(MACHINES_TITLE)}", ""]
     lines += _md_table(map(translate, MACHINE_HEADERS), (machine_row(m) for m in dataset.machines))
     if dataset.usb:

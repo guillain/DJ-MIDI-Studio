@@ -201,3 +201,37 @@ def test_the_system_log_is_captured_only_when_asked(tmp_path, monkeypatch):
     assert started and started[0][1][0] == "stream"
     view._stop_system_log()
     assert view._system_log is None
+
+
+LOST_LOG = """\
+2026-12-16 13:09:00.000 Df kernel[0:1] (IOUSBHostFamily) AppleUSB20HubPort@1: AppleUSBHostPort::terminateDevice: destroying 0x0bda/5411/0101 (USB2.0 Hub): reset API call
+2026-12-16 13:10:23.500 Df kernel[0:2] (IOUSBHostFamily) AppleUSB20HubPort@2: AppleUSBHostPort::terminateDevice: destroying 0x2b73/002c/0126 (XDJ-XZ (1)): hardware connection lost
+2026-12-16 13:11:00.000 Df kernel[0:3] (IOUSBHostFamily) AppleUSB20HubPort@1: AppleUSBHostPort::terminateDevice: destroying 0x0bda/5411/0101 (USB2.0 Hub): hardware connection lost
+2026-12-16 13:11:00.100 Df kernel[0:4] (IOUSBHostFamily) AppleUSB20HubPort@3: AppleUSBHostPort::terminateDevice: destroying 0x1acc/1a0b/0100 (MIDI4x4): upstream hub is terminating
+"""
+
+
+def test_machines_lost_during_the_set_are_flagged_first_with_the_reason_macos_gave(tmp_path):
+    from datetime import datetime
+
+    path = _recording(tmp_path)
+    plain = live_dataset.warning_lines(read_dataset(path))
+    assert plain[0] == "⚠ XDJ-XZ (1) went away at 0:40.0."
+    assert "BPM" in plain[1]
+
+    started = datetime(2026, 12, 16, 13, 9, 43).astimezone().timestamp()
+    (tmp_path / "live-20261216-130931.manifest.json").write_text(
+        json.dumps({"started": started, "wall_offset": started - 100.0}), encoding="utf-8"
+    )
+    (tmp_path / "live-20261216-130931.system.log").write_text(LOST_LOG, encoding="utf-8")
+    dataset = read_dataset(path)
+    lost = live_dataset.lost_lines(dataset)
+    assert lost == [  # the hub reset before the recording is setting up, not a loss
+        "⚠ XDJ-XZ (1) went away at 0:40.0 (macOS: hardware connection lost).",
+        "⚠ macOS lost 2 USB devices at 1:17.0 (hardware connection lost): USB2.0 Hub, MIDI4x4.",
+    ]
+    text = report("x", dataset)
+    assert text.index("## To check") < text.index("## Machines")
+    dialog = SetAnalysisDialog(analyse(load_set(path)), path, dataset=dataset)
+    assert not dialog.tempo_warning.isHidden() and "went away" in dialog.tempo_warning.text()
+    dialog.close()
