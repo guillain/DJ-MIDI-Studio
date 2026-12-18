@@ -11,6 +11,7 @@ import asyncio
 import logging
 import threading
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from math import ceil, floor
 from typing import Protocol
@@ -106,6 +107,11 @@ class AalinkStateProvider:
                 # on real hardware, see TODO.md.
                 if hasattr(self._link, "start_stop_sync_enabled"):
                     self._link.start_stop_sync_enabled = True
+                # The beat is read in bars of BEATS_PER_BAR, as Serato shares them: aalink's quantum is 1 by
+                # default, and with it the beat's place in the bar is the app's own -- seen live 2026-12-18:
+                # about one beat off Serato's bar, so the Electribes started their 1 on another beat.
+                if hasattr(type(self._link), "quantum") or hasattr(self._link, "quantum"):
+                    self._link.quantum = float(BEATS_PER_BAR)
                 self._ready.set()
                 await asyncio.to_thread(self._closed.wait)
             except BaseException as exc:  # noqa: BLE001 - propagate backend diagnostics
@@ -425,12 +431,65 @@ class LinkClockFollower:
         self._ticks = 0
 
 
+class AppLinkSession:
+    """The app's one Ableton Link session, shared by every module that reads the clock (MIDI Clock routes,
+    click, Live Dashboard, Sync Console, Mix Together): one peer in the session, one beat read the same way
+    (in bars of `BEATS_PER_BAR`). Get it with `open_app_session`; `close` releases this user only."""
+
+    def __init__(self, provider) -> None:
+        self._provider = provider
+        self._open = True
+
+    def __getattr__(self, name):
+        return getattr(self._provider, name)
+
+    def state_at(self, now: float) -> LinkState:
+        return self._provider.state_at(now)
+
+    def publish_transport(self, is_playing: bool) -> None:
+        self._provider.publish_transport(is_playing)
+
+    def close(self) -> None:
+        global _APP_PROVIDER, _APP_USERS
+        if not self._open:
+            return
+        self._open = False
+        _APP_USERS -= 1
+        if _APP_USERS <= 0 and _APP_PROVIDER is self._provider:
+            _APP_PROVIDER, _APP_USERS = None, 0
+            self._provider.close()
+
+
+_APP_PROVIDER = None
+_APP_USERS = 0
+
+
+def open_app_session(factory: Callable[[], object] | None = None) -> AppLinkSession:
+    """A handle on the app's Link session, opened on first use (`factory`, default `AalinkStateProvider`);
+    raises `LinkBackendUnavailable` when Link can't start."""
+    global _APP_PROVIDER, _APP_USERS
+    if _APP_PROVIDER is None:
+        _APP_PROVIDER = (factory or AalinkStateProvider)()
+        _APP_USERS = 0
+    _APP_USERS += 1
+    return AppLinkSession(_APP_PROVIDER)
+
+
+def reset_app_session() -> None:
+    """Forget the app's session without closing it (tests: each starts with none)."""
+    global _APP_PROVIDER, _APP_USERS
+    _APP_PROVIDER, _APP_USERS = None, 0
+
+
 __all__ = [
     "ABLETON_LINK_CLOCK_SOURCE_NAME",
     "BEATS_PER_BAR",
     "AalinkStateProvider",
+    "AppLinkSession",
     "LinkBackendUnavailable",
     "LinkClockFollower",
     "LinkState",
     "LinkStateProvider",
+    "open_app_session",
+    "reset_app_session",
 ]

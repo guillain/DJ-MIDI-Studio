@@ -58,7 +58,12 @@ def _never_join_the_real_link_session(monkeypatch):
     (`patch.dict("sys.modules", {"aalink": ...})`), which overrides this one."""
     import types
 
+    from djmidi import ableton_link
+
     monkeypatch.setitem(sys.modules, "aalink", types.SimpleNamespace(Link=_NoRealLink))
+    ableton_link.reset_app_session()
+    yield
+    ableton_link.reset_app_session()
 
 
 @pytest.fixture(autouse=True)

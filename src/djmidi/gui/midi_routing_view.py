@@ -34,6 +34,7 @@ from djmidi.ableton_link import (
     AalinkStateProvider,
     LinkBackendUnavailable,
     LinkClockFollower,
+    open_app_session,
 )
 from djmidi.click_track import CLICK, PULSE, ClickTrack
 from djmidi.gui import help_texts, simple_mode
@@ -690,7 +691,7 @@ class MidiRoutingView(QWidget):
     def _link_provider(self) -> SharedProvider:
         """The one Ableton Link session every Clock route shares (made on first use)."""
         if self._shared_link is None:
-            self._shared_link = AalinkStateProvider()
+            self._shared_link = open_app_session(AalinkStateProvider)
         return SharedProvider(self._shared_link)
 
     def _backend(self):
@@ -865,7 +866,7 @@ class MidiRoutingView(QWidget):
         start = self._set_tempo_source.tempo
         try:
             if self._shared_link is None:
-                self._shared_link = AalinkStateProvider()
+                self._shared_link = open_app_session(AalinkStateProvider)
             start = self._shared_link.state_at(time.monotonic()).tempo
             reached.append("link")
             if "machines" not in reached and self._link_followers:
