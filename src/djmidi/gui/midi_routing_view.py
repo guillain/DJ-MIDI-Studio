@@ -866,7 +866,7 @@ class MidiRoutingView(QWidget):
         start = self._set_tempo_source.tempo
         try:
             if self._shared_link is None:
-                self._shared_link = AalinkStateProvider()
+                self._shared_link = open_app_session(AalinkStateProvider)
             start = self._shared_link.state_at(time.monotonic()).tempo
             reached.append("link")
             if "machines" not in reached and self._link_followers:
