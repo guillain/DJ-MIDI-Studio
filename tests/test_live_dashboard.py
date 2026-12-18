@@ -256,11 +256,16 @@ def test_force_this_tempo_everywhere_sends_it_once_and_says_where():
 
 
 def test_the_routing_forces_the_tempo_on_link_and_the_set_tempo_clock(monkeypatch):
+    """It glides from the session's tempo to the new one (an instant jump made Serato's decks lose their phase)."""
     from djmidi.gui import midi_routing_view
+    from djmidi.tempo_source import RAMP_SECONDS, RAMP_STEP_SECONDS, tempo_ramp
 
     proposed = []
 
     class Provider:
+        def state_at(self, _now):
+            return LinkState(120.0, 0.0, False)
+
         def set_tempo(self, tempo):
             proposed.append(tempo)
 
@@ -270,5 +275,11 @@ def test_the_routing_forces_the_tempo_on_link_and_the_set_tempo_clock(monkeypatc
     monkeypatch.setattr(midi_routing_view, "AalinkStateProvider", Provider)
     view = midi_routing_view.MidiRoutingView()
     assert view.force_tempo(128.0) == ["link"]
-    assert proposed == [128.0] and view.tempo_spin.value() == 128.0
+    assert view._ramp_timer.isActive() and len(proposed) == 1 and 120.0 < proposed[0] < 121.0
+    while view._ramp:
+        view._ramp_step()
+    assert not view._ramp_timer.isActive()
+    assert proposed == tempo_ramp(120.0, 128.0) and len(proposed) == round(RAMP_SECONDS / RAMP_STEP_SECONDS)
+    assert proposed == sorted(proposed) and view.tempo_spin.value() == 128.0
+    assert tempo_ramp(128.0, 128.0) == [128.0]
     view.close()

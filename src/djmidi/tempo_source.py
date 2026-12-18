@@ -47,6 +47,18 @@ FOLLOWING_TAPS = QT_TRANSLATE_NOOP("TempoSource", "Following your taps: {tempo:.
 WAITING = QT_TRANSLATE_NOOP("TempoSource", "Waiting for a beat: play some music or tap the tempo")
 
 
+RAMP_SECONDS = 2.0  # a forced tempo glides there, as a pitch fader would: a jump made Serato's decks lose their phase
+RAMP_STEP_SECONDS = 0.05
+
+
+def tempo_ramp(start: float, end: float, seconds: float = RAMP_SECONDS, every: float = RAMP_STEP_SECONDS) -> list[float]:
+    """The tempos to send one after the other, `every` seconds apart, to glide from `start` to `end`; ends on `end`."""
+    steps = max(1, round(seconds / every))
+    if abs(end - start) < 1e-9:
+        return [end]
+    return [start + (end - start) * (i / steps) for i in range(1, steps)] + [end]
+
+
 class TempoSource(Protocol):
     def state_at(self, now: float) -> LinkState: ...
 
@@ -287,6 +299,7 @@ class AutoSource:
 __all__ = [
     "AUTO_CLOCK_SOURCE_NAME",
     "LISTENING_CLOCK_SOURCE_NAME",
+    "RAMP_SECONDS",
     "SET_TEMPO_CLOCK_SOURCE_NAME",
     "SOURCE_NAMES",
     "TAP_CLOCK_SOURCE_NAME",
@@ -297,4 +310,5 @@ __all__ = [
     "SharedProvider",
     "TapSource",
     "TempoSource",
+    "tempo_ramp",
 ]

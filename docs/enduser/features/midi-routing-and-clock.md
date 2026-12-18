@@ -136,7 +136,8 @@ while you play:
   the bar; `▶ Start on the next bar` / `■ Stop the clock`, `Tap`.
   `Force this tempo everywhere` sends the BPM next to it once to the Ableton
   Link session (Serato and every Link app) and to the machines; a ✓ says what it
-  reached. It is imposed once: whoever changes the tempo afterwards (a pitch
+  reached. The tempo glides there in about 2 seconds, as a pitch fader would,
+  so the decks keep their beats together. It is imposed once: whoever changes the tempo afterwards (a pitch
   fader in Serato) wins. Controllers such as the XDJ-XZ have no tempo input:
   in Serato their decks follow Serato;
 - **Machines the app drives**: one line per Clock route with a light (sending,
