@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from unittest.mock import patch
 
+import pytest
+
 from djmidi.plugins.preferences import PluginPreferences
 
 
@@ -184,6 +186,8 @@ def test_self_check_rekordbox_reports_through_the_exit_status(monkeypatch, tmp_p
 
 
 def test_rekordbox_self_check_passes_here():
+    pytest.importorskip("pyrekordbox")  # the optional 'rekordbox' extra
+    pytest.importorskip("sqlcipher3")
     from djmidi.library import rekordbox_master
 
     assert rekordbox_master.self_check() is None
