@@ -26,13 +26,14 @@ _LOGGER = logging.getLogger(__name__)
 
 OK, TODO, BLOCKING = "ok", "todo", "blocking"
 # Actions the window offers; MainWindow opens the matching tool.
-LEARN, CHECK, LEDS, SCENE, MACROS, IAC = (
+LEARN, CHECK, LEDS, SCENE, MACROS, IAC, SOUNDS = (
     "learn",
     "check",
     "leds",
     "scene",
     "macros",
     "iac",
+    "sounds",
 )
 MOVE_TRIGGER = "move_trigger"  # params: macro, channel, note, port, pad
 
@@ -56,6 +57,10 @@ _TEXTS = {
     "no_scene": QT_TRANSLATE_NOOP(
         "StartupCheck",
         "No light scene yet: design how it should light up when the set starts.",
+    ),
+    "sounds": QT_TRANSLATE_NOOP(
+        "StartupCheck",
+        "No DJ software is running: put your own sounds on its pads. The app plays them and lights the pads.",
     ),
     "ready": QT_TRANSLATE_NOOP(
         "StartupCheck", "Ready: checked, lights probed and a scene saved."
@@ -200,8 +205,13 @@ def check_startup(
     has_captures: Callable[[str], bool] = lambda _controller: False,
     has_leds: Callable[[str], bool] = lambda _controller: False,
     serato_files: Sequence[Path] = (),
+    without_software: bool = False,
+    has_pads: Callable[[str], bool] = lambda _controller: True,
+    has_sounds: Callable[[str], bool] = lambda _controller: False,
 ) -> StartupReport:
-    """`macros` are `midi_macros.MidiMacro`s (`name`, `output_port` and
+    """`without_software`: no DJ program is running, so a controller's pads can play the DJ's own
+    sounds (`has_pads`: the controller has pads; `has_sounds`: some already carry one).
+    `macros` are `midi_macros.MidiMacro`s (`name`, `output_port` and
     `triggers` are read); `sync_controllers` the controllers with a stored
     sync set; `serato_files` the DJ's Serato MIDI mapping files (only those
     whose name names a trigger's controller are read)."""
@@ -258,6 +268,10 @@ def check_startup(
                 StartupItem(
                     f"ready:{controller}", controller, OK, "ready", None, controller
                 )
+            )
+        if without_software and has_pads(controller) and not has_sounds(controller):
+            report.items.append(
+                StartupItem(f"sounds:{controller}", controller, TODO, "sounds", SOUNDS, controller)
             )
     if not seen:
         report.items.append(

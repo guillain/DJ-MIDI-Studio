@@ -62,6 +62,7 @@ from djmidi import (
 )
 from djmidi.atelier.actions import lights_left_on
 from djmidi.atelier.captures import captures_file
+from djmidi.atelier.features import features_for
 from djmidi.atelier.led_data import led_file
 from djmidi.catalog.library import (
     connected_library_profiles,
@@ -502,6 +503,18 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self.surface_designer = SurfaceDesigner()
         self.surface_designer.listen = self._ensure_learn_listening
         self.surface_designer.light_pad = self.pad_lighter.light
+        # Sounds put on pads (sampler.py): played by the app, on the output chosen in Preferences.
+        from djmidi.gui.sampler_output import SamplerOutput
+
+        self.sampler_output = SamplerOutput(parent=self)
+        self.sampler_output.set_device(self.preferences.sampler_output)
+        self._pad_sound_map = None  # read again from the surfaces when they change
+        self._lit_sound_pads = {}  # feature id -> Feature of the pads lit for their sound
+        self._pad_light_timer = QTimer(self)
+        self._pad_light_timer.setSingleShot(True)
+        self._pad_light_timer.setInterval(400)
+        self._pad_light_timer.timeout.connect(self.light_sound_pads)
+        self.surface_designer.surfaceChanged.connect(self._on_pad_sounds_changed)
         self.surface_designer.coloursRequested.connect(lambda name: self.open_colour_chart(name or None))
         self.surface_designer.playTogetherRequested.connect(self._on_play_surface_together)
         self._tab_indexes["designer"] = self.left_tabs.add_page(
@@ -1152,6 +1165,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         # Sync-on-plug-in (issue #183): started by _start_controller_sync in
         # the real app only; _poll_plugged_controllers stays callable by tests.
         self._plug_in_tracker = PlugInSyncTracker()
+        self._pad_light_tracker = PlugInSyncTracker()  # a controller plugged in: its sound pads are lit again
         self._plug_in_timer = QTimer(self)
         self._plug_in_timer.setInterval(_PLUG_IN_POLL_MS)
         self._plug_in_timer.timeout.connect(self._poll_plugged_controllers)
@@ -1560,7 +1574,14 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             has_captures=lambda controller: captures_file(controller, controllers_dir).exists(),
             has_leds=lambda controller: led_file(controller, controllers_dir).exists(),
             serato_files=self._serato_mapping_files(),
+            without_software=self._layout_settings() is not None
+            and not any(program.running for program in self._find_dj_software()),
+            has_pads=lambda controller: any(f.kind == "pad" and f.led for f in features_for(controller)),
+            has_sounds=self._controller_has_pad_sounds,
         )
+
+    def _controller_has_pad_sounds(self, controller: str) -> bool:
+        return controller in self.sound_pad_controllers()
 
     def _serato_mapping_files(self) -> list[Path]:
         """The DJ's Serato MIDI mapping files (read-only); none in tests,
@@ -1751,6 +1772,10 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             if item.controller:
                 self.atelier_view.controller_combo.setCurrentText(item.controller)
             self.left_tabs.setCurrentIndex(self._tab_indexes["atelier"])
+        elif item.action == startup_check.SOUNDS:
+            if item.controller:
+                self.surface_designer.open_for_controller(item.controller)
+            self.left_tabs.setCurrentIndex(self._tab_indexes["designer"])
         elif item.action == startup_check.MACROS:
             self._on_manage_macros()
         elif item.action == startup_check.MOVE_TRIGGER:
@@ -1961,6 +1986,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             if application is not None:
                 apply_theme(application, self.preferences.theme)
             self._apply_plugin_preferences()
+            self.sampler_output.set_device(self.preferences.sampler_output)
             self.apply_expert_mode()
             self._on_controller_applied(self.introduction_view._controller_combo.currentText())
             self.midi_routing_view.set_routing_enabled(self.preferences.routing_enabled)
@@ -2039,34 +2065,49 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self.statusBar().showMessage(summarize_results(results, _sync_translate), 10_000)
         return results
 
+    def _on_pad_sounds_changed(self) -> None:
+        self._pad_sound_map = None
+        if self._layout_settings() is not None:  # real app only: tests never send MIDI
+            self._pad_light_timer.start()  # one relight once the edits settle
+
     def _start_controller_sync(self) -> None:
         """Launch-time entry point (real app only): the Sync at launch, if
         enabled, then watching for controllers being plugged in."""
         if self.preferences.auto_sync_on_startup:
             self._sync_at_startup()
+        self.light_sound_pads()  # after the sync: a pad with a sound keeps its light
         self._update_plug_in_watch()
 
     def _update_plug_in_watch(self) -> None:
         """Starts or stops the plug-in poll to match the preference. Starting
         it seeds the tracker with what's connected now (without sending), so
         only controllers plugged in from then on are synced."""
-        if not self.preferences.auto_sync_on_plug_in:
+        if not self.preferences.auto_sync_on_plug_in and not self.sound_pad_controllers():
             self._plug_in_timer.stop()
             self._plug_in_tracker.reset()
+            self._pad_light_tracker.reset()
             return
         if self._plug_in_timer.isActive():
             return
         if not self._plug_in_tracker.seeded:
             self._plug_in_tracker.seed(list_output_ports())
+        if not self._pad_light_tracker.seeded:
+            self._pad_light_tracker.seed(list_output_ports())
         self._plug_in_timer.start()
 
     def _poll_plugged_controllers(self) -> list[SyncResult]:
         """Sends a sync set once to each controller whose port just appeared."""
         ports = list_output_ports()
-        due = self._plug_in_tracker.due(self._aim_sync_sets(self.preferences.active_sync_sets(), ports), ports)
+        sound_controllers = self.sound_pad_controllers()
+        appeared = self._pad_light_tracker.due([ControllerSyncSet(name) for name in sorted(sound_controllers)], ports)
+        due = []
+        if self.preferences.auto_sync_on_plug_in:
+            due = self._plug_in_tracker.due(self._aim_sync_sets(self.preferences.active_sync_sets(), ports), ports)
+        results = run_sync(due, ports) if due else []
+        if appeared:  # after its sync set: a pad with a sound keeps its light
+            self.light_sound_pads({sync_set.controller for sync_set in appeared})
         if not due:
             return []
-        results = run_sync(due, ports)
         self.statusBar().showMessage(self.tr("Plugged in -- ") + summarize_results(results, _sync_translate), 10_000)
         return results
 
@@ -3040,6 +3081,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
 
     def closeEvent(self, event) -> None:
         _log_close_request(event)
+        self.sampler_output.close()
         if self._record_button.isChecked():
             reply = QMessageBox.question(
                 self,

@@ -11,6 +11,7 @@
 - [Draw the surface](#draw-the-surface)
 - [Give each control a function](#give-each-control-a-function)
 - [MIDI messages and conflicts](#midi-messages-and-conflicts)
+- [Sounds on pads](#sounds-on-pads)
 - [Zoom and full screen](#zoom-and-full-screen)
 - [Use your real controller](#use-your-real-controller)
 - [Start from my live set](#start-from-my-live-set)
@@ -118,6 +119,39 @@ channel: the DJ software couldn't tell them apart.
 
 The line under the surface says what is left: conflicts, controls without a
 function on deck 1, or that the surface is complete.
+
+## Sounds on pads
+
+Put your own sounds (a sample, a stem, a jingle) on the pads of a surface, and
+the app plays them when you press those pads on your controller. It plays them
+itself, on the sound card you choose: nothing is sent to your DJ software.
+
+- **Drop a sound file** (WAV, MP3, FLAC, AIFF, M4A, OGG…) on a pad of the
+  surface: the pad shows `♪` and the file's name. Dropped on a free cell, it
+  makes a new pad for it. Your file is only read, never changed or moved.
+- **Sound** in the settings of the selected pad shows the file; **Choose a
+  sound…** picks another one and **Remove** takes it off.
+- **Plays** chooses what a press does: **Once** (to the end; pressing again
+  starts it over), **Loop** (a press starts it, the next one stops it) or
+  **While held** (it stops when you let go). **Volume** sets how loud that pad
+  plays.
+- It plays whenever the app is open, the Designer on screen or not, as long as
+  the controller's presses reach the app (the Live Monitor listens to your
+  controller).
+- In **⚙ Preferences → Pad sounds**, **Play on** chooses the sound card
+  (headphones, a mixer channel, speakers; by default the computer's output), and
+  **Test the sound** plays a beep there. The card is only opened at the first
+  press, and let go after a few seconds of silence.
+
+- **The pad lights up on your controller** when it has a sound, so you see
+  which pads play without any DJ software running. It uses the colour you
+  picked for the pad, else the pad's usual light. This works for controllers
+  whose lights are known to the app, and the lights come back when you plug the
+  controller in again. A pad that has no light data stays dark: the app never
+  guesses one.
+
+A pad whose file has moved says so in the status bar when you press it. Faders,
+knobs and wheels take no sound.
 
 ## Zoom and full screen
 

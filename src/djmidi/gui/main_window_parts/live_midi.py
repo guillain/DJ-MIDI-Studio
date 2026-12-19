@@ -5,6 +5,8 @@ A mixin of `djmidi.gui.main_window.MainWindow` (issue #429); its strings keep th
 
 from __future__ import annotations
 
+from PySide6.QtCore import QCoreApplication
+
 from djmidi import (
     catalog,
 )
@@ -44,11 +46,73 @@ class LiveMidiMixin:
         self.live_monitor_view.ensure_monitoring_started()
         return self.live_monitor_view.is_running
 
+    def _pad_sound_map_now(self):
+        """The pads that carry a sound, read from the Designer's surfaces when they changed."""
+        from djmidi import pad_sounds
+
+        if self._pad_sound_map is None:
+            self._pad_sound_map = pad_sounds.build(str(self.surface_designer.directory()))
+            if self._pad_sound_map:
+                self.sampler_output.sampler.preload(self._pad_sound_map.sounds())
+        return self._pad_sound_map
+
+    def light_sound_pads(self, controllers: set[str] | None = None) -> int:
+        """Light the real pads that carry a sound (and put out the ones whose sound was removed), so
+        a controller used without DJ software still shows which pads play. ``controllers`` limits it
+        to those just plugged in. Returns how many pads were lit."""
+        from djmidi.gui.colour_names import light_colour
+
+        lights = [
+            light
+            for light in self._pad_sound_map_now().lights()
+            if controllers is None or light.feature.controller in controllers
+        ]
+        ids = {light.feature.id for light in lights}
+        for light in lights:
+            self.pad_lighter.light(light.feature, light.value, light_colour(light.colour or None))
+        for feature_id, feature in list(self._lit_sound_pads.items()):
+            if feature_id not in ids and (controllers is None or feature.controller in controllers):
+                self.pad_lighter.light(feature, feature.led.off_value, None)
+                del self._lit_sound_pads[feature_id]
+        self._lit_sound_pads.update({light.feature.id: light.feature for light in lights})
+        return len(lights)
+
+    def sound_pad_controllers(self) -> set[str]:
+        return {light.feature.controller for light in self._pad_sound_map_now().lights()}
+
+    def _play_pad_sounds(self, event: MidiEvent) -> None:
+        """A press on a pad that has a sound in the Designer plays it (a release stops a "while held" one)."""
+        from djmidi import pad_sounds
+        from djmidi.atelier.describe import controller_for_port
+
+        if event.direction != "in" or not event.channel or event.event_type not in ("Note On", "Note Off", "Control Change"):
+            return
+        if not self._pad_sound_map_now():
+            return
+        try:
+            channel, number, value = int(event.channel), int(event.data1), int(event.data2)
+        except ValueError:
+            return
+        what = pad_sounds.gesture(event.event_type, value)
+        if what is None:
+            return
+        for entry in self._pad_sound_map.match(event.event_type, channel, number, controller_for_port(event.port)):
+            key = entry.key
+            if what == pad_sounds.PRESS:
+                problem = self.sampler_output.press(key, entry.sound)
+                if problem:
+                    self.statusBar().showMessage(
+                        QCoreApplication.translate("MainWindow", "Pad sound not played: {problem}").format(problem=problem), 8000
+                    )
+            else:
+                self.sampler_output.release(key, entry.sound)
+
     def _on_live_midi_event(self, event: MidiEvent) -> None:
         if event.direction == "in" and event.port in self._record_shared_ports:
             self._record_events.append(event)
         if (dashboard := getattr(self, "_live_dashboard", None)) is not None:
             dashboard.feed_event(event)  # a controller heard (never consumed)
+        self._play_pad_sounds(event)  # the sound files put on pads (never consumed)
         # An active MIDI Learn consumes the press it learns; the layouts still
         # react to it below like any other live hit. Otherwise a press bound
         # to a macro (issue #252) plays it -- never while the macro editor is

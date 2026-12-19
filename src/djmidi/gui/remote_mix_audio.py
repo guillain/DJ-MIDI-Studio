@@ -124,6 +124,10 @@ class QtAudioBackend:
         return [] if self.unavailable else [d.description() for d in self._devices("out")]
 
     def _device(self, kind: str, name: str):
+        if kind == "out" and not name:  # "" = the computer's default output (pad sounds)
+            from PySide6.QtMultimedia import QMediaDevices
+
+            return QMediaDevices.defaultAudioOutput()
         for device in self._devices(kind):
             if device.description() == name:
                 if not device.isFormatSupported(self._format):
