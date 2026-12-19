@@ -27,7 +27,7 @@ sounds in *Designer*: press the button on the line.
 |---|---|---|
 | **Buttons** | whether every button was checked on your unit | **Check it**: the guided check ([guide](profile-check.md)) |
 | **Lights** | whether its lights are found, and the scene that lights it | **Find its lights**, **Create a scene** or **Open its lights**: the Studio ([guide](atelier.md)) |
-| **Pads and sounds** | how many of your own sounds sit on its pads | **Put sounds on its pads** or **Open its pads**: the Designer ([guide](surface-designer.md#sounds-on-pads)) |
+| **Pads and sounds** | how many of your own sounds sit on its pads, and how many pads light up when pressed | **Put sounds on its pads** or **Open its pads**: the Designer ([guide](surface-designer.md#sounds-on-pads)) |
 | **DJ software** | the mapping file named after it (Serato) | **See the mapping** or **Open a mapping** |
 
 A green ✓ is done, an amber ● is worth doing, a grey ○ is optional (sounds and a
