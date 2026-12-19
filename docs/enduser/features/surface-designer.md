@@ -151,7 +151,19 @@ itself, on the sound card you choose: nothing is sent to your DJ software.
   guesses one.
 
 A pad whose file has moved says so in the status bar when you press it. Faders,
-knobs and wheels take no sound.
+knobs and wheels take no sound, but a knob or a fader can turn them:
+
+- **Click a knob or a fader**: **Turns** chooses what it does to the sounds,
+  **Volume** or **Filter**. **Of** chooses **Every sound** of the surface or one
+  pad.
+- **Filter** works like a DJ mixer's: in the middle everything goes through,
+  to the left it keeps the lows (a low-pass), to the right the highs (a
+  high-pass).
+- It acts at once on the sounds that are playing, and the next press of a pad
+  keeps where the knob is. Turning it never plays a sound.
+- Renaming a pad keeps the knobs that turn it. For the filter, a knob for one pad
+  wins over one for every sound; the volumes combine (a pad
+  at half under every sound at half plays at a quarter).
 
 ## Zoom and full screen
 
