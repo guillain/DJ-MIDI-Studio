@@ -241,7 +241,10 @@ it says about how you play. Nothing is changed. Once you stop a recording,
 Above the tabs, ⚠ lines list what deserves a look after the set: a machine
 whose MIDI port went away while you played (with the reason macOS gave, such
 as *hardware connection lost*), USB devices macOS lost together (a hub and
-what hangs on it make one line), and a clock off the others' tempo. The
+what hangs on it make one line), and a clock off the others' tempo. Inputs
+lost together also make one line; a port back within a second (macOS
+refreshing its MIDI list) isn't listed, and a loss in the last minute says it
+is most likely you switching the machines off. The
 written analysis of a dataset starts with the same list, under **To check**.
 
 | Tab | What it shows |
