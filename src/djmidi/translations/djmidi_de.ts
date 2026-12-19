@@ -5249,6 +5249,10 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>{minutes} min · {events} MIDI-Ereignis(se) · {presses} Tastendruck/-drücke</translation>
     </message>
     <message>
+        <source>Notes played by instruments, not counted as presses: {inputs}</source>
+        <translation>Von Instrumenten gespielte Noten, nicht als Tastendrücke gezählt: {inputs}</translation>
+    </message>
+    <message>
         <source>Sync scene: {scene}</source>
         <translation>Sync-Szene: {scene}</translation>
     </message>
@@ -13247,6 +13251,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>{count} track(s)</source>
         <translation>{count} Titel</translation>
+    </message>
+    <message>
+        <source>Notes played by instruments, not counted as presses: {inputs}</source>
+        <translation>Von Instrumenten gespielte Noten, nicht als Tastendrücke gezählt: {inputs}</translation>
     </message>
     <message>
         <source>At (min)</source>

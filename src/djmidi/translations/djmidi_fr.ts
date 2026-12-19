@@ -5249,6 +5249,10 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>{minutes} min · {events} événement(s) MIDI · {presses} appui(s) sur des boutons</translation>
     </message>
     <message>
+        <source>Notes played by instruments, not counted as presses: {inputs}</source>
+        <translation>Notes jouées par les instruments, non comptées comme appuis : {inputs}</translation>
+    </message>
+    <message>
         <source>Sync scene: {scene}</source>
         <translation>Scène de synchronisation : {scene}</translation>
     </message>
@@ -13247,6 +13251,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>{count} track(s)</source>
         <translation>{count} morceau(x)</translation>
+    </message>
+    <message>
+        <source>Notes played by instruments, not counted as presses: {inputs}</source>
+        <translation>Notes jouées par les instruments, non comptées comme appuis : {inputs}</translation>
     </message>
     <message>
         <source>At (min)</source>

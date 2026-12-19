@@ -45,13 +45,14 @@ class TrackPlay:
     artist: str = ""
     deck: int | None = None
 NOTE, CC, BEND = "note", "cc", "bend"
+CLOCK = "clock"  # MIDI Clock: only the first tick of each input is kept, to tell the instruments
 
 
 @dataclass(frozen=True)
 class SetEvent:
     t: float
     port: str
-    kind: str  # NOTE (a press: velocity > 0), CC or BEND; releases are dropped
+    kind: str  # NOTE (a press: velocity > 0), CC, BEND or CLOCK; releases are dropped
     channel: int
     number: int
     value: int
@@ -79,6 +80,9 @@ class SetAnalysis:
     start_t: float = 0.0  # time of the first event
     tracks: list[tuple[TrackPlay, int]] = field(default_factory=list)  # each track and the presses while it was the newest
     tracks_source: str | None = None
+    # Inputs that sent MIDI Clock and are no known controller (a sequencer, a drum machine):
+    # their notes are music played, not presses -- notes per input.
+    instruments: Counter = field(default_factory=Counter)
 
 
 def _event_from_row(row: dict) -> SetEvent | None:
@@ -88,6 +92,8 @@ def _event_from_row(row: dict) -> SetEvent | None:
         t = float(row["t"])
         port = str(row.get("port", row.get("p", "")))
         raw = row.get("bytes", row.get("b"))  # standalone recorders: raw MIDI bytes
+        if row.get("type") == "clock" or (raw is not None and list(raw)[:1] == [0xF8]):
+            return SetEvent(t, port, CLOCK, 0, 0, 0) if row.get("dir", "in") == "in" else None
         if raw is not None:
             if row.get("dir", "in") != "in":
                 return None
@@ -109,7 +115,18 @@ def _event_from_row(row: dict) -> SetEvent | None:
 
 
 def load_set(path: str | Path) -> list[SetEvent]:
-    return [event for row in read_recording(Path(path)) if (event := _event_from_row(row)) is not None]
+    events: list[SetEvent] = []
+    clocked: set[str] = set()
+    for row in read_recording(Path(path)):
+        event = _event_from_row(row)
+        if event is None:
+            continue
+        if event.kind == CLOCK:
+            if event.port in clocked:
+                continue  # the first tick says it is an instrument; thousands more say nothing
+            clocked.add(event.port)
+        events.append(event)
+    return events
 
 
 def _controller(port: str) -> str | None:
@@ -137,18 +154,20 @@ class _Namer:
         if key.port not in self._controllers:
             self._controllers[key.port] = _controller(key.port)
         controller = self._controllers[key.port]
+        if controller is None:
+            # Another controller's name for the same message would be a guess (an instrument's notes
+            # read as "SLIP LOOP", 2026-12-18): only the input's own controller names it.
+            return f"{'Note' if key.kind == NOTE else 'CC'} {key.number} · ch {key.channel}"
         event_type = "Note On" if key.kind == NOTE else "Control Change"
         if key.kind == CC:
             jogs = [cell for cell in jog_cell_keys_for_event(str(key.channel), event_type, str(key.number))
-                    if controller is None or cell[0] == controller]
+                    if cell[0] == controller]
             if jogs:
                 return f"{jogs[0][1]} · {jogs[0][2]} · ch {key.channel}"
             named = continuous_name(controller, key.channel, key.number)
             if named is not None:
                 return f"{named[0]} · {named[1]} · ch {key.channel}"
-        hits = catalog.lookup(str(key.channel), event_type, str(key.number))
-        if controller is not None:
-            hits = [hit for hit in hits if hit.controller == controller]
+        hits = [hit for hit in catalog.lookup(str(key.channel), event_type, str(key.number)) if hit.controller == controller]
         if hits:
             # The channel tells the decks apart (deck 1 and 2's CUE share a note).
             return f"{hits[0].section} · {hits[0].name} · ch {key.channel}"
@@ -216,6 +235,8 @@ def analyse(events: Iterable[SetEvent], limit: int = 50, tracks: list[TrackPlay]
     namer = _Namer()
     start = events[0].t
     result.duration_s = events[-1].t - start
+    instruments = {event.port for event in events if event.kind == CLOCK and _controller(event.port) is None}
+    events = [event for event in events if event.kind != CLOCK]
     result.events = len(events)
     buttons: Counter = Counter()
     continuous: Counter = Counter()
@@ -225,6 +246,10 @@ def analyse(events: Iterable[SetEvent], limit: int = 50, tracks: list[TrackPlay]
     for event in events:
         key = ControlKey(event.port, event.kind, event.channel, event.number)
         result.ports[event.port] += 1
+        if event.port in instruments:
+            if event.kind == NOTE:
+                result.instruments[event.port] += 1
+            continue
         if event.kind != NOTE:
             continuous[key] += 1
             continue
@@ -244,7 +269,7 @@ def analyse(events: Iterable[SetEvent], limit: int = 50, tracks: list[TrackPlay]
     result.activity = [activity.get(index, 0) for index in range(slices)]
     result.start_t = start
     plays = sorted(tracks or [], key=lambda play: play.t)
-    presses = [event.t for event in events if event.kind == NOTE]
+    presses = [event.t for event in events if event.kind == NOTE and event.port not in instruments]
     for index, play in enumerate(plays):
         until = plays[index + 1].t if index + 1 < len(plays) else float("inf")
         result.tracks.append((play, sum(1 for at in presses if play.t <= at < until)))
@@ -253,6 +278,7 @@ def analyse(events: Iterable[SetEvent], limit: int = 50, tracks: list[TrackPlay]
 
 __all__ = [
     "ACTIVITY_SLICE_S",
+    "CLOCK",
     "SEQUENCE_GAP_S",
     "TRACKS_FROM_HISTORY",
     "TRACKS_FROM_RECORDING",

@@ -5,7 +5,7 @@ import json
 import djmidi.gui.live_monitor as live_monitor_mod
 from djmidi.gui.live_monitor import LiveMonitorView
 from djmidi.gui.set_analysis_dialog import SetAnalysisDialog
-from djmidi.set_analysis import BEND, CC, NOTE, SetEvent, analyse, load_set
+from djmidi.set_analysis import BEND, CC, CLOCK, NOTE, SetEvent, analyse, load_set
 
 
 def _write(path, rows):
@@ -58,6 +58,26 @@ def test_quick_pairs_become_sequences_and_presses_fill_activity_slices():
     result = analyse(events)
     assert result.sequences[0] == ("DECK · CUE · ch 1 (XDJ-XZ (1))", "DECK · PLAY/PAUSE · ch 1 (XDJ-XZ (1))", 3)
     assert result.activity == [4, 3]
+
+
+def test_an_instrument_s_notes_are_music_not_presses_and_get_no_controller_s_name(tmp_path):
+    """The 2026-12-18 set: an ES-1 behind a MIDI4x4 sent 200,000 notes, read as "SLIP LOOP" presses."""
+    rows = [{"t": 0.5 + n / 100, "port": "MIDI4x4 Midi In 2", "dir": "in", "type": "clock", "b": [248]} for n in range(50)]
+    rows += [{"t": 1.0 + n, "port": "MIDI4x4 Midi In 2", "bytes": [0x91, 36, 100]} for n in range(5)]
+    rows += [{"t": 2.0, "port": "XDJ-XZ (1)", "bytes": [0x90, 1, 127]}]
+    rows.sort(key=lambda row: row["t"])
+    events = load_set(_write(tmp_path / "set.jsonl", rows))
+    assert sum(event.kind == CLOCK for event in events) == 1  # the first tick is enough
+    result = analyse(events)
+    assert result.presses == 1 and [name for _key, name, _count in result.buttons] == ["DECK · CUE · ch 1"]
+    assert result.instruments == {"MIDI4x4 Midi In 2": 5}
+    assert result.events == 6 and result.ports["MIDI4x4 Midi In 2"] == 5
+    # Without a clock it stays an input of its own, still never named after another controller.
+    unknown = analyse([SetEvent(0.0, "MIDI4x4 Midi In 2", NOTE, 2, 36, 100)])
+    assert unknown.buttons[0][1] == "Note 36 · ch 2"
+    dialog = SetAnalysisDialog(result, tmp_path / "set.jsonl")
+    assert "not counted as presses: MIDI4x4 Midi In 2 (5)" in dialog.summary_label.text()
+    dialog.close()
 
 
 def test_an_empty_set_analyses_to_nothing():

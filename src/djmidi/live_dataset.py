@@ -248,6 +248,7 @@ TRACKS_TITLE = QT_TRANSLATE_NOOP("LiveDataset", "Tracks")
 BUTTONS_TITLE = QT_TRANSLATE_NOOP("LiveDataset", "Most pressed buttons")
 SEQUENCES_TITLE = QT_TRANSLATE_NOOP("LiveDataset", "Sequences")
 SUMMARY = QT_TRANSLATE_NOOP("LiveDataset", "{minutes} min · {events} MIDI event(s) · {presses} button press(es)")
+INSTRUMENT_NOTES = QT_TRANSLATE_NOOP("LiveDataset", "Notes played by instruments, not counted as presses: {inputs}")
 SCENE_LINE = QT_TRANSLATE_NOOP("LiveDataset", "Sync scene: {scene}")
 MACHINE_HEADERS = (
     QT_TRANSLATE_NOOP("LiveDataset", "Machine"),
@@ -428,6 +429,11 @@ def report(
         lines.append(translate(SUMMARY).format(
             minutes=f"{analysis.duration_s / 60:.0f}", events=analysis.events, presses=analysis.presses
         ))
+        if analysis.instruments:
+            lines.append("")
+            lines.append(translate(INSTRUMENT_NOTES).format(
+                inputs=", ".join(f"{port} ({count})" for port, count in analysis.instruments.most_common())
+            ))
     if scene:
         lines.append("")
         lines.append(translate(SCENE_LINE).format(scene=scene))
