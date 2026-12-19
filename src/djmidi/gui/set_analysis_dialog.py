@@ -101,6 +101,10 @@ class SetAnalysisDialog(QDialog):
                 if analysis.tracks_source == TRACKS_FROM_HISTORY
                 else self.tr("{count} track(s)")
             ).format(count=len(analysis.tracks))
+        if analysis.instruments:
+            summary += "<br>" + self.tr("Notes played by instruments, not counted as presses: {inputs}").format(
+                inputs=", ".join(f"{port} ({count})" for port, count in analysis.instruments.most_common())
+            )
         ports = ", ".join(f"{port} ({count})" for port, count in analysis.ports.most_common())
         self.summary_label = QLabel(
             (f"<b>{path.name}</b><br>" if path is not None else "")
