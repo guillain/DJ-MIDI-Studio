@@ -225,6 +225,10 @@ CONTROL_GEOMETRY: dict[str, dict[str, ControlGeometry]] = {
         # jog wheel and the tempo fader still deserve a place in the overlay.
         "Jog wheel": ControlGeometry(0.0509, 0.3060, 0.2448, 0.4573, "circle", "#586b82"),
         "Tempo": ControlGeometry(0.3005, 0.6899, 0.0265, 0.2683, "rect", "#6fa8c9"),
+        # The two round buttons left of the centre screen, one for the whole unit (captured 2026-12-19),
+        # measured on reference.png (2000x1073): TIME MODE/AUTO CUE above, DECK QUANTIZE (red lamp) below.
+        "TIME MODE/AUTO CUE": ControlGeometry(0.3695, 0.2205, 0.0090, 0.0168, "circle", "#5f6b7a"),
+        "DECK QUANTIZE": ControlGeometry(0.3693, 0.2572, 0.0090, 0.0168, "circle", "#c0392b"),
         # Muted neutral: a modifier key, not a function. The small [SHIFT]
         # button below DIRECTION on the left tray -- added in v0.47.68 so the
         # Controller Emulator's SHIFT-held state has a marker to click here

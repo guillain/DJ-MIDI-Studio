@@ -571,7 +571,10 @@ class SurfaceCanvas(QWidget):
             text = function_text(function, self._tr) if function else control.name
             if control.sound is not None:
                 text = f"♪ {control.sound.name}"
-            painter.setPen(ink if function or control.sound is not None else QColor("#8b95a3"))
+            elif control.sound_knob is not None and control.turns_sounds:
+                job = translator("Surface")(model.KNOB_JOBS[control.sound_knob.job])
+                text = f"♪ {job}: {control.sound_knob.pad}" if control.sound_knob.pad else f"♪ {job}"
+            painter.setPen(ink if function or control.sound is not None or control.sound_knob is not None else QColor("#8b95a3"))
             font.setPointSizeF(8)
             painter.setFont(font)
             painter.drawText(
@@ -1120,6 +1123,19 @@ class SurfaceDesigner(QWidget):
         self.sound_volume.setToolTip(self.tr("How loud this pad plays"))
         self.sound_volume.sliderReleased.connect(self._set_sound_options)
         self.sound_volume.valueChanged.connect(lambda _value: None if self.sound_volume.isSliderDown() else self._set_sound_options())
+        # a knob or fader turning the pads' sounds (sampler.py): its job, and which pad
+        self.knob_job = QComboBox()
+        self.knob_job.addItem(self.tr("Nothing"), "")
+        for job, label in model.KNOB_JOBS.items():
+            self.knob_job.addItem(translator("Surface")(label), job)
+        self.knob_job.setToolTip(
+            self.tr("What this knob does to the pads' sounds. Filter: in the middle it lets everything through, "
+                    "to the left it keeps the lows, to the right the highs.")
+        )
+        self.knob_job.activated.connect(lambda _index: self._set_knob())
+        self.knob_pad = QComboBox()
+        self.knob_pad.setToolTip(self.tr("The pad whose sound this knob turns, or every sound of this surface"))
+        self.knob_pad.activated.connect(lambda _index: self._set_knob())
         self._fields: list[tuple[QLabel, QWidget]] = []
         for label, field in (
             (self.tr("Name"), self.control_name),
@@ -1137,6 +1153,8 @@ class SurfaceDesigner(QWidget):
             (self.tr("Sound"), self.sound_row),
             (self.tr("Plays"), self.sound_mode),
             (self.tr("Volume"), self.sound_volume),
+            (self.tr("Turns"), self.knob_job),
+            (self.tr("Of"), self.knob_pad),
             ("", self.duplicate_button),
             ("", self.delete_button),
         ):
@@ -1538,7 +1556,10 @@ class SurfaceDesigner(QWidget):
         else:
             surface = self.from_controller(controller)
         self.touch_label.setText(
-            self.tr("Drop a sound file on a pad of the {controller}: it plays it and lights up.").format(
+            self.tr(
+                "Drop a sound file on a pad of the {controller}: it plays it and lights up. "
+                "Then click a knob: it can turn their volume or a filter."
+            ).format(
                 controller=controller
             )
         )
@@ -1660,6 +1681,10 @@ class SurfaceDesigner(QWidget):
                 )
                 if field in (self.sound_mode, self.sound_volume):
                     visible = visible and control is not None and control.sound is not None
+                if field in (self.knob_job, self.knob_pad):
+                    visible = control is not None and control.turns_sounds
+                    if field is self.knob_pad:
+                        visible = visible and control.sound_knob is not None
                 if field in raw:
                     visible = visible and simple_mode.is_expert()
                 elif field is self.midi_summary:
@@ -1699,6 +1724,8 @@ class SurfaceDesigner(QWidget):
             if sound:
                 self.sound_mode.setCurrentIndex(max(0, self.sound_mode.findData(sound.mode)))
                 self.sound_volume.setValue(sound.volume)
+            if control.turns_sounds:
+                self._show_knob(control)
         finally:
             self._loading = False
 
@@ -1721,6 +1748,29 @@ class SurfaceDesigner(QWidget):
             control.sound = None
             self._on_changed()
 
+    def _show_knob(self, control: model.SurfaceControl) -> None:
+        knob = control.sound_knob
+        self.knob_job.setCurrentIndex(max(0, self.knob_job.findData(knob.job if knob else "")))
+        self.knob_pad.clear()
+        self.knob_pad.addItem(self.tr("Every sound"), "")
+        for pad in self.surface.controls:
+            if pad.sound is not None and pad.lit:
+                self.knob_pad.addItem(f"{pad.name} (♪ {pad.sound.name})", pad.name)
+        if knob is not None and knob.pad and self.knob_pad.findData(knob.pad) < 0:
+            self.knob_pad.addItem(self.tr("{pad} (no sound now)").format(pad=knob.pad), knob.pad)
+        self.knob_pad.setCurrentIndex(max(0, self.knob_pad.findData(knob.pad if knob else "")))
+
+    def _set_knob(self) -> None:
+        control = self._selected()
+        if control is None or not control.turns_sounds:
+            return
+        job = self.knob_job.currentData()
+        pad = self.knob_pad.currentData() or "" if control.sound_knob is not None else ""
+        knob = model.SoundKnob(job, pad) if job else None
+        if knob != control.sound_knob:
+            control.sound_knob = knob
+            self._on_changed()
+
     def _set_sound_options(self) -> None:
         control = self._selected()
         if control is None or control.sound is None:
@@ -1733,7 +1783,10 @@ class SurfaceDesigner(QWidget):
     def _set_name(self) -> None:
         control = self._selected()
         if control is not None and self.control_name.text().strip():
-            control.name = self.control_name.text().strip()
+            previous, control.name = control.name, self.control_name.text().strip()
+            for knob in self.surface.controls:  # the knobs turning this pad follow its new name
+                if knob.sound_knob is not None and knob.sound_knob.pad == previous and previous != control.name:
+                    knob.sound_knob = model.SoundKnob(knob.sound_knob.job, control.name)
             self._on_changed()
 
     def _set_function(self) -> None:

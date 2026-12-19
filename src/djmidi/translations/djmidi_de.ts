@@ -14911,6 +14911,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Touch-Strip</translation>
     </message>
     <message>
+        <source>Volume</source>
+        <translation>Lautstärke</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>Filter</translation>
+    </message>
+    <message>
         <source>{count} controls send the same message: the DJ software can&apos;t tell them apart</source>
         <translation>{count} Elemente senden dieselbe Nachricht: die DJ-Software kann sie nicht unterscheiden</translation>
     </message>
@@ -15206,6 +15214,18 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Wie laut dieses Pad spielt</translation>
     </message>
     <message>
+        <source>Nothing</source>
+        <translation>Nichts</translation>
+    </message>
+    <message>
+        <source>What this knob does to the pads&apos; sounds. Filter: in the middle it lets everything through, to the left it keeps the lows, to the right the highs.</source>
+        <translation>Was dieser Regler mit den Sounds der Pads macht. Filter: in der Mitte geht alles durch, links bleiben die Bässe, rechts die Höhen.</translation>
+    </message>
+    <message>
+        <source>The pad whose sound this knob turns, or every sound of this surface</source>
+        <translation>Das Pad, dessen Sound dieser Regler steuert, oder alle Sounds dieser Oberfläche</translation>
+    </message>
+    <message>
         <source>Name</source>
         <translation>Name</translation>
     </message>
@@ -15258,6 +15278,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Lautstärke</translation>
     </message>
     <message>
+        <source>Turns</source>
+        <translation>Regelt</translation>
+    </message>
+    <message>
+        <source>Of</source>
+        <translation>Von</translation>
+    </message>
+    <message>
         <source>Selected matrix</source>
         <translation>Ausgewählte Matrix</translation>
     </message>
@@ -15300,10 +15328,6 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Leave full screen</source>
         <translation>Vollbild verlassen</translation>
-    </message>
-    <message>
-        <source>Drop a sound file on a pad of the {controller}: it plays it and lights up.</source>
-        <translation>Ziehe eine Sounddatei auf ein Pad des {controller}: Es spielt sie ab und leuchtet auf.</translation>
     </message>
     <message>
         <source>{count} controls of the {controller} placed with the messages it sends. Now give each one its function.</source>
@@ -15482,6 +15506,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Warum</translation>
     </message>
     <message>
+        <source>Drop a sound file on a pad of the {controller}: it plays it and lights up. Then click a knob: it can turn their volume or a filter.</source>
+        <translation>Ziehen Sie eine Sounddatei auf ein Pad des {controller}: Es spielt sie und leuchtet. Klicken Sie dann auf einen Regler: Er kann ihre Lautstärke oder einen Filter regeln.</translation>
+    </message>
+    <message>
         <source>{machine} · live {date}</source>
         <translation>{machine} · Live {date}</translation>
     </message>
@@ -15500,6 +15528,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Hot cue </source>
         <translation>Hot Cue </translation>
+    </message>
+    <message>
+        <source>Every sound</source>
+        <translation>Alle Sounds</translation>
+    </message>
+    <message>
+        <source>{pad} (no sound now)</source>
+        <translation>{pad} (kein Sound mehr)</translation>
     </message>
     <message>
         <source>No MIDI input is open: plug in your controller, then try again.</source>
