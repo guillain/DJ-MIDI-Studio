@@ -114,6 +114,9 @@ Click a control: the **Selected control** panel shows its settings.
   app lights it whenever it is open, without any DJ software, on controllers
   whose lights it knows. In the Designer, a pad you press on your controller
   shows its colour when pressed on the surface too.
+- **Try it** (under the pad's settings) works like the pad itself: hold it
+  and the pad's sound plays and the real pad shows its colour when pressed,
+  as **On press** says, without touching the controller.
 
 ## MIDI messages and conflicts
 
