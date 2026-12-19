@@ -9,6 +9,7 @@
 ## Table of Contents
 
 - [What it does](#what-it-does)
+- [The controller you work on](#the-controller-you-work-on)
 - [Build a profile in five steps](#build-a-profile-in-five-steps)
 - [Start from a controller the app already knows](#start-from-a-controller-the-app-already-knows)
 - [Learn from the hardware](#learn-from-the-hardware)
@@ -37,6 +38,16 @@ mapping. To edit a mapping, use `File → Open Mapping…` and the
 [mapping editor](mapping-editor.md).
 
 ![Controller Setup with a learned DDJ-XP2 session](../../images/layout/controlleur-setup-ddj-xp2.png)
+
+## The controller you work on
+
+At the right of the **Controller** tabs, **Working on** names the controller
+every tab below uses: Images, Studio, Designer, Mapping and the Dashboard. A ●
+marks the ones that are plugged in, and the list starts with them. Pick one there
+once and all the tabs follow, so you no longer choose it again in each tab. With
+a single controller plugged in, it is chosen for you; one you pick yourself stays
+until you pick another. In the Designer, the surface already drawn for that
+controller opens (nothing is created for you).
 
 ## Build a profile in five steps
 
