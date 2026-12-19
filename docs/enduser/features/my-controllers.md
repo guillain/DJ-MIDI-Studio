@@ -41,6 +41,11 @@ card's button sets it for you; **Work on it** sets it without opening a tool. Th
 scene is the one at the top of the window: one scene for all your controllers, the
 Studio shows which controllers it covers.
 
+In **Simple mode** (the default) the Controller group shows **My controllers**,
+**Images** and **Mapping**; Setup, Studio and Designer open from the card
+buttons, and all of them stay as tabs in Expert mode. Hovering a tab tells in
+plain words what it is for.
+
 ## Related
 
 - [Controller Setup](controller-setup.md): the profile of a controller, and the **Working on** bar
