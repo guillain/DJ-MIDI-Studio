@@ -53,6 +53,7 @@ class MachineStart:
     first_tick_at: float | None = None
     sysex: dict[str, int] = field(default_factory=dict)  # first bytes, as hex → count
     gone_at: list[float] = field(default_factory=list)
+    back_at: list[float] = field(default_factory=list)  # appeared again after going away
 
     @property
     def order_key(self) -> tuple[float, float]:
@@ -83,6 +84,7 @@ class LiveDataset:
     machines: list[MachineStart] = field(default_factory=list)
     clocks: list[ClockRun] = field(default_factory=list)
     usb: list[tuple[float, UsbEvent]] = field(default_factory=list)  # (seconds from the start, event)
+    end: float | None = None  # when the recording stopped (None: unknown, or still recording)
 
     def reference_clock(self) -> ClockRun | None:
         """The clock heard the longest: the one the others are compared to."""
@@ -158,6 +160,8 @@ def read_dataset(path: str | Path) -> LiveDataset:
             continue
         if kind == "port_added" and event.get("port"):
             entry = machine(str(event["port"]))
+            if entry.gone_at and at - start >= entry.gone_at[-1]:
+                entry.back_at.append(at - start)
             entry.added_at = entry.added_at if entry.added_at is not None else at - start
         elif kind == "port_gone" and event.get("port"):
             machine(str(event["port"])).gone_at.append(at - start)
@@ -167,7 +171,9 @@ def read_dataset(path: str | Path) -> LiveDataset:
                 if port:
                     entry = machine(str(port))
                     entry.ready_at = entry.ready_at if entry.ready_at is not None else at - start
-    result = LiveDataset(start_t=start, machines=sorted(machines.values(), key=lambda m: (*m.order_key, m.port)))
+    result = LiveDataset(
+        start_t=start, machines=sorted(machines.values(), key=lambda m: (*m.order_key, m.port)), end=_duration(path)
+    )
     if wall_offset is not None:
         result.usb = [(event.wall - wall_offset - start, event) for event in read_usb_log(companion(path, SYSTEM_LOG_SUFFIX))]
         for entry in result.machines:
@@ -208,6 +214,15 @@ def clock_runs(port: str, times: Iterable[float]) -> list[ClockRun]:
     return runs
 
 
+def _duration(path: Path) -> float | None:
+    """Seconds from the recording's start to its stop, from the manifest (None: unknown, or still recording)."""
+    try:
+        manifest = json.loads(companion(path, MANIFEST_SUFFIX).read_text(encoding="utf-8"))
+        return float(manifest["stopped"]) - float(manifest["started"])
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
 def _clock(seconds: float | None) -> str:
     if seconds is None:
         return "—"
@@ -221,6 +236,11 @@ NO_CLOCK = QT_TRANSLATE_NOOP("LiveDataset", "No MIDI Clock heard.")
 OFF_TEMPO = QT_TRANSLATE_NOOP("LiveDataset", "⚠ {port} runs at {tempo} BPM, not at the tempo of {reference} ({aim} BPM).")
 PORT_LOST = QT_TRANSLATE_NOOP("LiveDataset", "⚠ {port} went away at {at}.")
 PORT_LOST_USB = QT_TRANSLATE_NOOP("LiveDataset", "⚠ {port} went away at {at} (macOS: {detail}).")
+PORTS_LOST = QT_TRANSLATE_NOOP("LiveDataset", "⚠ {count} MIDI inputs went away together at {at}: {ports}.")
+PORTS_LOST_USB = QT_TRANSLATE_NOOP(
+    "LiveDataset", "⚠ {count} MIDI inputs went away together at {at} (macOS: {detail}): {ports}."
+)
+AT_END = QT_TRANSLATE_NOOP("LiveDataset", "{warning} At the end of the set: probably the machines being switched off.")
 USB_LOST = QT_TRANSLATE_NOOP("LiveDataset", "⚠ macOS lost the USB device {device} at {at} ({detail}).")
 USB_LOST_MANY = QT_TRANSLATE_NOOP("LiveDataset", "⚠ macOS lost {count} USB devices at {at} ({detail}): {devices}.")
 WARNINGS_TITLE = QT_TRANSLATE_NOOP("LiveDataset", "To check")
@@ -298,6 +318,9 @@ def off_tempo_lines(dataset: LiveDataset, translate: Translate = lambda text: te
 
 USB_CASCADE_S = 2.0  # USB devices lost together (a hub and what hangs on it) make one line
 USB_MATCH_S = 2.0  # a USB device lost this close to a MIDI port going away is that port's machine
+BACK_S = 1.0  # a port back this fast was macOS refreshing its MIDI list (IAC buses too), not a machine lost
+PORTS_TOGETHER_S = 2.0  # MIDI inputs lost this close together make one line
+END_OF_SET_S = 60.0  # what goes away this close to the stop is the DJ switching off, most likely
 
 
 def lost_lines(dataset: LiveDataset, translate: Translate = lambda text: text) -> list[str]:
@@ -305,8 +328,11 @@ def lost_lines(dataset: LiveDataset, translate: Translate = lambda text: text) -
     (with the reason macOS gave, when its log was kept)."""
     found: list[tuple[float, str]] = []
     explained: set[int] = set()
+    losses: list[tuple[float, str, str]] = []  # (at, port, what macOS said)
     for machine in dataset.machines:
         for at in machine.gone_at:
+            if any(0 <= back - at <= BACK_S for back in machine.back_at):
+                continue  # back at once: nothing was lost
             match = next(
                 (
                     index
@@ -315,13 +341,32 @@ def lost_lines(dataset: LiveDataset, translate: Translate = lambda text: text) -
                 ),
                 None,
             )
-            if match is None:
-                found.append((at, translate(PORT_LOST).format(port=machine.port, at=_clock(at))))
-                continue
-            explained.add(match)
-            detail = dataset.usb[match][1].detail
-            text = PORT_LOST_USB if detail else PORT_LOST
-            found.append((at, translate(text).format(port=machine.port, at=_clock(at), detail=detail)))
+            if match is not None:
+                explained.add(match)
+            losses.append((at, machine.port, dataset.usb[match][1].detail if match is not None else ""))
+    losses.sort()
+    group: list[tuple[float, str, str]] = []
+
+    def close_group() -> None:
+        if not group:
+            return
+        at = group[0][0]
+        detail = next((item[2] for item in group if item[2]), "")
+        if len(group) == 1:
+            text = translate(PORT_LOST_USB if detail else PORT_LOST).format(port=group[0][1], at=_clock(at), detail=detail)
+        else:
+            ports = ", ".join(dict.fromkeys(item[1] for item in group))
+            text = translate(PORTS_LOST_USB if detail else PORTS_LOST).format(
+                count=len(group), at=_clock(at), detail=detail, ports=ports
+            )
+        found.append((at, text))
+        group.clear()
+
+    for loss in losses:
+        if group and loss[0] - group[-1][0] > PORTS_TOGETHER_S:
+            close_group()
+        group.append(loss)
+    close_group()
     cascade: list[UsbEvent] = []
     cascade_at = 0.0
 
@@ -349,6 +394,11 @@ def lost_lines(dataset: LiveDataset, translate: Translate = lambda text: text) -
             cascade_at = at
         cascade.append(event)
     close_cascade()
+    if dataset.end is not None:
+        found = [
+            (at, translate(AT_END).format(warning=text) if dataset.end - at <= END_OF_SET_S else text)
+            for at, text in found
+        ]
     return [text for _, text in sorted(found, key=lambda item: item[0])]
 
 

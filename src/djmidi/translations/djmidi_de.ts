@@ -5209,6 +5209,18 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>⚠ {port} ist um {at} verschwunden (macOS: {detail}).</translation>
     </message>
     <message>
+        <source>⚠ {count} MIDI inputs went away together at {at}: {ports}.</source>
+        <translation>⚠ {count} MIDI-Eingänge sind bei {at} gemeinsam verschwunden: {ports}.</translation>
+    </message>
+    <message>
+        <source>⚠ {count} MIDI inputs went away together at {at} (macOS: {detail}): {ports}.</source>
+        <translation>⚠ {count} MIDI-Eingänge sind bei {at} gemeinsam verschwunden (macOS: {detail}): {ports}.</translation>
+    </message>
+    <message>
+        <source>{warning} At the end of the set: probably the machines being switched off.</source>
+        <translation>{warning} Am Ende des Sets: wahrscheinlich wurden die Geräte ausgeschaltet.</translation>
+    </message>
+    <message>
         <source>⚠ macOS lost the USB device {device} at {at} ({detail}).</source>
         <translation>⚠ macOS hat das USB-Gerät {device} um {at} verloren ({detail}).</translation>
     </message>

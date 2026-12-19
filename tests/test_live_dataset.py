@@ -237,6 +237,38 @@ def test_machines_lost_during_the_set_are_flagged_first_with_the_reason_macos_ga
     dialog.close()
 
 
+def test_inputs_lost_together_make_one_line_and_quick_returns_or_the_end_of_the_set_are_said(tmp_path):
+    """The 2026-12-18 set: at the end every input went away at once, IAC buses back 0.05 s later."""
+    from djmidi.live_dataset import LiveDataset, MachineStart
+
+    dataset = LiveDataset(
+        machines=[
+            MachineStart("XDJ-XZ (1)", gone_at=[600.0]),
+            MachineStart("IAC Driver Bus 1", gone_at=[1000.0], back_at=[1000.05]),
+            MachineStart("DDJ-XP2", gone_at=[1000.0]),
+            MachineStart("CMD LC-1", gone_at=[1001.5]),
+        ],
+        end=1010.0,
+    )
+    assert live_dataset.lost_lines(dataset) == [
+        "⚠ XDJ-XZ (1) went away at 10:00.0.",
+        (
+            "⚠ 2 MIDI inputs went away together at 16:40.0: DDJ-XP2, CMD LC-1."
+            " At the end of the set: probably the machines being switched off."
+        ),
+    ]
+
+    path = _recording(tmp_path)  # XDJ-XZ (1) goes away at 0:40
+    events = tmp_path / "live-20261216-130931.events.jsonl"
+    events.write_text(events.read_text() + json.dumps({"t": 140.3, "kind": "port_added", "port": "XDJ-XZ (1)"}) + "\n")
+    (tmp_path / "live-20261216-130931.manifest.json").write_text(
+        json.dumps({"started": 1100.0, "wall_offset": 1000.0, "stopped": 1190.0}), encoding="utf-8"
+    )
+    dataset = read_dataset(path)
+    assert dataset.end == 90.0
+    assert live_dataset.lost_lines(dataset) == []  # back 0.3 s later: macOS refreshing its list
+
+
 def test_a_machine_lost_while_recording_is_said_at_once_over_every_app(tmp_path, monkeypatch):
     from djmidi.gui import live_monitor as live_monitor_mod
     from djmidi.gui.main_window import MainWindow
