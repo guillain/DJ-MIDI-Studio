@@ -493,6 +493,30 @@ class MidiRoutingView(QWidget):
             self._routing_button.setToolTip("")
         self._refresh_clock_status()
 
+    def start_clock_at_launch(self) -> bool:
+        """Starts routing when MIDI Clock routes were saved (Preferences → Send the MIDI Clock to my machines at
+        launch). Quiet: a failure is logged and shown in the Clock status, never in a dialog at startup."""
+        if not self._routing_enabled or self._routing_session.running:
+            return self._routing_session.running
+        if not self._clocks and not self._link_followers:
+            _LOGGER.info("No MIDI Clock route saved: nothing to start at launch")
+            return False
+        try:
+            self._start_routing_session()
+        except Exception:
+            _LOGGER.exception("Cannot start the MIDI Clock at launch")
+            return False
+        _LOGGER.info("MIDI Clock routes started at launch")
+        return True
+
+    def _start_routing_session(self) -> None:
+        self._routing_session.set_virtual_output_ids({REMAP_PORT_NAME} if VIRTUAL_OUTPUTS_SUPPORTED else set())
+        self._routing_session.start()
+        self._routing_button.setText(self.tr("Stop routing"))
+        self._clock_routing_button.setText(self.tr("Stop routing"))
+        self._routing_timer.start()
+        self._refresh_clock_status()
+
     def _toggle_routing(self) -> None:
         if not self._routing_enabled:
             return
@@ -500,18 +524,11 @@ class MidiRoutingView(QWidget):
             self._stop_routing()
             return
         try:
-            self._routing_session.set_virtual_output_ids(
-                {REMAP_PORT_NAME} if VIRTUAL_OUTPUTS_SUPPORTED else set()
-            )
-            self._routing_session.start()
+            self._start_routing_session()
         except Exception as exc:
             _LOGGER.exception("Cannot start MIDI routing")
             QMessageBox.warning(self, self.tr("Cannot start MIDI routing"), str(exc))
             return
-        self._routing_button.setText(self.tr("Stop routing"))
-        self._clock_routing_button.setText(self.tr("Stop routing"))
-        self._routing_timer.start()
-        self._refresh_clock_status()
 
     def _stop_routing(self) -> None:
         self._routing_timer.stop()
