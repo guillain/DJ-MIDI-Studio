@@ -81,7 +81,7 @@ class LiveMidiMixin:
     def sound_pad_controllers(self) -> set[str]:
         return {light.feature.controller for light in self._pad_sound_map_now().lights()}
 
-    def _play_pad_sounds(self, event: MidiEvent) -> None:
+    def _play_pad_sounds(self, event: MidiEvent, controller: str | None = None) -> None:
         """A press on a pad that has a sound in the Designer plays it (a release stops a "while held" one);
         a knob given a job there turns the volume or the filter of the sounds."""
         from djmidi import pad_sounds, sampler
@@ -96,7 +96,7 @@ class LiveMidiMixin:
             channel, number, value = int(event.channel), int(event.data1), int(event.data2)
         except ValueError:
             return
-        port_controller = controller_for_port(event.port)
+        port_controller = controller or controller_for_port(event.port)  # `controller`: a Designer try
         for knob in self._pad_sound_map.knobs(event.event_type, channel, number, port_controller):
             if knob.job == surface_model.VOLUME:
                 self.sampler_output.sampler.set_level(knob.scope, sampler.knob_level(value))
@@ -118,6 +118,11 @@ class LiveMidiMixin:
             else:
                 self.sampler_output.release(key, entry.sound)
             self._light_pressed_pad(entry, what)
+
+    def try_pad_press(self, event_type: str, channel: int, number: int, value: int, controller: str | None) -> None:
+        """The Designer's Try it: a press of one of its pads, as if from the controller (sound and lights)."""
+        event = MidiEvent("in", str(channel), event_type, str(number), str(value), 0.0, "")
+        self._play_pad_sounds(event, controller)
 
     def _light_pressed_pad(self, entry, what: str) -> None:
         """The pad's colour when pressed (Designer), as its press mode says: once, until pressed again, while held."""

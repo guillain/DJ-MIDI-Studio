@@ -15249,6 +15249,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Le volume de ce pad</translation>
     </message>
     <message>
+        <source>Try it</source>
+        <translation>Essayer</translation>
+    </message>
+    <message>
+        <source>Hold it like the pad: plays its sound and shows its colour when pressed on your controller</source>
+        <translation>Maintenez-le comme le pad : joue son son et montre sa couleur à l&apos;appui sur votre contrôleur</translation>
+    </message>
+    <message>
         <source>Nothing</source>
         <translation>Rien</translation>
     </message>

@@ -208,3 +208,33 @@ def test_main_window_lights_a_pressed_pad_once_then_back_at_rest(monkeypatch):
     later[0][1]()
     assert sent[-1] == (feature.id, 5)
     window.close()
+
+
+def test_try_it_in_the_designer_plays_the_pad_and_lights_it_while_held(monkeypatch):
+    from djmidi.gui import main_window as main_window_module
+
+    window = main_window_module.MainWindow()
+    designer = window.surface_designer
+    surface, feature = _xp2_pad_surface(colour="#2a6fdb", light=5)
+    pad = surface.controls[0]
+    pad.sound = PadSound("kick.wav", sampler.HOLD)
+    pad.pressed_colour, pad.pressed_light = "#e0454a", 9
+    model.save(surface, designer.directory())
+    designer.reload(select=surface.name)
+    pad = designer.surface.controls[0]
+    designer.canvas.select(pad)
+    assert designer.try_button.isVisibleTo(designer)
+    sent, played = [], []
+    monkeypatch.setattr(window.pad_lighter, "light", lambda f, value, colour=None: sent.append((f.id, value)) or True)
+    monkeypatch.setattr(window.sampler_output, "press", lambda key, sound: played.append(("press", sound.path)) or None)
+    monkeypatch.setattr(window.sampler_output, "release", lambda key, sound: played.append(("release", sound.path)))
+    window._pad_sound_map = None
+    designer.try_button.pressed.emit()
+    designer.try_button.released.emit()
+    assert played == [("press", "kick.wav"), ("release", "kick.wav")]
+    assert sent == [(feature.id, 9), (feature.id, 5)]
+    pad.sound, pad.pressed_colour = None, ""
+    designer.canvas.select(None)
+    designer.canvas.select(pad)
+    assert not designer.try_button.isVisibleTo(designer)  # nothing to try
+    window.close()

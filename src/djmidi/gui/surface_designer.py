@@ -808,6 +808,9 @@ class SurfaceDesigner(QWidget):
         self.listen: Callable[[], bool] = lambda: False
         # Lights a control on the real controller and the virtual ones (MainWindow: gui/pad_light.PadLighter).
         self.light_pad: Callable[..., bool] = no_light
+        # Plays a press of a control as if it came from the controller (MainWindow: its pad sounds and lights):
+        # (event type, channel, number, value, controller or None).
+        self.try_press: Callable[[str, int, int, int, str | None], None] | None = None
 
         # top bar: which surface, layer, deck
         self.surface_combo = QComboBox()
@@ -1137,6 +1140,13 @@ class SurfaceDesigner(QWidget):
         self.sound_volume.setToolTip(self.tr("How loud this pad plays"))
         self.sound_volume.sliderReleased.connect(self._set_sound_options)
         self.sound_volume.valueChanged.connect(lambda _value: None if self.sound_volume.isSliderDown() else self._set_sound_options())
+        # hold it = press the pad: its sound and its colour when pressed, as its press mode says
+        self.try_button = QPushButton(self.tr("Try it"))
+        self.try_button.setToolTip(
+            self.tr("Hold it like the pad: plays its sound and shows its colour when pressed on your controller")
+        )
+        self.try_button.pressed.connect(lambda: self._try(True))
+        self.try_button.released.connect(lambda: self._try(False))
         # a knob or fader turning the pads' sounds (sampler.py): its job, and which pad
         self.knob_job = QComboBox()
         self.knob_job.addItem(self.tr("Nothing"), "")
@@ -1168,6 +1178,7 @@ class SurfaceDesigner(QWidget):
             (self.tr("Sound"), self.sound_row),
             (self.tr("On press"), self.sound_mode),
             (self.tr("Volume"), self.sound_volume),
+            ("", self.try_button),
             (self.tr("Turns"), self.knob_job),
             (self.tr("Of"), self.knob_pad),
             ("", self.duplicate_button),
@@ -1697,6 +1708,11 @@ class SurfaceDesigner(QWidget):
                 )
                 if field is self.sound_volume:
                     visible = visible and control is not None and control.sound is not None
+                if field is self.try_button:
+                    visible = (
+                        control is not None and control.lit and self.try_press is not None
+                        and (control.sound is not None or bool(control.pressed_colour))
+                    )
                 if field in (self.knob_job, self.knob_pad):
                     visible = control is not None and control.turns_sounds
                     if field is self.knob_pad:
@@ -1800,6 +1816,17 @@ class SurfaceDesigner(QWidget):
             changed = True
         if changed:
             self._on_changed()
+
+    def _try(self, down: bool) -> None:
+        """A press (down) or a release of the selected pad, as if from the controller."""
+        control = self._selected()
+        if control is None or self.try_press is None:
+            return
+        event_type, channel, number = control.message()
+        value = 127 if down else 0
+        self.try_press(event_type, channel, number, value, self.surface.controller or None)
+        if down:
+            self.canvas.flash(control)
 
     def _set_name(self) -> None:
         control = self._selected()

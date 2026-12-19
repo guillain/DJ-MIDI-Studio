@@ -15249,6 +15249,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Wie laut dieses Pad spielt</translation>
     </message>
     <message>
+        <source>Try it</source>
+        <translation>Ausprobieren</translation>
+    </message>
+    <message>
+        <source>Hold it like the pad: plays its sound and shows its colour when pressed on your controller</source>
+        <translation>Wie das Pad gedrückt halten: spielt seinen Sound und zeigt seine Farbe beim Drücken auf Ihrem Controller</translation>
+    </message>
+    <message>
         <source>Nothing</source>
         <translation>Nichts</translation>
     </message>
