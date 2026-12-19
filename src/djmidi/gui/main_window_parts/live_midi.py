@@ -5,7 +5,7 @@ A mixin of `djmidi.gui.main_window.MainWindow` (issue #429); its strings keep th
 
 from __future__ import annotations
 
-from PySide6.QtCore import QCoreApplication
+from PySide6.QtCore import QCoreApplication, QTimer
 
 from djmidi import (
     catalog,
@@ -106,7 +106,9 @@ class LiveMidiMixin:
             return
         for entry in self._pad_sound_map.match(event.event_type, channel, number, port_controller):
             key = entry.key
-            if what == pad_sounds.PRESS:
+            if entry.sound is None:
+                pass  # it only lights
+            elif what == pad_sounds.PRESS:
                 problem = self.sampler_output.press(key, entry.sound)
                 if problem:
                     self.statusBar().showMessage(
@@ -114,6 +116,45 @@ class LiveMidiMixin:
                     )
             else:
                 self.sampler_output.release(key, entry.sound)
+            self._light_pressed_pad(entry, what)
+
+    def _light_pressed_pad(self, entry, what: str) -> None:
+        """The pad's colour when pressed (Designer), as its press mode says: once, until pressed again, while held."""
+        from djmidi import pad_sounds, sampler
+
+        if getattr(self, "_press_lights", None) is None:
+            self._press_lights = pad_sounds.PressLights()
+            self._press_light_turn: dict[str, int] = {}
+        playing = sound_ms = None
+        if entry.sound is not None:
+            if entry.sound.mode == sampler.LOOP:
+                playing = self.sampler_output.sampler.playing(entry.key)
+            elif entry.sound.mode == sampler.ONE_SHOT:
+                try:
+                    sound_ms = int(len(self.sampler_output.sampler.data_for(entry.sound.path)) / sampler.RATE * 1000)
+                except sampler.SoundError:
+                    sound_ms = None
+        change = self._press_lights.change(entry, what, playing, sound_ms)
+        if change is None:
+            return
+        from djmidi.gui.colour_names import LIT
+
+        def shown(light) -> str | None:  # the emulators: its colour, amber when lit without one, None when off
+            return light.colour or (LIT if light.value != light.feature.led.off_value else None)
+
+        self.pad_lighter.light(change.feature, change.value, shown(change))
+        turn = self._press_light_turn.get(change.feature.id, 0) + 1
+        self._press_light_turn[change.feature.id] = turn
+        if change.back_after_ms:
+
+            def back() -> None:
+                if self._press_light_turn.get(change.feature.id) != turn:
+                    return  # pressed again meanwhile
+                rest = self._press_lights.rest(entry)
+                if rest is not None:
+                    self.pad_lighter.light(rest.feature, rest.value, shown(rest))
+
+            QTimer.singleShot(change.back_after_ms, back)
 
     def _on_live_midi_event(self, event: MidiEvent) -> None:
         if event.direction == "in" and event.port in self._record_shared_ports:

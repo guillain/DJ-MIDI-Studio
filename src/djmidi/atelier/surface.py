@@ -28,7 +28,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from djmidi.i18n import QT_TRANSLATE_NOOP, Translate, untranslated
-from djmidi.sampler import PadSound
+from djmidi.sampler import HOLD, MODES, PadSound
 
 FORMAT = "djmidi-surface/1"  # files without "panels" (one grid) still read
 SUFFIX = ".surface.json"
@@ -172,6 +172,18 @@ class Panel:
         )
 
 
+def _pressed_from_json(data: object) -> dict:
+    if not isinstance(data, dict):
+        return {}
+    light = data.get("light")
+    mode = data.get("mode")
+    return {
+        "pressed_colour": str(data.get("colour") or ""),
+        "pressed_light": light if isinstance(light, int) and not isinstance(light, bool) and 0 <= light <= 127 else None,
+        "press_mode": mode if mode in MODES else HOLD,
+    }
+
+
 @dataclass
 class SurfaceControl:
     kind: str
@@ -191,6 +203,15 @@ class SurfaceControl:
     light: int | None = None  # the LED value its named colour lights on the real pad
     sound: PadSound | None = None  # the file the app plays when this pad is pressed (sampler.py)
     sound_knob: SoundKnob | None = None  # a knob or fader turning the pads' sounds
+    # its light while pressed ("" = it keeps its colour), and how a press works (sampler.MODES): once, on until
+    # pressed again, or while held. With a sound, the sound's mode is the one used (one setting for both).
+    pressed_colour: str = ""
+    pressed_light: int | None = None
+    press_mode: str = HOLD
+
+    @property
+    def mode(self) -> str:
+        return self.sound.mode if self.sound is not None else self.press_mode
 
     def cells(self) -> set[tuple[int, int]]:
         return {(self.column + dx, self.row + dy) for dx in range(self.width) for dy in range(self.height)}
@@ -237,6 +258,11 @@ class SurfaceControl:
             **({"light": self.light} if self.light is not None else {}),
             **({"sound": self.sound.to_dict()} if self.sound is not None else {}),
             **({"sound_knob": self.sound_knob.to_dict()} if self.sound_knob is not None else {}),
+            **(
+                {"pressed": {"colour": self.pressed_colour, "light": self.pressed_light, "mode": self.press_mode}}
+                if self.pressed_colour or self.press_mode != HOLD
+                else {}
+            ),
         }
 
     @classmethod
@@ -259,6 +285,7 @@ class SurfaceControl:
             light=int(data["light"]) if isinstance(data.get("light"), int) and 0 <= data["light"] <= 127 else None,
             sound=PadSound.from_dict(data.get("sound")),
             sound_knob=SoundKnob.from_dict(data.get("sound_knob")),
+            **_pressed_from_json(data.get("pressed")),
         )
 
 

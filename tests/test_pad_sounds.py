@@ -130,3 +130,81 @@ def test_nothing_is_lit_on_a_hand_drawn_surface_or_for_a_pad_without_a_sound():
     plain, _feature = _xp2_pad_surface()
     plain.controls[0].sound = None
     assert pad_sounds.PadSoundMap([plain]).lights() == []
+
+
+# --- the colour when pressed: once, until pressed again, while held (2026-12-19) -------------------
+
+
+def _pressed_entry(mode, sound=None):
+    from djmidi import catalog
+
+    catalog.set_enabled_plugin_ids(None)
+    surface, feature = _xp2_pad_surface(colour="#2a6fdb", light=5)
+    pad = surface.controls[0]
+    pad.sound = sound
+    pad.pressed_colour, pad.pressed_light, pad.press_mode = "#e0454a", 9, mode
+    [entry] = pad_sounds.PadSoundMap([surface]).match(pad.event_type, pad.channel, pad.number, "DDJ-XP2")
+    return entry, feature
+
+
+def test_while_held_the_pad_shows_its_pressed_colour_then_its_colour_at_rest():
+    entry, feature = _pressed_entry(sampler.HOLD)
+    assert entry.sound is None  # no sound needed: it only lights
+    lights = pad_sounds.PressLights()
+    press = lights.change(entry, pad_sounds.PRESS)
+    assert (press.feature.id, press.value, press.colour, press.back_after_ms) == (feature.id, 9, "#e0454a", None)
+    release = lights.change(entry, pad_sounds.RELEASE)
+    assert (release.value, release.colour) == (5, "#2a6fdb")
+
+
+def test_until_pressed_again_the_pressed_colour_stays_and_once_it_flashes_or_lasts_the_sound():
+    entry, _feature = _pressed_entry(sampler.LOOP)
+    lights = pad_sounds.PressLights()
+    assert lights.change(entry, pad_sounds.PRESS).value == 9
+    assert lights.change(entry, pad_sounds.RELEASE) is None
+    assert lights.change(entry, pad_sounds.PRESS).value == 5  # pressed again: back at rest
+    looped, _feature = _pressed_entry(sampler.LOOP, PadSound("loop.wav", sampler.LOOP))
+    assert lights.change(looped, pad_sounds.PRESS, playing=False).value == 5  # follows its sound
+    once, _feature = _pressed_entry(sampler.ONE_SHOT)
+    assert lights.change(once, pad_sounds.PRESS).back_after_ms == pad_sounds.FLASH_MS
+    assert lights.change(once, pad_sounds.PRESS, sound_ms=1800).back_after_ms == 1800
+    assert lights.change(once, pad_sounds.RELEASE) is None
+    assert lights.rest(once).value == 5
+
+
+def test_the_pressed_colour_and_press_mode_are_saved_with_the_surface(tmp_path):
+    surface = model.Surface("Mine")
+    pad = surface.add("pad", 0, 0)
+    pad.pressed_colour, pad.pressed_light, pad.press_mode = "#e0454a", 9, sampler.LOOP
+    plain = surface.add("pad", 1, 0)
+    model.save(surface, tmp_path)
+    [loaded] = model.load_all(tmp_path)
+    again, still_plain = loaded.controls
+    assert (again.pressed_colour, again.pressed_light, again.press_mode) == ("#e0454a", 9, sampler.LOOP)
+    assert (still_plain.pressed_colour, still_plain.press_mode) == ("", sampler.HOLD)
+    assert "pressed" not in plain.to_json()
+    pad.sound = PadSound("kick.wav", sampler.ONE_SHOT)
+    assert pad.mode == sampler.ONE_SHOT  # with a sound, the sound's mode is the one
+
+
+def test_main_window_lights_a_pressed_pad_once_then_back_at_rest(monkeypatch):
+    from djmidi.gui import main_window as main_window_module
+    from djmidi.gui.main_window_parts import live_midi
+
+    window = main_window_module.MainWindow()
+    surface, feature = _xp2_pad_surface(colour="#2a6fdb", light=5)
+    pad = surface.controls[0]
+    pad.sound = None
+    pad.pressed_colour, pad.pressed_light, pad.press_mode = "#e0454a", 9, sampler.ONE_SHOT
+    model.save(surface, window.surface_designer.directory())
+    window._pad_sound_map = None
+    sent = []
+    monkeypatch.setattr(window.pad_lighter, "light", lambda f, value, colour=None: sent.append((f.id, value)) or True)
+    later = []
+    monkeypatch.setattr(live_midi.QTimer, "singleShot", lambda ms, callback: later.append((ms, callback)))
+    monkeypatch.setattr("djmidi.atelier.describe.controller_for_port", lambda port: "DDJ-XP2")
+    window._on_live_midi_event(MidiEvent("in", str(pad.channel), "Note On", str(pad.number), "127", 0.0, "DDJ-XP2"))
+    assert sent == [(feature.id, 9)] and later[0][0] == pad_sounds.FLASH_MS
+    later[0][1]()
+    assert sent[-1] == (feature.id, 5)
+    window.close()
