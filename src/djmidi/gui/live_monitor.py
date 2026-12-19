@@ -50,6 +50,7 @@ from djmidi.live_filter import BEND, CC, NOTES, LogFilter
 from djmidi.midi_export import write_midi_file
 from djmidi.midi_io import MidiEvent, MidiMonitor, list_input_ports
 from djmidi.model import MidiConfig
+from djmidi.pad_latency import FAST_POLL_MS, POLL_MS
 from djmidi.session_recorder import SessionRecorder, companion
 from djmidi.set_analysis import analyse, load_set, load_tracks
 from djmidi.validator import DeckConflict, TriggerKey, find_deck_conflicts
@@ -58,7 +59,7 @@ _MAX_ROWS = 500
 # How often a live set recording looks for newly plugged inputs.
 PORT_CHECK_MS = 500
 MACHINE_ALERT_MS = 20_000  # how long the big "disconnected" warning stays over every app
-_POLL_INTERVAL_MS = 30
+_POLL_INTERVAL_MS = POLL_MS
 # A read whose events take longer than this to handle is logged as a warning:
 # the GUI thread is busy that long (issue: freezes under MIDI bursts).
 SLOW_BATCH_MS = 250
@@ -430,6 +431,10 @@ class LiveMonitorView(QWidget):
         self._start_button.setText(self.tr("Start monitoring"))
         self._status_label.setText(self.tr("Stopped"))
         _LOGGER.info("Live Monitor stopped")
+
+    def set_fast_poll(self, fast: bool) -> None:
+        """Read MIDI more often while pads carry sounds: a press waits half a read interval on average."""
+        self._timer.setInterval(FAST_POLL_MS if fast else POLL_MS)
 
     def _poll(self) -> None:
         events = self._monitor.poll()

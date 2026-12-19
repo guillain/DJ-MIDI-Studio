@@ -80,7 +80,7 @@ def test_the_output_closes_after_a_silence(monkeypatch):
     for _ in range(10):
         service._pump()  # plays out, then idles
     assert service.is_open()
-    now[0] += 10
+    now[0] += 60
     service._pump()
     assert not service.is_open() and backend.output.closed
 

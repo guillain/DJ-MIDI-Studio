@@ -11019,6 +11019,21 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
 </context>
 <context>
+    <name>PadLatency</name>
+    <message>
+        <source>✓ About {typical} ms from your press to the sound inside the app ({worst} ms at worst). Your controller&apos;s cable and your sound card add a little.</source>
+        <translation>✓ Environ {typical} ms entre ton appui et le son, dans l’app ({worst} ms au pire). Le câble de ta manette et ta carte son en ajoutent un peu.</translation>
+    </message>
+    <message>
+        <source>About {typical} ms from your press to the sound inside the app ({worst} ms at worst): fine for pads, you may feel it on fast rolls.</source>
+        <translation>Environ {typical} ms entre ton appui et le son, dans l’app ({worst} ms au pire) : correct pour des pads, tu peux le sentir sur des rolls rapides.</translation>
+    </message>
+    <message>
+        <source>About {typical} ms from your press to the sound inside the app ({worst} ms at worst): you will feel it. Try another sound output, ideally the one of an audio interface.</source>
+        <translation>Environ {typical} ms entre ton appui et le son, dans l’app ({worst} ms au pire) : tu le sentiras. Essaie une autre sortie son, idéalement celle d’une interface audio.</translation>
+    </message>
+</context>
+<context>
     <name>PlaylistCompareDialog</name>
     <message>
         <source>Compare playlists</source>
@@ -11269,6 +11284,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Test the sound</source>
         <translation>Tester le son</translation>
+    </message>
+    <message>
+        <source>Measure the delay</source>
+        <translation>Mesurer le délai</translation>
+    </message>
+    <message>
+        <source>Times what the app adds between a pad press and its sound, on the chosen output.</source>
+        <translation>Mesure ce que l’app ajoute entre l’appui sur un pad et son son, sur la sortie choisie.</translation>
     </message>
     <message>
         <source>None — start with an empty draft</source>
