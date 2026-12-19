@@ -243,6 +243,9 @@ their own line, and never named after a controller's buttons.
 When a set mixes your DJ controllers with other machines, a **Parts of the
 set** line says, minute by minute, when the machines played alone and when you
 mixed over them (stray minutes join the longer stretch beside them).
+A track replaced on its deck within 30 seconds (loaded by mistake, or one of a
+few you tried) isn't counted as played: the summary says how many were left
+out, and their presses go to the track that played.
 
 Above the tabs, ⚠ lines list what deserves a look after the set: a machine
 whose MIDI port went away while you played (with the reason macOS gave, such
