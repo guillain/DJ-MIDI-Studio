@@ -15674,6 +15674,26 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <source>Made with DJ MIDI Studio · Designer</source>
         <translation>Erstellt mit DJ MIDI Studio · Designer</translation>
     </message>
+    <message>
+        <source>♪ {name} · {mode}</source>
+        <translation>♪ {name} · {mode}</translation>
+    </message>
+    <message>
+        <source>When pressed · {mode}</source>
+        <translation>Beim Drücken · {mode}</translation>
+    </message>
+    <message>
+        <source>Once</source>
+        <translation>Einmal</translation>
+    </message>
+    <message>
+        <source>Until pressed again</source>
+        <translation>Bis zum nächsten Drücken</translation>
+    </message>
+    <message>
+        <source>While held</source>
+        <translation>Solange gehalten</translation>
+    </message>
 </context>
 <context>
     <name>SurfaceTemplates</name>

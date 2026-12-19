@@ -318,6 +318,23 @@ def test_the_cheat_sheet_draws_each_matrix_and_spans():
     assert "colspan='2' rowspan='2'" in page and "<h3>Pads</h3>" in page and "<h3>Matrix 1</h3>" in page
 
 
+def test_the_cheat_sheet_says_what_a_pad_plays_and_its_colour_when_pressed():
+    from djmidi import sampler
+    from djmidi.atelier import surface_sheet
+
+    surface = model.Surface("Sounds only")
+    pad = surface.add("pad", 0, 0)
+    pad.sound = sampler.PadSound("/music/air horn.wav", sampler.LOOP)
+    button = surface.add("button", 1, 0)
+    button.pressed_colour = "#ff3b5c"
+    surface.add("pad", 2, 0)  # nothing on it
+    page = surface_sheet.to_html(surface)
+    assert "No function set yet" not in page  # sounds alone make a sheet worth printing
+    assert "♪ air horn · Until pressed again" in page
+    assert "background:#ff3b5c" in page and "When pressed · While held" in page
+    assert page.count("class='press'") == 2
+
+
 def test_templates_lay_out_whole_controllers_without_inventing_midi(tmp_path):
     from djmidi import function_names
     from djmidi.atelier import surface_templates as templates
