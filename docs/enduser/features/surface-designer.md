@@ -148,7 +148,12 @@ itself, on the sound card you choose: nothing is sent to your DJ software.
   controller).
 - In **⚙ Preferences → Pad sounds**, **Play on** chooses the sound card
   (headphones, a mixer channel, speakers; by default the computer's output), and
-  **Test the sound** plays a beep there. The card is only opened at the first
+  **Test the sound** plays a beep there, and **Measure the delay** says in
+  milliseconds what the app adds between a press and the sound (great under
+  20 ms, fine up to 40; a sound card of an audio interface does best). While a
+  pad carries a sound the app reads your controller more often, and the card
+  stays open through the pauses of a set so that the first press is as quick as
+  the next. The card is only opened at the first
   press, and let go after a few seconds of silence.
 
 - **The pad lights up on your controller** when it has a sound, so you see
