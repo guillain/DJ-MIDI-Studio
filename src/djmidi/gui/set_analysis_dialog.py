@@ -39,6 +39,7 @@ from djmidi.live_dataset import (
     LiveDataset,
     clock_row,
     machine_row,
+    parts_line,
     usb_row,
     warning_lines,
 )
@@ -101,6 +102,8 @@ class SetAnalysisDialog(QDialog):
                 if analysis.tracks_source == TRACKS_FROM_HISTORY
                 else self.tr("{count} track(s)")
             ).format(count=len(analysis.tracks))
+        if analysis.parts:
+            summary += "<br>" + html.escape(parts_line(analysis.parts, translator("LiveDataset")))
         if analysis.instruments:
             summary += "<br>" + self.tr("Notes played by instruments, not counted as presses: {inputs}").format(
                 inputs=", ".join(f"{port} ({count})" for port, count in analysis.instruments.most_common())

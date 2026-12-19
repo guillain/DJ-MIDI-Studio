@@ -5410,6 +5410,26 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Notes jouées par les instruments, non comptées comme appuis : {inputs}</translation>
     </message>
     <message>
+        <source>Parts of the set: {parts}</source>
+        <translation>Parties du set : {parts}</translation>
+    </message>
+    <message>
+        <source>{start}–{end} min {kind}</source>
+        <translation>{start}–{end} min {kind}</translation>
+    </message>
+    <message>
+        <source>DJ and machines together</source>
+        <translation>DJ et machines ensemble</translation>
+    </message>
+    <message>
+        <source>machines alone</source>
+        <translation>machines seules</translation>
+    </message>
+    <message>
+        <source>DJ alone</source>
+        <translation>DJ seul</translation>
+    </message>
+    <message>
         <source>Sync scene: {scene}</source>
         <translation>Scène de synchronisation : {scene}</translation>
     </message>

@@ -24,7 +24,13 @@ from djmidi.session_recorder import (
     read_recording,
     read_rows,
 )
-from djmidi.set_analysis import SetAnalysis
+from djmidi.set_analysis import (
+    PART_DJ,
+    PART_MACHINES,
+    PART_TOGETHER,
+    SetAnalysis,
+    SetPart,
+)
 from djmidi.system_usb_log import SYSTEM_LOG_SUFFIX, UsbEvent, matches_port
 from djmidi.system_usb_log import read as read_usb_log
 
@@ -249,6 +255,13 @@ BUTTONS_TITLE = QT_TRANSLATE_NOOP("LiveDataset", "Most pressed buttons")
 SEQUENCES_TITLE = QT_TRANSLATE_NOOP("LiveDataset", "Sequences")
 SUMMARY = QT_TRANSLATE_NOOP("LiveDataset", "{minutes} min · {events} MIDI event(s) · {presses} button press(es)")
 INSTRUMENT_NOTES = QT_TRANSLATE_NOOP("LiveDataset", "Notes played by instruments, not counted as presses: {inputs}")
+PARTS = QT_TRANSLATE_NOOP("LiveDataset", "Parts of the set: {parts}")
+PART = QT_TRANSLATE_NOOP("LiveDataset", "{start}–{end} min {kind}")
+PART_KINDS = {
+    PART_TOGETHER: QT_TRANSLATE_NOOP("LiveDataset", "DJ and machines together"),
+    PART_MACHINES: QT_TRANSLATE_NOOP("LiveDataset", "machines alone"),
+    PART_DJ: QT_TRANSLATE_NOOP("LiveDataset", "DJ alone"),
+}
 SCENE_LINE = QT_TRANSLATE_NOOP("LiveDataset", "Sync scene: {scene}")
 MACHINE_HEADERS = (
     QT_TRANSLATE_NOOP("LiveDataset", "Machine"),
@@ -403,6 +416,16 @@ def lost_lines(dataset: LiveDataset, translate: Translate = lambda text: text) -
     return [text for _, text in sorted(found, key=lambda item: item[0])]
 
 
+def parts_line(parts: list[SetPart], translate: Translate = lambda text: text) -> str:
+    """When the DJ controllers and the other machines played, in one line ("" for a set of one kind)."""
+    if not parts:
+        return ""
+    return translate(PARTS).format(parts=" · ".join(
+        translate(PART).format(start=f"{part.start / 60:.0f}", end=f"{part.end / 60:.0f}", kind=translate(PART_KINDS[part.kind]))
+        for part in parts
+    ))
+
+
 def warning_lines(dataset: LiveDataset, translate: Translate = lambda text: text) -> list[str]:
     """Everything worth a look after the set: machines lost on the way, then clocks off the tempo."""
     return lost_lines(dataset, translate) + off_tempo_lines(dataset, translate)
@@ -429,6 +452,9 @@ def report(
         lines.append(translate(SUMMARY).format(
             minutes=f"{analysis.duration_s / 60:.0f}", events=analysis.events, presses=analysis.presses
         ))
+        if analysis.parts:
+            lines.append("")
+            lines.append(parts_line(analysis.parts, translate))
         if analysis.instruments:
             lines.append("")
             lines.append(translate(INSTRUMENT_NOTES).format(
