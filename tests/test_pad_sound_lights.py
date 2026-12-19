@@ -88,3 +88,26 @@ def test_plugging_the_controller_in_lights_its_pads_again(tmp_path, monkeypatch)
     window._poll_plugged_controllers()
     assert len(sent) == 1  # once per plug-in
     window.close()
+
+
+def test_the_sounds_offer_opens_the_designer_on_the_controllers_surface(tmp_path, monkeypatch):
+    from djmidi import startup_check
+
+    window, _sent = _window(tmp_path, monkeypatch, ["PIONEER DDJ-XP2"])
+    item = startup_check.StartupItem("sounds:DDJ-XP2", "DDJ-XP2", startup_check.TODO, "sounds", startup_check.SOUNDS, "DDJ-XP2")
+    window._on_startup_action(item)
+    assert window.left_tabs.currentIndex() == window._tab_indexes["designer"]
+    assert window.surface_designer.surface.controller == "DDJ-XP2"
+    name = window.surface_designer.surface.name
+    window._on_startup_action(item)  # a second click reuses the surface, never piles up copies
+    assert window.surface_designer.surface.name == name
+    assert len([s for s in model.load_all(window.surface_designer.directory()) if s.controller == "DDJ-XP2"]) == 1
+    window.close()
+
+
+def test_the_offer_goes_once_a_pad_carries_a_sound(tmp_path, monkeypatch):
+    window, _sent = _window(tmp_path, monkeypatch, ["PIONEER DDJ-XP2"])
+    assert not window._controller_has_pad_sounds("DDJ-XP2")
+    _save_sound_pad(window)
+    assert window._controller_has_pad_sounds("DDJ-XP2")
+    window.close()

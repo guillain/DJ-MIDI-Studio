@@ -32,6 +32,7 @@ from djmidi.startup_check import (
     MOVE_TRIGGER,
     OK,
     SCENE,
+    SOUNDS,
     TODO,
     StartupItem,
     StartupReport,
@@ -50,6 +51,7 @@ def action_label(item: StartupItem) -> str:
         LEDS: QCoreApplication.translate("StartupCheckDialog", "Probe its lights"),
         SCENE: QCoreApplication.translate("StartupCheckDialog", "Create a scene"),
         MACROS: QCoreApplication.translate("StartupCheckDialog", "Edit the macros"),
+        SOUNDS: QCoreApplication.translate("StartupCheckDialog", "Put sounds on its pads"),
         IAC: QCoreApplication.translate("StartupCheckDialog", "Open Audio MIDI Setup"),
     }[item.action]
 
@@ -77,6 +79,7 @@ class StartupCheckDialog(QDialog):
             LEDS: self.tr("Probe its lights"),
             SCENE: self.tr("Create a scene"),
             MACROS: self.tr("Edit the macros"),
+            SOUNDS: self.tr("Put sounds on its pads"),
             IAC: self.tr("Open Audio MIDI Setup"),
         }
         box = QVBoxLayout(self)

@@ -1516,6 +1516,22 @@ class SurfaceDesigner(QWidget):
             action = self.catalog_menu.addAction(controller)
             action.triggered.connect(lambda _checked=False, c=controller: self.from_controller(c))
 
+    def open_for_controller(self, controller: str) -> model.Surface:
+        """The surface already drawn for `controller` (its first one), else a new one from the catalog;
+        a hint says what to do next with sounds."""
+        existing = next((s for s in model.load_all(self.directory()) if s.controller == controller), None)
+        if existing is not None:
+            self.reload(select=existing.name)
+            surface = existing
+        else:
+            surface = self.from_controller(controller)
+        self.touch_label.setText(
+            self.tr("Drop a sound file on a pad of the {controller}: it plays it and lights up.").format(
+                controller=controller
+            )
+        )
+        return surface
+
     def from_controller(self, controller: str) -> model.Surface:
         """A new surface with `controller`'s catalog controls and their messages, opened."""
         name = self._unique_name(controller)

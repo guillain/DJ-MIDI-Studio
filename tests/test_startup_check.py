@@ -347,3 +347,32 @@ def test_the_home_page_shows_each_journey():
     buttons = [view.setup_journeys.itemAt(i).widget().findChildren(QPushButton) for i in range(view.setup_journeys.count())]
     buttons[0][0].click()
     assert asked == [item]
+
+
+# --- pads that can play the DJ's own sounds when no DJ software runs ------------------------------
+
+
+def test_a_controller_without_dj_software_is_offered_its_own_sounds():
+    from djmidi import startup_check
+
+    report = startup_check.check_startup(
+        ["DDJ-XP2"], ["DDJ-XP2"], has_captures=lambda _c: True, has_leds=lambda _c: True,
+        sync_controllers=["DDJ-XP2"], without_software=True,
+    )
+    [item] = [i for i in report.items if i.text_key == "sounds"]
+    assert (item.id, item.status, item.action, item.controller) == (
+        "sounds:DDJ-XP2", startup_check.TODO, startup_check.SOUNDS, "DDJ-XP2")
+    assert "No DJ software is running" in item.text()
+
+
+def test_the_sounds_offer_stays_quiet_when_software_runs_or_sounds_exist_or_there_are_no_pads():
+    from djmidi import startup_check
+
+    common = {"has_captures": lambda _c: True, "has_leds": lambda _c: True, "sync_controllers": ["DDJ-XP2"]}
+
+    def texts(**extra):
+        return [i.text_key for i in startup_check.check_startup(["DDJ-XP2"], ["DDJ-XP2"], **common, **extra).items]
+
+    assert "sounds" not in texts()  # software assumed running: nothing offered
+    assert "sounds" not in texts(without_software=True, has_sounds=lambda _c: True)
+    assert "sounds" not in texts(without_software=True, has_pads=lambda _c: False)

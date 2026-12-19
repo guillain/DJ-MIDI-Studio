@@ -14272,6 +14272,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Pas encore de scène lumineuse : dessinez comment il doit s&apos;allumer au début du set.</translation>
     </message>
     <message>
+        <source>No DJ software is running: put your own sounds on its pads. The app plays them and lights the pads.</source>
+        <translation>Aucun logiciel DJ ne tourne : mets tes propres sons sur ses pads. L’app les joue et allume les pads.</translation>
+    </message>
+    <message>
         <source>Ready: checked, lights probed and a scene saved.</source>
         <translation>Prêt : vérifié, lumières sondées et une scène enregistrée.</translation>
     </message>
@@ -14341,6 +14345,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Edit the macros</source>
         <translation>Modifier les macros</translation>
+    </message>
+    <message>
+        <source>Put sounds on its pads</source>
+        <translation>Mettre des sons sur ses pads</translation>
     </message>
     <message>
         <source>Open Audio MIDI Setup</source>
@@ -15083,6 +15091,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Leave full screen</source>
         <translation>Quitter le plein écran</translation>
+    </message>
+    <message>
+        <source>Drop a sound file on a pad of the {controller}: it plays it and lights up.</source>
+        <translation>Dépose un fichier son sur un pad du {controller} : il le joue et s’allume.</translation>
     </message>
     <message>
         <source>{count} controls of the {controller} placed with the messages it sends. Now give each one its function.</source>

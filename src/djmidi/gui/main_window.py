@@ -62,6 +62,7 @@ from djmidi import (
 )
 from djmidi.atelier.actions import lights_left_on
 from djmidi.atelier.captures import captures_file
+from djmidi.atelier.features import features_for
 from djmidi.atelier.led_data import led_file
 from djmidi.catalog.library import (
     connected_library_profiles,
@@ -1573,7 +1574,14 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             has_captures=lambda controller: captures_file(controller, controllers_dir).exists(),
             has_leds=lambda controller: led_file(controller, controllers_dir).exists(),
             serato_files=self._serato_mapping_files(),
+            without_software=self._layout_settings() is not None
+            and not any(program.running for program in self._find_dj_software()),
+            has_pads=lambda controller: any(f.kind == "pad" and f.led for f in features_for(controller)),
+            has_sounds=self._controller_has_pad_sounds,
         )
+
+    def _controller_has_pad_sounds(self, controller: str) -> bool:
+        return controller in self.sound_pad_controllers()
 
     def _serato_mapping_files(self) -> list[Path]:
         """The DJ's Serato MIDI mapping files (read-only); none in tests,
@@ -1764,6 +1772,10 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             if item.controller:
                 self.atelier_view.controller_combo.setCurrentText(item.controller)
             self.left_tabs.setCurrentIndex(self._tab_indexes["atelier"])
+        elif item.action == startup_check.SOUNDS:
+            if item.controller:
+                self.surface_designer.open_for_controller(item.controller)
+            self.left_tabs.setCurrentIndex(self._tab_indexes["designer"])
         elif item.action == startup_check.MACROS:
             self._on_manage_macros()
         elif item.action == startup_check.MOVE_TRIGGER:
