@@ -107,3 +107,11 @@ overrides.
   steps, `simulates`), stored one JSON per macro in `Macros/`; `gui/macro_player.MacroPlayer` plays without
   blocking (shared ref-counted ports, released during long delays — Windows outputs take one client);
   `MacroTriggerMatcher` for controller-press triggers. Export/import bundles (`djmidi-macros/1`).
+
+### The controller you work on (`gui/current_controller.py`)
+
+`ControllerSelection` (names, plugged, `current`, `changed`, `set_current(by_user)` pins a choice, `refresh` = the plugged one unless the DJ picked) + `ControllerBar` (the "Working on" combo, plugged first marked ●) in the corner of the Controller tabs (`MainWindow._setup_controller_selection`). `_follow_controller` makes the three Mapping layouts, Images, Studio, the Dashboard and the Designer (`SurfaceDesigner.show_controller`: its existing surface, nothing created) show it; the Images and Studio pickers are hidden (`set_picker_visible`) and feed the selection back, so any tool that moves the controller moves the bar. Saved as `ui/current_controller`; refreshed when an input port appears (`watch_plugged_devices`). Simple mode narrows the list to the DJ's own controllers (`_selectable_controllers`).
+
+### My controllers (`controller_hub.py`, `gui/controller_hub_view.py`)
+
+First page of the Controller group. Qt-free `controller_hub.build_cards` (callables for captures, LED data, active scene per controller, `SurfaceInfo` from the Designer's surfaces, Serato mapping files named after it) → `Card`s of four `Facet`s (buttons / lights / pads and sounds / DJ software; state ok / todo / optional; one action each). Cards: plugged first, then controllers with anything done, the worked-on one and the ones added with "Add it here". `MainWindow._hub_cards` feeds it, `_on_hub_action` selects the controller (`by_user`) and reuses `_on_startup_action` for check / lights / scene / sounds (mapping opens By Controller). One scene for the app: the Studio's own scene picker is hidden and `_refresh_sync_scene_combo` points it at the active scene (the top bar's).

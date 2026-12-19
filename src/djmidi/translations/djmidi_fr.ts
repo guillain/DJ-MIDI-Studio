@@ -235,10 +235,6 @@
         <translation>{controller} (non enregistré)</translation>
     </message>
     <message>
-        <source>This scene covers: {controllers}</source>
-        <translation>Cette scène couvre : {controllers}</translation>
-    </message>
-    <message>
         <source>Remap through a route</source>
         <translation>Remapper via une route</translation>
     </message>
@@ -357,6 +353,10 @@
     <message>
         <source>Nothing saved for this controller in this scene yet: click a control on the photo to light it.</source>
         <translation>Rien d&apos;enregistré pour ce contrôleur dans cette scène : cliquez sur un contrôle de la photo pour l&apos;allumer.</translation>
+    </message>
+    <message>
+        <source>Scene {scene} covers: {controllers}</source>
+        <translation>La scène {scene} couvre : {controllers}</translation>
     </message>
     <message>
         <source>SHIFT released.</source>
@@ -1039,6 +1039,21 @@ Les fichiers modifiés depuis ne sont pas touchés. L&apos;annulation est elle-m
     </message>
 </context>
 <context>
+    <name>ControllerBar</name>
+    <message>
+        <source>Working on</source>
+        <translation>Je travaille sur</translation>
+    </message>
+    <message>
+        <source>The controller every tab below works on. ● = plugged in. Change it here, once.</source>
+        <translation>La manette sur laquelle travaillent tous les onglets ci-dessous. ● = branchée. On la change ici, une seule fois.</translation>
+    </message>
+    <message>
+        <source>Controller you are working on</source>
+        <translation>Manette sur laquelle tu travailles</translation>
+    </message>
+</context>
+<context>
     <name>ControllerCaptures</name>
     <message>
         <source>No DJ software running</source>
@@ -1154,6 +1169,140 @@ Les fichiers modifiés depuis ne sont pas touchés. L&apos;annulation est elle-m
     <message>
         <source>{section} {name} → {trigger}: not mapped in the loaded config</source>
         <translation>{section} {name} → {trigger} : non assigné dans le mapping chargé</translation>
+    </message>
+</context>
+<context>
+    <name>ControllerHub</name>
+    <message>
+        <source>Buttons</source>
+        <translation>Boutons</translation>
+    </message>
+    <message>
+        <source>Lights</source>
+        <translation>Lumières</translation>
+    </message>
+    <message>
+        <source>Pads and sounds</source>
+        <translation>Pads et sons</translation>
+    </message>
+    <message>
+        <source>DJ software</source>
+        <translation>Logiciel DJ</translation>
+    </message>
+    <message>
+        <source>Checked on your unit.</source>
+        <translation>Vérifiée sur ton appareil.</translation>
+    </message>
+    <message>
+        <source>Not checked on your unit yet.</source>
+        <translation>Pas encore vérifiée sur ton appareil.</translation>
+    </message>
+    <message>
+        <source>Its lights are not found yet.</source>
+        <translation>Ses lumières ne sont pas encore trouvées.</translation>
+    </message>
+    <message>
+        <source>No light scene yet.</source>
+        <translation>Pas encore de scène de lumière.</translation>
+    </message>
+    <message>
+        <source>Lit by the scene {scene}.</source>
+        <translation>Éclairée par la scène {scene}.</translation>
+    </message>
+    <message>
+        <source>No sounds on its pads yet.</source>
+        <translation>Pas encore de sons sur ses pads.</translation>
+    </message>
+    <message>
+        <source>A surface is drawn, no sound on its pads yet.</source>
+        <translation>Une surface est dessinée, pas encore de son sur ses pads.</translation>
+    </message>
+    <message>
+        <source>{count} sound(s) on its pads.</source>
+        <translation>{count} son(s) sur ses pads.</translation>
+    </message>
+    <message>
+        <source>No DJ software mapping found for it.</source>
+        <translation>Aucun mapping de logiciel DJ trouvé pour elle.</translation>
+    </message>
+    <message>
+        <source>Mapping: {file}.</source>
+        <translation>Mapping : {file}.</translation>
+    </message>
+    <message>
+        <source>Check it</source>
+        <translation>La vérifier</translation>
+    </message>
+    <message>
+        <source>Find its lights</source>
+        <translation>Trouver ses lumières</translation>
+    </message>
+    <message>
+        <source>Create a scene</source>
+        <translation>Créer une scène</translation>
+    </message>
+    <message>
+        <source>Open its lights</source>
+        <translation>Ouvrir ses lumières</translation>
+    </message>
+    <message>
+        <source>Put sounds on its pads</source>
+        <translation>Mettre des sons sur ses pads</translation>
+    </message>
+    <message>
+        <source>Open its pads</source>
+        <translation>Ouvrir ses pads</translation>
+    </message>
+    <message>
+        <source>Open a mapping</source>
+        <translation>Ouvrir un mapping</translation>
+    </message>
+    <message>
+        <source>See the mapping</source>
+        <translation>Voir le mapping</translation>
+    </message>
+</context>
+<context>
+    <name>ControllerHubView</name>
+    <message>
+        <source>Another controller</source>
+        <translation>Une autre manette</translation>
+    </message>
+    <message>
+        <source>Add it here</source>
+        <translation>L’ajouter ici</translation>
+    </message>
+    <message>
+        <source>No controller yet: plug one in, or add one below.</source>
+        <translation>Pas encore de manette : branches-en une, ou ajoute-en une ci-dessous.</translation>
+    </message>
+    <message>
+        <source>{count} thing(s) to finish on your controllers</source>
+        <translation>{count} chose(s) à finir sur tes manettes</translation>
+    </message>
+    <message>
+        <source>Your controllers are ready.</source>
+        <translation>Tes manettes sont prêtes.</translation>
+    </message>
+    <message>
+        <source>Plug a controller in and it shows up here.</source>
+        <translation>Branche une manette et elle apparaît ici.</translation>
+    </message>
+    <message>
+        <source>● plugged in</source>
+        <translation>● branchée</translation>
+    </message>
+    <message>
+        <source>not plugged in</source>
+        <translation>non branchée</translation>
+    </message>
+    <message>
+        <source>Work on it</source>
+        <translation>Travailler dessus</translation>
+    </message>
+    <message>
+        <source>Make every tab of Controller work on this one.</source>
+        <translation>Fait travailler tous les onglets de Controller sur celle-ci.</translation>
     </message>
 </context>
 <context>
@@ -3862,6 +4011,14 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>Mesure la ligne entre deux DJ avant de mixer ensemble depuis deux endroits. Vous ouvrez tous les deux cette fenêtre : l&apos;un coche &lt;b&gt;J&apos;héberge&lt;/b&gt; et donne une de &lt;b&gt;Vos adresses&lt;/b&gt; (celle de ZeroTier si vous utilisez ZeroTier), l&apos;autre coche &lt;b&gt;Je rejoins&lt;/b&gt; et la saisit. Puis &lt;b&gt;Lancer le test&lt;/b&gt; des deux côtés.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Réseau&lt;/b&gt; : aller-retour et paquets perdus. Vert sous 150 ms et 1 %.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Stabilité&lt;/b&gt; : la gigue, de combien l&apos;aller-retour varie. Vert sous 20 ms : c&apos;est le plus important, un retard stable se cache, un retard qui bouge non.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Tempo et phase&lt;/b&gt; : avec Link activé dans les deux logiciels DJ, si les deux côtés partagent un même tempo et un même temps. Deux tempos : Link ne passe pas d&apos;un côté à l&apos;autre.&lt;/li&gt;&lt;/ul&gt;Une fois connectés, avec Link des deux côtés, un DJ mène : &lt;b&gt;Garder nos tempos ensemble&lt;/b&gt; fait copier au Link de l&apos;autre côté le tempo et le temps du meneur, et Serato ou Traktor le suivent comme n&apos;importe quelle appli Link. &lt;b&gt;Je prends la main&lt;/b&gt; passe le tempo à l&apos;autre, comme en B2B ; les deux fenêtres comptent les mesures jusqu&apos;à la prochaine phrase.&lt;br&gt;&lt;br&gt;&lt;b&gt;S&apos;entendre sur la grille&lt;/b&gt; : choisissez d&apos;où vient votre son (votre master : une entrée de carte son ou un périphérique virtuel) et où joue le sien, puis &lt;b&gt;Lancer le son&lt;/b&gt;. Son son joue une mesure après son temps, il tombe donc sur votre grille ; &lt;b&gt;Réglage fin&lt;/b&gt; le décale de quelques ms si vos cartes son ajoutent du retard. &lt;b&gt;Mix diffusé vers&lt;/b&gt; envoie les deux DJ, à travers le crossfader, vers la sortie de votre choix, pour un enregistreur ou un stream. &lt;b&gt;Apprendre&lt;/b&gt; à côté d&apos;un volume ou du crossfader, puis bougez un fader ou un potard de votre contrôleur : il pilote ce réglage de la table dès lors. Chaque DJ a aussi des potards &lt;b&gt;Graves&lt;/b&gt;, &lt;b&gt;Médiums&lt;/b&gt;, &lt;b&gt;Aigus&lt;/b&gt; et &lt;b&gt;Filtre&lt;/b&gt;, neutres à midi ; &lt;b&gt;À plat&lt;/b&gt; les remet à zéro. Une fois connectés, la table est partagée : ce que l&apos;un bouge, l&apos;autre le voit et l&apos;entend ; le dernier geste gagne. Un seul ordinateur est la régie (l&apos;hôte, jusqu&apos;à ce que l&apos;autre appuie sur &lt;b&gt;Faire de cet ordinateur la régie&lt;/b&gt;) : lui seul envoie le mix diffusé et peut &lt;b&gt;Enregistrer le mix&lt;/b&gt; dans un fichier WAV du dossier Exports (coche &lt;b&gt;Une piste par DJ aussi&lt;/b&gt; pour des pistes séparées). Un ordinateur sans platines coche &lt;b&gt;J&apos;écoute&lt;/b&gt; et tape l&apos;adresse de la régie pour entendre le mix officiel et voir la tracklist. Jusqu&apos;à quatre DJ peuvent rejoindre l&apos;hôte : une tranche chacun, avec son côté du crossfader (A, B ou Thru) ; &lt;b&gt;Cue&lt;/b&gt; fait entendre un DJ dans ton casque avant de le monter, et l&apos;hôte peut &lt;b&gt;Couper&lt;/b&gt; un DJ pour tout le monde. La console a aussi un &lt;b&gt;Gain&lt;/b&gt; par tranche, un niveau &lt;b&gt;Master&lt;/b&gt;, un &lt;b&gt;Delay&lt;/b&gt; calé sur le tempo et une &lt;b&gt;Reverb&lt;/b&gt; sur le mix officiel ; &lt;b&gt;Utiliser mon contrôleur&lt;/b&gt; : clique un potard ou un bouton (Cue, Couper, côté du crossfader), puis bouge ou appuie sur ton contrôleur ; &lt;b&gt;Exporter mon mapping…&lt;/b&gt; le partage avec l&apos;autre DJ. Les &lt;b&gt;Signaux&lt;/b&gt; s&apos;affichent en grand chez les autres DJ (le morceau suivant, un drop à la prochaine phrase, à toi) ; &lt;b&gt;Apprendre un pad&lt;/b&gt; pour en envoyer un depuis ton contrôleur. &lt;b&gt;Maintenir pour parler&lt;/b&gt; envoie ton micro dans le casque des autres DJ, jamais dans le mix. La &lt;b&gt;Tracklist&lt;/b&gt; liste les morceaux de chaque DJ, lus dans son historique Serato ou Traktor (jamais modifié) ou tapés à la main : &lt;b&gt;Copier la tracklist&lt;/b&gt; ou &lt;b&gt;Enregistrer la tracklist&lt;/b&gt; à la fin (&lt;b&gt;Trouver ce morceau&lt;/b&gt; cherche une ligne en ligne). Le bandeau en haut montre toujours l&apos;étape suivante, avec le bouton qui la fait. Pas encore de partenaire ? &lt;b&gt;Essayer seul&lt;/b&gt; : un DJ fictif te renvoie ton propre son une mesure plus tard et répète ton talkback.&lt;br&gt;&lt;br&gt;&lt;b&gt;Enregistrer le rapport&lt;/b&gt; (dans votre dossier Logs) et envoyez-le à l&apos;autre DJ. Rien n&apos;est envoyé à personne d&apos;autre ; seuls les petits paquets de cette fenêtre circulent.</translation>
     </message>
     <message>
+        <source>My controllers</source>
+        <translation>Mes manettes</translation>
+    </message>
+    <message>
+        <source>One card per controller, with four lines: its buttons (checked on your unit?), its lights (found, and lit by a scene?), its pads and sounds, and its DJ software mapping. Each line has the one button that opens the right tool, already set on that controller. Nothing changes until you click.&lt;ul&gt;&lt;li&gt;Green ✓: done. Amber ●: worth doing. Grey ○: optional.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Work on it&lt;/b&gt; makes every tab of Controller work on that controller.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Add it here&lt;/b&gt; shows a controller that is not plugged in.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Une carte par manette, avec quatre lignes : ses boutons (vérifiés sur ton appareil ?), ses lumières (trouvées, et éclairées par une scène ?), ses pads et sons, et son mapping de logiciel DJ. Chaque ligne a le bouton qui ouvre le bon outil, déjà réglé sur cette manette. Rien ne change tant que tu ne cliques pas.&lt;ul&gt;&lt;li&gt;✓ vert : fait. ● orange : à faire. ○ gris : facultatif.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Travailler dessus&lt;/b&gt; fait travailler tous les onglets de Controller sur cette manette.&lt;/li&gt;&lt;li&gt;&lt;b&gt;L’ajouter ici&lt;/b&gt; montre une manette qui n’est pas branchée.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
         <source>Startup check</source>
         <translation>Bilan de démarrage</translation>
     </message>
@@ -6563,6 +6720,26 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     <message>
         <source>My controllers</source>
         <translation>Mes contrôleurs</translation>
+    </message>
+    <message>
+        <source>Start here: each of your controllers and what is left to do for it.</source>
+        <translation>Commence ici : chacune de tes manettes et ce qu’il reste à faire pour elle.</translation>
+    </message>
+    <message>
+        <source>Buttons: teach the app what each button of your controller is.</source>
+        <translation>Boutons : apprends à l’app ce qu’est chaque bouton de ta manette.</translation>
+    </message>
+    <message>
+        <source>Photo of your controller, lit live when you press a button.</source>
+        <translation>Photo de ta manette, éclairée en direct quand tu appuies sur un bouton.</translation>
+    </message>
+    <message>
+        <source>Lights: design how your controller lights up, in scenes.</source>
+        <translation>Lumières : dessine comment ta manette s’éclaire, en scènes.</translation>
+    </message>
+    <message>
+        <source>Pads and sounds: draw a surface, give pads a function or your own sound.</source>
+        <translation>Pads et sons : dessine une surface, donne aux pads une fonction ou ton propre son.</translation>
     </message>
     <message>
         <source>My DJ software</source>

@@ -544,6 +544,20 @@ REMOTE_MIX: HelpEntry = (
     "remote-mix.md",
 )
 
+MY_CONTROLLERS: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "My controllers"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "One card per controller, with four lines: its buttons (checked on your unit?), its lights (found, and "
+        "lit by a scene?), its pads and sounds, and its DJ software mapping. Each line has the one button that "
+        "opens the right tool, already set on that controller. Nothing changes until you click.<ul>"
+        "<li>Green ✓: done. Amber ●: worth doing. Grey ○: optional.</li>"
+        "<li><b>Work on it</b> makes every tab of Controller work on that controller.</li>"
+        "<li><b>Add it here</b> shows a controller that is not plugged in.</li></ul>",
+    ),
+    "my-controllers.md",
+)
+
 STARTUP_CHECK: HelpEntry = (
     QT_TRANSLATE_NOOP("HelpTexts", "Startup check"),
     QT_TRANSLATE_NOOP(

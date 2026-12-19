@@ -196,6 +196,7 @@ class ControllerImageView(QWidget):
 
     # "Place controls…" clicked for this installed profile (issue #363).
     placeControlsRequested = Signal(str)
+    controllerChanged = Signal(str)  # the picker's controller (also moved by `set_controller`)
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
@@ -203,6 +204,7 @@ class ControllerImageView(QWidget):
         self._combo = QComboBox()
         self._combo.addItems(catalog.CONTROLLER_NAMES)
         self._combo.currentTextChanged.connect(self._load)
+        self._combo.currentTextChanged.connect(self.controllerChanged)
 
         reset_button = QPushButton(self.tr("Reset zoom"))
         reset_button.setToolTip(self.tr("Back to the whole controller (the wheel zooms, dragging pans)."))
@@ -322,6 +324,10 @@ class ControllerImageView(QWidget):
             return False
         self._combo.setCurrentIndex(index)
         return True
+
+    def set_picker_visible(self, visible: bool) -> None:
+        """The Controller tabs' shared bar picks the controller: this view's own picker can go."""
+        self._combo.setVisible(visible)
 
     def current_controller_name(self) -> str:
         return self._combo.currentText()

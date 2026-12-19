@@ -13,9 +13,9 @@ def test_simple_mode_is_the_default_and_hides_the_expert_tools():
     assert PluginPreferences().expert_mode is False
     window = MainWindow()
     tabs = window.left_tabs
-    for key in ("atelier", "channel", "deck"):
+    for key in ("setup", "atelier", "designer", "channel", "deck"):  # My controllers opens them by button
         assert not tabs.is_page_visible(key)
-    for key in ("intro", "setup", "images", "controller", "library", "mix"):
+    for key in ("intro", "hub", "images", "controller", "library", "mix"):
         assert tabs.is_page_visible(key)
     assert not window._compare_action.isVisible()
     assert not window._performance_mode_action.isVisible()

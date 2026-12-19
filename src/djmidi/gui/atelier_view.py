@@ -123,9 +123,11 @@ class AtelierView(QWidget):
         self.controller_combo.currentTextChanged.connect(lambda _text: self.load())
         self.scene_combo.currentTextChanged.connect(lambda _text: self.load())
         top = QHBoxLayout()
-        top.addWidget(QLabel(self.tr("Controller")))
+        self._controller_label = QLabel(self.tr("Controller"))
+        top.addWidget(self._controller_label)
         top.addWidget(self.controller_combo, 1)
-        top.addWidget(QLabel(self.tr("Scene")))
+        self._scene_label = QLabel(self.tr("Scene"))
+        top.addWidget(self._scene_label)
         top.addWidget(self.scene_combo, 1)
         top.addWidget(help_button(self, *help_texts.ATELIER))
         self.coverage_label = QLabel()
@@ -378,6 +380,16 @@ class AtelierView(QWidget):
         self.controller_combo.blockSignals(False)
         self.load()
 
+    def set_picker_visible(self, visible: bool) -> None:
+        """The Controller tabs' shared bar picks the controller: this view's own picker can go."""
+        self._controller_label.setVisible(visible)
+        self.controller_combo.setVisible(visible)
+
+    def set_scene_picker_visible(self, visible: bool) -> None:
+        """One scene for the whole app (the picker at the top of the window): this view's own can go."""
+        self._scene_label.setVisible(visible)
+        self.scene_combo.setVisible(visible)
+
     def refresh_scenes(self) -> None:
         current = self.scene_combo.currentText() or self._active_scene_provider()
         names = list(dict.fromkeys([*self._scene_names_provider(), self._active_scene_provider()]))
@@ -484,7 +496,9 @@ class AtelierView(QWidget):
                 for entry in covered
             ]
             self.coverage_label.setText(
-                self.tr("This scene covers: {controllers}").format(controllers=", ".join(parts))
+                self.tr("Scene {scene} covers: {controllers}").format(
+                    scene=self.scene_name, controllers=", ".join(parts)
+                )
             )
         # Golden rule: the status line below already says nothing is saved, so
         # an empty scene shows no second line and no greyed "all" buttons.

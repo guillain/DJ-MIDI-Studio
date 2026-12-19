@@ -45,6 +45,7 @@ from PySide6.QtWidgets import (
     QSplitter,
     QStatusBar,
     QTableWidget,
+    QTabWidget,
     QTreeView,
     QVBoxLayout,
     QWidget,
@@ -93,6 +94,7 @@ from djmidi.gui import simple_mode
 from djmidi.gui.accessibility import name_icon_buttons
 from djmidi.gui.atelier_view import AtelierView
 from djmidi.gui.controller_emulator import ControllerEmulatorView
+from djmidi.gui.controller_hub_view import ControllerHubView
 from djmidi.gui.controller_image_view import ControllerImageView
 from djmidi.gui.controller_setup import ControllerSetupView
 from djmidi.gui.edit_panel import EditPanel
@@ -487,9 +489,15 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         # nested tabs keep the flat page indexes the window used before.
         self.left_tabs = NavTabs()
         controller_tabs = self.left_tabs.add_group(self.tr("Controller"))
+        self.controller_hub_view = ControllerHubView(self._hub_cards, lambda: list(catalog.CONTROLLER_NAMES))
+        self.controller_hub_view.actionRequested.connect(self._on_hub_action)
+        self.controller_hub_view.workOnRequested.connect(lambda name: self.controller_selection.set_current(name, by_user=True))
         self._tab_indexes = {"intro": self.left_tabs.add_page("intro", self.introduction_view, self.tr("Dashboard"))}
         # The group sits second, after the Dashboard.
         self.left_tabs.top.tabBar().moveTab(0, 1)
+        self._tab_indexes["hub"] = self.left_tabs.add_page(
+            "hub", self.controller_hub_view, self.tr("My controllers"), controller_tabs
+        )
         self._tab_indexes["setup"] = self.left_tabs.add_page(
             "setup", self.controller_setup_view, self.tr("Setup"), controller_tabs
         )
@@ -526,6 +534,15 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self._tab_indexes["controller"] = self.left_tabs.add_page(
             "controller", controller_pair, self.tr("By Controller"), by_tabs
         )
+        for key, text in (
+            ("hub", self.tr("Start here: each of your controllers and what is left to do for it.")),
+            ("setup", self.tr("Buttons: teach the app what each button of your controller is.")),
+            ("images", self.tr("Photo of your controller, lit live when you press a button.")),
+            ("atelier", self.tr("Lights: design how your controller lights up, in scenes.")),
+            ("designer", self.tr("Pads and sounds: draw a surface, give pads a function or your own sound.")),
+        ):
+            self.left_tabs.set_page_tooltip(key, text)
+        self._setup_controller_selection(controller_tabs)
         self._tab_indexes["library"] = self.left_tabs.add_page("library", self.music_library_view, self.tr("Music"))
         # Mix Together gets its own tab; its content (sound devices, sockets) is built on first visit.
         self._remote_mix_page = QWidget()
@@ -795,6 +812,101 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             )
             return
         self._apply_detected_controller(best.name, best.score, best.reasons[0])
+
+    def _setup_controller_selection(self, controller_tabs: QTabWidget) -> None:
+        """One "working on" controller for the whole Controller tab (`gui/current_controller.py`): a bar
+        in the corner of its tabs; Images, Studio, Designer, Mapping and the Dashboard follow it."""
+        from djmidi.gui.current_controller import ControllerBar, ControllerSelection
+
+        self.controller_selection = ControllerSelection(self._selectable_controllers, self._plugged_controllers)
+        settings = self._layout_settings()
+        if settings is not None:
+            saved = str(settings.value("ui/current_controller", "") or "")
+            if saved in self.controller_selection.names():
+                self.controller_selection.current = saved
+        self.controller_bar = ControllerBar(self.controller_selection)
+        controller_tabs.setCornerWidget(self.controller_bar, Qt.Corner.TopRightCorner)
+        self.controller_selection.changed.connect(self._follow_controller)
+        self.controller_hub_view.set_current(self.controller_selection.current)
+        self.controller_image_view.controllerChanged.connect(self.controller_selection.set_current)
+        self.atelier_view.controller_combo.currentTextChanged.connect(self.controller_selection.set_current)
+        self.controller_image_view.set_picker_visible(False)
+        self.atelier_view.set_picker_visible(False)
+        self.atelier_view.set_scene_picker_visible(False)
+        self.refresh_controller_selection()
+
+    def _hub_cards(self, shown: set[str]) -> list:
+        """My controllers: what stands done and left for each (`controller_hub.build_cards`)."""
+        from djmidi import controller_hub
+        from djmidi.atelier import surface as surface_model
+
+        controllers_dir = user_paths.controllers_dir()
+        with_scene = {sync_set.controller for sync_set in self.preferences.active_sync_sets()}
+        scene = self.preferences.active_sync_scene
+        surfaces: dict[str, controller_hub.SurfaceInfo] = {}
+        for drawn in surface_model.load_all(self.surface_designer.directory()):
+            if drawn.controller:
+                before = surfaces.get(drawn.controller, controller_hub.SurfaceInfo())
+                sounds = sum(1 for control in drawn.controls if control.sound is not None)
+                surfaces[drawn.controller] = controller_hub.SurfaceInfo(before.surfaces + 1, before.sounds + sounds)
+        files = self._serato_mapping_files()
+        return controller_hub.build_cards(
+            list(catalog.CONTROLLER_NAMES),
+            self._plugged_controllers(),
+            shown=shown,
+            has_captures=lambda controller: captures_file(controller, controllers_dir).exists(),
+            has_leds=lambda controller: led_file(controller, controllers_dir).exists(),
+            scene_of=lambda controller: scene if controller in with_scene else None,
+            surface_of=lambda controller: surfaces.get(controller, controller_hub.SurfaceInfo()),
+            mapping_files=lambda controller: startup_check.serato_files_for(controller, files),
+        )
+
+    def _on_hub_action(self, controller: str, action: str) -> None:
+        """A button of a My controllers card: the tool opens already set on that controller."""
+        from djmidi import controller_hub
+
+        self.controller_selection.set_current(controller, by_user=True)
+        if action == controller_hub.MAPPING:
+            self.left_tabs.setCurrentIndex(self._tab_indexes["controller"])
+            return
+        step = {
+            controller_hub.CHECK: startup_check.CHECK,
+            controller_hub.FIND_LIGHTS: startup_check.LEDS,
+            controller_hub.SCENE: startup_check.SCENE,
+            controller_hub.SOUNDS: startup_check.SOUNDS,
+        }.get(action)
+        if step is not None:
+            self._on_startup_action(StartupItem(f"hub:{controller}:{action}", controller, startup_check.TODO, "hub", step, controller))
+
+    def _selectable_controllers(self) -> list[str]:
+        mine = self._my_controllers()  # Simple mode: only the DJ's own; empty = all
+        return [name for name in catalog.CONTROLLER_NAMES if not mine or name in mine]
+
+    def _plugged_controllers(self) -> list[str]:
+        return [match.controller.name for port in list_input_ports() for match in catalog.detect_controller(port)]
+
+    def refresh_controller_selection(self) -> None:
+        """Picks the plugged controller when the DJ has not chosen one; redraws the bar."""
+        self.controller_selection.refresh()
+        self.controller_bar.sync()
+
+    def _follow_controller(self, name: str) -> None:
+        """Every tool of the Controller tab shows `name`."""
+        for view in (
+            self.layout_view,
+            self.deck_layout_view,
+            self.controller_layout_view,
+            self.controller_image_view,
+            self.introduction_view,
+        ):
+            view.set_controller(name)
+        if self.atelier_view.controller_combo.currentText() != name:
+            self.atelier_view.controller_combo.setCurrentText(name)
+        self.surface_designer.show_controller(name)
+        self.controller_hub_view.set_current(name)
+        settings = self._layout_settings()
+        if settings is not None:
+            settings.setValue("ui/current_controller", name)
 
     def _apply_detected_controller(self, name: str, score: int, reason: str) -> None:
         selected = (
@@ -1713,6 +1825,9 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         if changed:
             report = self.run_startup_check()
             self.update_setup_summary(report)
+            self.refresh_controller_selection()  # a controller plugged in becomes the one worked on
+            if self.controller_hub_view.isVisible():
+                self.controller_hub_view.refresh()
         if not appeared:
             return None
         if self._startup_check_dialog is not None:
@@ -1921,7 +2036,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
 
     # Pages only Expert mode shows (the mapping lists by channel and by deck,
     # the Studio); "By Controller" stays: it's the controller's own picture.
-    _EXPERT_PAGES = ("atelier", "channel", "deck")
+    _EXPERT_PAGES = ("setup", "atelier", "designer", "channel", "deck")  # My controllers opens them by button
 
     def apply_expert_mode(self) -> None:
         """Simple mode (default) or Expert mode: shows or hides the expert
@@ -2587,6 +2702,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         active = self.preferences.active_sync_scene
         if hasattr(self, "atelier_view"):
             self.atelier_view.refresh_scenes()
+            self.atelier_view.scene_combo.setCurrentText(active)  # one scene for everything: the one at the top
         combo.blockSignals(True)
         combo.clear()
         for name in scene_names(self.preferences.controller_sync_sets, active):

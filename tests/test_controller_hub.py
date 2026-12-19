@@ -1,0 +1,99 @@
+"""My controllers: a card per controller, four lines each, one action per line."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+from djmidi import catalog
+from djmidi import controller_hub as hub
+from djmidi.gui.main_window import MainWindow
+
+NAMES = ["A", "B", "C", "D"]
+
+
+def _cards(**kw):
+    return hub.build_cards(NAMES, **kw)
+
+
+def _card_a(**kw):
+    return next(card for card in _cards(**kw) if card.controller == "A")
+
+
+def test_only_plugged_asked_for_or_started_controllers_get_a_card_plugged_first():
+    cards = _cards(plugged=["C"], shown=["D"], has_captures=lambda c: c == "B")
+    assert [(c.controller, c.plugged) for c in cards] == [("C", True), ("B", False), ("D", False)]
+
+
+def test_a_fresh_controller_has_four_lines_with_one_action_each():
+    [card] = _cards(plugged=["A"])
+    assert [f.key for f in card.facets] == [hub.BUTTONS, hub.LIGHTS, hub.PADS, hub.SOFTWARE]
+    assert [(f.state, f.action) for f in card.facets] == [
+        (hub.TODO, hub.CHECK), (hub.TODO, hub.FIND_LIGHTS), (hub.OPTIONAL, hub.SOUNDS), (hub.OPTIONAL, hub.MAPPING)]
+    assert card.todo == 2
+    assert card.facets[1].text() == "Its lights are not found yet."
+
+
+def test_lights_go_from_not_found_to_no_scene_to_lit_by_the_scene():
+    def lights(has_leds, scene):
+        card = _card_a(plugged=["A"], has_leds=lambda _c: has_leds, scene_of=lambda _c: scene)
+        return card.facets[1]
+
+    assert lights(False, None).text_key == "no_lights"
+    assert lights(True, None).text_key == "no_scene" and lights(True, None).action == hub.SCENE
+    done = lights(True, "Warm-up")
+    assert (done.state, done.text()) == (hub.OK, "Lit by the scene Warm-up.")
+
+
+def test_pads_and_software_lines_say_what_is_there():
+    card = _card_a(
+        plugged=["A"], has_captures=lambda _c: True, has_leds=lambda _c: True, scene_of=lambda _c: "Setup",
+        surface_of=lambda _c: hub.SurfaceInfo(1, 3), mapping_files=lambda _c: [Path("x/xdj-xz ddj-xp2.xml")],
+    )
+    assert card.todo == 0
+    assert card.facets[2].text() == "3 sound(s) on its pads."
+    assert card.facets[3].text() == "Mapping: xdj-xz ddj-xp2.xml."
+    drawn = _card_a(plugged=["A"], surface_of=lambda _c: hub.SurfaceInfo(1, 0))
+    assert drawn.facets[2].text_key == "no_sound"
+
+
+@pytest.fixture(autouse=True)
+def _every_controller_enabled():
+    catalog.set_enabled_plugin_ids(None)
+
+
+def test_the_view_lists_the_cards_and_its_buttons_ask_for_the_tool(monkeypatch):
+    window = MainWindow()
+    view = window.controller_hub_view
+    target = catalog.CONTROLLER_NAMES[0]
+    window.controller_selection.set_current(target, by_user=True)
+    view.refresh()
+    assert target in view.card_controllers()  # the controller worked on is always shown
+    asked = []
+    view.actionRequested.connect(lambda controller, action: asked.append((controller, action)))
+    button = next(b for b in view._body.findChildren(type(view.more_button)) if b.text() == "Check it")
+    button.click()
+    assert asked == [(target, hub.CHECK)]
+    assert window.left_tabs.tabText(window._tab_indexes["hub"]) == "My controllers"
+    window.close()
+
+
+def test_a_hub_action_selects_the_controller_and_opens_its_tool(monkeypatch):
+    window = MainWindow()
+    names = catalog.CONTROLLER_NAMES
+    target = "DDJ-XP2" if "DDJ-XP2" in names else names[-1]
+    window._on_hub_action(target, hub.SCENE)
+    assert window.controller_selection.current == target
+    assert window.left_tabs.currentIndex() == window._tab_indexes["atelier"]
+    window._on_hub_action(target, hub.MAPPING)
+    assert window.left_tabs.currentIndex() == window._tab_indexes["controller"]
+    window.close()
+
+
+def test_the_studio_follows_the_scene_picked_at_the_top():
+    window = MainWindow()
+    window._set_active_sync_scene("Peak")
+    assert window.atelier_view.scene_combo.currentText() == "Peak"
+    assert window.atelier_view.scene_combo.isHidden()
+    window.close()
