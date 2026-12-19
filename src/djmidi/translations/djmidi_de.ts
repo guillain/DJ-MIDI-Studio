@@ -6527,14 +6527,6 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Wer Master ist, ob jede Maschine Tempo und Beat folgt, mit Aufholtasten</translation>
     </message>
     <message>
-        <source>Force a Tempo Everywhere...</source>
-        <translation>Ein Tempo überall erzwingen...</translation>
-    </message>
-    <message>
-        <source>Impose a tempo once on Serato and the Link apps (Ableton Link) and on the machines</source>
-        <translation>Gibt Serato, den Link-Apps (Ableton Link) und den Maschinen einmal ein Tempo vor</translation>
-    </message>
-    <message>
         <source>Helpful Notes...</source>
         <translation>Hilfreiche Hinweise...</translation>
     </message>
@@ -6545,14 +6537,6 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     <message>
         <source>Open another Controller Emulator window -- several may be open at once, each bound to its own controller</source>
         <translation>Ein weiteres Fenster Controller-Emulator öffnen -- mehrere können gleichzeitig offen sein, jedes an seinen eigenen Controller gebunden</translation>
-    </message>
-    <message>
-        <source>Force a Tempo Everywhere</source>
-        <translation>Ein Tempo überall erzwingen</translation>
-    </message>
-    <message>
-        <source>Tempo (BPM) to send once to Serato, the Link apps and the machines:</source>
-        <translation>Tempo (BPM), das einmal an Serato, die Link-Apps und die Maschinen gesendet wird:</translation>
     </message>
     <message>
         <source>My controllers</source>
