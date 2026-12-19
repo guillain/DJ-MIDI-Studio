@@ -6702,6 +6702,26 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Mes contrôleurs</translation>
     </message>
     <message>
+        <source>Start here: each of your controllers and what is left to do for it.</source>
+        <translation>Commence ici : chacune de tes manettes et ce qu’il reste à faire pour elle.</translation>
+    </message>
+    <message>
+        <source>Buttons: teach the app what each button of your controller is.</source>
+        <translation>Boutons : apprends à l’app ce qu’est chaque bouton de ta manette.</translation>
+    </message>
+    <message>
+        <source>Photo of your controller, lit live when you press a button.</source>
+        <translation>Photo de ta manette, éclairée en direct quand tu appuies sur un bouton.</translation>
+    </message>
+    <message>
+        <source>Lights: design how your controller lights up, in scenes.</source>
+        <translation>Lumières : dessine comment ta manette s’éclaire, en scènes.</translation>
+    </message>
+    <message>
+        <source>Pads and sounds: draw a surface, give pads a function or your own sound.</source>
+        <translation>Pads et sons : dessine une surface, donne aux pads une fonction ou ton propre son.</translation>
+    </message>
+    <message>
         <source>My DJ software</source>
         <translation>Mon logiciel DJ</translation>
     </message>

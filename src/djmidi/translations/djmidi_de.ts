@@ -6410,6 +6410,26 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Designer</translation>
     </message>
     <message>
+        <source>Start here: each of your controllers and what is left to do for it.</source>
+        <translation>Hier beginnen: jeder deiner Controller und was für ihn noch zu tun ist.</translation>
+    </message>
+    <message>
+        <source>Buttons: teach the app what each button of your controller is.</source>
+        <translation>Tasten: bringe der App bei, was jede Taste deines Controllers ist.</translation>
+    </message>
+    <message>
+        <source>Photo of your controller, lit live when you press a button.</source>
+        <translation>Foto deines Controllers, das beim Tastendruck live aufleuchtet.</translation>
+    </message>
+    <message>
+        <source>Lights: design how your controller lights up, in scenes.</source>
+        <translation>Lichter: gestalte in Szenen, wie dein Controller leuchtet.</translation>
+    </message>
+    <message>
+        <source>Pads and sounds: draw a surface, give pads a function or your own sound.</source>
+        <translation>Pads und Sounds: zeichne eine Oberfläche, gib Pads eine Funktion oder deinen eigenen Sound.</translation>
+    </message>
+    <message>
         <source>Music</source>
         <translation>Musik</translation>
     </message>

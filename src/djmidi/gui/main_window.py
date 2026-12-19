@@ -534,6 +534,14 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self._tab_indexes["controller"] = self.left_tabs.add_page(
             "controller", controller_pair, self.tr("By Controller"), by_tabs
         )
+        for key, text in (
+            ("hub", self.tr("Start here: each of your controllers and what is left to do for it.")),
+            ("setup", self.tr("Buttons: teach the app what each button of your controller is.")),
+            ("images", self.tr("Photo of your controller, lit live when you press a button.")),
+            ("atelier", self.tr("Lights: design how your controller lights up, in scenes.")),
+            ("designer", self.tr("Pads and sounds: draw a surface, give pads a function or your own sound.")),
+        ):
+            self.left_tabs.set_page_tooltip(key, text)
         self._setup_controller_selection(controller_tabs)
         self._tab_indexes["library"] = self.left_tabs.add_page("library", self.music_library_view, self.tr("Music"))
         # Mix Together gets its own tab; its content (sound devices, sockets) is built on first visit.
@@ -2028,7 +2036,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
 
     # Pages only Expert mode shows (the mapping lists by channel and by deck,
     # the Studio); "By Controller" stays: it's the controller's own picture.
-    _EXPERT_PAGES = ("atelier", "channel", "deck")
+    _EXPERT_PAGES = ("setup", "atelier", "designer", "channel", "deck")  # My controllers opens them by button
 
     def apply_expert_mode(self) -> None:
         """Simple mode (default) or Expert mode: shows or hides the expert

@@ -119,6 +119,12 @@ class NavTabs(QWidget):
             shown = sum(group.isTabVisible(i) for i in range(group.count()))
             group.tabBar().setVisible(shown > 1)
 
+    def set_page_tooltip(self, key: str, text: str) -> None:
+        """What the page is for, in plain words, on its tab."""
+        page = self._pages[self.page_index(key)]
+        holder = page.path[-1]
+        holder.setTabToolTip(holder.indexOf(page.widget), text)
+
     def is_page_visible(self, key: str) -> bool:
         page = self._pages[self.page_index(key)]
         child: QWidget = page.widget
