@@ -34,6 +34,10 @@ _LOGGER = logging.getLogger(__name__)
 
 SEQUENCE_GAP_S = 1.5
 ACTIVITY_SLICE_S = 600
+PART_SLICE_S = 60  # parts of the set are told minute by minute
+PART_MIN_MESSAGES = 5  # fewer in a minute: a stray touch, not playing
+PART_MIN_SLICES = 3  # a part shorter than this joins its longer neighbour
+PART_DJ, PART_MACHINES, PART_TOGETHER = "dj", "machines", "together"
 TRACKS_FROM_RECORDING = "recording"  # the set's own .tracks.jsonl
 TRACKS_FROM_HISTORY = "history"  # read afterwards from the DJ software's history, in the set's time window
 
@@ -66,6 +70,47 @@ class ControlKey:
     number: int
 
 
+@dataclass(frozen=True)
+class SetPart:
+    """A stretch of the set: the DJ controllers alone, the other machines alone, or both playing."""
+
+    start: float  # seconds from the first event
+    end: float
+    kind: str  # PART_DJ, PART_MACHINES or PART_TOGETHER
+
+
+def set_parts(minutes: list[str]) -> list[SetPart]:
+    """Parts from one label per minute (a PART_* kind, or "" for silence): short stretches join the
+    longer stretch beside them, silences are left out."""
+    runs: list[list] = []  # [kind, length]
+    for kind in minutes:
+        if runs and runs[-1][0] == kind:
+            runs[-1][1] += 1
+        else:
+            runs.append([kind, 1])
+    while len(runs) > 1:
+        short = min(range(len(runs)), key=lambda index: runs[index][1])  # the shortest goes first
+        if runs[short][1] >= PART_MIN_SLICES:
+            break
+        neighbours = [index for index in (short - 1, short + 1) if 0 <= index < len(runs)]
+        into = max(neighbours, key=lambda index: runs[index][1])
+        runs[into][1] += runs[short][1]
+        del runs[short]
+        merged: list[list] = []
+        for run in runs:
+            if merged and merged[-1][0] == run[0]:
+                merged[-1][1] += run[1]
+            else:
+                merged.append(run)
+        runs = merged
+    parts, at = [], 0
+    for kind, length in runs:
+        if kind:
+            parts.append(SetPart(at * PART_SLICE_S, (at + length) * PART_SLICE_S, kind))
+        at += length
+    return parts
+
+
 @dataclass
 class SetAnalysis:
     duration_s: float = 0.0
@@ -83,6 +128,8 @@ class SetAnalysis:
     # Inputs that sent MIDI Clock and are no known controller (a sequencer, a drum machine):
     # their notes are music played, not presses -- notes per input.
     instruments: Counter = field(default_factory=Counter)
+    # When DJ controllers and other machines (instruments, unknown inputs) played; empty when only one kind did.
+    parts: list[SetPart] = field(default_factory=list)
 
 
 def _event_from_row(row: dict) -> SetEvent | None:
@@ -227,6 +274,23 @@ def load_tracks(path: str | Path, history_dirs: dict | None = None) -> tuple[lis
     return plays, (TRACKS_FROM_HISTORY if plays else None)
 
 
+def _parts(events: list[SetEvent], start: float, duration_s: float) -> list[SetPart]:
+    known = {port: _controller(port) is not None for port in {event.port for event in events}}
+    if all(known.values()) or not any(known.values()):
+        return []  # one kind of machine: the set has no parts to tell apart
+    slices = int(duration_s // PART_SLICE_S) + 1
+    dj, machines = [0] * slices, [0] * slices
+    for event in events:
+        (dj if known[event.port] else machines)[int((event.t - start) // PART_SLICE_S)] += 1
+    labels = []
+    for played_dj, played_machines in zip(dj, machines, strict=True):
+        played_dj, played_machines = played_dj >= PART_MIN_MESSAGES, played_machines >= PART_MIN_MESSAGES
+        labels.append(PART_TOGETHER if played_dj and played_machines else PART_DJ if played_dj
+                      else PART_MACHINES if played_machines else "")
+    parts = set_parts(labels)
+    return parts if {part.kind for part in parts} != {PART_DJ} else []
+
+
 def analyse(events: Iterable[SetEvent], limit: int = 50, tracks: list[TrackPlay] | None = None) -> SetAnalysis:
     events = sorted(events, key=lambda event: event.t)
     result = SetAnalysis()
@@ -268,6 +332,7 @@ def analyse(events: Iterable[SetEvent], limit: int = 50, tracks: list[TrackPlay]
     slices = int(result.duration_s // ACTIVITY_SLICE_S) + 1
     result.activity = [activity.get(index, 0) for index in range(slices)]
     result.start_t = start
+    result.parts = _parts(events, start, result.duration_s)
     plays = sorted(tracks or [], key=lambda play: play.t)
     presses = [event.t for event in events if event.kind == NOTE and event.port not in instruments]
     for index, play in enumerate(plays):
@@ -279,14 +344,19 @@ def analyse(events: Iterable[SetEvent], limit: int = 50, tracks: list[TrackPlay]
 __all__ = [
     "ACTIVITY_SLICE_S",
     "CLOCK",
+    "PART_DJ",
+    "PART_MACHINES",
+    "PART_TOGETHER",
     "SEQUENCE_GAP_S",
     "TRACKS_FROM_HISTORY",
     "TRACKS_FROM_RECORDING",
     "ControlKey",
     "SetAnalysis",
     "SetEvent",
+    "SetPart",
     "TrackPlay",
     "analyse",
     "load_set",
     "load_tracks",
+    "set_parts",
 ]
