@@ -1222,6 +1222,14 @@ Les fichiers modifiés depuis ne sont pas touchés. L&apos;annulation est elle-m
         <translation>{count} son(s) sur ses pads.</translation>
     </message>
     <message>
+        <source>{count} pad(s) lit when pressed.</source>
+        <translation>{count} pad(s) allumé(s) à l&apos;appui.</translation>
+    </message>
+    <message>
+        <source>{count} sound(s) on its pads, {pressed} pad(s) lit when pressed.</source>
+        <translation>{count} son(s) sur ses pads, {pressed} pad(s) allumé(s) à l&apos;appui.</translation>
+    </message>
+    <message>
         <source>No DJ software mapping found for it.</source>
         <translation>Aucun mapping de logiciel DJ trouvé pour elle.</translation>
     </message>

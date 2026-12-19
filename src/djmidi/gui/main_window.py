@@ -849,7 +849,10 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             if drawn.controller:
                 before = surfaces.get(drawn.controller, controller_hub.SurfaceInfo())
                 sounds = sum(1 for control in drawn.controls if control.sound is not None)
-                surfaces[drawn.controller] = controller_hub.SurfaceInfo(before.surfaces + 1, before.sounds + sounds)
+                pressed = sum(1 for control in drawn.controls if control.lit and control.pressed_colour)
+                surfaces[drawn.controller] = controller_hub.SurfaceInfo(
+                    before.surfaces + 1, before.sounds + sounds, before.pressed + pressed
+                )
         files = self._serato_mapping_files()
         return controller_hub.build_cards(
             list(catalog.CONTROLLER_NAMES),
