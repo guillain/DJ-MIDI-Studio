@@ -195,6 +195,15 @@ class PreferencesDialog(QDialog):
         log_path_row.addWidget(log_path, 1)
         log_path_row.addWidget(browse_button)
 
+        # Pad sounds (sampler.py): where the files a DJ puts on pads play.
+        self._sampler_output = QComboBox()
+        self._sampler_output.addItem(self.tr("Default output of this computer"), "")
+        self._sampler_test = QPushButton(self.tr("Test the sound"))
+        self._sampler_test.clicked.connect(self._test_sampler_output)
+        self._sampler_test_result = QLabel("")
+        self._sampler_test_result.setWordWrap(True)
+        self._sampler_output_service = None
+
         setup_file = QLineEdit()
         setup_file.setText(preferences.controller_setup_default_file)
         setup_file.setPlaceholderText(self.tr("None — start with an empty draft"))
@@ -244,6 +253,16 @@ class PreferencesDialog(QDialog):
         sync_layout.addRow(auto_sync_on_plug_in)
         sync_layout.addRow(sync_on_scene_switch)
 
+        sound_box = QGroupBox(self.tr("Pad sounds"))
+        sound_layout = QFormLayout(sound_box)
+        sound_layout.addRow(self.tr("Play on:"), self._sampler_output)
+        sound_layout.addRow(self._sampler_test)
+        sound_layout.addRow(self._sampler_test_result)
+        self._sampler_output.setToolTip(
+            self.tr("Where the sounds you put on controller pads play: headphones, a mixer channel, speakers")
+        )
+        self._fill_sampler_outputs(preferences.sampler_output)
+
         files_box = QGroupBox(self.tr("Your files"))
         files_layout = QFormLayout(files_box)
         files_layout.addRow(self.tr("Your files folder:"), workspace_row)
@@ -260,7 +279,7 @@ class PreferencesDialog(QDialog):
         self.show_advanced.toggled.connect(self.advanced_box.setVisible)
         self.advanced_box.setVisible(False)
 
-        for box in (look_box, launch_box, sync_box, files_box):
+        for box in (look_box, launch_box, sync_box, sound_box, files_box):
             general_layout.addWidget(box)
         general_layout.addWidget(self.show_advanced)
         general_layout.addWidget(self.advanced_box)
@@ -458,6 +477,30 @@ class PreferencesDialog(QDialog):
         if path:
             self._log_path.setText(path)
 
+    def _sampler_service(self):
+        if self._sampler_output_service is None:
+            from djmidi.gui.sampler_output import SamplerOutput
+
+            self._sampler_output_service = SamplerOutput(self.sampler_backend_factory, self)
+        return self._sampler_output_service
+
+    sampler_backend_factory = None  # tests inject a fake sound system
+
+    def _fill_sampler_outputs(self, chosen: str) -> None:
+        names = self._sampler_service().outputs()
+        for name in dict.fromkeys([*names, chosen] if chosen else names):
+            label = name if name in names else self.tr("{name} (not found)").format(name=name)
+            self._sampler_output.addItem(label, name)
+        self._sampler_output.setCurrentIndex(max(self._sampler_output.findData(chosen), 0))
+
+    def _test_sampler_output(self) -> None:
+        service = self._sampler_service()
+        service.set_device(self._sampler_output.currentData() or "")
+        problem = service.play_test()
+        self._sampler_test_result.setText(
+            self.tr("✗ {problem}").format(problem=problem) if problem else self.tr("♪ You should hear a beep.")
+        )
+
     def _browse_setup_file(self) -> None:
         path, _ = QFileDialog.getOpenFileName(
             self,
@@ -482,6 +525,7 @@ class PreferencesDialog(QDialog):
         self._preferences.sync_on_scene_switch = self._sync_on_scene_switch.isChecked()
         self._preferences.check_for_updates = self._check_for_updates.isChecked()
         self._preferences.expert_mode = self.expert_mode.isChecked()
+        self._preferences.sampler_output = self._sampler_output.currentData() or ""
         self._preferences.log_level = self._log_level.currentText()
         self._preferences.log_path = self._log_path.text().strip()
         self._preferences.controller_setup_default_file = self._setup_file.text().strip()

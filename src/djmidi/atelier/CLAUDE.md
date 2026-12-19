@@ -28,6 +28,8 @@ emulator of that model (`EmulatorLayoutView.set_light_colour`, over painted colo
 `Surface.controller` (catalog surfaces, live sets via `controller_for_port`, or the port of the first Learn); named colours from
 the LED data show as chips (`gui/colour_names`), else the app swatches light `on_value`; never a guessed value.
 
+**Pad sounds**: `SurfaceControl.sound` (`sampler.PadSound`: file, mode once/loop/hold, volume; pads and buttons only, kept in the `.surface.json` and by copies). A file dropped on a pad (`SurfaceCanvas.drop_sound`, on a free cell it makes a pad) or chosen in the settings (Sound / Plays / Volume). Playing: Qt-free `sampler.py` (`Sampler` voices, 5 ms fades, decode with PyAV to 48 kHz stereo, cache) + `pad_sounds.PadSoundMap` (message → sounds, a catalog surface only answers on its controller's port) → `gui/sampler_output.SamplerOutput` (device opened on the first press, closed after 3 s idle; `MainWindow.sampler_output`, device = `PluginPreferences.sampler_output`, Preferences → Pad sounds) fed by `LiveMidiMixin._play_pad_sounds` (input events only, never consumed; map re-read on `SurfaceDesigner.surfaceChanged`). No LED feedback while a sound plays yet; latency unmeasured on hardware.
+
 **Templates**: Qt-free `atelier/surface_templates.py` (`MATRICES` filled matrices, `SURFACES` whole layouts, real tags only, next free
 messages) → New surface menu / Add a matrix menu (+ Custom size…). Reuse: `Surface.duplicate_panel(id, deck_shift)` (new messages, functions
 moved decks on), `duplicate_control`, `remove_panel(with_controls=True)`, `surface.delete`; This surface menu.

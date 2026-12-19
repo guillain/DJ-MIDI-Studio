@@ -28,6 +28,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from djmidi.i18n import QT_TRANSLATE_NOOP, Translate, untranslated
+from djmidi.sampler import PadSound
 
 FORMAT = "djmidi-surface/1"  # files without "panels" (one grid) still read
 SUFFIX = ".surface.json"
@@ -162,6 +163,7 @@ class SurfaceControl:
     width: int = 1  # cells taken
     height: int = 1
     light: int | None = None  # the LED value its named colour lights on the real pad
+    sound: PadSound | None = None  # the file the app plays when this pad is pressed (sampler.py)
 
     def cells(self) -> set[tuple[int, int]]:
         return {(self.column + dx, self.row + dy) for dx in range(self.width) for dy in range(self.height)}
@@ -201,6 +203,7 @@ class SurfaceControl:
             "panel": self.panel,
             "span": [self.width, self.height],
             **({"light": self.light} if self.light is not None else {}),
+            **({"sound": self.sound.to_dict()} if self.sound is not None else {}),
         }
 
     @classmethod
@@ -221,6 +224,7 @@ class SurfaceControl:
             width=int(data.get("span", [1, 1])[0]),
             height=int(data.get("span", [1, 1])[1]),
             light=int(data["light"]) if isinstance(data.get("light"), int) and 0 <= data["light"] <= 127 else None,
+            sound=PadSound.from_dict(data.get("sound")),
         )
 
 

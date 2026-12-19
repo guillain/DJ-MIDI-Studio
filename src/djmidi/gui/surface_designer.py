@@ -54,6 +54,7 @@ from PySide6.QtWidgets import (
     QPushButton,
     QScrollArea,
     QSizePolicy,
+    QSlider,
     QSpinBox,
     QToolButton,
     QVBoxLayout,
@@ -66,6 +67,7 @@ from djmidi import (
     function_categories,
     function_names,
     parser,
+    sampler,
     user_paths,
 )
 from djmidi.atelier import (
@@ -567,7 +569,9 @@ class SurfaceCanvas(QWidget):
             draw_glyph(painter, control.kind, rect.adjusted(20, 6, -20, -36), ink, fill)
             function = control.function(self.layer, self.deck)
             text = function_text(function, self._tr) if function else control.name
-            painter.setPen(ink if function else QColor("#8b95a3"))
+            if control.sound is not None:
+                text = f"♪ {control.sound.name}"
+            painter.setPen(ink if function or control.sound is not None else QColor("#8b95a3"))
             font.setPointSizeF(8)
             painter.setFont(font)
             painter.drawText(
@@ -678,8 +682,15 @@ class SurfaceCanvas(QWidget):
         super().keyPressEvent(event)
 
     # drag and drop
+    @staticmethod
+    def audio_file_of(mime: QMimeData) -> str | None:
+        """The first audio file a drag carries (a sound dropped on a pad), else None."""
+        if not mime.hasUrls():
+            return None
+        return next((u.toLocalFile() for u in mime.urls() if u.isLocalFile() and sampler.is_audio_file(u.toLocalFile())), None)
+
     def _accepts(self, mime: QMimeData) -> bool:
-        return mime.hasFormat(KIND_MIME) or mime.hasFormat(MOVE_MIME)
+        return mime.hasFormat(KIND_MIME) or mime.hasFormat(MOVE_MIME) or self.audio_file_of(mime) is not None
 
     def dragEnterEvent(self, event) -> None:
         if self._accepts(event.mimeData()):
@@ -705,7 +716,10 @@ class SurfaceCanvas(QWidget):
         mime = event.mimeData()
         if cell is None:
             return
-        if mime.hasFormat(KIND_MIME):
+        if (file := self.audio_file_of(mime)) is not None:
+            if self.drop_sound(file, cell) is not None:
+                event.acceptProposedAction()
+        elif mime.hasFormat(KIND_MIME):
             if self.add(bytes(mime.data(KIND_MIME)).decode(), cell) is not None:
                 event.acceptProposedAction()
         elif mime.hasFormat(MOVE_MIME):
@@ -714,6 +728,21 @@ class SurfaceCanvas(QWidget):
                 self.drop_move(self.surface.controls[index], cell)
             event.acceptProposedAction()
         self.update()
+
+    def drop_sound(self, path: str, target: tuple[str, int, int]) -> model.SurfaceControl | None:
+        """A sound file dropped on a cell: a pad or button there plays it from now on; on a free cell
+        a new pad is made for it."""
+        panel_id, column, row = target
+        control = self.surface.at(column, row, panel_id)
+        if control is None:
+            control = self.add("pad", target)
+        if control is None or not control.lit:
+            return None
+        previous = control.sound
+        control.sound = sampler.PadSound(path, previous.mode if previous else sampler.ONE_SHOT, previous.volume if previous else sampler.DEFAULT_VOLUME)
+        self.changed.emit()
+        self.select(control)
+        return control
 
     def drop_move(self, control: model.SurfaceControl, target: tuple[str, int, int]) -> None:
         panel_id, column, row = target
@@ -753,6 +782,7 @@ class SurfaceDesigner(QWidget):
 
     playTogetherRequested = Signal(str)  # a surface's name: play it with other DJs in Mix Together
     coloursRequested = Signal(str)  # a controller: open its colour chart
+    surfaceChanged = Signal()  # anything edited or switched: pad sounds are read again
 
     def __init__(
         self,
@@ -1067,6 +1097,29 @@ class SurfaceDesigner(QWidget):
         size_layout.addStretch(1)
         self.width_spin.valueChanged.connect(lambda _value: self._set_size())
         self.height_spin.valueChanged.connect(lambda _value: self._set_size())
+        # the sound a pad plays (sampler.py): a file dropped on the pad, or chosen here
+        self.sound_row = QWidget()
+        sound_layout = QHBoxLayout(self.sound_row)
+        sound_layout.setContentsMargins(0, 0, 0, 0)
+        self.sound_label = QLabel()
+        self.sound_label.setWordWrap(True)
+        self.sound_choose = QPushButton(self.tr("Choose a sound…"))
+        self.sound_choose.clicked.connect(self._choose_sound)
+        self.sound_remove = QPushButton(self.tr("No sound"))
+        self.sound_remove.setToolTip(self.tr("Take the sound off this pad"))
+        self.sound_remove.clicked.connect(self._remove_sound)
+        sound_layout.addWidget(self.sound_label, 1)
+        sound_layout.addWidget(self.sound_choose)
+        sound_layout.addWidget(self.sound_remove)
+        self.sound_mode = QComboBox()
+        for mode in sampler.MODES:
+            self.sound_mode.addItem(translator("Sampler")(sampler.MODE_LABELS[mode]), mode)
+        self.sound_mode.activated.connect(lambda _index: self._set_sound_options())
+        self.sound_volume = QSlider(Qt.Orientation.Horizontal)
+        self.sound_volume.setRange(0, 100)
+        self.sound_volume.setToolTip(self.tr("How loud this pad plays"))
+        self.sound_volume.sliderReleased.connect(self._set_sound_options)
+        self.sound_volume.valueChanged.connect(lambda _value: None if self.sound_volume.isSliderDown() else self._set_sound_options())
         self._fields: list[tuple[QLabel, QWidget]] = []
         for label, field in (
             (self.tr("Name"), self.control_name),
@@ -1081,6 +1134,9 @@ class SurfaceDesigner(QWidget):
             ("", self.learn_button),
             (self.tr("Colour"), self.colour_row),
             ("", self.colour_note),
+            (self.tr("Sound"), self.sound_row),
+            (self.tr("Plays"), self.sound_mode),
+            (self.tr("Volume"), self.sound_volume),
             ("", self.duplicate_button),
             ("", self.delete_button),
         ):
@@ -1508,6 +1564,7 @@ class SurfaceDesigner(QWidget):
     def _on_changed(self) -> None:
         if self.surface.name:
             model.save(self.surface, self.directory())
+        self.surfaceChanged.emit()
         if getattr(self, "history", None) is not None:
             self.history.record(self.surface)
         self._show_history()
@@ -1569,7 +1626,12 @@ class SurfaceDesigner(QWidget):
             self.empty_hint.setVisible(control is None)
             raw = (self.message_combo, self.number_spin, self.channel_spin)
             for title, field in self._fields:
-                visible = control is not None and (field not in (self.colour_row, self.colour_note) or control.lit)
+                visible = control is not None and (
+                    field not in (self.colour_row, self.colour_note, self.sound_row, self.sound_mode, self.sound_volume)
+                    or control.lit
+                )
+                if field in (self.sound_mode, self.sound_volume):
+                    visible = visible and control is not None and control.sound is not None
                 if field in raw:
                     visible = visible and simple_mode.is_expert()
                 elif field is self.midi_summary:
@@ -1602,11 +1664,43 @@ class SurfaceDesigner(QWidget):
             for swatch in self.colour_buttons:
                 swatch.setChecked(swatch.property("swatch") == control.colour)
             self._show_light_choices(control)
+            sound = control.sound
+            self.sound_label.setText(sound.name if sound else self.tr("None: drop a sound file on the pad"))
+            self.sound_label.setToolTip(sound.path if sound else "")
+            self.sound_remove.setVisible(sound is not None)
+            if sound:
+                self.sound_mode.setCurrentIndex(max(0, self.sound_mode.findData(sound.mode)))
+                self.sound_volume.setValue(sound.volume)
         finally:
             self._loading = False
 
     def _selected(self) -> model.SurfaceControl | None:
         return None if self._loading else self.canvas.selected
+
+    def _choose_sound(self) -> None:
+        control = self._selected()
+        if control is None:
+            return
+        start = control.sound.path if control.sound else str(Path.home())
+        filters = " ".join(f"*{suffix}" for suffix in sampler.AUDIO_SUFFIXES)
+        path, _ = QFileDialog.getOpenFileName(self, self.tr("Choose a sound"), start, self.tr("Sounds ({filters})").format(filters=filters))
+        if path:
+            self.canvas.drop_sound(path, (control.panel, control.column, control.row))
+
+    def _remove_sound(self) -> None:
+        control = self._selected()
+        if control is not None and control.sound is not None:
+            control.sound = None
+            self._on_changed()
+
+    def _set_sound_options(self) -> None:
+        control = self._selected()
+        if control is None or control.sound is None:
+            return
+        mode, volume = self.sound_mode.currentData(), self.sound_volume.value()
+        if (mode, volume) != (control.sound.mode, control.sound.volume):
+            control.sound = sampler.PadSound(control.sound.path, mode, volume)
+            self._on_changed()
 
     def _set_name(self) -> None:
         control = self._selected()

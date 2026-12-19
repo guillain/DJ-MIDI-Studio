@@ -502,6 +502,13 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self.surface_designer = SurfaceDesigner()
         self.surface_designer.listen = self._ensure_learn_listening
         self.surface_designer.light_pad = self.pad_lighter.light
+        # Sounds put on pads (sampler.py): played by the app, on the output chosen in Preferences.
+        from djmidi.gui.sampler_output import SamplerOutput
+
+        self.sampler_output = SamplerOutput(parent=self)
+        self.sampler_output.set_device(self.preferences.sampler_output)
+        self._pad_sound_map = None  # read again from the surfaces when they change
+        self.surface_designer.surfaceChanged.connect(lambda: setattr(self, "_pad_sound_map", None))
         self.surface_designer.coloursRequested.connect(lambda name: self.open_colour_chart(name or None))
         self.surface_designer.playTogetherRequested.connect(self._on_play_surface_together)
         self._tab_indexes["designer"] = self.left_tabs.add_page(
@@ -1961,6 +1968,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             if application is not None:
                 apply_theme(application, self.preferences.theme)
             self._apply_plugin_preferences()
+            self.sampler_output.set_device(self.preferences.sampler_output)
             self.apply_expert_mode()
             self._on_controller_applied(self.introduction_view._controller_combo.currentText())
             self.midi_routing_view.set_routing_enabled(self.preferences.routing_enabled)
@@ -3040,6 +3048,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
 
     def closeEvent(self, event) -> None:
         _log_close_request(event)
+        self.sampler_output.close()
         if self._record_button.isChecked():
             reply = QMessageBox.question(
                 self,

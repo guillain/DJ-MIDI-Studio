@@ -3882,10 +3882,6 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>Designer</translation>
     </message>
     <message>
-        <source>Draw a controller and choose what each control does, without typing MIDI.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Add a matrix&lt;/b&gt;: another grid of cells, of the size you pick; drag its title bar to place it, click it to rename or resize it. Build the whole controller from several matrices.&lt;/li&gt;&lt;li&gt;Drag a pad, button, knob, encoder, fader, jog wheel, crossfader or touch strip onto a free cell (or click it: it goes on the first free place). A jog wheel takes 2×2 cells, a fader 1×2: change its &lt;b&gt;Size&lt;/b&gt; in the control&apos;s settings. Drag a control to move it, to another matrix too; onto another one, they swap.&lt;/li&gt;&lt;li&gt;Click a control: give it a &lt;b&gt;Function&lt;/b&gt; for the deck and layer shown at the top (&lt;b&gt;Normal&lt;/b&gt; or &lt;b&gt;SHIFT&lt;/b&gt;, decks 1 to 4), and a colour for pads and buttons.&lt;/li&gt;&lt;li&gt;Each new control gets the next free MIDI message; change its &lt;b&gt;Number&lt;/b&gt; or &lt;b&gt;Channel&lt;/b&gt; to match your controller. A red outline: two controls send the same message.&lt;/li&gt;&lt;li&gt;With your controller plugged in: touching a control selects it here; &lt;b&gt;Learn from the controller&lt;/b&gt; takes the message of the next control you touch; &lt;b&gt;Add each control I touch&lt;/b&gt; builds the surface as you play.&lt;/li&gt;&lt;li&gt;&lt;b&gt;From my live set&lt;/b&gt;: pick a recorded live set and a machine; the controls you really used are placed most used first, each with how often you used it.&lt;/li&gt;&lt;li&gt;&lt;b&gt;From a Serato mapping…&lt;/b&gt;: a new surface from a Serato MIDI mapping file, each control with its message and functions per deck (the file is only read).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Export for Serato…&lt;/b&gt;: saves the surface as a Serato DJ Pro MIDI mapping, each binding copied from a real Serato file, and lists what was left out (knobs and faders other than the effect knob, functions not seen in a real file yet). For a SHIFT layer, give one button the function Modifier 1: it becomes SHIFT.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Cheat sheet&lt;/b&gt;: a printable page of the surface, each control with its function per deck.&lt;/li&gt;&lt;li&gt;The functions are the Serato functions found in real mapping files. A colour lights the real pad (and every open emulator of it) when the surface is a controller whose colours you named in the Studio: pick it by name, or click &lt;b&gt;Find its colours…&lt;/b&gt; first.&lt;/li&gt;&lt;/ul&gt;Every change is saved in the Controllers folder of your workspace.</source>
-        <translation>Dessinez un contrôleur et choisissez ce que fait chaque contrôle, sans taper de MIDI.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ajouter une matrice&lt;/b&gt; : une autre grille de cases, de la taille choisie ; glissez sa barre de titre pour la placer, cliquez dessus pour la renommer ou la redimensionner. Construisez tout le contrôleur avec plusieurs matrices.&lt;/li&gt;&lt;li&gt;Glissez un pad, un bouton, un potard, un encodeur, un fader, un jog, un crossfader ou un touch strip sur une case libre (ou cliquez dessus : il va à la première place libre). Un jog prend 2×2 cases, un fader 1×2 : changez sa &lt;b&gt;Taille&lt;/b&gt; dans les réglages du contrôle. Glissez un contrôle pour le déplacer, vers une autre matrice aussi ; posé sur un autre, ils s&apos;échangent.&lt;/li&gt;&lt;li&gt;Cliquez sur un contrôle : donnez-lui une &lt;b&gt;Fonction&lt;/b&gt; pour la platine et la couche affichées en haut (&lt;b&gt;Normal&lt;/b&gt; ou &lt;b&gt;SHIFT&lt;/b&gt;, platines 1 à 4), et une couleur pour les pads et les boutons.&lt;/li&gt;&lt;li&gt;Chaque nouveau contrôle reçoit le prochain message MIDI libre ; changez son &lt;b&gt;Numéro&lt;/b&gt; ou son &lt;b&gt;Canal&lt;/b&gt; pour suivre votre contrôleur. Un contour rouge : deux contrôles envoient le même message.&lt;/li&gt;&lt;li&gt;Avec votre contrôleur branché : toucher un contrôle le sélectionne ici ; &lt;b&gt;Apprendre depuis le contrôleur&lt;/b&gt; prend le message du prochain contrôle touché ; &lt;b&gt;Ajouter chaque contrôle que je touche&lt;/b&gt; construit la surface pendant que vous jouez.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Depuis mon live&lt;/b&gt; : choisissez un live enregistré et une machine ; les contrôles que vous avez vraiment utilisés sont placés du plus utilisé au moins utilisé, chacun avec son nombre d&apos;utilisations.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Depuis un mapping Serato…&lt;/b&gt; : une nouvelle surface à partir d&apos;un fichier de mapping MIDI Serato, chaque contrôle avec son message et ses fonctions par platine (le fichier est seulement lu).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Exporter pour Serato…&lt;/b&gt; : enregistre la surface comme mapping MIDI Serato DJ Pro, chaque liaison copiée d&apos;un vrai fichier Serato, et liste ce qui a été laissé de côté (potentiomètres et faders autres que le potard d&apos;effet, fonctions pas encore vues dans un vrai fichier). Pour une couche SHIFT, donnez à un bouton la fonction Modifier 1 : il devient SHIFT.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Antisèche&lt;/b&gt; : une page imprimable de la surface, chaque contrôle avec sa fonction par platine.&lt;/li&gt;&lt;li&gt;Les fonctions sont celles de Serato trouvées dans de vrais fichiers de mapping. Une couleur allume le vrai pad (et chaque émulateur ouvert de ce contrôleur) quand la surface est un contrôleur dont vous avez nommé les couleurs dans le Studio : choisissez-la par son nom, ou cliquez d’abord sur &lt;b&gt;Trouver ses couleurs…&lt;/b&gt;.&lt;/li&gt;&lt;/ul&gt;Chaque modification est enregistrée dans le dossier Controllers de votre espace de travail.</translation>
-    </message>
-    <message>
         <source>Machines power-on</source>
         <translation>Allumage des machines</translation>
     </message>
@@ -3960,6 +3956,10 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
     <message>
         <source>Mix Together</source>
         <translation>Mixer ensemble</translation>
+    </message>
+    <message>
+        <source>Draw a controller and choose what each control does, without typing MIDI.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Add a matrix&lt;/b&gt;: another grid of cells, of the size you pick; drag its title bar to place it, click it to rename or resize it. Build the whole controller from several matrices.&lt;/li&gt;&lt;li&gt;Drag a pad, button, knob, encoder, fader, jog wheel, crossfader or touch strip onto a free cell (or click it: it goes on the first free place). A jog wheel takes 2×2 cells, a fader 1×2: change its &lt;b&gt;Size&lt;/b&gt; in the control&apos;s settings. Drag a control to move it, to another matrix too; onto another one, they swap.&lt;/li&gt;&lt;li&gt;Click a control: give it a &lt;b&gt;Function&lt;/b&gt; for the deck and layer shown at the top (&lt;b&gt;Normal&lt;/b&gt; or &lt;b&gt;SHIFT&lt;/b&gt;, decks 1 to 4), and a colour for pads and buttons.&lt;/li&gt;&lt;li&gt;Each new control gets the next free MIDI message; change its &lt;b&gt;Number&lt;/b&gt; or &lt;b&gt;Channel&lt;/b&gt; to match your controller. A red outline: two controls send the same message.&lt;/li&gt;&lt;li&gt;With your controller plugged in: touching a control selects it here; &lt;b&gt;Learn from the controller&lt;/b&gt; takes the message of the next control you touch; &lt;b&gt;Add each control I touch&lt;/b&gt; builds the surface as you play.&lt;/li&gt;&lt;li&gt;&lt;b&gt;From my live set&lt;/b&gt;: pick a recorded live set and a machine; the controls you really used are placed most used first, each with how often you used it.&lt;/li&gt;&lt;li&gt;&lt;b&gt;From a Serato mapping…&lt;/b&gt;: a new surface from a Serato MIDI mapping file, each control with its message and functions per deck (the file is only read).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Export for Serato…&lt;/b&gt;: saves the surface as a Serato DJ Pro MIDI mapping, each binding copied from a real Serato file, and lists what was left out (knobs and faders other than the effect knob, functions not seen in a real file yet). For a SHIFT layer, give one button the function Modifier 1: it becomes SHIFT.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Cheat sheet&lt;/b&gt;: a printable page of the surface, each control with its function per deck.&lt;/li&gt;&lt;li&gt;Drop a sound file (WAV, MP3, FLAC…) on a pad: the app plays it when you press that pad on your controller, on the sound card chosen in ⚙ Preferences → Pad sounds. &lt;b&gt;Sound&lt;/b&gt; shows the file; &lt;b&gt;Plays&lt;/b&gt; chooses once, loop or while held.&lt;/li&gt;&lt;li&gt;The functions are the Serato functions found in real mapping files. A colour lights the real pad (and every open emulator of it) when the surface is a controller whose colours you named in the Studio: pick it by name, or click &lt;b&gt;Find its colours…&lt;/b&gt; first.&lt;/li&gt;&lt;/ul&gt;Every change is saved in the Controllers folder of your workspace.</source>
+        <translation>Dessinez un contrôleur et choisissez ce que fait chaque contrôle, sans taper de MIDI.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ajouter une matrice&lt;/b&gt; : une autre grille de cases, de la taille choisie ; glissez sa barre de titre pour la placer, cliquez dessus pour la renommer ou la redimensionner. Construisez tout le contrôleur avec plusieurs matrices.&lt;/li&gt;&lt;li&gt;Glissez un pad, un bouton, un potard, un encodeur, un fader, un jog, un crossfader ou un touch strip sur une case libre (ou cliquez dessus : il va à la première place libre). Un jog prend 2×2 cases, un fader 1×2 : changez sa &lt;b&gt;Taille&lt;/b&gt; dans les réglages du contrôle. Glissez un contrôle pour le déplacer, vers une autre matrice aussi ; posé sur un autre, ils s&apos;échangent.&lt;/li&gt;&lt;li&gt;Cliquez sur un contrôle : donnez-lui une &lt;b&gt;Fonction&lt;/b&gt; pour la platine et la couche affichées en haut (&lt;b&gt;Normal&lt;/b&gt; ou &lt;b&gt;SHIFT&lt;/b&gt;, platines 1 à 4), et une couleur pour les pads et les boutons.&lt;/li&gt;&lt;li&gt;Chaque nouveau contrôle reçoit le prochain message MIDI libre ; changez son &lt;b&gt;Numéro&lt;/b&gt; ou son &lt;b&gt;Canal&lt;/b&gt; pour suivre votre contrôleur. Un contour rouge : deux contrôles envoient le même message.&lt;/li&gt;&lt;li&gt;Avec votre contrôleur branché : toucher un contrôle le sélectionne ici ; &lt;b&gt;Apprendre depuis le contrôleur&lt;/b&gt; prend le message du prochain contrôle touché ; &lt;b&gt;Ajouter chaque contrôle que je touche&lt;/b&gt; construit la surface pendant que vous jouez.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Depuis mon live&lt;/b&gt; : choisissez un live enregistré et une machine ; les contrôles que vous avez vraiment utilisés sont placés du plus utilisé au moins utilisé, chacun avec son nombre d&apos;utilisations.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Depuis un mapping Serato…&lt;/b&gt; : une nouvelle surface à partir d&apos;un fichier de mapping MIDI Serato, chaque contrôle avec son message et ses fonctions par platine (le fichier est seulement lu).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Exporter pour Serato…&lt;/b&gt; : enregistre la surface comme mapping MIDI Serato DJ Pro, chaque liaison copiée d&apos;un vrai fichier Serato, et liste ce qui a été laissé de côté (potentiomètres et faders autres que le potard d&apos;effet, fonctions pas encore vues dans un vrai fichier). Pour une couche SHIFT, donnez à un bouton la fonction Modifier 1 : il devient SHIFT.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Antisèche&lt;/b&gt; : une page imprimable de la surface, chaque contrôle avec sa fonction par platine.&lt;/li&gt;&lt;li&gt;Déposez un fichier son (WAV, MP3, FLAC…) sur un pad : l’app le joue quand vous appuyez sur ce pad de votre contrôleur, sur la carte son choisie dans ⚙ Préférences → Sons des pads. &lt;b&gt;Son&lt;/b&gt; montre le fichier ; &lt;b&gt;Joue&lt;/b&gt; choisit une fois, en boucle ou tant que tenu.&lt;/li&gt;&lt;li&gt;Les fonctions sont celles de Serato trouvées dans de vrais fichiers de mapping. Une couleur allume le vrai pad (et chaque émulateur ouvert de ce contrôleur) quand la surface est un contrôleur dont vous avez nommé les couleurs dans le Studio : choisissez-la par son nom, ou cliquez d’abord sur &lt;b&gt;Trouver ses couleurs…&lt;/b&gt;.&lt;/li&gt;&lt;/ul&gt;Chaque modification est enregistrée dans le dossier Controllers de votre espace de travail.</translation>
     </message>
     <message>
         <source>What each machine sends when it is switched on, kept apart from the mix that follows.&lt;ul&gt;&lt;li&gt;Turn the machines on one at a time: a new MIDI input is listened to from the moment it appears.&lt;/li&gt;&lt;li&gt;The machines of your last power-on are listed first, in their order, as &lt;b&gt;○ to turn on&lt;/b&gt;: the line above says which one comes next.&lt;/li&gt;&lt;li&gt;A machine silent for 3 s (15 s if it has sent nothing yet) shows &lt;b&gt;✓ started&lt;/b&gt;: turn on the next one.&lt;/li&gt;&lt;li&gt;&lt;b&gt;SysEx&lt;/b&gt;: the first bytes of each system-exclusive message, as received. Their meaning is not decoded.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Analyse the recording&lt;/b&gt;: what the recording holds so far (each machine&apos;s start, the clocks and their tempo), to save as a dataset.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Start the mix&lt;/b&gt; closes the window; the live set recording goes on.&lt;/li&gt;&lt;/ul&gt;What a machine sends before its input opens (the first half second) can&apos;t be heard.</source>
@@ -7532,6 +7532,10 @@ Quitter maintenant ?</translation>
         <source>Before a gig: missing Play/Cue/Sync/Load per deck, conflicts, buttons without LED feedback.</source>
         <translation>Avant une soirée : Play/Cue/Sync/Load manquants par platine, conflits, boutons sans retour LED.</translation>
     </message>
+    <message>
+        <source>Pad sound not played: {problem}</source>
+        <translation>Son de pad non joué : {problem}</translation>
+    </message>
 </context>
 <context>
     <name>MappingDialog</name>
@@ -11046,6 +11050,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Parcourir...</translation>
     </message>
     <message>
+        <source>Default output of this computer</source>
+        <translation>Sortie par défaut de l’ordinateur</translation>
+    </message>
+    <message>
+        <source>Test the sound</source>
+        <translation>Tester le son</translation>
+    </message>
+    <message>
         <source>None — start with an empty draft</source>
         <translation>Aucun — commencer avec un brouillon vide</translation>
     </message>
@@ -11080,6 +11092,18 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Detection:</source>
         <translation>Détection :</translation>
+    </message>
+    <message>
+        <source>Pad sounds</source>
+        <translation>Sons des pads</translation>
+    </message>
+    <message>
+        <source>Play on:</source>
+        <translation>Jouer sur :</translation>
+    </message>
+    <message>
+        <source>Where the sounds you put on controller pads play: headphones, a mixer channel, speakers</source>
+        <translation>Où jouent les sons que vous mettez sur les pads du contrôleur : casque, une voie de la table, enceintes</translation>
     </message>
     <message>
         <source>Your files</source>
@@ -11192,6 +11216,18 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Log files (*.log);;All files (*)</source>
         <translation>Fichiers journaux (*.log);;Tous les fichiers (*)</translation>
+    </message>
+    <message>
+        <source>{name} (not found)</source>
+        <translation>{name} (introuvable)</translation>
+    </message>
+    <message>
+        <source>✗ {problem}</source>
+        <translation>✗ {problem}</translation>
+    </message>
+    <message>
+        <source>♪ You should hear a beep.</source>
+        <translation>♪ Vous devriez entendre un bip.</translation>
     </message>
     <message>
         <source>Select Controller Setup default file</source>
@@ -12891,6 +12927,28 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>(No textual changes)</source>
         <translation>(Aucune modification du texte)</translation>
+    </message>
+</context>
+<context>
+    <name>Sampler</name>
+    <message>
+        <source>Once</source>
+        <translation>Une fois</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>Boucle</translation>
+    </message>
+    <message>
+        <source>While held</source>
+        <translation>Tant que tenu</translation>
+    </message>
+</context>
+<context>
+    <name>SamplerOutput</name>
+    <message>
+        <source>This computer has no sound output for the app.</source>
+        <translation>Cet ordinateur n’a pas de sortie son pour l’application.</translation>
     </message>
 </context>
 <context>
@@ -14915,6 +14973,22 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Cases occupées en hauteur</translation>
     </message>
     <message>
+        <source>Choose a sound…</source>
+        <translation>Choisir un son…</translation>
+    </message>
+    <message>
+        <source>No sound</source>
+        <translation>Sans son</translation>
+    </message>
+    <message>
+        <source>Take the sound off this pad</source>
+        <translation>Retirer le son de ce pad</translation>
+    </message>
+    <message>
+        <source>How loud this pad plays</source>
+        <translation>Le volume de ce pad</translation>
+    </message>
+    <message>
         <source>Name</source>
         <translation>Nom</translation>
     </message>
@@ -14953,6 +15027,18 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Colour</source>
         <translation>Couleur</translation>
+    </message>
+    <message>
+        <source>Sound</source>
+        <translation>Son</translation>
+    </message>
+    <message>
+        <source>Plays</source>
+        <translation>Joue</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Volume</translation>
     </message>
     <message>
         <source>Selected matrix</source>
@@ -15009,6 +15095,18 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Control Change {number} on channel {channel}</source>
         <translation>Control Change {number} sur le canal {channel}</translation>
+    </message>
+    <message>
+        <source>None: drop a sound file on the pad</source>
+        <translation>Aucun : déposez un fichier son sur le pad</translation>
+    </message>
+    <message>
+        <source>Choose a sound</source>
+        <translation>Choisir un son</translation>
+    </message>
+    <message>
+        <source>Sounds ({filters})</source>
+        <translation>Sons ({filters})</translation>
     </message>
     <message>
         <source>Lights the pad in {colour} on your controller</source>
