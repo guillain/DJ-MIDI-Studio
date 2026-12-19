@@ -16,11 +16,12 @@ from collections.abc import Callable
 from PySide6.QtCore import QCoreApplication, QObject, QTimer
 
 from djmidi import sampler as sampler_module
+from djmidi.pad_latency import FAST_POLL_MS, Delay
 from djmidi.sampler import PadSound, Sampler, SoundError
 
 _LOGGER = logging.getLogger(__name__)
 
-IDLE_CLOSE_MS = 3000
+IDLE_CLOSE_MS = 30_000  # kept open through a set's pauses: opening the card costs 10-40 ms on a press
 QUEUE_FRAMES = 1440  # 30 ms queued ahead: short enough to feel instant on a pad
 PUMP_MS = 10
 
@@ -89,6 +90,7 @@ class SamplerOutput(QObject):
             self._idle_since = None
             if not self._timer.isActive():
                 self._timer.start()
+            self._pump()  # the first block goes now, not at the next tick
         return problem
 
     def press(self, key: object, sound: PadSound) -> str | None:
@@ -109,6 +111,26 @@ class SamplerOutput(QObject):
         """The beep of the Preferences test button on the chosen output."""
         self.sampler.play_array("test", sampler_module.test_beep())
         return self._start()
+
+    def measure_delay(self, poll_ms: float = FAST_POLL_MS) -> Delay | str:
+        """Open the output afresh and time it, with a short beep: the `Delay` of what the app adds to a
+        press (card opening, first block taken), else the sentence that says why it cannot."""
+        self._close()
+        started = time.perf_counter()
+        problem = self._open()
+        if problem is not None:
+            return problem
+        opened = time.perf_counter()
+        beep = sampler_module.test_beep(0.25)
+        self._output.write(beep[:1200])
+        consumed = getattr(self._output, "consumed", None)
+        waited = opened
+        if consumed is not None:
+            while not consumed() and time.perf_counter() - opened < 1.0:
+                QCoreApplication.processEvents()
+            waited = time.perf_counter()
+        self._close()
+        return Delay(poll_ms, (opened - started) * 1000, (waited - opened) * 1000)
 
     def is_open(self) -> bool:
         return self._output is not None

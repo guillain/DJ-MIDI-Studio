@@ -116,6 +116,7 @@ SOURCES=(
   src/djmidi/gui/start_hint.py
   src/djmidi/startup_check.py
   src/djmidi/controller_hub.py
+  src/djmidi/pad_latency.py
   src/djmidi/gui/controller_hub_view.py
   src/djmidi/tempo_source.py
   src/djmidi/sync_check.py

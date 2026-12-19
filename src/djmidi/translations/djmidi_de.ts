@@ -11019,6 +11019,21 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     </message>
 </context>
 <context>
+    <name>PadLatency</name>
+    <message>
+        <source>✓ About {typical} ms from your press to the sound inside the app ({worst} ms at worst). Your controller&apos;s cable and your sound card add a little.</source>
+        <translation>✓ Etwa {typical} ms von deinem Druck bis zum Ton in der App ({worst} ms im schlimmsten Fall). Das Kabel deines Controllers und deine Soundkarte kommen noch etwas dazu.</translation>
+    </message>
+    <message>
+        <source>About {typical} ms from your press to the sound inside the app ({worst} ms at worst): fine for pads, you may feel it on fast rolls.</source>
+        <translation>Etwa {typical} ms von deinem Druck bis zum Ton in der App ({worst} ms im schlimmsten Fall): für Pads in Ordnung, bei schnellen Rolls spürbar.</translation>
+    </message>
+    <message>
+        <source>About {typical} ms from your press to the sound inside the app ({worst} ms at worst): you will feel it. Try another sound output, ideally the one of an audio interface.</source>
+        <translation>Etwa {typical} ms von deinem Druck bis zum Ton in der App ({worst} ms im schlimmsten Fall): das wirst du spüren. Probiere einen anderen Soundausgang, am besten den eines Audio-Interfaces.</translation>
+    </message>
+</context>
+<context>
     <name>PlaylistCompareDialog</name>
     <message>
         <source>Compare playlists</source>
@@ -11269,6 +11284,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Test the sound</source>
         <translation>Ton testen</translation>
+    </message>
+    <message>
+        <source>Measure the delay</source>
+        <translation>Verzögerung messen</translation>
+    </message>
+    <message>
+        <source>Times what the app adds between a pad press and its sound, on the chosen output.</source>
+        <translation>Misst, was die App zwischen Pad-Druck und Ton hinzufügt, auf dem gewählten Ausgang.</translation>
     </message>
     <message>
         <source>None — start with an empty draft</source>

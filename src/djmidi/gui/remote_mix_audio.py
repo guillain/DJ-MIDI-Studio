@@ -184,6 +184,10 @@ class _QtOutput:
     def write(self, samples: np.ndarray) -> None:
         self._io.write((np.clip(samples, -1.0, 1.0) * 32767.0).astype("<i2").tobytes())
 
+    def consumed(self) -> bool:
+        """The card has taken (started playing) what was written."""
+        return self._sink.processedUSecs() > 0
+
     def close(self) -> None:
         self._sink.stop()
 

@@ -54,6 +54,7 @@ class LiveMidiMixin:
             self._pad_sound_map = pad_sounds.build(str(self.surface_designer.directory()))
             if self._pad_sound_map:
                 self.sampler_output.sampler.preload(self._pad_sound_map.sounds())
+            self.live_monitor_view.set_fast_poll(bool(self._pad_sound_map))  # a press waits less to be heard
         return self._pad_sound_map
 
     def light_sound_pads(self, controllers: set[str] | None = None) -> int:

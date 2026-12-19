@@ -211,6 +211,11 @@ class PreferencesDialog(QDialog):
         self._sampler_output.addItem(self.tr("Default output of this computer"), "")
         self._sampler_test = QPushButton(self.tr("Test the sound"))
         self._sampler_test.clicked.connect(self._test_sampler_output)
+        self._sampler_delay = QPushButton(self.tr("Measure the delay"))
+        self._sampler_delay.setToolTip(
+            self.tr("Times what the app adds between a pad press and its sound, on the chosen output.")
+        )
+        self._sampler_delay.clicked.connect(self._measure_sampler_delay)
         self._sampler_test_result = QLabel("")
         self._sampler_test_result.setWordWrap(True)
         self._sampler_output_service = None
@@ -269,6 +274,7 @@ class PreferencesDialog(QDialog):
         sound_layout = QFormLayout(sound_box)
         sound_layout.addRow(self.tr("Play on:"), self._sampler_output)
         sound_layout.addRow(self._sampler_test)
+        sound_layout.addRow(self._sampler_delay)
         sound_layout.addRow(self._sampler_test_result)
         self._sampler_output.setToolTip(
             self.tr("Where the sounds you put on controller pads play: headphones, a mixer channel, speakers")
@@ -511,6 +517,16 @@ class PreferencesDialog(QDialog):
         problem = service.play_test()
         self._sampler_test_result.setText(
             self.tr("✗ {problem}").format(problem=problem) if problem else self.tr("♪ You should hear a beep.")
+        )
+
+    def _measure_sampler_delay(self) -> None:
+        from djmidi.gui.translation import translator
+
+        service = self._sampler_service()
+        service.set_device(self._sampler_output.currentData() or "")
+        result = service.measure_delay()
+        self._sampler_test_result.setText(
+            self.tr("✗ {problem}").format(problem=result) if isinstance(result, str) else result.text(translator("PadLatency"))
         )
 
     def _browse_setup_file(self) -> None:
