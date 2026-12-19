@@ -46,6 +46,40 @@ class LiveMidiMixin:
         self.live_monitor_view.ensure_monitoring_started()
         return self.live_monitor_view.is_running
 
+    def _pad_sound_map_now(self):
+        """The pads that carry a sound, read from the Designer's surfaces when they changed."""
+        from djmidi import pad_sounds
+
+        if self._pad_sound_map is None:
+            self._pad_sound_map = pad_sounds.build(str(self.surface_designer.directory()))
+            if self._pad_sound_map:
+                self.sampler_output.sampler.preload(self._pad_sound_map.sounds())
+        return self._pad_sound_map
+
+    def light_sound_pads(self, controllers: set[str] | None = None) -> int:
+        """Light the real pads that carry a sound (and put out the ones whose sound was removed), so
+        a controller used without DJ software still shows which pads play. ``controllers`` limits it
+        to those just plugged in. Returns how many pads were lit."""
+        from djmidi.gui.colour_names import light_colour
+
+        lights = [
+            light
+            for light in self._pad_sound_map_now().lights()
+            if controllers is None or light.feature.controller in controllers
+        ]
+        ids = {light.feature.id for light in lights}
+        for light in lights:
+            self.pad_lighter.light(light.feature, light.value, light_colour(light.colour or None))
+        for feature_id, feature in list(self._lit_sound_pads.items()):
+            if feature_id not in ids and (controllers is None or feature.controller in controllers):
+                self.pad_lighter.light(feature, feature.led.off_value, None)
+                del self._lit_sound_pads[feature_id]
+        self._lit_sound_pads.update({light.feature.id: light.feature for light in lights})
+        return len(lights)
+
+    def sound_pad_controllers(self) -> set[str]:
+        return {light.feature.controller for light in self._pad_sound_map_now().lights()}
+
     def _play_pad_sounds(self, event: MidiEvent) -> None:
         """A press on a pad that has a sound in the Designer plays it (a release stops a "while held" one)."""
         from djmidi import pad_sounds
@@ -53,11 +87,7 @@ class LiveMidiMixin:
 
         if event.direction != "in" or not event.channel or event.event_type not in ("Note On", "Note Off", "Control Change"):
             return
-        if self._pad_sound_map is None:
-            self._pad_sound_map = pad_sounds.build(str(self.surface_designer.directory()))
-            if self._pad_sound_map:
-                self.sampler_output.sampler.preload(self._pad_sound_map.sounds())
-        if not self._pad_sound_map:
+        if not self._pad_sound_map_now():
             return
         try:
             channel, number, value = int(event.channel), int(event.data1), int(event.data2)

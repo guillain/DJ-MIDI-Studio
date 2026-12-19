@@ -14,6 +14,7 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
 from djmidi.atelier import surface as model
+from djmidi.atelier.features import Feature, feature_for_message
 from djmidi.sampler import PadSound
 
 PRESS = "press"
@@ -30,6 +31,15 @@ class PadEntry:
     @property
     def key(self) -> tuple[str, str, str]:
         return (self.surface, self.control, self.sound.path)
+
+
+@dataclass(frozen=True)
+class PadLight:
+    """A pad that carries a sound, and the LED message that shows it on the real controller."""
+
+    feature: Feature
+    value: int  # the LED value to send
+    colour: str  # the colour the pad was given in the Designer, "" = the usual one
 
 
 def gesture(event_type: str, value: int) -> str | None:
@@ -59,6 +69,23 @@ class PadSoundMap:
 
     def sounds(self) -> list[PadSound]:
         return [entry.sound for entries in self._entries.values() for entry, _ in entries]
+
+    def lights(self) -> list[PadLight]:
+        """The pads to light: those of a catalog controller that carry a sound and have recorded LED data.
+
+        The value is the colour picked in the Designer, else the pad's recorded "on" value; a pad
+        without LED data, or on a surface drawn by hand, is left out (nothing is ever guessed)."""
+        found: dict[str, PadLight] = {}
+        for entries in self._entries.values():
+            for entry, control in entries:
+                if not entry.controller:
+                    continue
+                feature = feature_for_message(entry.controller, *control.message())
+                if feature is None or feature.led is None:
+                    continue
+                value = control.light if control.light is not None else feature.led.on_value
+                found[feature.id] = PadLight(feature, value, control.colour)
+        return list(found.values())
 
     def match(
         self,

@@ -86,3 +86,47 @@ def test_main_window_plays_a_pressed_pad_and_stops_a_held_one_on_release(tmp_pat
     window._on_live_midi_event(MidiEvent("out", str(pad.channel), "Note On", str(pad.number), "127", 0.0, ""))
     assert not window.sampler_output.sampler.playing()
     window.close()
+
+
+# --- lights: the pads that carry a sound show it on the real controller -------------------------
+
+
+def _xp2_pad_surface(colour="", light=None):
+    from djmidi.atelier.features import features_for
+
+    feature = next(
+        f for f in features_for("DDJ-XP2") if f.kind == "pad" and f.name.startswith("Deck 1 Pad 3 (PAD MODE 1)") and f.led
+    )
+    surface = model.Surface("Xp2")
+    surface.controller = "DDJ-XP2"
+    pad = surface.add("pad", 0, 0)
+    pad.channel, pad.number = feature.input.channel, feature.input.number
+    pad.sound = PadSound("kick.wav")
+    pad.colour, pad.light = colour, light
+    return surface, feature
+
+
+def test_a_sound_pad_of_a_catalog_controller_lights_with_its_recorded_on_value():
+    from djmidi import catalog
+
+    catalog.set_enabled_plugin_ids(None)
+    surface, feature = _xp2_pad_surface()
+    [light] = pad_sounds.PadSoundMap([surface]).lights()
+    assert (light.feature.id, light.value, light.colour) == (feature.id, feature.led.on_value, "")
+
+
+def test_a_colour_picked_in_the_designer_wins_over_the_usual_light():
+    from djmidi import catalog
+
+    catalog.set_enabled_plugin_ids(None)
+    surface, _feature = _xp2_pad_surface(colour="#2a6fdb", light=5)
+    [light] = pad_sounds.PadSoundMap([surface]).lights()
+    assert (light.value, light.colour) == (5, "#2a6fdb")
+
+
+def test_nothing_is_lit_on_a_hand_drawn_surface_or_for_a_pad_without_a_sound():
+    surface, _pad = _surface()  # drawn by hand: no controller, no LED data
+    assert pad_sounds.PadSoundMap([surface]).lights() == []
+    plain, _feature = _xp2_pad_surface()
+    plain.controls[0].sound = None
+    assert pad_sounds.PadSoundMap([plain]).lights() == []
