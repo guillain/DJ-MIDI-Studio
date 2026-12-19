@@ -97,7 +97,7 @@ Click a control: the **Selected control** panel shows its settings.
 - **Slot** is Serato's slot number for that function. For **Hot cue** it reads
   as the hot cue number. What a slot means for other functions (a loop length,
   for instance) is not confirmed, so it stays a number.
-- Pads and buttons get a **Colour**. On a surface made from a controller
+- Pads and buttons get a **Colour at rest**. On a surface made from a controller
   (**A controller of the catalog**, a live set, or one learned from your
   controller), the colour also lights the real pad, and every open
   [Controller Emulator](controller-emulator.md) of that controller shows it:
@@ -106,6 +106,13 @@ Click a control: the **Selected control** panel shows its settings.
   - a light whose colours have no name yet lights in its usual colour, and
     **Find its colours…** opens the colour chart;
   - a control with no light recorded says **Shown in the app only**.
+- **Colour when pressed** is the colour the pad shows while you press it on
+  your controller (**Unchanged**: a press keeps its colour at rest). Picking
+  one shows it on the real pad for a moment. **On press** says how long it
+  stays: **Once** (a short flash, or as long as its sound plays), **Until
+  pressed again** (the next press puts it back at rest) or **While held**. The
+  app lights it whenever it is open, without any DJ software, on controllers
+  whose lights it knows.
 
 ## MIDI messages and conflicts
 
@@ -131,9 +138,10 @@ itself, on the sound card you choose: nothing is sent to your DJ software.
   makes a new pad for it. Your file is only read, never changed or moved.
 - **Sound** in the settings of the selected pad shows the file; **Choose a
   sound…** picks another one and **Remove** takes it off.
-- **Plays** chooses what a press does: **Once** (to the end; pressing again
-  starts it over), **Loop** (a press starts it, the next one stops it) or
-  **While held** (it stops when you let go). **Volume** sets how loud that pad
+- **On press** chooses what a press does: **Once** (to the end; pressing again
+  starts it over), **Until pressed again** (a press starts it in a loop, the
+  next one stops it) or **While held** (it stops when you let go). It is the
+  same setting as for the colour when pressed: the light follows the sound. **Volume** sets how loud that pad
   plays.
 - It plays whenever the app is open, the Designer on screen or not, as long as
   the controller's presses reach the app (the Live Monitor listens to your
