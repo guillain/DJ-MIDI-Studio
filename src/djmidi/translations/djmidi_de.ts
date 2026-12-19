@@ -6647,6 +6647,10 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>{software} läuft: es beleuchtet {controllers} nach seinem eigenen Zustand und kann die Lichter der Szene ersetzen.</translation>
     </message>
     <message>
+        <source>MIDI Clock sent to your machines (Preferences).</source>
+        <translation>MIDI-Clock an Ihre Geräte gesendet (Einstellungen).</translation>
+    </message>
+    <message>
         <source>REC set</source>
         <translation>REC Set</translation>
     </message>
@@ -10980,6 +10984,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Start Record live set as soon as the app opens (or as soon as a controller is plugged in): every MIDI message, the tracks played and the deck changes, in Documents/DJ MIDI Studio/Logs. A red REC lamp shows while it records.</source>
         <translation>Startet die Live-Set-Aufnahme, sobald die App öffnet (oder sobald ein Controller angeschlossen wird): jede MIDI-Nachricht, die gespielten Tracks und die Deckwechsel, in Documents/DJ MIDI Studio/Logs. Während der Aufnahme leuchtet eine rote REC-Lampe.</translation>
+    </message>
+    <message>
+        <source>Send the MIDI Clock to my machines at launch</source>
+        <translation>MIDI-Clock beim Start an meine Geräte senden</translation>
+    </message>
+    <message>
+        <source>Start the MIDI Clock routes saved in the MIDI Clock panel as soon as the app opens, as if you had clicked Start routing: drum machines and sequencers set to follow an external clock play at your tempo. The clock also carries Start and Stop, so they may start when the DJ software or Link starts. Needs MIDI routing turned on.</source>
+        <translation>Startet die im Bereich MIDI-Clock gespeicherten Clock-Routen, sobald die App öffnet, als hätten Sie auf Routing starten geklickt: Drumcomputer und Sequencer, die einer externen Clock folgen, spielen in Ihrem Tempo. Die Clock überträgt auch Start und Stop, sie können also starten, wenn die DJ-Software oder Link startet. MIDI-Routing muss eingeschaltet sein.</translation>
     </message>
     <message>
         <source>Reopen my last mapping and Controller Setup draft at launch</source>

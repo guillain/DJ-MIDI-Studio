@@ -833,3 +833,37 @@ def test_routing_off_shows_one_action_and_simple_mode_hides_clock_notes():
     simple_mode.apply(False)
     assert not any("Clock synchronization" in label.text() and not label.isHidden()
                    for label in view.findChildren(QLabel))
+
+
+def test_saved_clock_routes_start_at_launch_only_when_asked_and_allowed(monkeypatch):
+    """2026-12-19: the Electribes ran on their own tempos because nobody clicked Start routing."""
+    from djmidi.gui.main_window import MainWindow
+    from djmidi.plugins.preferences import PluginPreferences
+
+    assert PluginPreferences().clock_at_launch is False
+    assert PluginPreferences.from_json(PluginPreferences(clock_at_launch=True).to_json()).clock_at_launch is True
+
+    view = MidiRoutingView()
+    started = []
+    monkeypatch.setattr(view._routing_session, "start", lambda: started.append(True))
+    monkeypatch.setattr(view._routing_session, "set_virtual_output_ids", lambda ids: None)
+    view.set_routing_enabled(True)
+    assert view.start_clock_at_launch() is False and started == []  # no clock route saved
+    view._clocks.append(MidiClockMirror("clock-in", ["MIDI4x4 Midi Out 2"]))
+    view.set_routing_enabled(False)
+    assert view.start_clock_at_launch() is False and started == []  # routing off in Preferences
+    view.set_routing_enabled(True)
+    assert view.start_clock_at_launch() is True and started == [True]
+    assert view._clock_routing_button.text() == "Stop routing"
+    view._routing_timer.stop()
+
+    window = MainWindow()
+    calls = []
+    monkeypatch.setattr(window.midi_routing_view, "start_clock_at_launch", lambda: calls.append(True) or True)
+    window.preferences.auto_sync_on_startup = False
+    window._start_controller_sync()
+    assert calls == []
+    window.preferences.clock_at_launch = True
+    window._start_controller_sync()
+    assert calls == [True] and "MIDI Clock sent" in window.statusBar().currentMessage()
+    window.close()

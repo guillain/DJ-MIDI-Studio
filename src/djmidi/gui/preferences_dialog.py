@@ -86,6 +86,17 @@ class PreferencesDialog(QDialog):
             )
         )
         self._record_live_sets = record_live_sets
+        clock_at_launch = QCheckBox(self.tr("Send the MIDI Clock to my machines at launch"))
+        clock_at_launch.setChecked(preferences.clock_at_launch)
+        clock_at_launch.setToolTip(
+            self.tr(
+                "Start the MIDI Clock routes saved in the MIDI Clock panel as soon as the app opens, as if you had "
+                "clicked Start routing: drum machines and sequencers set to follow an external clock play at your "
+                "tempo. The clock also carries Start and Stop, so they may start when the DJ software or Link "
+                "starts. Needs MIDI routing turned on."
+            )
+        )
+        self._clock_at_launch = clock_at_launch
         reopen_last_files = QCheckBox(self.tr("Reopen my last mapping and Controller Setup draft at launch"))
         reopen_last_files.setChecked(preferences.reopen_last_files)
         reopen_last_files.setToolTip(
@@ -245,6 +256,7 @@ class PreferencesDialog(QDialog):
         launch_layout.addRow(auto_sync_on_startup)
         launch_layout.addRow(auto_start_live_monitor)
         launch_layout.addRow(record_live_sets)
+        launch_layout.addRow(clock_at_launch)
         launch_layout.addRow(check_for_updates)
         launch_layout.addRow(self.tr("Detection:"), detection)
 
@@ -519,6 +531,7 @@ class PreferencesDialog(QDialog):
         self._preferences.trust_external_plugins = self._trust.isChecked()
         self._preferences.auto_start_live_monitor = self._auto_start_live_monitor.isChecked()
         self._preferences.record_live_sets = self._record_live_sets.isChecked()
+        self._preferences.clock_at_launch = self._clock_at_launch.isChecked()
         self._preferences.reopen_last_files = self._reopen_last_files.isChecked()
         self._preferences.auto_sync_on_startup = self._auto_sync_on_startup.isChecked()
         self._preferences.auto_sync_on_plug_in = self._auto_sync_on_plug_in.isChecked()

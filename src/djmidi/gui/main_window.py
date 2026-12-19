@@ -2077,6 +2077,8 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             self._sync_at_startup()
         self.light_sound_pads()  # after the sync: a pad with a sound keeps its light
         self._update_plug_in_watch()
+        if self.preferences.clock_at_launch and self.midi_routing_view.start_clock_at_launch():
+            self.statusBar().showMessage(self.tr("MIDI Clock sent to your machines (Preferences)."), 8000)
 
     def _update_plug_in_watch(self) -> None:
         """Starts or stops the plug-in poll to match the preference. Starting
