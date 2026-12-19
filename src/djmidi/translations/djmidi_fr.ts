@@ -15651,6 +15651,26 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <source>Made with DJ MIDI Studio · Designer</source>
         <translation>Fait avec DJ MIDI Studio · Designer</translation>
     </message>
+    <message>
+        <source>♪ {name} · {mode}</source>
+        <translation>♪ {name} · {mode}</translation>
+    </message>
+    <message>
+        <source>When pressed · {mode}</source>
+        <translation>À l&apos;appui · {mode}</translation>
+    </message>
+    <message>
+        <source>Once</source>
+        <translation>Une fois</translation>
+    </message>
+    <message>
+        <source>Until pressed again</source>
+        <translation>Jusqu&apos;au prochain appui</translation>
+    </message>
+    <message>
+        <source>While held</source>
+        <translation>Tant que tenu</translation>
+    </message>
 </context>
 <context>
     <name>SurfaceTemplates</name>

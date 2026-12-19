@@ -272,8 +272,10 @@ with it.
 
 Click **Cheat sheet**: a page of the surface opens in your browser, one
 grid per layer (Normal, then with SHIFT held), each control with its name
-and its function on each deck, on the colour you gave it. Print it and keep
-it next to the controller. It is saved in the **Exports** folder of your
+and its function on each deck, on the colour you gave it. Pads with a
+sound or a colour when pressed show them too (`♪ air horn · Once`, a dot of
+the pressed colour), with what a press does. Print it and keep it next to
+the controller. It is saved in the **Exports** folder of your
 workspace.
 
 The line under the surface also says how many functions can't go to
