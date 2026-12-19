@@ -88,6 +88,12 @@ drum machines, synths or effects:
    itself, on Serato's next downbeat (your gear counts bar 1 there). The
    button becomes `Stop the clock`. No Ableton Live is needed.
 
+To skip step 4 at every launch, tick **Send the MIDI Clock to my machines at
+launch** in ⚙ Preferences (When the app starts): the saved Clock routes start
+as soon as the app opens. It is off by default, because the clock also carries
+Start and Stop. Each machine must still be set to follow an external clock,
+or it keeps its own tempo.
+
 DJ MIDI Studio follows Link's tempo and phase and never changes it. Another
 Link app with *Start Stop Sync* (for example Ableton Live) can still start
 and stop the clock instead; the button's Start/Stop reaches it too.

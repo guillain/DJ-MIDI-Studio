@@ -6914,6 +6914,10 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>{software} est ouvert : il allume {controllers} selon son propre état et peut remplacer les lumières de la scène.</translation>
     </message>
     <message>
+        <source>MIDI Clock sent to your machines (Preferences).</source>
+        <translation>Horloge MIDI envoyée à vos machines (Préférences).</translation>
+    </message>
+    <message>
         <source>Plugged in -- </source>
         <translation>Branché -- </translation>
     </message>
@@ -11157,6 +11161,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Start Record live set as soon as the app opens (or as soon as a controller is plugged in): every MIDI message, the tracks played and the deck changes, in Documents/DJ MIDI Studio/Logs. A red REC lamp shows while it records.</source>
         <translation>Lance l’enregistrement du set dès l’ouverture de l’app (ou dès qu’une manette est branchée) : tous les messages MIDI, les morceaux joués et les changements de deck, dans Documents/DJ MIDI Studio/Logs. Un voyant rouge REC s’affiche pendant l’enregistrement.</translation>
+    </message>
+    <message>
+        <source>Send the MIDI Clock to my machines at launch</source>
+        <translation>Envoyer l&apos;horloge MIDI à mes machines au lancement</translation>
+    </message>
+    <message>
+        <source>Start the MIDI Clock routes saved in the MIDI Clock panel as soon as the app opens, as if you had clicked Start routing: drum machines and sequencers set to follow an external clock play at your tempo. The clock also carries Start and Stop, so they may start when the DJ software or Link starts. Needs MIDI routing turned on.</source>
+        <translation>Démarre les routes d&apos;horloge enregistrées dans le panneau Horloge MIDI dès l&apos;ouverture de l&apos;app, comme si vous aviez cliqué sur Démarrer le routage : les boîtes à rythmes et séquenceurs réglés pour suivre une horloge externe jouent à votre tempo. L&apos;horloge transmet aussi Start et Stop : ils peuvent donc démarrer quand le logiciel DJ ou Link démarre. Le routage MIDI doit être activé.</translation>
     </message>
     <message>
         <source>Reopen my last mapping and Controller Setup draft at launch</source>
