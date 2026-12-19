@@ -310,10 +310,5 @@ def test_the_midi_clock_panel_and_the_view_menu_force_the_tempo_too(monkeypatch)
     while routing._ramp:
         routing._ramp_step()
     assert proposed[-1] == 126.0
-    asked = []
-    reached = window.ask_and_force_tempo(ask=lambda start: (asked.append(start), (131.5, True))[1])
-    assert reached == ["link"] and routing.force_row.result.text().startswith("✓ 131.5 BPM")
-    assert "131.5 BPM" in window.statusBar().currentMessage()
-    assert window.ask_and_force_tempo(ask=lambda _start: (0.0, False)) == []
-    assert window._force_tempo_action.text() == "Force a Tempo Everywhere..."
+    assert not hasattr(window, "_force_tempo_action")  # the Dashboard and the Clock panel have it
     window.close()

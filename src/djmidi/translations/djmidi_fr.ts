@@ -6429,14 +6429,6 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Qui est maître, si chaque machine suit son tempo et son temps, avec des boutons de rattrapage</translation>
     </message>
     <message>
-        <source>Force a Tempo Everywhere...</source>
-        <translation>Imposer un tempo partout...</translation>
-    </message>
-    <message>
-        <source>Impose a tempo once on Serato and the Link apps (Ableton Link) and on the machines</source>
-        <translation>Impose un tempo une fois à Serato et aux apps Link (Ableton Link) et aux machines</translation>
-    </message>
-    <message>
         <source>What each control of a controller does in every layer (normal, SHIFT, pad modes), with the free combinations highlighted</source>
         <translation>Ce que fait chaque commande d&apos;un contrôleur dans chaque couche (normale, SHIFT, modes de pads), avec les combinaisons libres mises en évidence</translation>
     </message>
@@ -6531,14 +6523,6 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     <message>
         <source>&amp;Report a Problem...</source>
         <translation>&amp;Signaler un problème...</translation>
-    </message>
-    <message>
-        <source>Force a Tempo Everywhere</source>
-        <translation>Imposer un tempo partout</translation>
-    </message>
-    <message>
-        <source>Tempo (BPM) to send once to Serato, the Link apps and the machines:</source>
-        <translation>Tempo (BPM) à envoyer une fois à Serato, aux apps Link et aux machines :</translation>
     </message>
     <message>
         <source>My controllers</source>

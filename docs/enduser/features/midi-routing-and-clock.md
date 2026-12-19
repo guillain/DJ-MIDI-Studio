@@ -138,8 +138,7 @@ while you play:
   Link session (Serato and every Link app) and to the machines; a ✓ says what it
   reached. The tempo glides there in about 2 seconds, as a pitch fader would,
   so the decks keep their beats together. The same box and button sit in the
-  **MIDI Clock** panel, and **View → Force a Tempo Everywhere...** (also in the
-  command palette, Ctrl+K) asks the BPM from anywhere in the app. It is imposed once: whoever changes the tempo afterwards (a pitch
+  **MIDI Clock** panel. It is imposed once: whoever changes the tempo afterwards (a pitch
   fader in Serato) wins. Controllers such as the XDJ-XZ have no tempo input:
   in Serato their decks follow Serato;
 - **Machines the app drives**: one line per Clock route with a light (sending,
