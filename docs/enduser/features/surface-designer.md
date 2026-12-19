@@ -112,7 +112,8 @@ Click a control: the **Selected control** panel shows its settings.
   stays: **Once** (a short flash, or as long as its sound plays), **Until
   pressed again** (the next press puts it back at rest) or **While held**. The
   app lights it whenever it is open, without any DJ software, on controllers
-  whose lights it knows.
+  whose lights it knows. In the Designer, a pad you press on your controller
+  shows its colour when pressed on the surface too.
 
 ## MIDI messages and conflicts
 
