@@ -567,6 +567,8 @@ class SurfaceCanvas(QWidget):
                 painter.setBrush(glow)
                 painter.drawRoundedRect(rect, 8, 8)
             fill = QColor(control.colour) if control.colour else None
+            if control is self.flashing and control.pressed_colour:
+                fill = QColor(control.pressed_colour)  # touched on the controller: its colour when pressed, as the real pad
             draw_glyph(painter, control.kind, rect.adjusted(20, 6, -20, -36), ink, fill)
             function = control.function(self.layer, self.deck)
             text = function_text(function, self._tr) if function else control.name

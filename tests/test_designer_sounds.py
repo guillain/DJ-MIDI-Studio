@@ -78,3 +78,23 @@ def test_a_button_gets_a_colour_when_pressed_and_one_press_mode_for_its_light_an
     knob = canvas.add("knob", (canvas.surface.panels[0].id, 1, 0))
     canvas.select(knob)
     assert not designer.pressed_row.isVisibleTo(designer) and not designer.sound_mode.isVisibleTo(designer)
+
+
+def test_a_touched_button_shows_its_colour_when_pressed_on_the_canvas(tmp_path):
+    designer = _canvas()
+    canvas = designer.canvas
+    button = canvas.add("button", (canvas.surface.panels[0].id, 0, 0))
+    button.colour, button.pressed_colour = "#4c6fff", "#ff3b5c"
+    canvas.resize(canvas.sizeHint())
+    rect = canvas.control_rect(button)
+    centre = rect.adjusted(20, 6, -20, -36).center().toPoint()
+
+    def colour_at_centre():
+        return canvas.grab().toImage().pixelColor(centre).name()
+
+    at_rest = colour_at_centre()
+    canvas.flash(button)
+    pressed = colour_at_centre()
+    assert at_rest != pressed
+    canvas.flash(None)
+    assert colour_at_centre() == at_rest
