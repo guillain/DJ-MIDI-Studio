@@ -6,6 +6,11 @@ event into the sounds it triggers, and `gesture` says whether the event is a
 press or a release. A surface drawn for a catalog controller only answers to
 that controller's port, so two units sending the same note don't both play;
 a surface drawn by hand answers on any port.
+
+Knobs and faders given a job in the Designer (`surface.SoundKnob`) turn the
+volume or the filter of one pad's sound or of every sound of their surface:
+`PadSoundMap.knobs` finds them for a live Control Change; their `scope` is the
+prefix of the sampler's voice keys they act on.
 """
 
 from __future__ import annotations
@@ -42,6 +47,20 @@ class PadLight:
     colour: str  # the colour the pad was given in the Designer, "" = the usual one
 
 
+@dataclass(frozen=True)
+class KnobEntry:
+    surface: str
+    controller: str  # "" = drawn by hand: any port
+    control: str
+    job: str  # surface.VOLUME or surface.FILTER
+    pad: str  # "" = every sound of the surface
+
+    @property
+    def scope(self) -> tuple[str, ...]:
+        """The sampler voice keys it turns: those starting with this (see `PadEntry.key`)."""
+        return (self.surface, self.pad) if self.pad else (self.surface,)
+
+
 def gesture(event_type: str, value: int) -> str | None:
     """``press`` / ``release`` for a live note or control change, else ``None``."""
     if event_type in (model.NOTE, "Note On"):
@@ -56,8 +75,12 @@ def gesture(event_type: str, value: int) -> str | None:
 class PadSoundMap:
     def __init__(self, surfaces: Iterable[model.Surface] = ()) -> None:
         self._entries: dict[tuple[str, int, int], list[tuple[PadEntry, model.SurfaceControl]]] = {}
+        self._knobs: dict[tuple[int, int], list[KnobEntry]] = {}
         for surface in surfaces:
             for control in surface.controls:
+                if control.sound_knob is not None and control.turns_sounds:
+                    knob = KnobEntry(surface.name, surface.controller, control.name, control.sound_knob.job, control.sound_knob.pad)
+                    self._knobs.setdefault((control.channel, control.number), []).append(knob)
                 if control.sound is None or not control.lit:
                     continue
                 event_type, channel, number = control.message()
@@ -104,6 +127,17 @@ class PadSoundMap:
             entry
             for entry, _control in found
             if not entry.controller or port_controller is None or entry.controller == port_controller
+        ]
+
+
+    def knobs(self, event_type: str, channel: int, number: int, port_controller: str | None = None) -> list[KnobEntry]:
+        """The knobs a live Control Change turns (same port rule as `match`)."""
+        if event_type != model.CC:
+            return []
+        return [
+            knob
+            for knob in self._knobs.get((channel, number), [])
+            if not knob.controller or port_controller is None or knob.controller == port_controller
         ]
 
 
