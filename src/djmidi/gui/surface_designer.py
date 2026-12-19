@@ -1115,9 +1115,11 @@ class SurfaceDesigner(QWidget):
         self.width_spin.valueChanged.connect(lambda _value: self._set_size())
         self.height_spin.valueChanged.connect(lambda _value: self._set_size())
         # the sound a pad plays (sampler.py): a file dropped on the pad, or chosen here
+        # its name on a line of its own, the buttons under it (they wrap): nothing clipped in a narrow panel
         self.sound_row = QWidget()
-        sound_layout = QHBoxLayout(self.sound_row)
+        sound_layout = QVBoxLayout(self.sound_row)
         sound_layout.setContentsMargins(0, 0, 0, 0)
+        sound_buttons = FlowLayout()
         self.sound_label = QLabel()
         self.sound_label.setWordWrap(True)
         self.sound_choose = QPushButton(self.tr("Choose a sound…"))
@@ -1125,9 +1127,10 @@ class SurfaceDesigner(QWidget):
         self.sound_remove = QPushButton(self.tr("No sound"))
         self.sound_remove.setToolTip(self.tr("Take the sound off this pad"))
         self.sound_remove.clicked.connect(self._remove_sound)
-        sound_layout.addWidget(self.sound_label, 1)
-        sound_layout.addWidget(self.sound_choose)
-        sound_layout.addWidget(self.sound_remove)
+        sound_layout.addWidget(self.sound_label)
+        sound_buttons.addWidget(self.sound_choose)
+        sound_buttons.addWidget(self.sound_remove)
+        sound_layout.addLayout(sound_buttons)
         self.sound_mode = QComboBox()
         for mode in sampler.MODES:
             self.sound_mode.addItem(translator("Sampler")(sampler.MODE_LABELS[mode]), mode)
