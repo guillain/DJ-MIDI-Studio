@@ -5394,6 +5394,10 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Morceaux</translation>
     </message>
     <message>
+        <source>{count} more loaded and replaced on their deck within 30 s, left out.</source>
+        <translation>{count} autre(s) chargé(s) puis remplacé(s) sur leur deck en moins de 30 s, non compté(s).</translation>
+    </message>
+    <message>
         <source>Most pressed buttons</source>
         <translation>Boutons les plus pressés</translation>
     </message>
@@ -13518,6 +13522,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>{count} track(s)</source>
         <translation>{count} morceau(x)</translation>
+    </message>
+    <message>
+        <source>(+{count} loaded and replaced within 30 s, left out)</source>
+        <translation>(+{count} chargé(s) puis remplacé(s) en moins de 30 s, non compté(s))</translation>
     </message>
     <message>
         <source>Notes played by instruments, not counted as presses: {inputs}</source>

@@ -5394,6 +5394,10 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Titel</translation>
     </message>
     <message>
+        <source>{count} more loaded and replaced on their deck within 30 s, left out.</source>
+        <translation>{count} weitere innerhalb von 30 s auf ihrem Deck geladen und ersetzt, nicht gezählt.</translation>
+    </message>
+    <message>
         <source>Most pressed buttons</source>
         <translation>Meistgedrückte Tasten</translation>
     </message>
@@ -13518,6 +13522,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>{count} track(s)</source>
         <translation>{count} Titel</translation>
+    </message>
+    <message>
+        <source>(+{count} loaded and replaced within 30 s, left out)</source>
+        <translation>(+{count} innerhalb von 30 s geladen und ersetzt, nicht gezählt)</translation>
     </message>
     <message>
         <source>Notes played by instruments, not counted as presses: {inputs}</source>

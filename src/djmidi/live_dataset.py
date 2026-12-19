@@ -251,6 +251,7 @@ USB_LOST = QT_TRANSLATE_NOOP("LiveDataset", "⚠ macOS lost the USB device {devi
 USB_LOST_MANY = QT_TRANSLATE_NOOP("LiveDataset", "⚠ macOS lost {count} USB devices at {at} ({detail}): {devices}.")
 WARNINGS_TITLE = QT_TRANSLATE_NOOP("LiveDataset", "To check")
 TRACKS_TITLE = QT_TRANSLATE_NOOP("LiveDataset", "Tracks")
+TRACKS_TRIED = QT_TRANSLATE_NOOP("LiveDataset", "{count} more loaded and replaced on their deck within 30 s, left out.")
 BUTTONS_TITLE = QT_TRANSLATE_NOOP("LiveDataset", "Most pressed buttons")
 SEQUENCES_TITLE = QT_TRANSLATE_NOOP("LiveDataset", "Sequences")
 SUMMARY = QT_TRANSLATE_NOOP("LiveDataset", "{minutes} min · {events} MIDI event(s) · {presses} button press(es)")
@@ -481,6 +482,8 @@ def report(
         lines.append(translate(NO_CLOCK))
     if analysis is not None and analysis.tracks:
         lines += ["", f"## {translate(TRACKS_TITLE)}", ""]
+        if analysis.tracks_tried:
+            lines += [translate(TRACKS_TRIED).format(count=analysis.tracks_tried), ""]
         for play, presses in analysis.tracks:
             title = f"{play.title} — {play.artist}" if play.artist else play.title
             deck = f" (deck {play.deck})" if play.deck is not None else ""

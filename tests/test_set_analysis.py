@@ -208,3 +208,26 @@ def test_a_set_with_controllers_and_machines_is_told_in_parts():
     dialog.close()
     # Controllers only (or machines only): nothing to tell apart.
     assert analyse([event for event in events if event.port == "XDJ-XZ (1)"]).parts == []
+
+
+def test_a_track_replaced_on_its_deck_within_30_s_was_tried_not_played():
+    """The 2026-12-18 set: six loads on deck 2 in 25 s before the one that played."""
+    from djmidi.set_analysis import TrackPlay, played
+
+    loads = [
+        TrackPlay(0.0, "We See Dem", deck=1),
+        TrackPlay(207.0, "Comme Nous", deck=2),
+        TrackPlay(224.0, "We See Dem", deck=2),
+        TrackPlay(227.0, "Comme Nous", deck=2),
+        TrackPlay(500.0, "Pieces", deck=1),
+        TrackPlay(510.0, "No deck"),
+        TrackPlay(512.0, "No deck either"),
+    ]
+    assert [play.title for play in played(loads)] == ["We See Dem", "Comme Nous", "Pieces", "No deck", "No deck either"]
+    events = [SetEvent(float(t), "XDJ-XZ (1)", NOTE, 1, 1, 127) for t in (210.0, 230.0, 600.0)]
+    result = analyse(events, tracks=loads)
+    assert result.tracks_tried == 2
+    assert [(play.title, presses) for play, presses in result.tracks][:2] == [("We See Dem", 1), ("Comme Nous", 1)]  # the tried loads give their presses to what played
+    dialog = SetAnalysisDialog(result, None)
+    assert "(+2 loaded and replaced within 30 s, left out)" in dialog.summary_label.text()
+    dialog.close()
