@@ -102,6 +102,10 @@ class SetAnalysisDialog(QDialog):
                 if analysis.tracks_source == TRACKS_FROM_HISTORY
                 else self.tr("{count} track(s)")
             ).format(count=len(analysis.tracks))
+        if analysis.tracks_tried:
+            summary += " " + self.tr("(+{count} loaded and replaced within 30 s, left out)").format(
+                count=analysis.tracks_tried
+            )
         if analysis.parts:
             summary += "<br>" + html.escape(parts_line(analysis.parts, translator("LiveDataset")))
         if analysis.instruments:

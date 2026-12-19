@@ -34,6 +34,7 @@ _LOGGER = logging.getLogger(__name__)
 
 SEQUENCE_GAP_S = 1.5
 ACTIVITY_SLICE_S = 600
+TRIED_S = 30.0  # a track replaced on its deck this soon was tried (loaded by mistake, browsing), not played
 PART_SLICE_S = 60  # parts of the set are told minute by minute
 PART_MIN_MESSAGES = 5  # fewer in a minute: a stray touch, not playing
 PART_MIN_SLICES = 3  # a part shorter than this joins its longer neighbour
@@ -125,6 +126,7 @@ class SetAnalysis:
     start_t: float = 0.0  # time of the first event
     tracks: list[tuple[TrackPlay, int]] = field(default_factory=list)  # each track and the presses while it was the newest
     tracks_source: str | None = None
+    tracks_tried: int = 0  # loads replaced on the same deck within TRIED_S: left out of `tracks`
     # Inputs that sent MIDI Clock and are no known controller (a sequencer, a drum machine):
     # their notes are music played, not presses -- notes per input.
     instruments: Counter = field(default_factory=Counter)
@@ -291,6 +293,19 @@ def _parts(events: list[SetEvent], start: float, duration_s: float) -> list[SetP
     return parts if {part.kind for part in parts} != {PART_DJ} else []
 
 
+def played(plays: list[TrackPlay]) -> list[TrackPlay]:
+    """The tracks actually played: a load replaced on the same deck within TRIED_S is left out (the DJ
+    loaded the wrong track or tried a few; 2026-12-18: six loads on deck 2 in 25 s). Time order kept."""
+    kept = []
+    for index, play in enumerate(plays):
+        replaced = next(
+            (later.t - play.t for later in plays[index + 1:] if play.deck is not None and later.deck == play.deck), None
+        )
+        if replaced is None or replaced >= TRIED_S:
+            kept.append(play)
+    return kept
+
+
 def analyse(events: Iterable[SetEvent], limit: int = 50, tracks: list[TrackPlay] | None = None) -> SetAnalysis:
     events = sorted(events, key=lambda event: event.t)
     result = SetAnalysis()
@@ -333,7 +348,8 @@ def analyse(events: Iterable[SetEvent], limit: int = 50, tracks: list[TrackPlay]
     result.activity = [activity.get(index, 0) for index in range(slices)]
     result.start_t = start
     result.parts = _parts(events, start, result.duration_s)
-    plays = sorted(tracks or [], key=lambda play: play.t)
+    plays = played(sorted(tracks or [], key=lambda play: play.t))
+    result.tracks_tried = len(tracks or []) - len(plays)
     presses = [event.t for event in events if event.kind == NOTE and event.port not in instruments]
     for index, play in enumerate(plays):
         until = plays[index + 1].t if index + 1 < len(plays) else float("inf")
@@ -350,6 +366,7 @@ __all__ = [
     "SEQUENCE_GAP_S",
     "TRACKS_FROM_HISTORY",
     "TRACKS_FROM_RECORDING",
+    "TRIED_S",
     "ControlKey",
     "SetAnalysis",
     "SetEvent",
@@ -358,5 +375,6 @@ __all__ = [
     "analyse",
     "load_set",
     "load_tracks",
+    "played",
     "set_parts",
 ]
