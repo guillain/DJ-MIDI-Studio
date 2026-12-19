@@ -14734,6 +14734,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Touch strip</translation>
     </message>
     <message>
+        <source>Volume</source>
+        <translation>Volume</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>Filtre</translation>
+    </message>
+    <message>
         <source>{count} controls send the same message: the DJ software can&apos;t tell them apart</source>
         <translation>{count} contrôles envoient le même message : le logiciel DJ ne peut pas les distinguer</translation>
     </message>
@@ -15029,6 +15037,18 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Le volume de ce pad</translation>
     </message>
     <message>
+        <source>Nothing</source>
+        <translation>Rien</translation>
+    </message>
+    <message>
+        <source>What this knob does to the pads&apos; sounds. Filter: in the middle it lets everything through, to the left it keeps the lows, to the right the highs.</source>
+        <translation>Ce que ce potard fait aux sons des pads. Filtre : au milieu tout passe, à gauche il garde les graves, à droite les aigus.</translation>
+    </message>
+    <message>
+        <source>The pad whose sound this knob turns, or every sound of this surface</source>
+        <translation>Le pad dont ce potard règle le son, ou tous les sons de cette surface</translation>
+    </message>
+    <message>
         <source>Name</source>
         <translation>Nom</translation>
     </message>
@@ -15081,6 +15101,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Volume</translation>
     </message>
     <message>
+        <source>Turns</source>
+        <translation>Règle</translation>
+    </message>
+    <message>
+        <source>Of</source>
+        <translation>De</translation>
+    </message>
+    <message>
         <source>Selected matrix</source>
         <translation>Matrice sélectionnée</translation>
     </message>
@@ -15123,10 +15151,6 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Leave full screen</source>
         <translation>Quitter le plein écran</translation>
-    </message>
-    <message>
-        <source>Drop a sound file on a pad of the {controller}: it plays it and lights up.</source>
-        <translation>Dépose un fichier son sur un pad du {controller} : il le joue et s’allume.</translation>
     </message>
     <message>
         <source>{count} controls of the {controller} placed with the messages it sends. Now give each one its function.</source>
@@ -15305,6 +15329,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Pourquoi</translation>
     </message>
     <message>
+        <source>Drop a sound file on a pad of the {controller}: it plays it and lights up. Then click a knob: it can turn their volume or a filter.</source>
+        <translation>Déposez un fichier son sur un pad du {controller} : il le joue et s&apos;allume. Puis cliquez sur un potard : il peut régler leur volume ou un filtre.</translation>
+    </message>
+    <message>
         <source>{machine} · live {date}</source>
         <translation>{machine} · live {date}</translation>
     </message>
@@ -15323,6 +15351,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Hot cue </source>
         <translation>Hot cue </translation>
+    </message>
+    <message>
+        <source>Every sound</source>
+        <translation>Tous les sons</translation>
+    </message>
+    <message>
+        <source>{pad} (no sound now)</source>
+        <translation>{pad} (plus de son)</translation>
     </message>
     <message>
         <source>No MIDI input is open: plug in your controller, then try again.</source>

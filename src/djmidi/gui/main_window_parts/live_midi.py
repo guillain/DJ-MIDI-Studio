@@ -81,8 +81,10 @@ class LiveMidiMixin:
         return {light.feature.controller for light in self._pad_sound_map_now().lights()}
 
     def _play_pad_sounds(self, event: MidiEvent) -> None:
-        """A press on a pad that has a sound in the Designer plays it (a release stops a "while held" one)."""
-        from djmidi import pad_sounds
+        """A press on a pad that has a sound in the Designer plays it (a release stops a "while held" one);
+        a knob given a job there turns the volume or the filter of the sounds."""
+        from djmidi import pad_sounds, sampler
+        from djmidi.atelier import surface as surface_model
         from djmidi.atelier.describe import controller_for_port
 
         if event.direction != "in" or not event.channel or event.event_type not in ("Note On", "Note Off", "Control Change"):
@@ -93,10 +95,16 @@ class LiveMidiMixin:
             channel, number, value = int(event.channel), int(event.data1), int(event.data2)
         except ValueError:
             return
+        port_controller = controller_for_port(event.port)
+        for knob in self._pad_sound_map.knobs(event.event_type, channel, number, port_controller):
+            if knob.job == surface_model.VOLUME:
+                self.sampler_output.sampler.set_level(knob.scope, sampler.knob_level(value))
+            else:
+                self.sampler_output.sampler.set_filter(knob.scope, sampler.knob_filter(value))
         what = pad_sounds.gesture(event.event_type, value)
         if what is None:
             return
-        for entry in self._pad_sound_map.match(event.event_type, channel, number, controller_for_port(event.port)):
+        for entry in self._pad_sound_map.match(event.event_type, channel, number, port_controller):
             key = entry.key
             if what == pad_sounds.PRESS:
                 problem = self.sampler_output.press(key, entry.sound)

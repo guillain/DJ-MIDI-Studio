@@ -14,6 +14,14 @@ Modes (what a press does):
 - ``hold``: plays while the pad is held, stops on the release.
 
 A voice that stops fades out over `FADE_FRAMES` (5 ms) so it never clicks.
+
+Knobs (`set_level`, `set_filter`): a knob or fader of the Designer can turn the
+volume or a DJ filter of one pad's sound or of every sound of a surface. A
+setting is kept for a *scope*, a prefix of the voice keys (``(surface,)`` or
+``(surface, pad)``); the most precise scope wins for the filter, volumes
+multiply. The filter is one knob: the middle lets everything through, to the
+left a low-pass closes down to `LOW_PASS_END`, to the right a high-pass opens
+up to `HIGH_PASS_END`.
 """
 
 from __future__ import annotations
@@ -25,6 +33,7 @@ from itertools import pairwise
 from pathlib import Path
 
 import numpy as np
+from scipy import signal
 
 from djmidi.i18n import QT_TRANSLATE_NOOP
 
@@ -47,6 +56,9 @@ MODE_LABELS = {
 }
 AUDIO_SUFFIXES = (".wav", ".aif", ".aiff", ".flac", ".mp3", ".m4a", ".aac", ".ogg", ".opus")
 DEFAULT_VOLUME = 100
+FILTER_DEAD_ZONE = 0.04  # around the middle the filter is off
+LOW_PASS_END = 120.0  # Hz, the low-pass fully turned left
+HIGH_PASS_END = 6000.0  # Hz, the high-pass fully turned right
 
 
 def is_audio_file(path: str | Path) -> bool:
@@ -143,6 +155,33 @@ def peaks(data: np.ndarray, count: int) -> list[float]:
     return [value / top for value in out]
 
 
+def knob_level(value: int) -> float:
+    """A knob's MIDI value (0-127) as a volume (0..1)."""
+    return max(0, min(127, value)) / 127.0
+
+
+def knob_filter(value: int) -> float:
+    """A knob's MIDI value (0-127) as a filter amount: -1 (low-pass closed) .. 0 (off) .. 1 (high-pass open)."""
+    amount = (max(0, min(127, value)) - 64) / 63.0
+    return max(-1.0, min(1.0, amount))
+
+
+def filter_sections(amount: float) -> np.ndarray | None:
+    """The filter for an amount (`knob_filter`), as second-order sections; ``None`` = off."""
+    if abs(amount) < FILTER_DEAD_ZONE:
+        return None
+    depth = (abs(amount) - FILTER_DEAD_ZONE) / (1.0 - FILTER_DEAD_ZONE)
+    if amount < 0:  # 20 kHz down to LOW_PASS_END, evenly in octaves
+        cutoff = 20_000.0 * (LOW_PASS_END / 20_000.0) ** depth
+        return signal.butter(2, cutoff, btype="lowpass", fs=RATE, output="sos")
+    cutoff = 20.0 * (HIGH_PASS_END / 20.0) ** depth
+    return signal.butter(2, cutoff, btype="highpass", fs=RATE, output="sos")
+
+
+def _matches(scope: tuple, key: object) -> bool:
+    return isinstance(key, tuple) and key[: len(scope)] == scope
+
+
 class Voice:
     """One playing sound: a position in the decoded data, a gain, maybe a fade-out."""
 
@@ -154,6 +193,17 @@ class Voice:
         self.position = 0
         self.fade_left: int | None = None  # frames of fade-out left once stopping
         self.done = False
+        self.level = 1.0  # what the knobs set, reached smoothly over a block
+        self._applied_level = 1.0
+        self.sections: np.ndarray | None = None  # the filter, None = off
+        self._state: np.ndarray | None = None
+
+    def set_filter(self, sections: np.ndarray | None) -> None:
+        if sections is None:
+            self._state = None
+        elif self._state is None or self._state.shape[0] != sections.shape[0]:
+            self._state = np.zeros((sections.shape[0], 2, CHANNELS))
+        self.sections = sections
 
     def stop(self) -> None:
         if self.fade_left is None:
@@ -173,7 +223,15 @@ class Voice:
                     self.position = 0
                 else:
                     self.done = True
+        if self.sections is not None and self._state is not None:
+            filtered, self._state = signal.sosfilt(self.sections, out, axis=0, zi=self._state)
+            out = filtered.astype(np.float32)
         out *= self.gain
+        if self._applied_level != self.level:  # a knob moved: glide over the block, no zipper noise
+            out *= np.linspace(self._applied_level, self.level, frames, dtype=np.float32)[:, None]
+            self._applied_level = self.level
+        else:
+            out *= self.level
         if self.fade_left is not None:
             n = min(filled, self.fade_left)
             ramp = np.zeros(frames, dtype=np.float32)
@@ -197,6 +255,43 @@ class Sampler:
         self._cache: dict[tuple[str, float], np.ndarray] = {}
         self._voices: list[Voice] = []
         self.master = 1.0
+        self._levels: dict[tuple, float] = {}  # scope -> volume a knob set
+        self._filters: dict[tuple, float] = {}  # scope -> filter amount a knob set
+
+    def set_level(self, scope: tuple, level: float) -> None:
+        """A knob turned the volume of the sounds whose key starts with `scope` (0..1)."""
+        self._levels[scope] = max(0.0, min(1.0, level))
+        for voice in self._voices:
+            if _matches(scope, voice.key):
+                voice.level = self.level_for(voice.key)
+
+    def set_filter(self, scope: tuple, amount: float) -> None:
+        """A knob turned the filter of the sounds whose key starts with `scope` (-1..1, 0 = off)."""
+        self._filters[scope] = max(-1.0, min(1.0, amount))
+        for voice in self._voices:
+            if _matches(scope, voice.key):
+                voice.set_filter(filter_sections(self.filter_for(voice.key)))
+
+    def level_for(self, key: object) -> float:
+        level = 1.0
+        for scope, value in self._levels.items():
+            if _matches(scope, key):
+                level *= value
+        return level
+
+    def filter_for(self, key: object) -> float:
+        """The filter of the most precise scope that holds `key`, else 0 (off)."""
+        best: tuple | None = None
+        for scope in self._filters:
+            if _matches(scope, key) and (best is None or len(scope) > len(best)):
+                best = scope
+        return self._filters[best] if best is not None else 0.0
+
+    def _voice(self, key: object, data: np.ndarray, gain: float, loop: bool) -> Voice:
+        voice = Voice(key, data, gain, loop)
+        voice.level = voice._applied_level = self.level_for(key)
+        voice.set_filter(filter_sections(self.filter_for(key)))
+        return voice
 
     def data_for(self, path: str) -> np.ndarray:
         try:
@@ -232,7 +327,7 @@ class Sampler:
         self.stop(key)  # a pad plays one voice at a time: again = from the start
         if len(self._voices) >= MAX_VOICES:
             self._voices.pop(0)
-        self._voices.append(Voice(key, data, sound.gain, sound.mode == LOOP))
+        self._voices.append(self._voice(key, data, sound.gain, sound.mode == LOOP))
         return True
 
     def play_array(self, key: object, data: np.ndarray, gain: float = 1.0) -> None:

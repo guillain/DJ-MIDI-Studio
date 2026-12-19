@@ -56,6 +56,32 @@ SPANS: dict[str, tuple[int, int]] = {"jog": (2, 2), "crossfader": (2, 1), "fader
 MAX_SIZE = 16  # columns or rows of a matrix
 MAIN = "main"  # the id of a surface's first matrix
 LIT_KINDS = ("pad", "button")  # the ones with a light
+TURNED_KINDS = ("knob", "fader")  # the ones that can turn the pads' sounds (absolute values)
+VOLUME = "volume"
+FILTER = "filter"
+KNOB_JOBS = {
+    VOLUME: QT_TRANSLATE_NOOP("Surface", "Volume"),
+    FILTER: QT_TRANSLATE_NOOP("Surface", "Filter"),
+}
+
+
+@dataclass(frozen=True)
+class SoundKnob:
+    """What a knob or fader does to the pads' sounds: `job` (VOLUME or FILTER) of the pad
+    named `pad` on the same surface, or of every sound of the surface when `pad` is ""."""
+
+    job: str
+    pad: str = ""
+
+    def to_dict(self) -> dict[str, str]:
+        return {"job": self.job, "pad": self.pad}
+
+    @classmethod
+    def from_dict(cls, data: object) -> SoundKnob | None:
+        if not isinstance(data, dict) or data.get("job") not in KNOB_JOBS:
+            return None
+        pad = data.get("pad", "")
+        return cls(data["job"], pad if isinstance(pad, str) else "")
 
 # The board: matrices are placed in units (the Designer draws a unit as 8 px). A cell and its gap take
 # CELL_UNITS; a matrix also has an edge and a title bar; GAP_UNITS stay free between two matrices.
@@ -164,6 +190,7 @@ class SurfaceControl:
     height: int = 1
     light: int | None = None  # the LED value its named colour lights on the real pad
     sound: PadSound | None = None  # the file the app plays when this pad is pressed (sampler.py)
+    sound_knob: SoundKnob | None = None  # a knob or fader turning the pads' sounds
 
     def cells(self) -> set[tuple[int, int]]:
         return {(self.column + dx, self.row + dy) for dx in range(self.width) for dy in range(self.height)}
@@ -175,6 +202,11 @@ class SurfaceControl:
     @property
     def lit(self) -> bool:
         return self.kind in LIT_KINDS
+
+    @property
+    def turns_sounds(self) -> bool:
+        """A knob or fader sending Control Changes: it can turn the pads' sounds."""
+        return self.kind in TURNED_KINDS and self.event_type == CC
 
     def message(self) -> tuple[str, int, int]:
         return self.event_type, self.channel, self.number
@@ -204,6 +236,7 @@ class SurfaceControl:
             "span": [self.width, self.height],
             **({"light": self.light} if self.light is not None else {}),
             **({"sound": self.sound.to_dict()} if self.sound is not None else {}),
+            **({"sound_knob": self.sound_knob.to_dict()} if self.sound_knob is not None else {}),
         }
 
     @classmethod
@@ -225,6 +258,7 @@ class SurfaceControl:
             height=int(data.get("span", [1, 1])[1]),
             light=int(data["light"]) if isinstance(data.get("light"), int) and 0 <= data["light"] <= 127 else None,
             sound=PadSound.from_dict(data.get("sound")),
+            sound_knob=SoundKnob.from_dict(data.get("sound_knob")),
         )
 
 
