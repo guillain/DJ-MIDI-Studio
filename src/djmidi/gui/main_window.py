@@ -511,6 +511,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self.surface_designer = SurfaceDesigner()
         self.surface_designer.listen = self._ensure_learn_listening
         self.surface_designer.light_pad = self.pad_lighter.light
+        self.surface_designer.try_press = self.try_pad_press
         # Sounds put on pads (sampler.py): played by the app, on the output chosen in Preferences.
         from djmidi.gui.sampler_output import SamplerOutput
 
