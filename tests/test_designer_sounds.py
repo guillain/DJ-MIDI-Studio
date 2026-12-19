@@ -53,3 +53,28 @@ def test_a_fader_takes_no_sound(tmp_path):
     canvas = designer.canvas
     fader = canvas.add("fader", (canvas.surface.panels[0].id, 0, 0))
     assert canvas.drop_sound(str(tmp_path / "a.wav"), (fader.panel, 0, 0)) is None and fader.sound is None
+
+
+def test_a_button_gets_a_colour_when_pressed_and_one_press_mode_for_its_light_and_its_sound(tmp_path):
+    """2026-12-19: a button's colour at rest, its colour when pressed, and how a press works."""
+    designer = _canvas()
+    canvas = designer.canvas
+    button = canvas.add("button", (canvas.surface.panels[0].id, 0, 0))
+    canvas.select(button)
+    assert designer.pressed_row.isVisibleTo(designer) and designer.sound_mode.isVisibleTo(designer)  # no sound needed
+    assert not designer.sound_volume.isVisibleTo(designer)
+    designer.pressed_buttons[list(designer.pressed_buttons)[1]].click()  # the first colour after Unchanged
+    assert button.pressed_colour and button.pressed_light is None
+    designer.sound_mode.setCurrentIndex(designer.sound_mode.findData(sampler.LOOP))
+    designer._set_sound_options()
+    assert button.press_mode == sampler.LOOP
+    canvas.drop_sound(str(tmp_path / "a.wav"), (button.panel, 0, 0))
+    assert button.sound.mode == sampler.LOOP  # the sound takes the press mode already chosen
+    designer.sound_mode.setCurrentIndex(designer.sound_mode.findData(sampler.HOLD))
+    designer._set_sound_options()
+    assert button.sound.mode == button.press_mode == sampler.HOLD
+    designer.pressed_buttons[""].click()  # Unchanged
+    assert button.pressed_colour == ""
+    knob = canvas.add("knob", (canvas.surface.panels[0].id, 1, 0))
+    canvas.select(knob)
+    assert not designer.pressed_row.isVisibleTo(designer) and not designer.sound_mode.isVisibleTo(designer)

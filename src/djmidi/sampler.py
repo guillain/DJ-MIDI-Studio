@@ -51,7 +51,7 @@ HOLD = "hold"
 MODES = (ONE_SHOT, LOOP, HOLD)
 MODE_LABELS = {
     ONE_SHOT: QT_TRANSLATE_NOOP("Sampler", "Once"),
-    LOOP: QT_TRANSLATE_NOOP("Sampler", "Loop"),
+    LOOP: QT_TRANSLATE_NOOP("Sampler", "Until pressed again"),
     HOLD: QT_TRANSLATE_NOOP("Sampler", "While held"),
 }
 AUDIO_SUFFIXES = (".wav", ".aif", ".aiff", ".flac", ".mp3", ".m4a", ".aac", ".ogg", ".opus")

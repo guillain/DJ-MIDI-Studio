@@ -1,11 +1,13 @@
-"""Which pad presses play which sound (Qt-free).
+"""Which pad presses play which sound and light which colour (Qt-free).
 
 `PadSoundMap` is built from the Designer's surfaces: every pad or button that
-has a sound, keyed by the MIDI message it sends. `PadSoundMap.match` turns a live
+has a sound or a colour when pressed, keyed by the MIDI message it sends. `PadSoundMap.match` turns a live
 event into the sounds it triggers, and `gesture` says whether the event is a
 press or a release. A surface drawn for a catalog controller only answers to
 that controller's port, so two units sending the same note don't both play;
-a surface drawn by hand answers on any port.
+a surface drawn by hand answers on any port. `PressLights` says what the real
+pad shows on a press or a release: its colour at rest, or its colour when pressed
+(once, on until pressed again, or while held).
 
 Knobs and faders given a job in the Designer (`surface.SoundKnob`) turn the
 volume or the filter of one pad's sound or of every sound of their surface:
@@ -20,10 +22,11 @@ from dataclasses import dataclass
 
 from djmidi.atelier import surface as model
 from djmidi.atelier.features import Feature, feature_for_message
-from djmidi.sampler import PadSound
+from djmidi.sampler import HOLD, LOOP, ONE_SHOT, PadSound
 
 PRESS = "press"
 RELEASE = "release"
+FLASH_MS = 250  # "once" without a sound: the pressed colour shows this long
 
 
 @dataclass(frozen=True)
@@ -31,11 +34,12 @@ class PadEntry:
     surface: str
     controller: str  # "" = drawn by hand: any port
     control: str  # its name, for messages
-    sound: PadSound
+    sound: PadSound | None  # None: it only lights when pressed
+    source: model.SurfaceControl | None = None
 
     @property
     def key(self) -> tuple[str, str, str]:
-        return (self.surface, self.control, self.sound.path)
+        return (self.surface, self.control, self.sound.path if self.sound else "")
 
 
 @dataclass(frozen=True)
@@ -81,20 +85,21 @@ class PadSoundMap:
                 if control.sound_knob is not None and control.turns_sounds:
                     knob = KnobEntry(surface.name, surface.controller, control.name, control.sound_knob.job, control.sound_knob.pad)
                     self._knobs.setdefault((control.channel, control.number), []).append(knob)
-                if control.sound is None or not control.lit:
+                if (control.sound is None and not control.pressed_colour) or not control.lit:
                     continue
                 event_type, channel, number = control.message()
-                entry = PadEntry(surface.name, surface.controller, control.name, control.sound)
+                entry = PadEntry(surface.name, surface.controller, control.name, control.sound, control)
                 self._entries.setdefault((event_type, channel, number), []).append((entry, control))
 
     def __bool__(self) -> bool:
         return bool(self._entries)
 
     def sounds(self) -> list[PadSound]:
-        return [entry.sound for entries in self._entries.values() for entry, _ in entries]
+        return [entry.sound for entries in self._entries.values() for entry, _ in entries if entry.sound is not None]
 
     def lights(self) -> list[PadLight]:
-        """The pads to light: those of a catalog controller that carry a sound and have recorded LED data.
+        """The pads to light: those of a catalog controller that carry a sound or a colour when pressed, and
+        have recorded LED data, in their colour at rest.
 
         The value is the colour picked in the Designer, else the pad's recorded "on" value; a pad
         without LED data, or on a surface drawn by hand, is left out (nothing is ever guessed)."""
@@ -106,8 +111,8 @@ class PadSoundMap:
                 feature = feature_for_message(entry.controller, *control.message())
                 if feature is None or feature.led is None:
                     continue
-                value = control.light if control.light is not None else feature.led.on_value
-                found[feature.id] = PadLight(feature, value, control.colour)
+                value, colour = rest_light(control, feature)
+                found[feature.id] = PadLight(feature, value, colour)
         return list(found.values())
 
     def match(
@@ -139,6 +144,74 @@ class PadSoundMap:
             for knob in self._knobs.get((channel, number), [])
             if not knob.controller or port_controller is None or knob.controller == port_controller
         ]
+def rest_light(control: model.SurfaceControl, feature: Feature) -> tuple[int, str]:
+    """The LED value and colour of a pad at rest: its colour, else lit as usual when it carries a sound, else off."""
+    if control.light is not None:
+        return control.light, control.colour
+    lit = bool(control.colour) or control.sound is not None
+    return (feature.led.on_value if lit else feature.led.off_value), control.colour
+
+
+def pressed_light(control: model.SurfaceControl, feature: Feature) -> tuple[int, str]:
+    if control.pressed_light is not None:
+        return control.pressed_light, control.pressed_colour
+    return feature.led.on_value, control.pressed_colour
+
+
+@dataclass(frozen=True)
+class LightChange:
+    """What to send to the real pad now; `back_after_ms`: show its rest colour again after that long."""
+
+    feature: Feature
+    value: int
+    colour: str
+    back_after_ms: int | None = None
+
+
+class PressLights:
+    """The pressed colours of the pads, press by press. Remembers which "on until pressed again" pads are on."""
+
+    def __init__(self) -> None:
+        self._on: set[str] = set()
+
+    def change(
+        self, entry: PadEntry, what: str, playing: bool | None = None, sound_ms: int | None = None
+    ) -> LightChange | None:
+        """The light for a press or a release of `entry`'s pad; None when it doesn't change (or can't be lit).
+
+        `playing`: whether its looped sound plays after this press (the light follows the sound); `sound_ms`:
+        how long its sound lasts, for "once"."""
+        control = entry.source
+        if control is None or not control.pressed_colour or not entry.controller:
+            return None
+        feature = feature_for_message(entry.controller, *control.message())
+        if feature is None or feature.led is None:
+            return None
+        mode = control.mode
+        if mode == HOLD:
+            value, colour = pressed_light(control, feature) if what == PRESS else rest_light(control, feature)
+            return LightChange(feature, value, colour)
+        if what != PRESS:
+            return None
+        if mode == LOOP:
+            on = playing if playing is not None else feature.id not in self._on
+            (self._on.add if on else self._on.discard)(feature.id)
+            value, colour = pressed_light(control, feature) if on else rest_light(control, feature)
+            return LightChange(feature, value, colour)
+        if mode == ONE_SHOT:
+            value, colour = pressed_light(control, feature)
+            return LightChange(feature, value, colour, sound_ms if sound_ms else FLASH_MS)
+        return None
+
+    def rest(self, entry: PadEntry) -> LightChange | None:
+        """Its colour at rest (after a "once" press)."""
+        control = entry.source
+        feature = feature_for_message(entry.controller, *control.message()) if control is not None and entry.controller else None
+        if feature is None or feature.led is None:
+            return None
+        self._on.discard(feature.id)
+        value, colour = rest_light(control, feature)
+        return LightChange(feature, value, colour)
 
 
 def build(directory: str, load: Callable[[str], list[model.Surface]] = model.load_all) -> PadSoundMap:

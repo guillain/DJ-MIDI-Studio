@@ -83,7 +83,7 @@ from djmidi.atelier.describe import controller_for_port
 from djmidi.atelier.features import Feature, feature_for_message
 from djmidi.gui import help_texts, simple_mode
 from djmidi.gui.action_groups import FlowLayout, chip
-from djmidi.gui.colour_names import colour_swatch, light_colour
+from djmidi.gui.colour_names import LIT, colour_swatch, light_colour
 from djmidi.gui.help_button import help_button
 from djmidi.gui.list_dialog import show_list
 from djmidi.gui.pad_light import no_light
@@ -99,6 +99,7 @@ FLASH_MS = 700  # how long a touched control lights up
 LIVE_SETS_SHOWN = 8  # recorded sets offered by From my live set
 LEARNED_MS = 1500  # how long learned message fields stand out
 GAP = 8
+PRESS_PREVIEW_MS = 600  # a colour when pressed just picked: the real pad shows it this long
 STEP = (CELL + GAP) // model.CELL_UNITS  # px per board unit: a matrix moves by 8 px
 MARGIN = 12
 HEADER = STEP * (model.EDGE_UNITS + model.TITLE_UNITS) - GAP  # a matrix's title bar: drag it to move the matrix
@@ -742,7 +743,10 @@ class SurfaceCanvas(QWidget):
         if control is None or not control.lit:
             return None
         previous = control.sound
-        control.sound = sampler.PadSound(path, previous.mode if previous else sampler.ONE_SHOT, previous.volume if previous else sampler.DEFAULT_VOLUME)
+        # its press mode when a pressed colour was set up first (one mode for both), else once
+        mode = previous.mode if previous else control.press_mode if control.pressed_colour else sampler.ONE_SHOT
+        control.sound = sampler.PadSound(path, mode, previous.volume if previous else sampler.DEFAULT_VOLUME)
+        control.press_mode = mode
         self.changed.emit()
         self.select(control)
         return control
@@ -1076,6 +1080,11 @@ class SurfaceDesigner(QWidget):
         )
         self.find_colours_button.clicked.connect(lambda: self.coloursRequested.emit(self.surface.controller))
         colour_column.addWidget(self.find_colours_button, 0, Qt.AlignmentFlag.AlignLeft)
+        # its colour while pressed (on the real pad too): the chart's colours, else the app's swatches
+        self.pressed_row = QWidget()
+        self._pressed_layout = FlowLayout(self.pressed_row)
+        self._pressed_layout.setContentsMargins(0, 0, 0, 0)
+        self.pressed_buttons: dict[str, QPushButton] = {}
         # one short line (a wrapped label in this form row gets clipped); the reason in the tooltip
         self.colour_note = QLabel(self.tr("Shown in the app only."))
         self.colour_note.setToolTip(self.tr("Shown in the app only: no light is recorded for this control yet."))
@@ -1117,6 +1126,9 @@ class SurfaceDesigner(QWidget):
         self.sound_mode = QComboBox()
         for mode in sampler.MODES:
             self.sound_mode.addItem(translator("Sampler")(sampler.MODE_LABELS[mode]), mode)
+        self.sound_mode.setToolTip(
+            self.tr("What a press does to its colour when pressed, and to its sound: once, until pressed again, or while held")
+        )
         self.sound_mode.activated.connect(lambda _index: self._set_sound_options())
         self.sound_volume = QSlider(Qt.Orientation.Horizontal)
         self.sound_volume.setRange(0, 100)
@@ -1148,10 +1160,11 @@ class SurfaceDesigner(QWidget):
             (self.tr("Channel"), self.channel_spin),
             (self.tr("Sends"), self.midi_summary),
             ("", self.learn_button),
-            (self.tr("Colour"), self.colour_row),
+            (self.tr("Colour at rest"), self.colour_row),
             ("", self.colour_note),
+            (self.tr("Colour when pressed"), self.pressed_row),
             (self.tr("Sound"), self.sound_row),
-            (self.tr("Plays"), self.sound_mode),
+            (self.tr("On press"), self.sound_mode),
             (self.tr("Volume"), self.sound_volume),
             (self.tr("Turns"), self.knob_job),
             (self.tr("Of"), self.knob_pad),
@@ -1676,10 +1689,11 @@ class SurfaceDesigner(QWidget):
             raw = (self.message_combo, self.number_spin, self.channel_spin)
             for title, field in self._fields:
                 visible = control is not None and (
-                    field not in (self.colour_row, self.colour_note, self.sound_row, self.sound_mode, self.sound_volume)
+                    field
+                    not in (self.colour_row, self.colour_note, self.pressed_row, self.sound_row, self.sound_mode, self.sound_volume)
                     or control.lit
                 )
-                if field in (self.sound_mode, self.sound_volume):
+                if field is self.sound_volume:
                     visible = visible and control is not None and control.sound is not None
                 if field in (self.knob_job, self.knob_pad):
                     visible = control is not None and control.turns_sounds
@@ -1721,8 +1735,8 @@ class SurfaceDesigner(QWidget):
             self.sound_label.setText(sound.name if sound else self.tr("None: drop a sound file on the pad"))
             self.sound_label.setToolTip(sound.path if sound else "")
             self.sound_remove.setVisible(sound is not None)
+            self.sound_mode.setCurrentIndex(max(0, self.sound_mode.findData(control.mode)))
             if sound:
-                self.sound_mode.setCurrentIndex(max(0, self.sound_mode.findData(sound.mode)))
                 self.sound_volume.setValue(sound.volume)
             if control.turns_sounds:
                 self._show_knob(control)
@@ -1772,12 +1786,17 @@ class SurfaceDesigner(QWidget):
             self._on_changed()
 
     def _set_sound_options(self) -> None:
+        """On press (the pressed colour's and the sound's one mode) and the sound's volume."""
         control = self._selected()
-        if control is None or control.sound is None:
+        if control is None:
             return
         mode, volume = self.sound_mode.currentData(), self.sound_volume.value()
-        if (mode, volume) != (control.sound.mode, control.sound.volume):
+        changed = control.press_mode != mode
+        control.press_mode = mode
+        if control.sound is not None and (mode, volume) != (control.sound.mode, control.sound.volume):
             control.sound = sampler.PadSound(control.sound.path, mode, volume)
+            changed = True
+        if changed:
             self._on_changed()
 
     def _set_name(self) -> None:
@@ -1932,6 +1951,7 @@ class SurfaceDesigner(QWidget):
             button.clicked.connect(lambda _checked=False, n=name: self.choose_named_colour(n))
             self._named_layout.addWidget(button)
             self.named_buttons[name] = button
+        self._show_pressed_choices(control, named)
         self.app_swatches.setVisible(not named)
         self.named_colours.setVisible(bool(named))
         self.find_colours_button.setVisible(led is not None and not named)
@@ -1941,6 +1961,63 @@ class SurfaceDesigner(QWidget):
             self.colour_note.setText(self.tr("Lights the pad on your controller too."))
         else:
             self.colour_note.setText(self.tr("Lights the pad on your controller; its colours have no names yet."))
+
+    def _show_pressed_choices(self, control: model.SurfaceControl, named: dict[str, int]) -> None:
+        """The colours a press can show: the controller's named ones (each lights the real pad), else the app's."""
+        while self._pressed_layout.count():
+            item = self._pressed_layout.takeAt(0)
+            widget = item.widget() if item is not None else None
+            if widget is not None:
+                widget.deleteLater()
+        self.pressed_buttons = {}
+        same = QPushButton(self.tr("Unchanged"))
+        same.setToolTip(self.tr("A press keeps its colour at rest"))
+        choices: list[tuple[QPushButton, str, int | None]] = [(same, "", None)]
+        if named:
+            for name, value in sorted(named.items(), key=lambda item: item[1]):
+                button = QPushButton(name)
+                icon = colour_swatch(name)
+                if icon is not None:
+                    button.setIcon(icon)
+                button.setToolTip(self.tr("A press lights the pad in {colour}").format(colour=name))
+                choices.append((button, light_colour(name), value))
+        else:
+            for colour in model.COLOURS:
+                button = QPushButton()
+                button.setFixedSize(22, 22)
+                button.setStyleSheet(
+                    f"QPushButton{{background:{colour};border:2px solid transparent;border-radius:5px;padding:0}}"
+                    "QPushButton:checked{border-color:palette(text)}"
+                )
+                button.setToolTip(self.tr("Colour {colour} when pressed").format(colour=colour))
+                choices.append((button, colour, None))
+        for button, colour, value in choices:
+            button.setCheckable(True)
+            if button.text():
+                button.setProperty("chip", True)
+            button.setChecked(control.pressed_colour == colour and (value is None or control.pressed_light == value))
+            button.clicked.connect(lambda _checked=False, c=colour, v=value: self.choose_pressed_colour(c, v))
+            self._pressed_layout.addWidget(button)
+            self.pressed_buttons[colour] = button
+
+    def choose_pressed_colour(self, colour: str, value: int | None = None) -> None:
+        """Its colour while pressed ("" = unchanged); the real pad shows it a moment, then its colour at rest."""
+        control = self._selected()
+        if control is None:
+            return
+        control.pressed_colour, control.pressed_light = colour, (value if colour else None)
+        feature = self.feature_of(control)
+        if colour and feature is not None and feature.led is not None:
+            from djmidi.pad_sounds import pressed_light, rest_light
+
+            def show(light: tuple[int, str]) -> None:
+                value, shade = light
+                self.light_pad(feature, value, shade or (LIT if value != feature.led.off_value else None))
+
+            show(pressed_light(control, feature))
+            QTimer.singleShot(PRESS_PREVIEW_MS, lambda: show(rest_light(control, feature)))
+        self._on_changed()
+        self._show_light_choices(control)
 
     def choose_named_colour(self, name: str) -> bool:
         """A colour of the controller's chart: drawn here, lit on the real pad and the virtual ones."""
