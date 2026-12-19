@@ -180,3 +180,31 @@ def test_a_set_recorded_without_tracks_takes_them_from_the_dj_history(tmp_path):
     assert "1 track(s), from the DJ software's history" in dialog.summary_label.text()
     dialog.close()
     assert load_tracks(path, history_dirs={}) == ([], None)
+
+
+def test_a_set_with_controllers_and_machines_is_told_in_parts():
+    """The 2026-12-16 set: Electribes alone, then the DJ mix over them."""
+    from djmidi.live_dataset import parts_line
+    from djmidi.set_analysis import (
+        PART_DJ,
+        PART_MACHINES,
+        PART_TOGETHER,
+        SetPart,
+        set_parts,
+    )
+
+    # Stray minutes join the longer stretch beside them; silences are left out.
+    labels = [PART_TOGETHER] * 2 + [PART_MACHINES] + [PART_TOGETHER] * 10 + [PART_MACHINES] * 20 + [""] * 5
+    assert set_parts(labels) == [SetPart(0, 780, PART_TOGETHER), SetPart(780, 1980, PART_MACHINES)]
+    assert set_parts([PART_DJ] * 4) == [SetPart(0, 240, PART_DJ)]
+
+    events = [SetEvent(float(t), "MIDI4x4 Midi In 1", CC, 1, 7, 64) for t in range(0, 600, 5)]
+    events += [SetEvent(float(t), "XDJ-XZ (1)", CC, 1, 33, 65) for t in range(300, 600, 5)]
+    result = analyse(events)
+    assert result.parts == [SetPart(0, 300, PART_MACHINES), SetPart(300, 600, PART_TOGETHER)]
+    assert parts_line(result.parts) == "Parts of the set: 0–5 min machines alone · 5–10 min DJ and machines together"
+    dialog = SetAnalysisDialog(result, None)
+    assert "Parts of the set: 0–5 min machines alone" in dialog.summary_label.text()
+    dialog.close()
+    # Controllers only (or machines only): nothing to tell apart.
+    assert analyse([event for event in events if event.port == "XDJ-XZ (1)"]).parts == []

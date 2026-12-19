@@ -5253,6 +5253,26 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Von Instrumenten gespielte Noten, nicht als Tastendrücke gezählt: {inputs}</translation>
     </message>
     <message>
+        <source>Parts of the set: {parts}</source>
+        <translation>Teile des Sets: {parts}</translation>
+    </message>
+    <message>
+        <source>{start}–{end} min {kind}</source>
+        <translation>{start}–{end} Min. {kind}</translation>
+    </message>
+    <message>
+        <source>DJ and machines together</source>
+        <translation>DJ und Geräte zusammen</translation>
+    </message>
+    <message>
+        <source>machines alone</source>
+        <translation>Geräte allein</translation>
+    </message>
+    <message>
+        <source>DJ alone</source>
+        <translation>DJ allein</translation>
+    </message>
+    <message>
         <source>Sync scene: {scene}</source>
         <translation>Sync-Szene: {scene}</translation>
     </message>
