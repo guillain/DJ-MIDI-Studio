@@ -237,6 +237,9 @@ simply added.
 **Analyse a set…** opens a recording from the `Logs` folder and shows what
 it says about how you play. Nothing is changed. Once you stop a recording,
 **Analyse this set** appears under the record button: one click opens it.
+A sequencer or drum machine that sends MIDI Clock (an Electribe behind a
+MIDI interface) plays music, not buttons: its notes are counted apart, on
+their own line, and never named after a controller's buttons.
 
 Above the tabs, ⚠ lines list what deserves a look after the set: a machine
 whose MIDI port went away while you played (with the reason macOS gave, such
