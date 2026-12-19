@@ -74,7 +74,7 @@ def test_reload_saved_drops_only_this_controllers_draft():
 
 def test_coverage_label_and_bold_controllers():
     view = _view({("DDJ-XP2", "Club"): CLUB})
-    assert view.coverage_label.text() == "This scene covers: DDJ-XP2"
+    assert view.coverage_label.text() == "Scene Club covers: DDJ-XP2"
     assert not view.coverage_label.isHidden() and not view.send_all_button.isHidden()
     index = view.controller_combo.findText("DDJ-XP2")
     assert view.controller_combo.itemData(index, Qt.ItemDataRole.FontRole).bold()

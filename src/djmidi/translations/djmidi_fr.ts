@@ -235,10 +235,6 @@
         <translation>{controller} (non enregistré)</translation>
     </message>
     <message>
-        <source>This scene covers: {controllers}</source>
-        <translation>Cette scène couvre : {controllers}</translation>
-    </message>
-    <message>
         <source>Remap through a route</source>
         <translation>Remapper via une route</translation>
     </message>
@@ -357,6 +353,10 @@
     <message>
         <source>Nothing saved for this controller in this scene yet: click a control on the photo to light it.</source>
         <translation>Rien d&apos;enregistré pour ce contrôleur dans cette scène : cliquez sur un contrôle de la photo pour l&apos;allumer.</translation>
+    </message>
+    <message>
+        <source>Scene {scene} covers: {controllers}</source>
+        <translation>La scène {scene} couvre : {controllers}</translation>
     </message>
     <message>
         <source>SHIFT released.</source>
@@ -1169,6 +1169,140 @@ Les fichiers modifiés depuis ne sont pas touchés. L&apos;annulation est elle-m
     <message>
         <source>{section} {name} → {trigger}: not mapped in the loaded config</source>
         <translation>{section} {name} → {trigger} : non assigné dans le mapping chargé</translation>
+    </message>
+</context>
+<context>
+    <name>ControllerHub</name>
+    <message>
+        <source>Buttons</source>
+        <translation>Boutons</translation>
+    </message>
+    <message>
+        <source>Lights</source>
+        <translation>Lumières</translation>
+    </message>
+    <message>
+        <source>Pads and sounds</source>
+        <translation>Pads et sons</translation>
+    </message>
+    <message>
+        <source>DJ software</source>
+        <translation>Logiciel DJ</translation>
+    </message>
+    <message>
+        <source>Checked on your unit.</source>
+        <translation>Vérifiée sur ton appareil.</translation>
+    </message>
+    <message>
+        <source>Not checked on your unit yet.</source>
+        <translation>Pas encore vérifiée sur ton appareil.</translation>
+    </message>
+    <message>
+        <source>Its lights are not found yet.</source>
+        <translation>Ses lumières ne sont pas encore trouvées.</translation>
+    </message>
+    <message>
+        <source>No light scene yet.</source>
+        <translation>Pas encore de scène de lumière.</translation>
+    </message>
+    <message>
+        <source>Lit by the scene {scene}.</source>
+        <translation>Éclairée par la scène {scene}.</translation>
+    </message>
+    <message>
+        <source>No sounds on its pads yet.</source>
+        <translation>Pas encore de sons sur ses pads.</translation>
+    </message>
+    <message>
+        <source>A surface is drawn, no sound on its pads yet.</source>
+        <translation>Une surface est dessinée, pas encore de son sur ses pads.</translation>
+    </message>
+    <message>
+        <source>{count} sound(s) on its pads.</source>
+        <translation>{count} son(s) sur ses pads.</translation>
+    </message>
+    <message>
+        <source>No DJ software mapping found for it.</source>
+        <translation>Aucun mapping de logiciel DJ trouvé pour elle.</translation>
+    </message>
+    <message>
+        <source>Mapping: {file}.</source>
+        <translation>Mapping : {file}.</translation>
+    </message>
+    <message>
+        <source>Check it</source>
+        <translation>La vérifier</translation>
+    </message>
+    <message>
+        <source>Find its lights</source>
+        <translation>Trouver ses lumières</translation>
+    </message>
+    <message>
+        <source>Create a scene</source>
+        <translation>Créer une scène</translation>
+    </message>
+    <message>
+        <source>Open its lights</source>
+        <translation>Ouvrir ses lumières</translation>
+    </message>
+    <message>
+        <source>Put sounds on its pads</source>
+        <translation>Mettre des sons sur ses pads</translation>
+    </message>
+    <message>
+        <source>Open its pads</source>
+        <translation>Ouvrir ses pads</translation>
+    </message>
+    <message>
+        <source>Open a mapping</source>
+        <translation>Ouvrir un mapping</translation>
+    </message>
+    <message>
+        <source>See the mapping</source>
+        <translation>Voir le mapping</translation>
+    </message>
+</context>
+<context>
+    <name>ControllerHubView</name>
+    <message>
+        <source>Another controller</source>
+        <translation>Une autre manette</translation>
+    </message>
+    <message>
+        <source>Add it here</source>
+        <translation>L’ajouter ici</translation>
+    </message>
+    <message>
+        <source>No controller yet: plug one in, or add one below.</source>
+        <translation>Pas encore de manette : branches-en une, ou ajoute-en une ci-dessous.</translation>
+    </message>
+    <message>
+        <source>{count} thing(s) to finish on your controllers</source>
+        <translation>{count} chose(s) à finir sur tes manettes</translation>
+    </message>
+    <message>
+        <source>Your controllers are ready.</source>
+        <translation>Tes manettes sont prêtes.</translation>
+    </message>
+    <message>
+        <source>Plug a controller in and it shows up here.</source>
+        <translation>Branche une manette et elle apparaît ici.</translation>
+    </message>
+    <message>
+        <source>● plugged in</source>
+        <translation>● branchée</translation>
+    </message>
+    <message>
+        <source>not plugged in</source>
+        <translation>non branchée</translation>
+    </message>
+    <message>
+        <source>Work on it</source>
+        <translation>Travailler dessus</translation>
+    </message>
+    <message>
+        <source>Make every tab of Controller work on this one.</source>
+        <translation>Fait travailler tous les onglets de Controller sur celle-ci.</translation>
     </message>
 </context>
 <context>
@@ -3875,6 +4009,14 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
     <message>
         <source>Measures the line between two DJs before you mix together from two places. Both of you open this window: one ticks &lt;b&gt;I host&lt;/b&gt; and gives one of &lt;b&gt;Your addresses&lt;/b&gt; (the ZeroTier one when you use ZeroTier), the other ticks &lt;b&gt;I join&lt;/b&gt; and types it. Then &lt;b&gt;Start the test&lt;/b&gt; on both sides.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Network&lt;/b&gt;: round trip and lost packets. Green under 150 ms and 1 %.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Stability&lt;/b&gt;: jitter, how much the round trip moves. Green under 20 ms: this is what matters most, a steady delay can be hidden, a moving one can&apos;t.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Tempo and phase&lt;/b&gt;: with Link on in both DJ programs, whether both sides share one tempo and one beat. Two tempos means Link doesn&apos;t reach across.&lt;/li&gt;&lt;/ul&gt;Once connected, with Link on both sides, one DJ leads: &lt;b&gt;Keep our tempos together&lt;/b&gt; makes the other side&apos;s Link copy the leader&apos;s tempo and beat, and Serato or Traktor follow it like any Link app. &lt;b&gt;Take the lead&lt;/b&gt; hands the tempo over, as in a back-to-back; both windows count the bars to the next phrase.&lt;br&gt;&lt;br&gt;&lt;b&gt;Hear each other on the grid&lt;/b&gt;: pick where your sound comes from (your master: a sound-card input or a virtual device) and where theirs plays, then &lt;b&gt;Start the sound&lt;/b&gt;. Their sound plays one bar after its beat, so it lands on your grid; &lt;b&gt;Fine-tune&lt;/b&gt; moves it a few ms if your sound cards add delay. &lt;b&gt;Program mix to&lt;/b&gt; sends both DJs through the crossfader to an output of your choice, for a recorder or a stream. &lt;b&gt;Learn&lt;/b&gt; next to a volume or the crossfader, then move a fader or knob on your controller: it drives that mixer control from then on. Each DJ also has &lt;b&gt;Low&lt;/b&gt;, &lt;b&gt;Mid&lt;/b&gt;, &lt;b&gt;High&lt;/b&gt; and &lt;b&gt;Filter&lt;/b&gt; knobs, flat at noon; &lt;b&gt;Flat&lt;/b&gt; resets them. Once connected the mixer is shared: what one of you moves, the other sees and hears; the last gesture wins. One computer is the control room (the host, until the other presses &lt;b&gt;Make this computer the control room&lt;/b&gt;): only it sends the program mix and can &lt;b&gt;Record the mix&lt;/b&gt; to a WAV file in Exports (tick &lt;b&gt;One track per DJ too&lt;/b&gt; for separate tracks). A computer without decks ticks &lt;b&gt;I listen&lt;/b&gt; and types the control room&apos;s address to hear the official mix and see the tracklist. Up to four DJs can join the host: one strip each, with its crossfader side (A, B or Thru); &lt;b&gt;Cue&lt;/b&gt; hears a DJ in your headphones before bringing them in, and the host can &lt;b&gt;Mute&lt;/b&gt; a DJ for everyone. The console also has a &lt;b&gt;Gain&lt;/b&gt; per strip, a &lt;b&gt;Master&lt;/b&gt; level, a beat-synced &lt;b&gt;Delay&lt;/b&gt; and a &lt;b&gt;Reverb&lt;/b&gt; on the official mix; &lt;b&gt;Use my controller&lt;/b&gt;: click any knob or button (Cue, Mute, crossfader side), then move or press your controller; &lt;b&gt;Export my mapping…&lt;/b&gt; shares it with the other DJ. &lt;b&gt;Signals&lt;/b&gt; show big on the other DJs&apos; screens (the next track, a drop on the next phrase, your turn); &lt;b&gt;Learn a pad&lt;/b&gt; to send one from your controller. &lt;b&gt;Hold to talk&lt;/b&gt; sends your microphone to the other DJs&apos; headphones, never into the mix. The &lt;b&gt;Tracklist&lt;/b&gt; lists every DJ&apos;s tracks, read from their Serato or Traktor history (never changed) or typed by hand: &lt;b&gt;Copy the tracklist&lt;/b&gt; or &lt;b&gt;Save the tracklist&lt;/b&gt; at the end (&lt;b&gt;Find this track&lt;/b&gt; looks a row up online). The banner at the top always shows the next step, with the button that does it. No partner yet? &lt;b&gt;Try alone&lt;/b&gt;: a pretend DJ plays your own sound back a bar late and repeats your talkback.&lt;br&gt;&lt;br&gt;&lt;b&gt;Save the report&lt;/b&gt; (in your Logs folder) and send it to the other DJ. Nothing is sent to anyone else; only this window&apos;s own small packets travel.</source>
         <translation>Mesure la ligne entre deux DJ avant de mixer ensemble depuis deux endroits. Vous ouvrez tous les deux cette fenêtre : l&apos;un coche &lt;b&gt;J&apos;héberge&lt;/b&gt; et donne une de &lt;b&gt;Vos adresses&lt;/b&gt; (celle de ZeroTier si vous utilisez ZeroTier), l&apos;autre coche &lt;b&gt;Je rejoins&lt;/b&gt; et la saisit. Puis &lt;b&gt;Lancer le test&lt;/b&gt; des deux côtés.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Réseau&lt;/b&gt; : aller-retour et paquets perdus. Vert sous 150 ms et 1 %.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Stabilité&lt;/b&gt; : la gigue, de combien l&apos;aller-retour varie. Vert sous 20 ms : c&apos;est le plus important, un retard stable se cache, un retard qui bouge non.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Tempo et phase&lt;/b&gt; : avec Link activé dans les deux logiciels DJ, si les deux côtés partagent un même tempo et un même temps. Deux tempos : Link ne passe pas d&apos;un côté à l&apos;autre.&lt;/li&gt;&lt;/ul&gt;Une fois connectés, avec Link des deux côtés, un DJ mène : &lt;b&gt;Garder nos tempos ensemble&lt;/b&gt; fait copier au Link de l&apos;autre côté le tempo et le temps du meneur, et Serato ou Traktor le suivent comme n&apos;importe quelle appli Link. &lt;b&gt;Je prends la main&lt;/b&gt; passe le tempo à l&apos;autre, comme en B2B ; les deux fenêtres comptent les mesures jusqu&apos;à la prochaine phrase.&lt;br&gt;&lt;br&gt;&lt;b&gt;S&apos;entendre sur la grille&lt;/b&gt; : choisissez d&apos;où vient votre son (votre master : une entrée de carte son ou un périphérique virtuel) et où joue le sien, puis &lt;b&gt;Lancer le son&lt;/b&gt;. Son son joue une mesure après son temps, il tombe donc sur votre grille ; &lt;b&gt;Réglage fin&lt;/b&gt; le décale de quelques ms si vos cartes son ajoutent du retard. &lt;b&gt;Mix diffusé vers&lt;/b&gt; envoie les deux DJ, à travers le crossfader, vers la sortie de votre choix, pour un enregistreur ou un stream. &lt;b&gt;Apprendre&lt;/b&gt; à côté d&apos;un volume ou du crossfader, puis bougez un fader ou un potard de votre contrôleur : il pilote ce réglage de la table dès lors. Chaque DJ a aussi des potards &lt;b&gt;Graves&lt;/b&gt;, &lt;b&gt;Médiums&lt;/b&gt;, &lt;b&gt;Aigus&lt;/b&gt; et &lt;b&gt;Filtre&lt;/b&gt;, neutres à midi ; &lt;b&gt;À plat&lt;/b&gt; les remet à zéro. Une fois connectés, la table est partagée : ce que l&apos;un bouge, l&apos;autre le voit et l&apos;entend ; le dernier geste gagne. Un seul ordinateur est la régie (l&apos;hôte, jusqu&apos;à ce que l&apos;autre appuie sur &lt;b&gt;Faire de cet ordinateur la régie&lt;/b&gt;) : lui seul envoie le mix diffusé et peut &lt;b&gt;Enregistrer le mix&lt;/b&gt; dans un fichier WAV du dossier Exports (coche &lt;b&gt;Une piste par DJ aussi&lt;/b&gt; pour des pistes séparées). Un ordinateur sans platines coche &lt;b&gt;J&apos;écoute&lt;/b&gt; et tape l&apos;adresse de la régie pour entendre le mix officiel et voir la tracklist. Jusqu&apos;à quatre DJ peuvent rejoindre l&apos;hôte : une tranche chacun, avec son côté du crossfader (A, B ou Thru) ; &lt;b&gt;Cue&lt;/b&gt; fait entendre un DJ dans ton casque avant de le monter, et l&apos;hôte peut &lt;b&gt;Couper&lt;/b&gt; un DJ pour tout le monde. La console a aussi un &lt;b&gt;Gain&lt;/b&gt; par tranche, un niveau &lt;b&gt;Master&lt;/b&gt;, un &lt;b&gt;Delay&lt;/b&gt; calé sur le tempo et une &lt;b&gt;Reverb&lt;/b&gt; sur le mix officiel ; &lt;b&gt;Utiliser mon contrôleur&lt;/b&gt; : clique un potard ou un bouton (Cue, Couper, côté du crossfader), puis bouge ou appuie sur ton contrôleur ; &lt;b&gt;Exporter mon mapping…&lt;/b&gt; le partage avec l&apos;autre DJ. Les &lt;b&gt;Signaux&lt;/b&gt; s&apos;affichent en grand chez les autres DJ (le morceau suivant, un drop à la prochaine phrase, à toi) ; &lt;b&gt;Apprendre un pad&lt;/b&gt; pour en envoyer un depuis ton contrôleur. &lt;b&gt;Maintenir pour parler&lt;/b&gt; envoie ton micro dans le casque des autres DJ, jamais dans le mix. La &lt;b&gt;Tracklist&lt;/b&gt; liste les morceaux de chaque DJ, lus dans son historique Serato ou Traktor (jamais modifié) ou tapés à la main : &lt;b&gt;Copier la tracklist&lt;/b&gt; ou &lt;b&gt;Enregistrer la tracklist&lt;/b&gt; à la fin (&lt;b&gt;Trouver ce morceau&lt;/b&gt; cherche une ligne en ligne). Le bandeau en haut montre toujours l&apos;étape suivante, avec le bouton qui la fait. Pas encore de partenaire ? &lt;b&gt;Essayer seul&lt;/b&gt; : un DJ fictif te renvoie ton propre son une mesure plus tard et répète ton talkback.&lt;br&gt;&lt;br&gt;&lt;b&gt;Enregistrer le rapport&lt;/b&gt; (dans votre dossier Logs) et envoyez-le à l&apos;autre DJ. Rien n&apos;est envoyé à personne d&apos;autre ; seuls les petits paquets de cette fenêtre circulent.</translation>
+    </message>
+    <message>
+        <source>My controllers</source>
+        <translation>Mes manettes</translation>
+    </message>
+    <message>
+        <source>One card per controller, with four lines: its buttons (checked on your unit?), its lights (found, and lit by a scene?), its pads and sounds, and its DJ software mapping. Each line has the one button that opens the right tool, already set on that controller. Nothing changes until you click.&lt;ul&gt;&lt;li&gt;Green ✓: done. Amber ●: worth doing. Grey ○: optional.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Work on it&lt;/b&gt; makes every tab of Controller work on that controller.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Add it here&lt;/b&gt; shows a controller that is not plugged in.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Une carte par manette, avec quatre lignes : ses boutons (vérifiés sur ton appareil ?), ses lumières (trouvées, et éclairées par une scène ?), ses pads et sons, et son mapping de logiciel DJ. Chaque ligne a le bouton qui ouvre le bon outil, déjà réglé sur cette manette. Rien ne change tant que tu ne cliques pas.&lt;ul&gt;&lt;li&gt;✓ vert : fait. ● orange : à faire. ○ gris : facultatif.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Travailler dessus&lt;/b&gt; fait travailler tous les onglets de Controller sur cette manette.&lt;/li&gt;&lt;li&gt;&lt;b&gt;L’ajouter ici&lt;/b&gt; montre une manette qui n’est pas branchée.&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
         <source>Startup check</source>
