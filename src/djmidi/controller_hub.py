@@ -5,7 +5,7 @@ The Controller tab used to be a row of tools (Setup, Images, Studio, Designer, M
 
 - **Buttons**: its buttons were checked on the DJ's own unit;
 - **Lights**: its lights are known and a scene lights it;
-- **Pads and sounds**: a surface is drawn for it and the DJ's own sounds sit on its pads;
+- **Pads and sounds**: a surface is drawn for it and the DJ's own sounds (or colours when pressed) sit on its pads;
 - **DJ software**: a mapping file named after it exists.
 
 Each line carries one action; `gui/controller_hub_view.py` draws it, `MainWindow` opens the tool.
@@ -41,6 +41,8 @@ _TEXTS = {
     "no_surface": QT_TRANSLATE_NOOP("ControllerHub", "No sounds on its pads yet."),
     "no_sound": QT_TRANSLATE_NOOP("ControllerHub", "A surface is drawn, no sound on its pads yet."),
     "sounds": QT_TRANSLATE_NOOP("ControllerHub", "{count} sound(s) on its pads."),
+    "pressed": QT_TRANSLATE_NOOP("ControllerHub", "{count} pad(s) lit when pressed."),
+    "sounds_pressed": QT_TRANSLATE_NOOP("ControllerHub", "{count} sound(s) on its pads, {pressed} pad(s) lit when pressed."),
     "no_mapping": QT_TRANSLATE_NOOP("ControllerHub", "No DJ software mapping found for it."),
     "mapping": QT_TRANSLATE_NOOP("ControllerHub", "Mapping: {file}."),
 }
@@ -92,6 +94,7 @@ class SurfaceInfo:
 
     surfaces: int = 0
     sounds: int = 0
+    pressed: int = 0  # pads and buttons with a colour when pressed
 
 
 def build_cards(
@@ -134,8 +137,14 @@ def _facets(controller, has_captures, has_leds, scene, surface, files) -> list[F
         lights = Facet(LIGHTS, TODO, "no_scene", SCENE, "create_scene")
     else:
         lights = Facet(LIGHTS, OK, "scene", SCENE, "open_lights", (("scene", scene),))
-    if surface.sounds:
+    if surface.sounds and surface.pressed:
+        pads = Facet(
+            PADS, OK, "sounds_pressed", SOUNDS, "open_pads", (("count", str(surface.sounds)), ("pressed", str(surface.pressed)))
+        )
+    elif surface.sounds:
         pads = Facet(PADS, OK, "sounds", SOUNDS, "open_pads", (("count", str(surface.sounds)),))
+    elif surface.pressed:
+        pads = Facet(PADS, OK, "pressed", SOUNDS, "open_pads", (("count", str(surface.pressed)),))
     elif surface.surfaces:
         pads = Facet(PADS, OPTIONAL, "no_sound", SOUNDS, "open_pads")
     else:

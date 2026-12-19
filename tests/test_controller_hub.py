@@ -56,6 +56,10 @@ def test_pads_and_software_lines_say_what_is_there():
     assert card.facets[3].text() == "Mapping: xdj-xz ddj-xp2.xml."
     drawn = _card_a(plugged=["A"], surface_of=lambda _c: hub.SurfaceInfo(1, 0))
     assert drawn.facets[2].text_key == "no_sound"
+    lit_only = _card_a(plugged=["A"], surface_of=lambda _c: hub.SurfaceInfo(1, 0, 2))
+    assert (lit_only.facets[2].state, lit_only.facets[2].text()) == (hub.OK, "2 pad(s) lit when pressed.")
+    both = _card_a(plugged=["A"], surface_of=lambda _c: hub.SurfaceInfo(1, 3, 2))
+    assert both.facets[2].text() == "3 sound(s) on its pads, 2 pad(s) lit when pressed."
 
 
 @pytest.fixture(autouse=True)

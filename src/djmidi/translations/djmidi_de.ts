@@ -1222,6 +1222,14 @@ Seitdem erneut geänderte Dateien bleiben unberührt. Das Zurücknehmen wird hie
         <translation>{count} Sound(s) auf den Pads.</translation>
     </message>
     <message>
+        <source>{count} pad(s) lit when pressed.</source>
+        <translation>{count} Pad(s) leuchten beim Drücken.</translation>
+    </message>
+    <message>
+        <source>{count} sound(s) on its pads, {pressed} pad(s) lit when pressed.</source>
+        <translation>{count} Sound(s) auf den Pads, {pressed} Pad(s) leuchten beim Drücken.</translation>
+    </message>
+    <message>
         <source>No DJ software mapping found for it.</source>
         <translation>Kein DJ-Software-Mapping dafür gefunden.</translation>
     </message>
