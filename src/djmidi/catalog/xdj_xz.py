@@ -57,6 +57,11 @@ _STATIC: list[ControlInfo] = [
     ControlInfo("XDJ-XZ", "DECK", "CUE/LOOP CALL PREV", "NOTE", _DECK_CH, "12"),
     ControlInfo("XDJ-XZ", "DECK", "CUE/LOOP DELETE", "NOTE", _DECK_CH, "13"),
     ControlInfo("XDJ-XZ", "DECK", "CUE/LOOP MEMORY", "NOTE", _DECK_CH, "10"),
+    # Not in Pioneer's MIDI list: captured from the maintainer's own unit on 2026-12-19 (Serato DJ Pro
+    # open), each pressed alone. Both are one button for the whole unit, always on channel 1; TIME MODE's
+    # note comes on and off in the same instant (11 live sets, 0 ms), DECK QUANTIZE's is a normal press.
+    ControlInfo("XDJ-XZ", "DECK", "DECK QUANTIZE", "NOTE", ("1",), "9"),
+    ControlInfo("XDJ-XZ", "DECK", "TIME MODE/AUTO CUE", "NOTE", ("1",), "14"),
     ControlInfo("XDJ-XZ", "DECK", "PLAY/PAUSE", "NOTE", _DECK_CH, "0"),
     ControlInfo("XDJ-XZ", "DECK", "CUE", "NOTE", _DECK_CH, "1"),
     ControlInfo("XDJ-XZ", "DECK", "LOAD", "NOTE", _DECK_CH, "81"),
