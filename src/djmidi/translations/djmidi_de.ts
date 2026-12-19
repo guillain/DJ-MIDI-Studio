@@ -1039,6 +1039,21 @@ Seitdem erneut geänderte Dateien bleiben unberührt. Das Zurücknehmen wird hie
     </message>
 </context>
 <context>
+    <name>ControllerBar</name>
+    <message>
+        <source>Working on</source>
+        <translation>Ich arbeite an</translation>
+    </message>
+    <message>
+        <source>The controller every tab below works on. ● = plugged in. Change it here, once.</source>
+        <translation>Der Controller, an dem alle Tabs darunter arbeiten. ● = angeschlossen. Hier einmal ändern.</translation>
+    </message>
+    <message>
+        <source>Controller you are working on</source>
+        <translation>Controller, an dem du arbeitest</translation>
+    </message>
+</context>
+<context>
     <name>ControllerCaptures</name>
     <message>
         <source>No DJ software running</source>

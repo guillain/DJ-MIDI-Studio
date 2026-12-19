@@ -1516,6 +1516,18 @@ class SurfaceDesigner(QWidget):
             action = self.catalog_menu.addAction(controller)
             action.triggered.connect(lambda _checked=False, c=controller: self.from_controller(c))
 
+    def show_controller(self, controller: str) -> bool:
+        """Open the surface already drawn for `controller` (the shared controller changed); nothing is
+        created. False when it has none or is already shown."""
+        if self.surface.controller == controller:
+            return False
+        for index, surface in enumerate(self._surfaces):
+            if surface.controller == controller:
+                self.surface_combo.setCurrentIndex(index)
+                self._open(index)
+                return True
+        return False
+
     def open_for_controller(self, controller: str) -> model.Surface:
         """The surface already drawn for `controller` (its first one), else a new one from the catalog;
         a hint says what to do next with sounds."""

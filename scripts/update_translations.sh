@@ -125,6 +125,7 @@ SOURCES=(
   src/djmidi/gui/feature_card.py
   src/djmidi/gui/feature_step_dialog.py
   src/djmidi/gui/atelier_view.py
+  src/djmidi/gui/current_controller.py
   src/djmidi/gui/led_probe_dialog.py
   src/djmidi/gui/colour_chart_dialog.py
   src/djmidi/gui/ring_finder_dialog.py

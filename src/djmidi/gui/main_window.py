@@ -45,6 +45,7 @@ from PySide6.QtWidgets import (
     QSplitter,
     QStatusBar,
     QTableWidget,
+    QTabWidget,
     QTreeView,
     QVBoxLayout,
     QWidget,
@@ -526,6 +527,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self._tab_indexes["controller"] = self.left_tabs.add_page(
             "controller", controller_pair, self.tr("By Controller"), by_tabs
         )
+        self._setup_controller_selection(controller_tabs)
         self._tab_indexes["library"] = self.left_tabs.add_page("library", self.music_library_view, self.tr("Music"))
         # Mix Together gets its own tab; its content (sound devices, sockets) is built on first visit.
         self._remote_mix_page = QWidget()
@@ -795,6 +797,55 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             )
             return
         self._apply_detected_controller(best.name, best.score, best.reasons[0])
+
+    def _setup_controller_selection(self, controller_tabs: QTabWidget) -> None:
+        """One "working on" controller for the whole Controller tab (`gui/current_controller.py`): a bar
+        in the corner of its tabs; Images, Studio, Designer, Mapping and the Dashboard follow it."""
+        from djmidi.gui.current_controller import ControllerBar, ControllerSelection
+
+        self.controller_selection = ControllerSelection(self._selectable_controllers, self._plugged_controllers)
+        settings = self._layout_settings()
+        if settings is not None:
+            saved = str(settings.value("ui/current_controller", "") or "")
+            if saved in self.controller_selection.names():
+                self.controller_selection.current = saved
+        self.controller_bar = ControllerBar(self.controller_selection)
+        controller_tabs.setCornerWidget(self.controller_bar, Qt.Corner.TopRightCorner)
+        self.controller_selection.changed.connect(self._follow_controller)
+        self.controller_image_view.controllerChanged.connect(self.controller_selection.set_current)
+        self.atelier_view.controller_combo.currentTextChanged.connect(self.controller_selection.set_current)
+        self.controller_image_view.set_picker_visible(False)
+        self.atelier_view.set_picker_visible(False)
+        self.refresh_controller_selection()
+
+    def _selectable_controllers(self) -> list[str]:
+        mine = self._my_controllers()  # Simple mode: only the DJ's own; empty = all
+        return [name for name in catalog.CONTROLLER_NAMES if not mine or name in mine]
+
+    def _plugged_controllers(self) -> list[str]:
+        return [match.controller.name for port in list_input_ports() for match in catalog.detect_controller(port)]
+
+    def refresh_controller_selection(self) -> None:
+        """Picks the plugged controller when the DJ has not chosen one; redraws the bar."""
+        self.controller_selection.refresh()
+        self.controller_bar.sync()
+
+    def _follow_controller(self, name: str) -> None:
+        """Every tool of the Controller tab shows `name`."""
+        for view in (
+            self.layout_view,
+            self.deck_layout_view,
+            self.controller_layout_view,
+            self.controller_image_view,
+            self.introduction_view,
+        ):
+            view.set_controller(name)
+        if self.atelier_view.controller_combo.currentText() != name:
+            self.atelier_view.controller_combo.setCurrentText(name)
+        self.surface_designer.show_controller(name)
+        settings = self._layout_settings()
+        if settings is not None:
+            settings.setValue("ui/current_controller", name)
 
     def _apply_detected_controller(self, name: str, score: int, reason: str) -> None:
         selected = (
@@ -1713,6 +1764,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         if changed:
             report = self.run_startup_check()
             self.update_setup_summary(report)
+            self.refresh_controller_selection()  # a controller plugged in becomes the one worked on
         if not appeared:
             return None
         if self._startup_check_dialog is not None:

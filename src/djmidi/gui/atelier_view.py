@@ -123,7 +123,8 @@ class AtelierView(QWidget):
         self.controller_combo.currentTextChanged.connect(lambda _text: self.load())
         self.scene_combo.currentTextChanged.connect(lambda _text: self.load())
         top = QHBoxLayout()
-        top.addWidget(QLabel(self.tr("Controller")))
+        self._controller_label = QLabel(self.tr("Controller"))
+        top.addWidget(self._controller_label)
         top.addWidget(self.controller_combo, 1)
         top.addWidget(QLabel(self.tr("Scene")))
         top.addWidget(self.scene_combo, 1)
@@ -377,6 +378,11 @@ class AtelierView(QWidget):
             self.controller_combo.setCurrentText(current)
         self.controller_combo.blockSignals(False)
         self.load()
+
+    def set_picker_visible(self, visible: bool) -> None:
+        """The Controller tabs' shared bar picks the controller: this view's own picker can go."""
+        self._controller_label.setVisible(visible)
+        self.controller_combo.setVisible(visible)
 
     def refresh_scenes(self) -> None:
         current = self.scene_combo.currentText() or self._active_scene_provider()

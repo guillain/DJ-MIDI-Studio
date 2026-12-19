@@ -1039,6 +1039,21 @@ Les fichiers modifiés depuis ne sont pas touchés. L&apos;annulation est elle-m
     </message>
 </context>
 <context>
+    <name>ControllerBar</name>
+    <message>
+        <source>Working on</source>
+        <translation>Je travaille sur</translation>
+    </message>
+    <message>
+        <source>The controller every tab below works on. ● = plugged in. Change it here, once.</source>
+        <translation>La manette sur laquelle travaillent tous les onglets ci-dessous. ● = branchée. On la change ici, une seule fois.</translation>
+    </message>
+    <message>
+        <source>Controller you are working on</source>
+        <translation>Manette sur laquelle tu travailles</translation>
+    </message>
+</context>
+<context>
     <name>ControllerCaptures</name>
     <message>
         <source>No DJ software running</source>
