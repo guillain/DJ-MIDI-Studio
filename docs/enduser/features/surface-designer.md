@@ -143,6 +143,13 @@ itself, on the sound card you choose: nothing is sent to your DJ software.
   **Test the sound** plays a beep there. The card is only opened at the first
   press, and let go after a few seconds of silence.
 
+- **The pad lights up on your controller** when it has a sound, so you see
+  which pads play without any DJ software running. It uses the colour you
+  picked for the pad, else the pad's usual light. This works for controllers
+  whose lights are known to the app, and the lights come back when you plug the
+  controller in again. A pad that has no light data stays dark: the app never
+  guesses one.
+
 A pad whose file has moved says so in the status bar when you press it. Faders,
 knobs and wheels take no sound.
 
