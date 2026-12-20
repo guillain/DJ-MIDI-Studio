@@ -82,7 +82,9 @@ warns you when two controls would send the same one.
 
 ## Give each control a function
 
-Click a control: the **Selected control** panel shows its settings.
+Click a control: the **Selected control** panel shows its settings in two
+columns, **The control** (name, type, size, function, its MIDI message) and
+**Light and sound** (colours, sound, what a press does).
 
 - **Normal** / **SHIFT** and **Deck 1** to **Deck 4** at the top choose the
   layer and deck you are setting. A control can do something different on
