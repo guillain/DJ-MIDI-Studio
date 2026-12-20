@@ -15437,10 +15437,6 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>{count} Bedienelemente des {controller} mit den Nachrichten platziert, die er sendet. Geben Sie nun jedem seine Funktion.</translation>
     </message>
     <message>
-        <source>{count} pads selected: colours, On press, volume and outputs go to all of them. Name and function: {name} only.</source>
-        <translation>{count} Pads ausgewählt: Farben, Beim Drücken, Lautstärke und Ausgänge gelten für alle. Name und Funktion: nur {name}.</translation>
-    </message>
-    <message>
         <source>Note {number} on channel {channel}</source>
         <translation>Note {number} auf Kanal {channel}</translation>
     </message>
@@ -15679,6 +15675,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>No function</source>
         <translation>Keine Funktion</translation>
+    </message>
+    <message>
+        <source>{count} pads selected: colours, On press, volume, outputs and function go to all of them (hot cues numbered in order, row by row). Name: {name} only.</source>
+        <translation>{count} Pads ausgewählt: Farben, Beim Drücken, Lautstärke, Ausgänge und Funktion gelten für alle (Hot Cues der Reihe nach nummeriert, Zeile für Zeile). Name: nur {name}.</translation>
     </message>
     <message>
         <source>Hot cue </source>
