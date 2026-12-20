@@ -98,3 +98,17 @@ def test_a_touched_button_shows_its_colour_when_pressed_on_the_canvas(tmp_path):
     assert at_rest != pressed
     canvas.flash(None)
     assert colour_at_centre() == at_rest
+
+
+def test_a_pad_with_a_sound_has_nothing_clipped_in_the_settings_column(tmp_path):
+    designer = _canvas()
+    designer.resize(1500, 900)
+    designer.show()
+    canvas = designer.canvas
+    pad = canvas.add("pad", (canvas.surface.panels[0].id, 0, 0))
+    canvas.drop_sound(str(tmp_path / "A fairly long name for a vocal stab.wav"), (pad.panel, 0, 0))
+    designer.layout().activate()
+    for _title, field in designer._fields:
+        if field.isVisibleTo(designer):
+            assert field.width() >= field.minimumSizeHint().width(), field
+            assert field.x() + field.width() <= designer.settings_box.width(), field

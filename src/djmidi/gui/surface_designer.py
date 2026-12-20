@@ -1016,6 +1016,8 @@ class SurfaceDesigner(QWidget):
         # settings of the selected control
         self.settings_box = QGroupBox(self.tr("Selected control"))
         form = QFormLayout(self.settings_box)
+        # a field wider than the column (swatches, Learn, the sound's buttons) goes under its label, not clipped
+        form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
         self.empty_hint = QLabel(self.tr("Click a control on the surface to give it a function and a colour."))
         self.empty_hint.setWordWrap(True)
         form.addRow(self.empty_hint)
@@ -1163,6 +1165,8 @@ class SurfaceDesigner(QWidget):
         self.knob_pad = QComboBox()
         self.knob_pad.setToolTip(self.tr("The pad whose sound this knob turns, or every sound of this surface"))
         self.knob_pad.activated.connect(lambda _index: self._set_knob())
+        self.pressed_row.setMinimumWidth(200)
+        self.sound_row.setMinimumWidth(200)
         self._fields: list[tuple[QLabel, QWidget]] = []
         for label, field in (
             (self.tr("Name"), self.control_name),
