@@ -5,6 +5,7 @@ Controllers folder."""
 
 from __future__ import annotations
 
+import dataclasses
 import math
 import shutil
 import tempfile
@@ -321,6 +322,7 @@ class SurfaceCanvas(QWidget):
         self._panel_drag: tuple[model.Panel, QPoint, tuple[int, int]] | None = None
         self.magnet = True  # a dragged matrix sticks to the others' edges
         self.flashing: model.SurfaceControl | None = None
+        self.group: list[model.SurfaceControl] = []  # every selected control (several: edited together)
         self._flash_timer = QTimer(self)
         self._flash_timer.setSingleShot(True)
         self._flash_timer.setInterval(FLASH_MS)
@@ -482,16 +484,41 @@ class SurfaceCanvas(QWidget):
 
     def select(self, control: model.SurfaceControl | None) -> None:
         self.selected = control
+        self.group = [control] if control is not None else []
         if control is not None:
             self.selected_panel = None
             self.panelSelected.emit(None)
         self.selectionChanged.emit(control)
         self.update()
 
+    def toggle(self, control: model.SurfaceControl) -> None:
+        """⌘/Shift-click: add a control to the selection, or take it out (several pads edited at once)."""
+        if control in self.group:
+            self.group.remove(control)
+        else:
+            self.group.append(control)
+        self.selected = control if control in self.group else (self.group[-1] if self.group else None)
+        if self.selected is not None:
+            self.selected_panel = None
+            self.panelSelected.emit(None)
+        self.selectionChanged.emit(self.selected)
+        self.update()
+
+    def select_many(self, controls: list[model.SurfaceControl]) -> None:
+        """Select these controls together (a whole matrix's pads); the first one's settings are shown."""
+        self.selected = controls[0] if controls else None
+        self.group = list(controls)
+        if controls:
+            self.selected_panel = None
+            self.panelSelected.emit(None)
+        self.selectionChanged.emit(self.selected)
+        self.update()
+
     def select_panel(self, panel: model.Panel | None) -> None:
         self.selected_panel = panel
         if panel is not None and self.selected is not None:
             self.selected = None
+            self.group = []
             self.selectionChanged.emit(None)
         self.panelSelected.emit(panel)
         self.update()
@@ -605,7 +632,7 @@ class SurfaceCanvas(QWidget):
                 painter.setPen(QPen(QColor(_STATUS_COLOURS["blocking"]), 3))
                 painter.setBrush(Qt.BrushStyle.NoBrush)
                 painter.drawRoundedRect(rect.adjusted(2, 2, -2, -2), 7, 7)
-            if control is self.selected:
+            if control is self.selected or control in self.group:
                 path = QPainterPath()
                 path.addRoundedRect(rect.adjusted(-3, -3, 3, 3), 10, 10)
                 painter.setPen(QPen(QColor(c["accent"]), 2.5))
@@ -626,6 +653,10 @@ class SurfaceCanvas(QWidget):
             return
         found = self.hit(point)
         control = self.surface.at(found[1], found[2], found[0]) if found else None
+        adding = event.modifiers() & (Qt.KeyboardModifier.ControlModifier | Qt.KeyboardModifier.ShiftModifier)
+        if control is not None and adding:
+            self.toggle(control)  # ⌘ or Shift: several pads at once
+            return
         self._press = (point, control) if control else None
         if control is None and found is not None:
             self.select_panel(self.surface.panel(found[0]))
@@ -681,7 +712,8 @@ class SurfaceCanvas(QWidget):
 
     def keyPressEvent(self, event) -> None:
         if event.key() in (Qt.Key.Key_Delete, Qt.Key.Key_Backspace) and self.selected is not None and not self.playing:
-            self.surface.remove(self.selected)
+            for control in self.group if len(self.group) > 1 else [self.selected]:  # every selected control
+                self.surface.remove(control)
             self.changed.emit()
             self.select(None)
             return
@@ -747,7 +779,9 @@ class SurfaceCanvas(QWidget):
         previous = control.sound
         # its press mode when a pressed colour was set up first (one mode for both), else once
         mode = previous.mode if previous else control.press_mode if control.pressed_colour else sampler.ONE_SHOT
-        control.sound = sampler.PadSound(path, mode, previous.volume if previous else sampler.DEFAULT_VOLUME)
+        control.sound = sampler.PadSound(
+            path, mode, previous.volume if previous else sampler.DEFAULT_VOLUME, previous.outputs if previous else None
+        )
         control.press_mode = mode
         self.changed.emit()
         self.select(control)
@@ -808,6 +842,8 @@ class SurfaceDesigner(QWidget):
         self.listen: Callable[[], bool] = lambda: False
         # Lights a control on the real controller and the virtual ones (MainWindow: gui/pad_light.PadLighter).
         self.light_pad: Callable[..., bool] = no_light
+        # How many outputs the pads' sound card has (MainWindow: the one chosen in Preferences → Sound).
+        self.output_channels: Callable[[], int] = lambda: 2
         # Plays a press of a control as if it came from the controller (MainWindow: its pad sounds and lights):
         # (event type, channel, number, value, controller or None).
         self.try_press: Callable[[str, int, int, int, str | None], None] | None = None
@@ -1018,6 +1054,11 @@ class SurfaceDesigner(QWidget):
         form = QFormLayout(self.settings_box)
         # a field wider than the column (swatches, Learn, the sound's buttons) goes under its label, not clipped
         form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+        # several pads selected (⌘/Shift-click, or a matrix's Select its pads): what they get together
+        self.group_label = QLabel()
+        self.group_label.setWordWrap(True)
+        self.group_label.setProperty("hint", True)
+        form.addRow(self.group_label)
         self.empty_hint = QLabel(self.tr("Click a control on the surface to give it a function and a colour."))
         self.empty_hint.setWordWrap(True)
         form.addRow(self.empty_hint)
@@ -1145,6 +1186,13 @@ class SurfaceDesigner(QWidget):
         self.sound_volume.setToolTip(self.tr("How loud this pad plays"))
         self.sound_volume.sliderReleased.connect(self._set_sound_options)
         self.sound_volume.valueChanged.connect(lambda _value: None if self.sound_volume.isSliderDown() else self._set_sound_options())
+        # which outputs of the sound card this pad plays on (a DJ mixer: one of its channels)
+        self.sound_outputs = QComboBox()
+        self.sound_outputs.setToolTip(
+            self.tr("The outputs this pad plays on: on a DJ mixer's sound card, one of its channels. "
+                    "As in Preferences: the outputs chosen in ⚙ Preferences → Sound.")
+        )
+        self.sound_outputs.activated.connect(lambda _index: self._set_sound_outputs())
         # hold it = press the pad: its sound and its colour when pressed, as its press mode says
         self.try_button = QPushButton(self.tr("Try it"))
         self.try_button.setToolTip(
@@ -1185,6 +1233,7 @@ class SurfaceDesigner(QWidget):
             (self.tr("Sound"), self.sound_row),
             (self.tr("On press"), self.sound_mode),
             (self.tr("Volume"), self.sound_volume),
+            (self.tr("Plays on"), self.sound_outputs),
             ("", self.try_button),
             (self.tr("Turns"), self.knob_job),
             (self.tr("Of"), self.knob_pad),
@@ -1251,6 +1300,12 @@ class SurfaceDesigner(QWidget):
         panel_form.addRow(self.tr("Columns"), self.panel_columns)
         panel_form.addRow(self.tr("Rows"), self.panel_rows)
         panel_form.addRow(self.tr("Background"), self.panel_colour_row)
+        self.panel_select_pads = chip(QPushButton(self.tr("Select its pads")), "list")
+        self.panel_select_pads.setToolTip(
+            self.tr("Selects every pad and button of this matrix: a colour, a press mode or a volume then goes to all of them")
+        )
+        self.panel_select_pads.clicked.connect(self.select_matrix_pads)
+        panel_form.addRow(self.panel_select_pads)
         panel_form.addRow(self.panel_duplicate)
         panel_form.addRow(self.panel_next_deck)
         panel_form.addRow(self.panel_remove)
@@ -1705,6 +1760,13 @@ class SurfaceDesigner(QWidget):
     def _show_control(self, control: model.SurfaceControl | None) -> None:
         self._loading = True
         try:
+            many = [c for c in self.canvas.group if c.lit] if control is not None and len(self.canvas.group) > 1 else []
+            self.group_label.setVisible(bool(many))
+            if many:
+                self.group_label.setText(
+                    self.tr("{count} pads selected: colours, On press, volume and outputs go to all of them. "
+                            "Name and function: {name} only.").format(count=len(many), name=control.name)
+                )
             self.empty_hint.setVisible(control is None)
             raw = (self.message_combo, self.number_spin, self.channel_spin)
             for title, field in self._fields:
@@ -1715,6 +1777,11 @@ class SurfaceDesigner(QWidget):
                 )
                 if field is self.sound_volume:
                     visible = visible and control is not None and control.sound is not None
+                if field is self.sound_outputs:
+                    visible = (
+                        visible and control is not None and control.sound is not None
+                        and (self.output_channels() > 2 or control.sound.outputs is not None)
+                    )
                 if field is self.try_button:
                     visible = (
                         control is not None and control.lit and self.try_press is not None
@@ -1763,6 +1830,7 @@ class SurfaceDesigner(QWidget):
             self.sound_mode.setCurrentIndex(max(0, self.sound_mode.findData(control.mode)))
             if sound:
                 self.sound_volume.setValue(sound.volume)
+                self._fill_sound_outputs(sound.outputs)
             if control.turns_sounds:
                 self._show_knob(control)
         finally:
@@ -1770,6 +1838,23 @@ class SurfaceDesigner(QWidget):
 
     def _selected(self) -> model.SurfaceControl | None:
         return None if self._loading else self.canvas.selected
+
+    def _targets(self) -> list[model.SurfaceControl]:
+        """What a colour, a press mode, a volume or outputs go to: every selected pad and button when
+        several are selected, else the selected control."""
+        control = self._selected()
+        if control is None:
+            return []
+        group = [c for c in self.canvas.group if c.lit]
+        return group if len(self.canvas.group) > 1 and control in group else [control]
+
+    def select_matrix_pads(self) -> None:
+        panel = self.canvas.selected_panel
+        if panel is None:
+            return
+        pads = [c for c in self.surface.controls_of(panel.id) if c.lit]
+        if pads:
+            self.canvas.select_many(pads)
 
     def _choose_sound(self) -> None:
         control = self._selected()
@@ -1782,9 +1867,11 @@ class SurfaceDesigner(QWidget):
             self.canvas.drop_sound(path, (control.panel, control.column, control.row))
 
     def _remove_sound(self) -> None:
-        control = self._selected()
-        if control is not None and control.sound is not None:
-            control.sound = None
+        changed = False
+        for control in self._targets():
+            if control.sound is not None:
+                control.sound, changed = None, True
+        if changed:
             self._on_changed()
 
     def _show_knob(self, control: model.SurfaceControl) -> None:
@@ -1816,11 +1903,37 @@ class SurfaceDesigner(QWidget):
         if control is None:
             return
         mode, volume = self.sound_mode.currentData(), self.sound_volume.value()
-        changed = control.press_mode != mode
-        control.press_mode = mode
-        if control.sound is not None and (mode, volume) != (control.sound.mode, control.sound.volume):
-            control.sound = sampler.PadSound(control.sound.path, mode, volume)
-            changed = True
+        # only what was changed goes to the other selected pads: their own volumes stay when the mode changes
+        new_mode = control.mode != mode or control.press_mode != mode
+        new_volume = control.sound is not None and control.sound.volume != volume
+        changed = False
+        for target in self._targets():
+            if new_mode and target.press_mode != mode:
+                target.press_mode, changed = mode, True
+            if target.sound is not None:
+                sound = target.sound
+                wanted = dataclasses.replace(
+                    sound, mode=mode if new_mode else sound.mode, volume=volume if new_volume else sound.volume
+                )
+                if wanted != sound:
+                    target.sound, changed = wanted, True
+        if changed:
+            self._on_changed()
+
+    def _fill_sound_outputs(self, chosen: int | None) -> None:
+        self.sound_outputs.clear()
+        self.sound_outputs.addItem(self.tr("As in Preferences"), None)
+        pairs = set(range(0, max(self.output_channels(), 2) - 1, 2)) | ({chosen} if chosen is not None else set())
+        for first in sorted(pairs):
+            self.sound_outputs.addItem(self.tr("Outputs {first}-{second}").format(first=first + 1, second=first + 2), first)
+        self.sound_outputs.setCurrentIndex(max(self.sound_outputs.findData(chosen), 0) if chosen is not None else 0)
+
+    def _set_sound_outputs(self) -> None:
+        outputs = self.sound_outputs.currentData()
+        changed = False
+        for control in self._targets():
+            if control.sound is not None and outputs != control.sound.outputs:
+                control.sound, changed = dataclasses.replace(control.sound, outputs=outputs), True
         if changed:
             self._on_changed()
 
@@ -2041,7 +2154,8 @@ class SurfaceDesigner(QWidget):
         control = self._selected()
         if control is None:
             return
-        control.pressed_colour, control.pressed_light = colour, (value if colour else None)
+        for target in self._targets():
+            target.pressed_colour, target.pressed_light = colour, (value if colour else None)
         feature = self.feature_of(control)
         if colour and feature is not None and feature.led is not None:
             from djmidi.pad_sounds import pressed_light, rest_light
@@ -2064,12 +2178,18 @@ class SurfaceDesigner(QWidget):
         value = next((v for v, n in feature.led.colours if n == name), None)
         if value is None:
             return False
-        if control.colour == light_colour(name) and control.light == value:
-            control.colour, control.light = "", None
-            self.light_pad(feature, feature.led.off_value, None)
-        else:
-            control.colour, control.light = light_colour(name), value
-            self.light_pad(feature, value, control.colour)
+        clear = control.colour == light_colour(name) and control.light == value
+        for target in self._targets():
+            target_feature = feature if target is control else self.feature_of(target)
+            if target_feature is None or target_feature.led is None:
+                continue
+            target_value = next((v for v, n in target_feature.led.colours if n == name), None)
+            if clear or target_value is None:
+                target.colour, target.light = "", None
+                self.light_pad(target_feature, target_feature.led.off_value, None)
+            else:
+                target.colour, target.light = light_colour(name), target_value
+                self.light_pad(target_feature, target_value, target.colour)
         self._on_changed()
         self._show_light_choices(control)
         return True
@@ -2078,14 +2198,13 @@ class SurfaceDesigner(QWidget):
         control = self._selected()
         if control is None:
             return
-        control.colour = "" if control.colour == colour else colour
-        control.light = None
-        feature = self.feature_of(control)
-        if feature is not None and feature.led is not None:
-            # no colour names yet: the pad lights in its usual colour
-            self.light_pad(
-                feature, feature.led.on_value if control.colour else feature.led.off_value, control.colour or None
-            )
+        chosen = "" if control.colour == colour else colour
+        for target in self._targets():
+            target.colour, target.light = chosen, None
+            feature = self.feature_of(target)
+            if feature is not None and feature.led is not None:
+                # no colour names yet: the pad lights in its usual colour
+                self.light_pad(feature, feature.led.on_value if chosen else feature.led.off_value, chosen or None)
         self._on_changed()
 
     def add_matrix(self, columns: int, rows: int) -> model.Panel:

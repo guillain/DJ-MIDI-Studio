@@ -72,6 +72,8 @@ class PadSound:
     path: str
     mode: str = ONE_SHOT
     volume: int = DEFAULT_VOLUME  # 0-100
+    # the first of its pair of outputs on a mixer's sound card (2 = outputs 3-4); None = the one in Preferences
+    outputs: int | None = None
 
     @property
     def name(self) -> str:
@@ -82,7 +84,10 @@ class PadSound:
         return max(0, min(100, self.volume)) / 100.0
 
     def to_dict(self) -> dict:
-        return {"path": self.path, "mode": self.mode, "volume": self.volume}
+        data = {"path": self.path, "mode": self.mode, "volume": self.volume}
+        if self.outputs is not None:
+            data["outputs"] = self.outputs
+        return data
 
     @classmethod
     def from_dict(cls, data: object) -> PadSound | None:
@@ -91,10 +96,12 @@ class PadSound:
             return None
         mode = data.get("mode")
         volume = data.get("volume")
+        outputs = data.get("outputs")
         return cls(
             data["path"],
             mode if mode in MODES else ONE_SHOT,
             max(0, min(100, volume)) if isinstance(volume, int) and not isinstance(volume, bool) else DEFAULT_VOLUME,
+            outputs if isinstance(outputs, int) and not isinstance(outputs, bool) and 0 <= outputs < 64 and outputs % 2 == 0 else None,
         )
 
 
@@ -196,6 +203,7 @@ class Voice:
         self.level = 1.0  # what the knobs set, reached smoothly over a block
         self._applied_level = 1.0
         self.sections: np.ndarray | None = None  # the filter, None = off
+        self.outputs: int | None = None  # its pair on the card (PadSound.outputs), None = the default one
         self._state: np.ndarray | None = None
 
     def set_filter(self, sections: np.ndarray | None) -> None:
@@ -327,7 +335,9 @@ class Sampler:
         self.stop(key)  # a pad plays one voice at a time: again = from the start
         if len(self._voices) >= MAX_VOICES:
             self._voices.pop(0)
-        self._voices.append(self._voice(key, data, sound.gain, sound.mode == LOOP))
+        voice = self._voice(key, data, sound.gain, sound.mode == LOOP)
+        voice.outputs = sound.outputs
+        self._voices.append(voice)
         return True
 
     def play_array(self, key: object, data: np.ndarray, gain: float = 1.0) -> None:
@@ -344,10 +354,16 @@ class Sampler:
             if key is None or voice.key == key:
                 voice.stop()
 
-    def render(self, frames: int) -> np.ndarray:
-        mix = np.zeros((frames, CHANNELS), dtype=np.float32)
+    def render(self, frames: int, channels: int = CHANNELS, default_outputs: int = 0) -> np.ndarray:
+        """The next `frames` of every voice, each on its pair of `channels` outputs (a pad's own pair, else
+        `default_outputs`; a pair the card hasn't, the default one; the first pair on a stereo card)."""
+        mix = np.zeros((frames, channels), dtype=np.float32)
+        fallback = default_outputs if default_outputs + CHANNELS <= channels else 0
         for voice in self._voices:
-            mix += voice.render(frames)
+            first = voice.outputs if voice.outputs is not None else fallback
+            if first + CHANNELS > channels:
+                first = fallback
+            mix[:, first : first + CHANNELS] += voice.render(frames)
         self._voices = [v for v in self._voices if not v.done]
         mix *= self.master
         np.clip(mix, -1.0, 1.0, out=mix)

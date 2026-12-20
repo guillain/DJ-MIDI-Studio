@@ -62,6 +62,8 @@ class PluginPreferences:
     sync_on_scene_switch: bool = False
     # Where pad sounds play ("" = the computer's default output); see sampler.py.
     sampler_output: str = ""
+    # Its first output of the stereo pair used (0 = outputs 1-2; 2 = outputs 3-4: another mixer channel).
+    sampler_first_channel: int = 0
     # Look for a newer GitHub release at launch, at most once a day (issue #193).
     check_for_updates: bool = True
     # Session JSON or Serato XML Controller Setup loads when first shown ("" = none).
@@ -131,6 +133,7 @@ class PluginPreferences:
                 "auto_sync_on_plug_in": self.auto_sync_on_plug_in,
                 "sync_on_scene_switch": self.sync_on_scene_switch,
                 "sampler_output": self.sampler_output,
+                "sampler_first_channel": self.sampler_first_channel,
                 "check_for_updates": self.check_for_updates,
                 "controller_setup_default_file": self.controller_setup_default_file,
                 "controller_sync_sets": [sync_set.to_dict() for sync_set in self.controller_sync_sets],
@@ -197,6 +200,7 @@ class PluginPreferences:
             auto_sync_on_plug_in=bool(raw.get("auto_sync_on_plug_in", True)),
             sync_on_scene_switch=bool(raw.get("sync_on_scene_switch", False)),
             sampler_output=str(raw.get("sampler_output", "")),
+            sampler_first_channel=_first_channel(raw.get("sampler_first_channel", 0)),
             check_for_updates=bool(raw.get("check_for_updates", True)),
             controller_setup_default_file=str(raw.get("controller_setup_default_file", "")),
             controller_sync_sets=list(sync_sets.values()),
@@ -232,6 +236,11 @@ class PluginPreferences:
             self.auto_sync_on_plug_in,
             len(self.controller_sync_sets),
         )
+
+
+def _first_channel(value: object) -> int:
+    """An even output index 0-62, else 0 (outputs 1-2)."""
+    return value if isinstance(value, int) and 0 <= value < 64 and value % 2 == 0 else 0
 
 
 def default_preferences_path() -> Path:

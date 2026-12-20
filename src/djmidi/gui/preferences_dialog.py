@@ -216,6 +216,12 @@ class PreferencesDialog(QDialog):
             self.tr("Times what the app adds between a pad press and its sound, on the chosen output.")
         )
         self._sampler_delay.clicked.connect(self._measure_sampler_delay)
+        # a DJ mixer's sound card has a stereo pair per mixer channel: which pair the pads play on
+        self._sampler_pair = QComboBox()
+        self._sampler_pair.setToolTip(
+            self.tr("On a DJ mixer or a controller, each pair of outputs goes to one of its channels: "
+                    "choose the one your pads play on, then Test the sound.")
+        )
         self._sampler_test_result = QLabel("")
         self._sampler_test_result.setWordWrap(True)
         self._sampler_output_service = None
@@ -273,6 +279,7 @@ class PreferencesDialog(QDialog):
         sound_box = QGroupBox(self.tr("Pad sounds"))
         sound_layout = QFormLayout(sound_box)
         sound_layout.addRow(self.tr("Play on:"), self._sampler_output)
+        sound_layout.addRow(self.tr("Outputs:"), self._sampler_pair)
         sound_layout.addRow(self._sampler_test)
         sound_layout.addRow(self._sampler_delay)
         sound_layout.addRow(self._sampler_test_result)
@@ -280,6 +287,8 @@ class PreferencesDialog(QDialog):
             self.tr("Where the sounds you put on controller pads play: headphones, a mixer channel, speakers")
         )
         self._fill_sampler_outputs(preferences.sampler_output)
+        self._fill_sampler_pairs(preferences.sampler_first_channel)
+        self._sampler_output.currentIndexChanged.connect(lambda _index: self._fill_sampler_pairs(self._sampler_pair.currentData() or 0))
 
         files_box = QGroupBox(self.tr("Your files"))
         files_layout = QFormLayout(files_box)
@@ -297,11 +306,20 @@ class PreferencesDialog(QDialog):
         self.show_advanced.toggled.connect(self.advanced_box.setVisible)
         self.advanced_box.setVisible(False)
 
-        for box in (look_box, launch_box, sync_box, sound_box, files_box):
+        for box in (look_box, launch_box, sync_box, files_box):
             general_layout.addWidget(box)
         general_layout.addWidget(self.show_advanced)
         general_layout.addWidget(self.advanced_box)
         general_layout.addStretch(1)
+        # Sound: its own tab (the pads' sounds, where they play)
+        sound_content = QWidget()
+        sound_page_layout = QVBoxLayout(sound_content)
+        sound_page_layout.addWidget(sound_box)
+        sound_page_layout.addStretch(1)
+        sound_tab = QScrollArea()
+        sound_tab.setWidgetResizable(True)
+        sound_tab.setFrameShape(QFrame.Shape.NoFrame)
+        sound_tab.setWidget(sound_content)
         general_tab = QScrollArea()
         general_tab.setWidgetResizable(True)
         general_tab.setFrameShape(QFrame.Shape.NoFrame)
@@ -360,6 +378,7 @@ class PreferencesDialog(QDialog):
         # that key, which must not depend on the interface language.
         for page, key, title in (
             (general_tab, "General", self.tr("General")),
+            (sound_tab, "Sound", self.tr("Sound")),
             (plugins_scroll, "Plugins", self.tr("Plugins")),
             (self._build_sync_tab(preferences), "Controller sync", self.tr("Controller sync")),
         ):
@@ -511,9 +530,23 @@ class PreferencesDialog(QDialog):
             self._sampler_output.addItem(label, name)
         self._sampler_output.setCurrentIndex(max(self._sampler_output.findData(chosen), 0))
 
+    def _fill_sampler_pairs(self, chosen: int) -> None:
+        """The stereo pairs of the chosen output: 1-2, 3-4… (a DJ mixer: one per channel)."""
+        channels = max(self._sampler_service().output_channels(self._sampler_output.currentData() or ""), 2)
+        self._sampler_pair.blockSignals(True)
+        self._sampler_pair.clear()
+        for first in range(0, channels - 1, 2):
+            self._sampler_pair.addItem(self.tr("{first}-{second}").format(first=first + 1, second=first + 2), first)
+        self._sampler_pair.setCurrentIndex(max(self._sampler_pair.findData(chosen), 0))
+        self._sampler_pair.blockSignals(False)
+        self._sampler_pair.setEnabled(self._sampler_pair.count() > 1)
+
+    def _chosen_sampler_output(self) -> tuple[str, int]:
+        return self._sampler_output.currentData() or "", self._sampler_pair.currentData() or 0
+
     def _test_sampler_output(self) -> None:
         service = self._sampler_service()
-        service.set_device(self._sampler_output.currentData() or "")
+        service.set_device(*self._chosen_sampler_output())
         problem = service.play_test()
         self._sampler_test_result.setText(
             self.tr("✗ {problem}").format(problem=problem) if problem else self.tr("♪ You should hear a beep.")
@@ -523,7 +556,7 @@ class PreferencesDialog(QDialog):
         from djmidi.gui.translation import translator
 
         service = self._sampler_service()
-        service.set_device(self._sampler_output.currentData() or "")
+        service.set_device(*self._chosen_sampler_output())
         result = service.measure_delay()
         self._sampler_test_result.setText(
             self.tr("✗ {problem}").format(problem=result) if isinstance(result, str) else result.text(translator("PadLatency"))
@@ -554,7 +587,7 @@ class PreferencesDialog(QDialog):
         self._preferences.sync_on_scene_switch = self._sync_on_scene_switch.isChecked()
         self._preferences.check_for_updates = self._check_for_updates.isChecked()
         self._preferences.expert_mode = self.expert_mode.isChecked()
-        self._preferences.sampler_output = self._sampler_output.currentData() or ""
+        self._preferences.sampler_output, self._preferences.sampler_first_channel = self._chosen_sampler_output()
         self._preferences.log_level = self._log_level.currentText()
         self._preferences.log_path = self._log_path.text().strip()
         self._preferences.controller_setup_default_file = self._setup_file.text().strip()
