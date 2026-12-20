@@ -6754,6 +6754,18 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Pads et sons : dessine une surface, donne aux pads une fonction ou ton propre son.</translation>
     </message>
     <message>
+        <source>The mapping file, control by control, grouped by MIDI channel.</source>
+        <translation>Le fichier de mapping, contrôle par contrôle, classé par canal MIDI.</translation>
+    </message>
+    <message>
+        <source>The mapping file grouped by deck: what each deck&apos;s controls do.</source>
+        <translation>Le fichier de mapping classé par platine : ce que font les contrôles de chaque platine.</translation>
+    </message>
+    <message>
+        <source>The mapping file grouped by the physical control of your controller.</source>
+        <translation>Le fichier de mapping classé par contrôle physique de votre contrôleur.</translation>
+    </message>
+    <message>
         <source>My DJ software</source>
         <translation>Mon logiciel DJ</translation>
     </message>

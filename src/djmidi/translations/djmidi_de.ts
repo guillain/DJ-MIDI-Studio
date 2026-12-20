@@ -6462,6 +6462,18 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Pads und Sounds: zeichne eine Oberfläche, gib Pads eine Funktion oder deinen eigenen Sound.</translation>
     </message>
     <message>
+        <source>The mapping file, control by control, grouped by MIDI channel.</source>
+        <translation>Die Mapping-Datei, Steuerelement für Steuerelement, nach MIDI-Kanal gruppiert.</translation>
+    </message>
+    <message>
+        <source>The mapping file grouped by deck: what each deck&apos;s controls do.</source>
+        <translation>Die Mapping-Datei nach Deck gruppiert: was die Bedienelemente jedes Decks tun.</translation>
+    </message>
+    <message>
+        <source>The mapping file grouped by the physical control of your controller.</source>
+        <translation>Die Mapping-Datei nach dem physischen Bedienelement Ihres Controllers gruppiert.</translation>
+    </message>
+    <message>
         <source>Music</source>
         <translation>Musik</translation>
     </message>

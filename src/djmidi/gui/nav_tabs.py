@@ -12,11 +12,22 @@ callers address a page without knowing in which nested tab it sits.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from itertools import pairwise
 
-from PySide6.QtCore import QEasingCurve, QPropertyAnimation, Signal
-from PySide6.QtWidgets import QGraphicsOpacityEffect, QTabWidget, QVBoxLayout, QWidget
+from PySide6.QtCore import QEasingCurve, QPropertyAnimation, Qt, Signal
+from PySide6.QtWidgets import (
+    QGraphicsOpacityEffect,
+    QLabel,
+    QSizePolicy,
+    QTabWidget,
+    QVBoxLayout,
+    QWidget,
+)
 
+from djmidi.gui import theme
 from djmidi.gui.window_size import keep_tab_titles_whole
+
+CRUMB_SEPARATOR = " \u203a "
 
 
 @dataclass
@@ -36,7 +47,17 @@ class NavTabs(QWidget):
         self.top.setObjectName("navTop")
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(0)
+        # "You are here": the path of the page shown (Controller > Mapping > By Deck) and what it is for.
+        self.crumb = QLabel()
+        self.crumb.setObjectName("navCrumb")
+        self.crumb.setTextFormat(Qt.TextFormat.RichText)
+        self.crumb.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        self.crumb.setMinimumWidth(0)
+        layout.addWidget(self.crumb)  # always there, empty on the main pages: the tabs below never jump
         layout.addWidget(self.top)
+        theme.signals.themeChanged.connect(self._restyle_crumb)
+        self._restyle_crumb()
         self._pages: list[_Page] = []
         self._last = -1
         self._sections: list[str] = []  # per top tab: its colour section (theme.py)
@@ -125,6 +146,39 @@ class NavTabs(QWidget):
         holder = page.path[-1]
         holder.setTabToolTip(holder.indexOf(page.widget), text)
 
+    def breadcrumb(self, index: int | None = None) -> tuple[list[str], str]:
+        """The titles from the top tab down to a page (the current one by default) and the page's
+        purpose (its tab tooltip). A page straight under the top tabs has no sub-tabs: one title."""
+        index = self.currentIndex() if index is None else index
+        if not 0 <= index < len(self._pages):
+            return [], ""
+        page = self._pages[index]
+        chain: list[QWidget] = [*page.path, page.widget]
+        titles = [parent.tabText(parent.indexOf(child)) for parent, child in pairwise(chain)]
+        holder = page.path[-1]
+        return titles, holder.tabToolTip(holder.indexOf(page.widget))
+
+    def _update_crumb(self) -> None:
+        titles, purpose = self.breadcrumb()
+        if len(titles) < 2:
+            self.crumb.setText("\u00a0")  # keeps the line's height
+            self.crumb.setToolTip("")
+            self.crumb.setAccessibleName("")
+            return
+        from html import escape
+
+        path = escape(CRUMB_SEPARATOR.join(titles))
+        text = f"<b>{path}</b>" + (f" \u2014 {escape(purpose)}" if purpose else "")
+        self.crumb.setText(text)
+        self.crumb.setToolTip(" > ".join(titles) + (f"\n{purpose}" if purpose else ""))
+        self.crumb.setAccessibleName(" > ".join(titles))
+
+    def _restyle_crumb(self) -> None:
+        c = theme.colors()
+        self.crumb.setStyleSheet(
+            f"QLabel#navCrumb {{ color: {c['hint_text']}; padding: 2px 8px 4px 8px; }}"
+        )
+
     def is_page_visible(self, key: str) -> bool:
         page = self._pages[self.page_index(key)]
         child: QWidget = page.widget
@@ -177,6 +231,7 @@ class NavTabs(QWidget):
     def _on_changed(self, *_args) -> None:
         index = self.currentIndex()
         self._apply_section()
+        self._update_crumb()
         if index != self._last:
             first = self._last < 0
             self._last = index
