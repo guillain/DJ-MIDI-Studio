@@ -11522,6 +11522,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>{first}-{second}</translation>
     </message>
     <message>
+        <source>{first}-{second} · mixer channel {channel}</source>
+        <translation>{first}-{second} · Mixerkanal {channel}</translation>
+    </message>
+    <message>
         <source>✗ {problem}</source>
         <translation>✗ {problem}</translation>
     </message>
@@ -15503,6 +15507,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Outputs {first}-{second}</source>
         <translation>Ausgänge {first}-{second}</translation>
+    </message>
+    <message>
+        <source>Outputs {first}-{second} · mixer channel {channel}</source>
+        <translation>Ausgänge {first}-{second} · Mixerkanal {channel}</translation>
     </message>
     <message>
         <source>Lights the pad in {colour} on your controller</source>
