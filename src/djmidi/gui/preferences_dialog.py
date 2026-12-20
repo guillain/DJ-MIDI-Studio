@@ -535,11 +535,13 @@ class PreferencesDialog(QDialog):
         channels = max(self._sampler_service().output_channels(self._sampler_output.currentData() or ""), 2)
         self._sampler_pair.blockSignals(True)
         self._sampler_pair.clear()
+        from djmidi.gui.translation import translator
+
         device = self._sampler_output.currentData() or ""
         for first in range(0, channels - 1, 2):
             label = self.tr("{first}-{second}").format(first=first + 1, second=first + 2)
-            if (channel := output_names.mixer_channel(device, first)) is not None:
-                label = self.tr("{first}-{second} · mixer channel {channel}").format(first=first + 1, second=first + 2, channel=channel)
+            if (where := output_names.place(device, first, translator("OutputNames"))) is not None:
+                label = self.tr("{first}-{second} · {place}").format(first=first + 1, second=first + 2, place=where)
             self._sampler_pair.addItem(label, first)
         self._sampler_pair.setCurrentIndex(max(self._sampler_pair.findData(chosen), 0))
         self._sampler_pair.blockSignals(False)
