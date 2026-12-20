@@ -878,6 +878,22 @@ def _capture_surface_designer(app: QApplication, window: MainWindow) -> None:
     deck.colour, pads.colour, mixer.colour = COLOURS[4], COLOURS[6], COLOURS[1]
     canvas.move_panel(mixer, designer.surface.panels[0].width + 2, 0)
     canvas.add("crossfader", (mixer.id, 0, 0))
+    # Sounds on pads (#686): short throwaway WAV files, one per play mode.
+    import wave
+
+    from djmidi import sampler
+
+    sounds_dir = Path(tempfile.mkdtemp(prefix="djmidi-docs-sounds-"))
+    for n, (name, mode) in enumerate(
+        (("Air horn", sampler.ONE_SHOT), ("Siren loop", sampler.LOOP), ("Vocal stab", sampler.HOLD))
+    ):
+        wav = sounds_dir / f"{name}.wav"
+        with wave.open(str(wav), "wb") as out:
+            out.setnchannels(1)
+            out.setsampwidth(2)
+            out.setframerate(8000)
+            out.writeframes(b"\x00\x00" * 800)
+        canvas.surface.at(n, 0, pads.id).sound = sampler.PadSound(str(wav), mode, 80)
     designer._on_changed()
     canvas.select(canvas.surface.at(0, 0, pads.id))
     window.left_tabs.setCurrentIndex(window._tab_indexes["designer"])
