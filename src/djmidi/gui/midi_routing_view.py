@@ -154,6 +154,9 @@ class MidiRoutingView(QWidget):
         self._clock: MidiClockMirror | None = None
         self._clocks: list[MidiClockMirror] = []
         self._link_followers: list[LinkClockFollower] = []
+        # The ticks each machine was moved by (◀ Tick / Tick ▶ in the Live Dashboard), by destination
+        # port: kept across launches and given back to a route made again for that machine.
+        self._clock_offsets: dict[str, float] = {}
         # MIDI Clock without Ableton Link (tempo_source): taps, and the sound heard on an audio input.
         self._tap_source = TapSource()
         self._set_tempo_source = SetTempoSource()  # the app is the master: the tempo the DJ types
@@ -993,6 +996,22 @@ class MidiRoutingView(QWidget):
     def clock_mirror(self) -> MidiClockMirror | None:
         return self._clock
 
+    def _remembered_offset(self, follower: LinkClockFollower) -> LinkClockFollower:
+        """Gives `follower` the ticks its machine was last moved by; returns it."""
+        for destination in follower.destination_port_ids:
+            if destination in self._clock_offsets:
+                follower.beat_offset = self._clock_offsets[destination]
+                break
+        return follower
+
+    def clock_offsets(self) -> dict[str, float]:
+        """Destination port -> beats its machine is moved by (the routes' own values win)."""
+        offsets = dict(self._clock_offsets)
+        for follower in self._link_followers:
+            for destination in follower.destination_port_ids:
+                offsets[destination] = getattr(follower, "beat_offset", 0.0)
+        return {port: offset for port, offset in offsets.items() if offset}
+
     def save_state(self, settings: QSettings) -> None:
         """Persist routes, Clock configuration, and port selections.
 
@@ -1010,6 +1029,7 @@ class MidiRoutingView(QWidget):
             settings.setValue("clockEnabled", self._clock_enabled.isChecked())
             settings.setValue("serotoVirtualInput", self._serato_virtual_checkbox.isChecked())
             settings.setValue("topDepart", json.dumps(self.top_depart.to_json()))
+            settings.setValue("clockOffsets", json.dumps(self.clock_offsets()))
             settings.setValue("topDepartOn", self.top_depart_box.isChecked())
             settings.setValue("setTempo", self.tempo_spin.value())
             settings.setValue(
@@ -1080,6 +1100,16 @@ class MidiRoutingView(QWidget):
             if self._clocks:
                 self._clock = self._clocks[0]
 
+            try:
+                offsets = json.loads(str(settings.value("clockOffsets", "") or "{}"))
+            except ValueError:
+                offsets = {}
+            if isinstance(offsets, dict):
+                self._clock_offsets = {
+                    str(port): float(offset)
+                    for port, offset in offsets.items()
+                    if isinstance(offset, int | float) and not isinstance(offset, bool)
+                }
             for entry in _load_json_list(settings.value("linkFollowers", "")):
                 # older settings: a plain list of destinations, always Link
                 source = entry.get("source", "") if isinstance(entry, dict) else ABLETON_LINK_CLOCK_SOURCE_NAME
@@ -1088,10 +1118,14 @@ class MidiRoutingView(QWidget):
                     if source in SOURCE_NAMES:
                         provider = self._tempo_source(source)
                         self._link_followers.append(
-                            LinkClockFollower(list(destinations), provider, source_port_id=source)
+                            self._remembered_offset(
+                                LinkClockFollower(list(destinations), provider, source_port_id=source)
+                            )
                         )
                         continue
-                    self._link_followers.append(LinkClockFollower(list(destinations), self._link_provider()))
+                    self._link_followers.append(
+                        self._remembered_offset(LinkClockFollower(list(destinations), self._link_provider()))
+                    )
                 except LinkBackendUnavailable as exc:
                     _LOGGER.info("Skipped a saved Ableton Link Clock route on restore: %s", exc)
 
@@ -1284,12 +1318,14 @@ class MidiRoutingView(QWidget):
         if self._routing_session.running:
             self._stop_routing()
         if source in SOURCE_NAMES:
-            follower = LinkClockFollower([destination], self._tempo_source(source), source_port_id=source)
+            follower = self._remembered_offset(
+                LinkClockFollower([destination], self._tempo_source(source), source_port_id=source)
+            )
             _LOGGER.info("Clock route without Link added: %s -> %s", source, destination)
             self._link_followers.append(follower)
         elif source == ABLETON_LINK_CLOCK_SOURCE_NAME:
             try:
-                follower = LinkClockFollower([destination], self._link_provider())
+                follower = self._remembered_offset(LinkClockFollower([destination], self._link_provider()))
             except LinkBackendUnavailable as exc:
                 _LOGGER.exception("Cannot add Ableton Link Clock route to %s", destination)
                 self._clock_status.setText(str(exc))
@@ -1315,6 +1351,8 @@ class MidiRoutingView(QWidget):
             self._clocks.pop(row)
         else:
             follower = self._link_followers.pop(row - len(self._clocks))
+            for destination in follower.destination_port_ids:  # a route made again keeps its ticks
+                self._clock_offsets[destination] = getattr(follower, "beat_offset", 0.0)
             follower.close()
         self._clock = self._clocks[0] if self._clocks else None
         self._refresh_clock_table()

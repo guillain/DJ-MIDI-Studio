@@ -5255,16 +5255,16 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>◀ Tick</translation>
     </message>
     <message>
-        <source>This machine one clock tick later (it plays ahead of the beat)</source>
-        <translation>Diese Maschine einen Tick später (sie spielt vor dem Beat)</translation>
-    </message>
-    <message>
         <source>Tick ▶</source>
         <translation>Tick ▶</translation>
     </message>
     <message>
-        <source>This machine one clock tick earlier (it plays behind the beat)</source>
-        <translation>Diese Maschine einen Tick früher (sie spielt hinter dem Beat)</translation>
+        <source>This machine one clock tick later (it plays ahead of the beat); kept for the next launch</source>
+        <translation>Diese Maschine einen Tick später (sie spielt vor dem Beat); bleibt beim nächsten Start erhalten</translation>
+    </message>
+    <message>
+        <source>This machine one clock tick earlier (it plays behind the beat); kept for the next launch</source>
+        <translation>Diese Maschine einen Tick früher (sie spielt hinter dem Beat); bleibt beim nächsten Start erhalten</translation>
     </message>
     <message>
         <source>↻ Back on the 1</source>
