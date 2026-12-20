@@ -56,6 +56,8 @@ def _extra(controller: str, section: str, name: str, kind: str, deck: int | None
 
 def _continuous_kind(name: str) -> str:
     upper = name.upper()
+    if "CURVE" in upper:  # the crossfader's curve is a knob
+        return "knob"
     if "CROSSFADER" in upper and "ASSIGN" not in upper:
         return "crossfader"
     if "FADER" in upper or upper.startswith("TEMPO"):

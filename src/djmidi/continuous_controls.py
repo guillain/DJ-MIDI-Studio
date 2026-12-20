@@ -13,6 +13,15 @@ controller without one, from real captures:
   ddj-xp2-midi-message-list-e1.pdf): TOUCH STRIP slide (channels 5/6, CC 2-4
   MSB / 34-36 LSB) and the BROWSE knob (channel 7, CC 64).
 
+- DDJ-FLX4, DDJ-REV1, DDJ-800, DDJ-1000, DDJ-FLX10, DDJ-REV5: Pioneer's MIDI
+  Message Lists (controllers/hardware/pioneer/<model>/*.pdf), read on 150 dpi
+  renders of the deck, mixer and effect pages (2026-12-20): every "rotate" /
+  "slide" row sending a CC, MSB and LSB, each checked against its hex column.
+  Decks on channels 1-4 (1-2 on the FLX4), the rest as printed. Rows whose
+  decimal and hex columns disagree are left out (DDJ-REV5 FILTER CH3/CH4 and
+  AUX LEVEL); jogs (gui/jog.py), selectors and the BROWSE encoders (another
+  encoding) are not here.
+
 - Behringer CMD LC-1 (no official MIDI list): its 8 encoders, CC 16-23 on
   channel 8 (the unit's factory channel), as captured from the maintainer's
   unit (catalog/behringer_cmd_lc_1.py, the live sets in Logs: values 65 / 63,
@@ -65,12 +74,99 @@ for _channel in (5, 6):
         _DDJ_XP2[(_channel, _msb)] = ("EFFECT", "TOUCH STRIP")
         _DDJ_XP2[(_channel, _msb + 32)] = ("EFFECT", "TOUCH STRIP (fine)")
 
+Table = dict[tuple[int, int], tuple[str, str]]
+
+
+def _pioneer(decks: int, per_deck: list[tuple[str, str, int]], others: list[tuple[int, str, str, int]]) -> Table:
+    """A Pioneer list's table: `per_deck` = (section, name, MSB) on each deck's channel (1..`decks`),
+    `others` = (channel, section, name, MSB); the LSB (MSB + 32) is named "(fine)"."""
+    table: Table = {}
+
+    def put(channel: int, section: str, name: str, msb: int) -> None:
+        table[(channel, msb)] = (section, name)
+        table[(channel, msb + 32)] = (section, f"{name} (fine)")
+
+    for deck in range(1, decks + 1):
+        for section, name, msb in per_deck:
+            put(deck, section, name if section == "DECK" else f"{name} · Deck {deck}", msb)
+    for channel, section, name, msb in others:
+        put(channel, section, name, msb)
+    return table
+
+
+def _per_deck_on(channel: int, section: str, name: str, first: int, decks: int) -> list[tuple[int, str, str, int]]:
+    """One knob per mixer channel, all on `channel`: CC `first` for deck 1, then the next ones."""
+    return [(channel, section, f"{name} · Deck {deck}", first + deck - 1) for deck in range(1, decks + 1)]
+
+
+_MIXER = [("MIXER", "EQ HI", 7), ("MIXER", "EQ MID", 11), ("MIXER", "EQ LOW", 15), ("MIXER", "CH FADER", 19)]
+
+_DDJ_FLX4 = _pioneer(
+    2,
+    [("DECK", "TEMPO", 0), ("MIXER", "TRIM", 4), *_MIXER],
+    [
+        (7, "MIXER", "MASTER LEVEL", 8), (7, "MIXER", "CROSSFADER", 31), (7, "MIXER", "MIC LEVEL", 5),
+        (7, "MIXER", "HEADPHONE MIX", 12), (7, "MIXER", "HEADPHONE LEVEL", 13),
+        *_per_deck_on(7, "MIXER", "CFX", 23, 2), (6, "EFFECT", "LEVEL/DEPTH", 2),
+    ],
+)
+_DDJ_REV1 = _pioneer(
+    4,
+    [("DECK", "Tempo", 0), ("MIXER", "GAIN (TRIM)", 4), *_MIXER],
+    [
+        (7, "MIXER", "CROSSFADER", 31), (7, "MIXER", "MASTER LEVEL", 8), (7, "MIXER", "HEADPHONES LEVEL", 13),
+        *_per_deck_on(7, "EFFECT", "FILTER", 23, 4),
+        # one knob per FX unit; its CC follows the slot that is on (2, 4 or 6)
+        *((channel, "EFFECT", "LEVEL/DEPTH", msb) for channel in (5, 6) for msb in (2, 4, 6)),
+    ],
+)
+_FOUR_DECK_MIXER = [
+    (7, "MIXER", "CROSSFADER", 31), (7, "MIXER", "MASTER LEVEL", 8), (7, "MIXER", "BOOTH LEVEL", 9),
+    (7, "MIXER", "HEADPHONES LEVEL", 13), (7, "MIXER", "MIC EQ HI", 7), (7, "MIXER", "MIC EQ LOW", 15),
+    (7, "MIXER", "SAMPLER VOL", 3), (5, "EFFECT", "LEVEL/DEPTH", 2),
+]
+_DDJ_800 = _pioneer(
+    4,
+    [("DECK", "Tempo", 0), ("MIXER", "GAIN (TRIM)", 4), *_MIXER],
+    [
+        *_FOUR_DECK_MIXER, (7, "MIXER", "HEADPHONES MIXING", 12), (7, "MIXER", "MIC1 LEVEL", 5),
+        (7, "MIXER", "MIC2 LEVEL", 6), *_per_deck_on(7, "EFFECT", "COLOR FX Parameter", 23, 4),
+    ],
+)
+_DDJ_1000 = _pioneer(
+    4,
+    [("DECK", "Tempo", 0), ("MIXER", "GAIN (TRIM)", 4), *_MIXER],
+    [*_FOUR_DECK_MIXER, (7, "MIXER", "HEADPHONES MIXING", 12), *_per_deck_on(7, "EFFECT", "COLOR FX Parameter", 23, 4)],
+)
+_DDJ_FLX10 = _pioneer(
+    4,
+    [("DECK", "TEMPO", 0), ("MIXER", "TRIM", 4), *_MIXER],
+    [*_FOUR_DECK_MIXER, (7, "MIXER", "HEADPHONES MIX", 12), *_per_deck_on(7, "EFFECT", "COLOR", 23, 4)],
+)
+_DDJ_REV5 = _pioneer(
+    4,
+    [("DECK", "TEMPO", 0), ("MIXER", "TRIM", 4), *_MIXER],
+    [
+        (7, "MIXER", "MASTER LEVEL", 8), (7, "MIXER", "BOOTH LEVEL", 9), (7, "MIXER", "SAMPLER LEVEL", 3),
+        (7, "MIXER", "CROSSFADER", 31), (7, "MIXER", "MIC 1 LEVEL", 5), (7, "MIXER", "MIC 2 LEVEL", 6),
+        (7, "MIXER", "MIC EQ LOW", 15), (7, "MIXER", "MIC EQ HI", 14), (7, "MIXER", "CROSSFADER CURVE", 11),
+        (7, "MIXER", "HEADPHONES LEVEL", 13), (7, "MIXER", "HEADPHONES MIX", 12),
+        *_per_deck_on(7, "MIXER", "FILTER", 23, 2),  # CH3 / CH4: decimal and hex disagree in the list
+    ],
+)
+
 _CMD_LC_1: dict[tuple[int, int], tuple[str, str]] = {(8, 16 + i): ("ENCODER", f"Encoder {i + 1}") for i in range(8)}
 
 _TABLES: dict[str, dict[tuple[int, int], tuple[str, str]]] = {
     "XDJ-XZ": _XDJ_XZ,
     "DDJ-XP2": _DDJ_XP2,
     "Behringer CMD LC-1": _CMD_LC_1,
+    "DDJ-FLX4": _DDJ_FLX4,
+    "DDJ-REV1": _DDJ_REV1,
+    "DDJ-800": _DDJ_800,
+    "DDJ-1000": _DDJ_1000,
+    "DDJ-FLX10": _DDJ_FLX10,
+    "DDJ-REV5": _DDJ_REV5,
 }
 
 

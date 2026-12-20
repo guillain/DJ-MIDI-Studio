@@ -1,0 +1,46 @@
+"""Knobs and faders named from Pioneer's MIDI lists (and the CMD LC-1's captured encoders)."""
+from __future__ import annotations
+
+import pytest
+
+from djmidi import catalog, continuous_controls
+from djmidi.atelier.surface_from_catalog import extra_controls
+
+PIONEER = ("DDJ-FLX4", "DDJ-REV1", "DDJ-800", "DDJ-1000", "DDJ-FLX10", "DDJ-REV5")
+
+
+@pytest.mark.parametrize("controller", PIONEER)
+def test_every_pioneer_knob_has_its_fine_half_and_no_catalog_message(controller):
+    table = continuous_controls.table(controller)
+    assert table
+    for (channel, number), (_section, name) in table.items():
+        if name.endswith(" (fine)"):
+            assert table[(channel, number - 32)][1] == name.removesuffix(" (fine)")
+        else:
+            assert table[(channel, number + 32)][1] == f"{name} (fine)"
+    catalog_ccs = {
+        (int(channel), int(entry.data1))
+        for entry in catalog.static_entries(controller)
+        if entry.note_or_cc == "CC" and entry.data1.isdigit()
+        for channel in entry.channels
+        if channel.isdigit()
+    }
+    assert not catalog_ccs & set(table)
+
+
+def test_values_read_on_the_lists():
+    assert continuous_controls.continuous_name("DDJ-FLX4", 7, 23) == ("MIXER", "CFX · Deck 1")
+    assert continuous_controls.continuous_name("DDJ-1000", 3, 4) == ("MIXER", "GAIN (TRIM) · Deck 3")
+    assert continuous_controls.continuous_name("DDJ-800", 7, 26) == ("EFFECT", "COLOR FX Parameter · Deck 4")
+    assert continuous_controls.continuous_name("DDJ-REV5", 7, 14) == ("MIXER", "MIC EQ HI")
+    assert continuous_controls.continuous_name("DDJ-REV1", 6, 4) == ("EFFECT", "LEVEL/DEPTH")
+    # rows whose decimal and hex columns disagree are left out
+    assert continuous_controls.continuous_name("DDJ-REV5", 7, 25) is None
+    assert continuous_controls.continuous_name("DDJ-REV5", 7, 12) == ("MIXER", "HEADPHONES MIX")
+
+
+def test_the_designer_gets_the_mixer_knobs_of_decks_1_and_2():
+    kinds = {feature.name: feature.kind for feature in extra_controls("DDJ-REV5")}
+    assert kinds["EQ HI · Deck 1"] == "knob" and kinds["CH FADER · Deck 2"] == "fader"
+    assert kinds["CROSSFADER"] == "crossfader" and kinds["CROSSFADER CURVE"] == "knob"
+    assert "EQ HI · Deck 3" not in kinds
