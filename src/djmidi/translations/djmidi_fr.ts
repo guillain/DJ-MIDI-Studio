@@ -3247,6 +3247,34 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>Écarte les morceaux qui ont l’un de ces mots aux mêmes endroits</translation>
     </message>
     <message>
+        <source>Any</source>
+        <translation>Tous</translation>
+    </message>
+    <message>
+        <source>The slowest BPM the set may use</source>
+        <translation>Le BPM le plus lent que le set peut utiliser</translation>
+    </message>
+    <message>
+        <source>The fastest BPM the set may use</source>
+        <translation>Le BPM le plus rapide que le set peut utiliser</translation>
+    </message>
+    <message>
+        <source>Half or double time counts too</source>
+        <translation>La moitié ou le double compte aussi</translation>
+    </message>
+    <message>
+        <source>A track at half or double a BPM of the range fits too: a dub at 72 in a set from 140 to 150</source>
+        <translation>Un morceau à la moitié ou au double d&apos;un BPM de la plage convient aussi : un dub à 72 dans un set de 140 à 150</translation>
+    </message>
+    <message>
+        <source>BPM from</source>
+        <translation>BPM de</translation>
+    </message>
+    <message>
+        <source>to</source>
+        <translation>à</translation>
+    </message>
+    <message>
         <source>Filters</source>
         <translation>Filtres</translation>
     </message>
