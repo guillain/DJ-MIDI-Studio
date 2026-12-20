@@ -112,3 +112,29 @@ def test_a_pad_with_a_sound_has_nothing_clipped_in_the_settings_column(tmp_path)
         if field.isVisibleTo(designer):
             assert field.width() >= field.minimumSizeHint().width(), field
             assert field.x() + field.width() <= designer.settings_box.width(), field
+
+
+def test_a_pad_chooses_the_outputs_it_plays_on_when_the_card_has_several(tmp_path):
+    """2026-12-20: on the XDJ-XZ (12 outputs), one pad on channel 1, another on channel 2."""
+    designer = _canvas()
+    canvas = designer.canvas
+    pad = canvas.add("pad", (canvas.surface.panels[0].id, 0, 0))
+    canvas.drop_sound(str(tmp_path / "a.wav"), (pad.panel, 0, 0))
+    assert not designer.sound_outputs.isVisibleTo(designer)  # a stereo card: nothing to choose
+    designer.output_channels = lambda: 12
+    canvas.select(None)
+    canvas.select(pad)
+    combo = designer.sound_outputs
+    assert combo.isVisibleTo(designer) and combo.count() == 7 and combo.currentData() is None
+    combo.setCurrentIndex(combo.findData(2))
+    designer._set_sound_outputs()
+    assert pad.sound.outputs == 2
+    designer.sound_mode.setCurrentIndex(designer.sound_mode.findData(sampler.LOOP))
+    designer._set_sound_options()
+    assert pad.sound.outputs == 2 and pad.sound.mode == sampler.LOOP  # kept when the mode changes
+    canvas.drop_sound(str(tmp_path / "b.wav"), (pad.panel, 0, 0))
+    assert pad.sound.outputs == 2  # and when the file changes
+    designer.output_channels = lambda: 2  # back on a stereo card: still shown, so it can be put back
+    canvas.select(None)
+    canvas.select(pad)
+    assert combo.isVisibleTo(designer) and combo.currentData() == 2

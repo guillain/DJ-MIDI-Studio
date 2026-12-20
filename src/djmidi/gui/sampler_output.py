@@ -32,6 +32,7 @@ class SamplerOutput(QObject):
         self.sampler = Sampler()
         self.device = ""  # "" = the computer's default output
         self.first_channel = 0  # its outputs first_channel+1 and +2: a DJ mixer's channel (0 = outputs 1-2)
+        self._width = 2  # the outputs the device was opened with
         self._backend_factory = backend_factory
         self._backend = None
         self._output = None
@@ -77,9 +78,11 @@ class SamplerOutput(QObject):
         if unavailable:
             return QCoreApplication.translate("SamplerOutput", "This computer has no sound output for the app.")
         try:
-            if self.first_channel:
-                self._output = backend.open_output(self.device, first_channel=self.first_channel)
+            self._width = self.output_channels(self.device)
+            if self._width > 2:  # every output of a DJ mixer's card: pads can play on different channels
+                self._output = backend.open_output(self.device, channels=self._width)
             else:
+                self._width = 2
                 self._output = backend.open_output(self.device)
         except Exception as error:  # noqa: BLE001 - shown, not raised
             _LOGGER.warning("Pad sounds: cannot open %r: %s", self.device or "default output", error)
@@ -160,7 +163,7 @@ class SamplerOutput(QObject):
         self._idle_since = None
         frames = min(self._output.free_frames(), max(0, QUEUE_FRAMES - self._output.queued_frames()))
         if frames > 0:
-            self._output.write(self.sampler.render(frames))
+            self._output.write(self.sampler.render(frames, self._width, self.first_channel))
 
     def close(self) -> None:
         self.sampler.stop()

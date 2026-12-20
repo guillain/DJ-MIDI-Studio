@@ -156,31 +156,25 @@ class QtAudioBackend:
         except AudioDeviceError:
             return 0
 
-    def open_output(self, name: str, first_channel: int = 0) -> AudioOutput:
-        """The device, stereo on its outputs `first_channel`+1 and +2 (0 = the first pair)."""
+    def open_output(self, name: str, channels: int = audio.CHANNELS) -> AudioOutput:
+        """The device with `channels` outputs (more than 2: a DJ mixer's card, a stereo pair per channel)."""
         from PySide6.QtMultimedia import QAudioFormat, QAudioSink
 
-        if not first_channel:
+        if channels <= audio.CHANNELS:
             sink = QAudioSink(self._device("out", name), self._format)
             channels = audio.CHANNELS
         else:
             device = self._device("out", name, any_format=True)
-            wanted = first_channel + audio.CHANNELS
-            if wanted > device.maximumChannelCount():
-                raise AudioDeviceError(f"{name}: no outputs {first_channel + 1}-{wanted}")
             fmt = QAudioFormat(self._format)
-            for channels in (wanted, device.maximumChannelCount()):  # some cards only open with all their channels
-                fmt.setChannelCount(channels)
-                if device.isFormatSupported(fmt):
-                    break
-            else:
-                raise AudioDeviceError(f"{name}: outputs {first_channel + 1}-{wanted} not supported at 48 kHz")
+            fmt.setChannelCount(channels)
+            if channels > device.maximumChannelCount() or not device.isFormatSupported(fmt):
+                raise AudioDeviceError(f"{name}: {channels} outputs not supported at 48 kHz")
             sink = QAudioSink(device, fmt)
         sink.setBufferSize(OUTPUT_BUFFER_FRAMES * channels * 2)
         io = sink.start()
         if io is None:
             raise AudioDeviceError(f"{name}: could not start")
-        return _QtOutput(sink, io, channels, first_channel)
+        return _QtOutput(sink, io, channels)
 
 
 class _QtInput:
@@ -200,9 +194,9 @@ class _QtInput:
 
 
 class _QtOutput:
-    def __init__(self, sink, io, channels: int = audio.CHANNELS, first_channel: int = 0) -> None:
+    def __init__(self, sink, io, channels: int = audio.CHANNELS) -> None:
         self._sink, self._io = sink, io
-        self._channels, self._first = channels, first_channel
+        self._channels = channels
         self._frame_bytes = channels * 2
 
     def free_frames(self) -> int:
@@ -212,9 +206,9 @@ class _QtOutput:
         return (self._sink.bufferSize() - self._sink.bytesFree()) // self._frame_bytes
 
     def write(self, samples: np.ndarray) -> None:
-        if self._channels != samples.shape[1] or self._first:
-            wide = np.zeros((len(samples), self._channels), dtype=np.float32)  # silence on the other outputs
-            wide[:, self._first : self._first + samples.shape[1]] = samples
+        if samples.shape[1] < self._channels:  # stereo on a wider card: its first pair, silence elsewhere
+            wide = np.zeros((len(samples), self._channels), dtype=np.float32)
+            wide[:, : samples.shape[1]] = samples
             samples = wide
         self._io.write((np.clip(samples, -1.0, 1.0) * 32767.0).astype("<i2").tobytes())
 

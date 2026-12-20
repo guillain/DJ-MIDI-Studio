@@ -130,8 +130,8 @@ class MixerBackend(FakeBackend):
     def output_channels(self, name):
         return 12 if name == "XDJ-XZ" else 2
 
-    def open_output(self, name, first_channel=0):
-        self.opened.append((name, first_channel))
+    def open_output(self, name, channels=2):
+        self.opened.append((name, channels))
         self.output = FakeOutput()
         return self.output
 
@@ -152,7 +152,9 @@ def test_the_sound_tab_chooses_the_outputs_of_a_mixer_channel():
         assert pairs.currentData() == 2
         pairs.setCurrentIndex(pairs.findData(4))
         dialog._test_sampler_output()
-        assert backend.opened == [("XDJ-XZ", 4)]
+        assert backend.opened == [("XDJ-XZ", 12)]  # every output: each pad may play on its own channel
+        beep = backend.output.written[0]
+        assert beep.shape[1] == 12 and np.abs(beep[:, 4:6]).max() > 0 and not beep[:, :4].any()
         dialog._save()
         assert (prefs.sampler_output, prefs.sampler_first_channel) == ("XDJ-XZ", 4)
         dialog._sampler_output.setCurrentIndex(dialog._sampler_output.findData("Headphones"))
@@ -166,19 +168,29 @@ def test_the_sound_tab_chooses_the_outputs_of_a_mixer_channel():
     assert PluginPreferences.from_json(json.dumps(odd)).sampler_first_channel == 0
 
 
-def test_the_first_pair_opens_like_before_and_another_pair_is_asked_by_its_first_output():
+def test_each_pad_plays_on_its_own_pair_and_the_others_on_the_preferences_one():
     backend = MixerBackend()
     service = _service(backend)
-    service.set_device("XDJ-XZ")
-    assert service.play_test() is None and backend.opened == [("XDJ-XZ", 0)]
-    service.set_device("XDJ-XZ", 2)
-    assert not service.is_open()  # another pair: reopened on the next sound
-    service.play_test()
-    assert backend.opened[-1] == ("XDJ-XZ", 2) and service.output_channels("XDJ-XZ") == 12
+    service.set_device("XDJ-XZ", 2)  # Preferences: outputs 3-4
+    assert service.press("a", PadSound("a.wav")) is None
+    assert service.press("b", PadSound("b.wav", outputs=6)) is None  # this pad: outputs 7-8
+    assert service.press("c", PadSound("c.wav", outputs=20)) is None  # a pair the card hasn't: the default one
+    assert backend.opened == [("XDJ-XZ", 12)]
+    service._pump()  # a block with the three playing
+    mix = backend.output.written[-1]
+    assert np.allclose(mix[:, 2:4], 1.0) and np.allclose(mix[:, 6:8], 0.5)  # a + c, b
+    assert not mix[:, :2].any() and not mix[:, 8:].any()
     service.close()
+    stereo = _service(FakeBackend())
+    stereo.press("b", PadSound("b.wav", outputs=6))  # a plain stereo card: its only pair
+    assert np.allclose(np.concatenate(stereo._output.written), 0.5)
+    stereo.close()
+    assert PadSound.from_dict(PadSound("x.wav", outputs=4).to_dict()).outputs == 4
+    assert PadSound.from_dict({"path": "x.wav", "outputs": 3}).outputs is None
+    assert "outputs" not in PadSound("x.wav").to_dict()
 
 
-def test_the_qt_output_puts_the_stereo_sound_on_its_pair_and_silence_elsewhere():
+def test_the_qt_output_puts_a_stereo_block_on_the_first_pair_of_a_wider_card():
     from djmidi.gui.remote_mix_audio import _QtOutput
 
     class Io:
@@ -187,7 +199,6 @@ def test_the_qt_output_puts_the_stereo_sound_on_its_pair_and_silence_elsewhere()
         def write(self, data):
             Io.data += data
 
-    output = _QtOutput(object(), Io(), channels=6, first_channel=2)
+    output = _QtOutput(object(), Io(), channels=6)
     output.write(np.array([[0.5, -0.5]], dtype=np.float32))
-    frame = np.frombuffer(Io.data, dtype="<i2")
-    assert list(frame) == [0, 0, 16383, -16383, 0, 0]
+    assert list(np.frombuffer(Io.data, dtype="<i2")) == [16383, -16383, 0, 0, 0, 0]

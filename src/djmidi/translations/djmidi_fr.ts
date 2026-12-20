@@ -15273,6 +15273,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Le volume de ce pad</translation>
     </message>
     <message>
+        <source>The outputs this pad plays on: on a DJ mixer&apos;s sound card, one of its channels. As in Preferences: the outputs chosen in ⚙ Preferences → Sound.</source>
+        <translation>Les sorties sur lesquelles joue ce pad : sur la carte son d&apos;une table de mixage DJ, une de ses voies. Comme dans les Préférences : les sorties choisies dans ⚙ Préférences → Son.</translation>
+    </message>
+    <message>
         <source>Try it</source>
         <translation>Essayer</translation>
     </message>
@@ -15335,6 +15339,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Volume</source>
         <translation>Volume</translation>
+    </message>
+    <message>
+        <source>Plays on</source>
+        <translation>Joue sur</translation>
     </message>
     <message>
         <source>Turns</source>
@@ -15411,6 +15419,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Sounds ({filters})</source>
         <translation>Sons ({filters})</translation>
+    </message>
+    <message>
+        <source>As in Preferences</source>
+        <translation>Comme dans les Préférences</translation>
+    </message>
+    <message>
+        <source>Outputs {first}-{second}</source>
+        <translation>Sorties {first}-{second}</translation>
     </message>
     <message>
         <source>Lights the pad in {colour} on your controller</source>

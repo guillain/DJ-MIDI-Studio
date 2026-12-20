@@ -15273,6 +15273,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Wie laut dieses Pad spielt</translation>
     </message>
     <message>
+        <source>The outputs this pad plays on: on a DJ mixer&apos;s sound card, one of its channels. As in Preferences: the outputs chosen in ⚙ Preferences → Sound.</source>
+        <translation>Die Ausgänge, auf denen dieses Pad spielt: an der Soundkarte eines DJ-Mixers einer seiner Kanäle. Wie in den Einstellungen: die in ⚙ Einstellungen → Sound gewählten Ausgänge.</translation>
+    </message>
+    <message>
         <source>Try it</source>
         <translation>Ausprobieren</translation>
     </message>
@@ -15335,6 +15339,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Volume</source>
         <translation>Lautstärke</translation>
+    </message>
+    <message>
+        <source>Plays on</source>
+        <translation>Spielt auf</translation>
     </message>
     <message>
         <source>Turns</source>
@@ -15411,6 +15419,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Sounds ({filters})</source>
         <translation>Sounds ({filters})</translation>
+    </message>
+    <message>
+        <source>As in Preferences</source>
+        <translation>Wie in den Einstellungen</translation>
+    </message>
+    <message>
+        <source>Outputs {first}-{second}</source>
+        <translation>Ausgänge {first}-{second}</translation>
     </message>
     <message>
         <source>Lights the pad in {colour} on your controller</source>

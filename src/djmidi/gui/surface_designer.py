@@ -5,6 +5,7 @@ Controllers folder."""
 
 from __future__ import annotations
 
+import dataclasses
 import math
 import shutil
 import tempfile
@@ -747,7 +748,9 @@ class SurfaceCanvas(QWidget):
         previous = control.sound
         # its press mode when a pressed colour was set up first (one mode for both), else once
         mode = previous.mode if previous else control.press_mode if control.pressed_colour else sampler.ONE_SHOT
-        control.sound = sampler.PadSound(path, mode, previous.volume if previous else sampler.DEFAULT_VOLUME)
+        control.sound = sampler.PadSound(
+            path, mode, previous.volume if previous else sampler.DEFAULT_VOLUME, previous.outputs if previous else None
+        )
         control.press_mode = mode
         self.changed.emit()
         self.select(control)
@@ -808,6 +811,8 @@ class SurfaceDesigner(QWidget):
         self.listen: Callable[[], bool] = lambda: False
         # Lights a control on the real controller and the virtual ones (MainWindow: gui/pad_light.PadLighter).
         self.light_pad: Callable[..., bool] = no_light
+        # How many outputs the pads' sound card has (MainWindow: the one chosen in Preferences → Sound).
+        self.output_channels: Callable[[], int] = lambda: 2
         # Plays a press of a control as if it came from the controller (MainWindow: its pad sounds and lights):
         # (event type, channel, number, value, controller or None).
         self.try_press: Callable[[str, int, int, int, str | None], None] | None = None
@@ -1145,6 +1150,13 @@ class SurfaceDesigner(QWidget):
         self.sound_volume.setToolTip(self.tr("How loud this pad plays"))
         self.sound_volume.sliderReleased.connect(self._set_sound_options)
         self.sound_volume.valueChanged.connect(lambda _value: None if self.sound_volume.isSliderDown() else self._set_sound_options())
+        # which outputs of the sound card this pad plays on (a DJ mixer: one of its channels)
+        self.sound_outputs = QComboBox()
+        self.sound_outputs.setToolTip(
+            self.tr("The outputs this pad plays on: on a DJ mixer's sound card, one of its channels. "
+                    "As in Preferences: the outputs chosen in ⚙ Preferences → Sound.")
+        )
+        self.sound_outputs.activated.connect(lambda _index: self._set_sound_outputs())
         # hold it = press the pad: its sound and its colour when pressed, as its press mode says
         self.try_button = QPushButton(self.tr("Try it"))
         self.try_button.setToolTip(
@@ -1185,6 +1197,7 @@ class SurfaceDesigner(QWidget):
             (self.tr("Sound"), self.sound_row),
             (self.tr("On press"), self.sound_mode),
             (self.tr("Volume"), self.sound_volume),
+            (self.tr("Plays on"), self.sound_outputs),
             ("", self.try_button),
             (self.tr("Turns"), self.knob_job),
             (self.tr("Of"), self.knob_pad),
@@ -1715,6 +1728,11 @@ class SurfaceDesigner(QWidget):
                 )
                 if field is self.sound_volume:
                     visible = visible and control is not None and control.sound is not None
+                if field is self.sound_outputs:
+                    visible = (
+                        visible and control is not None and control.sound is not None
+                        and (self.output_channels() > 2 or control.sound.outputs is not None)
+                    )
                 if field is self.try_button:
                     visible = (
                         control is not None and control.lit and self.try_press is not None
@@ -1763,6 +1781,7 @@ class SurfaceDesigner(QWidget):
             self.sound_mode.setCurrentIndex(max(0, self.sound_mode.findData(control.mode)))
             if sound:
                 self.sound_volume.setValue(sound.volume)
+                self._fill_sound_outputs(sound.outputs)
             if control.turns_sounds:
                 self._show_knob(control)
         finally:
@@ -1819,9 +1838,26 @@ class SurfaceDesigner(QWidget):
         changed = control.press_mode != mode
         control.press_mode = mode
         if control.sound is not None and (mode, volume) != (control.sound.mode, control.sound.volume):
-            control.sound = sampler.PadSound(control.sound.path, mode, volume)
+            control.sound = sampler.PadSound(control.sound.path, mode, volume, control.sound.outputs)
             changed = True
         if changed:
+            self._on_changed()
+
+    def _fill_sound_outputs(self, chosen: int | None) -> None:
+        self.sound_outputs.clear()
+        self.sound_outputs.addItem(self.tr("As in Preferences"), None)
+        pairs = set(range(0, max(self.output_channels(), 2) - 1, 2)) | ({chosen} if chosen is not None else set())
+        for first in sorted(pairs):
+            self.sound_outputs.addItem(self.tr("Outputs {first}-{second}").format(first=first + 1, second=first + 2), first)
+        self.sound_outputs.setCurrentIndex(max(self.sound_outputs.findData(chosen), 0) if chosen is not None else 0)
+
+    def _set_sound_outputs(self) -> None:
+        control = self._selected()
+        if control is None or control.sound is None:
+            return
+        outputs = self.sound_outputs.currentData()
+        if outputs != control.sound.outputs:
+            control.sound = dataclasses.replace(control.sound, outputs=outputs)
             self._on_changed()
 
     def _try(self, down: bool) -> None:
