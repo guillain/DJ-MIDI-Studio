@@ -114,7 +114,10 @@ columns, **The control** (name, type, size, function, its MIDI message) and
   for the whole matrix. A colour at rest, a colour when pressed, **On press**, the volume,
   **Plays on** and **No sound** then go to every selected pad (the line at the
   top of the settings says how many); a changed press mode keeps each pad's own
-  volume. Name and function stay per control. Delete removes them all.
+  volume. A **Function** goes to all of them too: **Hot cue** numbers them in
+  reading order, row by row, from the number shown (a grid of 8 pads → hot
+  cues 1 to 8; past hot cue 16 the pads keep what they had). The name stays
+  per control. Delete removes them all.
 - **Colour when pressed** is the colour the pad shows while you press it on
   your controller (**Unchanged**: a press keeps its colour at rest). Picking
   one shows it on the real pad for a moment. **On press** says how long it

@@ -1886,8 +1886,8 @@ class SurfaceDesigner(QWidget):
             self.group_label.setVisible(bool(many))
             if many:
                 self.group_label.setText(
-                    self.tr("{count} pads selected: colours, On press, volume and outputs go to all of them. "
-                            "Name and function: {name} only.").format(count=len(many), name=control.name)
+                    self.tr("{count} pads selected: colours, On press, volume, outputs and function go to all of them "
+                            "(hot cues numbered in order, row by row). Name: {name} only.").format(count=len(many), name=control.name)
                 )
             self.empty_hint.setVisible(control is None)
             raw = (self.message_combo, self.number_spin, self.channel_spin)
@@ -2113,8 +2113,15 @@ class SurfaceDesigner(QWidget):
             value = 0  # another function: its first slot
         elif tag == "cue_point":
             value -= 1  # shown as the hot cue number
-        function = model.Function(tag, value) if tag else None
-        control.set_function(self.canvas.layer, self.canvas.deck, function)
+        # several selected: the same function on each, in reading order; hot cues numbered on from this one
+        group = self.canvas.group if len(self.canvas.group) > 1 and control in self.canvas.group else [control]
+        panels = [panel.id for panel in self.surface.panels]
+        ordered = sorted(group, key=lambda c: (panels.index(c.panel) if c.panel in panels else 0, c.row, c.column))
+        for index, target in enumerate(ordered):
+            slot = value + index if tag == "cue_point" else value
+            if slot > 15:
+                break  # past hot cue 16 (the last one offered): those pads keep what they had
+            target.set_function(self.canvas.layer, self.canvas.deck, model.Function(tag, slot) if tag else None)
         self._on_changed()
 
     def _set_message(self, _value: int) -> None:
