@@ -69,6 +69,7 @@ from djmidi import (
     function_names,
     parser,
     sampler,
+    sound_bank,
     user_paths,
 )
 from djmidi.atelier import (
@@ -1162,11 +1163,18 @@ class SurfaceDesigner(QWidget):
         self.sound_row = QWidget()
         sound_layout = QVBoxLayout(self.sound_row)
         sound_layout.setContentsMargins(0, 0, 0, 0)
-        sound_buttons = FlowLayout()
+        sound_buttons = QHBoxLayout()
+        sound_buttons.setContentsMargins(0, 0, 0, 0)
         self.sound_label = QLabel()
         self.sound_label.setWordWrap(True)
         self.sound_choose = QPushButton(self.tr("Choose a sound…"))
         self.sound_choose.clicked.connect(self._choose_sound)
+        # no sound file at hand: ready-made ones (sound_bank.py), written to the workspace when picked
+        self.sound_bank_button = QPushButton(self.tr("Ready-made sound"))
+        self.sound_bank_button.setToolTip(
+            self.tr("No sound file? Pick a kick, a siren, a bass drop… the pad plays it right away")
+        )
+        self.sound_bank_button.setMenu(self._sound_bank_menu())
         self.sound_remove = QPushButton(self.tr("No sound"))
         self.sound_remove.setToolTip(self.tr("Take the sound off this pad"))
         self.sound_remove.clicked.connect(self._remove_sound)
@@ -1174,6 +1182,7 @@ class SurfaceDesigner(QWidget):
         sound_buttons.addWidget(self.sound_choose)
         sound_buttons.addWidget(self.sound_remove)
         sound_layout.addLayout(sound_buttons)
+        sound_layout.addWidget(self.sound_bank_button)
         self.sound_mode = QComboBox()
         for mode in sampler.MODES:
             self.sound_mode.addItem(translator("Sampler")(sampler.MODE_LABELS[mode]), mode)
@@ -1645,8 +1654,8 @@ class SurfaceDesigner(QWidget):
             surface = self.from_controller(controller)
         self.touch_label.setText(
             self.tr(
-                "Drop a sound file on a pad of the {controller}: it plays it and lights up. "
-                "Then click a knob: it can turn their volume or a filter."
+                "Drop a sound file on a pad of the {controller}, or click a pad and pick a ready-made sound: "
+                "it plays it and lights up. Then click a knob: it can turn their volume or a filter."
             ).format(
                 controller=controller
             )
@@ -1865,6 +1874,32 @@ class SurfaceDesigner(QWidget):
         path, _ = QFileDialog.getOpenFileName(self, self.tr("Choose a sound"), start, self.tr("Sounds ({filters})").format(filters=filters))
         if path:
             self.canvas.drop_sound(path, (control.panel, control.column, control.row))
+
+    def _sound_bank_menu(self) -> QMenu:
+        menu = QMenu(self)
+        translate = translator("SoundBank")
+        for group, sounds in sound_bank.groups():
+            submenu = menu.addMenu(translate(group))
+            for sound in sounds:
+                action = submenu.addAction(sound_bank.label(sound, translate))
+                action.triggered.connect(lambda _checked=False, name=sound.name: self._use_bank_sound(name))
+        return menu
+
+    def _use_bank_sound(self, name: str) -> None:
+        """A ready-made sound on the selected pad(s): written to the workspace once, then a file like any other."""
+        sound = sound_bank.find(name)
+        targets = [c for c in self._targets() if c.lit]
+        if sound is None or not targets:
+            return
+        try:
+            path = sound_bank.write(sound)
+        except OSError as error:
+            QMessageBox.warning(self, self.tr("Ready-made sound"), self.tr("Could not write the sound: {error}").format(error=error))
+            return
+        for control in targets:
+            self.canvas.drop_sound(str(path), (control.panel, control.column, control.row))
+        if len(targets) > 1:
+            self.canvas.select_many(targets)  # drop_sound selects the last pad: keep them all selected
 
     def _remove_sound(self) -> None:
         changed = False

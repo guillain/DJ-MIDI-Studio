@@ -190,3 +190,37 @@ def test_several_pads_selected_get_a_colour_a_press_mode_and_outputs_together(tm
     assert canvas.group == pads and knob not in canvas.group  # its pads and buttons, not its knobs
     designer._remove_sound()
     assert all(p.sound is None for p in pads)
+
+
+def test_a_ready_made_sound_goes_on_the_selected_pads_and_is_written_once(tmp_path):
+    designer = _canvas()
+    canvas = designer.canvas
+    first = canvas.add("pad", (canvas.surface.panels[0].id, 0, 0))
+    second = canvas.add("pad", (canvas.surface.panels[0].id, 1, 0))
+    canvas.select(first)
+    designer._use_bank_sound("Kick")
+    assert first.sound is not None and first.sound.name == "Kick"
+    assert first.sound.path.endswith("Sounds/Starter/Kick.wav") and sampler.is_audio_file(first.sound.path)
+    assert second.sound is None
+    canvas.select_many([first, second])
+    designer._use_bank_sound("Siren")
+    assert first.sound.name == second.sound.name == "Siren"
+    assert canvas.group == [first, second]  # they stay selected together
+
+
+def test_the_ready_made_menu_lists_every_sound_by_group():
+    from djmidi import sound_bank
+
+    designer = _canvas()
+    menu = designer.sound_bank_button.menu()
+    titles = [action.text() for action in menu.actions()]
+    assert titles == [group for group, _ in sound_bank.groups()]
+    count = sum(len(action.menu().actions()) for action in menu.actions())
+    assert count == len(sound_bank.SOUNDS)
+
+
+def test_a_ready_made_sound_needs_a_pad_selected():
+    designer = _canvas()
+    designer._use_bank_sound("Kick")  # nothing selected: nothing happens, nothing written
+    designer.canvas.select(None)
+    designer._use_bank_sound("No such sound")
