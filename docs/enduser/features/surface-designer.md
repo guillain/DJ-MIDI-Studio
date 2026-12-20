@@ -110,7 +110,8 @@ columns, **The control** (name, type, size, function, its MIDI message) and
   - a control with no light recorded says **Shown in the app only**.
 - **Several pads at once**: ⌘-click or Shift-click pads to add them to the
   selection (again to take one out), or select a matrix and click **Select its
-  pads**. A colour at rest, a colour when pressed, **On press**, the volume,
+  pads**, or drag a rectangle from a free cell over them, or press ⌘A (Ctrl+A)
+  for the whole matrix. A colour at rest, a colour when pressed, **On press**, the volume,
   **Plays on** and **No sound** then go to every selected pad (the line at the
   top of the settings says how many); a changed press mode keeps each pad's own
   volume. Name and function stay per control. Delete removes them all.
@@ -148,6 +149,11 @@ itself, on the sound card you choose: nothing is sent to your DJ software.
 - **Drop a sound file** (WAV, MP3, FLAC, AIFF, M4A, OGG…) on a pad of the
   surface: the pad shows `♪` and the file's name. Dropped on a free cell, it
   makes a new pad for it. Your file is only read, never changed or moved.
+- **Several sound files dropped at once** on a matrix (or its **Put sounds on
+  its pads…** button) go one per pad, sorted by name, along the rows from where
+  they land: free cells get a new pad, knobs are skipped, the files past the
+  end are left out (the line under the surface says how many). The pads that
+  got one stay selected, ready for a colour or a press mode.
 - **Sound** in the settings of the selected pad shows the file; **Choose a
   sound…** picks another one and **Remove** takes it off.
 - **On press** chooses what a press does: **Once** (to the end; pressing again
