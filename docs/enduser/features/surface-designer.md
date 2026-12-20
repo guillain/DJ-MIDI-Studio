@@ -150,8 +150,12 @@ itself, on the sound card you choose: nothing is sent to your DJ software.
 - It plays whenever the app is open, the Designer on screen or not, as long as
   the controller's presses reach the app (the Live Monitor listens to your
   controller).
-- In **⚙ Preferences → Pad sounds**, **Play on** chooses the sound card
+- In **⚙ Preferences → Sound**, **Play on** chooses the sound card
   (headphones, a mixer channel, speakers; by default the computer's output), and
+  **Outputs** its pair of outputs: on a DJ mixer or an all-in-one (an XDJ-XZ has
+  12 outputs) each pair goes to one of its channels, so you choose which channel
+  the pads play on; set that channel's input to USB. Outputs 1-2 play on the
+  XDJ-XZ's channel 1.
   **Test the sound** plays a beep there, and **Measure the delay** says in
   milliseconds what the app adds between a press and the sound (great under
   20 ms, fine up to 40; a sound card of an audio interface does best). While a
