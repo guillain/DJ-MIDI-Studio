@@ -54,7 +54,8 @@ warns you when two controls would send the same one.
   button, its jogs and the faders and knobs its official MIDI list gives (the
   mixer, tempo and effect knobs of the XDJ-XZ, DDJ-FLX4, DDJ-REV1, DDJ-800,
   DDJ-1000, DDJ-FLX10 and DDJ-REV5; the DDJ-XP2's touch strips and browse
-  knob; the CMD LC-1's eight encoders, from a real unit). A control the photo
+  knob; the CMD LC-1's eight encoders, from a real unit), each where it sits on the
+  unit (the DDJ-REV5's front-panel knobs excepted). A control the photo
   doesn't place yet goes in a row under its matrix, or in a matrix of its own. No function is set: give
   each control its function, then **Export for Serato…**.
 - **Add a matrix** adds another grid of cells (4×2, 4×4, 8×2, 2×2, 1×4,
