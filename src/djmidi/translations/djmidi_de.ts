@@ -3247,6 +3247,34 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>Lässt Tracks weg, die eines dieser Wörter an denselben Stellen haben</translation>
     </message>
     <message>
+        <source>Any</source>
+        <translation>Alle</translation>
+    </message>
+    <message>
+        <source>The slowest BPM the set may use</source>
+        <translation>Das langsamste BPM, das das Set verwenden darf</translation>
+    </message>
+    <message>
+        <source>The fastest BPM the set may use</source>
+        <translation>Das schnellste BPM, das das Set verwenden darf</translation>
+    </message>
+    <message>
+        <source>Half or double time counts too</source>
+        <translation>Halbes oder doppeltes Tempo zählt auch</translation>
+    </message>
+    <message>
+        <source>A track at half or double a BPM of the range fits too: a dub at 72 in a set from 140 to 150</source>
+        <translation>Ein Track mit halbem oder doppeltem BPM des Bereichs passt auch: ein Dub mit 72 in einem Set von 140 bis 150</translation>
+    </message>
+    <message>
+        <source>BPM from</source>
+        <translation>BPM von</translation>
+    </message>
+    <message>
+        <source>to</source>
+        <translation>bis</translation>
+    </message>
+    <message>
         <source>Filters</source>
         <translation>Filter</translation>
     </message>
@@ -15437,10 +15465,6 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>{count} Bedienelemente des {controller} mit den Nachrichten platziert, die er sendet. Geben Sie nun jedem seine Funktion.</translation>
     </message>
     <message>
-        <source>{count} pads selected: colours, On press, volume and outputs go to all of them. Name and function: {name} only.</source>
-        <translation>{count} Pads ausgewählt: Farben, Beim Drücken, Lautstärke und Ausgänge gelten für alle. Name und Funktion: nur {name}.</translation>
-    </message>
-    <message>
         <source>Note {number} on channel {channel}</source>
         <translation>Note {number} auf Kanal {channel}</translation>
     </message>
@@ -15679,6 +15703,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>No function</source>
         <translation>Keine Funktion</translation>
+    </message>
+    <message>
+        <source>{count} pads selected: colours, On press, volume, outputs and function go to all of them (hot cues numbered in order, row by row). Name: {name} only.</source>
+        <translation>{count} Pads ausgewählt: Farben, Beim Drücken, Lautstärke, Ausgänge und Funktion gelten für alle (Hot Cues der Reihe nach nummeriert, Zeile für Zeile). Name: nur {name}.</translation>
     </message>
     <message>
         <source>Hot cue </source>

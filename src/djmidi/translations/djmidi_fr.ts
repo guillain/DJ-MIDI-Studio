@@ -3247,6 +3247,34 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>Écarte les morceaux qui ont l’un de ces mots aux mêmes endroits</translation>
     </message>
     <message>
+        <source>Any</source>
+        <translation>Tous</translation>
+    </message>
+    <message>
+        <source>The slowest BPM the set may use</source>
+        <translation>Le BPM le plus lent que le set peut utiliser</translation>
+    </message>
+    <message>
+        <source>The fastest BPM the set may use</source>
+        <translation>Le BPM le plus rapide que le set peut utiliser</translation>
+    </message>
+    <message>
+        <source>Half or double time counts too</source>
+        <translation>La moitié ou le double compte aussi</translation>
+    </message>
+    <message>
+        <source>A track at half or double a BPM of the range fits too: a dub at 72 in a set from 140 to 150</source>
+        <translation>Un morceau à la moitié ou au double d&apos;un BPM de la plage convient aussi : un dub à 72 dans un set de 140 à 150</translation>
+    </message>
+    <message>
+        <source>BPM from</source>
+        <translation>BPM de</translation>
+    </message>
+    <message>
+        <source>to</source>
+        <translation>à</translation>
+    </message>
+    <message>
         <source>Filters</source>
         <translation>Filtres</translation>
     </message>
@@ -15437,10 +15465,6 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>{count} commandes du {controller} placées avec les messages qu&apos;il envoie. Donnez maintenant une fonction à chacune.</translation>
     </message>
     <message>
-        <source>{count} pads selected: colours, On press, volume and outputs go to all of them. Name and function: {name} only.</source>
-        <translation>{count} pads sélectionnés : couleurs, À l&apos;appui, volume et sorties vont à tous. Nom et fonction : {name} seulement.</translation>
-    </message>
-    <message>
         <source>Note {number} on channel {channel}</source>
         <translation>Note {number} sur le canal {channel}</translation>
     </message>
@@ -15679,6 +15703,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>No function</source>
         <translation>Aucune fonction</translation>
+    </message>
+    <message>
+        <source>{count} pads selected: colours, On press, volume, outputs and function go to all of them (hot cues numbered in order, row by row). Name: {name} only.</source>
+        <translation>{count} pads sélectionnés : couleurs, À l&apos;appui, volume, sorties et fonction vont à tous (hot cues numérotés dans l&apos;ordre, ligne par ligne). Nom : {name} seulement.</translation>
     </message>
     <message>
         <source>Hot cue </source>

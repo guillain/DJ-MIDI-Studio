@@ -21,7 +21,7 @@ surgical and logged. Qt-free modules; the tab is a thin view over `library/works
   `read_playlists` reads one back, read-only, for Import / Compare, #446).
 - Features: `playlist.py` (harmonic/BPM compatibility, simple draft order, receding-horizon mix path),
   `taxonomy/` (genre families, aliases, fuzzy suggestions never auto-applied), `smart_playlist.py`,
-  `set_prep.py` (hand-ordered set, transitions — half/double time counts as compatible, `tempo_ratio` — order proposal, generate from library with `SetFilter` / `filter_tracks` / `style_counts` (style = category name else genre; words in comment and tags), stage notes),
+  `set_prep.py` (hand-ordered set, transitions — half/double time counts as compatible, `tempo_ratio` — order proposal, generate from library with `SetFilter` / `filter_tracks` / `style_counts` (style = category name else genre; words in comment and tags; BPM range, `half_double`; the dialog remembers its filters under `generate_set/` in the real app's QSettings), stage notes),
   `style_blend.py` (Mix styles: alternating blocks of two style groups, 1× inside a block, 1×/2×/½× at a switch, keys preferred not required; `_Group` BPM windows keep it under ~1 s on 20k tracks; dialog `gui/style_blend_dialog.py`, style = category else genre tag),
   `relink.py`, `duplicates.py` + `discard.py` (Trash only, via injectable trash function; never a hard delete),
   `dj_playlists.py` (repoint Serato crates / Traktor playlists after a preview, refused while the software

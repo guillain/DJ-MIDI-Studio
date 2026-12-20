@@ -251,3 +251,20 @@ def test_a_matrix_gets_its_sounds_from_its_button_and_says_what_was_left(tmp_pat
     filled = designer.put_sounds_on_matrix([str(tmp_path / f"{n}.wav") for n in "abc"], panel)
     assert [c.sound.name for c in filled] == ["a", "b"]
     assert "2 sound(s)" in designer.touch_label.text() and "1 left out" in designer.touch_label.text()
+
+
+def test_a_function_chosen_for_several_pads_numbers_the_hot_cues_in_reading_order():
+    """2026-12-20: a grid of 8 pads → Hot cue 1 to 8 in one choice."""
+    designer = _canvas()
+    canvas = designer.canvas
+    panel = canvas.surface.add_panel(4, 2)
+    canvas.place_below(panel)
+    pads = [canvas.add("pad", (panel.id, column, row)) for row in range(2) for column in range(4)]
+    canvas.select_many(list(reversed(pads)))  # selected in any order: numbered as they are read
+    combo = designer.function_combo
+    combo.setCurrentIndex(combo.findData("cue_point"))
+    designer._set_function()
+    assert [p.function(canvas.layer, canvas.deck).slot for p in pads] == list(range(8))  # hot cues 1-8
+    combo.setCurrentIndex(combo.findData("play"))
+    designer._set_function()
+    assert {p.function(canvas.layer, canvas.deck).tag for p in pads} == {"play"}
