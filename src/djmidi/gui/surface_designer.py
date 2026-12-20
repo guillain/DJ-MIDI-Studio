@@ -328,6 +328,7 @@ class SurfaceCanvas(QWidget):
         self.magnet = True  # a dragged matrix sticks to the others' edges
         self.flashing: model.SurfaceControl | None = None
         self.group: list[model.SurfaceControl] = []  # every selected control (several: edited together)
+        self._band: tuple[QPointF, QPointF] | None = None  # from a free cell: a rectangle selecting controls
         self._flash_timer = QTimer(self)
         self._flash_timer.setSingleShot(True)
         self._flash_timer.setInterval(FLASH_MS)
@@ -643,6 +644,12 @@ class SurfaceCanvas(QWidget):
                 painter.setPen(QPen(QColor(c["accent"]), 2.5))
                 painter.setBrush(Qt.BrushStyle.NoBrush)
                 painter.drawPath(path)
+        if self._band is not None:  # a rectangle being drawn to select several controls
+            band = QColor(c["accent"])
+            painter.setPen(QPen(band, 1.5, Qt.PenStyle.DashLine))
+            band.setAlpha(40)
+            painter.setBrush(band)
+            painter.drawRect(QRectF(*self._band).normalized())
         painter.end()
 
     # mouse
@@ -663,6 +670,8 @@ class SurfaceCanvas(QWidget):
             self.toggle(control)  # ⌘ or Shift: several pads at once
             return
         self._press = (point, control) if control else None
+        if control is None:
+            self._band = (QPointF(point), QPointF(point))  # a drag from here selects what it covers
         if control is None and found is not None:
             self.select_panel(self.surface.panel(found[0]))
             return
@@ -680,6 +689,10 @@ class SurfaceCanvas(QWidget):
             panel.x, panel.y = self.surface.snap(panel, *target) if self.magnet else target
             self.refit()
             return
+        if self._band is not None:
+            self._band = (self._band[0], QPointF(point))
+            self.update()
+            return
         if self._press is None:
             return
         start, control = self._press
@@ -694,6 +707,15 @@ class SurfaceCanvas(QWidget):
 
     def mouseReleaseEvent(self, _event: QMouseEvent) -> None:
         self._press = None
+        if self._band is not None:
+            start, end = self._band
+            self._band = None
+            area = QRectF(start, end).normalized().adjusted(-1, -1, 1, 1)  # a flat drag still covers its row
+            if area.width() > 8 or area.height() > 8:
+                covered = [c for c in self.surface.controls if self.control_rect(c).intersects(area)]
+                if covered:
+                    self.select_many(covered)
+            self.update()
         if self.playing:
             self._play_release()
             return
@@ -716,6 +738,12 @@ class SurfaceCanvas(QWidget):
         return moved
 
     def keyPressEvent(self, event) -> None:
+        if event.matches(QKeySequence.StandardKey.SelectAll) and not self.playing:
+            panel = self.selected.panel if self.selected is not None else (self.selected_panel.id if self.selected_panel else None)
+            controls = self.surface.controls_of(panel) if panel is not None else list(self.surface.controls)
+            if controls:
+                self.select_many(controls)  # ⌘A: the whole matrix (or the whole surface)
+            return
         if event.key() in (Qt.Key.Key_Delete, Qt.Key.Key_Backspace) and self.selected is not None and not self.playing:
             for control in self.group if len(self.group) > 1 else [self.selected]:  # every selected control
                 self.surface.remove(control)
@@ -725,6 +753,46 @@ class SurfaceCanvas(QWidget):
         super().keyPressEvent(event)
 
     # drag and drop
+    @staticmethod
+    def audio_files_of(mime: QMimeData) -> list[str]:
+        """Every audio file a drag carries, by name (several sounds dropped on a matrix)."""
+        if not mime.hasUrls():
+            return []
+        files = [u.toLocalFile() for u in mime.urls() if u.isLocalFile() and sampler.is_audio_file(u.toLocalFile())]
+        return sorted(files, key=lambda path: Path(path).name.casefold())
+
+    def drop_sounds(self, paths: list[str], target: tuple[str, int, int]) -> list[model.SurfaceControl]:
+        """Several sound files: one per pad, from `target` along the matrix's rows (free cells get a new
+        pad, knobs and faders are skipped). The pads that got one; files past the matrix's end are left."""
+        panel_id, column, row = target
+        panel = self.surface.panel(panel_id)
+        if panel is None:
+            return []
+        cells = [(c, r) for r in range(panel.rows) for c in range(panel.columns)]
+        filled: list[model.SurfaceControl] = []
+        files = iter(paths)
+        path = next(files, None)
+        for cell_column, cell_row in cells[cells.index((column, row)) if (column, row) in cells else 0 :]:
+            if path is None:
+                break
+            control = self.surface.at(cell_column, cell_row, panel_id)
+            if control is None:
+                control = self.surface.add("pad", cell_column, cell_row, translate=translator("Surface"), panel=panel_id)
+            elif not control.lit or control in filled:
+                continue  # a knob, or the other cells of a bigger pad
+            previous = control.sound
+            mode = previous.mode if previous else control.press_mode if control.pressed_colour else sampler.ONE_SHOT
+            control.sound = sampler.PadSound(
+                path, mode, previous.volume if previous else sampler.DEFAULT_VOLUME, previous.outputs if previous else None
+            )
+            control.press_mode = mode
+            filled.append(control)
+            path = next(files, None)
+        if filled:
+            self.changed.emit()
+            self.select_many(filled)
+        return filled
+
     @staticmethod
     def audio_file_of(mime: QMimeData) -> str | None:
         """The first audio file a drag carries (a sound dropped on a pad), else None."""
@@ -759,7 +827,10 @@ class SurfaceCanvas(QWidget):
         mime = event.mimeData()
         if cell is None:
             return
-        if (file := self.audio_file_of(mime)) is not None:
+        if len(files := self.audio_files_of(mime)) > 1:
+            if self.drop_sounds(files, cell):
+                event.acceptProposedAction()
+        elif (file := self.audio_file_of(mime)) is not None:
             if self.drop_sound(file, cell) is not None:
                 event.acceptProposedAction()
         elif mime.hasFormat(KIND_MIME):
@@ -1341,6 +1412,12 @@ class SurfaceDesigner(QWidget):
         )
         self.panel_select_pads.clicked.connect(self.select_matrix_pads)
         panel_form.addRow(self.panel_select_pads)
+        self.panel_sounds = chip(QPushButton(self.tr("Put sounds on its pads…")), "files")
+        self.panel_sounds.setToolTip(
+            self.tr("Choose several sound files: one per pad, along the rows (you can also drop them on the matrix)")
+        )
+        self.panel_sounds.clicked.connect(self._choose_matrix_sounds)
+        panel_form.addRow(self.panel_sounds)
         panel_form.addRow(self.panel_duplicate)
         panel_form.addRow(self.panel_next_deck)
         panel_form.addRow(self.panel_remove)
@@ -1911,6 +1988,28 @@ class SurfaceDesigner(QWidget):
         path, _ = QFileDialog.getOpenFileName(self, self.tr("Choose a sound"), start, self.tr("Sounds ({filters})").format(filters=filters))
         if path:
             self.canvas.drop_sound(path, (control.panel, control.column, control.row))
+
+    def _choose_matrix_sounds(self) -> None:
+        panel = self.canvas.selected_panel
+        if panel is None:
+            return
+        filters = " ".join(f"*{suffix}" for suffix in sampler.AUDIO_SUFFIXES)
+        paths, _ = QFileDialog.getOpenFileNames(
+            self, self.tr("Choose the sounds of this matrix"), str(Path.home()), self.tr("Sounds ({filters})").format(filters=filters)
+        )
+        self.put_sounds_on_matrix(sorted(paths, key=lambda path: Path(path).name.casefold()), panel)
+
+    def put_sounds_on_matrix(self, paths: list[str], panel: model.Panel) -> list[model.SurfaceControl]:
+        """One sound per pad of the matrix, from its first cell; says how many went in and what was left."""
+        if not paths:
+            return []
+        filled = self.canvas.drop_sounds(paths, (panel.id, 0, 0))
+        left = len(paths) - len(filled)
+        text = self.tr("{count} sound(s) put on the pads.").format(count=len(filled))
+        if left:
+            text += " " + self.tr("{left} left out: the matrix is full.").format(left=left)
+        self.touch_label.setText(text)
+        return filled
 
     def _remove_sound(self) -> None:
         changed = False

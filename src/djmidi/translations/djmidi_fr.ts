@@ -15413,6 +15413,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Sélectionne tous les pads et boutons de cette matrice : une couleur, un mode d&apos;appui ou un volume va alors à tous</translation>
     </message>
     <message>
+        <source>Put sounds on its pads…</source>
+        <translation>Mettre des sons sur ses pads…</translation>
+    </message>
+    <message>
+        <source>Choose several sound files: one per pad, along the rows (you can also drop them on the matrix)</source>
+        <translation>Choisissez plusieurs fichiers son : un par pad, ligne après ligne (vous pouvez aussi les déposer sur la matrice)</translation>
+    </message>
+    <message>
         <source>Draw your controller: add matrices of any size and place them, drag pads, buttons, knobs, faders, jog wheels and more onto them, then click a control to choose what it does on each deck and layer. Every change is saved.</source>
         <translation>Dessinez votre contrôleur : ajoutez des matrices de la taille voulue et placez-les, glissez-y pads, boutons, potards, faders, jogs et plus encore, puis cliquez sur un contrôle pour choisir ce qu&apos;il fait sur chaque platine et chaque couche. Chaque modification est enregistrée.</translation>
     </message>
@@ -15451,6 +15459,18 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Sounds ({filters})</source>
         <translation>Sons ({filters})</translation>
+    </message>
+    <message>
+        <source>Choose the sounds of this matrix</source>
+        <translation>Choisir les sons de cette matrice</translation>
+    </message>
+    <message>
+        <source>{count} sound(s) put on the pads.</source>
+        <translation>{count} son(s) mis sur les pads.</translation>
+    </message>
+    <message>
+        <source>{left} left out: the matrix is full.</source>
+        <translation>{left} laissé(s) de côté : la matrice est pleine.</translation>
     </message>
     <message>
         <source>As in Preferences</source>
