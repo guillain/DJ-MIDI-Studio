@@ -106,6 +106,12 @@ Click a control: the **Selected control** panel shows its settings.
   - a light whose colours have no name yet lights in its usual colour, and
     **Find its colours…** opens the colour chart;
   - a control with no light recorded says **Shown in the app only**.
+- **Several pads at once**: ⌘-click or Shift-click pads to add them to the
+  selection (again to take one out), or select a matrix and click **Select its
+  pads**. A colour at rest, a colour when pressed, **On press**, the volume,
+  **Plays on** and **No sound** then go to every selected pad (the line at the
+  top of the settings says how many); a changed press mode keeps each pad's own
+  volume. Name and function stay per control. Delete removes them all.
 - **Colour when pressed** is the colour the pad shows while you press it on
   your controller (**Unchanged**: a press keeps its colour at rest). Picking
   one shows it on the real pad for a moment. **On press** says how long it
