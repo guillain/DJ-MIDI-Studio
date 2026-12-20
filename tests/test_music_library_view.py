@@ -1948,6 +1948,48 @@ def test_the_set_builder_filters_by_style_and_words_in_the_comments():
     dialog.close()
 
 
+def test_the_set_builder_keeps_a_bpm_range_half_or_double_and_remembers_its_filters():
+    from PySide6.QtCore import Qt
+
+    from djmidi.gui.generate_set_dialog import GenerateSetDialog
+
+    tracks = [
+        set_prep.SetTrack("/m/a.mp3", "Tek", bpm=145.0, camelot_key="8A", genre="Tekno"),
+        set_prep.SetTrack("/m/b.mp3", "Dub", bpm=72.0, camelot_key="8A", genre="Dub"),
+        set_prep.SetTrack("/m/c.mp3", "House", bpm=124.0, camelot_key="8A", genre="House"),
+        set_prep.SetTrack("/m/d.mp3", "No BPM", camelot_key="8A", genre="Dub"),
+    ]
+    in_range = set_prep.SetFilter(bpm_min=140, bpm_max=150)
+    assert [t.title for t in set_prep.filter_tracks(tracks, in_range)] == ["Tek"]
+    with_half = set_prep.SetFilter(bpm_min=140, bpm_max=150, half_double=True)
+    assert [t.title for t in set_prep.filter_tracks(tracks, with_half)] == ["Tek", "Dub"]
+    assert [t.title for t in set_prep.filter_tracks(tracks, set_prep.SetFilter(bpm_max=130))] == ["Dub", "House"]
+    assert len(set_prep.filter_tracks(tracks, set_prep.SetFilter())) == 4  # no limit: a track without BPM stays
+
+    class Settings(dict):
+        def value(self, key, default=None):
+            return self.get(key, default)
+
+        def setValue(self, key, value):
+            self[key] = value
+
+    settings = Settings()
+    dialog = GenerateSetDialog(tracks, (), tolerance=6.0, settings=settings)
+    dialog.bpm_min_spin.setValue(140)
+    dialog.bpm_max_spin.setValue(150)
+    assert dialog.match_label.text() == "1 of 4 tracks match"
+    dialog.half_double_check.setChecked(True)
+    assert dialog.match_label.text() == "2 of 4 tracks match"
+    dialog.style_list.item(0).setCheckState(Qt.CheckState.Checked)
+    remembered_style = dialog.style_list.item(0).data(Qt.ItemDataRole.UserRole)
+    dialog.leave_out_edit.setText("remix")
+    dialog.generate()
+    dialog.close()
+    again = GenerateSetDialog(tracks, (), tolerance=6.0, settings=settings)
+    assert again.current_filter() == set_prep.SetFilter(frozenset({remembered_style}), "", "remix", 140, 150, True)
+    again.close()
+
+
 def test_a_stage_note_is_saved_in_the_index_and_reaches_the_stage(library):
     from djmidi.library.workspace import consolidate
     from djmidi.stage import stage_set_view

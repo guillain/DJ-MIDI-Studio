@@ -3247,6 +3247,34 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>Lässt Tracks weg, die eines dieser Wörter an denselben Stellen haben</translation>
     </message>
     <message>
+        <source>Any</source>
+        <translation>Alle</translation>
+    </message>
+    <message>
+        <source>The slowest BPM the set may use</source>
+        <translation>Das langsamste BPM, das das Set verwenden darf</translation>
+    </message>
+    <message>
+        <source>The fastest BPM the set may use</source>
+        <translation>Das schnellste BPM, das das Set verwenden darf</translation>
+    </message>
+    <message>
+        <source>Half or double time counts too</source>
+        <translation>Halbes oder doppeltes Tempo zählt auch</translation>
+    </message>
+    <message>
+        <source>A track at half or double a BPM of the range fits too: a dub at 72 in a set from 140 to 150</source>
+        <translation>Ein Track mit halbem oder doppeltem BPM des Bereichs passt auch: ein Dub mit 72 in einem Set von 140 bis 150</translation>
+    </message>
+    <message>
+        <source>BPM from</source>
+        <translation>BPM von</translation>
+    </message>
+    <message>
+        <source>to</source>
+        <translation>bis</translation>
+    </message>
+    <message>
         <source>Filters</source>
         <translation>Filter</translation>
     </message>
