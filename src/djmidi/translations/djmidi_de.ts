@@ -15385,6 +15385,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Zeilen</translation>
     </message>
     <message>
+        <source>Select its pads</source>
+        <translation>Seine Pads auswählen</translation>
+    </message>
+    <message>
+        <source>Selects every pad and button of this matrix: a colour, a press mode or a volume then goes to all of them</source>
+        <translation>Wählt alle Pads und Tasten dieser Matrix aus: Eine Farbe, ein Drückmodus oder eine Lautstärke gilt dann für alle</translation>
+    </message>
+    <message>
         <source>Draw your controller: add matrices of any size and place them, drag pads, buttons, knobs, faders, jog wheels and more onto them, then click a control to choose what it does on each deck and layer. Every change is saved.</source>
         <translation>Zeichnen Sie Ihren Controller: Fügen Sie Matrizen beliebiger Größe hinzu und platzieren Sie sie, ziehen Sie Pads, Tasten, Drehregler, Fader, Jogwheels und mehr darauf und klicken Sie dann auf ein Element, um seine Funktion pro Deck und Ebene zu wählen. Jede Änderung wird gespeichert.</translation>
     </message>
@@ -15399,6 +15407,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>{count} controls of the {controller} placed with the messages it sends. Now give each one its function.</source>
         <translation>{count} Bedienelemente des {controller} mit den Nachrichten platziert, die er sendet. Geben Sie nun jedem seine Funktion.</translation>
+    </message>
+    <message>
+        <source>{count} pads selected: colours, On press, volume and outputs go to all of them. Name and function: {name} only.</source>
+        <translation>{count} Pads ausgewählt: Farben, Beim Drücken, Lautstärke und Ausgänge gelten für alle. Name und Funktion: nur {name}.</translation>
     </message>
     <message>
         <source>Note {number} on channel {channel}</source>

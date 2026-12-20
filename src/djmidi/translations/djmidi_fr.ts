@@ -15385,6 +15385,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Lignes</translation>
     </message>
     <message>
+        <source>Select its pads</source>
+        <translation>Sélectionner ses pads</translation>
+    </message>
+    <message>
+        <source>Selects every pad and button of this matrix: a colour, a press mode or a volume then goes to all of them</source>
+        <translation>Sélectionne tous les pads et boutons de cette matrice : une couleur, un mode d&apos;appui ou un volume va alors à tous</translation>
+    </message>
+    <message>
         <source>Draw your controller: add matrices of any size and place them, drag pads, buttons, knobs, faders, jog wheels and more onto them, then click a control to choose what it does on each deck and layer. Every change is saved.</source>
         <translation>Dessinez votre contrôleur : ajoutez des matrices de la taille voulue et placez-les, glissez-y pads, boutons, potards, faders, jogs et plus encore, puis cliquez sur un contrôle pour choisir ce qu&apos;il fait sur chaque platine et chaque couche. Chaque modification est enregistrée.</translation>
     </message>
@@ -15399,6 +15407,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>{count} controls of the {controller} placed with the messages it sends. Now give each one its function.</source>
         <translation>{count} commandes du {controller} placées avec les messages qu&apos;il envoie. Donnez maintenant une fonction à chacune.</translation>
+    </message>
+    <message>
+        <source>{count} pads selected: colours, On press, volume and outputs go to all of them. Name and function: {name} only.</source>
+        <translation>{count} pads sélectionnés : couleurs, À l&apos;appui, volume et sorties vont à tous. Nom et fonction : {name} seulement.</translation>
     </message>
     <message>
         <source>Note {number} on channel {channel}</source>
