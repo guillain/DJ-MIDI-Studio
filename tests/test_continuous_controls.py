@@ -65,3 +65,18 @@ def test_a_deck_2_mixer_knob_takes_its_own_marker_not_a_right_side_one():
     trim = next(f for f in extra_controls("DDJ-FLX4") if f.name == "TRIM · Deck 2")
     marker = CONTROL_GEOMETRY["DDJ-FLX4"]["TRIM · Deck 2"]
     assert photo_box("DDJ-FLX4")(trim) == (marker.x, marker.y, marker.w, marker.h)
+
+
+def test_the_ddj_s1_knobs_come_from_its_capture_and_sit_on_its_photo():
+    import json
+    from pathlib import Path
+
+    from djmidi.gui.surface_designer import photo_box
+
+    capture = json.loads(Path("data/controllers/ddj_s1.json").read_text())
+    recorded = {(int(e["channel"]), int(e["data1"])) for e in capture["recorded_events"] if e["event_type"] == "Control Change"}
+    assert set(continuous_controls.table("DDJ-S1")) <= recorded  # nothing the unit wasn't heard sending
+    kinds = {f.name: f.kind for f in extra_controls("DDJ-S1")}
+    assert kinds["NEEDLE SEARCH"] == "strip" and kinds["EQ LOW · Deck 2"] == "knob" and kinds["CROSSFADER"] == "crossfader"
+    box = photo_box("DDJ-S1")
+    assert all(box(f) is not None for f in extra_controls("DDJ-S1"))

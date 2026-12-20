@@ -64,7 +64,7 @@ def _continuous_kind(name: str) -> str:
         return "fader"
     if upper.startswith("ENCODER"):
         return "encoder"
-    return "strip" if "STRIP" in upper else "knob"
+    return "strip" if "STRIP" in upper or "NEEDLE SEARCH" in upper else "knob"
 
 
 def extra_controls(controller: str) -> list[Feature]:
