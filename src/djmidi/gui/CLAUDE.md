@@ -28,6 +28,7 @@ overrides.
   By Channel / By Deck / By Controller) · Music. It keeps a flat page API (`_tab_indexes[key]`,
   `setCurrentIndex`, `currentChanged(int)`, `tabText`) over the nested tabs; levels are styled by object name
   (`navTop` / `navSub` / `navPills`, theme.py). Tool docks: Live Monitor, MIDI Routing, MIDI Clock, Metronome, plus any
+  `NavTabs.crumb` = the "you are here" line above the top tabs (`breadcrumb()`: the path titles + the page's tab tooltip; always takes its height, so tabs never jump).
   number of Controller Emulator docks (`Tools → New Controller Emulator…`; only the set of open controllers
   survives a restart).
 - Editing goes through `edit_panel.py` + `commands.py` (`QUndoStack`); the Music Library has its own undo stack.
