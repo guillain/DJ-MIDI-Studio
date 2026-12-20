@@ -106,6 +106,12 @@ Click a control: the **Selected control** panel shows its settings.
   - a light whose colours have no name yet lights in its usual colour, and
     **Find its colours…** opens the colour chart;
   - a control with no light recorded says **Shown in the app only**.
+- **Several pads at once**: ⌘-click or Shift-click pads to add them to the
+  selection (again to take one out), or select a matrix and click **Select its
+  pads**. A colour at rest, a colour when pressed, **On press**, the volume,
+  **Plays on** and **No sound** then go to every selected pad (the line at the
+  top of the settings says how many); a changed press mode keeps each pad's own
+  volume. Name and function stay per control. Delete removes them all.
 - **Colour when pressed** is the colour the pad shows while you press it on
   your controller (**Unchanged**: a press keeps its colour at rest). Picking
   one shows it on the real pad for a moment. **On press** says how long it
@@ -150,8 +156,16 @@ itself, on the sound card you choose: nothing is sent to your DJ software.
 - It plays whenever the app is open, the Designer on screen or not, as long as
   the controller's presses reach the app (the Live Monitor listens to your
   controller).
-- In **⚙ Preferences → Pad sounds**, **Play on** chooses the sound card
+- In **⚙ Preferences → Sound**, **Play on** chooses the sound card
   (headphones, a mixer channel, speakers; by default the computer's output), and
+  **Outputs** its pair of outputs: on a DJ mixer or an all-in-one (an XDJ-XZ has
+  12 outputs) each pair goes to one of its channels, so you choose which channel
+  the pads play on; set that channel's input to USB. Outputs 1-2 play on the
+  XDJ-XZ's channel 1.
+- **Plays on** (in a pad's settings, when the sound card has more than two
+  outputs) sends that pad to its own outputs, so one pad plays on a mixer's
+  channel 1 and another on channel 2; **As in Preferences** follows the outputs
+  chosen in the Sound tab.
   **Test the sound** plays a beep there, and **Measure the delay** says in
   milliseconds what the app adds between a press and the sound (great under
   20 ms, fine up to 40; a sound card of an audio interface does best). While a

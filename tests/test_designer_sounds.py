@@ -1,9 +1,10 @@
 """Sound files on the Designer's pads: drop, settings, undo, not on faders."""
 from __future__ import annotations
 
-from PySide6.QtCore import QMimeData, QUrl
+from PySide6.QtCore import QMimeData, Qt, QUrl
 
 from djmidi import sampler
+from djmidi.atelier import surface as model
 from djmidi.gui.surface_designer import SurfaceCanvas, SurfaceDesigner
 
 
@@ -112,3 +113,80 @@ def test_a_pad_with_a_sound_has_nothing_clipped_in_the_settings_column(tmp_path)
         if field.isVisibleTo(designer):
             assert field.width() >= field.minimumSizeHint().width(), field
             assert field.x() + field.width() <= designer.settings_box.width(), field
+
+
+def test_a_pad_chooses_the_outputs_it_plays_on_when_the_card_has_several(tmp_path):
+    """2026-12-20: on the XDJ-XZ (12 outputs), one pad on channel 1, another on channel 2."""
+    designer = _canvas()
+    canvas = designer.canvas
+    pad = canvas.add("pad", (canvas.surface.panels[0].id, 0, 0))
+    canvas.drop_sound(str(tmp_path / "a.wav"), (pad.panel, 0, 0))
+    assert not designer.sound_outputs.isVisibleTo(designer)  # a stereo card: nothing to choose
+    designer.output_channels = lambda: 12
+    canvas.select(None)
+    canvas.select(pad)
+    combo = designer.sound_outputs
+    assert combo.isVisibleTo(designer) and combo.count() == 7 and combo.currentData() is None
+    combo.setCurrentIndex(combo.findData(2))
+    designer._set_sound_outputs()
+    assert pad.sound.outputs == 2
+    designer.sound_mode.setCurrentIndex(designer.sound_mode.findData(sampler.LOOP))
+    designer._set_sound_options()
+    assert pad.sound.outputs == 2 and pad.sound.mode == sampler.LOOP  # kept when the mode changes
+    canvas.drop_sound(str(tmp_path / "b.wav"), (pad.panel, 0, 0))
+    assert pad.sound.outputs == 2  # and when the file changes
+    designer.output_channels = lambda: 2  # back on a stereo card: still shown, so it can be put back
+    canvas.select(None)
+    canvas.select(pad)
+    assert combo.isVisibleTo(designer) and combo.currentData() == 2
+
+
+def test_several_pads_selected_get_a_colour_a_press_mode_and_outputs_together(tmp_path):
+    """2026-12-20: edit a grid of pads at once (⌘/Shift-click, or Select its pads on the matrix)."""
+    from PySide6.QtCore import QPointF
+    from PySide6.QtGui import QMouseEvent
+
+    designer = _canvas()
+    canvas = designer.canvas
+    panel = canvas.surface.panels[0].id
+    pads = [canvas.add("pad", (panel, column, 0)) for column in range(3)]
+    knob = canvas.add("knob", (panel, 3, 0))
+    canvas.drop_sound(str(tmp_path / "a.wav"), (panel, 0, 0))
+    canvas.drop_sound(str(tmp_path / "b.wav"), (panel, 1, 0))
+    pads[1].sound = sampler.PadSound(pads[1].sound.path, sampler.ONE_SHOT, 30)
+    canvas.select(pads[0])
+
+    def click(control, modifiers):
+        point = canvas.control_rect(control).center() * canvas.zoom
+        event = QMouseEvent(
+            QMouseEvent.Type.MouseButtonPress, QPointF(point), QPointF(point),
+            Qt.MouseButton.LeftButton, Qt.MouseButton.LeftButton, modifiers,
+        )
+        canvas.mousePressEvent(event)
+        canvas.mouseReleaseEvent(event)
+
+    click(pads[1], Qt.KeyboardModifier.ShiftModifier)
+    click(pads[2], Qt.KeyboardModifier.ControlModifier)
+    assert canvas.group == pads and designer.group_label.isVisibleTo(designer)
+    designer._set_colour(model.COLOURS[0])
+    assert all(p.colour == model.COLOURS[0] for p in pads)
+    designer.choose_pressed_colour("#ffffff")
+    assert all(p.pressed_colour == "#ffffff" for p in pads)
+    designer.sound_mode.setCurrentIndex(designer.sound_mode.findData(sampler.LOOP))
+    designer._set_sound_options()
+    assert all(p.mode == sampler.LOOP for p in pads)
+    assert pads[1].sound.volume == 30  # the mode changed, not the volumes
+    designer.output_channels = lambda: 12
+    designer.sound_outputs.clear()
+    designer.sound_outputs.addItem("3-4", 2)
+    designer._set_sound_outputs()
+    assert pads[0].sound.outputs == pads[1].sound.outputs == 2
+    click(pads[2], Qt.KeyboardModifier.ShiftModifier)  # out again
+    assert canvas.group == pads[:2]
+    canvas.select(pads[0])  # a plain click: one pad again
+    assert canvas.group == [pads[0]] and not designer.group_label.isVisibleTo(designer)
+    canvas.select_panel(canvas.surface.panel(panel))
+    designer.select_matrix_pads()
+    assert canvas.group == pads and knob not in canvas.group  # its pads and buttons, not its knobs
+    designer._remove_sound()
+    assert all(p.sound is None for p in pads)

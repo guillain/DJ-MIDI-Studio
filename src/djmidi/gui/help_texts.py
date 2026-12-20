@@ -627,7 +627,7 @@ SURFACE_DESIGNER: HelpEntry = (
         "file yet). For a SHIFT layer, give one button the function Modifier 1: it becomes SHIFT.</li>"
         "<li><b>Cheat sheet</b>: a printable page of the surface, each control with its function per deck.</li>"
         "<li>Drop a sound file (WAV, MP3, FLAC…) on a pad: the app plays it when you press that pad on your controller, "
-        "on the sound card chosen in ⚙ Preferences → Pad sounds. <b>Sound</b> shows the file; <b>On press</b> "
+        "on the sound card (and its outputs: a mixer channel) chosen in ⚙ Preferences → Sound. <b>Sound</b> shows the file; <b>On press</b> "
         "plays it once, until pressed again (in a loop) or while held.</li>"
         "<li>The functions are the Serato functions found in real mapping files. A colour lights the real pad (and every open emulator of it) when the surface is a controller whose colours "
         "you named in the Studio: pick it by name, or click <b>Find its colours…</b> first.</li></ul>"
