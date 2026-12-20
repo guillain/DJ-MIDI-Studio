@@ -190,3 +190,64 @@ def test_several_pads_selected_get_a_colour_a_press_mode_and_outputs_together(tm
     assert canvas.group == pads and knob not in canvas.group  # its pads and buttons, not its knobs
     designer._remove_sound()
     assert all(p.sound is None for p in pads)
+
+
+def test_several_sound_files_dropped_on_a_matrix_go_one_per_pad_along_its_rows(tmp_path):
+    """2026-12-20: fill a grid of pads with a folder of samples in one drop."""
+    designer = _canvas()
+    canvas = designer.canvas
+    panel = canvas.surface.add_panel(3, 2)
+    canvas.place_below(panel)
+    knob = canvas.add("knob", (panel.id, 1, 0))
+    existing = canvas.add("pad", (panel.id, 2, 0))
+    existing.pressed_colour, existing.press_mode = "#ff3b5c", sampler.HOLD
+    mime = QMimeData()
+    names = ["d.wav", "B.wav", "a.wav", "c.aiff", "notes.txt", "e.wav", "f.wav"]
+    mime.setUrls([QUrl.fromLocalFile(str(tmp_path / name)) for name in names])
+    files = SurfaceCanvas.audio_files_of(mime)
+    assert [f.rsplit("/", 1)[1] for f in files] == ["a.wav", "B.wav", "c.aiff", "d.wav", "e.wav", "f.wav"]
+    filled = canvas.drop_sounds(files, (panel.id, 0, 0))
+    # 5 places (the knob is skipped), the 6th file is left out
+    assert [(c.column, c.row) for c in filled] == [(0, 0), (2, 0), (0, 1), (1, 1), (2, 1)]
+    assert [c.sound.name for c in filled] == ["a", "B", "c", "d", "e"]
+    assert knob.sound is None and existing.sound.mode == sampler.HOLD  # its press mode kept
+    assert canvas.group == filled  # selected together: ready for a colour or a mode
+
+
+def test_a_rectangle_or_cmd_a_selects_several_pads():
+    from PySide6.QtCore import QPointF
+    from PySide6.QtGui import QKeyEvent, QKeySequence, QMouseEvent
+
+    designer = _canvas()
+    canvas = designer.canvas
+    matrix = canvas.surface.add_panel(6, 4)
+    canvas.place_below(matrix)
+    panel = matrix.id
+    pads = [canvas.add("pad", (panel, column, 0)) for column in range(3)]
+    canvas.add("pad", (panel, 0, 3))  # far below: not in the rectangle
+
+    def mouse(kind, point):
+        scaled = QPointF(point) * canvas.zoom
+        return QMouseEvent(kind, scaled, scaled, Qt.MouseButton.LeftButton, Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
+
+    free = canvas.cell_rect(5, 0, panel).center()  # a free cell on the right
+    corner = canvas.control_rect(pads[0]).center()
+    canvas.mousePressEvent(mouse(QMouseEvent.Type.MouseButtonPress, free))
+    canvas.mouseMoveEvent(mouse(QMouseEvent.Type.MouseMove, corner))
+    canvas.mouseReleaseEvent(mouse(QMouseEvent.Type.MouseButtonRelease, corner))
+    assert canvas.group == pads
+    canvas.select(pads[0])
+    key = QKeyEvent(QKeyEvent.Type.KeyPress, Qt.Key.Key_A, Qt.KeyboardModifier.ControlModifier, "a")
+    assert key.matches(QKeySequence.StandardKey.SelectAll)
+    canvas.keyPressEvent(key)
+    assert len(canvas.group) == 4  # the whole matrix
+
+
+def test_a_matrix_gets_its_sounds_from_its_button_and_says_what_was_left(tmp_path):
+    designer = _canvas()
+    canvas = designer.canvas
+    panel = canvas.surface.add_panel(2, 1)
+    canvas.place_below(panel)
+    filled = designer.put_sounds_on_matrix([str(tmp_path / f"{n}.wav") for n in "abc"], panel)
+    assert [c.sound.name for c in filled] == ["a", "b"]
+    assert "2 sound(s)" in designer.touch_label.text() and "1 left out" in designer.touch_label.text()
