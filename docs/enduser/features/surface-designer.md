@@ -51,9 +51,11 @@ warns you when two controls would send the same one.
   message it sends, one matrix per section and deck, each laid out with the
   rows and columns of the real unit (measured on its photo), top to bottom as
   on the unit (plain layer, first pad mode, decks 1 and 2), with its SHIFT
-  button, its jogs and the faders and knobs its official MIDI list gives (XDJ-XZ
-  mixer and tempo, DDJ-XP2 touch strips and browse knob). A control the photo
-  doesn't place yet goes in a row under its matrix. No function is set: give
+  button, its jogs and the faders and knobs its official MIDI list gives (the
+  mixer, tempo and effect knobs of the XDJ-XZ, DDJ-FLX4, DDJ-REV1, DDJ-800,
+  DDJ-1000, DDJ-FLX10 and DDJ-REV5; the DDJ-XP2's touch strips and browse
+  knob; the CMD LC-1's eight encoders, from a real unit). A control the photo
+  doesn't place yet goes in a row under its matrix, or in a matrix of its own. No function is set: give
   each control its function, then **Export for Serato…**.
 - **Add a matrix** adds another grid of cells (4×2, 4×4, 8×2, 2×2, 1×4,
   8×1, or **Custom size…** up to 16×16), or a **filled matrix** (a deck,
