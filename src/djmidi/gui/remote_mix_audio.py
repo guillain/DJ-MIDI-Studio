@@ -123,11 +123,14 @@ class QtAudioBackend:
     def outputs(self) -> list[str]:
         return [] if self.unavailable else [d.description() for d in self._devices("out")]
 
-    def _device(self, kind: str, name: str):
+    def _device(self, kind: str, name: str, *, any_format: bool = False):
         if kind == "out" and not name:  # "" = the computer's default output (pad sounds)
             from PySide6.QtMultimedia import QMediaDevices
 
             return QMediaDevices.defaultAudioOutput()
+        for device in self._devices(kind):
+            if device.description() == name and any_format:
+                return device
         for device in self._devices(kind):
             if device.description() == name:
                 if not device.isFormatSupported(self._format):
@@ -144,15 +147,40 @@ class QtAudioBackend:
             raise AudioDeviceError(f"{name}: could not start")
         return _QtInput(source, io)
 
-    def open_output(self, name: str) -> AudioOutput:
-        from PySide6.QtMultimedia import QAudioSink
+    def output_channels(self, name: str) -> int:
+        """How many output channels the device has (a DJ mixer's sound card: several stereo pairs)."""
+        if self.unavailable:
+            return 0
+        try:
+            return max(int(self._device("out", name, any_format=True).maximumChannelCount()), 0)
+        except AudioDeviceError:
+            return 0
 
-        sink = QAudioSink(self._device("out", name), self._format)
-        sink.setBufferSize(OUTPUT_BUFFER_FRAMES * audio.CHANNELS * 2)
+    def open_output(self, name: str, first_channel: int = 0) -> AudioOutput:
+        """The device, stereo on its outputs `first_channel`+1 and +2 (0 = the first pair)."""
+        from PySide6.QtMultimedia import QAudioFormat, QAudioSink
+
+        if not first_channel:
+            sink = QAudioSink(self._device("out", name), self._format)
+            channels = audio.CHANNELS
+        else:
+            device = self._device("out", name, any_format=True)
+            wanted = first_channel + audio.CHANNELS
+            if wanted > device.maximumChannelCount():
+                raise AudioDeviceError(f"{name}: no outputs {first_channel + 1}-{wanted}")
+            fmt = QAudioFormat(self._format)
+            for channels in (wanted, device.maximumChannelCount()):  # some cards only open with all their channels
+                fmt.setChannelCount(channels)
+                if device.isFormatSupported(fmt):
+                    break
+            else:
+                raise AudioDeviceError(f"{name}: outputs {first_channel + 1}-{wanted} not supported at 48 kHz")
+            sink = QAudioSink(device, fmt)
+        sink.setBufferSize(OUTPUT_BUFFER_FRAMES * channels * 2)
         io = sink.start()
         if io is None:
             raise AudioDeviceError(f"{name}: could not start")
-        return _QtOutput(sink, io)
+        return _QtOutput(sink, io, channels, first_channel)
 
 
 class _QtInput:
@@ -172,16 +200,22 @@ class _QtInput:
 
 
 class _QtOutput:
-    def __init__(self, sink, io) -> None:
+    def __init__(self, sink, io, channels: int = audio.CHANNELS, first_channel: int = 0) -> None:
         self._sink, self._io = sink, io
+        self._channels, self._first = channels, first_channel
+        self._frame_bytes = channels * 2
 
     def free_frames(self) -> int:
-        return self._sink.bytesFree() // 4
+        return self._sink.bytesFree() // self._frame_bytes
 
     def queued_frames(self) -> int:
-        return (self._sink.bufferSize() - self._sink.bytesFree()) // 4
+        return (self._sink.bufferSize() - self._sink.bytesFree()) // self._frame_bytes
 
     def write(self, samples: np.ndarray) -> None:
+        if self._channels != samples.shape[1] or self._first:
+            wide = np.zeros((len(samples), self._channels), dtype=np.float32)  # silence on the other outputs
+            wide[:, self._first : self._first + samples.shape[1]] = samples
+            samples = wide
         self._io.write((np.clip(samples, -1.0, 1.0) * 32767.0).astype("<i2").tobytes())
 
     def consumed(self) -> bool:

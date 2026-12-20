@@ -516,7 +516,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         from djmidi.gui.sampler_output import SamplerOutput
 
         self.sampler_output = SamplerOutput(parent=self)
-        self.sampler_output.set_device(self.preferences.sampler_output)
+        self.sampler_output.set_device(self.preferences.sampler_output, self.preferences.sampler_first_channel)
         self._pad_sound_map = None  # read again from the surfaces when they change
         self._lit_sound_pads = {}  # feature id -> Feature of the pads lit for their sound
         self._pad_light_timer = QTimer(self)
@@ -2105,7 +2105,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             if application is not None:
                 apply_theme(application, self.preferences.theme)
             self._apply_plugin_preferences()
-            self.sampler_output.set_device(self.preferences.sampler_output)
+            self.sampler_output.set_device(self.preferences.sampler_output, self.preferences.sampler_first_channel)
             self.apply_expert_mode()
             self._on_controller_applied(self.introduction_view._controller_combo.currentText())
             self.midi_routing_view.set_routing_enabled(self.preferences.routing_enabled)

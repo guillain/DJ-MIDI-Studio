@@ -213,7 +213,7 @@ def test_preferences_dialog_saves_language_and_keeps_tab_keys():
         dialog._language.setCurrentIndex(dialog._language.findData("fr"))
         assert dialog._language.currentText() == "Français"
         keys = [dialog.tabs.tabBar().tabData(index) for index in range(dialog.tabs.count())]
-        assert keys == ["General", "Plugins", "Controller sync"]
+        assert keys == ["General", "Sound", "Plugins", "Controller sync"]
         dialog._save()
         assert preferences.language == "fr"
     finally:

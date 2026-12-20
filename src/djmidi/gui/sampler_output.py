@@ -31,6 +31,7 @@ class SamplerOutput(QObject):
         super().__init__(parent)
         self.sampler = Sampler()
         self.device = ""  # "" = the computer's default output
+        self.first_channel = 0  # its outputs first_channel+1 and +2: a DJ mixer's channel (0 = outputs 1-2)
         self._backend_factory = backend_factory
         self._backend = None
         self._output = None
@@ -54,10 +55,18 @@ class SamplerOutput(QObject):
         except Exception:  # noqa: BLE001 - no sound system: an empty list says so
             return []
 
-    def set_device(self, name: str) -> None:
-        if name != self.device:
-            self.device = name
+    def set_device(self, name: str, first_channel: int = 0) -> None:
+        if (name, first_channel) != (self.device, self.first_channel):
+            self.device, self.first_channel = name, first_channel
             self._close()
+
+    def output_channels(self, name: str) -> int:
+        """How many outputs the device has (2 when the sound system can't tell)."""
+        count = getattr(self.backend(), "output_channels", None)
+        try:
+            return int(count(name)) if count is not None else 2
+        except Exception:  # noqa: BLE001 - a device that went away: one stereo pair
+            return 2
 
     def _open(self) -> str | None:
         """Open the chosen output; ``None`` when it works, else why not (a sentence)."""
@@ -68,7 +77,10 @@ class SamplerOutput(QObject):
         if unavailable:
             return QCoreApplication.translate("SamplerOutput", "This computer has no sound output for the app.")
         try:
-            self._output = backend.open_output(self.device)
+            if self.first_channel:
+                self._output = backend.open_output(self.device, first_channel=self.first_channel)
+            else:
+                self._output = backend.open_output(self.device)
         except Exception as error:  # noqa: BLE001 - shown, not raised
             _LOGGER.warning("Pad sounds: cannot open %r: %s", self.device or "default output", error)
             return str(error)
