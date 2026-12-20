@@ -1351,7 +1351,13 @@ class SurfaceDesigner(QWidget):
                 self.colour_row, self.colour_note, self.pressed_row, self.sound_row, self.sound_mode,
                 self.sound_volume, self.sound_outputs, self.try_button, self.knob_job, self.knob_pad,
             )
-            self._columns[1 if light_and_sound else 0][1].addRow(title, field)
+            form = self._columns[1 if light_and_sound else 0][1]
+            if label:
+                form.addRow(title, field)
+            else:  # a button alone takes the whole column, not only the fields' part (nothing clipped)
+                title.setParent(form.parentWidget())
+                title.hide()
+                form.addRow(field)
             self._fields.append((title, field))
         for row in (self.size_row, self.colour_row, self.app_swatches, self.named_colours, self.pressed_row, self.sound_row):
             _see_through(row)  # a plain container: the box's colour, not the window's (dark theme)
@@ -1957,7 +1963,7 @@ class SurfaceDesigner(QWidget):
                     visible = visible and simple_mode.is_expert()
                 elif field is self.midi_summary:
                     visible = visible and not simple_mode.is_expert()
-                title.setVisible(visible)
+                title.setVisible(visible and bool(title.text()))
                 field.setVisible(visible)
             self._show_columns()
             if control is None:
@@ -2620,6 +2626,7 @@ __all__ = ["FullScreenBoard", "SurfaceCanvas", "SurfaceDesigner"]
 # Template controls whose marker carries another name: the touch strips are the FX LEVEL strips, the
 # browse knob's turn and push are the Rotary Selector.
 _TEMPLATE_PLACES: dict[str, dict[str, str]] = {
+    "DDJ-REV1": {"LEVEL/DEPTH (ch 5)": "LEVEL/DEPTH", "LEVEL/DEPTH (ch 6)": "LEVEL/DEPTH"},  # one knob, FX 1 and FX 2
     "DDJ-XP2": {
         "TOUCH STRIP (ch 5)": "FX LEVEL",
         "TOUCH STRIP (ch 6)": "Slide FX 2",
@@ -2669,7 +2676,8 @@ def photo_box(controller: str):
             return (found.x, found.y, found.w, found.h) if found is not None else None
         label = _shared_place(controller, feature.name) or resolve_geometry_label(controller, feature.name) or feature.name
         hit = SimpleNamespace(name=feature.name, channels=(str(feature.input.channel),))
-        if is_definitively_right_side(controller, feature.section, hit) and not label.endswith(RIGHT_SUFFIX):
+        own_deck = " · Deck " in label  # "EQ HI · Deck 2" already names its marker
+        if not own_deck and is_definitively_right_side(controller, feature.section, hit) and not label.endswith(RIGHT_SUFFIX):
             label = f"{label}{RIGHT_SUFFIX}"
         found = markers.get(label) or by_case.get(label.upper())
         return (found.x, found.y, found.w, found.h) if found is not None else None

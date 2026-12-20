@@ -44,3 +44,24 @@ def test_the_designer_gets_the_mixer_knobs_of_decks_1_and_2():
     assert kinds["EQ HI · Deck 1"] == "knob" and kinds["CH FADER · Deck 2"] == "fader"
     assert kinds["CROSSFADER"] == "crossfader" and kinds["CROSSFADER CURVE"] == "knob"
     assert "EQ HI · Deck 3" not in kinds
+
+
+FRONT_PANEL = {"MIC 1 LEVEL", "MIC 2 LEVEL", "CROSSFADER CURVE", "HEADPHONES MIX", "HEADPHONES LEVEL", "MIC EQ HI", "MIC EQ LOW"}
+
+
+@pytest.mark.parametrize("controller", PIONEER)
+def test_every_pioneer_knob_has_its_place_on_the_photo(controller):
+    from djmidi.gui.surface_designer import photo_box
+
+    box = photo_box(controller)
+    unplaced = {f.name for f in extra_controls(controller) if f.kind != "jog" and box(f) is None}
+    assert unplaced == (FRONT_PANEL if controller == "DDJ-REV5" else set())  # the REV5's are on its front panel
+
+
+def test_a_deck_2_mixer_knob_takes_its_own_marker_not_a_right_side_one():
+    from djmidi.gui.geometry import CONTROL_GEOMETRY
+    from djmidi.gui.surface_designer import photo_box
+
+    trim = next(f for f in extra_controls("DDJ-FLX4") if f.name == "TRIM · Deck 2")
+    marker = CONTROL_GEOMETRY["DDJ-FLX4"]["TRIM · Deck 2"]
+    assert photo_box("DDJ-FLX4")(trim) == (marker.x, marker.y, marker.w, marker.h)

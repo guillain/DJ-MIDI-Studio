@@ -6,6 +6,13 @@ from djmidi.gui.geometry import (
 )
 
 
+def _without_knobs(controller: str) -> set[str]:
+    """The controller's markers less its knobs and faders (`continuous_controls`, pinned in test_continuous_controls)."""
+    from djmidi import continuous_controls
+
+    knobs = {name for _section, name in continuous_controls.table(controller).values()}
+    return {label for label in CONTROL_GEOMETRY[controller] if label.removesuffix(" (R)") not in knobs}
+
 def test_control_geometry_fractions_are_within_the_unit_square():
     for controller, entries in CONTROL_GEOMETRY.items():
         for label, geom in entries.items():
@@ -312,7 +319,7 @@ def test_ddj_rev1_geometry_covers_every_catalog_entry():
         "2X",
         "SYNC",
     }
-    assert set(CONTROL_GEOMETRY["DDJ-REV1"]) == (
+    assert _without_knobs("DDJ-REV1") == (
         non_pad
         | {f"{name} (R)" for name in non_pad}
         | {f"Pad {n}" for n in range(1, 9)}
@@ -483,7 +490,7 @@ def test_ddj_1000_geometry_covers_every_catalog_entry():
         "SLIP",
         "SLIP REVERSE",
     }
-    assert set(CONTROL_GEOMETRY["DDJ-1000"]) == (
+    assert _without_knobs("DDJ-1000") == (
         non_pad
         | {f"{name} (R)" for name in non_pad}
         | {f"Pad {n}" for n in range(1, 9)}
@@ -618,7 +625,7 @@ def test_ddj_flx10_geometry_covers_every_catalog_entry():
         "4 BEAT JUMP >",
         "SHIFT",
     }
-    assert set(CONTROL_GEOMETRY["DDJ-FLX10"]) == (
+    assert _without_knobs("DDJ-FLX10") == (
         non_pad
         | {f"{name} (R)" for name in non_pad}
         | {f"Pad {n}" for n in range(1, 9)}
@@ -847,7 +854,7 @@ def test_ddj_flx4_and_ddj_800_geometry_covers_every_catalog_entry_on_both_decks(
         for pad in range(1, 9):
             assert f"Pad {pad}" in geometry and f"Pad {pad} (R)" in geometry
         # Every label is a catalog name, a pad, or a display-only jog.
-        for label in geometry:
+        for label in _without_knobs(controller):
             base = label.removesuffix(" (R)")
             assert base in names or base.startswith("Pad ") or base == "Jog wheel", (controller, label)
 
@@ -900,7 +907,7 @@ def test_ddj_rev5_geometry_covers_every_catalog_entry_on_both_decks():
     single = {"FX1-1", "FX1-2", "FX1-3", "FX2-1", "FX2-2", "FX2-3", "BEAT <", "BEAT >", "SHIFT"}
     load = {f"LOAD DECK {n}" for n in range(1, 5)}
     per_deck = names - single - load - {"CROSSFADER REVERSE"}
-    assert set(geometry) == (
+    assert _without_knobs("DDJ-REV5") == (
         single
         | per_deck
         | {f"{name} (R)" for name in per_deck}
