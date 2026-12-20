@@ -2,7 +2,8 @@
 
 The catalog only holds discrete press/toggle controls. Set analysis still wants
 to say "EQ LOW · Deck 1" rather than "CC 4 · ch 5", so this table names the
-continuous controls, transcribed only from official documents:
+continuous controls, transcribed only from official documents or, for a
+controller without one, from real captures:
 
 - XDJ-XZ: Pioneer's MIDI Message List (controllers/hardware/pioneer/XDJ-XZ/
   xdj-xz-midi-message-list-e3.pdf), sections "2, EFFECT" and "3, MIXER"
@@ -11,6 +12,12 @@ continuous controls, transcribed only from official documents:
 - DDJ-XP2: Pioneer's MIDI Message List (controllers/hardware/pioneer/DDJ-XP2/
   ddj-xp2-midi-message-list-e1.pdf): TOUCH STRIP slide (channels 5/6, CC 2-4
   MSB / 34-36 LSB) and the BROWSE knob (channel 7, CC 64).
+
+- Behringer CMD LC-1 (no official MIDI list): its 8 encoders, CC 16-23 on
+  channel 8 (the unit's factory channel), as captured from the maintainer's
+  unit (catalog/behringer_cmd_lc_1.py, the live sets in Logs: values 65 / 63,
+  one step right / left, relative) and bound the same in their real Traktor
+  4.4.1 settings (data/traktor/traktor-settings-4.4.1.tsi.zip).
 
 Rows the document leaves ambiguous (the deck CC 28 printed between LOAD and
 NEEDLE POSITION) are not named.
@@ -58,7 +65,13 @@ for _channel in (5, 6):
         _DDJ_XP2[(_channel, _msb)] = ("EFFECT", "TOUCH STRIP")
         _DDJ_XP2[(_channel, _msb + 32)] = ("EFFECT", "TOUCH STRIP (fine)")
 
-_TABLES: dict[str, dict[tuple[int, int], tuple[str, str]]] = {"XDJ-XZ": _XDJ_XZ, "DDJ-XP2": _DDJ_XP2}
+_CMD_LC_1: dict[tuple[int, int], tuple[str, str]] = {(8, 16 + i): ("ENCODER", f"Encoder {i + 1}") for i in range(8)}
+
+_TABLES: dict[str, dict[tuple[int, int], tuple[str, str]]] = {
+    "XDJ-XZ": _XDJ_XZ,
+    "DDJ-XP2": _DDJ_XP2,
+    "Behringer CMD LC-1": _CMD_LC_1,
+}
 
 
 def continuous_name(controller: str | None, channel: int, number: int) -> tuple[str, str] | None:

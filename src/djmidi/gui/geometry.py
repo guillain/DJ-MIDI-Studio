@@ -1007,6 +1007,16 @@ CONTROL_GEOMETRY: dict[str, dict[str, ControlGeometry]] = {
         # component of saturated pixels (exact pixel bounds), 13 rows of 4.
         # Labels are the catalog names. Amber: the numbered and MUTE/SOLO/
         # RECORD buttons; pink: the 8x4 clip grid, like every pad grid.
+        # The 8 encoders (continuous_controls, captured): their knob tops are transparent in the photo,
+        # each outline the bounding box of an alpha-0 component (2026-12-20).
+        "Encoder 1": ControlGeometry(0.1660, 0.0926, 0.0835, 0.0415, "circle", "#8a8f99"),
+        "Encoder 2": ControlGeometry(0.3675, 0.0926, 0.0820, 0.0415, "circle", "#8a8f99"),
+        "Encoder 3": ControlGeometry(0.5670, 0.0921, 0.0825, 0.0422, "circle", "#8a8f99"),
+        "Encoder 4": ControlGeometry(0.7670, 0.0926, 0.0830, 0.0415, "circle", "#8a8f99"),
+        "Encoder 5": ControlGeometry(0.1665, 0.1877, 0.0835, 0.0415, "circle", "#8a8f99"),
+        "Encoder 6": ControlGeometry(0.3660, 0.1880, 0.0840, 0.0417, "circle", "#8a8f99"),
+        "Encoder 7": ControlGeometry(0.5675, 0.1877, 0.0825, 0.0417, "circle", "#8a8f99"),
+        "Encoder 8": ControlGeometry(0.7660, 0.1882, 0.0835, 0.0412, "circle", "#8a8f99"),
         "Button 1": ControlGeometry(0.1420, 0.2754, 0.1345, 0.0340, "rect", "#e0954a"),
         "Button 2": ControlGeometry(0.3415, 0.2754, 0.1340, 0.0340, "rect", "#e0954a"),
         "Button 3": ControlGeometry(0.5420, 0.2754, 0.1340, 0.0340, "rect", "#e0954a"),

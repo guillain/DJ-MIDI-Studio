@@ -23,7 +23,7 @@ from djmidi.atelier.features import CC, Feature, FeatureInput, features_for
 from djmidi.i18n import QT_TRANSLATE_NOOP, Translate, untranslated
 
 _TYPES = {CC: model.CC}
-_KINDS = {"pad": "pad", "knob": "knob", "fader": "fader", "jog": "jog", "crossfader": "crossfader", "strip": "strip"}
+_KINDS = {"pad": "pad", "knob": "knob", "encoder": "encoder", "fader": "fader", "jog": "jog", "crossfader": "crossfader", "strip": "strip"}
 ROW_COLUMNS = 8  # buttons per row of a section's matrix
 DECK_NAME = QT_TRANSLATE_NOOP("SurfaceFromCatalog", "{section} · Deck {deck}")
 
@@ -60,6 +60,8 @@ def _continuous_kind(name: str) -> str:
         return "crossfader"
     if "FADER" in upper or upper.startswith("TEMPO"):
         return "fader"
+    if upper.startswith("ENCODER"):
+        return "encoder"
     return "strip" if "STRIP" in upper else "knob"
 
 
@@ -194,4 +196,52 @@ def surface_from_controller(
     return surface
 
 
-__all__ = ["DECK_NAME", "catalog_controls", "extra_controls", "real_cells", "short_name", "surface_from_controller"]
+def missing_controls(
+    surface: model.Surface,
+    translate: Translate = untranslated,
+    positions: Callable[[Feature], Box | None] = lambda _feature: None,
+) -> model.Surface | None:
+    """What a surface made from the catalog lacks of what the catalog and documents give today (its
+    controller's encoders added since, say): a surface holding only those matrices, else None."""
+    if not surface.controller or surface.controller not in catalog.CONTROLLER_NAMES:
+        return None
+    have = {control.message() for control in surface.controls}
+    full = surface_from_controller(surface.controller, surface.name, translate, positions)
+    lacking = model.Surface(surface.name, controller=surface.controller)
+    lacking.panels.clear()
+    for panel in full.panels:
+        controls = [c for c in full.controls if c.panel == panel.id and c.message() not in have]
+        if controls:
+            lacking.panels.append(panel)
+            lacking.controls.extend(controls)
+    return lacking if lacking.controls else None
+
+
+def add_missing(surface: model.Surface, lacking: model.Surface, translate: Translate = untranslated) -> int:
+    """Adds `lacking`'s matrices (`missing_controls`) under `surface`'s, controls kept as they are; how many."""
+    added = 0
+    for panel in lacking.panels:
+        new = surface.add_panel(panel.columns, panel.rows, panel.name)
+        new.x = panel.x
+        for control in (c for c in lacking.controls if c.panel == panel.id):
+            placed = surface.add(control.kind, control.column, control.row, translate, new.id)
+            if placed is None:
+                continue
+            if placed.width > 1 or placed.height > 1:
+                surface.resize_control(placed, 1, 1)
+            surface.learn(placed, control.event_type, control.channel, control.number)
+            placed.name = control.name
+            added += 1
+    return added
+
+
+__all__ = [
+    "DECK_NAME",
+    "add_missing",
+    "catalog_controls",
+    "extra_controls",
+    "missing_controls",
+    "real_cells",
+    "short_name",
+    "surface_from_controller",
+]

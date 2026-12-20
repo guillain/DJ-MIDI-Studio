@@ -982,6 +982,10 @@ class SurfaceDesigner(QWidget):
         self.surface_menu.addAction(self.tr("Delete this surface…")).triggered.connect(
             lambda _checked=False: self.delete_surface()
         )
+        self.add_missing_action = self.surface_menu.addAction(self.tr("Add the {count} controls it lacks").format(count=0))
+        self.add_missing_action.triggered.connect(lambda _checked=False: self.add_missing_controls())
+        self.add_missing_action.setVisible(False)
+        self._lacking: model.Surface | None = None
         self.surface_menu.addSeparator()
         self.surface_menu.addAction(self.tr("Play it with other DJs (Mix Together)")).triggered.connect(
             lambda _checked=False: self.play_together()
@@ -1521,8 +1525,32 @@ class SurfaceDesigner(QWidget):
         self.name_edit.setText(surface.name)
         self.canvas.set_surface(surface)
         self.history = model.History(surface)
+        self._find_lacking()
         self._show_history()
         self._refresh_status()
+
+    def _find_lacking(self) -> None:
+        """What the catalog gives today that this surface (made from it) lacks: offered in This surface."""
+        self._lacking = surface_from_catalog.missing_controls(
+            self.surface, translator("SurfaceFromCatalog"), photo_box(self.surface.controller)
+        ) if self.surface.controller else None
+        count = len(self._lacking.controls) if self._lacking else 0
+        self.add_missing_action.setVisible(count > 0)
+        self.add_missing_action.setText(self.tr("Add the {count} controls it lacks").format(count=count))
+
+    def add_missing_controls(self) -> int:
+        """Adds what `_find_lacking` found, under the surface's matrices; the rest is left as it is."""
+        if not self._lacking:
+            return 0
+        added = surface_from_catalog.add_missing(self.surface, self._lacking, translator("Surface"))
+        self._lacking = None
+        self.add_missing_action.setVisible(False)
+        if added:
+            self._on_changed()
+            self.touch_label.setText(
+                self.tr("{count} controls added at the bottom; move their matrix where you want.").format(count=added)
+            )
+        return added
 
     # --- undo / redo --------------------------------------------------------------
 
@@ -1540,6 +1568,7 @@ class SurfaceDesigner(QWidget):
         if index >= 0:
             self._surfaces[index] = surface
         self.canvas.set_surface(surface)
+        self._find_lacking()
         if surface.name:
             model.save(surface, self.directory())
         self._show_history()
@@ -1824,6 +1853,15 @@ class SurfaceDesigner(QWidget):
 
     def _refresh_status(self) -> None:
         lines = self.surface.status(translator("Surface"))
+        if self._lacking:
+            lines.append(
+                (
+                    "todo",
+                    self.tr("{count} controls of the {controller} are not here yet: This surface → Add the {count} controls it lacks").format(
+                        count=len(self._lacking.controls), controller=self.surface.controller
+                    ),
+                )
+            )
         not_for_serato = len(serato_export.export(self.surface).skipped)
         if not_for_serato:
             lines.append(

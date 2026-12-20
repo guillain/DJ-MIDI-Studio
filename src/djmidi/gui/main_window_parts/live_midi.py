@@ -98,7 +98,14 @@ class LiveMidiMixin:
             return
         port_controller = controller or controller_for_port(event.port)  # `controller`: a Designer try
         for knob in self._pad_sound_map.knobs(event.event_type, channel, number, port_controller):
-            if knob.job == surface_model.VOLUME:
+            player = self.sampler_output.sampler
+            if knob.relative:  # an encoder: a step each message
+                steps = sampler.encoder_steps(value)
+                if knob.job == surface_model.VOLUME:
+                    player.turn_level(knob.scope, steps)
+                else:
+                    player.turn_filter(knob.scope, steps)
+            elif knob.job == surface_model.VOLUME:
                 self.sampler_output.sampler.set_level(knob.scope, sampler.knob_level(value))
             else:
                 self.sampler_output.sampler.set_filter(knob.scope, sampler.knob_filter(value))

@@ -125,3 +125,59 @@ def test_the_designer_gives_a_knob_its_job_and_its_pad_and_follows_a_renamed_pad
     designer.knob_job.setCurrentIndex(0)
     designer._set_knob()
     assert knob.sound_knob is None
+
+
+def test_an_encoder_turns_the_sounds_a_step_at_a_time():
+    assert sampler.encoder_steps(65) == 1 and sampler.encoder_steps(63) == -1 and sampler.encoder_steps(67) == 3
+    assert sampler.encoder_steps(1) == 0 and sampler.encoder_steps(127) == 0  # another encoding: nothing moves
+    player = Sampler(_loud)
+    assert player.turn_level(("Mine",), -1) == 1.0 - sampler.ENCODER_LEVEL_STEP
+    assert player.turn_level(("Mine",), 500) == 1.0  # never past the ends
+    assert player.turn_filter(("Mine",), -32) == -1.0
+    assert player.turn_filter(("Mine",), 32) == 0.0  # back in the middle: off
+
+
+def test_the_cmd_lc_1_surface_has_its_8_encoders_on_their_photo_places_and_they_turn_sounds(monkeypatch):
+    from djmidi.atelier.surface_from_catalog import surface_from_controller
+    from djmidi.gui import main_window as main_window_module
+    from djmidi.gui.surface_designer import photo_box
+
+    surface = surface_from_controller("Behringer CMD LC-1", "LC-1", positions=photo_box("Behringer CMD LC-1"))
+    encoders = [c for c in surface.controls if c.kind == "encoder"]
+    assert [(c.channel, c.number) for c in sorted(encoders, key=lambda c: c.number)] == [(8, 16 + i) for i in range(8)]
+    assert all(c.turns_sounds for c in encoders)
+    first = min(encoders, key=lambda c: c.number)
+    pad = next(c for c in surface.controls if c.lit)
+    pad.sound = PadSound("kick.wav")
+    first.sound_knob = model.SoundKnob(model.VOLUME)
+
+    window = main_window_module.MainWindow()
+    model.save(surface, window.surface_designer.directory())
+    window._pad_sound_map = None
+    window.sampler_output.sampler._loader = _loud
+    for _ in range(3):
+        window._on_live_midi_event(MidiEvent("in", "8", "Control Change", str(first.number), "63", 0.0, "CMD LC-1"))
+    level = window.sampler_output.sampler.level_for((surface.name, pad.name, "kick.wav"))
+    assert abs(level - (1 - 3 * sampler.ENCODER_LEVEL_STEP)) < 1e-9
+    window.close()
+
+
+def test_a_cmd_lc_1_surface_made_before_the_encoders_is_offered_them(tmp_path):
+    from djmidi.atelier.surface_from_catalog import surface_from_controller
+
+    old = surface_from_controller("Behringer CMD LC-1", "My LC-1")
+    old.controls = [c for c in old.controls if c.kind != "encoder"]
+    old.panels = [p for p in old.panels if any(c.panel == p.id for c in old.controls)]
+    pad = next(c for c in old.controls if c.lit)
+    pad.sound = PadSound("kick.wav")
+    designer = SurfaceDesigner()
+    model.save(old, designer.directory())
+    designer.reload(select="My LC-1")
+    assert designer.add_missing_action.isVisible() and "8" in designer.add_missing_action.text()
+    assert "not here yet" in designer.status_label.text()
+    assert designer.add_missing_controls() == 8
+    again = next(s for s in model.load_all(designer.directory()) if s.name == "My LC-1")
+    assert sum(c.kind == "encoder" for c in again.controls) == 8
+    assert next(c for c in again.controls if c.name == pad.name).sound == PadSound("kick.wav")  # the rest kept
+    designer.reload(select="My LC-1")
+    assert not designer.add_missing_action.isVisible()

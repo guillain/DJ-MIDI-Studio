@@ -173,6 +173,16 @@ def knob_filter(value: int) -> float:
     return max(-1.0, min(1.0, amount))
 
 
+ENCODER_LEVEL_STEP = 2 / 127  # an encoder step of volume: a full turn of the CMD LC-1 (about 64 steps)
+ENCODER_FILTER_STEP = 1 / 32  # an encoder step of filter: 32 steps from the middle to one end
+
+
+def encoder_steps(value: int) -> int:
+    """The steps an encoder's message stands for, offset 64 (65 = one step right, 63 = one left, as the
+    CMD LC-1 sends them); a value far from 64 (another encoding) moves nothing rather than the wrong way."""
+    return value - 64 if 32 < value < 96 else 0
+
+
 def filter_sections(amount: float) -> np.ndarray | None:
     """The filter for an amount (`knob_filter`), as second-order sections; ``None`` = off."""
     if abs(amount) < FILTER_DEAD_ZONE:
@@ -279,6 +289,20 @@ class Sampler:
         for voice in self._voices:
             if _matches(scope, voice.key):
                 voice.set_filter(filter_sections(self.filter_for(voice.key)))
+
+    def turn_level(self, scope: tuple, steps: int) -> float:
+        """An encoder turned the volume of `scope` by `steps`; the new volume."""
+        level = self._levels.get(scope, 1.0) + steps * ENCODER_LEVEL_STEP
+        self.set_level(scope, level)
+        return self._levels[scope]
+
+    def turn_filter(self, scope: tuple, steps: int) -> float:
+        """An encoder turned the filter of `scope` by `steps`; the new amount."""
+        amount = self._filters.get(scope, 0.0) + steps * ENCODER_FILTER_STEP
+        if abs(amount) < ENCODER_FILTER_STEP / 2:
+            amount = 0.0
+        self.set_filter(scope, amount)
+        return self._filters[scope]
 
     def level_for(self, key: object) -> float:
         level = 1.0
