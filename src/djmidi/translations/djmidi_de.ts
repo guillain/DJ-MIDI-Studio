@@ -15245,6 +15245,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Klicken Sie auf ein Element der Fläche, um ihm eine Funktion und eine Farbe zu geben.</translation>
     </message>
     <message>
+        <source>The control</source>
+        <translation>Das Bedienelement</translation>
+    </message>
+    <message>
+        <source>Light and sound</source>
+        <translation>Licht und Sound</translation>
+    </message>
+    <message>
         <source>Serato&apos;s slot number; for a hot cue, slot 0 is hot cue 1</source>
         <translation>Serato-Slotnummer; bei einem Hot Cue ist Slot 0 der Hot Cue 1</translation>
     </message>
@@ -15433,6 +15441,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Wählt alle Pads und Tasten dieser Matrix aus: Eine Farbe, ein Drückmodus oder eine Lautstärke gilt dann für alle</translation>
     </message>
     <message>
+        <source>Put sounds on its pads…</source>
+        <translation>Sounds auf seine Pads legen…</translation>
+    </message>
+    <message>
+        <source>Choose several sound files: one per pad, along the rows (you can also drop them on the matrix)</source>
+        <translation>Wählen Sie mehrere Sounddateien: eine pro Pad, Zeile für Zeile (Sie können sie auch auf die Matrix ziehen)</translation>
+    </message>
+    <message>
         <source>Draw your controller: add matrices of any size and place them, drag pads, buttons, knobs, faders, jog wheels and more onto them, then click a control to choose what it does on each deck and layer. Every change is saved.</source>
         <translation>Zeichnen Sie Ihren Controller: Fügen Sie Matrizen beliebiger Größe hinzu und platzieren Sie sie, ziehen Sie Pads, Tasten, Drehregler, Fader, Jogwheels und mehr darauf und klicken Sie dann auf ein Element, um seine Funktion pro Deck und Ebene zu wählen. Jede Änderung wird gespeichert.</translation>
     </message>
@@ -15471,6 +15487,18 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Sounds ({filters})</source>
         <translation>Sounds ({filters})</translation>
+    </message>
+    <message>
+        <source>Choose the sounds of this matrix</source>
+        <translation>Die Sounds dieser Matrix wählen</translation>
+    </message>
+    <message>
+        <source>{count} sound(s) put on the pads.</source>
+        <translation>{count} Sound(s) auf die Pads gelegt.</translation>
+    </message>
+    <message>
+        <source>{left} left out: the matrix is full.</source>
+        <translation>{left} ausgelassen: Die Matrix ist voll.</translation>
     </message>
     <message>
         <source>As in Preferences</source>

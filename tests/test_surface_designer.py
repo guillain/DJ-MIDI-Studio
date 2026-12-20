@@ -420,7 +420,12 @@ def test_matrices_controls_and_surfaces_duplicate_and_go(tmp_path):
 
 
 def test_the_board_zooms_and_goes_full_screen_for_a_live(tmp_path):
-    from djmidi.gui.surface_designer import ZOOM_MAX, ZOOM_MIN, SurfaceDesigner
+    from djmidi.gui.surface_designer import (
+        SIDE_WIDTH,
+        ZOOM_MAX,
+        ZOOM_MIN,
+        SurfaceDesigner,
+    )
 
     designer = SurfaceDesigner(directory=lambda: tmp_path, logs=lambda: tmp_path)
     canvas = designer.canvas
@@ -446,7 +451,7 @@ def test_the_board_zooms_and_goes_full_screen_for_a_live(tmp_path):
     designer.set_full_screen(False)
     assert not designer.full_screen and not designer.full_screen_button.isChecked()
     assert designer.canvas_scroll.window() is designer.window()
-    assert designer.side.maximumWidth() <= 330
+    assert designer.side.maximumWidth() <= SIDE_WIDTH  # the board keeps the rest
 
 
 def test_matrices_sit_close_stick_together_and_make_room():
