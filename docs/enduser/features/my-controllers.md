@@ -44,7 +44,8 @@ Studio shows which controllers it covers.
 In **Simple mode** (the default) the Controller group shows **My controllers**,
 **Images** and **Mapping**; Setup, Studio and Designer open from the card
 buttons, and all of them stay as tabs in Expert mode. Hovering a tab tells in
-plain words what it is for.
+plain words what it is for, and the line above the tabs always says where you are
+(**Controller › Mapping › By Deck**) with the same sentence.
 
 ## Related
 

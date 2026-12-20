@@ -544,6 +544,9 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             ("images", self.tr("Photo of your controller, lit live when you press a button.")),
             ("atelier", self.tr("Lights: design how your controller lights up, in scenes.")),
             ("designer", self.tr("Pads and sounds: draw a surface, give pads a function or your own sound.")),
+            ("channel", self.tr("The mapping file, control by control, grouped by MIDI channel.")),
+            ("deck", self.tr("The mapping file grouped by deck: what each deck's controls do.")),
+            ("controller", self.tr("The mapping file grouped by the physical control of your controller.")),
         ):
             self.left_tabs.set_page_tooltip(key, text)
         self._setup_controller_selection(controller_tabs)
