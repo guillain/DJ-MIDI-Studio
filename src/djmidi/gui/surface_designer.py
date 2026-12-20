@@ -2111,10 +2111,8 @@ class SurfaceDesigner(QWidget):
         pairs = set(range(0, max(self.output_channels(), 2) - 1, 2)) | ({chosen} if chosen is not None else set())
         for first in sorted(pairs):
             label = self.tr("Outputs {first}-{second}").format(first=first + 1, second=first + 2)
-            if (channel := output_names.mixer_channel(self.output_device(), first)) is not None:
-                label = self.tr("Outputs {first}-{second} · mixer channel {channel}").format(
-                    first=first + 1, second=first + 2, channel=channel
-                )
+            if (where := output_names.place(self.output_device(), first, translator("OutputNames"))) is not None:
+                label = self.tr("Outputs {first}-{second} · {place}").format(first=first + 1, second=first + 2, place=where)
             self.sound_outputs.addItem(label, first)
         self.sound_outputs.setCurrentIndex(max(self.sound_outputs.findData(chosen), 0) if chosen is not None else 0)
 

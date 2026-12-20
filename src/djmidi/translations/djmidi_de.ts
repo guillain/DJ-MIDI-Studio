@@ -11036,6 +11036,21 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     </message>
 </context>
 <context>
+    <name>OutputNames</name>
+    <message>
+        <source>mixer channel {channel}</source>
+        <translation>Mixerkanal {channel}</translation>
+    </message>
+    <message>
+        <source>master</source>
+        <translation>Master</translation>
+    </message>
+    <message>
+        <source>headphones</source>
+        <translation>Kopfhörer</translation>
+    </message>
+</context>
+<context>
     <name>PadColourPanel</name>
     <message>
         <source>Paint</source>
@@ -11418,6 +11433,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Standarddatei der Controller-Einrichtung:</translation>
     </message>
     <message>
+        <source>{first}-{second} · {place}</source>
+        <translation>{first}-{second} · {place}</translation>
+    </message>
+    <message>
         <source>Your files folder:</source>
         <translation>Ordner Ihrer Dateien:</translation>
     </message>
@@ -11520,10 +11539,6 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>{first}-{second}</source>
         <translation>{first}-{second}</translation>
-    </message>
-    <message>
-        <source>{first}-{second} · mixer channel {channel}</source>
-        <translation>{first}-{second} · Mixerkanal {channel}</translation>
     </message>
     <message>
         <source>✗ {problem}</source>
@@ -15517,10 +15532,6 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Ausgänge {first}-{second}</translation>
     </message>
     <message>
-        <source>Outputs {first}-{second} · mixer channel {channel}</source>
-        <translation>Ausgänge {first}-{second} · Mixerkanal {channel}</translation>
-    </message>
-    <message>
         <source>Lights the pad in {colour} on your controller</source>
         <translation>Lässt das Pad auf Ihrem Controller in {colour} leuchten</translation>
     </message>
@@ -15739,6 +15750,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>{pad} (no sound now)</source>
         <translation>{pad} (kein Sound mehr)</translation>
+    </message>
+    <message>
+        <source>Outputs {first}-{second} · {place}</source>
+        <translation>Ausgänge {first}-{second} · {place}</translation>
     </message>
     <message>
         <source>No MIDI input is open: plug in your controller, then try again.</source>

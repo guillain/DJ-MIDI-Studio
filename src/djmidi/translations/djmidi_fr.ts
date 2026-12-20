@@ -11036,6 +11036,21 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
 </context>
 <context>
+    <name>OutputNames</name>
+    <message>
+        <source>mixer channel {channel}</source>
+        <translation>voie {channel} de la table</translation>
+    </message>
+    <message>
+        <source>master</source>
+        <translation>master</translation>
+    </message>
+    <message>
+        <source>headphones</source>
+        <translation>casque</translation>
+    </message>
+</context>
+<context>
     <name>PadColourPanel</name>
     <message>
         <source>Paint</source>
@@ -11418,6 +11433,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Fichier par défaut de la configuration :</translation>
     </message>
     <message>
+        <source>{first}-{second} · {place}</source>
+        <translation>{first}-{second} · {place}</translation>
+    </message>
+    <message>
         <source>Your files folder:</source>
         <translation>Dossier de vos fichiers :</translation>
     </message>
@@ -11520,10 +11539,6 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>{first}-{second}</source>
         <translation>{first}-{second}</translation>
-    </message>
-    <message>
-        <source>{first}-{second} · mixer channel {channel}</source>
-        <translation>{first}-{second} · voie {channel} de la table</translation>
     </message>
     <message>
         <source>✗ {problem}</source>
@@ -15517,10 +15532,6 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Sorties {first}-{second}</translation>
     </message>
     <message>
-        <source>Outputs {first}-{second} · mixer channel {channel}</source>
-        <translation>Sorties {first}-{second} · voie {channel} de la table</translation>
-    </message>
-    <message>
         <source>Lights the pad in {colour} on your controller</source>
         <translation>Allume le pad en {colour} sur votre contrôleur</translation>
     </message>
@@ -15739,6 +15750,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>{pad} (no sound now)</source>
         <translation>{pad} (plus de son)</translation>
+    </message>
+    <message>
+        <source>Outputs {first}-{second} · {place}</source>
+        <translation>Sorties {first}-{second} · {place}</translation>
     </message>
     <message>
         <source>No MIDI input is open: plug in your controller, then try again.</source>
