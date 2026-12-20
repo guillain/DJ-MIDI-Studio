@@ -11522,6 +11522,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>{first}-{second}</translation>
     </message>
     <message>
+        <source>{first}-{second} · mixer channel {channel}</source>
+        <translation>{first}-{second} · voie {channel} de la table</translation>
+    </message>
+    <message>
         <source>✗ {problem}</source>
         <translation>✗ {problem}</translation>
     </message>
@@ -15503,6 +15507,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Outputs {first}-{second}</source>
         <translation>Sorties {first}-{second}</translation>
+    </message>
+    <message>
+        <source>Outputs {first}-{second} · mixer channel {channel}</source>
+        <translation>Sorties {first}-{second} · voie {channel} de la table</translation>
     </message>
     <message>
         <source>Lights the pad in {colour} on your controller</source>

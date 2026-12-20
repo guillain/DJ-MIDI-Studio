@@ -26,7 +26,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from djmidi import catalog, software, user_paths
+from djmidi import catalog, output_names, software, user_paths
 from djmidi.controller_sync import ControllerSyncSet
 from djmidi.gui.file_reveal import reveal_in_file_manager
 from djmidi.gui.sync_set_editor import SyncSetEditorDialog
@@ -535,8 +535,12 @@ class PreferencesDialog(QDialog):
         channels = max(self._sampler_service().output_channels(self._sampler_output.currentData() or ""), 2)
         self._sampler_pair.blockSignals(True)
         self._sampler_pair.clear()
+        device = self._sampler_output.currentData() or ""
         for first in range(0, channels - 1, 2):
-            self._sampler_pair.addItem(self.tr("{first}-{second}").format(first=first + 1, second=first + 2), first)
+            label = self.tr("{first}-{second}").format(first=first + 1, second=first + 2)
+            if (channel := output_names.mixer_channel(device, first)) is not None:
+                label = self.tr("{first}-{second} · mixer channel {channel}").format(first=first + 1, second=first + 2, channel=channel)
+            self._sampler_pair.addItem(label, first)
         self._sampler_pair.setCurrentIndex(max(self._sampler_pair.findData(chosen), 0))
         self._sampler_pair.blockSignals(False)
         self._sampler_pair.setEnabled(self._sampler_pair.count() > 1)

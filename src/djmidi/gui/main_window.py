@@ -512,6 +512,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self.surface_designer.listen = self._ensure_learn_listening
         self.surface_designer.light_pad = self.pad_lighter.light
         self.surface_designer.try_press = self.try_pad_press
+        self.surface_designer.output_device = lambda: self.preferences.sampler_output
         self.surface_designer.output_channels = lambda: (  # real app only: tests open no sound system
             self.sampler_output.output_channels(self.preferences.sampler_output) if self._layout_settings() is not None else 2
         )

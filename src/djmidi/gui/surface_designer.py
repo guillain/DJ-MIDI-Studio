@@ -67,6 +67,7 @@ from djmidi import (
     file_locations,
     function_categories,
     function_names,
+    output_names,
     parser,
     sampler,
     user_paths,
@@ -920,6 +921,7 @@ class SurfaceDesigner(QWidget):
         self.light_pad: Callable[..., bool] = no_light
         # How many outputs the pads' sound card has (MainWindow: the one chosen in Preferences → Sound).
         self.output_channels: Callable[[], int] = lambda: 2
+        self.output_device: Callable[[], str] = lambda: ""  # the pads' sound card (names its pairs)
         # Plays a press of a control as if it came from the controller (MainWindow: its pad sounds and lights):
         # (event type, channel, number, value, controller or None).
         self.try_press: Callable[[str, int, int, int, str | None], None] | None = None
@@ -2070,7 +2072,12 @@ class SurfaceDesigner(QWidget):
         self.sound_outputs.addItem(self.tr("As in Preferences"), None)
         pairs = set(range(0, max(self.output_channels(), 2) - 1, 2)) | ({chosen} if chosen is not None else set())
         for first in sorted(pairs):
-            self.sound_outputs.addItem(self.tr("Outputs {first}-{second}").format(first=first + 1, second=first + 2), first)
+            label = self.tr("Outputs {first}-{second}").format(first=first + 1, second=first + 2)
+            if (channel := output_names.mixer_channel(self.output_device(), first)) is not None:
+                label = self.tr("Outputs {first}-{second} · mixer channel {channel}").format(
+                    first=first + 1, second=first + 2, channel=channel
+                )
+            self.sound_outputs.addItem(label, first)
         self.sound_outputs.setCurrentIndex(max(self.sound_outputs.findData(chosen), 0) if chosen is not None else 0)
 
     def _set_sound_outputs(self) -> None:
