@@ -196,12 +196,19 @@ itself, on the sound card you choose: nothing is sent to your DJ software.
 A pad whose file has moved says so in the status bar when you press it. Faders,
 knobs and wheels take no sound, but a knob or a fader can turn them:
 
-- **Click a knob or a fader**: **Turns** chooses what it does to the sounds,
+- **Click a knob, a fader or an encoder**: **Turns** chooses what it does to the sounds,
   **Volume** or **Filter**. **Of** chooses **Every sound** of the surface or one
   pad.
 - **Filter** works like a DJ mixer's: in the middle everything goes through,
   to the left it keeps the lows (a low-pass), to the right the highs (a
   high-pass).
+- An **encoder** (an endless knob, like the CMD LC-1's eight) moves them a
+  step each notch: about a full turn from silent to full volume, 32 notches
+  from the middle of the filter to one end.
+- A surface made from a controller before the app knew some of its controls
+  (the CMD LC-1's encoders) says so under the board: **This surface → Add the
+  controls it lacks** puts them in a new matrix at the bottom, and leaves the
+  rest as it is.
 - It acts at once on the sounds that are playing, and the next press of a pad
   keeps where the knob is. Turning it never plays a sound.
 - Renaming a pad keeps the knobs that turn it. For the filter, a knob for one pad
