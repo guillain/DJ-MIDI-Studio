@@ -15217,6 +15217,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Klicken Sie auf ein Element der Fläche, um ihm eine Funktion und eine Farbe zu geben.</translation>
     </message>
     <message>
+        <source>The control</source>
+        <translation>Das Bedienelement</translation>
+    </message>
+    <message>
+        <source>Light and sound</source>
+        <translation>Licht und Sound</translation>
+    </message>
+    <message>
         <source>Serato&apos;s slot number; for a hot cue, slot 0 is hot cue 1</source>
         <translation>Serato-Slotnummer; bei einem Hot Cue ist Slot 0 der Hot Cue 1</translation>
     </message>

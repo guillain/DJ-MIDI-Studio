@@ -15217,6 +15217,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Cliquez sur un contrôle de la surface pour lui donner une fonction et une couleur.</translation>
     </message>
     <message>
+        <source>The control</source>
+        <translation>Le contrôle</translation>
+    </message>
+    <message>
+        <source>Light and sound</source>
+        <translation>Lumière et son</translation>
+    </message>
+    <message>
         <source>Serato&apos;s slot number; for a hot cue, slot 0 is hot cue 1</source>
         <translation>Numéro de slot de Serato ; pour un hot cue, le slot 0 est le hot cue 1</translation>
     </message>

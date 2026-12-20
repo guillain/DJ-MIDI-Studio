@@ -105,7 +105,7 @@ STEP = (CELL + GAP) // model.CELL_UNITS  # px per board unit: a matrix moves by 
 MARGIN = 12
 HEADER = STEP * (model.EDGE_UNITS + model.TITLE_UNITS) - GAP  # a matrix's title bar: drag it to move the matrix
 ZOOM_MIN, ZOOM_MAX, ZOOM_STEP = 0.4, 3.0, 1.25  # the board's zoom
-SIDE_WIDTH = 330  # the settings column at most
+SIDE_WIDTH = 640  # the settings at most: two columns, the control | its light and sound
 MATRIX_SIZES = ((4, 2), (4, 4), (8, 2), (2, 2), (1, 4), (8, 1))  # offered by Add a matrix
 _STATUS_COLOURS = {"ok": "#1f8a5b", "todo": "#b7791f", "blocking": "#c53030"}
 
@@ -236,6 +236,11 @@ def draw_glyph(painter: QPainter, kind: str, rect: QRectF, ink: QColor, fill: QC
             painter.setBrush(led)
             painter.drawEllipse(QPointF(c.x(), y), r * 0.09, r * 0.09)
     painter.restore()
+
+
+def _see_through(widget: QWidget) -> None:
+    """A plain container shows its group box's colour: the theme paints every QWidget with the window's."""
+    widget.setObjectName("seeThrough")  # styled by the settings box (SurfaceDesigner.settings_box)
 
 
 def panel_fill(colour: str) -> QColor:
@@ -1051,17 +1056,41 @@ class SurfaceDesigner(QWidget):
 
         # settings of the selected control
         self.settings_box = QGroupBox(self.tr("Selected control"))
-        form = QFormLayout(self.settings_box)
-        # a field wider than the column (swatches, Learn, the sound's buttons) goes under its label, not clipped
-        form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+        settings_layout = QVBoxLayout(self.settings_box)
+        # its labels on the box's colour (the theme paints every widget with the window's: black strips)
+        self.settings_box.setStyleSheet("QLabel, QWidget#seeThrough{background:transparent}")
         # several pads selected (⌘/Shift-click, or a matrix's Select its pads): what they get together
         self.group_label = QLabel()
         self.group_label.setWordWrap(True)
         self.group_label.setProperty("hint", True)
-        form.addRow(self.group_label)
+        settings_layout.addWidget(self.group_label)
         self.empty_hint = QLabel(self.tr("Click a control on the surface to give it a function and a colour."))
         self.empty_hint.setWordWrap(True)
-        form.addRow(self.empty_hint)
+        settings_layout.addWidget(self.empty_hint)
+        # two columns side by side: the control (what it is, what it does, its MIDI) | its light and its sound
+        columns = QHBoxLayout()
+        columns.setSpacing(14)
+        settings_layout.addLayout(columns)
+        self._columns: list[tuple[QLabel, QFormLayout]] = []
+        for heading in (self.tr("The control"), self.tr("Light and sound")):
+            column = QWidget()
+            _see_through(column)
+            column_layout = QVBoxLayout(column)
+            column_layout.setContentsMargins(0, 0, 0, 0)
+            title = QLabel(heading)
+            title_font = title.font()
+            title_font.setBold(True)
+            title.setFont(title_font)
+            column_layout.addWidget(title)
+            column_form = QFormLayout()
+            # the control: labels beside short fields; light and sound: each label over its row (swatches, buttons)
+            column_form.setRowWrapPolicy(
+                QFormLayout.RowWrapPolicy.WrapAllRows if self._columns else QFormLayout.RowWrapPolicy.WrapLongRows
+            )
+            column_layout.addLayout(column_form)
+            column_layout.addStretch(1)
+            columns.addWidget(column, 1)
+            self._columns.append((title, column_form))
         self.control_name = QLineEdit()
         self.control_name.editingFinished.connect(self._set_name)
         self.function_combo = QComboBox()
@@ -1241,8 +1270,14 @@ class SurfaceDesigner(QWidget):
             ("", self.delete_button),
         ):
             title = QLabel(label)
-            form.addRow(title, field)
+            light_and_sound = field in (
+                self.colour_row, self.colour_note, self.pressed_row, self.sound_row, self.sound_mode,
+                self.sound_volume, self.sound_outputs, self.try_button, self.knob_job, self.knob_pad,
+            )
+            self._columns[1 if light_and_sound else 0][1].addRow(title, field)
             self._fields.append((title, field))
+        for row in (self.size_row, self.colour_row, self.app_swatches, self.named_colours, self.pressed_row, self.sound_row):
+            _see_through(row)  # a plain container: the box's colour, not the window's (dark theme)
         self._fill_functions()
         simple_mode.on_change(
             lambda _expert: self._show_control(self.canvas.selected) if hasattr(self, "canvas") else None
@@ -1757,6 +1792,16 @@ class SurfaceDesigner(QWidget):
                 self.function_combo.addItem("    " + function_names.function_name(tag), tag)
                 self.function_combo.setItemData(self.function_combo.count() - 1, tag, Qt.ItemDataRole.ToolTipRole)
 
+    def _show_columns(self) -> None:
+        """A column's title only over fields shown (a knob has no light; nothing selected, no columns)."""
+        for title, column_form in self._columns:
+            shown = any(
+                (item := column_form.itemAt(row, QFormLayout.ItemRole.FieldRole)) is not None
+                and item.widget() is not None and not item.widget().isHidden()
+                for row in range(column_form.rowCount())
+            )
+            title.setVisible(shown)
+
     def _show_control(self, control: model.SurfaceControl | None) -> None:
         self._loading = True
         try:
@@ -1797,6 +1842,7 @@ class SurfaceDesigner(QWidget):
                     visible = visible and not simple_mode.is_expert()
                 title.setVisible(visible)
                 field.setVisible(visible)
+            self._show_columns()
             if control is None:
                 return
             self.control_name.setText(control.name)
@@ -2086,6 +2132,7 @@ class SurfaceDesigner(QWidget):
             item = self._named_layout.takeAt(0)
             widget = item.widget() if item is not None else None
             if widget is not None:
+                widget.hide()  # gone now, not at the next turn of the event loop
                 widget.deleteLater()
         self.named_buttons = {}
         for name, value in sorted(named.items(), key=lambda item: item[1]):
@@ -2117,6 +2164,7 @@ class SurfaceDesigner(QWidget):
             item = self._pressed_layout.takeAt(0)
             widget = item.widget() if item is not None else None
             if widget is not None:
+                widget.hide()  # gone now, not at the next turn of the event loop
                 widget.deleteLater()
         self.pressed_buttons = {}
         same = QPushButton(self.tr("Unchanged"))
