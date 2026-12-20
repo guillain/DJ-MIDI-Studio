@@ -22,6 +22,15 @@ controller without one, from real captures:
   AUX LEVEL); jogs (gui/jog.py), selectors and the BROWSE encoders (another
   encoding) are not here.
 
+- DDJ-S1 (its MIDI list is no longer online): the real capture of a real unit
+  in data/controllers/ddj_s1.json (each row backed by its recorded Control
+  Changes), named as printed on the panel: TEMPO (channels 1/2, CC 0 MSB /
+  32 LSB), NEEDLE SEARCH (CC 3), the mixer on channel 5 (TRIM 0/1, HI 2/3,
+  MID 4/5, LOW 6/7, channel faders 8/9, crossfader 10) and each FX unit's
+  LEVEL/DEPTH (CC 3, channels 3/4). Left out: the relative encoders
+  (PARAMETER, EFFECT SELECT, AUTO LOOP, BROWSE), the selectors and switches,
+  and VINYL SPEED ADJUST (its recorded values don't show the encoding).
+
 - Behringer CMD LC-1 (no official MIDI list): its 8 encoders, CC 16-23 on
   channel 8 (the unit's factory channel), as captured from the maintainer's
   unit (catalog/behringer_cmd_lc_1.py, the live sets in Logs: values 65 / 63,
@@ -157,7 +166,22 @@ _DDJ_REV5 = _pioneer(
 
 _CMD_LC_1: dict[tuple[int, int], tuple[str, str]] = {(8, 16 + i): ("ENCODER", f"Encoder {i + 1}") for i in range(8)}
 
+_DDJ_S1: Table = {
+    **{(deck, 0): ("DECK", "TEMPO") for deck in (1, 2)},
+    **{(deck, 32): ("DECK", "TEMPO (fine)") for deck in (1, 2)},
+    **{(deck, 3): ("DECK", "NEEDLE SEARCH") for deck in (1, 2)},
+    **{
+        (5, first + deck - 1): ("MIXER", f"{name} · Deck {deck}")
+        for name, first in (("TRIM", 0), ("EQ HI", 2), ("EQ MID", 4), ("EQ LOW", 6), ("CH FADER", 8))
+        for deck in (1, 2)
+    },
+    (5, 10): ("MIXER", "CROSSFADER"),
+    (3, 3): ("EFFECT", "FX1 LEVEL/DEPTH"),
+    (4, 3): ("EFFECT", "FX2 LEVEL/DEPTH"),
+}
+
 _TABLES: dict[str, dict[tuple[int, int], tuple[str, str]]] = {
+    "DDJ-S1": _DDJ_S1,
     "XDJ-XZ": _XDJ_XZ,
     "DDJ-XP2": _DDJ_XP2,
     "Behringer CMD LC-1": _CMD_LC_1,
