@@ -867,3 +867,35 @@ def test_saved_clock_routes_start_at_launch_only_when_asked_and_allowed(monkeypa
     window._start_controller_sync()
     assert calls == [True] and "MIDI Clock sent" in window.statusBar().currentMessage()
     window.close()
+
+
+def test_the_ticks_a_machine_was_moved_by_are_kept_across_launches_and_routes(tmp_path):
+    from djmidi.tempo_source import SET_TEMPO_CLOCK_SOURCE_NAME
+
+    settings = _ini_settings(tmp_path)
+    settings.beginGroup("midiRouting")
+    settings.setValue("linkFollowers", json.dumps([{"source": SET_TEMPO_CLOCK_SOURCE_NAME, "destinations": ["electribe"]}]))
+    settings.endGroup()
+    view = MidiRoutingView()
+    view.restore_state(settings)
+    [follower] = view._link_followers
+    assert follower.beat_offset == 0
+    follower.nudge(2)  # ◀/▶ Tick in the Live Dashboard
+    view.save_state(settings)
+
+    again = MidiRoutingView()
+    again.restore_state(settings)
+    [follower] = again._link_followers
+    assert follower.beat_offset == 2 / 24 and again.clock_offsets() == {"electribe": 2 / 24}
+    # the route removed and made again for the same machine keeps its ticks
+    again._clock_table.setCurrentCell(0, 0)
+    again._remove_clock_route()
+    assert again._link_followers == [] and again.clock_offsets() == {"electribe": 2 / 24}
+    assert again._remembered_offset(
+        SimpleNamespace(destination_port_ids=("electribe",), beat_offset=0.0)
+    ).beat_offset == 2 / 24
+    # ↻ Back on the 1 clears it
+    third = MidiRoutingView()
+    third.restore_state(settings)
+    third._link_followers[0].resync()
+    assert third.clock_offsets() == {}
