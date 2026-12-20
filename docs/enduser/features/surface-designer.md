@@ -171,9 +171,10 @@ itself, on the sound card you choose: nothing is sent to your DJ software.
   (headphones, a mixer channel, speakers; by default the computer's output), and
   **Outputs** its pair of outputs: on a DJ mixer or an all-in-one (an XDJ-XZ has
   12 outputs) each pair goes to one of its channels, so you choose which channel
-  the pads play on; set that channel's input to USB. On an XDJ-XZ the pairs
-  heard on the unit show their channel (**1-2 · mixer channel 1**, **3-4 ·
-  mixer channel 2**); the others keep their numbers until heard.
+  the pads play on; set that channel's input to USB. On an XDJ-XZ each pair
+  shows where it arrives: **1-2 · mixer channel 1** to **7-8 · mixer channel
+  4**, **9-10 · master** (past the channels) and **11-12 · headphones** (to
+  pre-listen a pad in your headphones only).
 - **Plays on** (in a pad's settings, when the sound card has more than two
   outputs) sends that pad to its own outputs, so one pad plays on a mixer's
   channel 1 and another on channel 2; **As in Preferences** follows the outputs
