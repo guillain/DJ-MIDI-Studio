@@ -156,6 +156,10 @@ itself, on the sound card you choose: nothing is sent to your DJ software.
   12 outputs) each pair goes to one of its channels, so you choose which channel
   the pads play on; set that channel's input to USB. Outputs 1-2 play on the
   XDJ-XZ's channel 1.
+- **Plays on** (in a pad's settings, when the sound card has more than two
+  outputs) sends that pad to its own outputs, so one pad plays on a mixer's
+  channel 1 and another on channel 2; **As in Preferences** follows the outputs
+  chosen in the Sound tab.
   **Test the sound** plays a beep there, and **Measure the delay** says in
   milliseconds what the app adds between a press and the sound (great under
   20 ms, fine up to 40; a sound card of an audio interface does best). While a
