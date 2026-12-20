@@ -58,6 +58,7 @@ class KnobEntry:
     control: str
     job: str  # surface.VOLUME or surface.FILTER
     pad: str  # "" = every sound of the surface
+    relative: bool = False  # an encoder: each message is a step, not a position (`sampler.encoder_steps`)
 
     @property
     def scope(self) -> tuple[str, ...]:
@@ -83,7 +84,14 @@ class PadSoundMap:
         for surface in surfaces:
             for control in surface.controls:
                 if control.sound_knob is not None and control.turns_sounds:
-                    knob = KnobEntry(surface.name, surface.controller, control.name, control.sound_knob.job, control.sound_knob.pad)
+                    knob = KnobEntry(
+                        surface.name,
+                        surface.controller,
+                        control.name,
+                        control.sound_knob.job,
+                        control.sound_knob.pad,
+                        control.kind == "encoder",
+                    )
                     self._knobs.setdefault((control.channel, control.number), []).append(knob)
                 if (control.sound is None and not control.pressed_colour) or not control.lit:
                     continue

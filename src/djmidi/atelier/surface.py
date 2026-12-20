@@ -56,7 +56,7 @@ SPANS: dict[str, tuple[int, int]] = {"jog": (2, 2), "crossfader": (2, 1), "fader
 MAX_SIZE = 16  # columns or rows of a matrix
 MAIN = "main"  # the id of a surface's first matrix
 LIT_KINDS = ("pad", "button")  # the ones with a light
-TURNED_KINDS = ("knob", "fader")  # the ones that can turn the pads' sounds (absolute values)
+TURNED_KINDS = ("knob", "fader", "encoder")  # the ones that can turn the pads' sounds (an encoder: relative steps)
 VOLUME = "volume"
 FILTER = "filter"
 KNOB_JOBS = {
@@ -226,7 +226,7 @@ class SurfaceControl:
 
     @property
     def turns_sounds(self) -> bool:
-        """A knob or fader sending Control Changes: it can turn the pads' sounds."""
+        """A knob, fader or encoder sending Control Changes: it can turn the pads' sounds."""
         return self.kind in TURNED_KINDS and self.event_type == CC
 
     def message(self) -> tuple[str, int, int]:

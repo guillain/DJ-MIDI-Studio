@@ -796,13 +796,18 @@ def test_korg_nanopad2_pad_grid_is_a_non_overlapping_2x8_layout():
 
 
 def test_behringer_cmd_lc_1_geometry_covers_every_catalog_entry_in_13_rows_of_4():
+    from djmidi import continuous_controls
+
     names = {entry.name for entry in catalog.static_entries("Behringer CMD LC-1")}
+    encoders = {name for _section, name in continuous_controls.table("Behringer CMD LC-1").values()}
     geometry = CONTROL_GEOMETRY["Behringer CMD LC-1"]
-    assert set(geometry) == names and len(names) == 52
+    assert set(geometry) == names | encoders and len(names) == 52 and len(encoders) == 8
     for name in names:
         assert resolve_geometry_label("Behringer CMD LC-1", name) == name
+    knobs = sorted((geometry[name] for name in encoders), key=lambda b: (round(b.y, 2), b.x))
+    assert [round(b.y, 2) for b in knobs] == [0.09] * 4 + [0.19] * 4  # 2 rows of 4 above the buttons
     rows: list[list] = []
-    for box in sorted(geometry.values(), key=lambda b: b.y):
+    for box in sorted((geometry[name] for name in names), key=lambda b: b.y):
         if rows and abs(box.y - rows[-1][0].y) < 0.01:
             rows[-1].append(box)
         else:

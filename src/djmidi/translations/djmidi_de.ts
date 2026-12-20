@@ -15105,6 +15105,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Diese Fläche löschen…</translation>
     </message>
     <message>
+        <source>Add the {count} controls it lacks</source>
+        <translation>Die {count} fehlenden Bedienelemente hinzufügen</translation>
+    </message>
+    <message>
         <source>Play it with other DJs (Mix Together)</source>
         <translation>Mit anderen DJs spielen (Gemeinsam mixen)</translation>
     </message>
@@ -15465,6 +15469,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Vollbild verlassen</translation>
     </message>
     <message>
+        <source>{count} controls added at the bottom; move their matrix where you want.</source>
+        <translation>{count} Bedienelemente unten hinzugefügt; verschieben Sie ihre Matrix, wohin Sie wollen.</translation>
+    </message>
+    <message>
         <source>{count} controls of the {controller} placed with the messages it sends. Now give each one its function.</source>
         <translation>{count} Bedienelemente des {controller} mit den Nachrichten platziert, die er sendet. Geben Sie nun jedem seine Funktion.</translation>
     </message>
@@ -15703,6 +15711,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>{count} controls placed, most used first; the number on each is how often you used it. Now give each one its function.</source>
         <translation>{count} Elemente platziert, die meistbenutzten zuerst; die Zahl auf jedem zeigt, wie oft Sie es benutzt haben. Geben Sie nun jedem eine Funktion.</translation>
+    </message>
+    <message>
+        <source>{count} controls of the {controller} are not here yet: This surface → Add the {count} controls it lacks</source>
+        <translation>{count} Bedienelemente des {controller} sind noch nicht hier: Diese Fläche → Die {count} fehlenden Bedienelemente hinzufügen</translation>
     </message>
     <message>
         <source>{count} functions can&apos;t go to Serato yet (Export for Serato says why)</source>
