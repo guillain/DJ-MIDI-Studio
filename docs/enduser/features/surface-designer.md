@@ -57,7 +57,7 @@ warns you when two controls would send the same one.
   DDJ-1000, DDJ-FLX10 and DDJ-REV5; the browse encoders of all of them but
   the XDJ-XZ, and of the DDJ-XP2, and the DDJ-XP2's touch strips; the Hercules DJControl Inpulse 500's knobs, faders, crossfader curve switch and encoders (from its MIDI COMMANDS sheet) and the Inpulse 300's and 200's (from Mixxx's mappings, not yet on a photo); the Numark Mixtrack Pro FX's and Mixtrack (Pro) 3's knobs, faders, encoders,
   FX toggles and touch strips, from Mixxx's mappings; the DDJ-S1's knobs, faders and NEEDLE SEARCH strips and the CMD LC-1's eight
-  encoders, from real units; and for every other controller of the catalog and its library, the knobs, faders and encoders rekordbox's or Mixxx's mapping of it binds, the CMD Micro's and CMD Studio 4a's on their photos), each where it sits on the
+  encoders, from real units; and for every other controller of the catalog and its library, the knobs, faders and encoders rekordbox's or Mixxx's mapping of it binds, the CMD Micro's on its photo; the CMD Studio 4a's FX, EQ and MAIN knobs, faders, crossfader and BROWSE encoder from its Traktor export, on its photo), each where it sits on the
   unit (the DDJ-REV5's front-panel knobs excepted). A control the photo
   doesn't place yet goes in a row under its matrix, or in a matrix of its own. No function is set: give
   each control its function, then **Export for Serato…**.
