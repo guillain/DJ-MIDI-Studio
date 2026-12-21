@@ -2821,7 +2821,11 @@ __all__ = ["FullScreenBoard", "SurfaceCanvas", "SurfaceDesigner"]
 # browse knob's turn and push are the Rotary Selector.
 _TEMPLATE_PLACES: dict[str, dict[str, str]] = {
     "DDJ-REV1": {"LEVEL/DEPTH (ch 5)": "LEVEL/DEPTH", "LEVEL/DEPTH (ch 6)": "LEVEL/DEPTH"},  # one knob, FX 1 and FX 2
-    "DDJ-FLX4": {"BROWSE (rotate)": "BROWSE"},
+    "DDJ-FLX4": {
+        "BROWSE (rotate)": "BROWSE",
+        "LEVEL/DEPTH (ch 5)": "LEVEL/DEPTH",  # one knob, sent on CH1's or CH2's channel
+        "LEVEL/DEPTH (ch 6)": "LEVEL/DEPTH",
+    },
     "DDJ-S1": {
         "AUTO LOOP (rotate) · Deck 1": "AUTO LOOP",
         "AUTO LOOP (rotate) · Deck 2": "AUTO LOOP (R)",
