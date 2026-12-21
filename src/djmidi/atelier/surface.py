@@ -173,6 +173,10 @@ class Panel:
         )
 
 
+def _ring_led(value: object) -> int | None:
+    return value if isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= 127 else None
+
+
 def _pressed_from_json(data: object) -> dict:
     if not isinstance(data, dict):
         return {}
@@ -209,6 +213,8 @@ class SurfaceControl:
     pressed_colour: str = ""
     pressed_light: int | None = None
     press_mode: str = HOLD
+    # a knob with a ring of LEDs around it (led_data.RING_LED): the LED lit at rest, 0 = all off, None = not set
+    ring_led: int | None = None
 
     @property
     def mode(self) -> str:
@@ -259,6 +265,7 @@ class SurfaceControl:
             **({"light": self.light} if self.light is not None else {}),
             **({"sound": self.sound.to_dict()} if self.sound is not None else {}),
             **({"sound_knob": self.sound_knob.to_dict()} if self.sound_knob is not None else {}),
+            **({"ring_led": self.ring_led} if self.ring_led is not None else {}),
             **(
                 {"pressed": {"colour": self.pressed_colour, "light": self.pressed_light, "mode": self.press_mode}}
                 if self.pressed_colour or self.press_mode != HOLD
@@ -286,6 +293,7 @@ class SurfaceControl:
             light=int(data["light"]) if isinstance(data.get("light"), int) and 0 <= data["light"] <= 127 else None,
             sound=PadSound.from_dict(data.get("sound")),
             sound_knob=SoundKnob.from_dict(data.get("sound_knob")),
+            ring_led=_ring_led(data.get("ring_led")),
             **_pressed_from_json(data.get("pressed")),
         )
 

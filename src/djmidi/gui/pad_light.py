@@ -70,6 +70,33 @@ class PadLighter:
             return False
         return True
 
+    def ring(self, controller: str, record, value: int) -> bool:
+        """Lights LED `value` of a ring of LEDs (`led_data.RING_LED` record: a Control Change) on the real
+        controller. True when it got it."""
+        port = self.port_for(controller)
+        if not port:
+            return False
+        from djmidi import midi_io
+
+        sender = self._sender or midi_io.send_midi_message
+        try:
+            sender(
+                output_port_name=port,
+                event_type="Control Change",
+                channel_1_based=record.channel,
+                data1=record.note,
+                data2=value,
+            )
+        except Exception:
+            log.info("could not light ring %s on %s", record.feature_id, port, exc_info=True)
+            return False
+        return True
+
+
+def no_ring(_controller: str, _record: object, _value: int) -> bool:
+    """The default before MainWindow wires a PadLighter in (tests, docs)."""
+    return False
+
 
 def no_light(_feature: Feature, _value: int, _colour: str | None = None) -> bool:
     """The default before MainWindow wires a PadLighter in (tests, docs)."""

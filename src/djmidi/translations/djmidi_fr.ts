@@ -15500,6 +15500,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Le pad dont ce potard règle le son, ou tous les sons de cette surface</translation>
     </message>
     <message>
+        <source>The LED of the ring around this knob that the app lights while it is open. A knob turning the sounds then shows where it stands as you turn it.</source>
+        <translation>La LED de l&apos;anneau autour de ce potar que l&apos;app allume tant qu&apos;elle est ouverte. Un potar qui règle les sons montre ensuite où il en est quand vous le tournez.</translation>
+    </message>
+    <message>
         <source>Name</source>
         <translation>Nom</translation>
     </message>
@@ -15558,6 +15562,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Of</source>
         <translation>De</translation>
+    </message>
+    <message>
+        <source>Ring at rest</source>
+        <translation>Anneau au repos</translation>
     </message>
     <message>
         <source>Selected matrix</source>
@@ -15666,6 +15674,26 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>{left} left out: the matrix is full.</source>
         <translation>{left} laissé(s) de côté : la matrice est pleine.</translation>
+    </message>
+    <message>
+        <source>Where its sound stands</source>
+        <translation>Là où en est son son</translation>
+    </message>
+    <message>
+        <source>Not lit by the app</source>
+        <translation>Pas allumé par l&apos;app</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Éteint</translation>
+    </message>
+    <message>
+        <source>LED {led} of {count}</source>
+        <translation>LED {led} sur {count}</translation>
+    </message>
+    <message>
+        <source>LED {led} of {count} (middle)</source>
+        <translation>LED {led} sur {count} (milieu)</translation>
     </message>
     <message>
         <source>As in Preferences</source>

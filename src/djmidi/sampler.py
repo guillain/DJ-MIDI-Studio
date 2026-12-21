@@ -309,6 +309,12 @@ class Sampler:
         self.set_filter(scope, amount)
         return self._filters[scope]
 
+    def knob_amount(self, scope: tuple, job: str) -> float:
+        """Where a sound knob of `scope` stands, 0..1: its volume, or its filter (0.5 = off, in the middle)."""
+        if job == "volume":
+            return self._levels.get(scope, 1.0)
+        return (self._filters.get(scope, 0.0) + 1) / 2
+
     def level_for(self, key: object) -> float:
         level = 1.0
         for scope, value in self._levels.items():
