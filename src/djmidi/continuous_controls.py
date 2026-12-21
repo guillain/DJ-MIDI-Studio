@@ -76,6 +76,14 @@ controller without one, from real captures:
   Left out: the SHIFT layer, the jogs, Browse +Assistant (CC 2), and deck 1
   vol's LSB, which the sheet prints as CC 0 again.
 
+- Hercules DJControl Inpulse 300: no MIDI sheet from Hercules; the Mixxx
+  project's maintained mapping (Hercules_DJControl_Inpulse_300.midi.xml,
+  Mixxx 2.5), named after its descriptions. Per deck on channels 2/3: Volume
+  (CC 0), Filter 1, EQ Low 2, EQ Mid 3, EQ High 4, Gain 5, Tempo 8 (+ its
+  LSB 40); on channel 1 the Crossfader 0 and the Browser knob 1 (relative,
+  Mixxx's selectknob). Left out: CC 6/7 (bound to effect levels, which
+  physical control sends them is unknown), the SHIFT layer and the jogs.
+
 Rows the document leaves ambiguous (the deck CC 28 printed between LOAD and
 NEEDLE POSITION) are not named.
 """
@@ -286,8 +294,28 @@ def _inpulse_500() -> Table:
 
 _INPULSE_500 = _inpulse_500()
 
+
+def _inpulse_300() -> Table:
+    table: Table = {}
+    for deck, channel in ((1, 2), (2, 3)):
+        for name, cc in (("Volume", 0), ("Filter", 1), ("EQ Low", 2), ("EQ Mid", 3), ("EQ High", 4), ("Gain", 5)):
+            table[(channel, cc)] = ("MIXER", f"{name} · Deck {deck}")
+        table[(channel, 8)] = ("DECK", f"Tempo · Deck {deck}")
+        table[(channel, 40)] = ("DECK", f"Tempo · Deck {deck} (fine)")
+    table[(1, 0)] = ("MIXER", "Crossfader")
+    table[(1, 1)] = ("BROWSE", "Browser knob (rotate)")
+    return table
+
+
+_INPULSE_300 = _inpulse_300()
+
 # Kinds a name alone doesn't tell (`surface_from_catalog` reads the rest from the name).
 _KINDS: dict[str, dict[str, str]] = {
+    "Hercules DJControl Inpulse 300": {
+        "Volume · Deck 1": "fader",
+        "Volume · Deck 2": "fader",
+        "Browser knob (rotate)": "encoder",
+    },
     "Hercules DJControl Inpulse 500": {
         "XFADER": "crossfader",
         "XFADER CURVE": "switch",  # 00 = mix / 7F = scratch
@@ -309,6 +337,7 @@ _TABLES: dict[str, dict[tuple[int, int], tuple[str, str]]] = {
     "Numark Mixtrack Pro FX": _MIXTRACK_PRO_FX,
     "Numark Mixtrack (Pro) 3": _MIXTRACK_3,
     "Hercules DJControl Inpulse 500": _INPULSE_500,
+    "Hercules DJControl Inpulse 300": _INPULSE_300,
     "XDJ-XZ": _XDJ_XZ,
     "DDJ-XP2": _DDJ_XP2,
     "Behringer CMD LC-1": _CMD_LC_1,

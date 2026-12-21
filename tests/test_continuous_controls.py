@@ -150,3 +150,13 @@ def test_the_inpulse_500_knobs_come_from_its_sheet_and_sit_on_its_photo():
     assert kinds["CUE/MASTER"] == "knob" and kinds["MIC VOL"] == "knob"
     box = photo_box(controller)
     assert all(box(f) is not None for f in extra_controls(controller))
+
+
+def test_the_inpulse_300_knobs_come_from_mixxx():
+    controller = "Hercules DJControl Inpulse 300"
+    assert continuous_controls.continuous_name(controller, 3, 4) == ("MIXER", "EQ High · Deck 2")
+    assert continuous_controls.continuous_name(controller, 2, 6) is None  # which control sends it is unknown
+    kinds = {f.name: f.kind for f in extra_controls(controller)}
+    assert kinds["Crossfader"] == "crossfader" and kinds["Browser knob (rotate)"] == "encoder"
+    assert kinds["Volume · Deck 1"] == "fader" and kinds["Tempo · Deck 2"] == "fader"
+    assert kinds["Gain · Deck 1"] == "knob" and "Tempo · Deck 1 (fine)" not in kinds
