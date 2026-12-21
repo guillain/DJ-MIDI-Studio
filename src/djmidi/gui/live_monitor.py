@@ -38,6 +38,7 @@ from djmidi import catalog, live_dataset, system_usb_log, user_paths
 from djmidi.deck_follow import FOLLOW_PORT_NAME
 from djmidi.deck_layers import DeckLayers
 from djmidi.gui import help_texts, simple_mode
+from djmidi.gui.action_groups import CheckBoxLabel
 from djmidi.gui.empty_state import EmptyState
 from djmidi.gui.help_button import help_row
 from djmidi.gui.jog import jog_cell_keys_for_event
@@ -94,25 +95,6 @@ _VIRTUAL_MONITOR_HELP = QT_TRANSLATE_NOOP(
 )
 
 _LOGGER = logging.getLogger(__name__)
-
-
-class _CheckBoxLabel(QLabel):
-    """A word-wrapped label that toggles its check box when clicked: a
-    QCheckBox's own text never wraps, and the French "Créer une destination
-    virtuelle (sortie de Serato)" forced the Live Monitor into a sideways
-    scroll at 1000x650 (issue #331)."""
-
-    def __init__(self, text: str, checkbox: QCheckBox) -> None:
-        super().__init__(text)
-        self._checkbox = checkbox
-        self.setWordWrap(True)
-        self.setBuddy(checkbox)
-        checkbox.setAccessibleName(text)
-
-    def mouseReleaseEvent(self, event) -> None:
-        if event.button() == Qt.MouseButton.LeftButton and self._checkbox.isEnabled():
-            self._checkbox.toggle()
-        super().mouseReleaseEvent(event)
 
 
 class LiveMonitorView(QWidget):
@@ -185,7 +167,7 @@ class LiveMonitorView(QWidget):
         ports_layout.addWidget(select_all_button)
 
         self._virtual_checkbox = QCheckBox()
-        self._virtual_label = _CheckBoxLabel(
+        self._virtual_label = CheckBoxLabel(
             self.tr("Create virtual monitor destination (for Serato output)"), self._virtual_checkbox
         )
         virtual_row = QHBoxLayout()
