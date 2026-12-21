@@ -1168,6 +1168,15 @@ CONTROL_GEOMETRY: dict[str, dict[str, ControlGeometry]] = {
         "Deck B CUE": ControlGeometry(0.7410, 0.7350, 0.0440, 0.1628, "rect", "#4a90d9"),
         "Deck B PITCHBEND -": ControlGeometry(0.8300, 0.7917, 0.0450, 0.0870, "rect", "#e0954a"),
         "Deck B PITCHBEND +": ControlGeometry(0.8950, 0.7917, 0.0450, 0.0870, "rect", "#e0954a"),
+        # knobs and faders from Mixxx's mapping (continuous.json), measured on the photo
+        "TEMPO · Deck 1": ControlGeometry(0.0321, 0.1319, 0.0450, 0.5145, "rect", "#6fa8c9"),
+        "TEMPO · Deck 2": ControlGeometry(0.9214, 0.1451, 0.0514, 0.5013, "rect", "#6fa8c9"),
+        "VOLUME · Deck 1": ControlGeometry(0.3443, 0.2375, 0.0529, 0.5066, "rect", "#6fa8c9"),
+        "VOLUME · Deck 2": ControlGeometry(0.6036, 0.2375, 0.0536, 0.5066, "rect", "#6fa8c9"),
+        "MASTER": ControlGeometry(0.4229, 0.0818, 0.0371, 0.1372, "circle", "#8a8f99"),
+        "HEADPHONES GAIN": ControlGeometry(0.5414, 0.0818, 0.0371, 0.1372, "circle", "#8a8f99"),
+        "BROWSE (rotate)": ControlGeometry(0.4821, 0.3034, 0.0371, 0.1372, "circle", "#8a8f99"),
+        "CROSSFADER": ControlGeometry(0.4321, 0.6280, 0.1371, 0.2032, "rect", "#6fa8c9"),
     },
     "Behringer CMD LC-1": {
         # Measured against controllers/hardware/behringer/CMD-LC-1/reference.png
@@ -1314,6 +1323,18 @@ CONTROL_GEOMETRY: dict[str, dict[str, ControlGeometry]] = {
         "KILL HIGH (B/D)": ControlGeometry(0.5190, 0.2620, 0.0330, 0.0280, "rect", "#e0954a"),
         "KILL MID (B/D)": ControlGeometry(0.5190, 0.3720, 0.0330, 0.0260, "rect", "#e0954a"),
         "KILL LOW (B/D)": ControlGeometry(0.5190, 0.4830, 0.0330, 0.0260, "rect", "#e0954a"),
+        # knobs and faders from Mixxx's mapping (continuous.json), measured on the photo
+        "BROWSE (rotate)": ControlGeometry(0.0493, 0.0541, 0.0314, 0.0496, "circle", "#8a8f99"),
+        "MASTER": ControlGeometry(0.9164, 0.0541, 0.0314, 0.0496, "circle", "#8a8f99"),
+        "EQ HIGH · Deck 1": ControlGeometry(0.4264, 0.1838, 0.0286, 0.0451, "circle", "#8a8f99"),
+        "EQ MID · Deck 1": ControlGeometry(0.4264, 0.2954, 0.0286, 0.0451, "circle", "#8a8f99"),
+        "EQ LOW · Deck 1": ControlGeometry(0.4264, 0.4059, 0.0286, 0.0451, "circle", "#8a8f99"),
+        "EQ HIGH · Deck 2": ControlGeometry(0.5429, 0.1838, 0.0286, 0.0451, "circle", "#8a8f99"),
+        "EQ MID · Deck 2": ControlGeometry(0.5429, 0.2954, 0.0286, 0.0451, "circle", "#8a8f99"),
+        "EQ LOW · Deck 2": ControlGeometry(0.5429, 0.4059, 0.0286, 0.0451, "circle", "#8a8f99"),
+        "VOLUME · Deck 1": ControlGeometry(0.4179, 0.6088, 0.0464, 0.2029, "rect", "#6fa8c9"),
+        "VOLUME · Deck 2": ControlGeometry(0.5343, 0.6088, 0.0457, 0.2029, "rect", "#6fa8c9"),
+        "CROSSFADER": ControlGeometry(0.4464, 0.8399, 0.1050, 0.0676, "rect", "#6fa8c9"),
     },
     # ---- DDJ-FLX4 (issue #338) -------------------------------------------
     "DDJ-FLX4": {

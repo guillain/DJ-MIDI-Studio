@@ -335,7 +335,18 @@ _KINDS: dict[str, dict[str, str]] = {
 
 def kind(controller: str | None, name: str) -> str | None:
     """The Designer kind of a documented control when its name doesn't tell it, else None."""
-    return _KINDS.get(controller or "", {}).get(name)
+    known = _KINDS.get(controller or "", {}).get(name)
+    if known is not None or (controller or "") in _TABLES:
+        return known
+    return next((row[4] for row in _generated(controller) if row[3] == name), None)
+
+
+def _generated(controller: str | None) -> list:
+    """The rows `catalog.library_continuous` read from rekordbox's or Mixxx's
+    mapping, for a controller without a list of its own here."""
+    from djmidi.catalog.library_continuous import rows_for
+
+    return rows_for(controller)
 
 
 _TABLES: dict[str, dict[tuple[int, int], tuple[str, str]]] = {
@@ -359,12 +370,15 @@ _TABLES: dict[str, dict[tuple[int, int], tuple[str, str]]] = {
 
 def continuous_name(controller: str | None, channel: int, number: int) -> tuple[str, str] | None:
     """(section, name) of a documented continuous control, or None."""
-    return _TABLES.get(controller or "", {}).get((channel, number))
+    return table(controller).get((channel, number))
 
 
 def table(controller: str | None) -> dict[tuple[int, int], tuple[str, str]]:
-    """Every documented continuous control of `controller`: (channel, CC) → (section, name)."""
-    return dict(_TABLES.get(controller or "", {}))
+    """Every documented continuous control of `controller`: (channel, CC) → (section, name).
+    A controller without a list here gets the one generated from rekordbox's or Mixxx's mapping."""
+    if (controller or "") in _TABLES:
+        return dict(_TABLES[controller or ""])
+    return {(row[0], row[1]): (row[2], row[3]) for row in _generated(controller)}
 
 
 __all__ = ["continuous_name", "kind", "table"]

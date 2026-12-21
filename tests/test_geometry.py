@@ -729,7 +729,7 @@ def test_behringer_cmd_micro_geometry_covers_every_catalog_entry():
     """Every CMD Micro button has a marker, keyed by its catalog name, so a
     live hit resolves on either deck without any _RIGHT_GRID_DECKS entry."""
     names = {entry.name for entry in catalog.static_entries("Behringer CMD Micro")}
-    assert set(CONTROL_GEOMETRY["Behringer CMD Micro"]) == names
+    assert _without_knobs("Behringer CMD Micro") == names
     for name in names:
         assert resolve_geometry_label("Behringer CMD Micro", name) == name
 
@@ -755,7 +755,7 @@ def test_behringer_cmd_studio_4a_geometry_covers_every_catalog_entry():
     """Each side's names cover both of its deck layers ("(A/C)", "(B/D)"),
     so one marker per button resolves live hits from either layer."""
     names = {entry.name for entry in catalog.static_entries("Behringer CMD Studio 4a")}
-    assert set(CONTROL_GEOMETRY["Behringer CMD Studio 4a"]) == names
+    assert _without_knobs("Behringer CMD Studio 4a") == names
     for name in names:
         assert resolve_geometry_label("Behringer CMD Studio 4a", name) == name
 
