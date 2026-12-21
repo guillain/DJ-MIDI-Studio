@@ -134,3 +134,19 @@ def test_the_mixtrack_pro_3_has_its_controls_from_mixxx_on_its_photo():
     assert kinds["CROSSFADER"] == "crossfader" and kinds["CUE MIX"] == "knob"
     box = photo_box(controller)
     assert all(box(f) is not None for f in catalog_controls(controller) + extra_controls(controller))
+
+
+def test_the_inpulse_500_knobs_come_from_its_sheet_and_sit_on_its_photo():
+    from djmidi.gui.surface_designer import photo_box
+
+    controller = "Hercules DJControl Inpulse 500"
+    assert continuous_controls.continuous_name(controller, 2, 4) == ("MIXER", "HIGH · Deck 1")  # B1 04
+    assert continuous_controls.continuous_name(controller, 2, 32) is None  # deck 1 vol's LSB: printed as CC 0
+    assert continuous_controls.continuous_name(controller, 3, 32) == ("MIXER", "VOL · Deck 2 (fine)")
+    kinds = {f.name: f.kind for f in extra_controls(controller)}
+    assert kinds["XFADER"] == "crossfader" and kinds["XFADER CURVE"] == "switch"
+    assert kinds["VOL · Deck 1"] == "fader" and kinds["TEMPO · Deck 2"] == "fader"
+    assert kinds["AUTOLOOP (rotate) · Deck 2"] == "encoder" and kinds["BROWSE (rotate)"] == "encoder"
+    assert kinds["CUE/MASTER"] == "knob" and kinds["MIC VOL"] == "knob"
+    box = photo_box(controller)
+    assert all(box(f) is not None for f in extra_controls(controller))

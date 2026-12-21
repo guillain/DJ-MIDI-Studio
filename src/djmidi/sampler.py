@@ -180,8 +180,9 @@ ENCODER_FILTER_STEP = 1 / 32  # an encoder step of filter: 32 steps from the mid
 def encoder_steps(value: int) -> int:
     """The steps an encoder's message stands for, in either encoding a controller uses: offset 64 near 64
     (65 = one step right, 63 = one left, as the CMD LC-1 sends them) or two's complement near the ends (1 = one
-    step right, 127 = one left: the Pioneer BROWSE knobs' lists, the Numark encoders in Mixxx's mappings). The
-    two never overlap, so the value alone tells which; 0 and 64 move nothing."""
+    step right, 127 = one left: the Pioneer BROWSE knobs' lists, the Numark encoders in Mixxx's mappings, the
+    Inpulse 500's). The value alone tells which as long as one message is under 32 steps (the Pioneer lists
+    stop at 30; an Inpulse 500 spun very fast can send up to 63 and reads wrong then); 0 and 64 move nothing."""
     if 32 < value < 96:
         return value - 64
     return value if value <= 32 else value - 128

@@ -64,6 +64,18 @@ controller without one, from real captures:
   channel 1 the CROSSFADER 7, CUE GAIN 8, CUE MIX 9, MASTER GAIN 10 and the
   BROWSE encoder 23 (relative: 1 up, 127 down). The jogs (CC 17) stay out.
 
+- Hercules DJControl Inpulse 500: its official "MIDI COMMANDS" sheet
+  (controllers/hardware/hercules/DJControl-Inpulse-500/*.pdf, read on page
+  renders; its Channel column is 0-based, as catalog/hercules_inpulse_500.py
+  explains), named as printed on the panel. Per deck on channels 2/3: vol
+  (CC 0), Filter 1, Low 2, Mid 3, Hi 4, Gain 5, Tempo Fader 8, each MSB with
+  its LSB 32 higher, and the Autoloop encoder 14 (relative: 01-3F clockwise,
+  7F-40 counterclockwise); on channel 1 the Xfader 0, its curve switch 11
+  (00 mix / 7F scratch), Master vol 3, Headphones vol 4, Cue-Master 5, Mic vol
+  6, Mic hi 7, Mic low 8, Aux vol 9, Aux Filter 10 and the Browse encoder 1.
+  Left out: the SHIFT layer, the jogs, Browse +Assistant (CC 2), and deck 1
+  vol's LSB, which the sheet prints as CC 0 again.
+
 Rows the document leaves ambiguous (the deck CC 28 printed between LOAD and
 NEEDLE POSITION) are not named.
 """
@@ -250,10 +262,53 @@ _MIXTRACK_3: Table = {
     (1, 23): ("BROWSE", "BROWSE (rotate)"),
 }
 
+def _inpulse_500() -> Table:
+    table: Table = {}
+
+    def put(channel: int, section: str, name: str, msb: int, fine: bool = True) -> None:
+        table[(channel, msb)] = (section, name)
+        if fine:
+            table[(channel, msb + 32)] = (section, f"{name} (fine)")
+
+    for deck, channel in ((1, 2), (2, 3)):
+        put(channel, "MIXER", f"VOL · Deck {deck}", 0, fine=deck == 2)  # deck 1's LSB: printed as CC 0
+        for name, msb in (("FILTER", 1), ("LOW", 2), ("MID", 3), ("HIGH", 4), ("GAIN", 5)):
+            put(channel, "MIXER", f"{name} · Deck {deck}", msb)
+        put(channel, "DECK", f"TEMPO · Deck {deck}", 8)
+        table[(channel, 14)] = ("DECK", f"AUTOLOOP (rotate) · Deck {deck}")
+    for name, msb in (("XFADER", 0), ("MASTER VOL", 3), ("HEADPHONES VOL", 4), ("CUE/MASTER", 5), ("MIC VOL", 6),
+                      ("MIC HIGH", 7), ("MIC LOW", 8), ("AUX VOL", 9), ("AUX FILTER", 10)):
+        put(1, "MIXER", name, msb)
+    table[(1, 11)] = ("MIXER", "XFADER CURVE")
+    table[(1, 1)] = ("BROWSE", "BROWSE (rotate)")
+    return table
+
+
+_INPULSE_500 = _inpulse_500()
+
+# Kinds a name alone doesn't tell (`surface_from_catalog` reads the rest from the name).
+_KINDS: dict[str, dict[str, str]] = {
+    "Hercules DJControl Inpulse 500": {
+        "XFADER": "crossfader",
+        "XFADER CURVE": "switch",  # 00 = mix / 7F = scratch
+        "VOL · Deck 1": "fader",
+        "VOL · Deck 2": "fader",
+        "AUTOLOOP (rotate) · Deck 1": "encoder",
+        "AUTOLOOP (rotate) · Deck 2": "encoder",
+    },
+}
+
+
+def kind(controller: str | None, name: str) -> str | None:
+    """The Designer kind of a documented control when its name doesn't tell it, else None."""
+    return _KINDS.get(controller or "", {}).get(name)
+
+
 _TABLES: dict[str, dict[tuple[int, int], tuple[str, str]]] = {
     "DDJ-S1": _DDJ_S1,
     "Numark Mixtrack Pro FX": _MIXTRACK_PRO_FX,
     "Numark Mixtrack (Pro) 3": _MIXTRACK_3,
+    "Hercules DJControl Inpulse 500": _INPULSE_500,
     "XDJ-XZ": _XDJ_XZ,
     "DDJ-XP2": _DDJ_XP2,
     "Behringer CMD LC-1": _CMD_LC_1,
@@ -276,4 +331,4 @@ def table(controller: str | None) -> dict[tuple[int, int], tuple[str, str]]:
     return dict(_TABLES.get(controller or "", {}))
 
 
-__all__ = ["continuous_name", "table"]
+__all__ = ["continuous_name", "kind", "table"]
