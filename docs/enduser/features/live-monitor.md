@@ -153,7 +153,8 @@ nothing either, 2026-12-21).
 ### The DDJ-XP2 follows the XDJ-XZ
 
 So switch decks on the XDJ-XZ only and let the app carry the DDJ-XP2 along:
-tick **⚙ Preferences → Controller sync → The DDJ-XP2 follows the XDJ-XZ's
+click **Let the DDJ-XP2 follow the XDJ-XZ** under the deck warning (it shows
+while those two disagree), or tick **⚙ Preferences → Controller sync → The DDJ-XP2 follows the XDJ-XZ's
 decks (1↔3, 2↔4)**. The app then moves every DDJ-XP2 message to the deck the
 XDJ-XZ is on, side by side (deck 1 pads to deck 3 when the XZ's left side is
 on deck 3), and passes it on through its virtual port **`DJ MIDI Studio
