@@ -6946,6 +6946,14 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Aucun contrôleur branché : branchez-en un et l&apos;app s&apos;occupe du reste.</translation>
     </message>
     <message>
+        <source>The DDJ-XP2 can&apos;t follow the XDJ-XZ here: {error}</source>
+        <translation>La DDJ-XP2 ne peut pas suivre l&apos;XDJ-XZ ici : {error}</translation>
+    </message>
+    <message>
+        <source>The DDJ-XP2 now plays the decks the XDJ-XZ is on.</source>
+        <translation>La DDJ-XP2 joue maintenant les platines de l&apos;XDJ-XZ.</translation>
+    </message>
+    <message>
         <source>The setup check is one click away: Dashboard → See what&apos;s missing.</source>
         <translation>La vérification de votre installation est à un clic : Tableau de bord → Voir ce qui manque.</translation>
     </message>
@@ -11423,6 +11431,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Detection:</source>
         <translation>Détection :</translation>
+    </message>
+    <message>
+        <source>The DDJ-XP2 follows the XDJ-XZ&apos;s decks (1↔3, 2↔4)</source>
+        <translation>La DDJ-XP2 suit les platines de l&apos;XDJ-XZ (1↔3, 2↔4)</translation>
+    </message>
+    <message>
+        <source>Switch decks on the XDJ-XZ only: the DDJ-XP2&apos;s pads then play the same deck. In Serato DJ Pro → Setup → MIDI, untick the DDJ-XP2 and tick “{port}” with your XP2 preset. The XP2&apos;s lights stay on its own deck.</source>
+        <translation>Changez de platine sur l&apos;XDJ-XZ seulement : les pads de la DDJ-XP2 jouent alors la même platine. Dans Serato DJ Pro → Setup → MIDI, décochez la DDJ-XP2 et cochez « {port} » avec votre preset XP2. Les lumières de la XP2 restent sur sa propre platine.</translation>
     </message>
     <message>
         <source>Pad sounds</source>
