@@ -272,9 +272,9 @@ class MidiRoutingView(QWidget):
         self.clock_start_button.clicked.connect(self._toggle_clock_start)
         self.clock_start_button.setEnabled(False)
         clock_controls = QGridLayout()
-        clock_controls.addWidget(QLabel(self.tr("Clock source")), 0, 0)
+        clock_controls.addWidget(_wrapped_label(self.tr("Clock source")), 0, 0)
         clock_controls.addWidget(self._clock_source, 0, 1)
-        clock_controls.addWidget(QLabel(self.tr("Destination (MIDI out)")), 1, 0)
+        clock_controls.addWidget(_wrapped_label(self.tr("Destination (MIDI out)")), 1, 0)
         clock_controls.addWidget(self._clock_destination, 1, 1)
         clock_controls.addWidget(check_row(self._clock_enabled, self.tr("Enable Clock mirror policy")), 2, 0, 1, 2)
         clock_controls.addWidget(
@@ -288,7 +288,7 @@ class MidiRoutingView(QWidget):
         clock_controls.addWidget(self.force_row, 5, 0, 1, 2)
         clock_controls.addWidget(_flow_row(self.clock_start_button), 6, 0, 1, 2)
         # The app as clock master: the tempo typed here (shown when that source is picked).
-        self.tempo_label = QLabel(self.tr("Tempo (BPM)"))
+        self.tempo_label = _wrapped_label(self.tr("Tempo (BPM)"))
         self.tempo_spin = QDoubleSpinBox()
         self.tempo_spin.setRange(MIN_SET_BPM, MAX_SET_BPM)
         self.tempo_spin.setDecimals(2)
@@ -302,7 +302,7 @@ class MidiRoutingView(QWidget):
         clock_controls.addWidget(self.tempo_label, 7, 0)
         clock_controls.addWidget(self.tempo_spin, 7, 1)
         # Without Link: the beat from the sound or from taps (shown when one of those sources is picked).
-        self.sound_label = QLabel(self.tr("Sound to listen to"))
+        self.sound_label = _wrapped_label(self.tr("Sound to listen to"))
         self.sound_combo = QComboBox()
         self.sound_combo.setToolTip(
             self.tr("The audio input that hears your mix (a mixer's booth or record output, a sound card loop)")
@@ -320,7 +320,7 @@ class MidiRoutingView(QWidget):
         clock_controls.addWidget(self.sound_combo, 8, 1)
         clock_controls.addWidget(_flow_row(self.tap_button, self.one_button), 9, 0, 1, 2)
         clock_controls.addWidget(self.beat_label, 10, 0, 1, 2)
-        self.click_box = QCheckBox(self.tr("Click on the beat"))
+        self.click_box = QCheckBox()
         self.click_box.setToolTip(
             self.tr("A click on an audio output, on the beat the clock follows: to hear it, or as a sync pulse")
         )
@@ -342,13 +342,13 @@ class MidiRoutingView(QWidget):
         for widget in (self.click_output_combo, self.click_sound_combo, self.click_pulses_spin, self.click_offset_spin):
             signal = widget.currentIndexChanged if isinstance(widget, QComboBox) else widget.valueChanged
             signal.connect(lambda _value: self._restart_click())
-        clock_controls.addWidget(self.click_box, 11, 0)
+        clock_controls.addWidget(check_row(self.click_box, self.tr("Click on the beat")), 11, 0)
         clock_controls.addWidget(self.click_output_combo, 11, 1)
-        clock_controls.addWidget(QLabel(self.tr("Click sound")), 12, 0)
+        clock_controls.addWidget(_wrapped_label(self.tr("Click sound")), 12, 0)
         clock_controls.addWidget(self.click_sound_combo, 12, 1)
-        clock_controls.addWidget(QLabel(self.tr("Clicks per beat")), 13, 0)
+        clock_controls.addWidget(_wrapped_label(self.tr("Clicks per beat")), 13, 0)
         clock_controls.addWidget(self.click_pulses_spin, 13, 1)
-        clock_controls.addWidget(QLabel(self.tr("Click ahead by")), 14, 0)
+        clock_controls.addWidget(_wrapped_label(self.tr("Click ahead by")), 14, 0)
         clock_controls.addWidget(self.click_offset_spin, 14, 1)
         # Top départ: a learned press (a CUE on the DJ's controller) starts every Clock route on the next bar.
         self.top_depart = TopDepart()
@@ -1566,6 +1566,13 @@ class MidiRoutingView(QWidget):
 
 
 __all__ = ["MidiRoutingView"]
+
+
+def _wrapped_label(text: str) -> QLabel:
+    """A form label that wraps instead of widening a narrow dock."""
+    label = QLabel(text)
+    label.setWordWrap(True)
+    return label
 
 
 def _flow_row(*buttons: QWidget) -> QWidget:
