@@ -116,6 +116,21 @@ def _shade(colour: QColor, factor: int) -> QColor:
     return colour.lighter(factor) if factor >= 100 else colour.darker(int(10000 / factor))
 
 
+def draw_ring(painter: QPainter, rect: QRectF, leds: int, lit: int, colour: QColor) -> None:
+    """A knob's ring of `leds` LEDs around its picture, from the lower left to the lower right as on the
+    hardware, LED `lit` on (0 = all off)."""
+    painter.save()
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    centre, radius = rect.center(), min(rect.width(), rect.height()) / 2 + 3
+    painter.setPen(Qt.PenStyle.NoPen)
+    for led in range(1, leds + 1):
+        angle = math.radians(225 - 270 * (led - 1) / max(leds - 1, 1))  # 7:30 round to 4:30, clockwise
+        point = QPointF(centre.x() + radius * math.cos(angle), centre.y() - radius * math.sin(angle))
+        painter.setBrush(colour if led == lit else QColor("#4a525e"))
+        painter.drawEllipse(point, 2.2 if led == lit else 1.5, 2.2 if led == lit else 1.5)
+    painter.restore()
+
+
 def draw_glyph(painter: QPainter, kind: str, rect: QRectF, ink: QColor, fill: QColor | None) -> None:
     """The control's picture, drawn inside `rect`: a small hardware-like drawing (body, cap, ticks), in
     the control's colour when it has one."""
@@ -337,6 +352,8 @@ class SurfaceCanvas(QWidget):
         self.surface = model.Surface("")
         self.layer = "normal"
         self.deck = 1
+        # (channel, CC) -> LEDs of the ring recorded around that knob (Rings of LEDs…), set by the Designer
+        self.rings: dict[tuple[int, int], int] = {}
         self.selected: model.SurfaceControl | None = None
         self.selected_panel: model.Panel | None = None
         self._drop_cell: tuple[str, int, int] | None = None
@@ -620,6 +637,9 @@ class SurfaceCanvas(QWidget):
             if control is self.flashing and control.pressed_colour:
                 fill = QColor(control.pressed_colour)  # touched on the controller: its colour when pressed, as the real pad
             draw_glyph(painter, control.kind, rect.adjusted(20, 6, -20, -36), ink, fill)
+            leds = self.rings.get((control.channel, control.number)) if control.turns_sounds else None
+            if leds and control.ring_led is not None:
+                draw_ring(painter, rect.adjusted(20, 6, -20, -36), leds, control.ring_led, QColor(c["accent"]))
             function = control.function(self.layer, self.deck)
             text = function_text(function, self._tr) if function else control.name
             elsewhere = None if function else next(
@@ -1598,6 +1618,7 @@ class SurfaceDesigner(QWidget):
         self.name_edit.setText(surface.name)
         surface.use_sound_scene(self.sound_scene)
         self.canvas.set_surface(surface)
+        self._update_rings()
         self.history = model.History(surface)
         self._find_lacking()
         self._show_history()
@@ -1643,6 +1664,7 @@ class SurfaceDesigner(QWidget):
             self._surfaces[index] = surface
         surface.use_sound_scene(self.sound_scene)
         self.canvas.set_surface(surface)
+        self._update_rings()
         self._find_lacking()
         if surface.name:
             model.save(surface, self.directory())
@@ -1916,7 +1938,16 @@ class SurfaceDesigner(QWidget):
             old.unlink()
         self.reload(select=name)
 
+    def _update_rings(self) -> None:
+        """The rings of LEDs recorded for this surface's controller, for the board to draw them."""
+        from djmidi.atelier import led_data
+
+        records = led_data.rings(self.surface.controller, Path(self.directory())) if self.surface.controller else []
+        self.canvas.rings = {(record.channel, record.note): record.positions for record in records}
+        self.canvas.update()
+
     def _on_changed(self) -> None:
+        self._update_rings()
         if self.surface.name:
             model.save(self.surface, self.directory())
         self.sound_scene_default.setVisible(self.surface.has_own_sounds(self.sound_scene))
@@ -2230,6 +2261,7 @@ class SurfaceDesigner(QWidget):
 
     def refresh_control(self) -> None:
         """The selected control's settings shown again (LED data recorded elsewhere, e.g. a ring found)."""
+        self._update_rings()
         self._show_control(self.canvas.selected)
 
     def _set_ring(self) -> None:
