@@ -11568,6 +11568,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>SHIFT halten und {control} drücken</translation>
     </message>
     <message>
+        <source>Turn {control} a few steps to the right, then to the left</source>
+        <translation>Drehe {control} ein paar Schritte nach rechts, dann nach links</translation>
+    </message>
+    <message>
         <source>got {trigger}, which the profile gives to {other}</source>
         <translation>{trigger} erhalten, den das Profil {other} zuordnet</translation>
     </message>
