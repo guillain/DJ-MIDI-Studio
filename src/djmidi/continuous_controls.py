@@ -21,7 +21,9 @@ controller without one, from real captures:
   Decks on channels 1-4 (1-2 on the FLX4), the rest as printed. Rows whose
   decimal and hex columns disagree are left out (DDJ-REV5 FILTER CH3/CH4 and
   AUX LEVEL); jogs (gui/jog.py), selectors and the BROWSE encoders (another
-  encoding) are not here.
+  encoding) are not here, but for the DDJ-1000's Rotary Selector (BROWSER,
+  channel 7 CC 64, relative: up from 0x01, down from 0x7F; B1-L and B1-R send
+  the same message).
 
 - DDJ-S1 (its MIDI list is no longer online): the real capture of a real unit
   in data/controllers/ddj_s1.json (each row backed by its recorded Control
@@ -148,6 +150,8 @@ _DDJ_1000 = _pioneer(
     [("DECK", "Tempo", 0), ("MIXER", "GAIN (TRIM)", 4), *_MIXER],
     [*_FOUR_DECK_MIXER, (7, "MIXER", "HEADPHONES MIXING", 12), *_per_deck_on(7, "EFFECT", "COLOR FX Parameter", 23, 4)],
 )
+# BROWSER B1-L / B1-R: both Rotary Selectors send this one relative message (up 0x01-0x1E, down 0x7F-0x62)
+_DDJ_1000[(7, 64)] = ("BROWSER", "Rotary Selector (rotate)")
 _DDJ_FLX10 = _pioneer(
     4,
     [("DECK", "TEMPO", 0), ("MIXER", "TRIM", 4), *_MIXER],

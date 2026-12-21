@@ -60,7 +60,7 @@ def _continuous_kind(name: str) -> str:
         return "button"
     if "ASSIGN" in upper:  # CROSSFADER ASSIGN: a three-position switch, A 0 / THRU 64 / B 127
         return "switch"
-    if upper.startswith("BROWSE"):  # turned endlessly, one step a message
+    if upper.startswith(("BROWSE", "ROTARY SELECTOR")):  # turned endlessly, one step a message
         return "encoder"
     if "CURVE" in upper:  # the crossfader's curve is a knob
         return "knob"
