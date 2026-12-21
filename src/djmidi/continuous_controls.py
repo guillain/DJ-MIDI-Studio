@@ -46,8 +46,9 @@ controller without one, from real captures:
   named as printed on the panel or, where nothing is printed, as the user guide
   (controllers/hardware/numark/Mixtrack-Pro-FX/*.pdf) calls them: per deck on
   channels 1/2 LEVEL 22, TREBLE 23, MID 24, BASS 25, FILTER 26, Channel Fader
-  28, Pitch Fader 9 MSB / 41 LSB; on channel 16 the CROSSFADER 8, MASTER 35,
-  CUE MIX 39, CUE GAIN 47 and the BROWSE encoder 0 (relative, as Mixxx reads
+  28, Pitch Fader 9 MSB / 41 LSB; on channel 16 the CROSSFADER 8 and the
+  BROWSE encoder 0, on channel 15 (status 0xBE) MASTER 35, CUE MIX 39 and CUE
+  GAIN 47 (the BROWSE encoder is relative, as Mixxx reads
   it: 1 up, 127 down); the FX DRY/WET knob (channel 9 CC 4), the BEATS encoder
   (Mixxx's "FX param knob", the panel's other FX knob: channel 9 CC 5,
   relative) and each deck's FX On/Off toggle (channel 9 / 10 CC 3: 0 middle,
@@ -284,9 +285,9 @@ _MIXTRACK_PRO_FX: Table = {
         for deck in (1, 2)
     },
     (16, 8): ("MIXER", "CROSSFADER"),
-    (16, 35): ("MIXER", "MASTER"),
-    (16, 39): ("MIXER", "CUE MIX"),
-    (16, 47): ("MIXER", "CUE GAIN"),
+    (15, 35): ("MIXER", "MASTER"),
+    (15, 39): ("MIXER", "CUE MIX"),
+    (15, 47): ("MIXER", "CUE GAIN"),
     (16, 0): ("BROWSE", "BROWSE (rotate)"),
     (9, 4): ("EFFECT", "DRY/WET"),
     (9, 5): ("EFFECT", "BEATS"),
