@@ -178,9 +178,13 @@ ENCODER_FILTER_STEP = 1 / 32  # an encoder step of filter: 32 steps from the mid
 
 
 def encoder_steps(value: int) -> int:
-    """The steps an encoder's message stands for, offset 64 (65 = one step right, 63 = one left, as the
-    CMD LC-1 sends them); a value far from 64 (another encoding) moves nothing rather than the wrong way."""
-    return value - 64 if 32 < value < 96 else 0
+    """The steps an encoder's message stands for, in either encoding a controller uses: offset 64 near 64
+    (65 = one step right, 63 = one left, as the CMD LC-1 sends them) or two's complement near the ends (1 = one
+    step right, 127 = one left: the Pioneer BROWSE knobs' lists, the Numark encoders in Mixxx's mappings). The
+    two never overlap, so the value alone tells which; 0 and 64 move nothing."""
+    if 32 < value < 96:
+        return value - 64
+    return value if value <= 32 else value - 128
 
 
 def filter_sections(amount: float) -> np.ndarray | None:
