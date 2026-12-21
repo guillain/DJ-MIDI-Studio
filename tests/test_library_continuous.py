@@ -57,5 +57,6 @@ def test_the_cmd_micro_and_studio_4a_get_their_knobs_on_their_photos():
     assert all(box(f) is not None for f in micro.values())
     studio = {f.name: f for f in extra_controls("Behringer CMD Studio 4a")}
     box = photo_box("Behringer CMD Studio 4a")
-    for name in ("EQ HIGH · Deck 1", "EQ LOW · Deck 2", "VOLUME · Deck 2", "CROSSFADER", "MASTER", "BROWSE (rotate)"):
+    for name in ("HIGH · Deck 1", "LOW · Deck 2", "VOLUME · Deck 2", "CROSSFADER", "MAIN", "FX 2 KNOB 4 · Deck 2"):
         assert box(studio[name]) is not None, name
+    assert library_continuous.rows_for("Behringer CMD Studio 4a") == []  # its own list (its Traktor export) wins
