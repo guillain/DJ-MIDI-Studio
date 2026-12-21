@@ -95,6 +95,13 @@ controller without one, from real captures:
   deck layer: left channel 1 (deck A) / 3 (deck C), right 2 (B) / 4 (D). The
   four FX knobs of a side send the CC numbers of the FX buttons under them.
   Left out: the pitch faders (Pitch Bend, not a CC) and the jogs.
+- Behringer CMD Micro: no MIDI list from Behringer; the maintainer's own
+  Traktor export (data/traktor/cmd-studio-4a.tsi.zip, device "CMD MICRO
+  Mixer") binds each of these as a knob/fader or a relative encoder, Mixxx's
+  mapping agrees on every number, and the names are those of Behringer's
+  Traktor map (controllers/hardware/behringer/CMD-micro/) and the panel. All
+  on channel 1: PITCH FADER 16/32, TRACK VOLUME 18/34, MAIN LEVEL 48, CUE
+  LEVEL 49, BROWSE 50 (relative), CROSSFADER 64. Left out: the jogs (17/33).
 
 Rows the document leaves ambiguous (the deck CC 28 printed between LOAD and
 NEEDLE POSITION) are not named.
@@ -318,6 +325,15 @@ def _inpulse_500() -> Table:
 
 _INPULSE_500 = _inpulse_500()
 
+_CMD_MICRO: Table = {
+    **{(1, 16 * deck): ("DECK", f"PITCH FADER · Deck {deck}") for deck in (1, 2)},
+    **{(1, 16 * deck + 2): ("MIXER", f"TRACK VOLUME · Deck {deck}") for deck in (1, 2)},
+    (1, 48): ("MIXER", "MAIN LEVEL"),
+    (1, 49): ("MIXER", "CUE LEVEL"),
+    (1, 50): ("BROWSE", "BROWSE (rotate)"),
+    (1, 64): ("MIXER", "CROSSFADER"),
+}
+
 
 def _cmd_studio_4a() -> Table:
     table: Table = {}
@@ -360,6 +376,7 @@ _INPULSE_200 = _inpulse_300(eq_mid=False)  # the same messages, one EQ knob fewe
 # Kinds a name alone doesn't tell (`surface_from_catalog` reads the rest from the name).
 _KINDS: dict[str, dict[str, str]] = {
     "Behringer CMD Studio 4a": {f"VOLUME · Deck {deck}": "fader" for deck in (1, 2, 3, 4)},
+    "Behringer CMD Micro": {f"TRACK VOLUME · Deck {deck}": "fader" for deck in (1, 2)},
     "DDJ-S1": {
         # relative (1-3 one way, 124-127 the other)
         "AUTO LOOP (rotate) · Deck 1": "encoder",
@@ -413,6 +430,7 @@ _TABLES: dict[str, dict[tuple[int, int], tuple[str, str]]] = {
     "Numark Mixtrack (Pro) 3": _MIXTRACK_3,
     "Hercules DJControl Inpulse 500": _INPULSE_500,
     "Behringer CMD Studio 4a": _CMD_STUDIO_4A,
+    "Behringer CMD Micro": _CMD_MICRO,
     "Hercules DJControl Inpulse 300": _INPULSE_300,
     "Hercules DJControl Inpulse 200": _INPULSE_200,
     "XDJ-XZ": _XDJ_XZ,
