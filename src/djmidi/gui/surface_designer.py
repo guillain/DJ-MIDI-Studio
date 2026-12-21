@@ -2700,6 +2700,11 @@ __all__ = ["FullScreenBoard", "SurfaceCanvas", "SurfaceDesigner"]
 _TEMPLATE_PLACES: dict[str, dict[str, str]] = {
     "DDJ-REV1": {"LEVEL/DEPTH (ch 5)": "LEVEL/DEPTH", "LEVEL/DEPTH (ch 6)": "LEVEL/DEPTH"},  # one knob, FX 1 and FX 2
     "DDJ-FLX4": {"BROWSE (rotate)": "BROWSE"},
+    "DDJ-S1": {
+        "AUTO LOOP (rotate) · Deck 1": "AUTO LOOP",
+        "AUTO LOOP (rotate) · Deck 2": "AUTO LOOP (R)",
+        "BROWSE (rotate)": "BROWSE (push)",
+    },
     "Hercules DJControl Inpulse 500": {
         "AUTOLOOP (rotate) · Deck 1": "AUTOLOOP (press)",
         "AUTOLOOP (rotate) · Deck 2": "AUTOLOOP (press) (R)",
