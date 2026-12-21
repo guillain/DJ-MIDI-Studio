@@ -66,3 +66,21 @@ def test_auto_recording_waits_for_a_controller_and_starts_once(monkeypatch):
     assert window.start_auto_recording() is False and retries == [3000]  # no controller yet
     assert window.start_auto_recording() is True
     assert window.start_auto_recording() is True and retries == [3000]  # once per launch
+
+
+def test_a_lamp_shows_the_pad_sounds_playing_and_a_click_stops_them():
+    """2026-12-21: a loop went on until its pad was pressed again; nothing showed it, nothing stopped it all."""
+    import numpy as np
+
+    from djmidi.sampler import LOOP, PadSound
+
+    window = MainWindow()
+    player = window.sampler_output.sampler
+    player._loader = lambda _path: np.zeros((48000, 2), dtype=np.float32)
+    player.press("pad 1", PadSound("loop.wav", LOOP))
+    player.press("pad 2", PadSound("loop2.wav", LOOP))
+    window.refresh_on_air()
+    assert window.on_air.keys == ["sounds"]
+    assert "♪ 2 · Stop" in window.on_air.text_of("sounds")
+    window.on_air._buttons["sounds"].click()
+    assert player.playing_keys() == [] and window.on_air.keys == []

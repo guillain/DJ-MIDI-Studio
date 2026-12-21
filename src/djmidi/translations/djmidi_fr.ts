@@ -7110,6 +7110,14 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Mix Together enregistre le mix. Cliquez pour le voir.</translation>
     </message>
     <message>
+        <source>♪ {count} · Stop</source>
+        <translation>♪ {count} · Arrêter</translation>
+    </message>
+    <message>
+        <source>Pad sounds playing (a loop goes on until its pad is pressed again). Click to stop them all.</source>
+        <translation>Sons de pads en cours (une boucle continue jusqu&apos;au prochain appui sur son pad). Cliquez pour tous les arrêter.</translation>
+    </message>
+    <message>
         <source>Supported mapping files (*.xml *.nml *.tsi *.csv);;All files (*)</source>
         <translation>Fichiers de mapping pris en charge (*.xml *.nml *.tsi *.csv);;Tous les fichiers (*)</translation>
     </message>
