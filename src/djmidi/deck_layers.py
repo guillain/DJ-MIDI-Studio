@@ -70,11 +70,19 @@ class DeckLayers:
     present: set[str] = field(default_factory=set)
     # the controller that switched last: the other one has to follow it
     last_switched: str = ""
+    # controllers the app makes play the other's decks (deck_follow): never compared, never warned about
+    following: set[str] = field(default_factory=set)
+
+    def set_following(self, controllers: set[str]) -> None:
+        self.following = set(controllers)
+        for name in self.following:
+            self.decks.pop(name, None)
+            self.present.discard(name)
 
     def feed(self, port: str, direction: str, event_type: str, channel: str, data1: str, data2: str) -> bool:
         """Reads one live event; True when a deck layer changed."""
         controller = controller_for_port(port)
-        if not controller or direction != "in":
+        if not controller or direction != "in" or controller in self.following:
             return False
         if controller not in self.present:
             self.present.add(controller)

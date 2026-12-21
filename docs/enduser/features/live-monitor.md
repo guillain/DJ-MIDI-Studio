@@ -147,9 +147,24 @@ XDJ-XZ (SHIFT pressed twice, as its official MIDI list says) and Note 60 from
 the DDJ-XP2 (captured with Serato running). The app sends nothing: neither
 controller documents a message that switches its deck from outside, and
 neither switched when sent its own messages back (test of 2026-11-28,
-issue #550). Routing the DDJ-XP2 through the app so its pads follow the
-XDJ-XZ works for its buttons, but Serato keeps lighting its pads natively
-for the deck it is really on (test of 2026-11-30), so the app doesn't offer it.
+issue #550; the XDJ-XZ's own CC 102 sent back on both its ports changed
+nothing either, 2026-12-21).
+
+### The DDJ-XP2 follows the XDJ-XZ
+
+So switch decks on the XDJ-XZ only and let the app carry the DDJ-XP2 along:
+tick **⚙ Preferences → Controller sync → The DDJ-XP2 follows the XDJ-XZ's
+decks (1↔3, 2↔4)**. The app then moves every DDJ-XP2 message to the deck the
+XDJ-XZ is on, side by side (deck 1 pads to deck 3 when the XZ's left side is
+on deck 3), and passes it on through its virtual port **`DJ MIDI Studio
+Follow`**. In Serato DJ Pro → Setup → MIDI, untick the DDJ-XP2 and tick
+`DJ MIDI Studio Follow` with your XP2 preset instead: Serato then plays what
+your preset maps (your PAD MODE 5 pads, for example) on the XZ's deck.
+
+Two limits: the XP2's lights stay on its own deck (Serato keeps lighting it
+natively, test of 2026-11-30), and what Serato maps natively for the XP2
+without a preset (its other pad modes) no longer reaches Serato. The deck
+warning stops for the DDJ-XP2 while it follows.
 
 ## See what Serato sends back (LED feedback)
 
