@@ -6804,6 +6804,14 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Ein weiteres Fenster Controller-Emulator öffnen -- mehrere können gleichzeitig offen sein, jedes an seinen eigenen Controller gebunden</translation>
     </message>
     <message>
+        <source>♪ {count} · Stop</source>
+        <translation>♪ {count} · Stopp</translation>
+    </message>
+    <message>
+        <source>Pad sounds playing (a loop goes on until its pad is pressed again). Click to stop them all.</source>
+        <translation>Pad-Sounds laufen (eine Schleife läuft, bis ihr Pad erneut gedrückt wird). Klicken, um alle zu stoppen.</translation>
+    </message>
+    <message>
         <source>My controllers</source>
         <translation>Meine Controller</translation>
     </message>

@@ -348,6 +348,14 @@ class Sampler:
     def playing(self, key: object | None = None) -> bool:
         return any(v.key == key and v.fade_left is None for v in self._voices) if key is not None else bool(self._voices)
 
+    def playing_keys(self) -> list[object]:
+        """The pads sounding now (not fading out), each once; the Preferences test beep left out."""
+        keys: list[object] = []
+        for voice in self._voices:
+            if voice.fade_left is None and voice.key != "test" and voice.key not in keys:
+                keys.append(voice.key)
+        return keys
+
     def press(self, key: object, sound: PadSound) -> bool:
         """A pad press. ``True`` when it started a voice, ``False`` when it stopped one.
 

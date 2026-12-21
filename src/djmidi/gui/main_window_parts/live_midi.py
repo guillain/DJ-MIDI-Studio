@@ -126,6 +126,21 @@ class LiveMidiMixin:
                 self.sampler_output.release(key, entry.sound)
             self._light_pressed_pad(entry, what)
 
+    def stop_pad_sounds(self) -> None:
+        """Every pad sound stops (the On air lamp's ♪ Stop); pads lit by a loop go back to their colour at rest."""
+        self.sampler_output.stop_all()
+        lights = getattr(self, "_press_lights", None)
+        if lights is not None and self._pad_sound_map is not None:
+            from djmidi.gui.colour_names import LIT
+
+            for entry in self._pad_sound_map.entries():
+                if lights.is_on(entry):
+                    rest = lights.rest(entry)
+                    if rest is not None:
+                        shown = rest.colour or (LIT if rest.value != rest.feature.led.off_value else None)
+                        self.pad_lighter.light(rest.feature, rest.value, shown)
+        self.refresh_on_air()
+
     def try_pad_press(self, event_type: str, channel: int, number: int, value: int, controller: str | None) -> None:
         """The Designer's Try it: a press of one of its pads, as if from the controller (sound and lights)."""
         event = MidiEvent("in", str(channel), event_type, str(number), str(value), 0.0, "")
