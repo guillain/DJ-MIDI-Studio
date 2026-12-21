@@ -15480,6 +15480,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Das Pad, dessen Sound dieser Regler steuert, oder alle Sounds dieser Oberfläche</translation>
     </message>
     <message>
+        <source>The LED of the ring around this knob that the app lights while it is open. A knob turning the sounds then shows where it stands as you turn it.</source>
+        <translation>Die LED des Rings um diesen Regler, die die App leuchten lässt, solange sie offen ist. Ein Regler, der die Sounds steuert, zeigt dann beim Drehen, wo er steht.</translation>
+    </message>
+    <message>
         <source>Name</source>
         <translation>Name</translation>
     </message>
@@ -15538,6 +15542,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Of</source>
         <translation>Von</translation>
+    </message>
+    <message>
+        <source>Ring at rest</source>
+        <translation>Ring in Ruhe</translation>
     </message>
     <message>
         <source>Selected matrix</source>
@@ -15646,6 +15654,26 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>{left} left out: the matrix is full.</source>
         <translation>{left} ausgelassen: Die Matrix ist voll.</translation>
+    </message>
+    <message>
+        <source>Where its sound stands</source>
+        <translation>Wo sein Sound steht</translation>
+    </message>
+    <message>
+        <source>Not lit by the app</source>
+        <translation>Nicht von der App beleuchtet</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Aus</translation>
+    </message>
+    <message>
+        <source>LED {led} of {count}</source>
+        <translation>LED {led} von {count}</translation>
+    </message>
+    <message>
+        <source>LED {led} of {count} (middle)</source>
+        <translation>LED {led} von {count} (Mitte)</translation>
     </message>
     <message>
         <source>As in Preferences</source>
