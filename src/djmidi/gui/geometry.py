@@ -395,6 +395,10 @@ CONTROL_GEOMETRY: dict[str, dict[str, ControlGeometry]] = {
         "EFFECT SELECT": ControlGeometry(0.6190, 0.6241, 0.0163, 0.0304, "circle", "#8a8f99"),
         "CH SELECT": ControlGeometry(0.6190, 0.6884, 0.0163, 0.0304, "circle", "#8a8f99"),
         "BEAT EFFECT ON/OFF": ControlGeometry(0.6145, 0.9036, 0.0250, 0.0466, "circle", "#4a90d9"),
+        # VINYL SPEED ADJUST and the X-PAD (continuous_controls), measured on the photo
+        "VINYL SPEED ADJUST": ControlGeometry(0.3063, 0.2564, 0.0213, 0.0396, "circle", "#8a8f99"),
+        "VINYL SPEED ADJUST (R)": ControlGeometry(0.9587, 0.2564, 0.0213, 0.0396, "circle", "#8a8f99"),
+        "X-PAD": ControlGeometry(0.6000, 0.3881, 0.0550, 0.0688, "rect", "#6fa8c9"),
     },
     "DDJ-REV1": {
         # Re-measured against the clean render controllers/hardware/pioneer/DDJ-REV1/reference.png

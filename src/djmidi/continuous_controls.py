@@ -127,6 +127,12 @@ _decks("MIXER", "CROSSFADER ASSIGN", (65, 66, 67, 68))
 _decks("MIXER", "CH CUE (Headphone)", (70, 71, 72, 73))
 _decks("EFFECT", "COLOR", (5, 10, 22, 83))
 _XDJ_XZ.update({
+    # VINYL SPEED ADJUST: 0-127 on each deck's channel; X-PAD: CC 116 in Slider Mode, 117 in Beat Mode.
+    # Left out: TIME (CC 13/45 in one mode, CC 45 as a relative count in the other) and the EFFECT / CH
+    # SELECT rotary selectors (one CC per position).
+    **{(deck, 30): ("DECK", "VINYL SPEED ADJUST") for deck in (1, 2, 3, 4)},
+    (5, 116): ("EFFECT", "X-PAD"),
+    (5, 117): ("EFFECT", "X-PAD"),
     (5, 11): ("MIXER", "CROSSFADER"),
     (5, 24): ("MIXER", "MASTER LEVEL"),
     (5, 25): ("MIXER", "BOOTH MONITOR LEVEL"),
@@ -379,6 +385,7 @@ _INPULSE_200 = _inpulse_300(eq_mid=False)  # the same messages, one EQ knob fewe
 
 # Kinds a name alone doesn't tell (`surface_from_catalog` reads the rest from the name).
 _KINDS: dict[str, dict[str, str]] = {
+    "XDJ-XZ": {"X-PAD": "strip"},
     "Behringer CMD Studio 4a": {f"VOLUME · Deck {deck}": "fader" for deck in (1, 2, 3, 4)},
     "Behringer CMD Micro": {f"TRACK VOLUME · Deck {deck}": "fader" for deck in (1, 2)},
     "DDJ-S1": {

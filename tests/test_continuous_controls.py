@@ -202,3 +202,17 @@ def test_pioneer_lists_agree_with_rekordbox_s_own_mappings_on_the_effect_knobs()
     for channel in (5, 6):
         for msb in (2, 4, 6):
             assert continuous_controls.continuous_name("DDJ-REV5", channel, msb) == ("EFFECT", "LEVEL/DEPTH")
+
+
+def test_the_xdj_xz_vinyl_speed_knobs_and_x_pad_from_its_list():
+    from djmidi.gui.surface_designer import photo_box
+
+    assert continuous_controls.continuous_name("XDJ-XZ", 3, 30) == ("DECK", "VINYL SPEED ADJUST")
+    assert continuous_controls.continuous_name("XDJ-XZ", 5, 117) == ("EFFECT", "X-PAD")  # Beat Mode
+    assert continuous_controls.continuous_name("XDJ-XZ", 5, 45) is None  # TIME: two meanings, left out
+    found = [f for f in extra_controls("XDJ-XZ") if f.name in ("VINYL SPEED ADJUST", "X-PAD")]
+    assert sorted((f.name, f.kind) for f in found) == [
+        ("VINYL SPEED ADJUST", "knob"), ("VINYL SPEED ADJUST", "knob"), ("X-PAD", "strip"),
+    ]  # fmt: skip
+    box = photo_box("XDJ-XZ")
+    assert all(box(f) is not None for f in found)
