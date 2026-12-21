@@ -192,3 +192,17 @@ def test_the_ddj_s1_capture_gives_its_encoders_and_switches_too():
     assert kinds["FADER START · Deck 1"] == "switch" and kinds["VINYL SPEED ADJUST · Deck 1"] == "knob"
     box = photo_box("DDJ-S1")
     assert all(box(f) is not None for f in extra_controls("DDJ-S1"))
+
+
+def test_the_xdj_xz_vinyl_speed_knobs_and_x_pad_from_its_list():
+    from djmidi.gui.surface_designer import photo_box
+
+    assert continuous_controls.continuous_name("XDJ-XZ", 3, 30) == ("DECK", "VINYL SPEED ADJUST")
+    assert continuous_controls.continuous_name("XDJ-XZ", 5, 117) == ("EFFECT", "X-PAD")  # Beat Mode
+    assert continuous_controls.continuous_name("XDJ-XZ", 5, 45) is None  # TIME: two meanings, left out
+    found = [f for f in extra_controls("XDJ-XZ") if f.name in ("VINYL SPEED ADJUST", "X-PAD")]
+    assert sorted((f.name, f.kind) for f in found) == [
+        ("VINYL SPEED ADJUST", "knob"), ("VINYL SPEED ADJUST", "knob"), ("X-PAD", "strip"),
+    ]  # fmt: skip
+    box = photo_box("XDJ-XZ")
+    assert all(box(f) is not None for f in found)
