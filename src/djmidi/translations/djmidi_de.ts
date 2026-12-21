@@ -15484,6 +15484,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Die LED des Rings um diesen Regler, die die App leuchten lässt, solange sie offen ist. Ein Regler, der die Sounds steuert, zeigt dann beim Drehen, wo er steht.</translation>
     </message>
     <message>
+        <source>Find its ring of LEDs…</source>
+        <translation>Seinen LED-Ring finden…</translation>
+    </message>
+    <message>
+        <source>If this encoder has LEDs around it: turn it, watch one LED go round, save. Ring at rest then appears here.</source>
+        <translation>Wenn dieser Encoder LEDs ringsum hat: drehen Sie ihn, sehen Sie eine LED die Runde machen, speichern Sie. „Ring in Ruhe“ erscheint dann hier.</translation>
+    </message>
+    <message>
         <source>Name</source>
         <translation>Name</translation>
     </message>
