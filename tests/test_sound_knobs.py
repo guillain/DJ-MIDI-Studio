@@ -289,3 +289,30 @@ def test_an_encoder_without_a_ring_recorded_offers_to_find_it_and_ring_at_rest_f
     assert designer.find_ring_button.isHidden() and not designer.ring_combo.isHidden()
     dialog.close()
     window.close()
+
+
+def test_the_board_draws_a_knob_ring_with_its_led_at_rest(tmp_path):
+    from djmidi.atelier import led_data
+    from djmidi.atelier.surface_from_catalog import surface_from_controller
+    from djmidi.gui import surface_designer as gui
+
+    led_data.save_led_record(
+        "Behringer CMD LC-1",
+        led_data.LedRecord("ring.encoder-1@8", 8, 16, 8, 0, kind=led_data.RING_LED, positions=15),
+        tmp_path,
+    )
+    designer = SurfaceDesigner(directory=lambda: tmp_path)
+    surface = surface_from_controller("Behringer CMD LC-1", "LC-1", positions=gui.photo_box("Behringer CMD LC-1"))
+    first = min((c for c in surface.controls if c.kind == "encoder"), key=lambda c: c.number)
+    first.ring_led = 15
+    model.save(surface, tmp_path)
+    designer.reload()
+    assert designer.canvas.rings == {(8, 16): 15}
+    image = gui.QPixmap(60, 60)
+    image.fill(gui.QColor("black"))
+    painter = gui.QPainter(image)
+    gui.draw_ring(painter, gui.QRectF(10, 10, 40, 40), 15, 15, gui.QColor("#ff0000"))
+    painter.end()
+    picture = image.toImage()
+    reds = [(x, y) for x in range(60) for y in range(60) if picture.pixelColor(x, y).red() > 200]
+    assert reds and all(x > 30 and y > 30 for x, y in reds)  # LED 15: lower right
