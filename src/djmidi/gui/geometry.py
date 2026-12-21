@@ -1527,6 +1527,19 @@ CONTROL_GEOMETRY: dict[str, dict[str, ControlGeometry]] = {
         "TEMPO (R)": ControlGeometry(0.8990, 0.5140, 0.0310, 0.3700, "rect", "#6fa8c9"),
         "NEEDLE SEARCH": ControlGeometry(0.0890, 0.2110, 0.2000, 0.0530, "rect", "#6fa8c9"),
         "NEEDLE SEARCH (R)": ControlGeometry(0.6790, 0.2110, 0.1960, 0.0530, "rect", "#6fa8c9"),
+        # the rest of its capture's knobs, encoders and switches, measured on the photo
+        "VINYL SPEED ADJUST · Deck 1": ControlGeometry(0.3056, 0.2050, 0.0225, 0.0476, "circle", "#8a8f99"),
+        "VINYL SPEED ADJUST · Deck 2": ControlGeometry(0.9006, 0.2037, 0.0225, 0.0476, "circle", "#8a8f99"),
+        "FX1 CH SELECT": ControlGeometry(0.3650, 0.1310, 0.0175, 0.0370, "circle", "#8a8f99"),
+        "FX2 CH SELECT (R)": ControlGeometry(0.5763, 0.1310, 0.0175, 0.0370, "circle", "#8a8f99"),
+        "FX1 EFFECT SELECT": ControlGeometry(0.3669, 0.2077, 0.0187, 0.0397, "circle", "#8a8f99"),
+        "FX2 EFFECT SELECT (R)": ControlGeometry(0.5769, 0.2077, 0.0187, 0.0397, "circle", "#8a8f99"),
+        "FX1 PARAMETER": ControlGeometry(0.3663, 0.2923, 0.0187, 0.0397, "circle", "#8a8f99"),
+        "FX2 PARAMETER (R)": ControlGeometry(0.5763, 0.2923, 0.0187, 0.0397, "circle", "#8a8f99"),
+        "FADER START · Deck 1": ControlGeometry(0.4250, 0.7341, 0.0131, 0.0304, "rect", "#6fa8c9"),
+        "FADER START · Deck 2": ControlGeometry(0.5212, 0.7341, 0.0131, 0.0304, "rect", "#6fa8c9"),
+        "C.F.REV": ControlGeometry(0.4556, 0.7341, 0.0131, 0.0304, "rect", "#6fa8c9"),
+        "CROSSFADER CURVE": ControlGeometry(0.4881, 0.7341, 0.0131, 0.0304, "rect", "#6fa8c9"),
     },
     # ---- end DDJ-S1 -------------------------------------------------------
     # ---- DDJ-800 (issue #338) ----------------------------------------------

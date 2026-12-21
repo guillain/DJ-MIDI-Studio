@@ -180,3 +180,15 @@ def test_the_cmd_studio_4a_knobs_follow_its_traktor_export_on_both_deck_layers()
     kinds = {f.name: f.kind for f in extra_controls(controller)}
     assert kinds["VOLUME · Deck 2"] == "fader" and kinds["BROWSE (rotate)"] == "encoder"
     assert "FX 1 KNOB 1 · Deck 3" not in kinds  # decks 1-2 in the Designer
+
+
+def test_the_ddj_s1_capture_gives_its_encoders_and_switches_too():
+    from djmidi.gui.surface_designer import photo_box
+
+    kinds = {f.name: f.kind for f in extra_controls("DDJ-S1")}
+    assert kinds["AUTO LOOP (rotate) · Deck 2"] == "encoder"  # learned "B-SizeLoop", heard 127 = one step
+    assert kinds["FX1 PARAMETER"] == "encoder" and kinds["BROWSE (rotate)"] == "encoder"
+    assert kinds["FX2 CH SELECT"] == "switch" and kinds["C.F.REV"] == "switch"
+    assert kinds["FADER START · Deck 1"] == "switch" and kinds["VINYL SPEED ADJUST · Deck 1"] == "knob"
+    box = photo_box("DDJ-S1")
+    assert all(box(f) is not None for f in extra_controls("DDJ-S1"))

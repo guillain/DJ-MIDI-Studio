@@ -119,6 +119,7 @@ class LiveMonitorView(QWidget):
     eventReceived = Signal(object)  # MidiEvent
     # The short "controllers on different decks" warning, "" once they agree (#550).
     deckAlertChanged = Signal(str)
+    followRequested = Signal()  # the DJ asked for the DDJ-XP2 to follow the XDJ-XZ's decks
     # A machine went away during a recorded set ("" once back or after MACHINE_ALERT_MS).
     machineAlertChanged = Signal(str)
     # Around every read's events (one MIDI poll), so views redraw once.
@@ -247,6 +248,13 @@ class LiveMonitorView(QWidget):
             )
         )
         self.decks_label.hide()  # shown once a controller switched decks
+        # offered while the XDJ-XZ and the DDJ-XP2 disagree: one click and the XP2 plays the XZ's decks
+        self.follow_button = QPushButton(self.tr("Let the DDJ-XP2 follow the XDJ-XZ"))
+        self.follow_button.setToolTip(
+            self.tr("Switch decks on the XDJ-XZ only: the app moves the DDJ-XP2's pads to the same deck")
+        )
+        self.follow_button.clicked.connect(self.followRequested)
+        self.follow_button.hide()
         self._recording_label = QLabel()
         self._recording_label.setWordWrap(True)
         self._recording_label.hide()  # shown once there's something to say
@@ -278,6 +286,7 @@ class LiveMonitorView(QWidget):
         controls_layout.addWidget(self._recording_label)
         controls_layout.addWidget(self.analyse_last_button)
         controls_layout.addWidget(self.decks_label)
+        controls_layout.addWidget(self.follow_button)
         controls_layout.addWidget(self._analyse_button)
         controls_layout.addWidget(self._sync_button)
         controls_layout.addStretch(1)
@@ -572,6 +581,12 @@ class LiveMonitorView(QWidget):
         if alert != self.deck_alert:
             self.deck_alert = alert
             self.deckAlertChanged.emit(alert)
+        self._refresh_follow_offer()
+
+    def _refresh_follow_offer(self) -> None:
+        layers = self.deck_layers
+        both = {"XDJ-XZ", "DDJ-XP2"} <= (layers.present | set(layers.decks))
+        self.follow_button.setVisible(bool(self.deck_alert) and both and "DDJ-XP2" not in layers.following)
 
     def _update_decks(self, event: MidiEvent) -> None:
         if self.deck_layers.feed(
@@ -586,6 +601,7 @@ class LiveMonitorView(QWidget):
                 self.deck_alert = alert
                 self.note_event("deck_alert", text=self.deck_layers.alert())  # English, whatever the UI language
                 self.deckAlertChanged.emit(alert)
+                self._refresh_follow_offer()
 
     def _append_event(self, event: MidiEvent) -> None:
         self._update_decks(event)
