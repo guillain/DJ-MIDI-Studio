@@ -11,7 +11,8 @@ controller without one, from real captures:
 
 - DDJ-XP2: Pioneer's MIDI Message List (controllers/hardware/pioneer/DDJ-XP2/
   ddj-xp2-midi-message-list-e1.pdf): TOUCH STRIP slide (channels 5/6, CC 2-4
-  MSB / 34-36 LSB) and the BROWSE knob (channel 7, CC 64).
+  MSB / 34-36 LSB) and the BROWSE encoder (channel 7, CC 64, relative: up from
+  0x01 clockwise, down from 0x7F).
 
 - DDJ-FLX4, DDJ-REV1, DDJ-800, DDJ-1000, DDJ-FLX10, DDJ-REV5: Pioneer's MIDI
   Message Lists (controllers/hardware/pioneer/<model>/*.pdf), read on 150 dpi

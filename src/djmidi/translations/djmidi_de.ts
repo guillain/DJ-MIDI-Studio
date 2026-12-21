@@ -15025,6 +15025,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Touch-Strip</translation>
     </message>
     <message>
+        <source>Switch</source>
+        <translation>Schalter</translation>
+    </message>
+    <message>
         <source>Volume</source>
         <translation>Lautstärke</translation>
     </message>

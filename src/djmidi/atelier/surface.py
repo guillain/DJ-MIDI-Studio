@@ -50,6 +50,7 @@ KINDS: dict[str, tuple[str, str]] = {
     "jog": (QT_TRANSLATE_NOOP("Surface", "Jog wheel"), CC),
     "crossfader": (QT_TRANSLATE_NOOP("Surface", "Crossfader"), CC),
     "strip": (QT_TRANSLATE_NOOP("Surface", "Touch strip"), CC),
+    "switch": (QT_TRANSLATE_NOOP("Surface", "Switch"), CC),  # a selector with set positions (A / THRU / B)
 }
 # cells a new control of that kind takes (columns, rows); 1 x 1 otherwise
 SPANS: dict[str, tuple[int, int]] = {"jog": (2, 2), "crossfader": (2, 1), "fader": (1, 2), "strip": (1, 2)}
