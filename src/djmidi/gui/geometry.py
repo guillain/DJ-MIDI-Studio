@@ -399,6 +399,15 @@ CONTROL_GEOMETRY: dict[str, dict[str, ControlGeometry]] = {
         "VINYL SPEED ADJUST": ControlGeometry(0.3063, 0.2564, 0.0213, 0.0396, "circle", "#8a8f99"),
         "VINYL SPEED ADJUST (R)": ControlGeometry(0.9587, 0.2564, 0.0213, 0.0396, "circle", "#8a8f99"),
         "X-PAD": ControlGeometry(0.6000, 0.3881, 0.0550, 0.0688, "rect", "#6fa8c9"),
+        # MIC EQ, AUX TRIM and the ROTARY SELECTOR (continuous_controls), measured on the photo
+        "MIC 1 EQ LOW": ControlGeometry(0.1880, 0.0997, 0.0190, 0.0354, "circle", "#8a8f99"),
+        "MIC 1 EQ MID": ControlGeometry(0.2205, 0.0997, 0.0190, 0.0354, "circle", "#8a8f99"),
+        "MIC 1 EQ HI": ControlGeometry(0.2530, 0.0997, 0.0190, 0.0354, "circle", "#8a8f99"),
+        "MIC 2 EQ LOW": ControlGeometry(0.1880, 0.1733, 0.0190, 0.0354, "circle", "#8a8f99"),
+        "MIC 2 EQ MID": ControlGeometry(0.2205, 0.1733, 0.0190, 0.0354, "circle", "#8a8f99"),
+        "MIC 2 EQ HI": ControlGeometry(0.2530, 0.1733, 0.0190, 0.0354, "circle", "#8a8f99"),
+        "AUX TRIM": ControlGeometry(0.3615, 0.4623, 0.0220, 0.0410, "circle", "#8a8f99"),
+        "ROTARY SELECTOR (rotate)": ControlGeometry(0.6100, 0.1174, 0.0260, 0.0485, "circle", "#8a8f99"),
     },
     "DDJ-REV1": {
         # Re-measured against the clean render controllers/hardware/pioneer/DDJ-REV1/reference.png
