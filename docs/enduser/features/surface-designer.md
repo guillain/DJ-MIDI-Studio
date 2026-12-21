@@ -55,7 +55,7 @@ warns you when two controls would send the same one.
   button, its jogs and the faders and knobs its official MIDI list gives (the
   mixer, tempo and effect knobs of the XDJ-XZ, DDJ-FLX4, DDJ-REV1, DDJ-800,
   DDJ-1000, DDJ-FLX10 and DDJ-REV5; the browse encoders of all of them but
-  the XDJ-XZ, and of the DDJ-XP2, and the DDJ-XP2's touch strips; the Hercules DJControl Inpulse 500's knobs, faders, crossfader curve switch and encoders (from its MIDI COMMANDS sheet); the Numark Mixtrack Pro FX's and Mixtrack (Pro) 3's knobs, faders, encoders,
+  the XDJ-XZ, and of the DDJ-XP2, and the DDJ-XP2's touch strips; the Hercules DJControl Inpulse 500's knobs, faders, crossfader curve switch and encoders (from its MIDI COMMANDS sheet) and the Inpulse 300's (from Mixxx's mapping, not yet on a photo); the Numark Mixtrack Pro FX's and Mixtrack (Pro) 3's knobs, faders, encoders,
   FX toggles and touch strips, from Mixxx's mappings; the DDJ-S1's knobs, faders and NEEDLE SEARCH strips and the CMD LC-1's eight
   encoders, from real units), each where it sits on the
   unit (the DDJ-REV5's front-panel knobs excepted). A control the photo
