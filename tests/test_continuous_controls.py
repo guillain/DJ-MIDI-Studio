@@ -221,6 +221,14 @@ def test_the_xdj_xz_vinyl_speed_knobs_and_x_pad_from_its_list():
     assert all(box(f) is not None for f in found)
 
 
+def test_the_mixtrack_pro_fx_master_and_cue_knobs_on_channel_15_as_mixxx_binds_them():
+    # Mixxx's mapping: mainGain / cueMix / cueGain on status 0xBE (channel 15), the crossfader on 0xBF.
+    for number, name in ((35, "MASTER"), (39, "CUE MIX"), (47, "CUE GAIN")):
+        assert continuous_controls.continuous_name("Numark Mixtrack Pro FX", 15, number) == ("MIXER", name)
+        assert continuous_controls.continuous_name("Numark Mixtrack Pro FX", 16, number) is None
+    assert continuous_controls.continuous_name("Numark Mixtrack Pro FX", 16, 8) == ("MIXER", "CROSSFADER")
+
+
 def test_the_xdj_xz_mic_eq_aux_trim_and_rotary_selector_from_its_list_on_its_photo():
     from djmidi.gui.surface_designer import photo_box
 
