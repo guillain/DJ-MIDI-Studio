@@ -231,5 +231,14 @@ class PressLights:
         return LightChange(feature, value, colour)
 
 
-def build(directory: str, load: Callable[[str], list[model.Surface]] = model.load_all) -> PadSoundMap:
-    return PadSoundMap(load(directory))
+def build(
+    directory: str, load: Callable[[str], list[model.Surface]] = model.load_all, scene: str = ""
+) -> PadSoundMap:
+    """The pads of every surface, with the sounds of `scene` (the app's active scene; its own set, else the
+    default one)."""
+    from djmidi.controller_sync import DEFAULT_SCENE
+
+    surfaces = load(directory)
+    for surface in surfaces:
+        surface.use_sound_scene("" if scene in ("", DEFAULT_SCENE) else scene)
+    return PadSoundMap(surfaces)

@@ -298,6 +298,48 @@ class Surface:
     # the catalog controller it draws ("" = drawn by hand and not learned yet): its
     # recorded LEDs are what a colour lights on the real pad
     controller: str = ""
+    # Pad sounds per scene (2026-12-21): scene -> control name -> its sound there (None: silent in that scene).
+    # The controls' `sound` hold the set of `sound_scene` ("" = every scene, the default set); a scene without
+    # its own set plays the default one.
+    sound_sets: dict[str, dict[str, PadSound | None]] = field(default_factory=dict)
+    sound_scene: str = ""
+    _default_sounds: dict[str, PadSound | None] = field(default_factory=dict, repr=False, compare=False)
+
+    def _sounds_now(self) -> dict[str, PadSound | None]:
+        return {c.name: c.sound for c in self.controls if c.lit}
+
+    def has_own_sounds(self, scene: str) -> bool:
+        if not scene:
+            return False
+        if scene == self.sound_scene:  # shown now: whether its pads differ from the default set
+            return self._sounds_now() != self._default_sounds
+        return scene in self.sound_sets
+
+    def use_sound_scene(self, scene: str) -> None:
+        """Puts `scene`'s sounds in the controls ("" = the default set). What was edited for the scene left is kept
+        as its own set, unless it is the same as the default (then that scene follows the default again)."""
+        if scene == self.sound_scene:
+            return
+        now = self._sounds_now()
+        if self.sound_scene == "":
+            self._default_sounds = now
+        elif now == self._default_sounds:
+            self.sound_sets.pop(self.sound_scene, None)
+        else:
+            self.sound_sets[self.sound_scene] = now
+        wanted = self._default_sounds if scene == "" else self.sound_sets.get(scene, self._default_sounds)
+        for control in self.controls:
+            if control.lit:
+                control.sound = wanted.get(control.name)  # a pad added in another scene: silent here
+        self.sound_scene = scene
+
+    def follow_default_sounds(self, scene: str) -> None:
+        """`scene` drops its own set and plays the default one again."""
+        self.sound_sets.pop(scene, None)
+        if self.sound_scene == scene:
+            for control in self.controls:
+                if control.lit:
+                    control.sound = self._default_sounds.get(control.name)
 
     # the first matrix's size (one-grid surfaces and older callers)
     @property
@@ -610,14 +652,22 @@ class Surface:
         return lines
 
     def to_json(self) -> dict[str, object]:
-        return {
+        scene = self.sound_scene
+        self.use_sound_scene("")  # the controls' sounds = the default set, in the file
+        data = {
             "format": FORMAT,
             "name": self.name,
             "size": [self.columns, self.rows],
             "panels": [p.to_json() for p in self.panels],
             "controls": [c.to_json() for c in self.controls],
             **({"controller": self.controller} if self.controller else {}),
+            **({"sound_sets": {
+                name: {control: (sound.to_dict() if sound else None) for control, sound in sounds.items()}
+                for name, sounds in sorted(self.sound_sets.items())
+            }} if self.sound_sets else {}),
         }
+        self.use_sound_scene(scene)
+        return data
 
     @classmethod
     def from_json(cls, data: dict) -> Surface:
@@ -630,8 +680,14 @@ class Surface:
         for control in controls:
             if control.panel not in known:
                 control.panel = panels[0].id
+        sound_sets: dict[str, dict[str, PadSound | None]] = {}
+        raw_sets = data.get("sound_sets")
+        for scene, sounds in (raw_sets.items() if isinstance(raw_sets, dict) else ()):
+            if isinstance(scene, str) and scene and isinstance(sounds, dict):
+                sound_sets[scene] = {str(name): PadSound.from_dict(sound) for name, sound in sounds.items()}
         return cls(
-            name=str(data.get("name", "")), panels=panels, controls=controls, controller=str(data.get("controller", ""))
+            name=str(data.get("name", "")), panels=panels, controls=controls, controller=str(data.get("controller", "")),
+            sound_sets=sound_sets,
         )
 
 

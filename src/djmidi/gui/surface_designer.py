@@ -937,6 +937,7 @@ class SurfaceDesigner(QWidget):
         # How many outputs the pads' sound card has (MainWindow: the one chosen in Preferences → Sound).
         self.output_channels: Callable[[], int] = lambda: 2
         self.output_device: Callable[[], str] = lambda: ""  # the pads' sound card (names its pairs)
+        self.scene_names: Callable[[], list[str]] = list  # the app's scenes (each can have its own sounds)
         # Plays a press of a control as if it came from the controller (MainWindow: its pad sounds and lights):
         # (event type, channel, number, value, controller or None).
         self.try_press: Callable[[str, int, int, int, str | None], None] | None = None
@@ -1061,6 +1062,20 @@ class SurfaceDesigner(QWidget):
         layer_row.setContentsMargins(0, 0, 0, 0)
         top.addWidget(layers)
         top.addWidget(self.deck_combo)
+        # pad sounds per scene: the set shown and edited; a scene without its own set plays the default one
+        self.sound_scene_combo = QComboBox()
+        self.sound_scene_combo.setToolTip(
+            self.tr("The scene whose pad sounds you see and set. A scene plays the sounds of Every scene until you "
+                    "change one of its pads here.")
+        )
+        self.sound_scene_combo.currentIndexChanged.connect(lambda _index: self._on_sound_scene())
+        self.sound_scene_default = QPushButton(self.tr("Use the sounds of Every scene"))
+        self.sound_scene_default.setToolTip(self.tr("This scene forgets its own sounds and plays those of Every scene"))
+        self.sound_scene_default.clicked.connect(self._follow_default_sounds)
+        self.sound_scene_default.hide()
+        top.addWidget(QLabel(self.tr("Sounds of:")))
+        top.addWidget(self.sound_scene_combo)
+        top.addWidget(self.sound_scene_default)
         top.addWidget(help_button(self, *help_texts.SURFACE_DESIGNER))
 
         # palette
@@ -1544,6 +1559,7 @@ class SurfaceDesigner(QWidget):
             return
         surface = self._surfaces[index]
         self.name_edit.setText(surface.name)
+        surface.use_sound_scene(self.sound_scene)
         self.canvas.set_surface(surface)
         self.history = model.History(surface)
         self._find_lacking()
@@ -1588,6 +1604,7 @@ class SurfaceDesigner(QWidget):
         index = next((i for i, s in enumerate(self._surfaces) if s is self.surface), -1)
         if index >= 0:
             self._surfaces[index] = surface
+        surface.use_sound_scene(self.sound_scene)
         self.canvas.set_surface(surface)
         self._find_lacking()
         if surface.name:
@@ -1865,6 +1882,7 @@ class SurfaceDesigner(QWidget):
     def _on_changed(self) -> None:
         if self.surface.name:
             model.save(self.surface, self.directory())
+        self.sound_scene_default.setVisible(self.surface.has_own_sounds(self.sound_scene))
         self.surfaceChanged.emit()
         if getattr(self, "history", None) is not None:
             self.history.record(self.surface)
@@ -2049,6 +2067,45 @@ class SurfaceDesigner(QWidget):
         path, _ = QFileDialog.getOpenFileName(self, self.tr("Choose a sound"), start, self.tr("Sounds ({filters})").format(filters=filters))
         if path:
             self.canvas.drop_sound(path, (control.panel, control.column, control.row))
+
+    @property
+    def sound_scene(self) -> str:
+        """The scene whose pad sounds are shown ("" = Every scene, the default set)."""
+        return self.sound_scene_combo.currentData() or ""
+
+    def fill_sound_scenes(self, active: str = "") -> None:
+        """The scenes offered (the app's, plus any a surface already has sounds for); `active` shown when given."""
+        from djmidi.controller_sync import DEFAULT_SCENE
+
+        chosen = active if active and active != DEFAULT_SCENE else self.sound_scene
+        names = [name for name in self.scene_names() if name and name != DEFAULT_SCENE]
+        names += sorted({name for s in self._surfaces for name in s.sound_sets} - set(names))
+        if chosen and chosen not in names:
+            names.append(chosen)  # the active scene, even before it has sync sets
+        self.sound_scene_combo.blockSignals(True)
+        self.sound_scene_combo.clear()
+        self.sound_scene_combo.addItem(self.tr("Every scene"), "")
+        for name in names:
+            self.sound_scene_combo.addItem(name, name)
+        self.sound_scene_combo.setCurrentIndex(max(self.sound_scene_combo.findData(chosen), 0))
+        self.sound_scene_combo.blockSignals(False)
+        self._on_sound_scene()
+
+    def _on_sound_scene(self) -> None:
+        scene = self.sound_scene
+        before = dict(self.surface.sound_sets)
+        self.surface.use_sound_scene(scene)
+        if self.surface.sound_sets != before and self.surface.name:
+            model.save(self.surface, self.directory())  # a scene left unchanged follows the default again
+        own = self.surface.has_own_sounds(scene)
+        self.sound_scene_default.setVisible(own)
+        self.canvas.update()
+        self._show_control(self.canvas.selected)
+
+    def _follow_default_sounds(self) -> None:
+        self.surface.follow_default_sounds(self.sound_scene)
+        self._on_changed()
+        self._on_sound_scene()
 
     def _choose_matrix_sounds(self) -> None:
         panel = self.canvas.selected_panel

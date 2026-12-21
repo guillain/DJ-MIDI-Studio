@@ -51,7 +51,9 @@ class LiveMidiMixin:
         from djmidi import pad_sounds
 
         if self._pad_sound_map is None:
-            self._pad_sound_map = pad_sounds.build(str(self.surface_designer.directory()))
+            self._pad_sound_map = pad_sounds.build(
+                str(self.surface_designer.directory()), scene=self.preferences.active_sync_scene
+            )
             if self._pad_sound_map:
                 self.sampler_output.sampler.preload(self._pad_sound_map.sounds())
             self.live_monitor_view.set_fast_poll(bool(self._pad_sound_map))  # a press waits less to be heard
