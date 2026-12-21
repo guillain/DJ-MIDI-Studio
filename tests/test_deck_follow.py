@@ -99,3 +99,23 @@ def test_the_preference_starts_and_stops_the_follow(monkeypatch):
     window.apply_deck_follow(force=True)
     assert window.deck_follower is None and not started
     assert not window.live_monitor_view.deck_layers.following
+
+
+def test_the_deck_alert_offers_to_let_the_xp2_follow_and_one_yes_turns_it_on(monkeypatch):
+    from djmidi.gui import main_window as module
+    from djmidi.gui.live_monitor import LiveMonitorView
+    from djmidi.gui.main_window import MainWindow
+    from djmidi.midi_io import MidiEvent
+
+    window = MainWindow()
+    view = window.live_monitor_view
+    assert isinstance(view, LiveMonitorView) and view.follow_button.isHidden()
+    view._update_decks(MidiEvent("in", "1", "Note On", "60", "127", 0.0, "DDJ-XP2"))
+    view._update_decks(MidiEvent("in", "3", "Control Change", "102", "127", 0.0, "XDJ-XZ (1)"))
+    assert view.deck_alert and not view.follow_button.isHidden()  # the fix, next to the warning
+    monkeypatch.setattr(module.QMessageBox, "question", lambda *_args, **_kw: module.QMessageBox.StandardButton.Yes)
+    applied = []
+    monkeypatch.setattr(window, "apply_deck_follow", lambda: applied.append(True) or view.set_following({"DDJ-XP2"}))
+    view.follow_button.click()
+    assert window.preferences.xp2_follows_xz and applied
+    assert not view.deck_alert and view.follow_button.isHidden()
