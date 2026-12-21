@@ -500,6 +500,8 @@ CONTROL_GEOMETRY: dict[str, dict[str, ControlGeometry]] = {
         "CH FADER · Deck 1": ControlGeometry(0.3964, 0.6511, 0.0321, 0.2064, "rect", "#6fa8c9"),
         "CH FADER · Deck 2": ControlGeometry(0.5557, 0.6511, 0.0321, 0.2064, "rect", "#6fa8c9"),
         "CROSSFADER": ControlGeometry(0.4536, 0.8647, 0.0857, 0.0945, "rect", "#6fa8c9"),
+        # v0.50.67: the browse knob (Rotary Selector) between the LOAD buttons
+        "Rotary Selector (rotate)": ControlGeometry(0.4783, 0.0593, 0.0443, 0.0917, "circle", "#8a8f99"),
     },
     "DDJ-XP2": {
         # Re-measured against the clean render controllers/hardware/pioneer/DDJ-XP2/reference.png
@@ -1016,6 +1018,8 @@ CONTROL_GEOMETRY: dict[str, dict[str, ControlGeometry]] = {
         "CROSSFADER": ControlGeometry(0.4623, 0.8973, 0.0754, 0.0648, "rect", "#6fa8c9"),
         "TEMPO": ControlGeometry(0.3040, 0.6480, 0.0290, 0.3010, "rect", "#6fa8c9"),
         "TEMPO (R)": ControlGeometry(0.9430, 0.6480, 0.0300, 0.3010, "rect", "#6fa8c9"),
+        # v0.50.67: the left BROWSE knob (one message for both)
+        "BROWSE (rotate)": ControlGeometry(0.2959, 0.0627, 0.0366, 0.0646, "circle", "#8a8f99"),
     },
     "Korg nanoPAD2": {
         # Measured against controllers/hardware/korg/nanoPAD2/reference.png
