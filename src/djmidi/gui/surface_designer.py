@@ -1367,6 +1367,13 @@ class SurfaceDesigner(QWidget):
         self.knob_pad = QComboBox()
         self.knob_pad.setToolTip(self.tr("The pad whose sound this knob turns, or every sound of this surface"))
         self.knob_pad.activated.connect(lambda _index: self._set_knob())
+        # a knob with a ring of LEDs found with Rings of LEDs… (the CMD LC-1's encoders): the LED lit at rest
+        self.ring_combo = QComboBox()
+        self.ring_combo.setToolTip(
+            self.tr("The LED of the ring around this knob that the app lights while it is open. "
+                    "A knob turning the sounds then shows where it stands as you turn it.")
+        )
+        self.ring_combo.activated.connect(lambda _index: self._set_ring())
         self.pressed_row.setMinimumWidth(200)
         self.sound_row.setMinimumWidth(200)
         self._fields: list[tuple[QLabel, QWidget]] = []
@@ -1392,13 +1399,14 @@ class SurfaceDesigner(QWidget):
             ("", self.try_button),
             (self.tr("Turns"), self.knob_job),
             (self.tr("Of"), self.knob_pad),
+            (self.tr("Ring at rest"), self.ring_combo),
             ("", self.duplicate_button),
             ("", self.delete_button),
         ):
             title = QLabel(label)
             light_and_sound = field in (
                 self.colour_row, self.colour_note, self.pressed_row, self.sound_row, self.sound_mode,
-                self.sound_volume, self.sound_outputs, self.try_button, self.knob_job, self.knob_pad,
+                self.sound_volume, self.sound_outputs, self.try_button, self.knob_job, self.knob_pad, self.ring_combo,
             )
             form = self._columns[1 if light_and_sound else 0][1]
             if label:
@@ -2010,6 +2018,8 @@ class SurfaceDesigner(QWidget):
                         control is not None and control.lit and self.try_press is not None
                         and (control.sound is not None or bool(control.pressed_colour))
                     )
+                if field is self.ring_combo:
+                    visible = control is not None and control.turns_sounds and self._ring_of(control) is not None
                 if field in (self.knob_job, self.knob_pad):
                     visible = control is not None and control.turns_sounds
                     if field is self.knob_pad:
@@ -2057,6 +2067,7 @@ class SurfaceDesigner(QWidget):
                 self._fill_sound_outputs(sound.outputs)
             if control.turns_sounds:
                 self._show_knob(control)
+                self._show_ring(control)
         finally:
             self._loading = False
 
@@ -2171,6 +2182,41 @@ class SurfaceDesigner(QWidget):
             self.knob_pad.addItem(self.tr("{pad} (no sound now)").format(pad=knob.pad), knob.pad)
         self.knob_pad.setCurrentIndex(max(0, self.knob_pad.findData(knob.pad if knob else "")))
 
+    def _ring_of(self, control: model.SurfaceControl):
+        """The ring of LEDs recorded around `control` (Check a Controller → Lights → Rings of LEDs…), else None."""
+        from djmidi.atelier import led_data
+        from djmidi.pad_sounds import ring_for
+
+        if not self.surface.controller:
+            return None
+        records = led_data.rings(self.surface.controller, Path(self.directory()))
+        return ring_for(records, control.channel, control.number)
+
+    def _show_ring(self, control: model.SurfaceControl) -> None:
+        ring = self._ring_of(control) if control.turns_sounds else None
+        self.ring_combo.clear()
+        if ring is None:
+            return
+        unset = self.tr("Where its sound stands") if control.sound_knob is not None else self.tr("Not lit by the app")
+        self.ring_combo.addItem(unset, None)
+        self.ring_combo.addItem(self.tr("Off"), 0)
+        middle = (ring.positions + 1) // 2
+        for led in range(1, ring.positions + 1):
+            label = self.tr("LED {led} of {count}").format(led=led, count=ring.positions)
+            if led == middle:
+                label = self.tr("LED {led} of {count} (middle)").format(led=led, count=ring.positions)
+            self.ring_combo.addItem(label, led)
+        self.ring_combo.setCurrentIndex(max(0, self.ring_combo.findData(control.ring_led)))
+
+    def _set_ring(self) -> None:
+        control = self._selected()
+        if control is None:
+            return
+        led = self.ring_combo.currentData()
+        if led != control.ring_led:
+            control.ring_led = led
+            self._on_changed()
+
     def _set_knob(self) -> None:
         control = self._selected()
         if control is None or not control.turns_sounds:
@@ -2181,6 +2227,7 @@ class SurfaceDesigner(QWidget):
         if knob != control.sound_knob:
             control.sound_knob = knob
             self._on_changed()
+            self._show_ring(control)  # "where its sound stands" is offered once it turns a sound
 
     def _set_sound_options(self) -> None:
         """On press (the pressed colour's and the sound's one mode) and the sound's volume."""
