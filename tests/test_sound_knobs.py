@@ -183,3 +183,79 @@ def test_a_cmd_lc_1_surface_made_before_the_encoders_is_offered_them(tmp_path):
     assert next(c for c in again.controls if c.name == pad.name).sound == PadSound("kick.wav")  # the rest kept
     designer.reload(select="My LC-1")
     assert not designer.add_missing_action.isVisible()
+
+
+def _lc1_rings():
+    """The CMD LC-1's rings as Rings of LEDs… saved them on the maintainer's unit (15 LEDs, CC 16-23 on channel 8)."""
+    from djmidi.atelier import led_data
+
+    for index in range(8):
+        record = led_data.LedRecord(
+            f"ring.encoder-{index + 1}@8", 8, 16 + index, 8, 0, source="ring finder", kind=led_data.RING_LED, positions=15
+        )
+        led_data.save_led_record("Behringer CMD LC-1", record)
+
+
+def test_a_ring_shows_the_knob_amount_from_its_first_to_its_last_led():
+    from djmidi.atelier.led_data import RING_LED, LedRecord
+
+    ring = LedRecord("ring.encoder-1@8", 8, 16, 8, 0, kind=RING_LED, positions=15)
+    assert [pad_sounds.ring_led(ring, amount) for amount in (0.0, 0.5, 1.0, 2.0)] == [1, 8, 15, 15]
+
+
+def test_the_lc_1_rings_light_at_rest_and_follow_a_sound_knob_as_it_turns():
+    from djmidi.atelier.surface_from_catalog import surface_from_controller
+    from djmidi.gui import main_window as main_window_module
+    from djmidi.gui.surface_designer import photo_box
+
+    _lc1_rings()
+    surface = surface_from_controller("Behringer CMD LC-1", "LC-1", positions=photo_box("Behringer CMD LC-1"))
+    encoders = sorted((c for c in surface.controls if c.kind == "encoder"), key=lambda c: c.number)
+    next(c for c in surface.controls if c.lit).sound = PadSound("kick.wav")
+    encoders[0].sound_knob = model.SoundKnob(model.FILTER)
+    encoders[1].ring_led = 3
+    encoders[2].ring_led = 0  # off
+    window = main_window_module.MainWindow()
+    model.save(surface, window.surface_designer.directory())
+    window._pad_sound_map = None
+    window.sampler_output.sampler._loader = _loud
+    sent = []
+    window.pad_lighter.port_for = lambda controller: "CMD LC-1"
+    window.pad_lighter._sender = lambda **message: sent.append(
+        (message["event_type"], message["channel_1_based"], message["data1"], message["data2"])
+    )
+    window.light_sound_pads()
+    rings = [message for message in sent if message[0] == "Control Change"]
+    assert rings == [("Control Change", 8, 16, 8), ("Control Change", 8, 17, 3), ("Control Change", 8, 18, 0)]
+    sent.clear()
+    for _ in range(3):  # three steps to the left: the filter closes a little, the ring goes down one LED
+        window._on_live_midi_event(MidiEvent("in", "8", "Control Change", "16", "63", 0.0, "CMD LC-1"))
+    assert sent == [("Control Change", 8, 16, 7)]  # once per LED, not once per step
+    window.close()
+
+
+def test_the_designer_offers_the_led_at_rest_of_a_knob_with_a_ring(tmp_path):
+    from djmidi.atelier import led_data
+    from djmidi.atelier.surface_from_catalog import surface_from_controller
+    from djmidi.gui.surface_designer import photo_box
+
+    designer = SurfaceDesigner(directory=lambda: tmp_path)
+    led_data.save_led_record(
+        "Behringer CMD LC-1",
+        led_data.LedRecord("ring.encoder-1@8", 8, 16, 8, 0, kind=led_data.RING_LED, positions=15),
+        tmp_path,
+    )
+    surface = surface_from_controller("Behringer CMD LC-1", "LC-1", positions=photo_box("Behringer CMD LC-1"))
+    designer.canvas.set_surface(surface)
+    first, second = sorted((c for c in surface.controls if c.kind == "encoder"), key=lambda c: c.number)[:2]
+    designer.canvas.select(second)
+    assert designer.ring_combo.isHidden()  # no ring recorded for it: nothing offered
+    designer.canvas.select(first)
+    assert not designer.ring_combo.isHidden()
+    assert designer.ring_combo.itemText(0) == "Not lit by the app" and designer.ring_combo.count() == 17
+    designer.ring_combo.setCurrentIndex(designer.ring_combo.findData(8))
+    designer._set_ring()
+    assert first.ring_led == 8 and model.SurfaceControl.from_json(first.to_json()).ring_led == 8
+    designer.knob_job.setCurrentIndex(designer.knob_job.findData(model.FILTER))
+    designer._set_knob()
+    assert designer.ring_combo.itemText(0) == "Where its sound stands"
