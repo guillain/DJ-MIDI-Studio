@@ -865,6 +865,8 @@ CONTROL_GEOMETRY: dict[str, dict[str, ControlGeometry]] = {
         "CROSSFADER": ControlGeometry(0.4418, 0.8554, 0.0753, 0.0571, "rect", "#6fa8c9"),
         "Tempo": ControlGeometry(0.2870, 0.5770, 0.0320, 0.3230, "rect", "#6fa8c9"),
         "Tempo (R)": ControlGeometry(0.9130, 0.5770, 0.0320, 0.3230, "rect", "#6fa8c9"),
+        # v0.50.65: the left Rotary Selector (B1-L); B1-R sends the same message
+        "Rotary Selector (rotate)": ControlGeometry(0.2788, 0.0418, 0.0353, 0.0649, "circle", "#8a8f99"),
     },
     "DDJ-FLX10": {
         # Re-measured against the clean render controllers/hardware/pioneer/DDJ-FLX10/reference.png
