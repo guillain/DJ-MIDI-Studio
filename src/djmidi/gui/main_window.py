@@ -513,6 +513,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self.surface_designer.listen = self._ensure_learn_listening
         self.surface_designer.light_pad = self.pad_lighter.light
         self.surface_designer.try_press = self.try_pad_press
+        self.surface_designer.find_ring = self.find_ring_of
         self.surface_designer.output_device = lambda: self.preferences.sampler_output
         self.surface_designer.scene_names = lambda: scene_names(self.preferences.controller_sync_sets)
         self.surface_designer.fill_sound_scenes(self.preferences.active_sync_scene)
@@ -3089,6 +3090,13 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         dialog.show()
         return dialog
 
+    def find_ring_of(self, controller: str) -> ProfileCheckDialog:
+        """The Designer's Find its ring of LEDs…: Check a Controller on its Lights, Rings of LEDs… open."""
+        dialog = self.open_profile_check(controller)
+        dialog.show_lights()
+        QTimer.singleShot(0, dialog.open_ring_finder)
+        return dialog
+
     def _on_controller_library_changed(self, controller: str) -> None:
         """A capture or verified LED was recorded: every view showing that
         controller's features re-reads them (issue #451)."""
@@ -3101,6 +3109,9 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         dialog = self._profile_check_dialog
         if dialog is not None and self.sender() is not dialog and dialog.controller == controller:
             dialog.refresh_audit()
+        if self.surface_designer.surface.controller == controller:
+            self.surface_designer.refresh_control()  # a ring just found: Ring at rest shows up
+            self._on_pad_sounds_changed()  # and the rings light
 
     def _on_profile_check_closed(self, _result: int = 0) -> None:
         self._profile_check_dialog = None

@@ -116,6 +116,21 @@ def _shade(colour: QColor, factor: int) -> QColor:
     return colour.lighter(factor) if factor >= 100 else colour.darker(int(10000 / factor))
 
 
+def draw_ring(painter: QPainter, rect: QRectF, leds: int, lit: int, colour: QColor) -> None:
+    """A knob's ring of `leds` LEDs around its picture, from the lower left to the lower right as on the
+    hardware, LED `lit` on (0 = all off)."""
+    painter.save()
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    centre, radius = rect.center(), min(rect.width(), rect.height()) / 2 + 3
+    painter.setPen(Qt.PenStyle.NoPen)
+    for led in range(1, leds + 1):
+        angle = math.radians(225 - 270 * (led - 1) / max(leds - 1, 1))  # 7:30 round to 4:30, clockwise
+        point = QPointF(centre.x() + radius * math.cos(angle), centre.y() - radius * math.sin(angle))
+        painter.setBrush(colour if led == lit else QColor("#4a525e"))
+        painter.drawEllipse(point, 2.2 if led == lit else 1.5, 2.2 if led == lit else 1.5)
+    painter.restore()
+
+
 def draw_glyph(painter: QPainter, kind: str, rect: QRectF, ink: QColor, fill: QColor | None) -> None:
     """The control's picture, drawn inside `rect`: a small hardware-like drawing (body, cap, ticks), in
     the control's colour when it has one."""
@@ -337,6 +352,8 @@ class SurfaceCanvas(QWidget):
         self.surface = model.Surface("")
         self.layer = "normal"
         self.deck = 1
+        # (channel, CC) -> LEDs of the ring recorded around that knob (Rings of LEDs…), set by the Designer
+        self.rings: dict[tuple[int, int], int] = {}
         self.selected: model.SurfaceControl | None = None
         self.selected_panel: model.Panel | None = None
         self._drop_cell: tuple[str, int, int] | None = None
@@ -620,6 +637,9 @@ class SurfaceCanvas(QWidget):
             if control is self.flashing and control.pressed_colour:
                 fill = QColor(control.pressed_colour)  # touched on the controller: its colour when pressed, as the real pad
             draw_glyph(painter, control.kind, rect.adjusted(20, 6, -20, -36), ink, fill)
+            leds = self.rings.get((control.channel, control.number)) if control.turns_sounds else None
+            if leds and control.ring_led is not None:
+                draw_ring(painter, rect.adjusted(20, 6, -20, -36), leds, control.ring_led, QColor(c["accent"]))
             function = control.function(self.layer, self.deck)
             text = function_text(function, self._tr) if function else control.name
             elsewhere = None if function else next(
@@ -1374,6 +1394,14 @@ class SurfaceDesigner(QWidget):
                     "A knob turning the sounds then shows where it stands as you turn it.")
         )
         self.ring_combo.activated.connect(lambda _index: self._set_ring())
+        # an encoder whose ring isn't recorded yet: the way to find it, from here (MainWindow sets find_ring)
+        self.find_ring: Callable[[str], object] | None = None
+        self.find_ring_button = QPushButton(self.tr("Find its ring of LEDs…"))
+        self.find_ring_button.setToolTip(
+            self.tr("If this encoder has LEDs around it: turn it, watch one LED go round, save. "
+                    "Ring at rest then appears here.")
+        )
+        self.find_ring_button.clicked.connect(self._find_ring)
         self.pressed_row.setMinimumWidth(200)
         self.sound_row.setMinimumWidth(200)
         self._fields: list[tuple[QLabel, QWidget]] = []
@@ -1400,6 +1428,7 @@ class SurfaceDesigner(QWidget):
             (self.tr("Turns"), self.knob_job),
             (self.tr("Of"), self.knob_pad),
             (self.tr("Ring at rest"), self.ring_combo),
+            ("", self.find_ring_button),
             ("", self.duplicate_button),
             ("", self.delete_button),
         ):
@@ -1407,6 +1436,7 @@ class SurfaceDesigner(QWidget):
             light_and_sound = field in (
                 self.colour_row, self.colour_note, self.pressed_row, self.sound_row, self.sound_mode,
                 self.sound_volume, self.sound_outputs, self.try_button, self.knob_job, self.knob_pad, self.ring_combo,
+                self.find_ring_button,
             )
             form = self._columns[1 if light_and_sound else 0][1]
             if label:
@@ -1588,6 +1618,7 @@ class SurfaceDesigner(QWidget):
         self.name_edit.setText(surface.name)
         surface.use_sound_scene(self.sound_scene)
         self.canvas.set_surface(surface)
+        self._update_rings()
         self.history = model.History(surface)
         self._find_lacking()
         self._show_history()
@@ -1633,6 +1664,7 @@ class SurfaceDesigner(QWidget):
             self._surfaces[index] = surface
         surface.use_sound_scene(self.sound_scene)
         self.canvas.set_surface(surface)
+        self._update_rings()
         self._find_lacking()
         if surface.name:
             model.save(surface, self.directory())
@@ -1906,7 +1938,16 @@ class SurfaceDesigner(QWidget):
             old.unlink()
         self.reload(select=name)
 
+    def _update_rings(self) -> None:
+        """The rings of LEDs recorded for this surface's controller, for the board to draw them."""
+        from djmidi.atelier import led_data
+
+        records = led_data.rings(self.surface.controller, Path(self.directory())) if self.surface.controller else []
+        self.canvas.rings = {(record.channel, record.note): record.positions for record in records}
+        self.canvas.update()
+
     def _on_changed(self) -> None:
+        self._update_rings()
         if self.surface.name:
             model.save(self.surface, self.directory())
         self.sound_scene_default.setVisible(self.surface.has_own_sounds(self.sound_scene))
@@ -2020,6 +2061,12 @@ class SurfaceDesigner(QWidget):
                     )
                 if field is self.ring_combo:
                     visible = control is not None and control.turns_sounds and self._ring_of(control) is not None
+                if field is self.find_ring_button:
+                    visible = (
+                        control is not None and control.kind == "encoder" and control.turns_sounds
+                        and bool(self.surface.controller) and self.find_ring is not None
+                        and self._ring_of(control) is None
+                    )
                 if field in (self.knob_job, self.knob_pad):
                     visible = control is not None and control.turns_sounds
                     if field is self.knob_pad:
@@ -2207,6 +2254,15 @@ class SurfaceDesigner(QWidget):
                 label = self.tr("LED {led} of {count} (middle)").format(led=led, count=ring.positions)
             self.ring_combo.addItem(label, led)
         self.ring_combo.setCurrentIndex(max(0, self.ring_combo.findData(control.ring_led)))
+
+    def _find_ring(self) -> None:
+        if self.find_ring is not None and self.surface.controller:
+            self.find_ring(self.surface.controller)
+
+    def refresh_control(self) -> None:
+        """The selected control's settings shown again (LED data recorded elsewhere, e.g. a ring found)."""
+        self._update_rings()
+        self._show_control(self.canvas.selected)
 
     def _set_ring(self) -> None:
         control = self._selected()
@@ -2765,7 +2821,11 @@ __all__ = ["FullScreenBoard", "SurfaceCanvas", "SurfaceDesigner"]
 # browse knob's turn and push are the Rotary Selector.
 _TEMPLATE_PLACES: dict[str, dict[str, str]] = {
     "DDJ-REV1": {"LEVEL/DEPTH (ch 5)": "LEVEL/DEPTH", "LEVEL/DEPTH (ch 6)": "LEVEL/DEPTH"},  # one knob, FX 1 and FX 2
-    "DDJ-FLX4": {"BROWSE (rotate)": "BROWSE"},
+    "DDJ-FLX4": {
+        "BROWSE (rotate)": "BROWSE",
+        "LEVEL/DEPTH (ch 5)": "LEVEL/DEPTH",  # one knob, sent on CH1's or CH2's channel
+        "LEVEL/DEPTH (ch 6)": "LEVEL/DEPTH",
+    },
     "DDJ-S1": {
         "AUTO LOOP (rotate) · Deck 1": "AUTO LOOP",
         "AUTO LOOP (rotate) · Deck 2": "AUTO LOOP (R)",

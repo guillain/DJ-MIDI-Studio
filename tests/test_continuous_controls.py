@@ -36,8 +36,8 @@ def test_values_read_on_the_lists():
     assert continuous_controls.continuous_name("DDJ-800", 7, 26) == ("EFFECT", "COLOR FX Parameter · Deck 4")
     assert continuous_controls.continuous_name("DDJ-REV5", 7, 14) == ("MIXER", "MIC EQ HI")
     assert continuous_controls.continuous_name("DDJ-REV1", 6, 4) == ("EFFECT", "LEVEL/DEPTH")
-    # rows whose decimal and hex columns disagree are left out
-    assert continuous_controls.continuous_name("DDJ-REV5", 7, 25) is None
+    # rows whose decimal and hex columns disagree are left out, unless rekordbox's own mapping settles them
+    assert continuous_controls.continuous_name("DDJ-REV5", 7, 7) is None  # AUX LEVEL
     assert continuous_controls.continuous_name("DDJ-REV5", 7, 12) == ("MIXER", "HEADPHONES MIX")
 
 
@@ -195,9 +195,12 @@ def test_the_ddj_s1_capture_gives_its_encoders_and_switches_too():
 
 
 def test_pioneer_lists_agree_with_rekordbox_s_own_mappings_on_the_effect_knobs():
-    # DDJ-FLX4: its list prints channel 6 but status B4; rekordbox's DDJ-FLX4 mapping binds FX1-1 to B402.
+    # DDJ-FLX4: one knob on CH1's or CH2's channel; rekordbox's DDJ-FLX4 mapping binds B402 and B502.
     assert continuous_controls.continuous_name("DDJ-FLX4", 5, 2) == ("EFFECT", "LEVEL/DEPTH")
-    assert continuous_controls.continuous_name("DDJ-FLX4", 6, 2) is None
+    assert continuous_controls.continuous_name("DDJ-FLX4", 6, 2) == ("EFFECT", "LEVEL/DEPTH")
+    # DDJ-REV5 FILTER CH3 / CH4: the list's hex column, as rekordbox's own mapping.
+    assert continuous_controls.continuous_name("DDJ-REV5", 7, 25) == ("MIXER", "FILTER · Deck 3")
+    assert continuous_controls.continuous_name("DDJ-REV5", 7, 58) == ("MIXER", "FILTER · Deck 4 (fine)")
     # DDJ-REV5 E11 LEVEL/DEPTH: one knob, its CC follows the FX slot that is on.
     for channel in (5, 6):
         for msb in (2, 4, 6):
@@ -216,3 +219,25 @@ def test_the_xdj_xz_vinyl_speed_knobs_and_x_pad_from_its_list():
     ]  # fmt: skip
     box = photo_box("XDJ-XZ")
     assert all(box(f) is not None for f in found)
+
+
+def test_the_mixtrack_pro_fx_master_and_cue_knobs_on_channel_15_as_mixxx_binds_them():
+    # Mixxx's mapping: mainGain / cueMix / cueGain on status 0xBE (channel 15), the crossfader on 0xBF.
+    for number, name in ((35, "MASTER"), (39, "CUE MIX"), (47, "CUE GAIN")):
+        assert continuous_controls.continuous_name("Numark Mixtrack Pro FX", 15, number) == ("MIXER", name)
+        assert continuous_controls.continuous_name("Numark Mixtrack Pro FX", 16, number) is None
+    assert continuous_controls.continuous_name("Numark Mixtrack Pro FX", 16, 8) == ("MIXER", "CROSSFADER")
+
+
+def test_the_xdj_xz_mic_eq_aux_trim_and_rotary_selector_from_its_list_on_its_photo():
+    from djmidi.gui.surface_designer import photo_box
+
+    assert continuous_controls.continuous_name("XDJ-XZ", 5, 97) == ("MIC", "MIC 2 EQ LOW")
+    assert continuous_controls.continuous_name("XDJ-XZ", 5, 122) == ("MIXER", "AUX TRIM")
+    names = {"MIC 1 EQ HI", "MIC 2 EQ MID", "AUX TRIM", "ROTARY SELECTOR (rotate)"}
+    found = {f.name: f for f in extra_controls("XDJ-XZ") if f.name in names}
+    assert set(found) == names and found["ROTARY SELECTOR (rotate)"].kind == "encoder"
+    box = photo_box("XDJ-XZ")
+    assert all(box(f) is not None for f in found.values())
+    flx4 = [f for f in extra_controls("DDJ-FLX4") if f.name.startswith("LEVEL/DEPTH")]
+    assert len(flx4) == 2 and all(photo_box("DDJ-FLX4")(f) is not None for f in flx4)

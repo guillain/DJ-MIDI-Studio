@@ -19,8 +19,9 @@ controller without one, from real captures:
   renders of the deck, mixer and effect pages (2026-12-20): every "rotate" /
   "slide" row sending a CC, MSB and LSB, each checked against its hex column.
   Decks on channels 1-4 (1-2 on the FLX4), the rest as printed. Rows whose
-  decimal and hex columns disagree are left out (DDJ-REV5 FILTER CH3/CH4 and
-  AUX LEVEL); jogs (gui/jog.py), selectors and the BROWSE encoders (another
+  decimal and hex columns disagree are left out (DDJ-REV5 AUX LEVEL), unless
+  rekordbox's own mapping of the unit settles it (DDJ-REV5 FILTER CH3/CH4: the
+  hex column); jogs (gui/jog.py), selectors and the BROWSE encoders (another
   encoding) are not here, but for the browse knob (BROWSER B1 rotate,
   channel 7 CC 64 on each, relative: up from 0x01, down from 0x7F; a unit with
   two sends the same message from both).
@@ -46,8 +47,9 @@ controller without one, from real captures:
   named as printed on the panel or, where nothing is printed, as the user guide
   (controllers/hardware/numark/Mixtrack-Pro-FX/*.pdf) calls them: per deck on
   channels 1/2 LEVEL 22, TREBLE 23, MID 24, BASS 25, FILTER 26, Channel Fader
-  28, Pitch Fader 9 MSB / 41 LSB; on channel 16 the CROSSFADER 8, MASTER 35,
-  CUE MIX 39, CUE GAIN 47 and the BROWSE encoder 0 (relative, as Mixxx reads
+  28, Pitch Fader 9 MSB / 41 LSB; on channel 16 the CROSSFADER 8 and the
+  BROWSE encoder 0, on channel 15 (status 0xBE) MASTER 35, CUE MIX 39 and CUE
+  GAIN 47 (the BROWSE encoder is relative, as Mixxx reads
   it: 1 up, 127 down); the FX DRY/WET knob (channel 9 CC 4), the BEATS encoder
   (Mixxx's "FX param knob", the panel's other FX knob: channel 9 CC 5,
   relative) and each deck's FX On/Off toggle (channel 9 / 10 CC 3: 0 middle,
@@ -133,6 +135,14 @@ _XDJ_XZ.update({
     **{(deck, 30): ("DECK", "VINYL SPEED ADJUST") for deck in (1, 2, 3, 4)},
     (5, 116): ("EFFECT", "X-PAD"),
     (5, 117): ("EFFECT", "X-PAD"),
+    (5, 30): ("MIC", "MIC 1 EQ HI"),
+    (5, 98): ("MIC", "MIC 1 EQ MID"),
+    (5, 31): ("MIC", "MIC 1 EQ LOW"),
+    (5, 96): ("MIC", "MIC 2 EQ HI"),
+    (5, 99): ("MIC", "MIC 2 EQ MID"),
+    (5, 97): ("MIC", "MIC 2 EQ LOW"),
+    (5, 122): ("MIXER", "AUX TRIM"),
+    (1, 79): ("BROWSER", "ROTARY SELECTOR (rotate)"),  # relative: 1-30 clockwise, 127-98 counterclockwise
     (5, 11): ("MIXER", "CROSSFADER"),
     (5, 24): ("MIXER", "MASTER LEVEL"),
     (5, 25): ("MIXER", "BOOTH MONITOR LEVEL"),
@@ -188,9 +198,10 @@ _DDJ_FLX4 = _pioneer(
     [
         (7, "MIXER", "MASTER LEVEL", 8), (7, "MIXER", "CROSSFADER", 31), (7, "MIXER", "MIC LEVEL", 5),
         (7, "MIXER", "HEADPHONE MIX", 12), (7, "MIXER", "HEADPHONE LEVEL", 13),
-        # LEVEL/DEPTH: the list's channel column prints 6, its status byte B4 (channel 5) and rekordbox's
-        # own DDJ-FLX4 mapping (FX1-1, B402) say channel 5
-        *_per_deck_on(7, "MIXER", "CFX", 23, 2), (5, "EFFECT", "LEVEL/DEPTH", 2),
+        # LEVEL/DEPTH: one knob, on channel 5 or 6 as FX ON/OFF's CH1 / CH2 rows; the list's channel
+        # column prints 6, its status byte B4 (channel 5), and rekordbox's own DDJ-FLX4 mapping binds both
+        # (FX1-1 B402, FX2-1 B502)
+        *_per_deck_on(7, "MIXER", "CFX", 23, 2), (5, "EFFECT", "LEVEL/DEPTH", 2), (6, "EFFECT", "LEVEL/DEPTH", 2),
     ],
 )
 _DDJ_REV1 = _pioneer(
@@ -234,7 +245,9 @@ _DDJ_REV5 = _pioneer(
         (7, "MIXER", "CROSSFADER", 31), (7, "MIXER", "MIC 1 LEVEL", 5), (7, "MIXER", "MIC 2 LEVEL", 6),
         (7, "MIXER", "MIC EQ LOW", 15), (7, "MIXER", "MIC EQ HI", 14), (7, "MIXER", "CROSSFADER CURVE", 11),
         (7, "MIXER", "HEADPHONES LEVEL", 13), (7, "MIXER", "HEADPHONES MIX", 12),
-        *_per_deck_on(7, "MIXER", "FILTER", 23, 2),  # CH3 / CH4: decimal and hex disagree in the list
+        # FILTER CH3 / CH4: the list's decimal column prints 24 twice, its hex column 19 / 1A (25 / 26), as
+        # rekordbox's own DDJ-REV5 mapping (CFX Parameter CH3 B619, CH4 B61A)
+        *_per_deck_on(7, "MIXER", "FILTER", 23, 4),
         # E11 LEVEL/DEPTH: one knob per FX unit; its CC follows the slot that is on (2, 4 or 6)
         *((channel, "EFFECT", "LEVEL/DEPTH", msb) for channel in (5, 6) for msb in (2, 4, 6)),
     ],
@@ -284,9 +297,9 @@ _MIXTRACK_PRO_FX: Table = {
         for deck in (1, 2)
     },
     (16, 8): ("MIXER", "CROSSFADER"),
-    (16, 35): ("MIXER", "MASTER"),
-    (16, 39): ("MIXER", "CUE MIX"),
-    (16, 47): ("MIXER", "CUE GAIN"),
+    (15, 35): ("MIXER", "MASTER"),
+    (15, 39): ("MIXER", "CUE MIX"),
+    (15, 47): ("MIXER", "CUE GAIN"),
     (16, 0): ("BROWSE", "BROWSE (rotate)"),
     (9, 4): ("EFFECT", "DRY/WET"),
     (9, 5): ("EFFECT", "BEATS"),

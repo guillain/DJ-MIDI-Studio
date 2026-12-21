@@ -53,7 +53,7 @@ warns you when two controls would send the same one.
   rows and columns of the real unit (measured on its photo), top to bottom as
   on the unit (plain layer, first pad mode, decks 1 and 2), with its SHIFT
   button, its jogs and the faders and knobs its official MIDI list gives (the
-  mixer, tempo and effect knobs of the XDJ-XZ (with its VINYL SPEED ADJUST knobs and its X-PAD), DDJ-FLX4, DDJ-REV1, DDJ-800,
+  mixer, tempo and effect knobs of the XDJ-XZ (with its VINYL SPEED ADJUST knobs, its X-PAD, its MIC EQ, AUX TRIM and ROTARY SELECTOR), DDJ-FLX4, DDJ-REV1, DDJ-800,
   DDJ-1000, DDJ-FLX10 and DDJ-REV5; the browse encoders of all of them but
   the XDJ-XZ, and of the DDJ-XP2, and the DDJ-XP2's touch strips; the Hercules DJControl Inpulse 500's knobs, faders, crossfader curve switch and encoders (from its MIDI COMMANDS sheet) and the Inpulse 300's and 200's (from Mixxx's mappings, not yet on a photo); the Numark Mixtrack Pro FX's and Mixtrack (Pro) 3's knobs, faders, encoders,
   FX toggles and touch strips, from Mixxx's mappings; the DDJ-S1's knobs, faders, NEEDLE SEARCH strips, encoders (AUTO LOOP, EFFECT SELECT, PARAMETER, BROWSE) and switches (FX CH SELECT, FADER START, C.F.REV, crossfader curve) and the CMD LC-1's eight
@@ -232,10 +232,13 @@ knobs and wheels take no sound, but a knob or a fader can turn them:
 - A knob with a **ring of LEDs** around it (the CMD LC-1's encoders, once found
   with Check a Controller → Lights → **Rings of LEDs…**) gets **Ring at rest**:
   the LED the app lights while it is open (**Off**, or **LED 1 of 15** to **LED 15
-  of 15**). A knob that **Turns** a sound starts at **Where its sound stands**,
+  of 15**), drawn as a ring of dots around the knob on the board. A knob that **Turns** a sound starts at **Where its sound stands**,
   and its ring follows as you turn it: LED 1 at the left end, the middle one
   with the filter open, the last one at the right end. The app chooses which
-  LED lights; no ring colour has been found on a controller yet.
+  LED lights; no ring colour has been found on a controller yet. An encoder
+  whose ring isn't recorded yet shows **Find its ring of LEDs…** instead: it
+  opens Check a Controller on that controller's Lights with Rings of LEDs…
+  started; once saved, **Ring at rest** appears in its place.
 - A surface made from a controller before the app knew some of its controls
   (the CMD LC-1's encoders) says so under the board: **This surface → Add the
   controls it lacks** puts them in a new matrix at the bottom, and leaves the
