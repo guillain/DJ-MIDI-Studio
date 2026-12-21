@@ -139,6 +139,13 @@ Implemented contract, runtime, test, and documentation work:
 
 ### Recent evolution chapters
 
+- [x] **Lights not found vs no light** (`feat/lights-unfound`) — on the XDJ-XZ light check (2026-12-21) buttons that
+  do have a light but did not answer any tried value were saved with the same "No light at all" as buttons without
+  one, and 24 asked controls had no record at all. `LedRecord.unfound` (button **It has a light, not found**) keeps
+  them apart (not dark, not verified, asked again, left out of the light show) and **Only the lights without an
+  answer** asks just what has no record or is `unfound`. The 4 `librosa` analysis tests still segfault in numba 0.67
+  on the maintainer's Mac (Python 3.14.7), not in CI: an environment problem, not fixed here.
+
 - [x] **Check a Controller turns encoders** (`feat/check-encoders`) — after the 2026-12-20 live (LC-1 almost silent) the
   maintainer's unit was listened to read-only: all 8 encoders send CC 16-23 on channel 8, 63 per step left and 65 per
   step right (only encoders 1 and 4 had been seen in logs before). The check now asks them in an `ENCODER` category,
