@@ -1374,6 +1374,14 @@ class SurfaceDesigner(QWidget):
                     "A knob turning the sounds then shows where it stands as you turn it.")
         )
         self.ring_combo.activated.connect(lambda _index: self._set_ring())
+        # an encoder whose ring isn't recorded yet: the way to find it, from here (MainWindow sets find_ring)
+        self.find_ring: Callable[[str], object] | None = None
+        self.find_ring_button = QPushButton(self.tr("Find its ring of LEDs…"))
+        self.find_ring_button.setToolTip(
+            self.tr("If this encoder has LEDs around it: turn it, watch one LED go round, save. "
+                    "Ring at rest then appears here.")
+        )
+        self.find_ring_button.clicked.connect(self._find_ring)
         self.pressed_row.setMinimumWidth(200)
         self.sound_row.setMinimumWidth(200)
         self._fields: list[tuple[QLabel, QWidget]] = []
@@ -1400,6 +1408,7 @@ class SurfaceDesigner(QWidget):
             (self.tr("Turns"), self.knob_job),
             (self.tr("Of"), self.knob_pad),
             (self.tr("Ring at rest"), self.ring_combo),
+            ("", self.find_ring_button),
             ("", self.duplicate_button),
             ("", self.delete_button),
         ):
@@ -1407,6 +1416,7 @@ class SurfaceDesigner(QWidget):
             light_and_sound = field in (
                 self.colour_row, self.colour_note, self.pressed_row, self.sound_row, self.sound_mode,
                 self.sound_volume, self.sound_outputs, self.try_button, self.knob_job, self.knob_pad, self.ring_combo,
+                self.find_ring_button,
             )
             form = self._columns[1 if light_and_sound else 0][1]
             if label:
@@ -2020,6 +2030,12 @@ class SurfaceDesigner(QWidget):
                     )
                 if field is self.ring_combo:
                     visible = control is not None and control.turns_sounds and self._ring_of(control) is not None
+                if field is self.find_ring_button:
+                    visible = (
+                        control is not None and control.kind == "encoder" and control.turns_sounds
+                        and bool(self.surface.controller) and self.find_ring is not None
+                        and self._ring_of(control) is None
+                    )
                 if field in (self.knob_job, self.knob_pad):
                     visible = control is not None and control.turns_sounds
                     if field is self.knob_pad:
@@ -2207,6 +2223,14 @@ class SurfaceDesigner(QWidget):
                 label = self.tr("LED {led} of {count} (middle)").format(led=led, count=ring.positions)
             self.ring_combo.addItem(label, led)
         self.ring_combo.setCurrentIndex(max(0, self.ring_combo.findData(control.ring_led)))
+
+    def _find_ring(self) -> None:
+        if self.find_ring is not None and self.surface.controller:
+            self.find_ring(self.surface.controller)
+
+    def refresh_control(self) -> None:
+        """The selected control's settings shown again (LED data recorded elsewhere, e.g. a ring found)."""
+        self._show_control(self.canvas.selected)
 
     def _set_ring(self) -> None:
         control = self._selected()
