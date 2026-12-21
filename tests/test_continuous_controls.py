@@ -105,3 +105,16 @@ def test_every_pioneer_browse_knob_is_an_encoder_on_its_photo(controller):
     assert section == "BROWSER" and name in ("BROWSE (rotate)", "Rotary Selector (rotate)")
     browse = next(f for f in extra_controls(controller) if f.name == name)
     assert browse.kind == "encoder" and photo_box(controller)(browse) is not None
+
+
+def test_the_mixtrack_pro_fx_knobs_come_from_mixxx_and_sit_on_its_photo():
+    from djmidi.gui.surface_designer import photo_box
+
+    kinds = {f.name: f.kind for f in extra_controls("Numark Mixtrack Pro FX")}
+    assert kinds["BASS · Deck 2"] == "knob" and kinds["Channel Fader · Deck 1"] == "fader"
+    assert kinds["Pitch Fader"] == "fader" and kinds["CROSSFADER"] == "crossfader"
+    assert kinds["CUE MIX"] == "knob" and kinds["CUE GAIN"] == "knob"  # not CUE buttons
+    assert kinds["BROWSE (rotate)"] == "encoder" and kinds["BEATS"] == "encoder"
+    assert kinds["FX On/Off · Deck 2"] == "switch"
+    box = photo_box("Numark Mixtrack Pro FX")
+    assert all(box(f) is not None for f in extra_controls("Numark Mixtrack Pro FX"))
