@@ -5390,6 +5390,26 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Keine MIDI-Clock gehört.</translation>
     </message>
     <message>
+        <source>Controllers on different decks</source>
+        <translation>Controller auf verschiedenen Decks</translation>
+    </message>
+    <message>
+        <source>{count} time(s), {minutes} min in all: two controllers drove different decks on the same side.</source>
+        <translation>{count}-mal, {minutes} min insgesamt: Zwei Controller steuerten auf derselben Seite verschiedene Decks.</translation>
+    </message>
+    <message>
+        <source>till the end</source>
+        <translation>bis zum Ende</translation>
+    </message>
+    <message>
+        <source>How long</source>
+        <translation>Dauer</translation>
+    </message>
+    <message>
+        <source>What the app showed</source>
+        <translation>Was die App anzeigte</translation>
+    </message>
+    <message>
         <source>⚠ {port} runs at {tempo} BPM, not at the tempo of {reference} ({aim} BPM).</source>
         <translation>⚠ {port} läuft mit {tempo} BPM, nicht im Tempo von {reference} ({aim} BPM).</translation>
     </message>
@@ -13692,6 +13712,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Clocks</source>
         <translation>Clocks</translation>
+    </message>
+    <message>
+        <source>Decks</source>
+        <translation>Decks</translation>
     </message>
     <message>
         <source>Buttons</source>

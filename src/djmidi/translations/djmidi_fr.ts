@@ -5390,6 +5390,26 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Aucune horloge MIDI entendue.</translation>
     </message>
     <message>
+        <source>Controllers on different decks</source>
+        <translation>Contrôleurs sur des platines différentes</translation>
+    </message>
+    <message>
+        <source>{count} time(s), {minutes} min in all: two controllers drove different decks on the same side.</source>
+        <translation>{count} fois, {minutes} min en tout : deux contrôleurs pilotaient des platines différentes du même côté.</translation>
+    </message>
+    <message>
+        <source>till the end</source>
+        <translation>jusqu&apos;à la fin</translation>
+    </message>
+    <message>
+        <source>How long</source>
+        <translation>Durée</translation>
+    </message>
+    <message>
+        <source>What the app showed</source>
+        <translation>Ce que l&apos;app affichait</translation>
+    </message>
+    <message>
         <source>⚠ {port} runs at {tempo} BPM, not at the tempo of {reference} ({aim} BPM).</source>
         <translation>⚠ {port} tourne à {tempo} BPM, pas au tempo de {reference} ({aim} BPM).</translation>
     </message>
@@ -13692,6 +13712,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Clocks</source>
         <translation>Horloges</translation>
+    </message>
+    <message>
+        <source>Decks</source>
+        <translation>Platines</translation>
     </message>
     <message>
         <source>Buttons</source>
