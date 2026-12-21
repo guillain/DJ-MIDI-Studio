@@ -53,7 +53,7 @@ warns you when two controls would send the same one.
   rows and columns of the real unit (measured on its photo), top to bottom as
   on the unit (plain layer, first pad mode, decks 1 and 2), with its SHIFT
   button, its jogs and the faders and knobs its official MIDI list gives (the
-  mixer, tempo and effect knobs of the XDJ-XZ, DDJ-FLX4, DDJ-REV1, DDJ-800,
+  mixer, tempo and effect knobs of the XDJ-XZ (with its VINYL SPEED ADJUST knobs and its X-PAD), DDJ-FLX4, DDJ-REV1, DDJ-800,
   DDJ-1000, DDJ-FLX10 and DDJ-REV5; the browse encoders of all of them but
   the XDJ-XZ, and of the DDJ-XP2, and the DDJ-XP2's touch strips; the Hercules DJControl Inpulse 500's knobs, faders, crossfader curve switch and encoders (from its MIDI COMMANDS sheet) and the Inpulse 300's and 200's (from Mixxx's mappings, not yet on a photo); the Numark Mixtrack Pro FX's and Mixtrack (Pro) 3's knobs, faders, encoders,
   FX toggles and touch strips, from Mixxx's mappings; the DDJ-S1's knobs, faders, NEEDLE SEARCH strips, encoders (AUTO LOOP, EFFECT SELECT, PARAMETER, BROWSE) and switches (FX CH SELECT, FADER START, C.F.REV, crossfader curve) and the CMD LC-1's eight
