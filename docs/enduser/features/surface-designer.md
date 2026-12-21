@@ -168,6 +168,9 @@ itself, on the sound card you choose: nothing is sent to your DJ software.
   next one stops it) or **While held** (it stops when you let go). It is the
   same setting as for the colour when pressed: the light follows the sound. **Volume** sets how loud that pad
   plays.
+- While pad sounds play, a **♪ 2 · Stop** lamp shows at the top right of the
+  window (and in Stage Mode) with how many play: a click stops them all and
+  puts the pads lit by a loop back to their colour at rest.
 - It plays whenever the app is open, the Designer on screen or not, as long as
   the controller's presses reach the app (the Live Monitor listens to your
   controller).
