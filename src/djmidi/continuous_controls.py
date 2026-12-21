@@ -75,8 +75,9 @@ controller without one, from real captures:
   7F-40 counterclockwise); on channel 1 the Xfader 0, its curve switch 11
   (00 mix / 7F scratch), Master vol 3, Headphones vol 4, Cue-Master 5, Mic vol
   6, Mic hi 7, Mic low 8, Aux vol 9, Aux Filter 10 and the Browse encoder 1.
-  Left out: the SHIFT layer, the jogs, Browse +Assistant (CC 2), and deck 1
-  vol's LSB, which the sheet prints as CC 0 again.
+  Deck 1 vol's LSB, which the sheet prints as CC 0 again, is CC 32 as Mixxx's
+  maintained mapping binds it (deckA.volume.inputLSB, status 0xB1). Left out:
+  the SHIFT layer, the jogs and Browse +Assistant (CC 2).
 
 - Hercules DJControl Inpulse 300: no MIDI sheet from Hercules; the Mixxx
   project's maintained mapping (Hercules_DJControl_Inpulse_300.midi.xml,
@@ -335,7 +336,8 @@ def _inpulse_500() -> Table:
             table[(channel, msb + 32)] = (section, f"{name} (fine)")
 
     for deck, channel in ((1, 2), (2, 3)):
-        put(channel, "MIXER", f"VOL · Deck {deck}", 0, fine=deck == 2)  # deck 1's LSB: printed as CC 0
+        # deck 1's LSB: the sheet prints CC 0 again; Mixxx's maintained mapping binds CC 32 (volume.inputLSB)
+        put(channel, "MIXER", f"VOL · Deck {deck}", 0)
         for name, msb in (("FILTER", 1), ("LOW", 2), ("MID", 3), ("HIGH", 4), ("GAIN", 5)):
             put(channel, "MIXER", f"{name} · Deck {deck}", msb)
         put(channel, "DECK", f"TEMPO · Deck {deck}", 8)
