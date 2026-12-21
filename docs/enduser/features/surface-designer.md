@@ -235,7 +235,10 @@ knobs and wheels take no sound, but a knob or a fader can turn them:
   of 15**). A knob that **Turns** a sound starts at **Where its sound stands**,
   and its ring follows as you turn it: LED 1 at the left end, the middle one
   with the filter open, the last one at the right end. The app chooses which
-  LED lights; no ring colour has been found on a controller yet.
+  LED lights; no ring colour has been found on a controller yet. An encoder
+  whose ring isn't recorded yet shows **Find its ring of LEDs…** instead: it
+  opens Check a Controller on that controller's Lights with Rings of LEDs…
+  started; once saved, **Ring at rest** appears in its place.
 - A surface made from a controller before the app knew some of its controls
   (the CMD LC-1's encoders) says so under the board: **This surface → Add the
   controls it lacks** puts them in a new matrix at the bottom, and leaves the
