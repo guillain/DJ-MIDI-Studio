@@ -15033,6 +15033,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Touch strip</translation>
     </message>
     <message>
+        <source>Switch</source>
+        <translation>Sélecteur</translation>
+    </message>
+    <message>
         <source>Volume</source>
         <translation>Volume</translation>
     </message>

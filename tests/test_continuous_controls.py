@@ -80,3 +80,16 @@ def test_the_ddj_s1_knobs_come_from_its_capture_and_sit_on_its_photo():
     assert kinds["NEEDLE SEARCH"] == "strip" and kinds["EQ LOW · Deck 2"] == "knob" and kinds["CROSSFADER"] == "crossfader"
     box = photo_box("DDJ-S1")
     assert all(box(f) is not None for f in extra_controls("DDJ-S1"))
+
+
+def test_xdj_xz_and_ddj_xp2_controls_take_the_kind_their_lists_print():
+    from djmidi.gui.surface_designer import photo_box
+
+    xz = {f.name: f.kind for f in extra_controls("XDJ-XZ")}
+    assert xz["CH CUE (Headphone) · Deck 1"] == "button" and xz["MASTER CUE (Headphone)"] == "button"  # press, ON/OFF
+    assert xz["CROSSFADER ASSIGN · Deck 2"] == "switch"  # A 0 / THRU 64 / B 127
+    assert xz["CROSSFADER"] == "crossfader" and xz["EQ LOW · Deck 1"] == "knob"
+    assert {f.name: f.kind for f in extra_controls("DDJ-XP2")}["BROWSE rotate"] == "encoder"  # relative
+    for controller in ("XDJ-XZ", "DDJ-XP2"):
+        box = photo_box(controller)
+        assert all(box(f) is not None for f in extra_controls(controller))
