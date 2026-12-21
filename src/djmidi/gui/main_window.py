@@ -513,6 +513,8 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self.surface_designer.light_pad = self.pad_lighter.light
         self.surface_designer.try_press = self.try_pad_press
         self.surface_designer.output_device = lambda: self.preferences.sampler_output
+        self.surface_designer.scene_names = lambda: scene_names(self.preferences.controller_sync_sets)
+        self.surface_designer.fill_sound_scenes(self.preferences.active_sync_scene)
         self.surface_designer.output_channels = lambda: (  # real app only: tests open no sound system
             self.sampler_output.output_channels(self.preferences.sampler_output) if self._layout_settings() is not None else 2
         )
@@ -2777,6 +2779,8 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self._save_preferences()
         if changed:
             self._reload_emulator_pad_colours()
+            self.surface_designer.fill_sound_scenes(scene)  # the Designer shows the scene's pad sounds
+            self._on_pad_sounds_changed()  # the pads play this scene's sounds
         message = self.tr("Sync scene: {scene}").format(scene=scene)
         results: list[SyncResult] = []
         if changed and self.preferences.sync_on_scene_switch:
