@@ -83,6 +83,9 @@ controller without one, from real captures:
   LSB 40); on channel 1 the Crossfader 0 and the Browser knob 1 (relative,
   Mixxx's selectknob). Left out: CC 6/7 (bound to effect levels, which
   physical control sends them is unknown), the SHIFT layer and the jogs.
+- Hercules DJControl Inpulse 200: the same, from Mixxx's
+  Hercules_DJControl_Inpulse_200.midi.xml (Mixxx 2.5): no EQ Mid, no CC 6/7;
+  CC 12 (a pad's scratch in FX mode) left out.
 
 Rows the document leaves ambiguous (the deck CC 28 printed between LOAD and
 NEEDLE POSITION) are not named.
@@ -295,10 +298,13 @@ def _inpulse_500() -> Table:
 _INPULSE_500 = _inpulse_500()
 
 
-def _inpulse_300() -> Table:
+def _inpulse_300(eq_mid: bool = True) -> Table:
     table: Table = {}
+    knobs = (("Volume", 0), ("Filter", 1), ("EQ Low", 2), ("EQ Mid", 3), ("EQ High", 4), ("Gain", 5))
     for deck, channel in ((1, 2), (2, 3)):
-        for name, cc in (("Volume", 0), ("Filter", 1), ("EQ Low", 2), ("EQ Mid", 3), ("EQ High", 4), ("Gain", 5)):
+        for name, cc in knobs:
+            if name == "EQ Mid" and not eq_mid:
+                continue
             table[(channel, cc)] = ("MIXER", f"{name} · Deck {deck}")
         table[(channel, 8)] = ("DECK", f"Tempo · Deck {deck}")
         table[(channel, 40)] = ("DECK", f"Tempo · Deck {deck} (fine)")
@@ -308,13 +314,13 @@ def _inpulse_300() -> Table:
 
 
 _INPULSE_300 = _inpulse_300()
+_INPULSE_200 = _inpulse_300(eq_mid=False)  # the same messages, one EQ knob fewer
 
 # Kinds a name alone doesn't tell (`surface_from_catalog` reads the rest from the name).
 _KINDS: dict[str, dict[str, str]] = {
-    "Hercules DJControl Inpulse 300": {
-        "Volume · Deck 1": "fader",
-        "Volume · Deck 2": "fader",
-        "Browser knob (rotate)": "encoder",
+    **{
+        name: {"Volume · Deck 1": "fader", "Volume · Deck 2": "fader", "Browser knob (rotate)": "encoder"}
+        for name in ("Hercules DJControl Inpulse 200", "Hercules DJControl Inpulse 300")
     },
     "Hercules DJControl Inpulse 500": {
         "XFADER": "crossfader",
@@ -338,6 +344,7 @@ _TABLES: dict[str, dict[tuple[int, int], tuple[str, str]]] = {
     "Numark Mixtrack (Pro) 3": _MIXTRACK_3,
     "Hercules DJControl Inpulse 500": _INPULSE_500,
     "Hercules DJControl Inpulse 300": _INPULSE_300,
+    "Hercules DJControl Inpulse 200": _INPULSE_200,
     "XDJ-XZ": _XDJ_XZ,
     "DDJ-XP2": _DDJ_XP2,
     "Behringer CMD LC-1": _CMD_LC_1,

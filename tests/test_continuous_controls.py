@@ -160,3 +160,12 @@ def test_the_inpulse_300_knobs_come_from_mixxx():
     assert kinds["Crossfader"] == "crossfader" and kinds["Browser knob (rotate)"] == "encoder"
     assert kinds["Volume · Deck 1"] == "fader" and kinds["Tempo · Deck 2"] == "fader"
     assert kinds["Gain · Deck 1"] == "knob" and "Tempo · Deck 1 (fine)" not in kinds
+
+
+def test_the_inpulse_200_knobs_come_from_mixxx_without_an_eq_mid():
+    controller = "Hercules DJControl Inpulse 200"
+    assert continuous_controls.continuous_name(controller, 2, 4) == ("MIXER", "EQ High · Deck 1")
+    assert continuous_controls.continuous_name(controller, 2, 3) is None
+    kinds = {f.name: f.kind for f in extra_controls(controller)}
+    assert kinds["Crossfader"] == "crossfader" and kinds["Browser knob (rotate)"] == "encoder"
+    assert kinds["Volume · Deck 2"] == "fader" and kinds["Filter · Deck 1"] == "knob"
