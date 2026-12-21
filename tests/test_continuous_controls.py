@@ -141,7 +141,6 @@ def test_the_inpulse_500_knobs_come_from_its_sheet_and_sit_on_its_photo():
 
     controller = "Hercules DJControl Inpulse 500"
     assert continuous_controls.continuous_name(controller, 2, 4) == ("MIXER", "HIGH · Deck 1")  # B1 04
-    assert continuous_controls.continuous_name(controller, 2, 32) is None  # deck 1 vol's LSB: printed as CC 0
     assert continuous_controls.continuous_name(controller, 3, 32) == ("MIXER", "VOL · Deck 2 (fine)")
     kinds = {f.name: f.kind for f in extra_controls(controller)}
     assert kinds["XFADER"] == "crossfader" and kinds["XFADER CURVE"] == "switch"
@@ -241,3 +240,9 @@ def test_the_xdj_xz_mic_eq_aux_trim_and_rotary_selector_from_its_list_on_its_pho
     assert all(box(f) is not None for f in found.values())
     flx4 = [f for f in extra_controls("DDJ-FLX4") if f.name.startswith("LEVEL/DEPTH")]
     assert len(flx4) == 2 and all(photo_box("DDJ-FLX4")(f) is not None for f in flx4)
+
+
+def test_the_inpulse_500_deck_1_vol_fine_half_as_mixxx_binds_it():
+    # The sheet prints deck 1 vol's LSB as CC 0 again; Mixxx binds deckA.volume.inputLSB to 0xB1 0x20.
+    assert continuous_controls.continuous_name("Hercules DJControl Inpulse 500", 2, 32) == ("MIXER", "VOL · Deck 1 (fine)")
+    assert continuous_controls.continuous_name("Hercules DJControl Inpulse 500", 3, 32) == ("MIXER", "VOL · Deck 2 (fine)")
