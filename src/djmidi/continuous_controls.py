@@ -188,7 +188,9 @@ _DDJ_FLX4 = _pioneer(
     [
         (7, "MIXER", "MASTER LEVEL", 8), (7, "MIXER", "CROSSFADER", 31), (7, "MIXER", "MIC LEVEL", 5),
         (7, "MIXER", "HEADPHONE MIX", 12), (7, "MIXER", "HEADPHONE LEVEL", 13),
-        *_per_deck_on(7, "MIXER", "CFX", 23, 2), (6, "EFFECT", "LEVEL/DEPTH", 2),
+        # LEVEL/DEPTH: the list's channel column prints 6, its status byte B4 (channel 5) and rekordbox's
+        # own DDJ-FLX4 mapping (FX1-1, B402) say channel 5
+        *_per_deck_on(7, "MIXER", "CFX", 23, 2), (5, "EFFECT", "LEVEL/DEPTH", 2),
     ],
 )
 _DDJ_REV1 = _pioneer(
@@ -233,6 +235,8 @@ _DDJ_REV5 = _pioneer(
         (7, "MIXER", "MIC EQ LOW", 15), (7, "MIXER", "MIC EQ HI", 14), (7, "MIXER", "CROSSFADER CURVE", 11),
         (7, "MIXER", "HEADPHONES LEVEL", 13), (7, "MIXER", "HEADPHONES MIX", 12),
         *_per_deck_on(7, "MIXER", "FILTER", 23, 2),  # CH3 / CH4: decimal and hex disagree in the list
+        # E11 LEVEL/DEPTH: one knob per FX unit; its CC follows the slot that is on (2, 4 or 6)
+        *((channel, "EFFECT", "LEVEL/DEPTH", msb) for channel in (5, 6) for msb in (2, 4, 6)),
     ],
 )
 
