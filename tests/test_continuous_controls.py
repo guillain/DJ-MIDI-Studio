@@ -14,7 +14,7 @@ def test_every_pioneer_knob_has_its_fine_half_and_no_catalog_message(controller)
     table = continuous_controls.table(controller)
     assert table
     for (channel, number), (_section, name) in table.items():
-        if name.startswith("Rotary Selector"):  # an encoder: one relative message, no fine half
+        if name.endswith(" (rotate)"):  # the browse encoder: one relative message, no fine half
             continue
         if name.endswith(" (fine)"):
             assert table[(channel, number - 32)][1] == name.removesuffix(" (fine)")
@@ -97,9 +97,11 @@ def test_xdj_xz_and_ddj_xp2_controls_take_the_kind_their_lists_print():
         assert all(box(f) is not None for f in extra_controls(controller))
 
 
-def test_the_ddj_1000_browse_knob_is_an_encoder_on_its_photo():
+@pytest.mark.parametrize("controller", PIONEER)
+def test_every_pioneer_browse_knob_is_an_encoder_on_its_photo(controller):
     from djmidi.gui.surface_designer import photo_box
 
-    assert continuous_controls.continuous_name("DDJ-1000", 7, 64) == ("BROWSER", "Rotary Selector (rotate)")
-    browse = next(f for f in extra_controls("DDJ-1000") if f.name == "Rotary Selector (rotate)")
-    assert browse.kind == "encoder" and photo_box("DDJ-1000")(browse) is not None
+    section, name = continuous_controls.continuous_name(controller, 7, 64)
+    assert section == "BROWSER" and name in ("BROWSE (rotate)", "Rotary Selector (rotate)")
+    browse = next(f for f in extra_controls(controller) if f.name == name)
+    assert browse.kind == "encoder" and photo_box(controller)(browse) is not None
