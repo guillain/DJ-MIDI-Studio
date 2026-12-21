@@ -54,6 +54,16 @@ controller without one, from real captures:
   1 up, 2 down). Left out: the jogs (CC 6), the SHIFT layer of BROWSE (CC 1)
   and channel 2 CC 8, which only the second deck's "fader cuts" pads send.
 
+- Numark Mixtrack (Pro) 3 (no MIDI list either): Mixxx's mapping
+  (Numark-Mixtrack-3.midi.xml and its scripts, the source of
+  catalog/numark_mixtrack_pro_3.py), named as printed on the panel. Per deck on
+  channels 2/3: TREBLE 1, MID 2, BASS 3 (the script's "4 - control" EQ
+  parameter: 3 = high, 1 = low), FILTER 4, Channel Fader 5, Pitch Fader 24 MSB
+  / 56 LSB, the BEATS encoder 19 (relative: 1 up, anything else down) and the
+  TOUCH STRIP (CC 26 and 27, both bound to the same strip by Mixxx); on
+  channel 1 the CROSSFADER 7, CUE GAIN 8, CUE MIX 9, MASTER GAIN 10 and the
+  BROWSE encoder 23 (relative: 1 up, 127 down). The jogs (CC 17) stay out.
+
 Rows the document leaves ambiguous (the deck CC 28 printed between LOAD and
 NEEDLE POSITION) are not named.
 """
@@ -223,9 +233,27 @@ _MIXTRACK_PRO_FX: Table = {
     (10, 3): ("EFFECT", "FX On/Off · Deck 2"),
 }
 
+_MIXTRACK_3: Table = {
+    **{
+        (channel, number): (section, f"{name} · Deck {deck}")
+        for deck, channel in ((1, 2), (2, 3))
+        for section, name, number in (
+            ("MIXER", "TREBLE", 1), ("MIXER", "MID", 2), ("MIXER", "BASS", 3), ("MIXER", "FILTER", 4),
+            ("MIXER", "Channel Fader", 5), ("DECK", "Pitch Fader", 24), ("DECK", "Pitch Fader (fine)", 56),
+            ("EFFECT", "BEATS", 19), ("EFFECT", "TOUCH STRIP", 26), ("EFFECT", "TOUCH STRIP", 27),
+        )
+    },
+    (1, 7): ("MIXER", "CROSSFADER"),
+    (1, 8): ("MIXER", "CUE GAIN"),
+    (1, 9): ("MIXER", "CUE MIX"),
+    (1, 10): ("MIXER", "MASTER GAIN"),
+    (1, 23): ("BROWSE", "BROWSE (rotate)"),
+}
+
 _TABLES: dict[str, dict[tuple[int, int], tuple[str, str]]] = {
     "DDJ-S1": _DDJ_S1,
     "Numark Mixtrack Pro FX": _MIXTRACK_PRO_FX,
+    "Numark Mixtrack (Pro) 3": _MIXTRACK_3,
     "XDJ-XZ": _XDJ_XZ,
     "DDJ-XP2": _DDJ_XP2,
     "Behringer CMD LC-1": _CMD_LC_1,

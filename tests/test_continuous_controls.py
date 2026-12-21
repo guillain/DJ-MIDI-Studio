@@ -118,3 +118,19 @@ def test_the_mixtrack_pro_fx_knobs_come_from_mixxx_and_sit_on_its_photo():
     assert kinds["FX On/Off · Deck 2"] == "switch"
     box = photo_box("Numark Mixtrack Pro FX")
     assert all(box(f) is not None for f in extra_controls("Numark Mixtrack Pro FX"))
+
+
+def test_the_mixtrack_pro_3_has_its_controls_from_mixxx_on_its_photo():
+    from djmidi.atelier.surface_from_catalog import catalog_controls
+    from djmidi.gui.surface_designer import photo_box
+
+    controller = "Numark Mixtrack (Pro) 3"
+    hits = {hit.name for hit in catalog.lookup("3", "Note On", "1") if hit.controller == controller}
+    assert hits == {"PLAY/PAUSE"}  # deck 2 on channel 3
+    kinds = {f.name: f.kind for f in extra_controls(controller)}
+    assert kinds["TREBLE · Deck 1"] == "knob" and kinds["Channel Fader · Deck 2"] == "fader"
+    assert kinds["Pitch Fader · Deck 2"] == "fader" and kinds["TOUCH STRIP · Deck 1"] == "strip"
+    assert kinds["BEATS · Deck 1"] == "encoder" and kinds["BROWSE (rotate)"] == "encoder"
+    assert kinds["CROSSFADER"] == "crossfader" and kinds["CUE MIX"] == "knob"
+    box = photo_box(controller)
+    assert all(box(f) is not None for f in catalog_controls(controller) + extra_controls(controller))

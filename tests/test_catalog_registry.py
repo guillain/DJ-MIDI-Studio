@@ -29,6 +29,7 @@ def test_builtin_controllers_are_registered_at_import():
         "DDJ-REV1": 8,
         "DDJ-FLX10": 8,
         "Numark Mixtrack Pro FX": 8,
+        "Numark Mixtrack (Pro) 3": 8,
         "Hercules DJControl Inpulse 500": 8,
         "DDJ-REV5": 8,
         "DDJ-800": 8,
@@ -257,7 +258,8 @@ def test_detect_controller_include_disabled_still_ranks_switched_off_plugins():
     try:
         assert catalog.detect_controller("Numark Mixtrack Pro FX") == []
         matches = catalog.detect_controller("Numark Mixtrack Pro FX", include_disabled=True)
-        assert [(m.controller.name, m.score) for m in matches] == [("Numark Mixtrack Pro FX", 100)]
+        assert (matches[0].controller.name, matches[0].score) == ("Numark Mixtrack Pro FX", 100)
+        assert all(m.score < 100 for m in matches[1:])  # the Mixtrack (Pro) 3 only resembles it
     finally:
         catalog.set_enabled_plugin_ids(None)
 

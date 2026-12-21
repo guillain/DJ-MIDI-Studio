@@ -129,7 +129,9 @@ def test_the_designer_gives_a_knob_its_job_and_its_pad_and_follows_a_renamed_pad
 
 def test_an_encoder_turns_the_sounds_a_step_at_a_time():
     assert sampler.encoder_steps(65) == 1 and sampler.encoder_steps(63) == -1 and sampler.encoder_steps(67) == 3
-    assert sampler.encoder_steps(1) == 0 and sampler.encoder_steps(127) == 0  # another encoding: nothing moves
+    # two's complement (Pioneer BROWSE, Numark encoders): 1 = one step right, 127 = one left
+    assert sampler.encoder_steps(1) == 1 and sampler.encoder_steps(127) == -1 and sampler.encoder_steps(98) == -30
+    assert sampler.encoder_steps(0) == 0 and sampler.encoder_steps(64) == 0
     player = Sampler(_loud)
     assert player.turn_level(("Mine",), -1) == 1.0 - sampler.ENCODER_LEVEL_STEP
     assert player.turn_level(("Mine",), 500) == 1.0  # never past the ends
