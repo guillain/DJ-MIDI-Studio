@@ -259,3 +259,33 @@ def test_the_designer_offers_the_led_at_rest_of_a_knob_with_a_ring(tmp_path):
     designer.knob_job.setCurrentIndex(designer.knob_job.findData(model.FILTER))
     designer._set_knob()
     assert designer.ring_combo.itemText(0) == "Where its sound stands"
+
+
+def test_an_encoder_without_a_ring_recorded_offers_to_find_it_and_ring_at_rest_follows(monkeypatch):
+    from djmidi.atelier import led_data
+    from djmidi.atelier.surface_from_catalog import surface_from_controller
+    from djmidi.gui import main_window as main_window_module
+    from djmidi.gui import profile_check_dialog
+    from djmidi.gui.surface_designer import photo_box
+
+    window = main_window_module.MainWindow()
+    designer = window.surface_designer
+    surface = surface_from_controller("Behringer CMD LC-1", "LC-1", positions=photo_box("Behringer CMD LC-1"))
+    designer.canvas.set_surface(surface)
+    first = min((c for c in surface.controls if c.kind == "encoder"), key=lambda c: c.number)
+    designer.canvas.select(first)
+    assert not designer.find_ring_button.isHidden() and designer.ring_combo.isHidden()
+    opened = []
+    monkeypatch.setattr(profile_check_dialog.ProfileCheckDialog, "open_ring_finder", lambda self: opened.append(self) or True)
+    designer.find_ring_button.click()
+    dialog = window._profile_check_dialog
+    assert dialog is not None and dialog.controller == "Behringer CMD LC-1" and dialog.tabs.currentIndex() == 1
+    main_window_module.QApplication.processEvents()
+    assert opened == [dialog]  # Rings of LEDs… opens on its own
+    led_data.save_led_record(
+        "Behringer CMD LC-1", led_data.LedRecord("ring.encoder-1@8", 8, 16, 8, 0, kind=led_data.RING_LED, positions=15)
+    )
+    dialog.libraryChanged.emit("Behringer CMD LC-1")
+    assert designer.find_ring_button.isHidden() and not designer.ring_combo.isHidden()
+    dialog.close()
+    window.close()
