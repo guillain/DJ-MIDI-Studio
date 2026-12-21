@@ -2642,7 +2642,13 @@ __all__ = ["FullScreenBoard", "SurfaceCanvas", "SurfaceDesigner"]
 # browse knob's turn and push are the Rotary Selector.
 _TEMPLATE_PLACES: dict[str, dict[str, str]] = {
     "DDJ-REV1": {"LEVEL/DEPTH (ch 5)": "LEVEL/DEPTH", "LEVEL/DEPTH (ch 6)": "LEVEL/DEPTH"},  # one knob, FX 1 and FX 2
-    "DDJ-FLX4": {"BROWSE (rotate)": "BROWSE"},  # the browse knob's turn sits on its push's marker
+    "DDJ-FLX4": {"BROWSE (rotate)": "BROWSE"},
+    "Hercules DJControl Inpulse 500": {
+        "AUTOLOOP (rotate) · Deck 1": "AUTOLOOP (press)",
+        "AUTOLOOP (rotate) · Deck 2": "AUTOLOOP (press) (R)",
+        "BROWSE (rotate)": "BROWSE (press)",
+        "XFADER CURVE": "XFADER CURVE ON/OFF",  # M-2: one switch, on/off and its curve
+    },  # the browse knob's turn sits on its push's marker
     "DDJ-800": {"Rotary Selector (rotate)": "BROWSE"},
     "DDJ-REV5": {"BROWSE (rotate)": "BROWSE"},
     "DDJ-XP2": {

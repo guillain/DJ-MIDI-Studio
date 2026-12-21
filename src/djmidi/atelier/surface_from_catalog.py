@@ -95,7 +95,8 @@ def extra_controls(controller: str) -> list[Feature]:
         if deck is not None and deck > 2:
             continue
         label = f"{name} (ch {channel})" if deck is None and len(names_by_channel[name]) > 1 else name
-        found.append(_extra(controller, section, label, _continuous_kind(name), deck, channel, number))
+        kind = continuous_controls.kind(controller, name) or _continuous_kind(name)
+        found.append(_extra(controller, section, label, kind, deck, channel, number))
     return found
 
 

@@ -926,7 +926,7 @@ def test_ddj_rev5_geometry_covers_every_catalog_entry_on_both_decks():
 
 
 def test_hercules_inpulse_500_geometry_covers_every_catalog_entry_on_both_decks():
-    geometry = CONTROL_GEOMETRY["Hercules DJControl Inpulse 500"]
+    geometry = _without_knobs("Hercules DJControl Inpulse 500")
     deck = {
         "PLAY/PAUSE", "CUE", "SHIFT", "LOOP IN", "LOOP OUT", "AUTOLOOP (press)", "SYNC",
         "VINYL", "SLIP", "QUANTIZE", "PAD MODE 1/5", "PAD MODE 2/6", "PAD MODE 3/7", "PAD MODE 4/8",
@@ -936,7 +936,7 @@ def test_hercules_inpulse_500_geometry_covers_every_catalog_entry_on_both_decks(
         "LOAD DECK 1", "LOAD DECK 2", "BROWSE (press)", "FX 1", "FX 2", "FX 3", "FX 4",
         "DECK 1 PFL", "DECK 2 PFL", "MASTER PFL", "XFADER CURVE ON/OFF",
     }  # fmt: skip
-    assert set(geometry) == (
+    assert geometry == (
         deck
         | {f"{name} (R)" for name in deck}
         | shared
