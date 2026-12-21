@@ -11576,6 +11576,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Maintenez SHIFT et appuyez sur {control}</translation>
     </message>
     <message>
+        <source>Turn {control} a few steps to the right, then to the left</source>
+        <translation>Tourne {control} de quelques crans vers la droite, puis vers la gauche</translation>
+    </message>
+    <message>
         <source>got {trigger}, which the profile gives to {other}</source>
         <translation>reçu {trigger}, que le profil attribue à {other}</translation>
     </message>
