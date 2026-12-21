@@ -15484,6 +15484,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>La LED de l&apos;anneau autour de ce potar que l&apos;app allume tant qu&apos;elle est ouverte. Un potar qui règle les sons montre ensuite où il en est quand vous le tournez.</translation>
     </message>
     <message>
+        <source>Find its ring of LEDs…</source>
+        <translation>Trouver son anneau de LED…</translation>
+    </message>
+    <message>
+        <source>If this encoder has LEDs around it: turn it, watch one LED go round, save. Ring at rest then appears here.</source>
+        <translation>Si cet encodeur a des LED autour : tournez-le, regardez une LED faire le tour, enregistrez. « Anneau au repos » apparaît alors ici.</translation>
+    </message>
+    <message>
         <source>Name</source>
         <translation>Nom</translation>
     </message>
