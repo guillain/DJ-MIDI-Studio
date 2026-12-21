@@ -5645,6 +5645,14 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Chaque contrôleur passe seul des decks 1/3 aux decks 2/4, et Serato suit chacun d&apos;eux. Cette ligne indique où ils en sont et prévient quand deux d&apos;entre eux jouent des decks différents.</translation>
     </message>
     <message>
+        <source>Let the DDJ-XP2 follow the XDJ-XZ</source>
+        <translation>Faire suivre l&apos;XDJ-XZ à la DDJ-XP2</translation>
+    </message>
+    <message>
+        <source>Switch decks on the XDJ-XZ only: the app moves the DDJ-XP2&apos;s pads to the same deck</source>
+        <translation>Changez de platine sur l&apos;XDJ-XZ seulement : l&apos;app envoie les pads de la DDJ-XP2 sur la même platine</translation>
+    </message>
+    <message>
         <source>Sync controllers</source>
         <translation>Synchroniser les contrôleurs</translation>
     </message>
@@ -6944,6 +6952,22 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     <message>
         <source>No controller plugged in: plug one in and the app takes it from there.</source>
         <translation>Aucun contrôleur branché : branchez-en un et l&apos;app s&apos;occupe du reste.</translation>
+    </message>
+    <message>
+        <source>Let the DDJ-XP2 follow the XDJ-XZ</source>
+        <translation>Faire suivre l&apos;XDJ-XZ à la DDJ-XP2</translation>
+    </message>
+    <message>
+        <source>From now on, switch decks on the XDJ-XZ only: the DDJ-XP2&apos;s pads play the same deck.
+
+Once, in Serato DJ Pro → Setup → MIDI: untick the DDJ-XP2 and tick “{port}” with your XP2 preset. The XP2&apos;s lights stay on its own deck.
+
+Turn it on now?</source>
+        <translation>Désormais, changez de platine sur l&apos;XDJ-XZ seulement : les pads de la DDJ-XP2 jouent la même platine.
+
+Une seule fois, dans Serato DJ Pro → Setup → MIDI : décochez la DDJ-XP2 et cochez « {port} » avec votre preset XP2. Les lumières de la XP2 restent sur sa propre platine.
+
+L&apos;activer maintenant ?</translation>
     </message>
     <message>
         <source>The DDJ-XP2 can&apos;t follow the XDJ-XZ here: {error}</source>

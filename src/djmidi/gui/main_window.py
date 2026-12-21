@@ -404,6 +404,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
 
         self.live_monitor_view = LiveMonitorView(on_event=self._on_live_midi_event)
         self.live_monitor_view.deckAlertChanged.connect(self._on_deck_alert)
+        self.live_monitor_view.followRequested.connect(self.offer_deck_follow)
         self.live_monitor_view.machineAlertChanged.connect(self._on_deck_alert)
         self.live_monitor_view.manifest_provider = self._live_set_manifest
         self.live_monitor_view.active_scene_provider = lambda: self.preferences.active_sync_scene
@@ -1825,6 +1826,24 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         from djmidi.dj_software import find_dj_software
 
         return find_dj_software()
+
+    def offer_deck_follow(self) -> bool:
+        """The Live Monitor's "Let the DDJ-XP2 follow the XDJ-XZ": says the one Serato step, then turns it on."""
+        from djmidi.deck_follow import FOLLOW_PORT_NAME
+
+        answer = QMessageBox.question(
+            self,
+            self.tr("Let the DDJ-XP2 follow the XDJ-XZ"),
+            self.tr("From now on, switch decks on the XDJ-XZ only: the DDJ-XP2's pads play the same deck.\n\n"
+                    "Once, in Serato DJ Pro → Setup → MIDI: untick the DDJ-XP2 and tick “{port}” with your XP2 "
+                    "preset. The XP2's lights stay on its own deck.\n\nTurn it on now?").format(port=FOLLOW_PORT_NAME),
+        )
+        if answer != QMessageBox.StandardButton.Yes:
+            return False
+        self.preferences.xp2_follows_xz = True
+        self._save_preferences()
+        self.apply_deck_follow()
+        return True
 
     def apply_deck_follow(self, force: bool = False) -> None:
         """Starts or stops the DDJ-XP2 following the XDJ-XZ's decks, as Preferences say (real app only: it opens

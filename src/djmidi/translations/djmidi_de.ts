@@ -5645,6 +5645,14 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Jeder Controller wechselt selbst zwischen den Decks 1/3 und 2/4, und Serato folgt jedem. Diese Zeile zeigt, wo sie stehen, und warnt, wenn zwei verschiedene Decks spielen.</translation>
     </message>
     <message>
+        <source>Let the DDJ-XP2 follow the XDJ-XZ</source>
+        <translation>Den DDJ-XP2 dem XDJ-XZ folgen lassen</translation>
+    </message>
+    <message>
+        <source>Switch decks on the XDJ-XZ only: the app moves the DDJ-XP2&apos;s pads to the same deck</source>
+        <translation>Wechseln Sie die Decks nur am XDJ-XZ: Die App legt die Pads des DDJ-XP2 auf dasselbe Deck</translation>
+    </message>
+    <message>
         <source>Sync controllers</source>
         <translation>Controller synchronisieren</translation>
     </message>
@@ -6822,6 +6830,22 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     <message>
         <source>Open another Controller Emulator window -- several may be open at once, each bound to its own controller</source>
         <translation>Ein weiteres Fenster Controller-Emulator öffnen -- mehrere können gleichzeitig offen sein, jedes an seinen eigenen Controller gebunden</translation>
+    </message>
+    <message>
+        <source>Let the DDJ-XP2 follow the XDJ-XZ</source>
+        <translation>Den DDJ-XP2 dem XDJ-XZ folgen lassen</translation>
+    </message>
+    <message>
+        <source>From now on, switch decks on the XDJ-XZ only: the DDJ-XP2&apos;s pads play the same deck.
+
+Once, in Serato DJ Pro → Setup → MIDI: untick the DDJ-XP2 and tick “{port}” with your XP2 preset. The XP2&apos;s lights stay on its own deck.
+
+Turn it on now?</source>
+        <translation>Wechseln Sie ab jetzt die Decks nur am XDJ-XZ: Die Pads des DDJ-XP2 spielen dasselbe Deck.
+
+Einmalig in Serato DJ Pro → Setup → MIDI: den DDJ-XP2 abwählen und „{port}“ mit Ihrem XP2-Preset wählen. Die Lichter des XP2 bleiben auf seinem eigenen Deck.
+
+Jetzt einschalten?</translation>
     </message>
     <message>
         <source>The DDJ-XP2 can&apos;t follow the XDJ-XZ here: {error}</source>
