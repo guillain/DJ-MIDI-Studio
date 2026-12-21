@@ -521,6 +521,8 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
 
         self.sampler_output = SamplerOutput(parent=self)
         self.sampler_output.set_device(self.preferences.sampler_output, self.preferences.sampler_first_channel)
+        self.deck_follower = None  # the DDJ-XP2 following the XDJ-XZ's decks (Preferences, real app only)
+        QTimer.singleShot(0, self.apply_deck_follow)
         self._pad_sound_map = None  # read again from the surfaces when they change
         self._lit_sound_pads = {}  # feature id -> Feature of the pads lit for their sound
         self._pad_light_timer = QTimer(self)
@@ -1822,6 +1824,29 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
 
         return find_dj_software()
 
+    def apply_deck_follow(self, force: bool = False) -> None:
+        """Starts or stops the DDJ-XP2 following the XDJ-XZ's decks, as Preferences say (real app only: it opens
+        a virtual MIDI port; `force` for tests)."""
+        wanted = self.preferences.xp2_follows_xz and (force or self._layout_settings() is not None)
+        if wanted and self.deck_follower is None:
+            from djmidi.gui.deck_follower import DeckFollower
+
+            follower = DeckFollower(parent=self)
+            try:
+                follower.start()
+            except Exception as error:  # noqa: BLE001 - no virtual MIDI port here (Windows): say so, keep going
+                _LOGGER.warning("Deck follow not started: %s", error)
+                self.statusBar().showMessage(self.tr("The DDJ-XP2 can't follow the XDJ-XZ here: {error}").format(error=error), 10000)
+                return
+            self.deck_follower = follower
+            self.live_monitor_view.set_following({follower.follow.follower})
+            self.statusBar().showMessage(self.tr("The DDJ-XP2 now plays the decks the XDJ-XZ is on."), 6000)
+        elif not wanted and self.deck_follower is not None:
+            self.deck_follower.stop()
+            self.deck_follower.deleteLater()
+            self.deck_follower = None
+            self.live_monitor_view.set_following(set())
+
     def watch_plugged_devices(self) -> StartupCheckDialog | None:
         """Polled every few seconds: when an input port appears, checks again
         and opens (or refreshes) the window if that brought something new
@@ -1833,6 +1858,8 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         appeared = ports - self._startup_seen_ports
         changed = ports != self._startup_seen_ports
         self._startup_seen_ports = ports
+        if changed and self.deck_follower is not None:
+            self.deck_follower.open_plugged()  # the XP2 or the XZ plugged in again
         if changed:
             report = self.run_startup_check()
             self.update_setup_summary(report)
@@ -2113,6 +2140,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
                 apply_theme(application, self.preferences.theme)
             self._apply_plugin_preferences()
             self.sampler_output.set_device(self.preferences.sampler_output, self.preferences.sampler_first_channel)
+            self.apply_deck_follow()
             self.apply_expert_mode()
             self._on_controller_applied(self.introduction_view._controller_combo.currentText())
             self.midi_routing_view.set_routing_enabled(self.preferences.routing_enabled)
@@ -3239,6 +3267,8 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self._plug_in_timer.stop()
         self._record_monitor.close_all()
         self._macro_player.stop_all()  # a waiting macro holds its port open (#314)
+        if self.deck_follower is not None:
+            self.deck_follower.stop()  # closes its virtual port
         settings = self._layout_settings()
         if settings is not None:
             settings.setValue("window/geometry", self.saveGeometry())

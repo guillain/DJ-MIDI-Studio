@@ -34,10 +34,13 @@ from djmidi.gui.window_size import (
 )
 from djmidi.live_dataset import (
     CLOCK_HEADERS,
+    DECKS_HEADERS,
     MACHINE_HEADERS,
     USB_HEADERS,
     LiveDataset,
     clock_row,
+    decks_row,
+    decks_total_line,
     machine_row,
     parts_line,
     usb_row,
@@ -175,6 +178,14 @@ class SetAnalysisDialog(QDialog):
                 self.tr("Each MIDI Clock heard, from when to when, and its tempo counted over the whole run.")
             )
             self.tabs.addTab(self.clocks_table, self.tr("Clocks"))
+        self.decks_table = None
+        if dataset is not None and dataset.decks_apart:
+            self.decks_table = _table(
+                [texts(text) for text in DECKS_HEADERS],
+                [decks_row(apart, dataset.end, texts) for apart in dataset.decks_apart],
+            )
+            self.decks_table.setToolTip(decks_total_line(dataset, texts))
+            self.tabs.addTab(self.decks_table, self.tr("Decks"))
         self.buttons_table = _table(
             [self.tr("Control"), self.tr("Port"), self.tr("Presses")],
             [[name, key.port, count] for key, name, count in analysis.buttons],

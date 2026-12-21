@@ -139,6 +139,12 @@ Implemented contract, runtime, test, and documentation work:
 
 ### Recent evolution chapters
 
+- [x] **Check a Controller turns encoders** (`feat/check-encoders`) — after the 2026-12-20 live (LC-1 almost silent) the
+  maintainer's unit was listened to read-only: all 8 encoders send CC 16-23 on channel 8, 63 per step left and 65 per
+  step right (only encoders 1 and 4 had been seen in logs before). The check now asks them in an `ENCODER` category,
+  turned instead of pressed (`CheckItem.turn`), for controllers in `profile_check.CHECKED_CONTINUOUS` (LC-1 only: the
+  XDJ-XZ faders send an MSB and an LSB and need their own judging). No photo frame yet for encoders.
+
 - [x] **Live Monitor log filters** (`v0.48.209-live-monitor-filters`, #447) — a **Show** row filters the log
   by port (ports seen so far), direction, kind (notes / CC / pitch bend) and **Hide jog wheels**, with a hidden
   count. Display only (`setRowHidden`): drawings, captures, macros and Save log… keep every message. The row

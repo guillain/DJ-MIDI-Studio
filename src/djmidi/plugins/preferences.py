@@ -64,6 +64,8 @@ class PluginPreferences:
     sampler_output: str = ""
     # Its first output of the stereo pair used (0 = outputs 1-2; 2 = outputs 3-4: another mixer channel).
     sampler_first_channel: int = 0
+    # The DDJ-XP2 plays the deck the XDJ-XZ is on (deck_follow.py), through a virtual port the DJ software listens to.
+    xp2_follows_xz: bool = False
     # Look for a newer GitHub release at launch, at most once a day (issue #193).
     check_for_updates: bool = True
     # Session JSON or Serato XML Controller Setup loads when first shown ("" = none).
@@ -134,6 +136,7 @@ class PluginPreferences:
                 "sync_on_scene_switch": self.sync_on_scene_switch,
                 "sampler_output": self.sampler_output,
                 "sampler_first_channel": self.sampler_first_channel,
+                "xp2_follows_xz": self.xp2_follows_xz,
                 "check_for_updates": self.check_for_updates,
                 "controller_setup_default_file": self.controller_setup_default_file,
                 "controller_sync_sets": [sync_set.to_dict() for sync_set in self.controller_sync_sets],
@@ -201,6 +204,7 @@ class PluginPreferences:
             sync_on_scene_switch=bool(raw.get("sync_on_scene_switch", False)),
             sampler_output=str(raw.get("sampler_output", "")),
             sampler_first_channel=_first_channel(raw.get("sampler_first_channel", 0)),
+            xp2_follows_xz=bool(raw.get("xp2_follows_xz", False)),
             check_for_updates=bool(raw.get("check_for_updates", True)),
             controller_setup_default_file=str(raw.get("controller_setup_default_file", "")),
             controller_sync_sets=list(sync_sets.values()),
