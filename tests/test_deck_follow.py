@@ -1,0 +1,101 @@
+"""The DDJ-XP2 follows the XDJ-XZ's decks (2026-12-21): neither can be switched from outside, so the app moves the
+XP2's messages to the XZ's deck and passes them on through a virtual port."""
+
+import mido
+
+from djmidi.deck_follow import FOLLOW_PORT_NAME, DeckFollow
+from djmidi.deck_layers import DeckLayers
+
+
+def test_the_xp2_pads_play_the_deck_the_xz_is_on_side_by_side():
+    follow = DeckFollow()
+    pad = [0x97, 0, 127]  # Note On, channel 8 = deck 1 pads
+    assert follow.rewrite(pad) == pad  # the XZ on decks 1 and 2: unchanged
+    assert follow.feed_leader("Control Change", 3, 102, 127)  # XZ left side to deck 3
+    assert not follow.feed_leader("Control Change", 1, 102, 0)  # the "old deck" message changes nothing
+    assert follow.rewrite(pad) == [0x9B, 0, 127]  # channel 12: deck 3 pads
+    assert follow.rewrite([0x98, 5, 127]) == [0x9C, 5, 127]  # SHIFT pads 9 → 13
+    assert follow.rewrite([0x99, 0, 127]) == [0x99, 0, 127]  # right side (deck 2 pads, ch 10) still on deck 2
+    follow.feed_leader("Control Change", 4, 102, 127)
+    assert follow.rewrite([0x99, 0, 127]) == [0x9D, 0, 127]  # deck 4 pads (ch 14)
+    assert follow.rewrite([0xF0, 0, 0x20, 0x7F, 0xF7]) == [0xF0, 0, 0x20, 0x7F, 0xF7]  # SysEx untouched
+    assert follow.rewrite([0x94, 3, 127]) == [0x94, 3, 127]  # not a deck channel (5): untouched
+    follow.feed_leader("Control Change", 1, 102, 127)  # back to deck 1
+    assert follow.rewrite([0x9B, 0, 127]) == [0x97, 0, 127]  # even the XP2's own deck 3 goes to the XZ's deck 1
+
+
+def test_a_followed_controller_no_longer_warns_about_its_decks():
+    layers = DeckLayers()
+    layers.feed("XDJ-XZ (1)", "in", "Control Change", "3", "102", "127")
+    layers.feed("DDJ-XP2", "in", "Note On", "1", "60", "127")
+    assert layers.alert()
+    layers.set_following({"DDJ-XP2"})
+    assert not layers.alert()
+    layers.feed("DDJ-XP2", "in", "Note On", "1", "60", "127")
+    assert "DDJ-XP2" not in layers.decks
+
+
+class _Input:
+    def __init__(self, messages):
+        self.messages = messages
+        self.closed = False
+
+    def iter_pending(self):
+        pending, self.messages = self.messages, []
+        return iter(pending)
+
+    def close(self):
+        self.closed = True
+
+
+class _Output:
+    def __init__(self):
+        self.sent = []
+        self.closed = False
+
+    def send(self, message):
+        self.sent.append(message.bytes())
+
+    def close(self):
+        self.closed = True
+
+
+def test_the_follower_service_reads_both_and_sends_through_its_virtual_port():
+    from djmidi.gui.deck_follower import DeckFollower
+
+    xz = _Input([mido.Message("control_change", channel=2, control=102, value=127)])
+    xp2 = _Input([mido.Message("note_on", channel=7, note=0, velocity=127)])
+    out = _Output()
+    opened = {}
+    follower = DeckFollower(
+        open_input=lambda name: opened.setdefault(name, {"XDJ-XZ (1)": xz, "DDJ-XP2": xp2}[name]),
+        open_output=lambda name: opened.setdefault(name, out),
+        input_names=lambda: ["XDJ-XZ (1)", "DDJ-XP2", FOLLOW_PORT_NAME, "CMD LC-1"],
+    )
+    decks = []
+    follower.decksChanged.connect(decks.append)
+    follower.start()
+    assert set(opened) == {FOLLOW_PORT_NAME, "XDJ-XZ (1)", "DDJ-XP2"}  # never its own port, never other controllers
+    follower.poll()
+    assert decks == [{"left": 3, "right": 2}]
+    assert out.sent == [[0x9B, 0, 127]]  # the XP2 pad went to deck 3
+    follower.stop()
+    assert out.closed and xz.closed and xp2.closed and not follower.running
+
+
+def test_the_preference_starts_and_stops_the_follow(monkeypatch):
+    from djmidi.gui import deck_follower as module
+    from djmidi.gui.main_window import MainWindow
+
+    window = MainWindow()
+    started = []
+    monkeypatch.setattr(module.DeckFollower, "start", lambda self: started.append(self))
+    monkeypatch.setattr(module.DeckFollower, "stop", lambda self: started.remove(self))
+    window.preferences.xp2_follows_xz = True
+    window.apply_deck_follow(force=True)
+    assert window.deck_follower is not None and started
+    assert "DDJ-XP2" in window.live_monitor_view.deck_layers.following
+    window.preferences.xp2_follows_xz = False
+    window.apply_deck_follow(force=True)
+    assert window.deck_follower is None and not started
+    assert not window.live_monitor_view.deck_layers.following

@@ -52,6 +52,7 @@ Good to know:
 - Any deck counts, and for a pad any pad mode: switching decks (SHIFT + a
   deck button, a double SHIFT…) never spoils the check. The line under the
   prompt says what the app heard (deck, pad mode, control).
+- **Encoders** (the CMD LC-1's eight, in an `ENCODER` category after the buttons) are *turned*, not pressed: `Turn Encoder 1 a few steps to the right, then to the left`. Any step of that encoder counts, whichever way it goes. Their frame isn't on the photo yet: find them by name.
 - Holding SHIFT is never taken for the control asked; the app waits for the
   control itself.
 - The app listens a moment after each press (counted from the last one),

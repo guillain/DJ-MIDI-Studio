@@ -31,7 +31,7 @@ from djmidi.gui.layout_view import scene_view_stylesheet
 from djmidi.gui.theme import colors as theme_colors
 from djmidi.gui.theme import current_mode as theme_current_mode
 from djmidi.gui.theme import signals as theme_signals
-from djmidi.gui.window_size import keep_tab_titles_whole
+from djmidi.gui.window_size import ResponsiveRow, keep_tab_titles_whole
 
 # Fixed per-software accent, one pair per theme mode (light/dark) so each
 # stays legible against both backgrounds -- same convention as theme.py's
@@ -176,12 +176,9 @@ class IntroductionView(QWidget):
         music_layout.addWidget(music_button)
         music_layout.addStretch(1)
 
-        overview_header = QHBoxLayout()
-        overview_header.setSpacing(10)
-        overview_header.addWidget(files_box, 3)
-        overview_header.addWidget(catalog_box, 3)
-        overview_header.addWidget(tools_box, 1)
-        overview_header.addWidget(music_box, 1)
+        # Side by side when they fit, one under the other when the window is narrow (a docked
+        # tool beside the Dashboard): never four squeezed cards and a sideways scroll bar.
+        overview_header = ResponsiveRow([(files_box, 3), (catalog_box, 3), (tools_box, 1), (music_box, 1)], spacing=10)
 
         # The Controller overview card (a controller photo + stats + drill-down
         # buttons) is tall enough that below ~750px window height the bottom
@@ -202,7 +199,7 @@ class IntroductionView(QWidget):
         layout.addWidget(self._description_label)
         layout.addLayout(loaded_file_row)
         layout.addWidget(self._build_setup_card())
-        layout.addLayout(overview_header)
+        layout.addWidget(overview_header)
         layout.addWidget(cards_box)
         layout.addWidget(info)
         # No trailing addStretch: the QScrollArea (widgetResizable) already

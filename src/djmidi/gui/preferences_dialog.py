@@ -26,7 +26,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from djmidi import catalog, output_names, software, user_paths
+from djmidi import catalog, deck_follow, output_names, software, user_paths
 from djmidi.controller_sync import ControllerSyncSet
 from djmidi.gui.file_reveal import reveal_in_file_manager
 from djmidi.gui.sync_set_editor import SyncSetEditorDialog
@@ -275,6 +275,14 @@ class PreferencesDialog(QDialog):
         sync_layout = QFormLayout(sync_box)
         sync_layout.addRow(auto_sync_on_plug_in)
         sync_layout.addRow(sync_on_scene_switch)
+        self._xp2_follows_xz = QCheckBox(self.tr("The DDJ-XP2 follows the XDJ-XZ's decks (1↔3, 2↔4)"))
+        self._xp2_follows_xz.setChecked(preferences.xp2_follows_xz)
+        self._xp2_follows_xz.setToolTip(
+            self.tr("Switch decks on the XDJ-XZ only: the DDJ-XP2's pads then play the same deck. In Serato DJ Pro → "
+                    "Setup → MIDI, untick the DDJ-XP2 and tick “{port}” with your XP2 preset. The XP2's lights "
+                    "stay on its own deck.").format(port=deck_follow.FOLLOW_PORT_NAME)
+        )
+        sync_layout.addRow(self._xp2_follows_xz)
 
         sound_box = QGroupBox(self.tr("Pad sounds"))
         sound_layout = QFormLayout(sound_box)
@@ -591,6 +599,7 @@ class PreferencesDialog(QDialog):
         self._preferences.auto_sync_on_startup = self._auto_sync_on_startup.isChecked()
         self._preferences.auto_sync_on_plug_in = self._auto_sync_on_plug_in.isChecked()
         self._preferences.sync_on_scene_switch = self._sync_on_scene_switch.isChecked()
+        self._preferences.xp2_follows_xz = self._xp2_follows_xz.isChecked()
         self._preferences.check_for_updates = self._check_for_updates.isChecked()
         self._preferences.expert_mode = self.expert_mode.isChecked()
         self._preferences.sampler_output, self._preferences.sampler_first_channel = self._chosen_sampler_output()
