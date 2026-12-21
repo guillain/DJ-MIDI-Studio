@@ -15117,8 +15117,8 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>{count} contrôles envoient le même message : le logiciel DJ ne peut pas les distinguer</translation>
     </message>
     <message>
-        <source>{count} controls have no function yet on deck 1</source>
-        <translation>{count} contrôles n&apos;ont pas encore de fonction sur la platine 1</translation>
+        <source>{count} controls have no function yet</source>
+        <translation>{count} contrôles n&apos;ont pas encore de fonction</translation>
     </message>
     <message>
         <source>Drag a pad, a knob or a fader onto the surface to start, or click From my live set.</source>
@@ -15376,6 +15376,22 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Numéro de slot de Serato ; pour un hot cue, le slot 0 est le hot cue 1</translation>
     </message>
     <message>
+        <source>The deck shown above</source>
+        <translation>La platine affichée en haut</translation>
+    </message>
+    <message>
+        <source>One deck per column</source>
+        <translation>Une platine par colonne</translation>
+    </message>
+    <message>
+        <source>One deck per row</source>
+        <translation>Une platine par rangée</translation>
+    </message>
+    <message>
+        <source>One deck per column: the first selected column plays deck 1, the next deck 2… (deck 1 again after 4); hot cues start again in each column</source>
+        <translation>Une platine par colonne : la première colonne sélectionnée joue la platine 1, la suivante la platine 2… (de nouveau la platine 1 après 4) ; les hot cues repartent de 1 dans chaque colonne</translation>
+    </message>
+    <message>
         <source>Learn from the controller</source>
         <translation>Apprendre depuis le contrôleur</translation>
     </message>
@@ -15484,6 +15500,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Slot</translation>
     </message>
     <message>
+        <source>On decks</source>
+        <translation>Sur les platines</translation>
+    </message>
+    <message>
         <source>Message</source>
         <translation>Message</translation>
     </message>
@@ -15586,6 +15606,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>{count} controls of the {controller} placed with the messages it sends. Now give each one its function.</source>
         <translation>{count} commandes du {controller} placées avec les messages qu&apos;il envoie. Donnez maintenant une fonction à chacune.</translation>
+    </message>
+    <message>
+        <source>{count} pads selected: colours, On press, volume, outputs and function go to all of them (hot cues numbered in order, row by row, or column by column with one deck per column). Name: {name} only.</source>
+        <translation>{count} pads sélectionnés : couleurs, À l&apos;appui, volume, sorties et fonction vont à tous (hot cues numérotés dans l&apos;ordre, rangée par rangée, ou colonne par colonne avec une platine par colonne). Nom : {name} seulement.</translation>
     </message>
     <message>
         <source>Note {number} on channel {channel}</source>
@@ -15694,6 +15718,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>My controller</source>
         <translation>Mon contrôleur</translation>
+    </message>
+    <message>
+        <source>Deck {deck} · {function}</source>
+        <translation>Platine {deck} · {function}</translation>
     </message>
     <message>
         <source>Duplicate or delete the surface you see, or play it with other DJs</source>
@@ -15834,10 +15862,6 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>No function</source>
         <translation>Aucune fonction</translation>
-    </message>
-    <message>
-        <source>{count} pads selected: colours, On press, volume, outputs and function go to all of them (hot cues numbered in order, row by row). Name: {name} only.</source>
-        <translation>{count} pads sélectionnés : couleurs, À l&apos;appui, volume, sorties et fonction vont à tous (hot cues numérotés dans l&apos;ordre, ligne par ligne). Nom : {name} seulement.</translation>
     </message>
     <message>
         <source>Hot cue </source>

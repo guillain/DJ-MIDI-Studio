@@ -92,6 +92,7 @@ from djmidi.gui.pad_light import no_light
 from djmidi.gui.theme import colors as theme_colors
 from djmidi.gui.theme import signals as theme_signals
 from djmidi.gui.translation import translator
+from djmidi.i18n import QT_TRANSLATE_NOOP
 
 KIND_MIME = "application/x-djmidi-surface-kind"
 MOVE_MIME = "application/x-djmidi-surface-move"
@@ -621,12 +622,19 @@ class SurfaceCanvas(QWidget):
             draw_glyph(painter, control.kind, rect.adjusted(20, 6, -20, -36), ink, fill)
             function = control.function(self.layer, self.deck)
             text = function_text(function, self._tr) if function else control.name
+            elsewhere = None if function else next(
+                ((deck, f) for deck in model.DECKS if (f := control.function(self.layer, deck)) is not None), None
+            )
+            if elsewhere is not None:  # it plays another deck (one deck per column): said, not hidden
+                text = self._tr(QT_TRANSLATE_NOOP("SurfaceDesigner", "Deck {deck} · {function}")).format(
+                    deck=elsewhere[0], function=function_text(elsewhere[1], self._tr)
+                )
             if control.sound is not None:
                 text = f"♪ {control.sound.name}"
             elif control.sound_knob is not None and control.turns_sounds:
                 job = translator("Surface")(model.KNOB_JOBS[control.sound_knob.job])
                 text = f"♪ {job}: {control.sound_knob.pad}" if control.sound_knob.pad else f"♪ {job}"
-            painter.setPen(ink if function or control.sound is not None or control.sound_knob is not None else QColor("#8b95a3"))
+            painter.setPen(ink if function or elsewhere or control.sound is not None or control.sound_knob is not None else QColor("#8b95a3"))
             font.setPointSizeF(8)
             painter.setFont(font)
             painter.drawText(
@@ -1207,6 +1215,16 @@ class SurfaceDesigner(QWidget):
         self.slot_spin.setRange(0, 15)
         self.slot_spin.setToolTip(self.tr("Serato's slot number; for a hot cue, slot 0 is hot cue 1"))
         self.slot_spin.valueChanged.connect(lambda _value: self._set_function())
+        # several pads selected: their function on the shown deck, or each column (row) on its own deck
+        self.deck_spread = QComboBox()
+        self.deck_spread.addItem(self.tr("The deck shown above"), model.SHOWN_DECK)
+        self.deck_spread.addItem(self.tr("One deck per column"), model.DECK_PER_COLUMN)
+        self.deck_spread.addItem(self.tr("One deck per row"), model.DECK_PER_ROW)
+        self.deck_spread.setToolTip(
+            self.tr("One deck per column: the first selected column plays deck 1, the next deck 2… (deck 1 again "
+                    "after 4); hot cues start again in each column")
+        )
+        self.deck_spread.activated.connect(lambda _index: self._set_function())
         self.kind_combo = QComboBox()
         kind_names = translator("Surface")
         for kind, (label, _type) in model.KINDS.items():
@@ -1358,6 +1376,7 @@ class SurfaceDesigner(QWidget):
             (self.tr("Size"), self.size_row),
             (self.tr("Function"), self.function_combo),
             (self.tr("Slot"), self.slot_spin),
+            (self.tr("On decks"), self.deck_spread),
             (self.tr("Message"), self.message_combo),
             (self.tr("Number"), self.number_spin),
             (self.tr("Channel"), self.channel_spin),
@@ -1966,7 +1985,8 @@ class SurfaceDesigner(QWidget):
             if many:
                 self.group_label.setText(
                     self.tr("{count} pads selected: colours, On press, volume, outputs and function go to all of them "
-                            "(hot cues numbered in order, row by row). Name: {name} only.").format(count=len(many), name=control.name)
+                            "(hot cues numbered in order, row by row, or column by column with one deck per column). "
+                            "Name: {name} only.").format(count=len(many), name=control.name)
                 )
             self.empty_hint.setVisible(control is None)
             raw = (self.message_combo, self.number_spin, self.channel_spin)
@@ -1983,6 +2003,8 @@ class SurfaceDesigner(QWidget):
                         visible and control is not None and control.sound is not None
                         and (self.output_channels() > 2 or control.sound.outputs is not None)
                     )
+                if field is self.deck_spread:
+                    visible = control is not None and len(self.canvas.group) > 1
                 if field is self.try_button:
                     visible = (
                         control is not None and control.lit and self.try_press is not None
@@ -2234,15 +2256,12 @@ class SurfaceDesigner(QWidget):
             value = 0  # another function: its first slot
         elif tag == "cue_point":
             value -= 1  # shown as the hot cue number
-        # several selected: the same function on each, in reading order; hot cues numbered on from this one
+        # several selected: the same function on each, hot cues numbered on from this one; on the shown deck,
+        # or one deck per column (row) of the selection
         group = self.canvas.group if len(self.canvas.group) > 1 and control in self.canvas.group else [control]
+        spread = self.deck_spread.currentData() if len(group) > 1 else model.SHOWN_DECK
         panels = [panel.id for panel in self.surface.panels]
-        ordered = sorted(group, key=lambda c: (panels.index(c.panel) if c.panel in panels else 0, c.row, c.column))
-        for index, target in enumerate(ordered):
-            slot = value + index if tag == "cue_point" else value
-            if slot > 15:
-                break  # past hot cue 16 (the last one offered): those pads keep what they had
-            target.set_function(self.canvas.layer, self.canvas.deck, model.Function(tag, slot) if tag else None)
+        model.assign_function(group, panels, self.canvas.layer, self.canvas.deck, tag, value, spread)
         self._on_changed()
 
     def _set_message(self, _value: int) -> None:
