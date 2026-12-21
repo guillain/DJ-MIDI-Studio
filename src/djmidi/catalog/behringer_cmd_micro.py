@@ -12,9 +12,10 @@ right, `1` is 34, `2` is 36 and LOAD B is 37 (note 35 is unused, which the
 Traktor export confirms). That Traktor export also maps notes 1 and 2, but no
 button sent them during the capture, so they are left out.
 
-The jog wheels, pitch and volume faders, crossfader and MAIN/CUE LEVEL knobs
-are continuous controls and are left out like everywhere else; so is the
-BROWSE knob, a relative encoder without a push switch (CC 50).
+The jog wheels, pitch and volume faders, crossfader, MAIN/CUE LEVEL knobs and
+the BROWSE knob (a relative encoder without a push switch, CC 50) are
+continuous controls: all but the jogs are in djmidi.continuous_controls (from
+the same Traktor export).
 """
 
 from __future__ import annotations

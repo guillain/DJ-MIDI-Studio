@@ -53,6 +53,9 @@ def test_the_cmd_micro_and_studio_4a_get_their_knobs_on_their_photos():
 
     micro = {f.name: f for f in extra_controls("Behringer CMD Micro")}
     assert micro["CROSSFADER"].kind == "crossfader" and micro["BROWSE (rotate)"].kind == "encoder"
+    assert micro["TRACK VOLUME · Deck 2"].kind == "fader" and micro["PITCH FADER · Deck 1"].kind == "fader"
+    assert set(micro) >= {"MAIN LEVEL", "CUE LEVEL"}  # its own list (its Traktor export), named as printed
+    assert library_continuous.rows_for("Behringer CMD Micro") == []
     box = photo_box("Behringer CMD Micro")
     assert all(box(f) is not None for f in micro.values())
     studio = {f.name: f for f in extra_controls("Behringer CMD Studio 4a")}
