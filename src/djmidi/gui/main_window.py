@@ -2821,6 +2821,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
                 suggestion_provider=self._stage_suggestions,
             )
             window.closed.connect(self._on_stage_window_closed)
+            window.on_air.lampClicked.connect(lambda key: key == "sounds" and self.stop_pad_sounds())
             self._stage_window = window
             view = self.live_monitor_view
             window.set_deck_alert("\n".join(alert for alert in (view.deck_alert, view.machine_alert) if alert))
@@ -3330,6 +3331,11 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         dialog = getattr(self, "_remote_mix_dialog", None)
         if dialog is not None and getattr(dialog.sound_panel, "recorder", None) is not None:
             lamps.append(Lamp("mix", self.tr("REC mix"), self.tr("Mix Together is recording the mix. Click to see it.")))
+        if count := len(self.sampler_output.sampler.playing_keys()):
+            lamps.append(
+                Lamp("sounds", self.tr("♪ {count} · Stop").format(count=count),
+                     self.tr("Pad sounds playing (a loop goes on until its pad is pressed again). Click to stop them all."))
+            )
         return lamps
 
     def refresh_on_air(self) -> None:
@@ -3343,7 +3349,9 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             self._relayout_menu_corner()
 
     def _on_air_lamp_clicked(self, key: str) -> None:
-        if key == "live_set":
+        if key == "sounds":
+            self.stop_pad_sounds()
+        elif key == "live_set":
             self._show_tool_dock("monitor")
         elif key == "mix":
             self._on_remote_mix_test()

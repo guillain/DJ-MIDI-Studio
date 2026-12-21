@@ -236,6 +236,21 @@ def draw_glyph(painter: QPainter, kind: str, rect: QRectF, ink: QColor, fill: QC
             y = strip.top() + (step + 0.5) * strip.height() / 7
             painter.setBrush(led)
             painter.drawEllipse(QPointF(c.x(), y), r * 0.09, r * 0.09)
+    elif kind == "switch":  # a slide switch with three set positions, its lever on the middle one
+        slot = QRectF(c.x() - r * 0.7, c.y() - r * 0.22, r * 1.4, r * 0.44)
+        painter.setPen(QPen(rim, 1))
+        for step in (-1, 0, 1):
+            x = c.x() + step * r * 0.55
+            painter.drawLine(QPointF(x, slot.top() - r * 0.3), QPointF(x, slot.top() - r * 0.12))
+        painter.setPen(QPen(rim, 1.2))
+        painter.setBrush(QColor("#0e1013"))
+        painter.drawRoundedRect(slot, r * 0.2, r * 0.2)
+        lever = QRectF(c.x() - r * 0.2, c.y() - r * 0.32, r * 0.4, r * 0.64)
+        painter.setPen(QPen(QColor("#15181d"), 1))
+        painter.setBrush(gradient(QColor("#d6dbe2"), QColor("#7c8592"), lever))
+        painter.drawRoundedRect(lever, 2, 2)
+        painter.setPen(QPen(accent, 2))
+        painter.drawLine(QPointF(c.x(), lever.top() + 2), QPointF(c.x(), lever.bottom() - 2))
     painter.restore()
 
 

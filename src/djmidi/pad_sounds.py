@@ -102,6 +102,9 @@ class PadSoundMap:
     def __bool__(self) -> bool:
         return bool(self._entries)
 
+    def entries(self) -> list[PadEntry]:
+        return [entry for entries in self._entries.values() for entry, _ in entries]
+
     def sounds(self) -> list[PadSound]:
         return [entry.sound for entries in self._entries.values() for entry, _ in entries if entry.sound is not None]
 
@@ -210,6 +213,12 @@ class PressLights:
             value, colour = pressed_light(control, feature)
             return LightChange(feature, value, colour, sound_ms if sound_ms else FLASH_MS)
         return None
+
+    def is_on(self, entry: PadEntry) -> bool:
+        """Whether its pad is lit by an "until pressed again" press."""
+        control = entry.source
+        feature = feature_for_message(entry.controller, *control.message()) if control is not None and entry.controller else None
+        return feature is not None and feature.id in self._on
 
     def rest(self, entry: PadEntry) -> LightChange | None:
         """Its colour at rest (after a "once" press)."""

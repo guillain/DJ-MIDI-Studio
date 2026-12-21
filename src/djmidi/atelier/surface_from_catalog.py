@@ -23,7 +23,7 @@ from djmidi.atelier.features import CC, Feature, FeatureInput, features_for
 from djmidi.i18n import QT_TRANSLATE_NOOP, Translate, untranslated
 
 _TYPES = {CC: model.CC}
-_KINDS = {"pad": "pad", "knob": "knob", "encoder": "encoder", "fader": "fader", "jog": "jog", "crossfader": "crossfader", "strip": "strip"}
+_KINDS = {"pad": "pad", "knob": "knob", "encoder": "encoder", "fader": "fader", "jog": "jog", "crossfader": "crossfader", "strip": "strip", "switch": "switch"}
 ROW_COLUMNS = 8  # buttons per row of a section's matrix
 DECK_NAME = QT_TRANSLATE_NOOP("SurfaceFromCatalog", "{section} · Deck {deck}")
 
@@ -56,9 +56,15 @@ def _extra(controller: str, section: str, name: str, kind: str, deck: int | None
 
 def _continuous_kind(name: str) -> str:
     upper = name.upper()
+    if "CUE" in upper:  # CH CUE / MASTER CUE (Headphone): pressed, ON 127 / OFF 0
+        return "button"
+    if "ASSIGN" in upper:  # CROSSFADER ASSIGN: a three-position switch, A 0 / THRU 64 / B 127
+        return "switch"
+    if upper.startswith("BROWSE"):  # turned endlessly, one step a message
+        return "encoder"
     if "CURVE" in upper:  # the crossfader's curve is a knob
         return "knob"
-    if "CROSSFADER" in upper and "ASSIGN" not in upper:
+    if "CROSSFADER" in upper:
         return "crossfader"
     if "FADER" in upper or upper.startswith("TEMPO"):
         return "fader"

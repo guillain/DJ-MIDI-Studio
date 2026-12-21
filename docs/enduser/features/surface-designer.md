@@ -35,7 +35,8 @@ warns you when two controls would send the same one.
 ## Draw the surface
 
 - Drag a **Pad**, **Button**, **Knob**, **Encoder**, **Fader**, **Jog
-  wheel**, **Crossfader** or **Touch strip** onto a free cell. Clicking it
+  wheel**, **Crossfader**, **Touch strip** or **Switch** (a selector with set
+  positions, like a crossfader assign A / THRU / B) onto a free cell. Clicking it
   instead puts one on the first free place.
 - Some controls take more than one cell: a jog wheel 2×2, a fader and a
   touch strip 1×2, a crossfader 2×1. Change it with **Size** in the
@@ -54,7 +55,7 @@ warns you when two controls would send the same one.
   button, its jogs and the faders and knobs its official MIDI list gives (the
   mixer, tempo and effect knobs of the XDJ-XZ, DDJ-FLX4, DDJ-REV1, DDJ-800,
   DDJ-1000, DDJ-FLX10 and DDJ-REV5; the DDJ-XP2's touch strips and browse
-  knob; the DDJ-S1's knobs, faders and NEEDLE SEARCH strips and the CMD LC-1's eight
+  encoder; the DDJ-S1's knobs, faders and NEEDLE SEARCH strips and the CMD LC-1's eight
   encoders, from real units), each where it sits on the
   unit (the DDJ-REV5's front-panel knobs excepted). A control the photo
   doesn't place yet goes in a row under its matrix, or in a matrix of its own. No function is set: give
@@ -168,6 +169,9 @@ itself, on the sound card you choose: nothing is sent to your DJ software.
   next one stops it) or **While held** (it stops when you let go). It is the
   same setting as for the colour when pressed: the light follows the sound. **Volume** sets how loud that pad
   plays.
+- While pad sounds play, a **♪ 2 · Stop** lamp shows at the top right of the
+  window (and in Stage Mode) with how many play: a click stops them all and
+  puts the pads lit by a loop back to their colour at rest.
 - It plays whenever the app is open, the Designer on screen or not, as long as
   the controller's presses reach the app (the Live Monitor listens to your
   controller).
