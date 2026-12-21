@@ -69,6 +69,20 @@ class MachineStart:
 
 
 @dataclass(frozen=True)
+class DecksApart:
+    """A stretch of the set when two controllers drove different decks on the same side (the Live
+    Monitor's deck alert, #550), from when it showed to when they agreed again (None: till the end)."""
+
+    start: float
+    end: float | None
+    alert: str  # as the app showed it then
+
+    def seconds(self, set_end: float | None) -> float | None:
+        end = self.end if self.end is not None else set_end
+        return None if end is None else max(0.0, end - self.start)
+
+
+@dataclass(frozen=True)
 class ClockRun:
     """A MIDI Clock heard without a pause on one input, and its tempo (ticks counted over the run,
     so the bursts in which a MIDI interface passes them on don't matter)."""
@@ -91,6 +105,7 @@ class LiveDataset:
     clocks: list[ClockRun] = field(default_factory=list)
     usb: list[tuple[float, UsbEvent]] = field(default_factory=list)  # (seconds from the start, event)
     end: float | None = None  # when the recording stopped (None: unknown, or still recording)
+    decks_apart: list[DecksApart] = field(default_factory=list)
 
     def reference_clock(self) -> ClockRun | None:
         """The clock heard the longest: the one the others are compared to."""
@@ -160,9 +175,19 @@ def read_dataset(path: str | Path) -> LiveDataset:
         if row.get("type") == "sysex":
             header = _sysex_header(row.get("b", row.get("bytes")))
             entry.sysex[header] = entry.sysex.get(header, 0) + 1
+    apart: list[DecksApart] = []
+    alert_since: tuple[float, str] | None = None
     for event in read_rows(companion(path, EVENTS_SUFFIX)):
         kind, at = event.get("kind"), event.get("t")
         if not isinstance(at, (int, float)):
+            continue
+        if kind == "deck_alert":
+            text = str(event.get("text") or "").strip()
+            if alert_since is not None and text != alert_since[1]:
+                apart.append(DecksApart(alert_since[0], at - start, alert_since[1]))
+                alert_since = None
+            if text and alert_since is None:
+                alert_since = (at - start, text)
             continue
         if kind == "port_added" and event.get("port"):
             entry = machine(str(event["port"]))
@@ -177,8 +202,11 @@ def read_dataset(path: str | Path) -> LiveDataset:
                 if port:
                     entry = machine(str(port))
                     entry.ready_at = entry.ready_at if entry.ready_at is not None else at - start
+    if alert_since is not None:
+        apart.append(DecksApart(alert_since[0], None, alert_since[1]))
     result = LiveDataset(
-        start_t=start, machines=sorted(machines.values(), key=lambda m: (*m.order_key, m.port)), end=_duration(path)
+        start_t=start, machines=sorted(machines.values(), key=lambda m: (*m.order_key, m.port)), end=_duration(path),
+        decks_apart=apart,
     )
     if wall_offset is not None:
         result.usb = [(event.wall - wall_offset - start, event) for event in read_usb_log(companion(path, SYSTEM_LOG_SUFFIX))]
@@ -239,6 +267,17 @@ def _clock(seconds: float | None) -> str:
 MACHINES_TITLE = QT_TRANSLATE_NOOP("LiveDataset", "Machines, in the order they appeared")
 CLOCKS_TITLE = QT_TRANSLATE_NOOP("LiveDataset", "MIDI Clocks")
 NO_CLOCK = QT_TRANSLATE_NOOP("LiveDataset", "No MIDI Clock heard.")
+DECKS_TITLE = QT_TRANSLATE_NOOP("LiveDataset", "Controllers on different decks")
+DECKS_TOTAL = QT_TRANSLATE_NOOP(
+    "LiveDataset", "{count} time(s), {minutes} min in all: two controllers drove different decks on the same side."
+)
+TILL_THE_END = QT_TRANSLATE_NOOP("LiveDataset", "till the end")
+DECKS_HEADERS = (
+    QT_TRANSLATE_NOOP("LiveDataset", "From"),
+    QT_TRANSLATE_NOOP("LiveDataset", "To"),
+    QT_TRANSLATE_NOOP("LiveDataset", "How long"),
+    QT_TRANSLATE_NOOP("LiveDataset", "What the app showed"),
+)
 OFF_TEMPO = QT_TRANSLATE_NOOP("LiveDataset", "⚠ {port} runs at {tempo} BPM, not at the tempo of {reference} ({aim} BPM).")
 PORT_LOST = QT_TRANSLATE_NOOP("LiveDataset", "⚠ {port} went away at {at}.")
 PORT_LOST_USB = QT_TRANSLATE_NOOP("LiveDataset", "⚠ {port} went away at {at} (macOS: {detail}).")
@@ -315,6 +354,21 @@ def usb_row(at: float, event: UsbEvent, translate: Translate = lambda text: text
         f"{event.vendor}:{event.product}",
         event.detail,
     ]
+
+
+def decks_row(apart: DecksApart, set_end: float | None, translate: Translate = lambda text: text) -> list[str]:
+    seconds = apart.seconds(set_end)
+    return [
+        _clock(apart.start),
+        _clock(apart.end) if apart.end is not None else translate(TILL_THE_END),
+        _clock(seconds) if seconds is not None else "",
+        apart.alert.replace("\n", " "),
+    ]
+
+
+def decks_total_line(dataset: LiveDataset, translate: Translate = lambda text: text) -> str:
+    seconds = sum(apart.seconds(dataset.end) or 0.0 for apart in dataset.decks_apart)
+    return translate(DECKS_TOTAL).format(count=len(dataset.decks_apart), minutes=f"{seconds / 60:.1f}")
 
 
 def clock_row(run: ClockRun) -> list[str]:
@@ -480,6 +534,11 @@ def report(
             lines += [""] + warnings
     else:
         lines.append(translate(NO_CLOCK))
+    if dataset.decks_apart:
+        lines += ["", f"## {translate(DECKS_TITLE)}", "", decks_total_line(dataset, translate), ""]
+        lines += _md_table(
+            map(translate, DECKS_HEADERS), (decks_row(apart, dataset.end, translate) for apart in dataset.decks_apart)
+        )
     if analysis is not None and analysis.tracks:
         lines += ["", f"## {translate(TRACKS_TITLE)}", ""]
         if analysis.tracks_tried:
