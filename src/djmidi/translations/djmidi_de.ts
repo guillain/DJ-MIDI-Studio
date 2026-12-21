@@ -11899,6 +11899,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Die mit Nichts leuchtete beantworteten Bedienelemente erneut abfragen, um ihre Leuchte zu suchen</translation>
     </message>
     <message>
+        <source>Only the lights without an answer</source>
+        <translation>Nur die Lichter ohne Antwort</translation>
+    </message>
+    <message>
+        <source>Skip the lights already found or marked as none: ask only the ones never answered, and the ones left as not found</source>
+        <translation>Überspringt bereits gefundene oder als „kein Licht“ markierte Lichter: fragt nur die nie beantworteten und die als „nicht gefunden“ belassenen</translation>
+    </message>
+    <message>
         <source>Light the whole category at once, each light on another value, and name the colours you see</source>
         <translation>Die ganze Kategorie auf einmal leuchten lassen, jede Leuchte mit einem anderen Wert, und die gesehenen Farben benennen</translation>
     </message>
@@ -11933,6 +11941,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Stop trying other values: this control has no light</source>
         <translation>Keine weiteren Werte probieren: dieses Bedienelement hat kein Licht</translation>
+    </message>
+    <message>
+        <source>It has a light, not found</source>
+        <translation>Es hat ein Licht, nicht gefunden</translation>
+    </message>
+    <message>
+        <source>This control has a light but none of the values lit it: keep it to look for again later</source>
+        <translation>Dieses Bedienelement hat ein Licht, aber kein Wert hat es eingeschaltet: für später aufheben</translation>
     </message>
     <message>
         <source>Control</source>
@@ -12041,6 +12057,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Many lights stay dark on 127 and answer 0 or 1. {count} more values to try, one click each.</source>
         <translation>Viele Lichter bleiben bei 127 dunkel und reagieren auf 0 oder 1. Noch {count} Werte zu probieren, je ein Klick.</translation>
+    </message>
+    <message>
+        <source>Saved: {name} has a light that wasn&apos;t found. It will be asked again.</source>
+        <translation>Gespeichert: {name} hat ein Licht, das nicht gefunden wurde. Es wird erneut abgefragt.</translation>
     </message>
     <message>
         <source>Watch the controller: each framed control should light in turn.</source>

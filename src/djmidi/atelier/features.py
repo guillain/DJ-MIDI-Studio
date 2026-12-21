@@ -143,6 +143,8 @@ def _led_output(record, channel: int, number: int) -> LedOutput | None:
         return LedOutput(channel=channel, note=number)
     if record.dark:
         return None  # checked on the unit: no light answers
+    if record.unfound:  # it has a light that was not found: the address tried, still unverified
+        return LedOutput(channel=record.channel, note=record.note, on_value=record.on_value, off_value=record.off_value)
     return LedOutput(
         channel=record.channel,
         note=record.note,
