@@ -2712,7 +2712,11 @@ _TEMPLATE_PLACES: dict[str, dict[str, str]] = {
         "XFADER CURVE": "XFADER CURVE ON/OFF",  # M-2: one switch, on/off and its curve
     },  # the browse knob's turn sits on its push's marker
     "DDJ-800": {"Rotary Selector (rotate)": "BROWSE"},
-    "DDJ-REV5": {"BROWSE (rotate)": "BROWSE"},
+    "DDJ-REV5": {
+        "BROWSE (rotate)": "BROWSE",
+        "LEVEL/DEPTH (ch 5)": "LEVEL/DEPTH",  # one knob, FX 1 and FX 2
+        "LEVEL/DEPTH (ch 6)": "LEVEL/DEPTH",
+    },
     "DDJ-XP2": {
         "TOUCH STRIP (ch 5)": "FX LEVEL",
         "TOUCH STRIP (ch 6)": "Slide FX 2",

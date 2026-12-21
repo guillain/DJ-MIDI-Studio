@@ -192,3 +192,13 @@ def test_the_ddj_s1_capture_gives_its_encoders_and_switches_too():
     assert kinds["FADER START · Deck 1"] == "switch" and kinds["VINYL SPEED ADJUST · Deck 1"] == "knob"
     box = photo_box("DDJ-S1")
     assert all(box(f) is not None for f in extra_controls("DDJ-S1"))
+
+
+def test_pioneer_lists_agree_with_rekordbox_s_own_mappings_on_the_effect_knobs():
+    # DDJ-FLX4: its list prints channel 6 but status B4; rekordbox's DDJ-FLX4 mapping binds FX1-1 to B402.
+    assert continuous_controls.continuous_name("DDJ-FLX4", 5, 2) == ("EFFECT", "LEVEL/DEPTH")
+    assert continuous_controls.continuous_name("DDJ-FLX4", 6, 2) is None
+    # DDJ-REV5 E11 LEVEL/DEPTH: one knob, its CC follows the FX slot that is on.
+    for channel in (5, 6):
+        for msb in (2, 4, 6):
+            assert continuous_controls.continuous_name("DDJ-REV5", channel, msb) == ("EFFECT", "LEVEL/DEPTH")

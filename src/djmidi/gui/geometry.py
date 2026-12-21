@@ -1789,6 +1789,7 @@ CONTROL_GEOMETRY: dict[str, dict[str, ControlGeometry]] = {
         "CROSSFADER": ControlGeometry(0.4643, 0.8403, 0.0714, 0.0689, "rect", "#6fa8c9"),
         "TEMPO": ControlGeometry(0.0393, 0.0689, 0.1643, 0.0551, "rect", "#6fa8c9"),
         "TEMPO (R)": ControlGeometry(0.6750, 0.0689, 0.1643, 0.0551, "rect", "#6fa8c9"),
+        "LEVEL/DEPTH": ControlGeometry(0.4875, 0.2989, 0.0250, 0.0482, "circle", "#8a8f99"),  # one knob for both FX units (continuous_controls)
     },
     # ---- end of DDJ-REV5 ----
     # ---- Hercules DJControl Inpulse 500 (issue #339) ---------------------
