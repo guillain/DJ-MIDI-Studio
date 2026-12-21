@@ -169,3 +169,14 @@ def test_the_inpulse_200_knobs_come_from_mixxx_without_an_eq_mid():
     kinds = {f.name: f.kind for f in extra_controls(controller)}
     assert kinds["Crossfader"] == "crossfader" and kinds["Browser knob (rotate)"] == "encoder"
     assert kinds["Volume · Deck 2"] == "fader" and kinds["Filter · Deck 1"] == "knob"
+
+
+def test_the_cmd_studio_4a_knobs_follow_its_traktor_export_on_both_deck_layers():
+    controller = "Behringer CMD Studio 4a"
+    # The FX knobs send the CC numbers of the FX buttons under them; deck C is deck A on channel 3.
+    assert continuous_controls.continuous_name(controller, 1, 16) == ("FX", "FX 1 KNOB 1 · Deck 1")
+    assert continuous_controls.continuous_name(controller, 3, 16) == ("FX", "FX 1 KNOB 1 · Deck 3")
+    assert continuous_controls.continuous_name(controller, 4, 101) == ("MIXER", "LOW · Deck 4")
+    kinds = {f.name: f.kind for f in extra_controls(controller)}
+    assert kinds["VOLUME · Deck 2"] == "fader" and kinds["BROWSE (rotate)"] == "encoder"
+    assert "FX 1 KNOB 1 · Deck 3" not in kinds  # decks 1-2 in the Designer
