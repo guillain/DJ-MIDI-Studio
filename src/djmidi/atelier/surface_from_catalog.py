@@ -56,11 +56,11 @@ def _extra(controller: str, section: str, name: str, kind: str, deck: int | None
 
 def _continuous_kind(name: str) -> str:
     upper = name.upper()
-    if "CUE" in upper:  # CH CUE / MASTER CUE (Headphone): pressed, ON 127 / OFF 0
+    if "CUE (HEADPHONE)" in upper:  # CH CUE / MASTER CUE (Headphone): pressed, ON 127 / OFF 0
         return "button"
-    if "ASSIGN" in upper:  # CROSSFADER ASSIGN: a three-position switch, A 0 / THRU 64 / B 127
+    if "ASSIGN" in upper or upper.startswith("FX ON/OFF"):  # set positions: A / THRU / B, an FX toggle's 3
         return "switch"
-    if upper.startswith(("BROWSE", "ROTARY SELECTOR")):  # turned endlessly, one step a message
+    if upper.startswith(("BROWSE", "ROTARY SELECTOR", "BEATS")):  # turned endlessly, one step a message
         return "encoder"
     if "CURVE" in upper:  # the crossfader's curve is a knob
         return "knob"

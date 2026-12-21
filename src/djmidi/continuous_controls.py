@@ -40,6 +40,20 @@ controller without one, from real captures:
   one step right / left, relative) and bound the same in their real Traktor
   4.4.1 settings (data/traktor/traktor-settings-4.4.1.tsi.zip).
 
+- Numark Mixtrack Pro FX (Numark publishes no MIDI list): the Mixxx project's
+  maintained mapping for it (Mixxx 2.5 res/controllers/"Numark Mixtrack Pro
+  FX.midi.xml" and its scripts, the source of catalog/numark_mixtrack_pro_fx.py),
+  named as printed on the panel or, where nothing is printed, as the user guide
+  (controllers/hardware/numark/Mixtrack-Pro-FX/*.pdf) calls them: per deck on
+  channels 1/2 LEVEL 22, TREBLE 23, MID 24, BASS 25, FILTER 26, Channel Fader
+  28, Pitch Fader 9 MSB / 41 LSB; on channel 16 the CROSSFADER 8, MASTER 35,
+  CUE MIX 39, CUE GAIN 47 and the BROWSE encoder 0 (relative, as Mixxx reads
+  it: 1 up, 127 down); the FX DRY/WET knob (channel 9 CC 4), the BEATS encoder
+  (Mixxx's "FX param knob", the panel's other FX knob: channel 9 CC 5,
+  relative) and each deck's FX On/Off toggle (channel 9 / 10 CC 3: 0 middle,
+  1 up, 2 down). Left out: the jogs (CC 6), the SHIFT layer of BROWSE (CC 1)
+  and channel 2 CC 8, which only the second deck's "fader cuts" pads send.
+
 Rows the document leaves ambiguous (the deck CC 28 printed between LOAD and
 NEEDLE POSITION) are not named.
 """
@@ -189,8 +203,29 @@ _DDJ_S1: Table = {
     (4, 3): ("EFFECT", "FX2 LEVEL/DEPTH"),
 }
 
+_MIXTRACK_PRO_FX: Table = {
+    **{(deck, 9): ("DECK", "Pitch Fader") for deck in (1, 2)},
+    **{(deck, 41): ("DECK", "Pitch Fader (fine)") for deck in (1, 2)},
+    **{
+        (deck, number): ("MIXER", f"{name} · Deck {deck}")
+        for name, number in (("LEVEL", 22), ("TREBLE", 23), ("MID", 24), ("BASS", 25), ("FILTER", 26),
+                             ("Channel Fader", 28))
+        for deck in (1, 2)
+    },
+    (16, 8): ("MIXER", "CROSSFADER"),
+    (16, 35): ("MIXER", "MASTER"),
+    (16, 39): ("MIXER", "CUE MIX"),
+    (16, 47): ("MIXER", "CUE GAIN"),
+    (16, 0): ("BROWSE", "BROWSE (rotate)"),
+    (9, 4): ("EFFECT", "DRY/WET"),
+    (9, 5): ("EFFECT", "BEATS"),
+    (9, 3): ("EFFECT", "FX On/Off · Deck 1"),
+    (10, 3): ("EFFECT", "FX On/Off · Deck 2"),
+}
+
 _TABLES: dict[str, dict[tuple[int, int], tuple[str, str]]] = {
     "DDJ-S1": _DDJ_S1,
+    "Numark Mixtrack Pro FX": _MIXTRACK_PRO_FX,
     "XDJ-XZ": _XDJ_XZ,
     "DDJ-XP2": _DDJ_XP2,
     "Behringer CMD LC-1": _CMD_LC_1,

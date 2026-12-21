@@ -379,7 +379,7 @@ def test_numark_mixtrack_pro_fx_geometry_covers_every_catalog_entry():
         "PLAY/PAUSE", "CUE", "SYNC", "LOOP", "SHIFT", "SCRATCH", "PITCH BEND UP", "PITCH BEND DOWN",
         "HOT CUE", "AUTO LOOP", "FADER CUTS", "SAMPLE", "LOOP HALF", "LOOP DOUBLE", "PFL",
     }
-    assert set(CONTROL_GEOMETRY["Numark Mixtrack Pro FX"]) == (
+    assert _without_knobs("Numark Mixtrack Pro FX") == (
         sided
         | {f"{name} (R)" for name in sided}
         | {"LOAD DECK 1", "LOAD DECK 2"}
@@ -391,7 +391,7 @@ def test_numark_mixtrack_pro_fx_geometry_covers_every_catalog_entry():
 def test_numark_mixtrack_pro_fx_markers_resolve_to_catalog_cells():
     from djmidi.gui.layout import cell_key_for_geometry_label
 
-    for label in CONTROL_GEOMETRY["Numark Mixtrack Pro FX"]:
+    for label in _without_knobs("Numark Mixtrack Pro FX"):  # knobs and faders have no catalog cell
         assert cell_key_for_geometry_label("Numark Mixtrack Pro FX", label) is not None, label
     assert resolve_geometry_label("Numark Mixtrack Pro FX", "SYNC +SHIFT") == "SYNC"
 
