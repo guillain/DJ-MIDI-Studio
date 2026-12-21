@@ -109,7 +109,7 @@ def panel_height(rows: int) -> int:
 COLOURS = ("#ff3b5c", "#ff8c1a", "#ffd21a", "#3ddc84", "#1ad1ff", "#4c6fff", "#b04cff", "#ffffff")
 
 _CONFLICT = QT_TRANSLATE_NOOP("Surface", "{count} controls send the same message: the DJ software can't tell them apart")
-_UNSET = QT_TRANSLATE_NOOP("Surface", "{count} controls have no function yet on deck 1")
+_UNSET = QT_TRANSLATE_NOOP("Surface", "{count} controls have no function yet")
 _EMPTY = QT_TRANSLATE_NOOP("Surface", "Drag a pad, a knob or a fader onto the surface to start, or click From my live set.")
 _READY = QT_TRANSLATE_NOOP("Surface", "{count} controls, no conflict, each one has a function.")
 
@@ -633,8 +633,9 @@ class Surface:
             seen.setdefault(control.message(), []).append(control)
         return [c for group in seen.values() if len(group) > 1 for c in group]
 
-    def without_function(self, layer: str = "normal", deck: int = 1) -> list[SurfaceControl]:
-        return [c for c in self.controls if c.function(layer, deck) is None]
+    def without_function(self, layer: str = "normal") -> list[SurfaceControl]:
+        """Controls doing nothing on any deck of `layer` (a pad playing deck 3 only has its function)."""
+        return [c for c in self.controls if all(c.function(layer, deck) is None for deck in DECKS)]
 
     def status(self, translate: Translate = untranslated) -> list[tuple[str, str]]:
         """What the DJ should look at, as (level, text): "ok", "todo", "blocking"."""
@@ -689,6 +690,43 @@ class Surface:
             name=str(data.get("name", "")), panels=panels, controls=controls, controller=str(data.get("controller", "")),
             sound_sets=sound_sets,
         )
+
+
+SHOWN_DECK, DECK_PER_COLUMN, DECK_PER_ROW = "shown", "columns", "rows"
+
+
+def assign_function(
+    controls: list[SurfaceControl], panel_ids: list[str], layer: str, deck: int,
+    tag: str | None, slot: int, spread: str = SHOWN_DECK,
+) -> None:
+    """One function on several pads. SHOWN_DECK: all on `deck`, in reading order. DECK_PER_COLUMN / DECK_PER_ROW:
+    the selection's first column (row) plays deck 1, the next deck 2… (deck 1 again after 4), and its other decks of
+    this layer are cleared (one message plays one deck in Serato). Hot cues are numbered on from `slot`, again in
+    each column (row); a pad past hot cue 16 keeps what it had."""
+
+    def panel(control: SurfaceControl) -> int:
+        return panel_ids.index(control.panel) if control.panel in panel_ids else 0
+
+    if spread == SHOWN_DECK:
+        lines = [sorted(controls, key=lambda c: (panel(c), c.row, c.column))]
+    else:
+        across = spread == DECK_PER_COLUMN
+        groups: dict[tuple[int, int], list[SurfaceControl]] = {}
+        for control in controls:
+            groups.setdefault((panel(control), control.column if across else control.row), []).append(control)
+        lines = [
+            sorted(groups[key], key=lambda c: (c.row, c.column) if across else (c.column, c.row)) for key in sorted(groups)
+        ]
+    for number, line in enumerate(lines):
+        line_deck = deck if spread == SHOWN_DECK else DECKS[number % len(DECKS)]
+        for index, control in enumerate(line):
+            value = slot + index if tag == "cue_point" else slot
+            if value > 15:
+                break
+            if spread != SHOWN_DECK:
+                for other in DECKS:
+                    control.set_function(layer, other, None)
+            control.set_function(layer, line_deck, Function(tag, value) if tag else None)
 
 
 def _next_number_in(name: str, step: int) -> str:
@@ -796,16 +834,20 @@ __all__ = [
     "CC",
     "COLOURS",
     "DECKS",
+    "DECK_PER_COLUMN",
+    "DECK_PER_ROW",
     "KINDS",
     "LAYERS",
     "MAIN",
     "NOTE",
+    "SHOWN_DECK",
     "SPANS",
     "Function",
     "History",
     "Panel",
     "Surface",
     "SurfaceControl",
+    "assign_function",
     "delete",
     "load_all",
     "panel_height",

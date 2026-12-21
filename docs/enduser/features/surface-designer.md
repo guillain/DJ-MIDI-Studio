@@ -124,6 +124,13 @@ columns, **The control** (name, type, size, function, its MIDI message) and
   reading order, row by row, from the number shown (a grid of 8 pads → hot
   cues 1 to 8; past hot cue 16 the pads keep what they had). The name stays
   per control. Delete removes them all.
+- **One deck per column** (or per row): with several pads selected, **On decks**
+  chooses where their function goes. **The deck shown above** puts it on the
+  deck chosen at the top; **One deck per column** makes the first selected
+  column play deck 1, the next deck 2, and so on (deck 1 again after deck 4),
+  with hot cues starting again at the top of each column — on a CMD LC-1, four
+  columns of hot cues for four decks in one click. A pad playing another deck
+  than the one shown says it: **Deck 3 · Hot cue 1**.
 - **Colour when pressed** is the colour the pad shows while you press it on
   your controller (**Unchanged**: a press keeps its colour at rest). Picking
   one shows it on the real pad for a moment. **On press** says how long it

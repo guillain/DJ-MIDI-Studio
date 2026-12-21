@@ -15137,8 +15137,8 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>{count} Elemente senden dieselbe Nachricht: die DJ-Software kann sie nicht unterscheiden</translation>
     </message>
     <message>
-        <source>{count} controls have no function yet on deck 1</source>
-        <translation>{count} Elemente haben auf Deck 1 noch keine Funktion</translation>
+        <source>{count} controls have no function yet</source>
+        <translation>{count} Bedienelemente haben noch keine Funktion</translation>
     </message>
     <message>
         <source>Drag a pad, a knob or a fader onto the surface to start, or click From my live set.</source>
@@ -15396,6 +15396,22 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Serato-Slotnummer; bei einem Hot Cue ist Slot 0 der Hot Cue 1</translation>
     </message>
     <message>
+        <source>The deck shown above</source>
+        <translation>Das oben gezeigte Deck</translation>
+    </message>
+    <message>
+        <source>One deck per column</source>
+        <translation>Ein Deck pro Spalte</translation>
+    </message>
+    <message>
+        <source>One deck per row</source>
+        <translation>Ein Deck pro Reihe</translation>
+    </message>
+    <message>
+        <source>One deck per column: the first selected column plays deck 1, the next deck 2… (deck 1 again after 4); hot cues start again in each column</source>
+        <translation>Ein Deck pro Spalte: Die erste gewählte Spalte spielt Deck 1, die nächste Deck 2 … (nach 4 wieder Deck 1); Hot Cues beginnen in jeder Spalte neu</translation>
+    </message>
+    <message>
         <source>Learn from the controller</source>
         <translation>Vom Controller lernen</translation>
     </message>
@@ -15504,6 +15520,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Slot</translation>
     </message>
     <message>
+        <source>On decks</source>
+        <translation>Auf Decks</translation>
+    </message>
+    <message>
         <source>Message</source>
         <translation>Nachricht</translation>
     </message>
@@ -15606,6 +15626,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>{count} controls of the {controller} placed with the messages it sends. Now give each one its function.</source>
         <translation>{count} Bedienelemente des {controller} mit den Nachrichten platziert, die er sendet. Geben Sie nun jedem seine Funktion.</translation>
+    </message>
+    <message>
+        <source>{count} pads selected: colours, On press, volume, outputs and function go to all of them (hot cues numbered in order, row by row, or column by column with one deck per column). Name: {name} only.</source>
+        <translation>{count} Pads ausgewählt: Farben, Beim Drücken, Lautstärke, Ausgänge und Funktion gelten für alle (Hot Cues der Reihe nach nummeriert, Reihe für Reihe, oder Spalte für Spalte mit einem Deck pro Spalte). Name: nur {name}.</translation>
     </message>
     <message>
         <source>Note {number} on channel {channel}</source>
@@ -15714,6 +15738,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>My controller</source>
         <translation>Mein Controller</translation>
+    </message>
+    <message>
+        <source>Deck {deck} · {function}</source>
+        <translation>Deck {deck} · {function}</translation>
     </message>
     <message>
         <source>Duplicate or delete the surface you see, or play it with other DJs</source>
@@ -15854,10 +15882,6 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>No function</source>
         <translation>Keine Funktion</translation>
-    </message>
-    <message>
-        <source>{count} pads selected: colours, On press, volume, outputs and function go to all of them (hot cues numbered in order, row by row). Name: {name} only.</source>
-        <translation>{count} Pads ausgewählt: Farben, Beim Drücken, Lautstärke, Ausgänge und Funktion gelten für alle (Hot Cues der Reihe nach nummeriert, Zeile für Zeile). Name: nur {name}.</translation>
     </message>
     <message>
         <source>Hot cue </source>
