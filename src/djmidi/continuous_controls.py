@@ -234,6 +234,18 @@ _DDJ_S1: Table = {
     (5, 10): ("MIXER", "CROSSFADER"),
     (3, 3): ("EFFECT", "FX1 LEVEL/DEPTH"),
     (4, 3): ("EFFECT", "FX2 LEVEL/DEPTH"),
+    # The rest of the capture (rows learned as "A-Speed-Vinyl", "A-SizeLoop", "FX1-FxSelectDeck",
+    # "FX1-SelectFX", "FX1-FxParam", "Browse-Select", "A-FaderStart", "M-CrossFaderRev",
+    # "M-CrossFaderCurve"), named as printed on the panel; the values heard tell the kind (`_KINDS`).
+    **{(deck, 4): ("DECK", f"VINYL SPEED ADJUST · Deck {deck}") for deck in (1, 2)},
+    **{(deck, 19): ("DECK", f"AUTO LOOP (rotate) · Deck {deck}") for deck in (1, 2)},
+    **{(5, 95 + deck): ("MIXER", f"FADER START · Deck {deck}") for deck in (1, 2)},
+    **{(2 + unit, 0): ("EFFECT", f"FX{unit} CH SELECT") for unit in (1, 2)},
+    **{(2 + unit, 1): ("EFFECT", f"FX{unit} EFFECT SELECT") for unit in (1, 2)},
+    **{(2 + unit, 2): ("EFFECT", f"FX{unit} PARAMETER") for unit in (1, 2)},
+    (5, 64): ("BROWSE", "BROWSE (rotate)"),
+    (5, 100): ("MIXER", "CROSSFADER CURVE"),
+    (5, 101): ("MIXER", "C.F.REV"),
 }
 
 _MIXTRACK_PRO_FX: Table = {
@@ -318,6 +330,22 @@ _INPULSE_200 = _inpulse_300(eq_mid=False)  # the same messages, one EQ knob fewe
 
 # Kinds a name alone doesn't tell (`surface_from_catalog` reads the rest from the name).
 _KINDS: dict[str, dict[str, str]] = {
+    "DDJ-S1": {
+        # relative (1-3 one way, 124-127 the other)
+        "AUTO LOOP (rotate) · Deck 1": "encoder",
+        "AUTO LOOP (rotate) · Deck 2": "encoder",
+        "FX1 EFFECT SELECT": "encoder",
+        "FX2 EFFECT SELECT": "encoder",
+        "FX1 PARAMETER": "encoder",
+        "FX2 PARAMETER": "encoder",
+        # a few set positions (0-3, 0/1, 0/2)
+        "FX1 CH SELECT": "switch",
+        "FX2 CH SELECT": "switch",
+        "FADER START · Deck 1": "switch",
+        "FADER START · Deck 2": "switch",
+        "CROSSFADER CURVE": "switch",
+        "C.F.REV": "switch",
+    },
     **{
         name: {"Volume · Deck 1": "fader", "Volume · Deck 2": "fader", "Browser knob (rotate)": "encoder"}
         for name in ("Hercules DJControl Inpulse 200", "Hercules DJControl Inpulse 300")

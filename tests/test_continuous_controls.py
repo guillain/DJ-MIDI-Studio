@@ -169,3 +169,15 @@ def test_the_inpulse_200_knobs_come_from_mixxx_without_an_eq_mid():
     kinds = {f.name: f.kind for f in extra_controls(controller)}
     assert kinds["Crossfader"] == "crossfader" and kinds["Browser knob (rotate)"] == "encoder"
     assert kinds["Volume · Deck 2"] == "fader" and kinds["Filter · Deck 1"] == "knob"
+
+
+def test_the_ddj_s1_capture_gives_its_encoders_and_switches_too():
+    from djmidi.gui.surface_designer import photo_box
+
+    kinds = {f.name: f.kind for f in extra_controls("DDJ-S1")}
+    assert kinds["AUTO LOOP (rotate) · Deck 2"] == "encoder"  # learned "B-SizeLoop", heard 127 = one step
+    assert kinds["FX1 PARAMETER"] == "encoder" and kinds["BROWSE (rotate)"] == "encoder"
+    assert kinds["FX2 CH SELECT"] == "switch" and kinds["C.F.REV"] == "switch"
+    assert kinds["FADER START · Deck 1"] == "switch" and kinds["VINYL SPEED ADJUST · Deck 1"] == "knob"
+    box = photo_box("DDJ-S1")
+    assert all(box(f) is not None for f in extra_controls("DDJ-S1"))
