@@ -35,6 +35,7 @@ from PySide6.QtWidgets import (
 )
 
 from djmidi import catalog, live_dataset, system_usb_log, user_paths
+from djmidi.deck_follow import FOLLOW_PORT_NAME
 from djmidi.deck_layers import DeckLayers
 from djmidi.gui import help_texts, simple_mode
 from djmidi.gui.empty_state import EmptyState
@@ -564,6 +565,14 @@ class LiveMonitorView(QWidget):
     def visible_rows(self) -> int:
         return sum(not self._log.isRowHidden(row) for row in range(self._log.rowCount()))
 
+    def set_following(self, controllers: set[str]) -> None:
+        """Controllers the app makes follow another's decks: their own deck layer no longer warns."""
+        self.deck_layers.set_following(controllers)
+        alert = self.deck_layers.alert(translator("DeckLayers"))
+        if alert != self.deck_alert:
+            self.deck_alert = alert
+            self.deckAlertChanged.emit(alert)
+
     def _update_decks(self, event: MidiEvent) -> None:
         if self.deck_layers.feed(
             event.port, event.direction, event.event_type, event.channel, event.data1, event.data2
@@ -785,7 +794,7 @@ class LiveMonitorView(QWidget):
             return
         opened = set(self._monitor.input_names)
         for name in names:
-            if name in opened or name == MidiMonitor.VIRTUAL_MONITOR_NAME:
+            if name in opened or name in (MidiMonitor.VIRTUAL_MONITOR_NAME, FOLLOW_PORT_NAME):
                 continue
             try:
                 self._monitor.open_input(name)

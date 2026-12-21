@@ -1,8 +1,15 @@
 import pytest
-from PySide6.QtWidgets import QApplication, QLabel, QPushButton, QSizePolicy
+from PySide6.QtWidgets import (
+    QApplication,
+    QLabel,
+    QPushButton,
+    QScrollArea,
+    QSizePolicy,
+)
 
 from djmidi.gui import theme
 from djmidi.gui.introduction_view import IntroductionView
+from djmidi.gui.window_size import ResponsiveRow
 
 
 @pytest.fixture(autouse=True)
@@ -214,3 +221,18 @@ def test_simple_mode_shows_only_the_plugged_in_controllers_cards():
     view.set_expert_mode(False)
     view.refresh_controllers()  # cards rebuilt: no stale widget is touched
     view.set_expert_mode(True)
+
+
+def test_expert_dashboard_next_to_a_docked_tool_has_no_sideways_scroll_and_stacks_its_cards():
+    """A tool docked beside the Dashboard leaves ~760 px: the four cards stack instead of being
+    squeezed, and nothing (Back to simple mode, See what's missing) is cut off."""
+    view = IntroductionView()
+    view.set_expert_mode(True)
+    scroll = view.findChild(QScrollArea)
+    for width, stacked in ((1100, False), (760, True)):
+        view.resize(width, 900)
+        view.show()
+        QApplication.processEvents()
+        QApplication.processEvents()
+        assert not scroll.horizontalScrollBar().isVisible(), width
+        assert view.findChild(ResponsiveRow).is_stacked() is stacked, width
