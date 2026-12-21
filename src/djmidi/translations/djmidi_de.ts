@@ -5390,6 +5390,26 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Keine MIDI-Clock gehört.</translation>
     </message>
     <message>
+        <source>Controllers on different decks</source>
+        <translation>Controller auf verschiedenen Decks</translation>
+    </message>
+    <message>
+        <source>{count} time(s), {minutes} min in all: two controllers drove different decks on the same side.</source>
+        <translation>{count}-mal, {minutes} min insgesamt: Zwei Controller steuerten auf derselben Seite verschiedene Decks.</translation>
+    </message>
+    <message>
+        <source>till the end</source>
+        <translation>bis zum Ende</translation>
+    </message>
+    <message>
+        <source>How long</source>
+        <translation>Dauer</translation>
+    </message>
+    <message>
+        <source>What the app showed</source>
+        <translation>Was die App anzeigte</translation>
+    </message>
+    <message>
         <source>⚠ {port} runs at {tempo} BPM, not at the tempo of {reference} ({aim} BPM).</source>
         <translation>⚠ {port} läuft mit {tempo} BPM, nicht im Tempo von {reference} ({aim} BPM).</translation>
     </message>
@@ -6802,6 +6822,14 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     <message>
         <source>Open another Controller Emulator window -- several may be open at once, each bound to its own controller</source>
         <translation>Ein weiteres Fenster Controller-Emulator öffnen -- mehrere können gleichzeitig offen sein, jedes an seinen eigenen Controller gebunden</translation>
+    </message>
+    <message>
+        <source>The DDJ-XP2 can&apos;t follow the XDJ-XZ here: {error}</source>
+        <translation>Der DDJ-XP2 kann dem XDJ-XZ hier nicht folgen: {error}</translation>
+    </message>
+    <message>
+        <source>The DDJ-XP2 now plays the decks the XDJ-XZ is on.</source>
+        <translation>Der DDJ-XP2 spielt jetzt die Decks des XDJ-XZ.</translation>
     </message>
     <message>
         <source>♪ {count} · Stop</source>
@@ -11405,6 +11433,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Erkennung:</translation>
     </message>
     <message>
+        <source>The DDJ-XP2 follows the XDJ-XZ&apos;s decks (1↔3, 2↔4)</source>
+        <translation>Der DDJ-XP2 folgt den Decks des XDJ-XZ (1↔3, 2↔4)</translation>
+    </message>
+    <message>
+        <source>Switch decks on the XDJ-XZ only: the DDJ-XP2&apos;s pads then play the same deck. In Serato DJ Pro → Setup → MIDI, untick the DDJ-XP2 and tick “{port}” with your XP2 preset. The XP2&apos;s lights stay on its own deck.</source>
+        <translation>Wechseln Sie die Decks nur am XDJ-XZ: Die Pads des DDJ-XP2 spielen dann dasselbe Deck. In Serato DJ Pro → Setup → MIDI den DDJ-XP2 abwählen und „{port}“ mit Ihrem XP2-Preset wählen. Die Lichter des XP2 bleiben auf seinem eigenen Deck.</translation>
+    </message>
+    <message>
         <source>Pad sounds</source>
         <translation>Pad-Sounds</translation>
     </message>
@@ -11574,6 +11610,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Hold SHIFT and press {control}</source>
         <translation>SHIFT halten und {control} drücken</translation>
+    </message>
+    <message>
+        <source>Turn {control} a few steps to the right, then to the left</source>
+        <translation>Drehe {control} ein paar Schritte nach rechts, dann nach links</translation>
     </message>
     <message>
         <source>got {trigger}, which the profile gives to {other}</source>
@@ -13688,6 +13728,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Clocks</source>
         <translation>Clocks</translation>
+    </message>
+    <message>
+        <source>Decks</source>
+        <translation>Decks</translation>
     </message>
     <message>
         <source>Buttons</source>
