@@ -15240,6 +15240,22 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Fläche</translation>
     </message>
     <message>
+        <source>The scene whose pad sounds you see and set. A scene plays the sounds of Every scene until you change one of its pads here.</source>
+        <translation>Die Szene, deren Pad-Sounds Sie sehen und einstellen. Eine Szene spielt die Sounds von Alle Szenen, bis Sie hier eines ihrer Pads ändern.</translation>
+    </message>
+    <message>
+        <source>Use the sounds of Every scene</source>
+        <translation>Die Sounds von Alle Szenen verwenden</translation>
+    </message>
+    <message>
+        <source>This scene forgets its own sounds and plays those of Every scene</source>
+        <translation>Diese Szene vergisst ihre eigenen Sounds und spielt die von Alle Szenen</translation>
+    </message>
+    <message>
+        <source>Sounds of:</source>
+        <translation>Sounds von:</translation>
+    </message>
+    <message>
         <source>Drag onto the surface</source>
         <translation>Auf die Fläche ziehen</translation>
     </message>
@@ -15566,6 +15582,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Sounds ({filters})</source>
         <translation>Sounds ({filters})</translation>
+    </message>
+    <message>
+        <source>Every scene</source>
+        <translation>Alle Szenen</translation>
     </message>
     <message>
         <source>Choose the sounds of this matrix</source>

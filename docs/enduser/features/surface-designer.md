@@ -170,6 +170,13 @@ itself, on the sound card you choose: nothing is sent to your DJ software.
   next one stops it) or **While held** (it stops when you let go). It is the
   same setting as for the colour when pressed: the light follows the sound. **Volume** sets how loud that pad
   plays.
+- **Sounds of:** (next to Normal / SHIFT / Deck) chooses whose pad sounds you
+  see and set: **Every scene** (the default set) or one of your scenes (the
+  **Scene:** menu at the top right of the window). A scene plays the sounds of
+  Every scene until you change one of its pads here; from then on it keeps its
+  own (a pad can even be silent in it), and **Use the sounds of Every scene**
+  makes it follow the default set again. Switching the app's scene switches
+  the sounds the pads play, and the Designer shows that scene.
 - While pad sounds play, a **♪ 2 · Stop** lamp shows at the top right of the
   window (and in Stage Mode) with how many play: a click stops them all and
   puts the pads lit by a loop back to their colour at rest.
