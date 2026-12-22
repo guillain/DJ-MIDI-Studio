@@ -1908,6 +1908,46 @@ CONTROL_GEOMETRY: dict[str, dict[str, ControlGeometry]] = {
         "HEADPHONES VOL": ControlGeometry(0.6219, 0.7239, 0.0250, 0.0318, "circle", "#8a8f99"),
     },
     # ---- end of Hercules DJControl Inpulse 500 ----
+    # ---- Hercules DJControl Inpulse 300: Hercules' official top-down product photo (as on Serato's hardware page) ----
+    "Hercules DJControl Inpulse 300": {
+        "Browser knob (rotate)": ControlGeometry(0.4702, 0.0663, 0.0602, 0.0994, "circle", "#8a8f99"),
+        "Crossfader": ControlGeometry(0.4582, 0.8597, 0.0849, 0.0729, "rect", "#6fa8c9"),
+        "Gain · Deck 1": ControlGeometry(0.3987, 0.0983, 0.0388, 0.0641, "circle", "#8a8f99"),
+        "EQ High · Deck 1": ControlGeometry(0.3987, 0.1978, 0.0388, 0.0641, "circle", "#8a8f99"),
+        "EQ Mid · Deck 1": ControlGeometry(0.3987, 0.2972, 0.0388, 0.0641, "circle", "#8a8f99"),
+        "EQ Low · Deck 1": ControlGeometry(0.3987, 0.3967, 0.0388, 0.0641, "circle", "#8a8f99"),
+        "Filter · Deck 1": ControlGeometry(0.3960, 0.4917, 0.0441, 0.0729, "circle", "#8a8f99"),
+        "Volume · Deck 1": ControlGeometry(0.4007, 0.6608, 0.0348, 0.1591, "rect", "#6fa8c9"),
+        "Tempo · Deck 1": ControlGeometry(0.3104, 0.7624, 0.0348, 0.1547, "rect", "#6fa8c9"),
+        "FX · Deck 1": ControlGeometry(0.1365, 0.0630, 0.0375, 0.0619, "circle", "#8a8f99"),
+        "DRY/WET · Deck 1": ControlGeometry(0.2154, 0.0630, 0.0375, 0.0619, "circle", "#8a8f99"),
+        "Gain · Deck 2": ControlGeometry(0.5625, 0.0983, 0.0388, 0.0641, "circle", "#8a8f99"),
+        "EQ High · Deck 2": ControlGeometry(0.5625, 0.1978, 0.0388, 0.0641, "circle", "#8a8f99"),
+        "EQ Mid · Deck 2": ControlGeometry(0.5625, 0.2972, 0.0388, 0.0641, "circle", "#8a8f99"),
+        "EQ Low · Deck 2": ControlGeometry(0.5625, 0.3967, 0.0388, 0.0641, "circle", "#8a8f99"),
+        "Filter · Deck 2": ControlGeometry(0.5599, 0.4917, 0.0441, 0.0729, "circle", "#8a8f99"),
+        "Volume · Deck 2": ControlGeometry(0.5645, 0.6608, 0.0348, 0.1591, "rect", "#6fa8c9"),
+        "Tempo · Deck 2": ControlGeometry(0.9177, 0.7624, 0.0348, 0.1547, "rect", "#6fa8c9"),
+        "FX · Deck 2": ControlGeometry(0.7438, 0.0630, 0.0375, 0.0619, "circle", "#8a8f99"),
+        "DRY/WET · Deck 2": ControlGeometry(0.8207, 0.0630, 0.0375, 0.0619, "circle", "#8a8f99"),
+    },
+    # ---- Hercules DJControl Inpulse 200: Hercules' official top-down product photo (as on Serato's hardware page) ----
+    "Hercules DJControl Inpulse 200": {
+        "Browser knob (rotate)": ControlGeometry(0.4635, 0.0546, 0.0736, 0.1202, "circle", "#8a8f99"),
+        "Crossfader": ControlGeometry(0.4401, 0.8798, 0.1217, 0.0842, "rect", "#6fa8c9"),
+        "Gain · Deck 1": ControlGeometry(0.3632, 0.1027, 0.0508, 0.0831, "circle", "#8a8f99"),
+        "EQ High · Deck 1": ControlGeometry(0.3632, 0.2240, 0.0508, 0.0831, "circle", "#8a8f99"),
+        "EQ Low · Deck 1": ControlGeometry(0.3632, 0.3432, 0.0508, 0.0831, "circle", "#8a8f99"),
+        "Filter · Deck 1": ControlGeometry(0.3592, 0.4546, 0.0589, 0.0962, "circle", "#8a8f99"),
+        "Volume · Deck 1": ControlGeometry(0.3672, 0.6689, 0.0428, 0.2164, "rect", "#6fa8c9"),
+        "Tempo · Deck 1": ControlGeometry(0.2635, 0.6831, 0.0441, 0.2153, "rect", "#6fa8c9"),
+        "Gain · Deck 2": ControlGeometry(0.5886, 0.1027, 0.0508, 0.0831, "circle", "#8a8f99"),
+        "EQ High · Deck 2": ControlGeometry(0.5886, 0.2240, 0.0508, 0.0831, "circle", "#8a8f99"),
+        "EQ Low · Deck 2": ControlGeometry(0.5886, 0.3432, 0.0508, 0.0831, "circle", "#8a8f99"),
+        "Filter · Deck 2": ControlGeometry(0.5846, 0.4546, 0.0589, 0.0962, "circle", "#8a8f99"),
+        "Volume · Deck 2": ControlGeometry(0.5926, 0.6689, 0.0428, 0.2164, "rect", "#6fa8c9"),
+        "Tempo · Deck 2": ControlGeometry(0.9191, 0.6831, 0.0441, 0.2153, "rect", "#6fa8c9"),
+    },
 }
 
 

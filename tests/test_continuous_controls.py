@@ -154,7 +154,7 @@ def test_the_inpulse_500_knobs_come_from_its_sheet_and_sit_on_its_photo():
 def test_the_inpulse_300_knobs_come_from_mixxx():
     controller = "Hercules DJControl Inpulse 300"
     assert continuous_controls.continuous_name(controller, 3, 4) == ("MIXER", "EQ High · Deck 2")
-    assert continuous_controls.continuous_name(controller, 2, 6) is None  # which control sends it is unknown
+    assert continuous_controls.continuous_name(controller, 2, 6) == ("EFFECT", "FX · Deck 1")  # the panel's FX knob
     kinds = {f.name: f.kind for f in extra_controls(controller)}
     assert kinds["Crossfader"] == "crossfader" and kinds["Browser knob (rotate)"] == "encoder"
     assert kinds["Volume · Deck 1"] == "fader" and kinds["Tempo · Deck 2"] == "fader"
@@ -240,6 +240,27 @@ def test_the_xdj_xz_mic_eq_aux_trim_and_rotary_selector_from_its_list_on_its_pho
     assert all(box(f) is not None for f in found.values())
     flx4 = [f for f in extra_controls("DDJ-FLX4") if f.name.startswith("LEVEL/DEPTH")]
     assert len(flx4) == 2 and all(photo_box("DDJ-FLX4")(f) is not None for f in flx4)
+
+
+def test_the_inpulse_200_and_300_knobs_sit_on_hercules_official_photo(tmp_path):
+    from djmidi import catalog
+    from djmidi.catalog.library import (
+        LIBRARY_DIR,
+        install_library_profile,
+        list_library_profiles,
+    )
+    from djmidi.gui.controller_image_view import _resolve_image_path
+    from djmidi.gui.surface_designer import photo_box
+
+    for profile in list_library_profiles(LIBRARY_DIR):
+        if profile.name in ("Hercules DJControl Inpulse 200", "Hercules DJControl Inpulse 300"):
+            install_library_profile(profile, tmp_path)
+    assert continuous_controls.continuous_name("Hercules DJControl Inpulse 300", 3, 7) == ("EFFECT", "DRY/WET · Deck 2")
+    assert continuous_controls.continuous_name("Hercules DJControl Inpulse 200", 2, 6) is None  # no FX knobs
+    for controller in ("Hercules DJControl Inpulse 200", "Hercules DJControl Inpulse 300"):
+        assert _resolve_image_path(catalog.get_definition(controller).reference_image).exists()
+        box = photo_box(controller)
+        assert all(box(found) is not None for found in extra_controls(controller))
 
 
 def test_the_inpulse_500_deck_1_vol_fine_half_as_mixxx_binds_it():

@@ -452,6 +452,7 @@
   "port_names": [
    "DJControl Inpulse 200"
   ],
-  "library_source": "mixxx"
+  "library_source": "mixxx",
+  "reference_image": "hardware/hercules/DJControl-Inpulse-200/reference.png"
  }
 }

@@ -84,8 +84,10 @@ controller without one, from real captures:
   Mixxx 2.5), named after its descriptions. Per deck on channels 2/3: Volume
   (CC 0), Filter 1, EQ Low 2, EQ Mid 3, EQ High 4, Gain 5, Tempo 8 (+ its
   LSB 40); on channel 1 the Crossfader 0 and the Browser knob 1 (relative,
-  Mixxx's selectknob). Left out: CC 6/7 (bound to effect levels, which
-  physical control sends them is unknown), the SHIFT layer and the jogs.
+  Mixxx's selectknob), and each deck's FX / DRY/WET knobs (CC 6 / 7, which
+  Mixxx binds to an effect's level and to its unit's dry/wet; the panel prints
+  FX and DRY/WET above each deck, seen on Hercules' top-down photo). Left out:
+  the SHIFT layer and the jogs.
 - Hercules DJControl Inpulse 200: the same, from Mixxx's
   Hercules_DJControl_Inpulse_200.midi.xml (Mixxx 2.5): no EQ Mid, no CC 6/7;
   CC 12 (a pad's scratch in FX mode) left out.
@@ -390,6 +392,9 @@ def _inpulse_300(eq_mid: bool = True) -> Table:
             table[(channel, cc)] = ("MIXER", f"{name} · Deck {deck}")
         table[(channel, 8)] = ("DECK", f"Tempo · Deck {deck}")
         table[(channel, 40)] = ("DECK", f"Tempo · Deck {deck} (fine)")
+        if eq_mid:  # the 300's FX and DRY/WET knobs: Mixxx binds CC 6 to an effect's level, CC 7 to its dry/wet
+            table[(channel, 6)] = ("EFFECT", f"FX · Deck {deck}")
+            table[(channel, 7)] = ("EFFECT", f"DRY/WET · Deck {deck}")
     table[(1, 0)] = ("MIXER", "Crossfader")
     table[(1, 1)] = ("BROWSE", "Browser knob (rotate)")
     return table

@@ -59,6 +59,12 @@ REKORDBOX_LICENSE = "derived from rekordbox's bundled MIDI mapping"
 MIXXX_LICENSE = "derived from the Mixxx project's controller mapping (GPL)"
 COMMUNITY_LICENSE = "contributed through a community submission"
 _LICENSES = {SOURCE_REKORDBOX: REKORDBOX_LICENSE, SOURCE_MIXXX: MIXXX_LICENSE, SOURCE_COMMUNITY: COMMUNITY_LICENSE}
+# Bundled photos of library devices (controllers/hardware/...), kept when the library is regenerated: the
+# manufacturer's own top-down product shot, measured in gui/geometry.CONTROL_GEOMETRY.
+LIBRARY_PHOTOS = {
+    "Hercules DJControl Inpulse 200": "hardware/hercules/DJControl-Inpulse-200/reference.png",
+    "Hercules DJControl Inpulse 300": "hardware/hercules/DJControl-Inpulse-300/reference.png",
+}
 # When two library files name the same device, the first source here wins:
 # a contributed profile was captured on the unit, the others are derived.
 _SOURCE_PRIORITY = (SOURCE_COMMUNITY, SOURCE_REKORDBOX, SOURCE_MIXXX)
@@ -253,6 +259,8 @@ def library_document(definition: ControllerDefinition, source: str = SOURCE_REKO
     document = profile_document(definition)
     document["manifest"]["license"] = _LICENSES[source]
     document["controller"]["library_source"] = source
+    if definition.name in LIBRARY_PHOTOS:
+        document["controller"]["reference_image"] = LIBRARY_PHOTOS[definition.name]
     return document
 
 
