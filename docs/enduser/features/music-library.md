@@ -873,5 +873,6 @@ written into Serato, Traktor, or any audio file.
 
 ## Related
 
+- [Sample Library](sample-library.md): the `Samples` page of the same tab, for pad sounds
 - [Supported files](../user-guide.md#supported-files)
 - [Mapping editor](mapping-editor.md)

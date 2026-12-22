@@ -86,6 +86,7 @@ what the mapping does, switch pad modes, latch SHIFT, and turn on
 | 📋 | [Copy Deck Mappings](docs/enduser/features/deck-copy.md) | Copy one deck's mappings onto another deck, on its own MIDI channel, as one undo step |
 | 🎨 | [Atelier](docs/enduser/features/atelier.md) | Design a controller's LED state for each sync scene by clicking its controls on its photo |
 | ✏️ | [Designer](docs/enduser/features/surface-designer.md) | Draw a controller from matrices (templates, magnet, colours) and give each control a function per deck and layer; zoom and full screen for a live, export for Serato |
+| 🥁 | [Sample Library](docs/enduser/features/sample-library.md) | Short sounds for your pads kept apart from your tracks: type, loop or one-shot, tags and key, listen, drag onto a pad |
 | 🧩 | [Layer Map](docs/enduser/features/layer-map.md) | What each control does in every layer — normal, SHIFT, each pad mode — with the free combinations highlighted |
 | 🔀 | [MIDI Routing, Clock and Metronome](docs/enduser/features/midi-routing-and-clock.md) | Route MIDI, generate 24 PPQN MIDI Clock from Ableton Link, loop MIDI |
 | ⏯️ | [MIDI Macros](docs/enduser/features/midi-macros.md) | Named MIDI message sequences with optional delays, from a menu or a keyboard shortcut |
