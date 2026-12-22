@@ -11995,6 +11995,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Terminé, tout est conforme. Bravo !</translation>
     </message>
     <message>
+        <source>Nobody on the project has this controller: click Submit to the project… to send this report.</source>
+        <translation>Personne sur le projet n&apos;a ce contrôleur : cliquez sur Envoyer au projet… pour envoyer ce rapport.</translation>
+    </message>
+    <message>
         <source>{count} lights to check. Click Light the next one.</source>
         <translation>{count} lumières à vérifier. Cliquez sur Allumer la suivante.</translation>
     </message>
@@ -14661,6 +14665,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Never checked on your unit: a guided check confirms every button in a few minutes.</source>
         <translation>Jamais vérifié sur votre appareil : une vérification guidée confirme chaque bouton en quelques minutes.</translation>
+    </message>
+    <message>
+        <source>Nobody on the project has this controller: its profile comes from the maker&apos;s documents or another DJ program&apos;s mapping. Check every button in a few minutes, then send the report to the project at the end: it makes the profile right for every DJ who plays this controller.</source>
+        <translation>Personne sur le projet n&apos;a ce contrôleur : son profil vient des documents du fabricant ou du mapping d&apos;un autre logiciel DJ. Vérifiez chaque bouton en quelques minutes, puis envoyez le rapport au projet à la fin : il rend le profil juste pour tous les DJ qui jouent sur ce contrôleur.</translation>
     </message>
     <message>
         <source>Its lights were never probed: the app is guessing which note lights what.</source>
