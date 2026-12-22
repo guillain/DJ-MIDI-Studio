@@ -141,7 +141,6 @@ def test_the_inpulse_500_knobs_come_from_its_sheet_and_sit_on_its_photo():
 
     controller = "Hercules DJControl Inpulse 500"
     assert continuous_controls.continuous_name(controller, 2, 4) == ("MIXER", "HIGH · Deck 1")  # B1 04
-    assert continuous_controls.continuous_name(controller, 2, 32) is None  # deck 1 vol's LSB: printed as CC 0
     assert continuous_controls.continuous_name(controller, 3, 32) == ("MIXER", "VOL · Deck 2 (fine)")
     kinds = {f.name: f.kind for f in extra_controls(controller)}
     assert kinds["XFADER"] == "crossfader" and kinds["XFADER CURVE"] == "switch"
@@ -155,7 +154,7 @@ def test_the_inpulse_500_knobs_come_from_its_sheet_and_sit_on_its_photo():
 def test_the_inpulse_300_knobs_come_from_mixxx():
     controller = "Hercules DJControl Inpulse 300"
     assert continuous_controls.continuous_name(controller, 3, 4) == ("MIXER", "EQ High · Deck 2")
-    assert continuous_controls.continuous_name(controller, 2, 6) is None  # which control sends it is unknown
+    assert continuous_controls.continuous_name(controller, 2, 6) == ("EFFECT", "FX · Deck 1")  # the panel's FX knob
     kinds = {f.name: f.kind for f in extra_controls(controller)}
     assert kinds["Crossfader"] == "crossfader" and kinds["Browser knob (rotate)"] == "encoder"
     assert kinds["Volume · Deck 1"] == "fader" and kinds["Tempo · Deck 2"] == "fader"
@@ -241,3 +240,58 @@ def test_the_xdj_xz_mic_eq_aux_trim_and_rotary_selector_from_its_list_on_its_pho
     assert all(box(f) is not None for f in found.values())
     flx4 = [f for f in extra_controls("DDJ-FLX4") if f.name.startswith("LEVEL/DEPTH")]
     assert len(flx4) == 2 and all(photo_box("DDJ-FLX4")(f) is not None for f in flx4)
+
+
+def test_the_inpulse_200_and_300_knobs_sit_on_hercules_official_photo(tmp_path):
+    from djmidi import catalog
+    from djmidi.catalog.library import (
+        LIBRARY_DIR,
+        install_library_profile,
+        list_library_profiles,
+    )
+    from djmidi.gui.controller_image_view import _resolve_image_path
+    from djmidi.gui.surface_designer import photo_box
+
+    for profile in list_library_profiles(LIBRARY_DIR):
+        if profile.name in ("Hercules DJControl Inpulse 200", "Hercules DJControl Inpulse 300"):
+            install_library_profile(profile, tmp_path)
+    assert continuous_controls.continuous_name("Hercules DJControl Inpulse 300", 3, 7) == ("EFFECT", "DRY/WET · Deck 2")
+    assert continuous_controls.continuous_name("Hercules DJControl Inpulse 200", 2, 6) is None  # no FX knobs
+    for controller in ("Hercules DJControl Inpulse 200", "Hercules DJControl Inpulse 300"):
+        assert _resolve_image_path(catalog.get_definition(controller).reference_image).exists()
+        box = photo_box(controller)
+        assert all(box(found) is not None for found in extra_controls(controller))
+
+
+def test_the_inpulse_500_deck_1_vol_fine_half_as_mixxx_binds_it():
+    # The sheet prints deck 1 vol's LSB as CC 0 again; Mixxx binds deckA.volume.inputLSB to 0xB1 0x20.
+    assert continuous_controls.continuous_name("Hercules DJControl Inpulse 500", 2, 32) == ("MIXER", "VOL · Deck 1 (fine)")
+    assert continuous_controls.continuous_name("Hercules DJControl Inpulse 500", 3, 32) == ("MIXER", "VOL · Deck 2 (fine)")
+
+
+def test_the_nanokontrol2_comes_from_mixxx_and_sits_on_korg_official_photo(tmp_path):
+    from djmidi import catalog
+    from djmidi.atelier.surface_from_catalog import catalog_controls
+    from djmidi.catalog.library import (
+        LIBRARY_DIR,
+        install_library_profile,
+        list_library_profiles,
+    )
+    from djmidi.gui.controller_image_view import _resolve_image_path
+    from djmidi.gui.surface_designer import photo_box
+
+    name = "Korg nanoKONTROL2"
+    for profile in list_library_profiles(LIBRARY_DIR):
+        if profile.name == name:
+            install_library_profile(profile, tmp_path)
+    # Mixxx's Korg nanoKONTROL 2.midi.xml: faders CC 0-7, knobs CC 16-23, S/M/R rows CC 32/48/64 +, PLAY CC 41.
+    assert continuous_controls.continuous_name(name, 1, 0) == ("STRIP", "Fader 1")
+    assert continuous_controls.continuous_name(name, 1, 23) == ("STRIP", "Knob 8")
+    buttons = {(entry.name, entry.data1) for entry in catalog.get_definition(name).static_entries}
+    assert {("S 1", "32"), ("M 8", "55"), ("R 1", "64"), ("PLAY", "41"), ("MARKER SET", "60")} <= buttons
+    assert len(buttons) == 35
+    assert _resolve_image_path(catalog.get_definition(name).reference_image).exists()
+    box = photo_box(name)
+    features = catalog_controls(name) + extra_controls(name)
+    assert len(features) == 51
+    assert all(box(found) is not None for found in features)

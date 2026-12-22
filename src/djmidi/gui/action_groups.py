@@ -13,6 +13,8 @@ from collections.abc import Sequence
 from PySide6.QtCore import QPoint, QRect, QSize, Qt
 from PySide6.QtWidgets import (
     QAbstractButton,
+    QCheckBox,
+    QHBoxLayout,
     QLabel,
     QLayout,
     QLayoutItem,
@@ -84,6 +86,33 @@ class FlowLayout(QLayout):
             x += hint.width() + self.spacing()
             line = max(line, hint.height())
         return y + line - rect.y() + margins.bottom()
+
+
+class CheckBoxLabel(QLabel):
+    """A word-wrapped label that toggles its check box when clicked: a QCheckBox's own text
+    never wraps, so a long one (more so in French or German) forces a sideways scroll bar."""
+
+    def __init__(self, text: str, checkbox: QCheckBox) -> None:
+        super().__init__(text)
+        self._checkbox = checkbox
+        self.setWordWrap(True)
+        self.setBuddy(checkbox)
+        checkbox.setAccessibleName(text)
+
+    def mouseReleaseEvent(self, event) -> None:
+        if event.button() == Qt.MouseButton.LeftButton and self._checkbox.isEnabled():
+            self._checkbox.toggle()
+        super().mouseReleaseEvent(event)
+
+
+def check_row(checkbox: QCheckBox, text: str) -> QWidget:
+    """The check box with its text beside it, wrapping when the panel is narrow."""
+    row = QWidget()
+    layout = QHBoxLayout(row)
+    layout.setContentsMargins(0, 0, 0, 0)
+    layout.addWidget(checkbox, 0, Qt.AlignmentFlag.AlignTop)
+    layout.addWidget(CheckBoxLabel(text, checkbox), 1)
+    return row
 
 
 def chip(button: QAbstractButton, role: str | None = None) -> QAbstractButton:

@@ -15,7 +15,6 @@ from PySide6.QtWidgets import (
     QAbstractItemView,
     QFrame,
     QGroupBox,
-    QHBoxLayout,
     QLabel,
     QLineEdit,
     QListWidget,
@@ -30,6 +29,7 @@ from djmidi.catalog._registry import ControlInfo
 from djmidi.gui import help_texts
 from djmidi.gui.help_button import help_row
 from djmidi.gui.port_list_utils import refresh_selectable_port_list
+from djmidi.gui.window_size import ResponsiveRow
 from djmidi.midi_io import list_output_ports
 from djmidi.session_player import play_control_info_entries
 
@@ -101,10 +101,8 @@ class MetronomeView(QWidget):
         transport_layout.addWidget(self._status)
         transport_layout.addStretch(1)
 
-        top_row = QHBoxLayout()
-        top_row.addWidget(source_box, 1)
-        top_row.addWidget(output_box, 1)
-        top_row.addWidget(transport_box, 1)
+        # Side by side when they fit, one under the other in a narrow dock.
+        top_row = ResponsiveRow([(source_box, 1), (output_box, 1), (transport_box, 1)])
 
         # This dock's three side-by-side columns had no scroll protection at
         # all -- found while widening the issue #19 clipping audit: at a
@@ -120,7 +118,7 @@ class MetronomeView(QWidget):
         content = QWidget()
         content_layout = QVBoxLayout(content)
         content_layout.setContentsMargins(0, 0, 0, 0)
-        content_layout.addLayout(top_row)
+        content_layout.addWidget(top_row)
         # No trailing addStretch: the QScrollArea (widgetResizable) already
         # stretches `content` to fill the viewport when it's taller than the
         # content, and a stretch here would only inflate the scrolled height.

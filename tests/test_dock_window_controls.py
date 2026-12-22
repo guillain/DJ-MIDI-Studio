@@ -1,7 +1,7 @@
 from unittest.mock import Mock
 
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QApplication
+from PySide6.QtWidgets import QAbstractScrollArea, QApplication
 
 from djmidi.gui.main_window import MainWindow
 
@@ -104,3 +104,41 @@ def test_emulator_dock_also_gets_window_control_actions():
     dock = window._create_emulator_instance()
     assert hasattr(dock, "_dj_reduce_action")
     assert hasattr(dock, "_dj_maximize_action")
+
+
+def test_no_docked_tool_needs_a_sideways_scroll_bar():
+    """Live Monitor, MIDI Routing, MIDI Clock and Metronome docked one at a time beside the
+    tabs: their buttons, pickers and check boxes wrap or stack instead of being cut off."""
+    window = MainWindow()
+    window.resize(1600, 1000)
+    window.show()
+    QApplication.processEvents()
+    for key in ("monitor", "routing", "clock", "metronome"):
+        for name, dock in window._tool_docks.items():
+            dock.setVisible(name == key)
+        QApplication.processEvents()
+        QApplication.processEvents()
+        for area in window._tool_docks[key].findChildren(QAbstractScrollArea):
+            if area.isVisible():
+                assert not area.horizontalScrollBar().isVisible(), (key, type(area).__name__, area.horizontalScrollBar().maximum())
+
+
+def test_docked_routing_and_clock_tables_show_every_column_title_whole():
+    """Beside the tabs the route tables keep each title whole ("Destination", not "Destina")."""
+    window = MainWindow()
+    window.resize(1600, 1000)
+    window.show()
+    QApplication.processEvents()
+    for key in ("routing", "clock"):
+        for name, dock in window._tool_docks.items():
+            dock.setVisible(name == key)
+        QApplication.processEvents()
+        QApplication.processEvents()
+        view = window.midi_routing_view
+        table = view._routes_table if key == "routing" else view._clock_table
+        header = table.horizontalHeader()
+        for column in range(table.columnCount()):
+            title = table.horizontalHeaderItem(column).text()
+            needed = header.fontMetrics().horizontalAdvance(title)
+            assert header.sectionSize(column) >= needed, (key, title, header.sectionSize(column), needed)
+    window.close()

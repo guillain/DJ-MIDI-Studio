@@ -59,6 +59,38 @@ REKORDBOX_LICENSE = "derived from rekordbox's bundled MIDI mapping"
 MIXXX_LICENSE = "derived from the Mixxx project's controller mapping (GPL)"
 COMMUNITY_LICENSE = "contributed through a community submission"
 _LICENSES = {SOURCE_REKORDBOX: REKORDBOX_LICENSE, SOURCE_MIXXX: MIXXX_LICENSE, SOURCE_COMMUNITY: COMMUNITY_LICENSE}
+# Bundled photos of library devices (controllers/hardware/...), kept when the library is regenerated: the
+# manufacturer's own top-down product shot, measured in gui/geometry.CONTROL_GEOMETRY.
+LIBRARY_PHOTOS = {
+    "Hercules DJControl Inpulse 200": "hardware/hercules/DJControl-Inpulse-200/reference.png",
+    "Hercules DJControl Inpulse 300": "hardware/hercules/DJControl-Inpulse-300/reference.png",
+    "Korg nanoKONTROL2": "hardware/korg/nanoKONTROL2/reference.png",
+}
+# Buttons a Mixxx mapping sends as Control Change to one script function that
+# tells them apart by number: (section, name) per CC, from the script's own
+# table of the buttons (Korg-nanoKONTROL-2-scripts.js: NK2.Sbutton, Mbutton,
+# Rbutton and leftButton), written as the panel prints them.
+MIXXX_SCRIPT_BUTTONS: dict[str, dict[str, tuple[str, str]]] = {
+    "Korg nanoKONTROL2": {
+        **{str(base + strip): ("STRIP", f"{row} {strip + 1}") for row, base in (("S", 32), ("M", 48), ("R", 64)) for strip in range(8)},
+        **{
+            str(cc): ("TRANSPORT", name)
+            for name, cc in (
+                ("TRACK ◀", 58),  # trdown
+                ("TRACK ▶", 59),  # trup
+                ("CYCLE", 46),
+                ("MARKER SET", 60),  # mset
+                ("MARKER ◀", 61),  # mdown
+                ("MARKER ▶", 62),  # mup
+                ("REW", 43),
+                ("FF", 44),
+                ("STOP", 42),
+                ("PLAY", 41),
+                ("REC", 45),
+            )
+        },
+    },
+}
 # When two library files name the same device, the first source here wins:
 # a contributed profile was captured on the unit, the others are derived.
 _SOURCE_PRIORITY = (SOURCE_COMMUNITY, SOURCE_REKORDBOX, SOURCE_MIXXX)
@@ -192,8 +224,9 @@ def _mixxx_vendor(name: str) -> str:
 def build_mixxx_profiles(texts: Iterable[str], skip_names: Iterable[str] = ()) -> list[ControllerDefinition]:
     """One controller definition per Mixxx mapping text: its buttons (the
     Note On bindings) named after the Mixxx function they drive and grouped
-    by Mixxx group. Mixxx names functions, not physical controls, so these
-    are the coarsest profiles of the library. Devices named in `skip_names`
+    by Mixxx group (and the script-driven buttons of
+    :data:`MIXXX_SCRIPT_BUTTONS`). Mixxx names functions, not physical
+    controls, so these are the coarsest profiles of the library. Devices named in `skip_names`
     (built-ins, rekordbox-derived profiles -- compared with and without the
     vendor) and mappings with fewer than :data:`MIN_ENTRIES` buttons are
     left out; several mappings of one device keep the first."""
@@ -211,7 +244,12 @@ def build_mixxx_profiles(texts: Iterable[str], skip_names: Iterable[str] = ()) -
         if "unfinished" in name.casefold():
             continue  # its own authors say it isn't done
         rows: list[ControlInfo] = []
+        script_buttons = MIXXX_SCRIPT_BUTTONS.get(name, {})
         for control in config.controls:
+            if control.event_type == "Control Change" and control.control in script_buttons:
+                section, button = script_buttons[control.control]
+                rows.append(ControlInfo(name, section, button, "CC", (control.channel,), control.control))
+                continue
             if control.event_type != "Note On":
                 continue
             mapping = next((m for u in control.userios if u.event == "click" for m in u.mappings), None)
@@ -253,6 +291,8 @@ def library_document(definition: ControllerDefinition, source: str = SOURCE_REKO
     document = profile_document(definition)
     document["manifest"]["license"] = _LICENSES[source]
     document["controller"]["library_source"] = source
+    if definition.name in LIBRARY_PHOTOS:
+        document["controller"]["reference_image"] = LIBRARY_PHOTOS[definition.name]
     return document
 
 

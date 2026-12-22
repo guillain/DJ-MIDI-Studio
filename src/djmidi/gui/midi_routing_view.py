@@ -6,7 +6,7 @@ import sys
 import time
 from dataclasses import asdict, replace
 
-from PySide6.QtCore import QCoreApplication, QSettings, QTimer, Signal
+from PySide6.QtCore import QCoreApplication, QSettings, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -15,7 +15,6 @@ from PySide6.QtWidgets import (
     QFrame,
     QGridLayout,
     QGroupBox,
-    QHBoxLayout,
     QHeaderView,
     QLabel,
     QMessageBox,
@@ -38,7 +37,7 @@ from djmidi.ableton_link import (
 )
 from djmidi.click_track import CLICK, PULSE, ClickTrack
 from djmidi.gui import help_texts, simple_mode
-from djmidi.gui.action_groups import FlowLayout
+from djmidi.gui.action_groups import FlowLayout, check_row
 from djmidi.gui.help_button import help_row
 from djmidi.gui.midi_route_transform_dialog import MidiRouteTransformDialog
 from djmidi.gui.theme import colors as theme_colors
@@ -202,18 +201,21 @@ class MidiRoutingView(QWidget):
         self._routing_button.clicked.connect(self._toggle_routing)
         self._routing_button.setEnabled(False)
 
-        route_controls = QGridLayout()
-        route_controls.addWidget(QLabel(self.tr("Source (MIDI in)")), 0, 0)
-        route_controls.addWidget(self._source_combo, 0, 1)
-        route_controls.addWidget(QLabel(self.tr("Destination (MIDI out)")), 0, 2)
-        route_controls.addWidget(self._destination_combo, 0, 3)
-        route_controls.addWidget(add_button, 1, 0)
-        route_controls.addWidget(remove_button, 1, 1)
-        route_controls.addWidget(self._edit_transform_button, 1, 2)
-        route_controls.addWidget(self._routing_refresh_button, 1, 3)
-        route_controls.addWidget(self._routing_button, 1, 4)
-        route_controls.setColumnStretch(1, 1)
-        route_controls.setColumnStretch(3, 1)
+        # Source and destination one under the other, the buttons wrapping: nothing cut off in a narrow dock.
+        route_controls = QVBoxLayout()
+        pickers = QGridLayout()
+        pickers.addWidget(QLabel(self.tr("Source (MIDI in)")), 0, 0)
+        pickers.addWidget(self._source_combo, 0, 1)
+        pickers.addWidget(QLabel(self.tr("Destination (MIDI out)")), 1, 0)
+        pickers.addWidget(self._destination_combo, 1, 1)
+        pickers.setColumnStretch(1, 1)
+        route_controls.addLayout(pickers)
+        route_controls.addWidget(
+            _flow_row(add_button, remove_button, self._edit_transform_button, self._routing_refresh_button, self._routing_button)
+        )
+        for combo in (self._source_combo, self._destination_combo):
+            combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+            combo.setMinimumContentsLength(8)
 
         self._routes_table = QTableWidget(0, 4)
         self._routes_table.setHorizontalHeaderLabels(
@@ -222,6 +224,11 @@ class MidiRoutingView(QWidget):
         self._routes_table.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
         self._routes_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self._routes_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        self._routes_table.setMinimumWidth(340)  # wide enough for every title: the dock grows rather than cut one
+        for column in (2, 3):  # State / Transform: as wide as their title, the ports share the rest
+            self._routes_table.horizontalHeader().setSectionResizeMode(column, QHeaderView.ResizeMode.ResizeToContents)
+        # in a narrow dock a heading is cut on its right ("Destinat…"), not on both sides
+        self._routes_table.horizontalHeader().setDefaultAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         self._routes_table.itemSelectionChanged.connect(self._on_route_selection_changed)
 
         routes_box = QGroupBox(self.tr("One-way MIDI routes"))
@@ -233,9 +240,9 @@ class MidiRoutingView(QWidget):
 
         self._clock_source = QComboBox()
         self._clock_destination = QComboBox()
-        self._clock_enabled = QCheckBox(self.tr("Enable Clock mirror policy"))
+        self._clock_enabled = QCheckBox()
         self._clock_enabled.toggled.connect(self._update_clock_policy)
-        self._serato_virtual_checkbox = QCheckBox(self.tr("Create virtual input for Serato Clock"))
+        self._serato_virtual_checkbox = QCheckBox()
         self._serato_virtual_checkbox.toggled.connect(self._toggle_serato_virtual_input)
         self._clock_status = QLabel(self.tr("Clock mirror disabled"))
         self._clock_status.setStyleSheet(f"color: {theme_colors()['disabled_text']};")
@@ -268,12 +275,14 @@ class MidiRoutingView(QWidget):
         self.clock_start_button.clicked.connect(self._toggle_clock_start)
         self.clock_start_button.setEnabled(False)
         clock_controls = QGridLayout()
-        clock_controls.addWidget(QLabel(self.tr("Clock source")), 0, 0)
+        clock_controls.addWidget(_wrapped_label(self.tr("Clock source")), 0, 0)
         clock_controls.addWidget(self._clock_source, 0, 1)
-        clock_controls.addWidget(QLabel(self.tr("Destination (MIDI out)")), 1, 0)
+        clock_controls.addWidget(_wrapped_label(self.tr("Destination (MIDI out)")), 1, 0)
         clock_controls.addWidget(self._clock_destination, 1, 1)
-        clock_controls.addWidget(self._clock_enabled, 2, 0, 1, 2)
-        clock_controls.addWidget(self._serato_virtual_checkbox, 3, 0, 1, 2)
+        clock_controls.addWidget(check_row(self._clock_enabled, self.tr("Enable Clock mirror policy")), 2, 0, 1, 2)
+        clock_controls.addWidget(
+            check_row(self._serato_virtual_checkbox, self.tr("Create virtual input for Serato Clock")), 3, 0, 1, 2
+        )
         clock_controls.addWidget(_flow_row(add_clock_button, remove_clock_button, self._clock_refresh_button, self._clock_routing_button), 4, 0, 1, 2)
         # Force this tempo everywhere, as in the Live Dashboard: once, to Link (Serato) and the machines.
         from djmidi.gui.force_tempo import ForceTempoRow
@@ -282,7 +291,7 @@ class MidiRoutingView(QWidget):
         clock_controls.addWidget(self.force_row, 5, 0, 1, 2)
         clock_controls.addWidget(_flow_row(self.clock_start_button), 6, 0, 1, 2)
         # The app as clock master: the tempo typed here (shown when that source is picked).
-        self.tempo_label = QLabel(self.tr("Tempo (BPM)"))
+        self.tempo_label = _wrapped_label(self.tr("Tempo (BPM)"))
         self.tempo_spin = QDoubleSpinBox()
         self.tempo_spin.setRange(MIN_SET_BPM, MAX_SET_BPM)
         self.tempo_spin.setDecimals(2)
@@ -296,7 +305,7 @@ class MidiRoutingView(QWidget):
         clock_controls.addWidget(self.tempo_label, 7, 0)
         clock_controls.addWidget(self.tempo_spin, 7, 1)
         # Without Link: the beat from the sound or from taps (shown when one of those sources is picked).
-        self.sound_label = QLabel(self.tr("Sound to listen to"))
+        self.sound_label = _wrapped_label(self.tr("Sound to listen to"))
         self.sound_combo = QComboBox()
         self.sound_combo.setToolTip(
             self.tr("The audio input that hears your mix (a mixer's booth or record output, a sound card loop)")
@@ -314,7 +323,7 @@ class MidiRoutingView(QWidget):
         clock_controls.addWidget(self.sound_combo, 8, 1)
         clock_controls.addWidget(_flow_row(self.tap_button, self.one_button), 9, 0, 1, 2)
         clock_controls.addWidget(self.beat_label, 10, 0, 1, 2)
-        self.click_box = QCheckBox(self.tr("Click on the beat"))
+        self.click_box = QCheckBox()
         self.click_box.setToolTip(
             self.tr("A click on an audio output, on the beat the clock follows: to hear it, or as a sync pulse")
         )
@@ -336,17 +345,17 @@ class MidiRoutingView(QWidget):
         for widget in (self.click_output_combo, self.click_sound_combo, self.click_pulses_spin, self.click_offset_spin):
             signal = widget.currentIndexChanged if isinstance(widget, QComboBox) else widget.valueChanged
             signal.connect(lambda _value: self._restart_click())
-        clock_controls.addWidget(self.click_box, 11, 0)
+        clock_controls.addWidget(check_row(self.click_box, self.tr("Click on the beat")), 11, 0)
         clock_controls.addWidget(self.click_output_combo, 11, 1)
-        clock_controls.addWidget(QLabel(self.tr("Click sound")), 12, 0)
+        clock_controls.addWidget(_wrapped_label(self.tr("Click sound")), 12, 0)
         clock_controls.addWidget(self.click_sound_combo, 12, 1)
-        clock_controls.addWidget(QLabel(self.tr("Clicks per beat")), 13, 0)
+        clock_controls.addWidget(_wrapped_label(self.tr("Clicks per beat")), 13, 0)
         clock_controls.addWidget(self.click_pulses_spin, 13, 1)
-        clock_controls.addWidget(QLabel(self.tr("Click ahead by")), 14, 0)
+        clock_controls.addWidget(_wrapped_label(self.tr("Click ahead by")), 14, 0)
         clock_controls.addWidget(self.click_offset_spin, 14, 1)
         # Top départ: a learned press (a CUE on the DJ's controller) starts every Clock route on the next bar.
         self.top_depart = TopDepart()
-        self.top_depart_box = QCheckBox(self.tr("Start the clock when I press a learned control"))
+        self.top_depart_box = QCheckBox()
         self.top_depart_box.setToolTip(
             self.tr("Top départ: press a learned control (a CUE on your controller) and all your gear starts on the next bar")
         )
@@ -358,7 +367,9 @@ class MidiRoutingView(QWidget):
         self.top_clear_button.clicked.connect(self._forget_start_controls)
         self.top_label = QLabel()
         self.top_label.setWordWrap(True)
-        clock_controls.addWidget(self.top_depart_box, 15, 0, 1, 2)
+        clock_controls.addWidget(
+            check_row(self.top_depart_box, self.tr("Start the clock when I press a learned control")), 15, 0, 1, 2
+        )
         clock_controls.addWidget(_flow_row(self.top_learn_button, self.top_clear_button), 16, 0, 1, 2)
         clock_controls.addWidget(self.top_label, 17, 0, 1, 2)
         self._clock_source.currentTextChanged.connect(lambda _text: self._refresh_beat_controls())
@@ -387,6 +398,11 @@ class MidiRoutingView(QWidget):
         self._clock_table.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
         self._clock_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self._clock_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        self._clock_table.setMinimumWidth(240)  # wide enough for every title: the dock grows rather than cut one
+        for column in (2,):  # State / Transform: as wide as their title, the ports share the rest
+            self._clock_table.horizontalHeader().setSectionResizeMode(column, QHeaderView.ResizeMode.ResizeToContents)
+        # in a narrow dock a heading is cut on its right ("Destinat…"), not on both sides
+        self._clock_table.horizontalHeader().setDefaultAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         clock_layout.addWidget(self._clock_table)
         clock_layout.addWidget(self._clock_status)
 
@@ -404,14 +420,14 @@ class MidiRoutingView(QWidget):
         # Preferences.
         self.routing_off_banner = QFrame()
         self.routing_off_banner.setObjectName("routingOffBanner")
-        banner_row = QHBoxLayout(self.routing_off_banner)
+        banner_row = QVBoxLayout(self.routing_off_banner)
         banner_row.setContentsMargins(10, 6, 10, 6)
         banner_text = QLabel(self.tr("Routing is off: the routes below are kept but don't play yet."))
         banner_text.setWordWrap(True)
-        banner_row.addWidget(banner_text, 1)
+        banner_row.addWidget(banner_text)
         self.enable_routing_button = QPushButton(self.tr("Turn routing on"))
         self.enable_routing_button.clicked.connect(self.enableRoutingRequested)
-        banner_row.addWidget(self.enable_routing_button)
+        banner_row.addWidget(self.enable_routing_button, 0, Qt.AlignmentFlag.AlignLeft)
         self.routing_off_banner.setStyleSheet(
             "QFrame#routingOffBanner { border: 1px solid #f5a524; border-radius: 8px; }"
             " QFrame#routingOffBanner QLabel { background: transparent; border: none; }"
@@ -1556,6 +1572,13 @@ class MidiRoutingView(QWidget):
 
 
 __all__ = ["MidiRoutingView"]
+
+
+def _wrapped_label(text: str) -> QLabel:
+    """A form label that wraps instead of widening a narrow dock."""
+    label = QLabel(text)
+    label.setWordWrap(True)
+    return label
 
 
 def _flow_row(*buttons: QWidget) -> QWidget:
