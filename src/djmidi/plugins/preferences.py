@@ -48,6 +48,8 @@ class PluginPreferences:
     auto_start_live_monitor: bool = True
     # Record every live set from launch ("record all", a dataset of each set).
     record_live_sets: bool = False
+    # A live set recording also opens the virtual monitor port, so what Serato sends is recorded too.
+    record_software_output: bool = True
     # Start the saved MIDI Clock routes (machines behind a MIDI interface) at launch. Off by default:
     # the clock carries Start/Stop, so a machine following it may start playing.
     clock_at_launch: bool = False
@@ -129,6 +131,7 @@ class PluginPreferences:
                 "expert_mode": self.expert_mode,
                 "auto_start_live_monitor": self.auto_start_live_monitor,
                 "record_live_sets": self.record_live_sets,
+                "record_software_output": self.record_software_output,
                 "clock_at_launch": self.clock_at_launch,
                 "reopen_last_files": self.reopen_last_files,
                 "auto_sync_on_startup": self.auto_sync_on_startup,
@@ -197,6 +200,7 @@ class PluginPreferences:
             expert_mode=bool(raw.get("expert_mode", False)),
             auto_start_live_monitor=bool(raw.get("auto_start_live_monitor", True)),
             record_live_sets=bool(raw.get("record_live_sets", False)),
+            record_software_output=bool(raw.get("record_software_output", True)),
             clock_at_launch=bool(raw.get("clock_at_launch", False)),
             reopen_last_files=bool(raw.get("reopen_last_files", True)),
             auto_sync_on_startup=bool(raw.get("auto_sync_on_startup", True)),

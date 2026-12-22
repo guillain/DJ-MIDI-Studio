@@ -78,7 +78,7 @@ overrides.
   "Record all" dataset (`djmidi-live-set/1`): `MidiMonitor.raw_sink` → `record_raw` keeps every other message as bytes
   (`"b"`), inputs plugged in while recording are opened (500 ms), companions `.manifest.json` / `.tracks.jsonl`
   (`HistoryWatcher`, read-only; Serato 4+ library DB copied at most every `LIBRARY_EVERY` s) / `.events.jsonl` (`LiveMonitorView.note_event`: deck, deck_alert, macro, port) all on the
-  monotonic `t` (+ `wall_offset`). `djmidi --record-live-set` starts it at launch. Studio lamps: `gui/on_air.OnAirLamps`
+  monotonic `t` (+ `wall_offset`). `djmidi --record-live-set` starts it at launch. Recording opens the virtual monitor too (`output_monitor_provider` ← `record_software_output`). Studio lamps: `gui/on_air.OnAirLamps`
   (menu corner + Stage Mode), polled each second from `MainWindow.on_air_lamps` (live set, ● Rec, Mix Together recording).
   **Machines Power-On…** (Qt-free `power_on.PowerOnSession`, `gui/power_on_dialog.py`): machines switched on one at a time while recording,
   settled after 3 s of silence (15 s while silent: an XDJ-XZ opens its two ports 10 s apart), `machine_ready` notes with counts and SysEx headers (`LiveMonitorView.power_on`).

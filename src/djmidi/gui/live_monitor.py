@@ -145,6 +145,8 @@ class LiveMonitorView(QWidget):
         self.last_recording: Path | None = None
         # macOS: the system's USB and MIDI-driver lines beside the recording (real app only).
         self.capture_system_log = False
+        # True when a recording should also open the virtual monitor (what the DJ software sends).
+        self.output_monitor_provider: Callable[[], bool] | None = None
         self._system_log: QProcess | None = None
         # Set while the menu bar's ● Rec records (issue #307): Start/Stop and
         # the port choice are frozen, and an auto-start is deferred to unlock.
@@ -695,6 +697,11 @@ class LiveMonitorView(QWidget):
             if not self._running:
                 self._show_recording_text(self.tr("No MIDI input to record: plug in a controller first."))
                 return None
+        if self.output_monitor_provider is not None and self.output_monitor_provider():
+            try:
+                self._monitor.open_virtual_monitor()
+            except Exception:  # the recording goes on without the output side
+                _LOGGER.warning("Could not open the virtual monitor for the recording", exc_info=True)
         recorder = SessionRecorder(user_paths.subfolder(user_paths.LOGS))
         try:
             path = recorder.start(self._recording_manifest())
