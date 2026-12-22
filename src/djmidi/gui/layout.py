@@ -427,6 +427,14 @@ _RIGHT_SIDE_CHANNELS: dict[str, dict[str, frozenset[str]]] = {
     "XDJ-XZ": {
         "DECK": frozenset({"2", "4"}),
     },
+    # One channel per deck (their catalogs' _DECK_CHANNELS = 1-4), the right deck printed 2/4 (as their
+    # right pad grids in _RIGHT_GRID_DECKS): without these, a deck 2/4 press lit the left button on the photo.
+    "DDJ-REV1": {"DECK": frozenset({"2", "4"})},
+    "DDJ-1000": {"DECK": frozenset({"2", "4"})},
+    "DDJ-FLX10": {"DECK": frozenset({"2", "4"})},
+    "DDJ-REV5": {"DECK": frozenset({"2", "4"}), "MIXER": frozenset({"2", "4"})},
+    # Hercules' sheet: deck 2 buttons on channel 3, their SHIFT layer on 6 (deck 1: 2 and 5).
+    "Hercules DJControl Inpulse 500": {"DECK": frozenset({"3", "6"}), "PAD MODE": frozenset({"3"})},
     # issue #338: one entry per button spans both decks' channels; the
     # mixer's CH CUE / HEADPHONES CUE pair splits the same way.
     "DDJ-FLX4": {
