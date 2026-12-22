@@ -13,7 +13,7 @@ Registry of DJ programs (`SoftwareDefinition`: parser, exporter, extensions, opt
   only for commands in `NEW_COMMAND_SETTINGS`. Unedited export is byte-identical.
   Format notes and verification: `software/traktor/README.md`. Serato ↔ Traktor conversion is research-only until
   Serato's tag names exist.
-- `rekordbox.py` — rekordbox `.midi.csv` mappings, read-only (`software/rekordbox/README.md`).
+- `rekordbox.py` — rekordbox `.midi.csv` mappings, read-only (`software/rekordbox/README.md`). The DJ's own files: `file_locations.software_mapping_dirs("rekordbox")` (`…/Pioneer/rekordbox6/MidiMappings`, one `<port>.midi.csv` per port; `has_bindings` skips ports never mapped; `startup_check._port_file_of` matches them by port name).
   `_rekordbox_commands.py` reads rekordbox's embedded `<MIDI_COMMAND_DATA>` table from the DJ's install at runtime
   (`load()` when a rekordbox mapping opens, real app only) → `function_names.function_name` shows rekordbox's labels;
   never shipped or copied.
