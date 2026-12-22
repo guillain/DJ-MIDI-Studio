@@ -294,11 +294,17 @@ class ProfileCheckDialog(QDialog):
         self.dark_box = QCheckBox(self.tr("Lights marked as none too"))
         self.dark_box.setToolTip(self.tr("Ask again the controls answered Nothing lit, to look for their light"))
         self.dark_box.toggled.connect(self._reset_lights)
+        self.unanswered_box = QCheckBox(self.tr("Only the lights without an answer"))
+        self.unanswered_box.setToolTip(
+            self.tr("Skip the lights already found or marked as none: ask only the ones never answered, and the ones left as not found")
+        )
+        self.unanswered_box.toggled.connect(self._reset_lights)
         form = QFormLayout()
         form.addRow(self.tr("Send to"), self.output_combo)
         form.addRow(self.tr("Category"), self.light_section_combo)
         form.addRow("", self.upper_decks_box)
         form.addRow("", self.dark_box)
+        form.addRow("", self.unanswered_box)
         self.chart_button = QPushButton(self.tr("Colour chart…"))
         self.chart_button.setToolTip(
             self.tr("Light the whole category at once, each light on another value, and name the colours you see")
@@ -337,6 +343,12 @@ class ProfileCheckDialog(QDialog):
         self.no_light_button.setToolTip(self.tr("Stop trying other values: this control has no light"))
         self.no_light_button.clicked.connect(self.no_light)
         self.no_light_button.hide()
+        self.unfound_button = QPushButton(self.tr("It has a light, not found"))
+        self.unfound_button.setToolTip(
+            self.tr("This control has a light but none of the values lit it: keep it to look for again later")
+        )
+        self.unfound_button.clicked.connect(self.unfound)
+        self.unfound_button.hide()
         self.lit_other_combo = QComboBox()
         self.lit_other_combo.setToolTip(self.tr("The control that lit instead"))
         self.lit_other_button = QPushButton(self.tr("Another one lit"))
@@ -349,7 +361,7 @@ class ProfileCheckDialog(QDialog):
         answer_row = QHBoxLayout()
         for widget in (
             self.light_previous_button, self.light_next_button, self.lit_here_button, self.nothing_lit_button,
-            self.no_light_button, self.probe_light_button,
+            self.no_light_button, self.unfound_button, self.probe_light_button,
         ):
             answer_row.addWidget(widget)
         answer_row.addStretch(1)
@@ -640,6 +652,9 @@ class ProfileCheckDialog(QDialog):
             [feature for feature in features if not section or feature.section == section],
             upper_decks=self.upper_decks_box.isChecked(),
         )
+        if self.unanswered_box.isChecked() and controller in catalog.CONTROLLER_NAMES:
+            answered = {key for key, record in load_led_data(controller).items() if not record.unfound}
+            self._light_features = [feature for feature in self._light_features if feature.id not in answered]
         self._light_index = -1
         self._lights_done = False
         self._learned = learned_values(controller, features)
@@ -661,6 +676,7 @@ class ProfileCheckDialog(QDialog):
         ):
             widget.setEnabled(asking)
         self.no_light_button.setVisible(asking and bool(self._looked))
+        self.unfound_button.setVisible(asking and bool(self._looked))
         self.light_next_button.setEnabled(bool(self._light_features))
         self.light_previous_button.setEnabled(self._light_index > 0 or (self._light_index < 0 and self._lights_done))
         self.show_button.setEnabled(bool(self._light_features))
@@ -769,7 +785,8 @@ class ProfileCheckDialog(QDialog):
         ids = {feature.id for feature in self._light_features}
         records = [record for key, record in saved.items() if key in ids]
         dark = sum(1 for record in records if record.dark)
-        return len(records) - dark, dark
+        unfound = sum(1 for record in records if record.unfound)
+        return len(records) - dark - unfound, dark
 
     def _record_light(self, feature_id: str) -> None:
         sent = self._light_features[self._light_index].led
@@ -949,6 +966,26 @@ class ProfileCheckDialog(QDialog):
             )
             self.light_next()
 
+    def unfound(self) -> None:
+        """It has a light, not found: saved as such, so the next check asks it again (and the light show and
+        the audit never count it as verified, or as having none)."""
+        if self._light_index >= 0:
+            feature = self._light_features[self._light_index]
+            led = feature.led
+            save_led_record(
+                self.controller,
+                LedRecord(
+                    feature.id, led.channel, led.note, led.on_value, led.off_value,
+                    source=f"light check {captures_mod.today()}", unfound=True,
+                ),
+            )
+            self.libraryChanged.emit(self.controller)
+            self.light_photo.recolour(BAD)
+            self.status.setText(
+                self.tr("Saved: {name} has a light that wasn't found. It will be asked again.").format(name=feature.label)
+            )
+            self.light_next()
+
     def play_light_show(self) -> None:
         self._light_off()
         self._light_index = -1
@@ -969,9 +1006,11 @@ class ProfileCheckDialog(QDialog):
         recorded, one LED going round all of them."""
         current = {feature.id: feature for feature in features_for(self.controller)}
         lights = []
+        unfound = {key for key, record in load_led_data(self.controller).items() if record.unfound} \
+            if self.controller in catalog.CONTROLLER_NAMES else set()
         for asked in self._light_features:
             feature = current.get(asked.id, asked)
-            if feature.led is not None:  # None: checked dark since the list was made
+            if feature.led is not None and feature.id not in unfound:  # None: checked dark since the list was made
                 lights.append(feature)
         steps: list[list[ShowLight]] = [[ShowLight.of(feature, feature.led.on_value, self.software)] for feature in lights]
         names: list[str] = []
