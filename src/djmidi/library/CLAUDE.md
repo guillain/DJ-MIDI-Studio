@@ -19,6 +19,8 @@ surgical and logged. Qt-free modules; the tab is a thin view over `library/works
   never the DJ's file; tests use a plain SQLite file with the real table names), `history.py` (Serato/Traktor play history, read-only; Serato DJ Pro 4+ writes it to `~/Library/Application Support/Serato/Library/master.sqlite`, not `History/Sessions`: `serato_master.py` reads a copy of it and its `-wal`), `rekordbox_xml.py` (a playlist as
   Pioneer's published rekordbox XML import format, #441; new file only, untested in a running rekordbox;
   `read_playlists` reads one back, read-only, for Import / Compare, #446).
+  `virtualdj_library.py` (VirtualDJ's `database.xml`, read-only, #456: `Bpm` is seconds per beat, checked on a real
+  database; `read_analysis` → `workspace.record_dj_software_analysis` fills BPM/key suggestions before the audio analysis).
 - Features: `playlist.py` (harmonic/BPM compatibility, simple draft order, receding-horizon mix path),
   `taxonomy/` (genre families, aliases, fuzzy suggestions never auto-applied), `smart_playlist.py`,
   `set_prep.py` (hand-ordered set, transitions — half/double time counts as compatible, `tempo_ratio` — order proposal, generate from library with `SetFilter` / `filter_tracks` / `style_counts` (style = category name else genre; words in comment and tags; BPM range, `half_double`; the dialog remembers its filters under `generate_set/` in the real app's QSettings), stage notes),
