@@ -124,6 +124,11 @@ button sends, so the app never takes a light for granted:
 
    A control answered **`✗ Nothing lit`** is left out of the next checks;
    tick **`Lights marked as none too`** to look for its light again.
+   When other values were tried and nothing lit, two buttons appear: **`No light at all`** (this control has no
+   light) and **`It has a light, not found`** (it has one, but none of the values lit it). The second is kept apart:
+   the control is never counted as lit or as having none, the light show leaves it out, and it is asked again.
+   Tick **`Only the lights without an answer`** to be asked only what was never answered, plus what was left as
+   not found, instead of every light again.
 4. **`Colour chart…`** (next to **`Colours`**, or straight from **Tests →
    Name a Controller's Colours…**) names many colours at once: every light of the
    category picked in **`Category`** (else the pad grid), those answered **`✗ Nothing lit`** included, lights together, each on another value, shown in

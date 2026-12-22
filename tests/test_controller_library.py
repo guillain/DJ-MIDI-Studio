@@ -580,6 +580,46 @@ def test_nothing_lit_tries_other_values_before_saving_no_light():
     dialog.close()
 
 
+def test_a_light_not_found_is_kept_to_ask_again_and_never_counted_dark_or_verified():
+    from djmidi.atelier.features import features_for
+    from djmidi.atelier.led_data import LedRecord, load_led_data
+    from djmidi.gui.profile_check_dialog import ProfileCheckDialog
+
+    _register()
+    assert LedRecord.from_dict(LedRecord("a", 1, 2, unfound=True).to_dict()).unfound
+    assert not LedRecord.from_dict(LedRecord("a", 1, 2).to_dict()).unfound
+    sent = []
+    dialog = ProfileCheckDialog(
+        [NAME], ["TEST"], initial=NAME, output_ports=["OUT"], sender=lambda **message: sent.append(message)
+    )
+    count = len(dialog._light_features)
+    assert dialog.light_next()
+    assert dialog.unfound_button.isHidden()  # offered once other values were tried, like "No light at all"
+    first = dialog._light_features[0]
+    dialog.nothing_lit()
+    assert not dialog.unfound_button.isHidden()
+    dialog.unfound()
+    record = load_led_data(NAME)[first.id]
+    assert record.unfound and not record.dark and "wasn't found" in dialog.status.text()
+    feature = next(f for f in features_for(NAME) if f.id == first.id)
+    assert feature.led is not None and not feature.led.verified  # not dark, not verified
+    assert dialog.light_tally() == (0, 0)
+
+    dialog.play_light_show()
+    assert first.id not in {light.key for step in dialog._show_steps for light in step}
+    dialog._reset_lights()
+    assert len(dialog._light_features) == count  # still asked
+    dialog.unanswered_box.setChecked(True)  # only what has no answer, and what was left as not found
+    assert first.id in {f.id for f in dialog._light_features}
+    dialog.light_next()
+    dialog.lit_here()  # found later: the record becomes a normal one
+    assert not load_led_data(NAME)[first.id].unfound
+    dialog._reset_lights()
+    assert first.id not in {f.id for f in dialog._light_features} and len(dialog._light_features) < count
+    dialog._show_timer.stop()
+    dialog.close()
+
+
 def test_a_knob_turned_finds_its_ring_and_the_knobs_next_to_it():
     from PySide6.QtWidgets import QDialog
 

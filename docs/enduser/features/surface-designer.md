@@ -172,6 +172,13 @@ itself, on the sound card you choose: nothing is sent to your DJ software.
   got one stay selected, ready for a colour or a press mode.
 - **Sound** in the settings of the selected pad shows the file; **Choose a
   sound…** picks another one and **Remove** takes it off.
+- **Ready-made sound** is for when you have no file at hand: pick a **Kick**, a
+  **Snare**, a **Siren**, a **Bass drop**… (14 sounds in Drums, Effects and
+  Bass) and the pad plays it right away. The app makes these sounds itself, so
+  there is nothing to download or license. Each one is written once as a WAV
+  in the `Sounds/Starter` folder of your workspace, and the pad then uses that
+  file like any other: copy it, or replace it with your own under the same
+  name. With several pads selected, they all get the sound.
 - **On press** chooses what a press does: **Once** (to the end; pressing again
   starts it over), **Until pressed again** (a press starts it in a loop, the
   next one stops it) or **While held** (it stops when you let go). It is the
