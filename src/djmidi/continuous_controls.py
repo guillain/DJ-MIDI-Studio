@@ -92,6 +92,13 @@ controller without one, from real captures:
   Hercules_DJControl_Inpulse_200.midi.xml (Mixxx 2.5): no EQ Mid, no CC 6/7;
   CC 12 (a pad's scratch in FX mode) left out.
 
+- Korg nanoKONTROL2: Korg's own documents give no factory CC table; the Mixxx
+  project's maintained mapping (Korg nanoKONTROL 2.midi.xml) binds, on
+  channel 1, the eight faders to CC 0-7 (Mixxx volumes) and the eight knobs
+  above them to CC 16-23 (its script's NK2.knob), strips numbered 1-8 left to
+  right as on the panel. Its S / M / R and transport buttons are in the
+  library profile (catalog.library.MIXXX_SCRIPT_BUTTONS).
+
 - Behringer CMD Studio 4a: no MIDI list from Behringer; the maintainer's own
   Traktor export (data/traktor/cmd-studio-4a.tsi.zip) binds each of these as
   a knob/fader or a relative encoder, Mixxx's mapping agrees on every number,
@@ -403,6 +410,11 @@ def _inpulse_300(eq_mid: bool = True) -> Table:
 _INPULSE_300 = _inpulse_300()
 _INPULSE_200 = _inpulse_300(eq_mid=False)  # the same messages, one EQ knob fewer
 
+_NANOKONTROL2: Table = {
+    **{(1, strip): ("STRIP", f"Fader {strip + 1}") for strip in range(8)},
+    **{(1, 16 + strip): ("STRIP", f"Knob {strip + 1}") for strip in range(8)},
+}
+
 # Kinds a name alone doesn't tell (`surface_from_catalog` reads the rest from the name).
 _KINDS: dict[str, dict[str, str]] = {
     "XDJ-XZ": {"X-PAD": "strip"},
@@ -464,6 +476,7 @@ _TABLES: dict[str, dict[tuple[int, int], tuple[str, str]]] = {
     "Behringer CMD Micro": _CMD_MICRO,
     "Hercules DJControl Inpulse 300": _INPULSE_300,
     "Hercules DJControl Inpulse 200": _INPULSE_200,
+    "Korg nanoKONTROL2": _NANOKONTROL2,
     "XDJ-XZ": _XDJ_XZ,
     "DDJ-XP2": _DDJ_XP2,
     "Behringer CMD LC-1": _CMD_LC_1,
