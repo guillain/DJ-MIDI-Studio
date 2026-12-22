@@ -82,8 +82,8 @@ value from 0 to 16383 (8192 is the centre).
 | Check | What it settles | Issue |
 | --- | --- | --- |
 | DDJ-XP2: 1/2X and 2X notes | Notes 18 / 19 while Serato runs (rekordbox, this profile); 16 / 17 with no DJ software (official PDF) | #356 |
-| CMD Micro jogs | What the jogs send, so they can turn on screen | #356 |
-| CMD Studio 4a: jogs and pitch faders | Whether the pitch bend Traktor binds per deck comes from the jog or the pitch fader | #356 |
+| CMD Micro jogs | Confirms the jogs (CC 17 / 33, from your Traktor export and Mixxx's mapping) turn on screen | #356 |
+| CMD Studio 4a: jogs and pitch faders | Confirms the jogs (CC 26 / 58) turn on screen and the pitch bend comes from the pitch faders, as your Traktor export and Mixxx's mapping say | #356 |
 | Atelier: probe the LEDs | Real LED addresses, via [the Atelier](atelier.md)'s LED probe | #413 |
 | Pioneer pad colours | Which value shows which colour | #413 |
 | No freeze during a live session | The freeze fix, and which port sends MIDI bursts | #356 |

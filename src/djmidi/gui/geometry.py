@@ -1161,6 +1161,9 @@ CONTROL_GEOMETRY: dict[str, dict[str, ControlGeometry]] = {
         # SYNC", "LOAD B"), so live hits resolve on both decks without any
         # _RIGHT_GRID_DECKS entry. Colors follow the hardware LEDs: green
         # PLAY, blue CUE, amber for the rest; the browse arrows are neutral.
+        # Jog wheels (issue #442): the outer ring's bounds on the same render.
+        "Jog wheel": ControlGeometry(0.0975, 0.0920, 0.1635, 0.6050, "circle", "#586b82"),
+        "Jog wheel (R)": ControlGeometry(0.7400, 0.0920, 0.1640, 0.6050, "circle", "#586b82"),
         "Deck A 1": ControlGeometry(0.2820, 0.0756, 0.0440, 0.1021, "rect", "#e0954a"),
         "Deck A 2": ControlGeometry(0.2820, 0.2647, 0.0470, 0.1021, "rect", "#e0954a"),
         "Deck A SYNC": ControlGeometry(0.2820, 0.4579, 0.0440, 0.1780, "rect", "#e0954a"),
@@ -1285,6 +1288,9 @@ CONTROL_GEOMETRY: dict[str, dict[str, ControlGeometry]] = {
         "LOOP ON/OFF (A/C)": ControlGeometry(0.3250, 0.1870, 0.0380, 0.0520, "rect", "#e0954a"),
         "SCRATCH (A/C)": ControlGeometry(0.1160, 0.2390, 0.0280, 0.0420, "circle", "#e0954a"),
         "LOCK (A/C)": ControlGeometry(0.0490, 0.4230, 0.0330, 0.0280, "rect", "#e0954a"),
+        # Jog wheels (issue #442): the outer ring's bounds on the same render.
+        "Jog wheel": ControlGeometry(0.1000, 0.2450, 0.3110, 0.4930, "circle", "#586b82"),
+        "Jog wheel (R)": ControlGeometry(0.5875, 0.2450, 0.3125, 0.4930, "circle", "#586b82"),
         "PITCH BEND - (A/C)": ControlGeometry(0.0290, 0.8850, 0.0330, 0.0280, "rect", "#e0954a"),
         "PITCH BEND + (A/C)": ControlGeometry(0.0700, 0.8850, 0.0320, 0.0280, "rect", "#e0954a"),
         "CUE (A/C)": ControlGeometry(0.1570, 0.8680, 0.0460, 0.0600, "rect", "#e0708f"),
