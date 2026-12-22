@@ -225,6 +225,12 @@ from launch** in Preferences: recording starts when the app opens, or as
 soon as a controller is plugged in. Stopping it by hand keeps it stopped
 until the next launch. `djmidi --record-live-set` does the same once.
 
+A recording also opens the **virtual monitor** port (Preferences → **Also
+record what my DJ software sends**, on by default), so what Serato sends to
+your controllers is recorded too (`dir` = `out`). Add that port once as an
+extra MIDI output in Serato's MIDI setup; without it nothing goes out to
+record, and the manifest says `software_output_monitor: false`.
+
 ## Record your machines' power-on
 
 **Tests → Machines Power-On…** starts the live set recording (if it isn't

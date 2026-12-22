@@ -139,6 +139,10 @@ Implemented contract, runtime, test, and documentation work:
 
 ### Recent evolution chapters
 
+- [x] **Output monitor with the recording** (`feat/record-software-output`) — the 2026-12-20 live recorded no outgoing
+  message (`software_output_monitor: false`: the virtual port was a manual Live Monitor checkbox). Recording now opens it
+  (`PluginPreferences.record_software_output`, default on; a failure never blocks the recording). Serato still needs the
+  port added once as an extra MIDI output.
 - [x] **Lights not found vs no light** (`feat/lights-unfound`) — on the XDJ-XZ light check (2026-12-21) buttons that
   do have a light but did not answer any tried value were saved with the same "No light at all" as buttons without
   one, and 24 asked controls had no record at all. `LedRecord.unfound` (button **It has a light, not found**) keeps
