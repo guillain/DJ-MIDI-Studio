@@ -50,6 +50,12 @@ _TEXTS = {
         "StartupCheck",
         "Never checked on your unit: a guided check confirms every button in a few minutes.",
     ),
+    "never_checked_community": QT_TRANSLATE_NOOP(
+        "StartupCheck",
+        "Nobody on the project has this controller: its profile comes from the maker's documents or another "
+        "DJ program's mapping. Check every button in a few minutes, then send the report to the project at "
+        "the end: it makes the profile right for every DJ who plays this controller.",
+    ),
     "leds": QT_TRANSLATE_NOOP(
         "StartupCheck",
         "Its lights were never probed: the app is guessing which note lights what.",
@@ -92,6 +98,13 @@ _TEXTS = {
 }
 
 
+# Controllers checked on the maintainer's own units; every other profile waits on its DJs to confirm it
+# (issues #11 / #12), so its check asks them to send the report.
+CHECKED_BY_THE_PROJECT = frozenset(
+    {"XDJ-XZ", "DDJ-XP2", "Behringer CMD LC-1", "Behringer CMD Micro", "Behringer CMD Studio 4a", "Korg nanoPAD2"}
+)
+
+
 @dataclass(frozen=True)
 class StartupItem:
     id: str
@@ -101,9 +114,10 @@ class StartupItem:
     action: str | None = None
     controller: str | None = None
     params: tuple[tuple[str, str], ...] = ()
+    wording: str = ""  # another text for the same step (`text_key` stays the step: journeys read it)
 
     def text(self, translate: Translate = untranslated) -> str:
-        return translate(_TEXTS[self.text_key]).format(**dict(self.params))
+        return translate(_TEXTS[self.wording or self.text_key]).format(**dict(self.params))
 
 
 @dataclass
@@ -244,6 +258,7 @@ def check_startup(
                     "never_checked",
                     CHECK,
                     controller,
+                    wording="" if controller in CHECKED_BY_THE_PROJECT else "never_checked_community",
                 )
             )
         if not has_leds(controller):

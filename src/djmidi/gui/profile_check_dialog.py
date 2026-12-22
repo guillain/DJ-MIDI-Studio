@@ -91,6 +91,7 @@ from djmidi.gui.window_size import (
     usable_minimum,
 )
 from djmidi.midi_io import send_midi_message
+from djmidi.startup_check import CHECKED_BY_THE_PROJECT
 from djmidi.update_check import current_version
 
 _translate = translator("ProfileCheck")
@@ -638,6 +639,14 @@ class ProfileCheckDialog(QDialog):
                 self.prompt.setText(self.tr("Done! A few answers differ from the profile: see the list and the Audit tab."))
             else:
                 self.prompt.setText(self.tr("Done, everything matches. Bravo!"))
+            if self.controller not in CHECKED_BY_THE_PROJECT:
+                # nobody on the project has this unit: this report is what makes its profile right
+                self.prompt.setText(
+                    self.prompt.text()
+                    + " "
+                    + self.tr("Nobody on the project has this controller: click Submit to the project… to send this report.")
+                )
+                self.submit_button.setDefault(True)
 
     # --- lights -------------------------------------------------------------------
 
