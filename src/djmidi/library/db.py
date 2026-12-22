@@ -16,6 +16,33 @@ CREATE TABLE IF NOT EXISTS roots (
     path TEXT NOT NULL UNIQUE
 );
 
+-- The sample library (short sounds for pads), kept apart from the tracks.
+CREATE TABLE IF NOT EXISTS sample_roots (
+    id INTEGER PRIMARY KEY,
+    path TEXT NOT NULL UNIQUE
+);
+
+CREATE TABLE IF NOT EXISTS samples (
+    id INTEGER PRIMARY KEY,
+    root_id INTEGER NOT NULL REFERENCES sample_roots(id) ON DELETE CASCADE,
+    path TEXT NOT NULL UNIQUE,
+    size INTEGER NOT NULL,
+    mtime REAL NOT NULL,
+    missing INTEGER NOT NULL DEFAULT 0,
+    kind TEXT NOT NULL DEFAULT 'other',
+    shape TEXT NOT NULL DEFAULT 'one-shot',
+    bpm REAL, key TEXT, duration REAL,
+    pack TEXT NOT NULL DEFAULT '',
+    tags TEXT NOT NULL DEFAULT '',
+    favourite INTEGER NOT NULL DEFAULT 0,
+    mode TEXT NOT NULL DEFAULT '',
+    volume INTEGER NOT NULL DEFAULT 100,
+    start_s REAL NOT NULL DEFAULT 0,
+    end_s REAL,
+    loop_beats INTEGER,
+    locked INTEGER NOT NULL DEFAULT 0
+);
+
 CREATE TABLE IF NOT EXISTS tracks (
     id INTEGER PRIMARY KEY,
     root_id INTEGER NOT NULL REFERENCES roots(id),
@@ -245,6 +272,11 @@ class LibraryDB:
         existing = {row[1] for row in self._conn.execute("PRAGMA table_info(track_metadata)")}
         if "duration" not in existing:
             self._conn.execute("ALTER TABLE track_metadata ADD COLUMN duration REAL")
+
+    @property
+    def connection(self) -> sqlite3.Connection:
+        """For the modules that keep their own tables in this database (the sample library)."""
+        return self._conn
 
     def close(self) -> None:
         self._conn.close()

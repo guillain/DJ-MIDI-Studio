@@ -328,6 +328,7 @@ def main() -> int:
         _capture_surface_from_live(app, window)
         window.statusBar().clearMessage()
         _capture_music_library(app, window)
+        _capture_samples(app, window)
         _capture_traktor_mapping(app, window)
         _capture_preferences_sync(app)
         _capture_stage_mode(app, window)
@@ -536,6 +537,41 @@ def _demo_dir(name: str) -> Iterator[Path]:
         yield base / "Music"
     finally:
         shutil.rmtree(base, ignore_errors=True)
+
+
+def _capture_samples(app: QApplication, window: MainWindow) -> None:
+    """Samples page of the Music tab: a few throwaway samples, not the DJ's own files."""
+    import wave
+
+    with _demo_dir("djmidi-docs-samples") as base:
+        root = base / "Samples"
+        for rel, seconds in (
+            ("Dub Pack/Kicks/Kick Heavy 01.wav", 0.4),
+            ("Dub Pack/Kicks/Kick Soft.wav", 0.3),
+            ("Dub Pack/Snares/Snare Rim.wav", 0.3),
+            ("Dub Pack/Siren Rise.wav", 3.0),
+            ("Dub Pack/Air Horn.wav", 1.2),
+            ("Tek Pack/Bass Loop 140 bpm Cm.wav", 3.43),
+            ("Tek Pack/Drum Loop 140 bpm.wav", 3.43),
+            ("Tek Pack/Vocal Stab.wav", 0.7),
+            ("Tek Pack/Hat Open.wav", 0.5),
+        ):
+            path = root / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            with wave.open(str(path), "wb") as out:
+                out.setnchannels(1)
+                out.setsampwidth(2)
+                out.setframerate(8000)
+                out.writeframes(b"\x00\x00" * int(8000 * seconds))
+        view = window.samples_view
+        window.left_tabs.setCurrentIndex(window._tab_indexes["samples"])
+        app.processEvents()
+        view.add_folder(str(root))
+        view.finish_scan()
+        view.search.setText("")
+        view.table.selectRow(2)
+        app.processEvents()
+        _save(window, "samples.png")
 
 
 def _capture_music_library(app: QApplication, window: MainWindow) -> None:

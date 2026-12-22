@@ -61,6 +61,7 @@ SOURCES=(
   src/djmidi/gui/whats_new_dialog.py
   src/djmidi/deck_copy.py
   src/djmidi/gui/music_library_view.py
+  src/djmidi/gui/samples_view.py
   src/djmidi/gui/library_stats_dialog.py
   src/djmidi/gui/rename_files_dialog.py
   src/djmidi/gui/organize_files_dialog.py
@@ -75,6 +76,7 @@ SOURCES=(
   src/djmidi/library/dj_playlists.py
   src/djmidi/library/keep_copy.py
   src/djmidi/library/rename.py
+  src/djmidi/library/samples.py
   src/djmidi/gui/duplicates_dialog.py
   src/djmidi/gui/trash_confirm_dialog.py
   src/djmidi/gui/merge_copies_dialog.py

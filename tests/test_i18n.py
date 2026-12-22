@@ -176,7 +176,8 @@ def test_main_window_is_english_without_a_translator():
     try:
         titles = [action.text() for action in window.menuBar().actions()]
         assert "&File" in titles
-        assert window.left_tabs.tabText(window._tab_indexes["library"]) == "Music"
+        top = window.left_tabs.top
+        assert "Music" in [top.tabText(i) for i in range(top.count())]
     finally:
         window.close()
         window.deleteLater()
