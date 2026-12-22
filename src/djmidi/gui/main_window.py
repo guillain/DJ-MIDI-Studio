@@ -86,7 +86,7 @@ from djmidi.controller_sync import (
     scene_names,
     summarize_results,
 )
-from djmidi.file_locations import software_mapping_dirs
+from djmidi.file_locations import has_bindings, software_mapping_dirs
 from djmidi.first_run import FirstRunChoices
 from djmidi.gui import jog as jog_mod  # noqa: F401
 from djmidi.gui import layout as layout_mod
@@ -1813,10 +1813,11 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         if self._layout_settings() is None:
             return {}
         files: dict[str, list[Path]] = {}
-        for software_id, pattern in (("serato", "*.xml"), ("traktor", "*.tsi")):
+        for software_id, pattern in (("serato", "*.xml"), ("traktor", "*.tsi"), ("rekordbox", "*.midi.csv")):
             folders = software_mapping_dirs(software_id)
             if folders and folders[0].is_dir():
-                files[software_id] = sorted(folders[0].glob(pattern))
+                found = sorted(folders[0].glob(pattern))
+                files[software_id] = [path for path in found if has_bindings(path)] if software_id == "rekordbox" else found
         return files
 
     def _find_dj_software(self) -> list:

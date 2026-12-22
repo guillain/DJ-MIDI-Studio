@@ -50,7 +50,19 @@ def software_mapping_dirs(software_id: str | None, home: Path | None = None) -> 
         native = home / "Documents" / "Native Instruments"
         versions = sorted(native.glob("Traktor*"), key=_version_key, reverse=True) if native.is_dir() else []
         return [*versions, native]
+    if software_id == "rekordbox":
+        # rekordbox 6 and 7 save the DJ's MIDI LEARN edits there, one "<MIDI port>.midi.csv" per port
+        # (seen on a real rekordbox 7 install); a port never edited has a file with only its "@file" line.
+        return [home / "Library" / "Application Support" / "Pioneer" / "rekordbox6" / "MidiMappings"]
     return []
+
+
+def has_bindings(mapping: Path) -> bool:
+    """False for a rekordbox file holding only its "@file" line (a port never mapped) or one that can't be read."""
+    try:
+        return any(line.strip() for line in mapping.read_text(encoding="utf-8-sig").splitlines()[1:])
+    except (OSError, UnicodeDecodeError):
+        return False
 
 
 def mapping_start_dir(
@@ -67,6 +79,7 @@ def mapping_start_dir(
     candidates = software_mapping_dirs(software_id, home) or [
         *software_mapping_dirs("serato", home),
         *software_mapping_dirs("traktor", home),
+        *software_mapping_dirs("rekordbox", home),
     ]
     return next((candidate for candidate in candidates if candidate.is_dir()), home)
 
@@ -75,6 +88,7 @@ __all__ = [
     "RECENT_LIMIT",
     "backup_path",
     "existing_recents",
+    "has_bindings",
     "mapping_start_dir",
     "push_recent",
     "software_mapping_dirs",

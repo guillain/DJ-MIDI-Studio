@@ -607,7 +607,7 @@ class IntroductionView(QWidget):
                 self.tr("No DJ software found. The app works with Serato DJ, Traktor, rekordbox and Mixxx.")
             )
 
-    _SOFTWARE_NAMES: ClassVar[dict[str, str]] = {"serato": "Serato", "traktor": "Traktor"}
+    _SOFTWARE_NAMES: ClassVar[dict[str, str]] = {"serato": "Serato", "traktor": "Traktor", "rekordbox": "rekordbox"}
 
     def set_mapping_suggestions(self, suggestions: list) -> None:
         """(controller, software id, path): one button each to open the DJ's

@@ -435,7 +435,12 @@ def serato_files_for(controller: str, files: Sequence[Path]) -> list[Path]:
     ddj-xp2 - 4 decks.xml" for the DDJ-XP2): Serato keeps one file per
     device, and another device's file reuses the same channels and notes."""
     wanted = _squash(controller)
-    return [path for path in files if wanted and wanted in _squash(path.stem)]
+    return [path for path in files if (wanted and wanted in _squash(path.stem)) or _port_file_of(controller, path)]
+
+
+def _port_file_of(controller: str, path: Path) -> bool:
+    """rekordbox names a DJ's mapping after the MIDI port: "CMD LC-1.midi.csv" is the Behringer CMD LC-1's."""
+    return path.name.endswith(".midi.csv") and controller_of_port(path.name.removesuffix(".midi.csv")) == controller
 
 
 def _trigger_conflicts(macros: list, serato_files: Sequence[Path]) -> list[StartupItem]:
