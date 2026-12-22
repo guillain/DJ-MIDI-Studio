@@ -113,8 +113,15 @@ installable controller profiles under `controllers/library/rekordbox/`
 
 ## What's still needed before writing
 
-- A **user-customized** CSV (exported from rekordbox's MIDI settings) to see
-  how a user's own edits are saved next to these defaults.
+- ~~Where a user's own edits are saved~~ **Found 2026-12-22** on a real
+  rekordbox 7 install (macOS): `~/Library/Application Support/Pioneer/rekordbox6/MidiMappings/`
+  holds one `<MIDI port name>.midi.csv` per port rekordbox has seen (`XDJ-XZ (1)`,
+  `CMD LC-1`, `IAC Driver Bus 1`...), in the same CSV format. A port never
+  mapped holds only its `@file,1,<port>` line; a port learned in MIDI LEARN
+  without a function gets `NoFunction` rows (types `Button`, `DdjSxPad`, with
+  `Min=…;Max=…;` options). The app reads these (open dialogs, Dashboard
+  suggestion); it still never writes them. Still unknown: whether rekordbox
+  rereads a file changed while it is closed, and the Windows location.
 - How rekordbox treats the per-deck `output` columns and `Option` values
   when a binding moves — only matters for writing, not for reading.
 
