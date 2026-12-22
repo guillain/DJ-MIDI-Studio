@@ -4071,6 +4071,14 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>Was ein mit &lt;b&gt;Live-Set aufnehmen&lt;/b&gt; aufgenommenes Set über Ihre Spielweise verrät. Nur lesend.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Titel&lt;/b&gt;: die gespielten Titel, mit den Tastendrücken während jedes Titels (nachträglich aus dem Verlauf der DJ-Software, wenn das Set keine Titelliste hat).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Tasten&lt;/b&gt;: jeder Druck pro physischem Bedienelement, die meistgenutzten zuerst.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Jogs, Regler und Fader&lt;/b&gt;: die bewegten kontinuierlichen Bedienelemente, nach Anzahl der Nachrichten.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Abfolgen&lt;/b&gt;: zwei verschiedene Tasten innerhalb von 1,5 s gedrückt, und wie oft: Kandidaten für ein Makro.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Aktivität&lt;/b&gt;: Tastendrücke pro 10 Minuten.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Geräte&lt;/b&gt;: jeder MIDI-Eingang in der Reihenfolge seines Erscheinens: wann er angeschlossen wurde, wann er gestartet war, seine erste Nachricht, seine SysEx und wann er getrennt wurde. &lt;b&gt;USB&lt;/b&gt;: wann macOS sein USB-Gerät gesehen hat (Mac: die Aufnahme behält das USB-Protokoll des Systems; dieser Tab listet jedes ankommende oder gehende Gerät). Eine ⚠-Zeile über den Tabs sagt, wann ein Gerät während des Sets verschwunden ist, mit dem Grund, den macOS angab (Kabel, Hub…).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Clocks&lt;/b&gt;: jede gehörte MIDI-Clock und ihr Tempo; eine ⚠-Zeile nennt ein Gerät, das nicht im Tempo der anderen läuft (auch nicht im doppelten oder halben).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Als Datensatz speichern&lt;/b&gt;: kopiert die Aufnahme, Ihre Sync-Szenen und diese Analyse, ausgeschrieben, in einen Ordner von Datasets in Ihrem Arbeitsbereich. Die Aufnahme selbst bleibt unverändert.&lt;/li&gt;&lt;/ul&gt;Ein Bedienelement, das kein Profil kennt, behält seine Noten- oder CC-Nummer und seinen Kanal.</translation>
     </message>
     <message>
+        <source>My sets</source>
+        <translation>Meine Sets</translation>
+    </message>
+    <message>
+        <source>Every live set you recorded, in one list.&lt;ul&gt;&lt;li&gt;Search a title, a tag, a note or a controller, or pick a tag: the list narrows as you type.&lt;/li&gt;&lt;li&gt;A recording under 10 minutes is taken for a test and hidden; tick &lt;b&gt;Show the short test recordings too&lt;/b&gt; to see it, or tick &lt;b&gt;This is a real set, not a test&lt;/b&gt; on it.&lt;/li&gt;&lt;li&gt;Give a set a title, tags and a note, then &lt;b&gt;Save notes&lt;/b&gt;. They are kept in Datasets, beside your datasets; the recordings themselves are never changed.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Analyse this set&lt;/b&gt; opens its analysis, where &lt;b&gt;Save as a dataset&lt;/b&gt; copies it with its scenes into Datasets. A ✓ in the last column says that was done.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Alle aufgenommenen Live-Sets in einer Liste.&lt;ul&gt;&lt;li&gt;Suchen Sie einen Titel, einen Tag, eine Notiz oder einen Controller, oder wählen Sie einen Tag: die Liste wird beim Tippen enger.&lt;/li&gt;&lt;li&gt;Eine Aufnahme unter 10 Minuten gilt als Test und wird ausgeblendet; haken Sie &lt;b&gt;Auch die kurzen Testaufnahmen zeigen&lt;/b&gt; an, um sie zu sehen, oder haken Sie bei ihr &lt;b&gt;Das ist ein echtes Set, kein Test&lt;/b&gt; an.&lt;/li&gt;&lt;li&gt;Geben Sie einem Set Titel, Tags und eine Notiz und wählen Sie dann &lt;b&gt;Notizen speichern&lt;/b&gt;. Sie werden in Datasets neben Ihren Datasets gespeichert; die Aufnahmen selbst werden nie verändert.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Dieses Set analysieren&lt;/b&gt; öffnet seine Analyse, in der &lt;b&gt;Als Datensatz speichern&lt;/b&gt; es mit seinen Szenen nach Datasets kopiert. Ein ✓ in der letzten Spalte zeigt, dass das geschehen ist.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
         <source>Designer</source>
         <translation>Designer</translation>
     </message>
@@ -6830,6 +6838,14 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     <message>
         <source>Open another Controller Emulator window -- several may be open at once, each bound to its own controller</source>
         <translation>Ein weiteres Fenster Controller-Emulator öffnen -- mehrere können gleichzeitig offen sein, jedes an seinen eigenen Controller gebunden</translation>
+    </message>
+    <message>
+        <source>My &amp;Sets...</source>
+        <translation>Meine &amp;Sets...</translation>
+    </message>
+    <message>
+        <source>Every set you recorded: find one, give it a title and tags, open its analysis.</source>
+        <translation>Alle aufgenommenen Sets: eines finden, ihm Titel und Tags geben, seine Analyse öffnen.</translation>
     </message>
     <message>
         <source>Let the DDJ-XP2 follow the XDJ-XZ</source>
@@ -13836,6 +13852,141 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Dataset saved in {folder}</source>
         <translation>Datensatz gespeichert in {folder}</translation>
+    </message>
+</context>
+<context>
+    <name>SetCatalogueDialog</name>
+    <message>
+        <source>My sets</source>
+        <translation>Meine Sets</translation>
+    </message>
+    <message>
+        <source>Search a title, a tag, a note, a controller…</source>
+        <translation>Titel, Tag, Notiz oder Controller suchen…</translation>
+    </message>
+    <message>
+        <source>Show only the sets with this tag.</source>
+        <translation>Nur die Sets mit diesem Tag zeigen.</translation>
+    </message>
+    <message>
+        <source>Show the short test recordings too</source>
+        <translation>Auch die kurzen Testaufnahmen zeigen</translation>
+    </message>
+    <message>
+        <source>A recording under 10 minutes is taken for a test and hidden, unless you called it a set.</source>
+        <translation>Eine Aufnahme unter 10 Minuten gilt als Test und wird ausgeblendet, außer Sie haben sie als Set bezeichnet.</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation>Datum</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>Titel</translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation>Dauer</translation>
+    </message>
+    <message>
+        <source>Tracks</source>
+        <translation>Titel</translation>
+    </message>
+    <message>
+        <source>Plugged in</source>
+        <translation>Angeschlossen</translation>
+    </message>
+    <message>
+        <source>Tags</source>
+        <translation>Tags</translation>
+    </message>
+    <message>
+        <source>Dataset</source>
+        <translation>Dataset</translation>
+    </message>
+    <message>
+        <source>No set to show</source>
+        <translation>Kein Set zum Anzeigen</translation>
+    </message>
+    <message>
+        <source>Tests → Record a Live Set (or Preferences → Record every live set from launch) keeps every set here, ready to analyse.</source>
+        <translation>Tests → Record a Live Set (oder Einstellungen → Jedes Live-Set ab dem Start aufnehmen) legt jedes Set hier ab, bereit zur Analyse.</translation>
+    </message>
+    <message>
+        <source>The selected set</source>
+        <translation>Das ausgewählte Set</translation>
+    </message>
+    <message>
+        <source>A title, for instance “Dub night at Léa&apos;s”</source>
+        <translation>Ein Titel, zum Beispiel „Dub-Abend bei Léa“</translation>
+    </message>
+    <message>
+        <source>Tags, separated by commas: dub, tek, home…</source>
+        <translation>Tags, durch Kommas getrennt: Dub, Tek, Zuhause…</translation>
+    </message>
+    <message>
+        <source>What you want to remember about this set</source>
+        <translation>Was Sie sich zu diesem Set merken möchten</translation>
+    </message>
+    <message>
+        <source>This is a real set, not a test</source>
+        <translation>Das ist ein echtes Set, kein Test</translation>
+    </message>
+    <message>
+        <source>Save notes</source>
+        <translation>Notizen speichern</translation>
+    </message>
+    <message>
+        <source>Analyse this set</source>
+        <translation>Dieses Set analysieren</translation>
+    </message>
+    <message>
+        <source>Open the folder</source>
+        <translation>Ordner öffnen</translation>
+    </message>
+    <message>
+        <source>All tags</source>
+        <translation>Alle Tags</translation>
+    </message>
+    <message>
+        <source>{sets} set(s) · {hours} h played · {tracks} track(s)</source>
+        <translation>{sets} Set(s) · {hours} Std. gespielt · {tracks} Titel</translation>
+    </message>
+    <message>
+        <source>{count} short recording(s) hidden</source>
+        <translation>{count} kurze Aufnahme(n) ausgeblendet</translation>
+    </message>
+    <message>
+        <source>Select a set to see it, write about it and analyse it.</source>
+        <translation>Wählen Sie ein Set, um es zu sehen, Notizen dazu zu schreiben und es zu analysieren.</translation>
+    </message>
+    <message>
+        <source>{size} MB</source>
+        <translation>{size} MB</translation>
+    </message>
+    <message>
+        <source>{count} MIDI event(s)</source>
+        <translation>{count} MIDI-Ereignis(se)</translation>
+    </message>
+    <message>
+        <source>scene {scene}</source>
+        <translation>Szene {scene}</translation>
+    </message>
+    <message>
+        <source>app {version}</source>
+        <translation>App {version}</translation>
+    </message>
+    <message>
+        <source>what the DJ software sent was recorded</source>
+        <translation>was die DJ-Software gesendet hat, wurde aufgenommen</translation>
+    </message>
+    <message>
+        <source>what the DJ software sent was not recorded</source>
+        <translation>was die DJ-Software gesendet hat, wurde nicht aufgenommen</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t save the notes: {error}</source>
+        <translation>Die Notizen konnten nicht gespeichert werden: {error}</translation>
     </message>
 </context>
 <context>
