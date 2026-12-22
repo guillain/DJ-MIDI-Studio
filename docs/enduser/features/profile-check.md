@@ -190,6 +190,11 @@ into the issue. **`Copy report`** and **`Save report…`** (Markdown, in the
 controller, the app version, the input and the DJ software running — no
 mapping or personal file is included.
 
+Nobody on the project owns most controllers: their profiles come from the
+maker's documents or another DJ program's mapping. For those, the end of the
+check says so and makes **`Submit to the project…`** the default button: your
+report is what confirms the profile for every DJ who plays that controller.
+
 ## Related
 
 - [Supported controllers](../controller-profiles.md): which profiles are verified.
