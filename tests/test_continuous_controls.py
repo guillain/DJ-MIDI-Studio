@@ -267,3 +267,31 @@ def test_the_inpulse_500_deck_1_vol_fine_half_as_mixxx_binds_it():
     # The sheet prints deck 1 vol's LSB as CC 0 again; Mixxx binds deckA.volume.inputLSB to 0xB1 0x20.
     assert continuous_controls.continuous_name("Hercules DJControl Inpulse 500", 2, 32) == ("MIXER", "VOL · Deck 1 (fine)")
     assert continuous_controls.continuous_name("Hercules DJControl Inpulse 500", 3, 32) == ("MIXER", "VOL · Deck 2 (fine)")
+
+
+def test_the_nanokontrol2_comes_from_mixxx_and_sits_on_korg_official_photo(tmp_path):
+    from djmidi import catalog
+    from djmidi.atelier.surface_from_catalog import catalog_controls
+    from djmidi.catalog.library import (
+        LIBRARY_DIR,
+        install_library_profile,
+        list_library_profiles,
+    )
+    from djmidi.gui.controller_image_view import _resolve_image_path
+    from djmidi.gui.surface_designer import photo_box
+
+    name = "Korg nanoKONTROL2"
+    for profile in list_library_profiles(LIBRARY_DIR):
+        if profile.name == name:
+            install_library_profile(profile, tmp_path)
+    # Mixxx's Korg nanoKONTROL 2.midi.xml: faders CC 0-7, knobs CC 16-23, S/M/R rows CC 32/48/64 +, PLAY CC 41.
+    assert continuous_controls.continuous_name(name, 1, 0) == ("STRIP", "Fader 1")
+    assert continuous_controls.continuous_name(name, 1, 23) == ("STRIP", "Knob 8")
+    buttons = {(entry.name, entry.data1) for entry in catalog.get_definition(name).static_entries}
+    assert {("S 1", "32"), ("M 8", "55"), ("R 1", "64"), ("PLAY", "41"), ("MARKER SET", "60")} <= buttons
+    assert len(buttons) == 35
+    assert _resolve_image_path(catalog.get_definition(name).reference_image).exists()
+    box = photo_box(name)
+    features = catalog_controls(name) + extra_controls(name)
+    assert len(features) == 51
+    assert all(box(found) is not None for found in features)
