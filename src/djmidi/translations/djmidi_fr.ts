@@ -11899,6 +11899,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Redemander les commandes répondues Rien ne s&apos;est allumé, pour chercher leur lumière</translation>
     </message>
     <message>
+        <source>Only the lights without an answer</source>
+        <translation>Seulement les lumières sans réponse</translation>
+    </message>
+    <message>
+        <source>Skip the lights already found or marked as none: ask only the ones never answered, and the ones left as not found</source>
+        <translation>Passe les lumières déjà trouvées ou marquées sans lumière : ne demande que celles jamais traitées et celles laissées « non trouvées »</translation>
+    </message>
+    <message>
         <source>Light the whole category at once, each light on another value, and name the colours you see</source>
         <translation>Allumer toute la catégorie d&apos;un coup, chaque lumière sur une autre valeur, et nommer les couleurs vues</translation>
     </message>
@@ -11933,6 +11941,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Stop trying other values: this control has no light</source>
         <translation>Arrêter d&apos;essayer d&apos;autres valeurs : cette commande n&apos;a pas de lumière</translation>
+    </message>
+    <message>
+        <source>It has a light, not found</source>
+        <translation>Il a une lumière, introuvable</translation>
+    </message>
+    <message>
+        <source>This control has a light but none of the values lit it: keep it to look for again later</source>
+        <translation>Ce contrôle a une lumière mais aucune valeur ne l&apos;a allumée : le garder pour la rechercher plus tard</translation>
     </message>
     <message>
         <source>Control</source>
@@ -12041,6 +12057,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Many lights stay dark on 127 and answer 0 or 1. {count} more values to try, one click each.</source>
         <translation>Beaucoup de lumières restent éteintes sur 127 et répondent à 0 ou 1. Encore {count} valeurs à essayer, un clic chacune.</translation>
+    </message>
+    <message>
+        <source>Saved: {name} has a light that wasn&apos;t found. It will be asked again.</source>
+        <translation>Enregistré : {name} a une lumière introuvable. Elle sera redemandée.</translation>
     </message>
     <message>
         <source>Watch the controller: each framed control should light in turn.</source>
