@@ -147,6 +147,7 @@ from djmidi.library import (
     set_prep,
     smart_playlist,
     stats,
+    virtualdj_library,
     waveform,
     workspace,
 )
@@ -1311,7 +1312,14 @@ class MusicLibraryView(QWidget):
         # the reason as tooltip when librosa isn't installed.
         self.analyse_button = QPushButton(self.tr(_ANALYSE_LABEL))
         self.analyse_button.clicked.connect(self._on_analyse_clicked)
-        if analysis_available():
+        if not analysis_available() and virtualdj_library.default_database() is not None:
+            self.analyse_button.setToolTip(
+                self.tr(
+                    "Take the BPM and keys VirtualDJ already found for tracks whose tags lack them. Shown "
+                    "as amber suggestions only; nothing is written until you apply them."
+                )
+            )
+        elif analysis_available():
             self.analyse_button.setToolTip(
                 self.tr(
                     "Estimate BPM and key from the audio for tracks whose tags lack them. Results are "
@@ -2673,17 +2681,38 @@ class MusicLibraryView(QWidget):
         slice. `analyser` replaces the librosa one (tests)."""
         if self.is_busy():
             return
+        from_virtualdj = self._take_virtualdj_analysis()
+        done_by_virtualdj = self.tr(
+            "VirtualDJ had already analysed {count} track(s): its BPM and keys are shown in amber. "
+            "Select tracks and use Apply analysis suggestions… to write them."
+        ).format(count=from_virtualdj)
         if analyser is None and not analysis_available():
-            self.status_label.setText(self.tr(_ANALYSIS_UNAVAILABLE))
+            self.status_label.setText(done_by_virtualdj if from_virtualdj else self.tr(_ANALYSIS_UNAVAILABLE))
+            if from_virtualdj:
+                self._reload_rows()
             return
         pending = len(self.db.tracks_needing_analysis())
         if not pending:
-            self.status_label.setText(self.tr("Every track has a BPM and a key tag (or was analysed already)."))
+            if from_virtualdj:
+                self.status_label.setText(done_by_virtualdj)
+                self._reload_rows()
+            else:
+                self.status_label.setText(self.tr("Every track has a BPM and a key tag (or was analysed already)."))
             return
         self._analysing = True
         self._start_job(self._analysis_job(pending, analyser))
         self.analyse_button.setText(self.tr(_STOP_ANALYSIS_LABEL))
         self.analyse_button.setEnabled(True)
+
+    def _take_virtualdj_analysis(self) -> int:
+        """VirtualDJ's own BPM/key analysis (its database, read-only) as
+        suggestions for the tracks missing them, before any audio is decoded:
+        instant, and from the whole track. Returns how many tracks it filled."""
+        database = virtualdj_library.default_database()
+        if database is None:
+            return 0
+        filled, _left = workspace.record_dj_software_analysis(self.db, virtualdj_library.read_analysis(database))
+        return filled
 
     def stop_analysis(self) -> None:
         """Stop after the current track; estimates found so far are kept."""
@@ -2759,7 +2788,7 @@ class MusicLibraryView(QWidget):
         self.duplicates_button.setEnabled(True)
         self.health_button.setEnabled(True)
         self.analyse_button.setText(self.tr(_ANALYSE_LABEL))
-        self.analyse_button.setEnabled(analysis_available())
+        self.analyse_button.setEnabled(analysis_available() or virtualdj_library.default_database() is not None)
         self.progress_bar.setVisible(False)
 
     def _run_job_slice(self) -> None:
