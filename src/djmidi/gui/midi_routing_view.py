@@ -224,6 +224,9 @@ class MidiRoutingView(QWidget):
         self._routes_table.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
         self._routes_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self._routes_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        self._routes_table.setMinimumWidth(340)  # wide enough for every title: the dock grows rather than cut one
+        for column in (2, 3):  # State / Transform: as wide as their title, the ports share the rest
+            self._routes_table.horizontalHeader().setSectionResizeMode(column, QHeaderView.ResizeMode.ResizeToContents)
         # in a narrow dock a heading is cut on its right ("Destinat…"), not on both sides
         self._routes_table.horizontalHeader().setDefaultAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         self._routes_table.itemSelectionChanged.connect(self._on_route_selection_changed)
@@ -395,6 +398,9 @@ class MidiRoutingView(QWidget):
         self._clock_table.setSelectionMode(QTableWidget.SelectionMode.SingleSelection)
         self._clock_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         self._clock_table.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        self._clock_table.setMinimumWidth(240)  # wide enough for every title: the dock grows rather than cut one
+        for column in (2,):  # State / Transform: as wide as their title, the ports share the rest
+            self._clock_table.horizontalHeader().setSectionResizeMode(column, QHeaderView.ResizeMode.ResizeToContents)
         # in a narrow dock a heading is cut on its right ("Destinat…"), not on both sides
         self._clock_table.horizontalHeader().setDefaultAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         clock_layout.addWidget(self._clock_table)
