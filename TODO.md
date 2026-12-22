@@ -2143,6 +2143,11 @@ The three unchecked ones below are **`help wanted`** since 2026-10-29 (#12): no 
   path (see `catalog/__init__.py`'s documented no-docs route, originally
   built for exactly this "no official docs exist" scenario, e.g. the
   Behringer CMD-LC1).
+  **Checked 2026-12-22**: the Mixxx project maps it only as a **HID** device
+  (`Traktor Kontrol S2 MK3.hid.xml`), like the S2 MK1/MK2, S3, S4 MK2/MK3 and
+  Z1; only the X1 has a MIDI mapping. A Live Monitor capture would see
+  nothing unless the unit is switched to its MIDI mode (NI Controller
+  Editor), so the profile needs HID support or a capture in that mode.
 - [ ] **RANE FOUR** — four-channel Serato controller. **Checked
   2026-10-02**: no official MIDI message list found (Rane/inMusic support,
   Serato hardware page, manuals). Blocked on that document or a
