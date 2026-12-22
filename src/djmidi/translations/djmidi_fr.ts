@@ -14571,6 +14571,77 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
 </context>
 <context>
+    <name>SoundBank</name>
+    <message>
+        <source>Drums</source>
+        <translation>Percussions</translation>
+    </message>
+    <message>
+        <source>Effects</source>
+        <translation>Effets</translation>
+    </message>
+    <message>
+        <source>Bass</source>
+        <translation>Basses</translation>
+    </message>
+    <message>
+        <source>Kick</source>
+        <translation>Kick</translation>
+    </message>
+    <message>
+        <source>Snare</source>
+        <translation>Caisse claire</translation>
+    </message>
+    <message>
+        <source>Clap</source>
+        <translation>Clap</translation>
+    </message>
+    <message>
+        <source>Closed hat</source>
+        <translation>Charley fermé</translation>
+    </message>
+    <message>
+        <source>Open hat</source>
+        <translation>Charley ouvert</translation>
+    </message>
+    <message>
+        <source>Tom</source>
+        <translation>Tom</translation>
+    </message>
+    <message>
+        <source>Siren</source>
+        <translation>Sirène</translation>
+    </message>
+    <message>
+        <source>Laser</source>
+        <translation>Laser</translation>
+    </message>
+    <message>
+        <source>Riser</source>
+        <translation>Montée</translation>
+    </message>
+    <message>
+        <source>Horn</source>
+        <translation>Klaxon</translation>
+    </message>
+    <message>
+        <source>Rewind</source>
+        <translation>Rembobinage</translation>
+    </message>
+    <message>
+        <source>Impact</source>
+        <translation>Impact</translation>
+    </message>
+    <message>
+        <source>Bass drop</source>
+        <translation>Chute de basse</translation>
+    </message>
+    <message>
+        <source>Bass hit</source>
+        <translation>Coup de basse</translation>
+    </message>
+</context>
+<context>
     <name>Stage</name>
     <message>
         <source>ON</source>
@@ -15460,6 +15531,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Choisir un son…</translation>
     </message>
     <message>
+        <source>Ready-made sound</source>
+        <translation>Son prêt à l&apos;emploi</translation>
+    </message>
+    <message>
+        <source>No sound file? Pick a kick, a siren, a bass drop… the pad plays it right away</source>
+        <translation>Pas de fichier son ? Choisissez un kick, une sirène, une chute de basse… le pad le joue tout de suite</translation>
+    </message>
+    <message>
         <source>No sound</source>
         <translation>Sans son</translation>
     </message>
@@ -15640,6 +15719,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>{count} contrôles ajoutés en bas ; déplacez leur matrice où vous voulez.</translation>
     </message>
     <message>
+        <source>Drop a sound file on a pad of the {controller}, or click a pad and pick a ready-made sound: it plays it and lights up. Then click a knob: it can turn their volume or a filter.</source>
+        <translation>Déposez un fichier son sur un pad de {controller}, ou cliquez sur un pad et choisissez un son prêt à l&apos;emploi : il le joue et s&apos;allume. Cliquez ensuite sur un potard : il peut régler leur volume ou un filtre.</translation>
+    </message>
+    <message>
         <source>{count} controls of the {controller} placed with the messages it sends. Now give each one its function.</source>
         <translation>{count} commandes du {controller} placées avec les messages qu&apos;il envoie. Donnez maintenant une fonction à chacune.</translation>
     </message>
@@ -15666,6 +15749,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Sounds ({filters})</source>
         <translation>Sons ({filters})</translation>
+    </message>
+    <message>
+        <source>Could not write the sound: {error}</source>
+        <translation>Impossible d&apos;écrire le son : {error}</translation>
     </message>
     <message>
         <source>Every scene</source>
@@ -15894,10 +15981,6 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Why</source>
         <translation>Pourquoi</translation>
-    </message>
-    <message>
-        <source>Drop a sound file on a pad of the {controller}: it plays it and lights up. Then click a knob: it can turn their volume or a filter.</source>
-        <translation>Déposez un fichier son sur un pad du {controller} : il le joue et s&apos;allume. Puis cliquez sur un potard : il peut régler leur volume ou un filtre.</translation>
     </message>
     <message>
         <source>{machine} · live {date}</source>
