@@ -1267,7 +1267,7 @@ class SurfaceDesigner(QWidget):
         self.channel_spin.valueChanged.connect(self._set_message)
         # Simple mode: the message in words, read only; Learn changes it (Expert mode edits the numbers).
         self.midi_summary = QLabel()
-        self.midi_summary.setWordWrap(True)
+        self.midi_summary.setWordWrap(False)  # one short line: wrapped, the form row cut it in two
         self.colour_row = QWidget()
         colour_column = QVBoxLayout(self.colour_row)
         colour_column.setContentsMargins(0, 0, 0, 0)
