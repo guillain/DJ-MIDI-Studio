@@ -19,7 +19,9 @@ reversed (55 is right, 56 is left; checked twice on the unit), and the right
 HOT CUE DEL sits before pad 1 rather than after pad 4, as printed.
 
 Knobs (BROWSE, FX, EQ, MAIN), faders, the crossfader and the jog wheels are
-continuous controls and are left out like everywhere else. None of the knobs
+continuous controls: the knobs, faders and crossfader are in
+djmidi.continuous_controls (from the same Traktor export), the jogs and pitch
+faders are left out. None of the knobs
 has a push switch.
 """
 

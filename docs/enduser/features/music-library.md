@@ -599,8 +599,12 @@ direction, click `Generate` to preview the chain and its running time, and
 may use: tick one or more `Styles` (the track's category, else its genre tag;
 none ticked = every style), type words in `Contains` (every word must be in
 the comment, genre, title, artist, album or file name) or in `Leave out` (any
-of these words leaves the track out); the count under them says how many
-tracks match. It stops as soon as the target
+of these words leaves the track out), and keep a BPM range with `BPM from`
+… `to` (`Any` = no limit; a track without a BPM is left out once a limit is
+set). `Half or double time counts too` also keeps a track at half or double a
+BPM of the range: a dub at 72 in a set from 140 to 150. The count under them
+says how many tracks match, and the filters and duration are remembered for
+the next set. It stops as soon as the target
 duration is reached (a running total from each track's own audio length,
 `+` when some aren't known yet) or when no more tracks chain. It starts
 from the best-connected tracks (the ones with the most BPM- and

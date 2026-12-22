@@ -238,3 +238,24 @@ def test_try_it_in_the_designer_plays_the_pad_and_lights_it_while_held(monkeypat
     designer.canvas.select(pad)
     assert not designer.try_button.isVisibleTo(designer)  # nothing to try
     window.close()
+
+
+def test_the_lights_know_which_loop_pads_are_on_until_pressed_again():
+    entry, _feature = _pressed_entry(sampler.LOOP)
+    lights = pad_sounds.PressLights()
+    assert not lights.is_on(entry)
+    lights.change(entry, pad_sounds.PRESS)
+    assert lights.is_on(entry)
+    assert lights.rest(entry).value == 5 and not lights.is_on(entry)  # stopped: back at rest
+
+
+def test_the_sampler_lists_the_pads_sounding_without_the_test_beep():
+    import numpy as np
+
+    player = sampler.Sampler(loader=lambda _path: np.zeros((48000, 2), dtype=np.float32))
+    player.press("a", PadSound("a.wav", sampler.LOOP))
+    player.press("b", PadSound("b.wav", sampler.ONE_SHOT))
+    player.play_array("test", np.zeros((4800, 2), dtype=np.float32))
+    assert player.playing_keys() == ["a", "b"]
+    player.stop()
+    assert player.playing_keys() == []  # fading out: no longer counted

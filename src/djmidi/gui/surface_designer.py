@@ -67,6 +67,7 @@ from djmidi import (
     file_locations,
     function_categories,
     function_names,
+    output_names,
     parser,
     sampler,
     sound_bank,
@@ -92,6 +93,7 @@ from djmidi.gui.pad_light import no_light
 from djmidi.gui.theme import colors as theme_colors
 from djmidi.gui.theme import signals as theme_signals
 from djmidi.gui.translation import translator
+from djmidi.i18n import QT_TRANSLATE_NOOP
 
 KIND_MIME = "application/x-djmidi-surface-kind"
 MOVE_MIME = "application/x-djmidi-surface-move"
@@ -106,13 +108,28 @@ STEP = (CELL + GAP) // model.CELL_UNITS  # px per board unit: a matrix moves by 
 MARGIN = 12
 HEADER = STEP * (model.EDGE_UNITS + model.TITLE_UNITS) - GAP  # a matrix's title bar: drag it to move the matrix
 ZOOM_MIN, ZOOM_MAX, ZOOM_STEP = 0.4, 3.0, 1.25  # the board's zoom
-SIDE_WIDTH = 330  # the settings column at most
+SIDE_WIDTH = 640  # the settings at most: two columns, the control | its light and sound
 MATRIX_SIZES = ((4, 2), (4, 4), (8, 2), (2, 2), (1, 4), (8, 1))  # offered by Add a matrix
 _STATUS_COLOURS = {"ok": "#1f8a5b", "todo": "#b7791f", "blocking": "#c53030"}
 
 
 def _shade(colour: QColor, factor: int) -> QColor:
     return colour.lighter(factor) if factor >= 100 else colour.darker(int(10000 / factor))
+
+
+def draw_ring(painter: QPainter, rect: QRectF, leds: int, lit: int, colour: QColor) -> None:
+    """A knob's ring of `leds` LEDs around its picture, from the lower left to the lower right as on the
+    hardware, LED `lit` on (0 = all off)."""
+    painter.save()
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    centre, radius = rect.center(), min(rect.width(), rect.height()) / 2 + 3
+    painter.setPen(Qt.PenStyle.NoPen)
+    for led in range(1, leds + 1):
+        angle = math.radians(225 - 270 * (led - 1) / max(leds - 1, 1))  # 7:30 round to 4:30, clockwise
+        point = QPointF(centre.x() + radius * math.cos(angle), centre.y() - radius * math.sin(angle))
+        painter.setBrush(colour if led == lit else QColor("#4a525e"))
+        painter.drawEllipse(point, 2.2 if led == lit else 1.5, 2.2 if led == lit else 1.5)
+    painter.restore()
 
 
 def draw_glyph(painter: QPainter, kind: str, rect: QRectF, ink: QColor, fill: QColor | None) -> None:
@@ -236,7 +253,27 @@ def draw_glyph(painter: QPainter, kind: str, rect: QRectF, ink: QColor, fill: QC
             y = strip.top() + (step + 0.5) * strip.height() / 7
             painter.setBrush(led)
             painter.drawEllipse(QPointF(c.x(), y), r * 0.09, r * 0.09)
+    elif kind == "switch":  # a slide switch with three set positions, its lever on the middle one
+        slot = QRectF(c.x() - r * 0.7, c.y() - r * 0.22, r * 1.4, r * 0.44)
+        painter.setPen(QPen(rim, 1))
+        for step in (-1, 0, 1):
+            x = c.x() + step * r * 0.55
+            painter.drawLine(QPointF(x, slot.top() - r * 0.3), QPointF(x, slot.top() - r * 0.12))
+        painter.setPen(QPen(rim, 1.2))
+        painter.setBrush(QColor("#0e1013"))
+        painter.drawRoundedRect(slot, r * 0.2, r * 0.2)
+        lever = QRectF(c.x() - r * 0.2, c.y() - r * 0.32, r * 0.4, r * 0.64)
+        painter.setPen(QPen(QColor("#15181d"), 1))
+        painter.setBrush(gradient(QColor("#d6dbe2"), QColor("#7c8592"), lever))
+        painter.drawRoundedRect(lever, 2, 2)
+        painter.setPen(QPen(accent, 2))
+        painter.drawLine(QPointF(c.x(), lever.top() + 2), QPointF(c.x(), lever.bottom() - 2))
     painter.restore()
+
+
+def _see_through(widget: QWidget) -> None:
+    """A plain container shows its group box's colour: the theme paints every QWidget with the window's."""
+    widget.setObjectName("seeThrough")  # styled by the settings box (SurfaceDesigner.settings_box)
 
 
 def panel_fill(colour: str) -> QColor:
@@ -316,6 +353,8 @@ class SurfaceCanvas(QWidget):
         self.surface = model.Surface("")
         self.layer = "normal"
         self.deck = 1
+        # (channel, CC) -> LEDs of the ring recorded around that knob (Rings of LEDs…), set by the Designer
+        self.rings: dict[tuple[int, int], int] = {}
         self.selected: model.SurfaceControl | None = None
         self.selected_panel: model.Panel | None = None
         self._drop_cell: tuple[str, int, int] | None = None
@@ -324,6 +363,7 @@ class SurfaceCanvas(QWidget):
         self.magnet = True  # a dragged matrix sticks to the others' edges
         self.flashing: model.SurfaceControl | None = None
         self.group: list[model.SurfaceControl] = []  # every selected control (several: edited together)
+        self._band: tuple[QPointF, QPointF] | None = None  # from a free cell: a rectangle selecting controls
         self._flash_timer = QTimer(self)
         self._flash_timer.setSingleShot(True)
         self._flash_timer.setInterval(FLASH_MS)
@@ -598,14 +638,24 @@ class SurfaceCanvas(QWidget):
             if control is self.flashing and control.pressed_colour:
                 fill = QColor(control.pressed_colour)  # touched on the controller: its colour when pressed, as the real pad
             draw_glyph(painter, control.kind, rect.adjusted(20, 6, -20, -36), ink, fill)
+            leds = self.rings.get((control.channel, control.number)) if control.turns_sounds else None
+            if leds and control.ring_led is not None:
+                draw_ring(painter, rect.adjusted(20, 6, -20, -36), leds, control.ring_led, QColor(c["accent"]))
             function = control.function(self.layer, self.deck)
             text = function_text(function, self._tr) if function else control.name
+            elsewhere = None if function else next(
+                ((deck, f) for deck in model.DECKS if (f := control.function(self.layer, deck)) is not None), None
+            )
+            if elsewhere is not None:  # it plays another deck (one deck per column): said, not hidden
+                text = self._tr(QT_TRANSLATE_NOOP("SurfaceDesigner", "Deck {deck} · {function}")).format(
+                    deck=elsewhere[0], function=function_text(elsewhere[1], self._tr)
+                )
             if control.sound is not None:
                 text = f"♪ {control.sound.name}"
             elif control.sound_knob is not None and control.turns_sounds:
                 job = translator("Surface")(model.KNOB_JOBS[control.sound_knob.job])
                 text = f"♪ {job}: {control.sound_knob.pad}" if control.sound_knob.pad else f"♪ {job}"
-            painter.setPen(ink if function or control.sound is not None or control.sound_knob is not None else QColor("#8b95a3"))
+            painter.setPen(ink if function or elsewhere or control.sound is not None or control.sound_knob is not None else QColor("#8b95a3"))
             font.setPointSizeF(8)
             painter.setFont(font)
             painter.drawText(
@@ -639,6 +689,12 @@ class SurfaceCanvas(QWidget):
                 painter.setPen(QPen(QColor(c["accent"]), 2.5))
                 painter.setBrush(Qt.BrushStyle.NoBrush)
                 painter.drawPath(path)
+        if self._band is not None:  # a rectangle being drawn to select several controls
+            band = QColor(c["accent"])
+            painter.setPen(QPen(band, 1.5, Qt.PenStyle.DashLine))
+            band.setAlpha(40)
+            painter.setBrush(band)
+            painter.drawRect(QRectF(*self._band).normalized())
         painter.end()
 
     # mouse
@@ -659,6 +715,8 @@ class SurfaceCanvas(QWidget):
             self.toggle(control)  # ⌘ or Shift: several pads at once
             return
         self._press = (point, control) if control else None
+        if control is None:
+            self._band = (QPointF(point), QPointF(point))  # a drag from here selects what it covers
         if control is None and found is not None:
             self.select_panel(self.surface.panel(found[0]))
             return
@@ -676,6 +734,10 @@ class SurfaceCanvas(QWidget):
             panel.x, panel.y = self.surface.snap(panel, *target) if self.magnet else target
             self.refit()
             return
+        if self._band is not None:
+            self._band = (self._band[0], QPointF(point))
+            self.update()
+            return
         if self._press is None:
             return
         start, control = self._press
@@ -690,6 +752,15 @@ class SurfaceCanvas(QWidget):
 
     def mouseReleaseEvent(self, _event: QMouseEvent) -> None:
         self._press = None
+        if self._band is not None:
+            start, end = self._band
+            self._band = None
+            area = QRectF(start, end).normalized().adjusted(-1, -1, 1, 1)  # a flat drag still covers its row
+            if area.width() > 8 or area.height() > 8:
+                covered = [c for c in self.surface.controls if self.control_rect(c).intersects(area)]
+                if covered:
+                    self.select_many(covered)
+            self.update()
         if self.playing:
             self._play_release()
             return
@@ -712,6 +783,12 @@ class SurfaceCanvas(QWidget):
         return moved
 
     def keyPressEvent(self, event) -> None:
+        if event.matches(QKeySequence.StandardKey.SelectAll) and not self.playing:
+            panel = self.selected.panel if self.selected is not None else (self.selected_panel.id if self.selected_panel else None)
+            controls = self.surface.controls_of(panel) if panel is not None else list(self.surface.controls)
+            if controls:
+                self.select_many(controls)  # ⌘A: the whole matrix (or the whole surface)
+            return
         if event.key() in (Qt.Key.Key_Delete, Qt.Key.Key_Backspace) and self.selected is not None and not self.playing:
             for control in self.group if len(self.group) > 1 else [self.selected]:  # every selected control
                 self.surface.remove(control)
@@ -721,6 +798,46 @@ class SurfaceCanvas(QWidget):
         super().keyPressEvent(event)
 
     # drag and drop
+    @staticmethod
+    def audio_files_of(mime: QMimeData) -> list[str]:
+        """Every audio file a drag carries, by name (several sounds dropped on a matrix)."""
+        if not mime.hasUrls():
+            return []
+        files = [u.toLocalFile() for u in mime.urls() if u.isLocalFile() and sampler.is_audio_file(u.toLocalFile())]
+        return sorted(files, key=lambda path: Path(path).name.casefold())
+
+    def drop_sounds(self, paths: list[str], target: tuple[str, int, int]) -> list[model.SurfaceControl]:
+        """Several sound files: one per pad, from `target` along the matrix's rows (free cells get a new
+        pad, knobs and faders are skipped). The pads that got one; files past the matrix's end are left."""
+        panel_id, column, row = target
+        panel = self.surface.panel(panel_id)
+        if panel is None:
+            return []
+        cells = [(c, r) for r in range(panel.rows) for c in range(panel.columns)]
+        filled: list[model.SurfaceControl] = []
+        files = iter(paths)
+        path = next(files, None)
+        for cell_column, cell_row in cells[cells.index((column, row)) if (column, row) in cells else 0 :]:
+            if path is None:
+                break
+            control = self.surface.at(cell_column, cell_row, panel_id)
+            if control is None:
+                control = self.surface.add("pad", cell_column, cell_row, translate=translator("Surface"), panel=panel_id)
+            elif not control.lit or control in filled:
+                continue  # a knob, or the other cells of a bigger pad
+            previous = control.sound
+            mode = previous.mode if previous else control.press_mode if control.pressed_colour else sampler.ONE_SHOT
+            control.sound = sampler.PadSound(
+                path, mode, previous.volume if previous else sampler.DEFAULT_VOLUME, previous.outputs if previous else None
+            )
+            control.press_mode = mode
+            filled.append(control)
+            path = next(files, None)
+        if filled:
+            self.changed.emit()
+            self.select_many(filled)
+        return filled
+
     @staticmethod
     def audio_file_of(mime: QMimeData) -> str | None:
         """The first audio file a drag carries (a sound dropped on a pad), else None."""
@@ -755,7 +872,10 @@ class SurfaceCanvas(QWidget):
         mime = event.mimeData()
         if cell is None:
             return
-        if (file := self.audio_file_of(mime)) is not None:
+        if len(files := self.audio_files_of(mime)) > 1:
+            if self.drop_sounds(files, cell):
+                event.acceptProposedAction()
+        elif (file := self.audio_file_of(mime)) is not None:
             if self.drop_sound(file, cell) is not None:
                 event.acceptProposedAction()
         elif mime.hasFormat(KIND_MIME):
@@ -845,6 +965,8 @@ class SurfaceDesigner(QWidget):
         self.light_pad: Callable[..., bool] = no_light
         # How many outputs the pads' sound card has (MainWindow: the one chosen in Preferences → Sound).
         self.output_channels: Callable[[], int] = lambda: 2
+        self.output_device: Callable[[], str] = lambda: ""  # the pads' sound card (names its pairs)
+        self.scene_names: Callable[[], list[str]] = list  # the app's scenes (each can have its own sounds)
         # Plays a press of a control as if it came from the controller (MainWindow: its pad sounds and lights):
         # (event type, channel, number, value, controller or None).
         self.try_press: Callable[[str, int, int, int, str | None], None] | None = None
@@ -905,6 +1027,10 @@ class SurfaceDesigner(QWidget):
         self.surface_menu.addAction(self.tr("Delete this surface…")).triggered.connect(
             lambda _checked=False: self.delete_surface()
         )
+        self.add_missing_action = self.surface_menu.addAction(self.tr("Add the {count} controls it lacks").format(count=0))
+        self.add_missing_action.triggered.connect(lambda _checked=False: self.add_missing_controls())
+        self.add_missing_action.setVisible(False)
+        self._lacking: model.Surface | None = None
         self.surface_menu.addSeparator()
         self.surface_menu.addAction(self.tr("Play it with other DJs (Mix Together)")).triggered.connect(
             lambda _checked=False: self.play_together()
@@ -965,6 +1091,20 @@ class SurfaceDesigner(QWidget):
         layer_row.setContentsMargins(0, 0, 0, 0)
         top.addWidget(layers)
         top.addWidget(self.deck_combo)
+        # pad sounds per scene: the set shown and edited; a scene without its own set plays the default one
+        self.sound_scene_combo = QComboBox()
+        self.sound_scene_combo.setToolTip(
+            self.tr("The scene whose pad sounds you see and set. A scene plays the sounds of Every scene until you "
+                    "change one of its pads here.")
+        )
+        self.sound_scene_combo.currentIndexChanged.connect(lambda _index: self._on_sound_scene())
+        self.sound_scene_default = QPushButton(self.tr("Use the sounds of Every scene"))
+        self.sound_scene_default.setToolTip(self.tr("This scene forgets its own sounds and plays those of Every scene"))
+        self.sound_scene_default.clicked.connect(self._follow_default_sounds)
+        self.sound_scene_default.hide()
+        top.addWidget(QLabel(self.tr("Sounds of:")))
+        top.addWidget(self.sound_scene_combo)
+        top.addWidget(self.sound_scene_default)
         top.addWidget(help_button(self, *help_texts.SURFACE_DESIGNER))
 
         # palette
@@ -1052,17 +1192,41 @@ class SurfaceDesigner(QWidget):
 
         # settings of the selected control
         self.settings_box = QGroupBox(self.tr("Selected control"))
-        form = QFormLayout(self.settings_box)
-        # a field wider than the column (swatches, Learn, the sound's buttons) goes under its label, not clipped
-        form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
+        settings_layout = QVBoxLayout(self.settings_box)
+        # its labels on the box's colour (the theme paints every widget with the window's: black strips)
+        self.settings_box.setStyleSheet("QLabel, QWidget#seeThrough{background:transparent}")
         # several pads selected (⌘/Shift-click, or a matrix's Select its pads): what they get together
         self.group_label = QLabel()
         self.group_label.setWordWrap(True)
         self.group_label.setProperty("hint", True)
-        form.addRow(self.group_label)
+        settings_layout.addWidget(self.group_label)
         self.empty_hint = QLabel(self.tr("Click a control on the surface to give it a function and a colour."))
         self.empty_hint.setWordWrap(True)
-        form.addRow(self.empty_hint)
+        settings_layout.addWidget(self.empty_hint)
+        # two columns side by side: the control (what it is, what it does, its MIDI) | its light and its sound
+        columns = QHBoxLayout()
+        columns.setSpacing(14)
+        settings_layout.addLayout(columns)
+        self._columns: list[tuple[QLabel, QFormLayout]] = []
+        for heading in (self.tr("The control"), self.tr("Light and sound")):
+            column = QWidget()
+            _see_through(column)
+            column_layout = QVBoxLayout(column)
+            column_layout.setContentsMargins(0, 0, 0, 0)
+            title = QLabel(heading)
+            title_font = title.font()
+            title_font.setBold(True)
+            title.setFont(title_font)
+            column_layout.addWidget(title)
+            column_form = QFormLayout()
+            # the control: labels beside short fields; light and sound: each label over its row (swatches, buttons)
+            column_form.setRowWrapPolicy(
+                QFormLayout.RowWrapPolicy.WrapAllRows if self._columns else QFormLayout.RowWrapPolicy.WrapLongRows
+            )
+            column_layout.addLayout(column_form)
+            column_layout.addStretch(1)
+            columns.addWidget(column, 1)
+            self._columns.append((title, column_form))
         self.control_name = QLineEdit()
         self.control_name.editingFinished.connect(self._set_name)
         self.function_combo = QComboBox()
@@ -1072,6 +1236,16 @@ class SurfaceDesigner(QWidget):
         self.slot_spin.setRange(0, 15)
         self.slot_spin.setToolTip(self.tr("Serato's slot number; for a hot cue, slot 0 is hot cue 1"))
         self.slot_spin.valueChanged.connect(lambda _value: self._set_function())
+        # several pads selected: their function on the shown deck, or each column (row) on its own deck
+        self.deck_spread = QComboBox()
+        self.deck_spread.addItem(self.tr("The deck shown above"), model.SHOWN_DECK)
+        self.deck_spread.addItem(self.tr("One deck per column"), model.DECK_PER_COLUMN)
+        self.deck_spread.addItem(self.tr("One deck per row"), model.DECK_PER_ROW)
+        self.deck_spread.setToolTip(
+            self.tr("One deck per column: the first selected column plays deck 1, the next deck 2… (deck 1 again "
+                    "after 4); hot cues start again in each column")
+        )
+        self.deck_spread.activated.connect(lambda _index: self._set_function())
         self.kind_combo = QComboBox()
         kind_names = translator("Surface")
         for kind, (label, _type) in model.KINDS.items():
@@ -1222,6 +1396,21 @@ class SurfaceDesigner(QWidget):
         self.knob_pad = QComboBox()
         self.knob_pad.setToolTip(self.tr("The pad whose sound this knob turns, or every sound of this surface"))
         self.knob_pad.activated.connect(lambda _index: self._set_knob())
+        # a knob with a ring of LEDs found with Rings of LEDs… (the CMD LC-1's encoders): the LED lit at rest
+        self.ring_combo = QComboBox()
+        self.ring_combo.setToolTip(
+            self.tr("The LED of the ring around this knob that the app lights while it is open. "
+                    "A knob turning the sounds then shows where it stands as you turn it.")
+        )
+        self.ring_combo.activated.connect(lambda _index: self._set_ring())
+        # an encoder whose ring isn't recorded yet: the way to find it, from here (MainWindow sets find_ring)
+        self.find_ring: Callable[[str], object] | None = None
+        self.find_ring_button = QPushButton(self.tr("Find its ring of LEDs…"))
+        self.find_ring_button.setToolTip(
+            self.tr("If this encoder has LEDs around it: turn it, watch one LED go round, save. "
+                    "Ring at rest then appears here.")
+        )
+        self.find_ring_button.clicked.connect(self._find_ring)
         self.pressed_row.setMinimumWidth(200)
         self.sound_row.setMinimumWidth(200)
         self._fields: list[tuple[QLabel, QWidget]] = []
@@ -1231,6 +1420,7 @@ class SurfaceDesigner(QWidget):
             (self.tr("Size"), self.size_row),
             (self.tr("Function"), self.function_combo),
             (self.tr("Slot"), self.slot_spin),
+            (self.tr("On decks"), self.deck_spread),
             (self.tr("Message"), self.message_combo),
             (self.tr("Number"), self.number_spin),
             (self.tr("Channel"), self.channel_spin),
@@ -1246,12 +1436,27 @@ class SurfaceDesigner(QWidget):
             ("", self.try_button),
             (self.tr("Turns"), self.knob_job),
             (self.tr("Of"), self.knob_pad),
+            (self.tr("Ring at rest"), self.ring_combo),
+            ("", self.find_ring_button),
             ("", self.duplicate_button),
             ("", self.delete_button),
         ):
             title = QLabel(label)
-            form.addRow(title, field)
+            light_and_sound = field in (
+                self.colour_row, self.colour_note, self.pressed_row, self.sound_row, self.sound_mode,
+                self.sound_volume, self.sound_outputs, self.try_button, self.knob_job, self.knob_pad, self.ring_combo,
+                self.find_ring_button,
+            )
+            form = self._columns[1 if light_and_sound else 0][1]
+            if label:
+                form.addRow(title, field)
+            else:  # a button alone takes the whole column, not only the fields' part (nothing clipped)
+                title.setParent(form.parentWidget())
+                title.hide()
+                form.addRow(field)
             self._fields.append((title, field))
+        for row in (self.size_row, self.colour_row, self.app_swatches, self.named_colours, self.pressed_row, self.sound_row):
+            _see_through(row)  # a plain container: the box's colour, not the window's (dark theme)
         self._fill_functions()
         simple_mode.on_change(
             lambda _expert: self._show_control(self.canvas.selected) if hasattr(self, "canvas") else None
@@ -1315,6 +1520,12 @@ class SurfaceDesigner(QWidget):
         )
         self.panel_select_pads.clicked.connect(self.select_matrix_pads)
         panel_form.addRow(self.panel_select_pads)
+        self.panel_sounds = chip(QPushButton(self.tr("Put sounds on its pads…")), "files")
+        self.panel_sounds.setToolTip(
+            self.tr("Choose several sound files: one per pad, along the rows (you can also drop them on the matrix)")
+        )
+        self.panel_sounds.clicked.connect(self._choose_matrix_sounds)
+        panel_form.addRow(self.panel_sounds)
         panel_form.addRow(self.panel_duplicate)
         panel_form.addRow(self.panel_next_deck)
         panel_form.addRow(self.panel_remove)
@@ -1414,10 +1625,36 @@ class SurfaceDesigner(QWidget):
             return
         surface = self._surfaces[index]
         self.name_edit.setText(surface.name)
+        surface.use_sound_scene(self.sound_scene)
         self.canvas.set_surface(surface)
+        self._update_rings()
         self.history = model.History(surface)
+        self._find_lacking()
         self._show_history()
         self._refresh_status()
+
+    def _find_lacking(self) -> None:
+        """What the catalog gives today that this surface (made from it) lacks: offered in This surface."""
+        self._lacking = surface_from_catalog.missing_controls(
+            self.surface, translator("SurfaceFromCatalog"), photo_box(self.surface.controller)
+        ) if self.surface.controller else None
+        count = len(self._lacking.controls) if self._lacking else 0
+        self.add_missing_action.setVisible(count > 0)
+        self.add_missing_action.setText(self.tr("Add the {count} controls it lacks").format(count=count))
+
+    def add_missing_controls(self) -> int:
+        """Adds what `_find_lacking` found, under the surface's matrices; the rest is left as it is."""
+        if not self._lacking:
+            return 0
+        added = surface_from_catalog.add_missing(self.surface, self._lacking, translator("Surface"))
+        self._lacking = None
+        self.add_missing_action.setVisible(False)
+        if added:
+            self._on_changed()
+            self.touch_label.setText(
+                self.tr("{count} controls added at the bottom; move their matrix where you want.").format(count=added)
+            )
+        return added
 
     # --- undo / redo --------------------------------------------------------------
 
@@ -1434,7 +1671,10 @@ class SurfaceDesigner(QWidget):
         index = next((i for i, s in enumerate(self._surfaces) if s is self.surface), -1)
         if index >= 0:
             self._surfaces[index] = surface
+        surface.use_sound_scene(self.sound_scene)
         self.canvas.set_surface(surface)
+        self._update_rings()
+        self._find_lacking()
         if surface.name:
             model.save(surface, self.directory())
         self._show_history()
@@ -1707,9 +1947,19 @@ class SurfaceDesigner(QWidget):
             old.unlink()
         self.reload(select=name)
 
+    def _update_rings(self) -> None:
+        """The rings of LEDs recorded for this surface's controller, for the board to draw them."""
+        from djmidi.atelier import led_data
+
+        records = led_data.rings(self.surface.controller, Path(self.directory())) if self.surface.controller else []
+        self.canvas.rings = {(record.channel, record.note): record.positions for record in records}
+        self.canvas.update()
+
     def _on_changed(self) -> None:
+        self._update_rings()
         if self.surface.name:
             model.save(self.surface, self.directory())
+        self.sound_scene_default.setVisible(self.surface.has_own_sounds(self.sound_scene))
         self.surfaceChanged.emit()
         if getattr(self, "history", None) is not None:
             self.history.record(self.surface)
@@ -1719,6 +1969,15 @@ class SurfaceDesigner(QWidget):
 
     def _refresh_status(self) -> None:
         lines = self.surface.status(translator("Surface"))
+        if self._lacking:
+            lines.append(
+                (
+                    "todo",
+                    self.tr("{count} controls of the {controller} are not here yet: This surface → Add the {count} controls it lacks").format(
+                        count=len(self._lacking.controls), controller=self.surface.controller
+                    ),
+                )
+            )
         not_for_serato = len(serato_export.export(self.surface).skipped)
         if not_for_serato:
             lines.append(
@@ -1766,6 +2025,16 @@ class SurfaceDesigner(QWidget):
                 self.function_combo.addItem("    " + function_names.function_name(tag), tag)
                 self.function_combo.setItemData(self.function_combo.count() - 1, tag, Qt.ItemDataRole.ToolTipRole)
 
+    def _show_columns(self) -> None:
+        """A column's title only over fields shown (a knob has no light; nothing selected, no columns)."""
+        for title, column_form in self._columns:
+            shown = any(
+                (item := column_form.itemAt(row, QFormLayout.ItemRole.FieldRole)) is not None
+                and item.widget() is not None and not item.widget().isHidden()
+                for row in range(column_form.rowCount())
+            )
+            title.setVisible(shown)
+
     def _show_control(self, control: model.SurfaceControl | None) -> None:
         self._loading = True
         try:
@@ -1773,8 +2042,9 @@ class SurfaceDesigner(QWidget):
             self.group_label.setVisible(bool(many))
             if many:
                 self.group_label.setText(
-                    self.tr("{count} pads selected: colours, On press, volume and outputs go to all of them. "
-                            "Name and function: {name} only.").format(count=len(many), name=control.name)
+                    self.tr("{count} pads selected: colours, On press, volume, outputs and function go to all of them "
+                            "(hot cues numbered in order, row by row, or column by column with one deck per column). "
+                            "Name: {name} only.").format(count=len(many), name=control.name)
                 )
             self.empty_hint.setVisible(control is None)
             raw = (self.message_combo, self.number_spin, self.channel_spin)
@@ -1791,10 +2061,20 @@ class SurfaceDesigner(QWidget):
                         visible and control is not None and control.sound is not None
                         and (self.output_channels() > 2 or control.sound.outputs is not None)
                     )
+                if field is self.deck_spread:
+                    visible = control is not None and len(self.canvas.group) > 1
                 if field is self.try_button:
                     visible = (
                         control is not None and control.lit and self.try_press is not None
                         and (control.sound is not None or bool(control.pressed_colour))
+                    )
+                if field is self.ring_combo:
+                    visible = control is not None and control.turns_sounds and self._ring_of(control) is not None
+                if field is self.find_ring_button:
+                    visible = (
+                        control is not None and control.kind == "encoder" and control.turns_sounds
+                        and bool(self.surface.controller) and self.find_ring is not None
+                        and self._ring_of(control) is None
                     )
                 if field in (self.knob_job, self.knob_pad):
                     visible = control is not None and control.turns_sounds
@@ -1804,8 +2084,9 @@ class SurfaceDesigner(QWidget):
                     visible = visible and simple_mode.is_expert()
                 elif field is self.midi_summary:
                     visible = visible and not simple_mode.is_expert()
-                title.setVisible(visible)
+                title.setVisible(visible and bool(title.text()))
                 field.setVisible(visible)
+            self._show_columns()
             if control is None:
                 return
             self.control_name.setText(control.name)
@@ -1842,6 +2123,7 @@ class SurfaceDesigner(QWidget):
                 self._fill_sound_outputs(sound.outputs)
             if control.turns_sounds:
                 self._show_knob(control)
+                self._show_ring(control)
         finally:
             self._loading = False
 
@@ -1901,6 +2183,67 @@ class SurfaceDesigner(QWidget):
         if len(targets) > 1:
             self.canvas.select_many(targets)  # drop_sound selects the last pad: keep them all selected
 
+    @property
+    def sound_scene(self) -> str:
+        """The scene whose pad sounds are shown ("" = Every scene, the default set)."""
+        return self.sound_scene_combo.currentData() or ""
+
+    def fill_sound_scenes(self, active: str = "") -> None:
+        """The scenes offered (the app's, plus any a surface already has sounds for); `active` shown when given."""
+        from djmidi.controller_sync import DEFAULT_SCENE
+
+        chosen = active if active and active != DEFAULT_SCENE else self.sound_scene
+        names = [name for name in self.scene_names() if name and name != DEFAULT_SCENE]
+        names += sorted({name for s in self._surfaces for name in s.sound_sets} - set(names))
+        if chosen and chosen not in names:
+            names.append(chosen)  # the active scene, even before it has sync sets
+        self.sound_scene_combo.blockSignals(True)
+        self.sound_scene_combo.clear()
+        self.sound_scene_combo.addItem(self.tr("Every scene"), "")
+        for name in names:
+            self.sound_scene_combo.addItem(name, name)
+        self.sound_scene_combo.setCurrentIndex(max(self.sound_scene_combo.findData(chosen), 0))
+        self.sound_scene_combo.blockSignals(False)
+        self._on_sound_scene()
+
+    def _on_sound_scene(self) -> None:
+        scene = self.sound_scene
+        before = dict(self.surface.sound_sets)
+        self.surface.use_sound_scene(scene)
+        if self.surface.sound_sets != before and self.surface.name:
+            model.save(self.surface, self.directory())  # a scene left unchanged follows the default again
+        own = self.surface.has_own_sounds(scene)
+        self.sound_scene_default.setVisible(own)
+        self.canvas.update()
+        self._show_control(self.canvas.selected)
+
+    def _follow_default_sounds(self) -> None:
+        self.surface.follow_default_sounds(self.sound_scene)
+        self._on_changed()
+        self._on_sound_scene()
+
+    def _choose_matrix_sounds(self) -> None:
+        panel = self.canvas.selected_panel
+        if panel is None:
+            return
+        filters = " ".join(f"*{suffix}" for suffix in sampler.AUDIO_SUFFIXES)
+        paths, _ = QFileDialog.getOpenFileNames(
+            self, self.tr("Choose the sounds of this matrix"), str(Path.home()), self.tr("Sounds ({filters})").format(filters=filters)
+        )
+        self.put_sounds_on_matrix(sorted(paths, key=lambda path: Path(path).name.casefold()), panel)
+
+    def put_sounds_on_matrix(self, paths: list[str], panel: model.Panel) -> list[model.SurfaceControl]:
+        """One sound per pad of the matrix, from its first cell; says how many went in and what was left."""
+        if not paths:
+            return []
+        filled = self.canvas.drop_sounds(paths, (panel.id, 0, 0))
+        left = len(paths) - len(filled)
+        text = self.tr("{count} sound(s) put on the pads.").format(count=len(filled))
+        if left:
+            text += " " + self.tr("{left} left out: the matrix is full.").format(left=left)
+        self.touch_label.setText(text)
+        return filled
+
     def _remove_sound(self) -> None:
         changed = False
         for control in self._targets():
@@ -1921,6 +2264,50 @@ class SurfaceDesigner(QWidget):
             self.knob_pad.addItem(self.tr("{pad} (no sound now)").format(pad=knob.pad), knob.pad)
         self.knob_pad.setCurrentIndex(max(0, self.knob_pad.findData(knob.pad if knob else "")))
 
+    def _ring_of(self, control: model.SurfaceControl):
+        """The ring of LEDs recorded around `control` (Check a Controller → Lights → Rings of LEDs…), else None."""
+        from djmidi.atelier import led_data
+        from djmidi.pad_sounds import ring_for
+
+        if not self.surface.controller:
+            return None
+        records = led_data.rings(self.surface.controller, Path(self.directory()))
+        return ring_for(records, control.channel, control.number)
+
+    def _show_ring(self, control: model.SurfaceControl) -> None:
+        ring = self._ring_of(control) if control.turns_sounds else None
+        self.ring_combo.clear()
+        if ring is None:
+            return
+        unset = self.tr("Where its sound stands") if control.sound_knob is not None else self.tr("Not lit by the app")
+        self.ring_combo.addItem(unset, None)
+        self.ring_combo.addItem(self.tr("Off"), 0)
+        middle = (ring.positions + 1) // 2
+        for led in range(1, ring.positions + 1):
+            label = self.tr("LED {led} of {count}").format(led=led, count=ring.positions)
+            if led == middle:
+                label = self.tr("LED {led} of {count} (middle)").format(led=led, count=ring.positions)
+            self.ring_combo.addItem(label, led)
+        self.ring_combo.setCurrentIndex(max(0, self.ring_combo.findData(control.ring_led)))
+
+    def _find_ring(self) -> None:
+        if self.find_ring is not None and self.surface.controller:
+            self.find_ring(self.surface.controller)
+
+    def refresh_control(self) -> None:
+        """The selected control's settings shown again (LED data recorded elsewhere, e.g. a ring found)."""
+        self._update_rings()
+        self._show_control(self.canvas.selected)
+
+    def _set_ring(self) -> None:
+        control = self._selected()
+        if control is None:
+            return
+        led = self.ring_combo.currentData()
+        if led != control.ring_led:
+            control.ring_led = led
+            self._on_changed()
+
     def _set_knob(self) -> None:
         control = self._selected()
         if control is None or not control.turns_sounds:
@@ -1931,6 +2318,7 @@ class SurfaceDesigner(QWidget):
         if knob != control.sound_knob:
             control.sound_knob = knob
             self._on_changed()
+            self._show_ring(control)  # "where its sound stands" is offered once it turns a sound
 
     def _set_sound_options(self) -> None:
         """On press (the pressed colour's and the sound's one mode) and the sound's volume."""
@@ -1960,7 +2348,10 @@ class SurfaceDesigner(QWidget):
         self.sound_outputs.addItem(self.tr("As in Preferences"), None)
         pairs = set(range(0, max(self.output_channels(), 2) - 1, 2)) | ({chosen} if chosen is not None else set())
         for first in sorted(pairs):
-            self.sound_outputs.addItem(self.tr("Outputs {first}-{second}").format(first=first + 1, second=first + 2), first)
+            label = self.tr("Outputs {first}-{second}").format(first=first + 1, second=first + 2)
+            if (where := output_names.place(self.output_device(), first, translator("OutputNames"))) is not None:
+                label = self.tr("Outputs {first}-{second} · {place}").format(first=first + 1, second=first + 2, place=where)
+            self.sound_outputs.addItem(label, first)
         self.sound_outputs.setCurrentIndex(max(self.sound_outputs.findData(chosen), 0) if chosen is not None else 0)
 
     def _set_sound_outputs(self) -> None:
@@ -2003,8 +2394,12 @@ class SurfaceDesigner(QWidget):
             value = 0  # another function: its first slot
         elif tag == "cue_point":
             value -= 1  # shown as the hot cue number
-        function = model.Function(tag, value) if tag else None
-        control.set_function(self.canvas.layer, self.canvas.deck, function)
+        # several selected: the same function on each, hot cues numbered on from this one; on the shown deck,
+        # or one deck per column (row) of the selection
+        group = self.canvas.group if len(self.canvas.group) > 1 and control in self.canvas.group else [control]
+        spread = self.deck_spread.currentData() if len(group) > 1 else model.SHOWN_DECK
+        panels = [panel.id for panel in self.surface.panels]
+        model.assign_function(group, panels, self.canvas.layer, self.canvas.deck, tag, value, spread)
         self._on_changed()
 
     def _set_message(self, _value: int) -> None:
@@ -2121,6 +2516,7 @@ class SurfaceDesigner(QWidget):
             item = self._named_layout.takeAt(0)
             widget = item.widget() if item is not None else None
             if widget is not None:
+                widget.hide()  # gone now, not at the next turn of the event loop
                 widget.deleteLater()
         self.named_buttons = {}
         for name, value in sorted(named.items(), key=lambda item: item[1]):
@@ -2152,6 +2548,7 @@ class SurfaceDesigner(QWidget):
             item = self._pressed_layout.takeAt(0)
             widget = item.widget() if item is not None else None
             if widget is not None:
+                widget.hide()  # gone now, not at the next turn of the event loop
                 widget.deleteLater()
         self.pressed_buttons = {}
         same = QPushButton(self.tr("Unchanged"))
@@ -2458,6 +2855,29 @@ __all__ = ["FullScreenBoard", "SurfaceCanvas", "SurfaceDesigner"]
 # Template controls whose marker carries another name: the touch strips are the FX LEVEL strips, the
 # browse knob's turn and push are the Rotary Selector.
 _TEMPLATE_PLACES: dict[str, dict[str, str]] = {
+    "DDJ-REV1": {"LEVEL/DEPTH (ch 5)": "LEVEL/DEPTH", "LEVEL/DEPTH (ch 6)": "LEVEL/DEPTH"},  # one knob, FX 1 and FX 2
+    "DDJ-FLX4": {
+        "BROWSE (rotate)": "BROWSE",
+        "LEVEL/DEPTH (ch 5)": "LEVEL/DEPTH",  # one knob, sent on CH1's or CH2's channel
+        "LEVEL/DEPTH (ch 6)": "LEVEL/DEPTH",
+    },
+    "DDJ-S1": {
+        "AUTO LOOP (rotate) · Deck 1": "AUTO LOOP",
+        "AUTO LOOP (rotate) · Deck 2": "AUTO LOOP (R)",
+        "BROWSE (rotate)": "BROWSE (push)",
+    },
+    "Hercules DJControl Inpulse 500": {
+        "AUTOLOOP (rotate) · Deck 1": "AUTOLOOP (press)",
+        "AUTOLOOP (rotate) · Deck 2": "AUTOLOOP (press) (R)",
+        "BROWSE (rotate)": "BROWSE (press)",
+        "XFADER CURVE": "XFADER CURVE ON/OFF",  # M-2: one switch, on/off and its curve
+    },  # the browse knob's turn sits on its push's marker
+    "DDJ-800": {"Rotary Selector (rotate)": "BROWSE"},
+    "DDJ-REV5": {
+        "BROWSE (rotate)": "BROWSE",
+        "LEVEL/DEPTH (ch 5)": "LEVEL/DEPTH",  # one knob, FX 1 and FX 2
+        "LEVEL/DEPTH (ch 6)": "LEVEL/DEPTH",
+    },
     "DDJ-XP2": {
         "TOUCH STRIP (ch 5)": "FX LEVEL",
         "TOUCH STRIP (ch 6)": "Slide FX 2",
@@ -2507,7 +2927,8 @@ def photo_box(controller: str):
             return (found.x, found.y, found.w, found.h) if found is not None else None
         label = _shared_place(controller, feature.name) or resolve_geometry_label(controller, feature.name) or feature.name
         hit = SimpleNamespace(name=feature.name, channels=(str(feature.input.channel),))
-        if is_definitively_right_side(controller, feature.section, hit) and not label.endswith(RIGHT_SUFFIX):
+        own_deck = " · Deck " in label  # "EQ HI · Deck 2" already names its marker
+        if not own_deck and is_definitively_right_side(controller, feature.section, hit) and not label.endswith(RIGHT_SUFFIX):
             label = f"{label}{RIGHT_SUFFIX}"
         found = markers.get(label) or by_case.get(label.upper())
         return (found.x, found.y, found.w, found.h) if found is not None else None

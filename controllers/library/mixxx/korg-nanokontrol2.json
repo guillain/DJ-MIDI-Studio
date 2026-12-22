@@ -1,0 +1,340 @@
+{
+ "manifest": {
+  "schema_version": 1,
+  "plugin_id": "user.korg-nanokontrol2",
+  "kind": "controller",
+  "name": "Korg nanoKONTROL2",
+  "version": "1.0.0",
+  "api_version": "1",
+  "vendor": "Korg",
+  "license": "derived from the Mixxx project's controller mapping (GPL)"
+ },
+ "controller": {
+  "name": "Korg nanoKONTROL2",
+  "entries": [
+   {
+    "section": "STRIP",
+    "name": "S 1",
+    "note_or_cc": "CC",
+    "channels": [
+     "1"
+    ],
+    "data1": "32"
+   },
+   {
+    "section": "STRIP",
+    "name": "S 2",
+    "note_or_cc": "CC",
+    "channels": [
+     "1"
+    ],
+    "data1": "33"
+   },
+   {
+    "section": "STRIP",
+    "name": "S 3",
+    "note_or_cc": "CC",
+    "channels": [
+     "1"
+    ],
+    "data1": "34"
+   },
+   {
+    "section": "STRIP",
+    "name": "S 4",
+    "note_or_cc": "CC",
+    "channels": [
+     "1"
+    ],
+    "data1": "35"
+   },
+   {
+    "section": "STRIP",
+    "name": "S 5",
+    "note_or_cc": "CC",
+    "channels": [
+     "1"
+    ],
+    "data1": "36"
+   },
+   {
+    "section": "STRIP",
+    "name": "S 6",
+    "note_or_cc": "CC",
+    "channels": [
+     "1"
+    ],
+    "data1": "37"
+   },
+   {
+    "section": "STRIP",
+    "name": "S 7",
+    "note_or_cc": "CC",
+    "channels": [
+     "1"
+    ],
+    "data1": "38"
+   },
+   {
+    "section": "STRIP",
+    "name": "S 8",
+    "note_or_cc": "CC",
+    "channels": [
+     "1"
+    ],
+    "data1": "39"
+   },
+   {
+    "section": "STRIP",
+    "name": "M 1",
+    "note_or_cc": "CC",
+    "channels": [
+     "1"
+    ],
+    "data1": "48"
+   },
+   {
+    "section": "STRIP",
+    "name": "M 2",
+    "note_or_cc": "CC",
+    "channels": [
+     "1"
+    ],
+    "data1": "49"
+   },
+   {
+    "section": "STRIP",
+    "name": "M 3",
+    "note_or_cc": "CC",
+    "channels": [
+     "1"
+    ],
+    "data1": "50"
+   },
+   {
+    "section": "STRIP",
+    "name": "M 4",
+    "note_or_cc": "CC",
+    "channels": [
+     "1"
+    ],
+    "data1": "51"
+   },
+   {
+    "section": "STRIP",
+    "name": "M 5",
+    "note_or_cc": "CC",
+    "channels": [
+     "1"
+    ],
+    "data1": "52"
+   },
+   {
+    "section": "STRIP",
+    "name": "M 6",
+    "note_or_cc": "CC",
+    "channels": [
+     "1"
+    ],
+    "data1": "53"
+   },
+   {
+    "section": "STRIP",
+    "name": "M 7",
+    "note_or_cc": "CC",
+    "channels": [
+     "1"
+    ],
+    "data1": "54"
+   },
+   {
+    "section": "STRIP",
+    "name": "M 8",
+    "note_or_cc": "CC",
+    "channels": [
+     "1"
+    ],
+    "data1": "55"
+   },
+   {
+    "section": "STRIP",
+    "name": "R 1",
+    "note_or_cc": "CC",
+    "channels": [
+     "1"
+    ],
+    "data1": "64"
+   },
+   {
+    "section": "STRIP",
+    "name": "R 2",
+    "note_or_cc": "CC",
+    "channels": [
+     "1"
+    ],
+    "data1": "65"
+   },
+   {
+    "section": "STRIP",
+    "name": "R 3",
+    "note_or_cc": "CC",
+    "channels": [
+     "1"
+    ],
+    "data1": "66"
+   },
+   {
+    "section": "STRIP",
+    "name": "R 4",
+    "note_or_cc": "CC",
+    "channels": [
+     "1"
+    ],
+    "data1": "67"
+   },
+   {
+    "section": "STRIP",
+    "name": "R 5",
+    "note_or_cc": "CC",
+    "channels": [
+     "1"
+    ],
+    "data1": "68"
+   },
+   {
+    "section": "STRIP",
+    "name": "R 6",
+    "note_or_cc": "CC",
+    "channels": [
+     "1"
+    ],
+    "data1": "69"
+   },
+   {
+    "section": "STRIP",
+    "name": "R 7",
+    "note_or_cc": "CC",
+    "channels": [
+     "1"
+    ],
+    "data1": "70"
+   },
+   {
+    "section": "STRIP",
+    "name": "R 8",
+    "note_or_cc": "CC",
+    "channels": [
+     "1"
+    ],
+    "data1": "71"
+   },
+   {
+    "section": "TRANSPORT",
+    "name": "TRACK \u25c0",
+    "note_or_cc": "CC",
+    "channels": [
+     "1"
+    ],
+    "data1": "58"
+   },
+   {
+    "section": "TRANSPORT",
+    "name": "TRACK \u25b6",
+    "note_or_cc": "CC",
+    "channels": [
+     "1"
+    ],
+    "data1": "59"
+   },
+   {
+    "section": "TRANSPORT",
+    "name": "CYCLE",
+    "note_or_cc": "CC",
+    "channels": [
+     "1"
+    ],
+    "data1": "46"
+   },
+   {
+    "section": "TRANSPORT",
+    "name": "MARKER SET",
+    "note_or_cc": "CC",
+    "channels": [
+     "1"
+    ],
+    "data1": "60"
+   },
+   {
+    "section": "TRANSPORT",
+    "name": "MARKER \u25c0",
+    "note_or_cc": "CC",
+    "channels": [
+     "1"
+    ],
+    "data1": "61"
+   },
+   {
+    "section": "TRANSPORT",
+    "name": "MARKER \u25b6",
+    "note_or_cc": "CC",
+    "channels": [
+     "1"
+    ],
+    "data1": "62"
+   },
+   {
+    "section": "TRANSPORT",
+    "name": "REW",
+    "note_or_cc": "CC",
+    "channels": [
+     "1"
+    ],
+    "data1": "43"
+   },
+   {
+    "section": "TRANSPORT",
+    "name": "FF",
+    "note_or_cc": "CC",
+    "channels": [
+     "1"
+    ],
+    "data1": "44"
+   },
+   {
+    "section": "TRANSPORT",
+    "name": "STOP",
+    "note_or_cc": "CC",
+    "channels": [
+     "1"
+    ],
+    "data1": "42"
+   },
+   {
+    "section": "TRANSPORT",
+    "name": "PLAY",
+    "note_or_cc": "CC",
+    "channels": [
+     "1"
+    ],
+    "data1": "41"
+   },
+   {
+    "section": "TRANSPORT",
+    "name": "REC",
+    "note_or_cc": "CC",
+    "channels": [
+     "1"
+    ],
+    "data1": "45"
+   }
+  ],
+  "supported_software": [
+   "mixxx"
+  ],
+  "port_names": [
+   "nanoKONTROL2"
+  ],
+  "library_source": "mixxx",
+  "reference_image": "hardware/korg/nanoKONTROL2/reference.png"
+ }
+}

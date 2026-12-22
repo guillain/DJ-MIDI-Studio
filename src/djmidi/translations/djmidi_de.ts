@@ -3247,6 +3247,34 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>Lässt Tracks weg, die eines dieser Wörter an denselben Stellen haben</translation>
     </message>
     <message>
+        <source>Any</source>
+        <translation>Alle</translation>
+    </message>
+    <message>
+        <source>The slowest BPM the set may use</source>
+        <translation>Das langsamste BPM, das das Set verwenden darf</translation>
+    </message>
+    <message>
+        <source>The fastest BPM the set may use</source>
+        <translation>Das schnellste BPM, das das Set verwenden darf</translation>
+    </message>
+    <message>
+        <source>Half or double time counts too</source>
+        <translation>Halbes oder doppeltes Tempo zählt auch</translation>
+    </message>
+    <message>
+        <source>A track at half or double a BPM of the range fits too: a dub at 72 in a set from 140 to 150</source>
+        <translation>Ein Track mit halbem oder doppeltem BPM des Bereichs passt auch: ein Dub mit 72 in einem Set von 140 bis 150</translation>
+    </message>
+    <message>
+        <source>BPM from</source>
+        <translation>BPM von</translation>
+    </message>
+    <message>
+        <source>to</source>
+        <translation>bis</translation>
+    </message>
+    <message>
         <source>Filters</source>
         <translation>Filter</translation>
     </message>
@@ -5227,16 +5255,16 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>◀ Tick</translation>
     </message>
     <message>
-        <source>This machine one clock tick later (it plays ahead of the beat)</source>
-        <translation>Diese Maschine einen Tick später (sie spielt vor dem Beat)</translation>
-    </message>
-    <message>
         <source>Tick ▶</source>
         <translation>Tick ▶</translation>
     </message>
     <message>
-        <source>This machine one clock tick earlier (it plays behind the beat)</source>
-        <translation>Diese Maschine einen Tick früher (sie spielt hinter dem Beat)</translation>
+        <source>This machine one clock tick later (it plays ahead of the beat); kept for the next launch</source>
+        <translation>Diese Maschine einen Tick später (sie spielt vor dem Beat); bleibt beim nächsten Start erhalten</translation>
+    </message>
+    <message>
+        <source>This machine one clock tick earlier (it plays behind the beat); kept for the next launch</source>
+        <translation>Diese Maschine einen Tick früher (sie spielt hinter dem Beat); bleibt beim nächsten Start erhalten</translation>
     </message>
     <message>
         <source>↻ Back on the 1</source>
@@ -5360,6 +5388,26 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     <message>
         <source>No MIDI Clock heard.</source>
         <translation>Keine MIDI-Clock gehört.</translation>
+    </message>
+    <message>
+        <source>Controllers on different decks</source>
+        <translation>Controller auf verschiedenen Decks</translation>
+    </message>
+    <message>
+        <source>{count} time(s), {minutes} min in all: two controllers drove different decks on the same side.</source>
+        <translation>{count}-mal, {minutes} min insgesamt: Zwei Controller steuerten auf derselben Seite verschiedene Decks.</translation>
+    </message>
+    <message>
+        <source>till the end</source>
+        <translation>bis zum Ende</translation>
+    </message>
+    <message>
+        <source>How long</source>
+        <translation>Dauer</translation>
+    </message>
+    <message>
+        <source>What the app showed</source>
+        <translation>Was die App anzeigte</translation>
     </message>
     <message>
         <source>⚠ {port} runs at {tempo} BPM, not at the tempo of {reference} ({aim} BPM).</source>
@@ -5595,6 +5643,14 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     <message>
         <source>Each controller switches between decks 1/3 and 2/4 on its own, and Serato follows each one. This line says where they stand and warns when two of them play different decks.</source>
         <translation>Jeder Controller wechselt selbst zwischen den Decks 1/3 und 2/4, und Serato folgt jedem. Diese Zeile zeigt, wo sie stehen, und warnt, wenn zwei verschiedene Decks spielen.</translation>
+    </message>
+    <message>
+        <source>Let the DDJ-XP2 follow the XDJ-XZ</source>
+        <translation>Den DDJ-XP2 dem XDJ-XZ folgen lassen</translation>
+    </message>
+    <message>
+        <source>Switch decks on the XDJ-XZ only: the app moves the DDJ-XP2&apos;s pads to the same deck</source>
+        <translation>Wechseln Sie die Decks nur am XDJ-XZ: Die App legt die Pads des DDJ-XP2 auf dasselbe Deck</translation>
     </message>
     <message>
         <source>Sync controllers</source>
@@ -6774,6 +6830,38 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     <message>
         <source>Open another Controller Emulator window -- several may be open at once, each bound to its own controller</source>
         <translation>Ein weiteres Fenster Controller-Emulator öffnen -- mehrere können gleichzeitig offen sein, jedes an seinen eigenen Controller gebunden</translation>
+    </message>
+    <message>
+        <source>Let the DDJ-XP2 follow the XDJ-XZ</source>
+        <translation>Den DDJ-XP2 dem XDJ-XZ folgen lassen</translation>
+    </message>
+    <message>
+        <source>From now on, switch decks on the XDJ-XZ only: the DDJ-XP2&apos;s pads play the same deck.
+
+Once, in Serato DJ Pro → Setup → MIDI: untick the DDJ-XP2 and tick “{port}” with your XP2 preset. The XP2&apos;s lights stay on its own deck.
+
+Turn it on now?</source>
+        <translation>Wechseln Sie ab jetzt die Decks nur am XDJ-XZ: Die Pads des DDJ-XP2 spielen dasselbe Deck.
+
+Einmalig in Serato DJ Pro → Setup → MIDI: den DDJ-XP2 abwählen und „{port}“ mit Ihrem XP2-Preset wählen. Die Lichter des XP2 bleiben auf seinem eigenen Deck.
+
+Jetzt einschalten?</translation>
+    </message>
+    <message>
+        <source>The DDJ-XP2 can&apos;t follow the XDJ-XZ here: {error}</source>
+        <translation>Der DDJ-XP2 kann dem XDJ-XZ hier nicht folgen: {error}</translation>
+    </message>
+    <message>
+        <source>The DDJ-XP2 now plays the decks the XDJ-XZ is on.</source>
+        <translation>Der DDJ-XP2 spielt jetzt die Decks des XDJ-XZ.</translation>
+    </message>
+    <message>
+        <source>♪ {count} · Stop</source>
+        <translation>♪ {count} · Stopp</translation>
+    </message>
+    <message>
+        <source>Pad sounds playing (a loop goes on until its pad is pressed again). Click to stop them all.</source>
+        <translation>Pad-Sounds laufen (eine Schleife läuft, bis ihr Pad erneut gedrückt wird). Klicken, um alle zu stoppen.</translation>
     </message>
     <message>
         <source>My controllers</source>
@@ -11008,6 +11096,21 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     </message>
 </context>
 <context>
+    <name>OutputNames</name>
+    <message>
+        <source>mixer channel {channel}</source>
+        <translation>Mixerkanal {channel}</translation>
+    </message>
+    <message>
+        <source>master</source>
+        <translation>Master</translation>
+    </message>
+    <message>
+        <source>headphones</source>
+        <translation>Kopfhörer</translation>
+    </message>
+</context>
+<context>
     <name>PadColourPanel</name>
     <message>
         <source>Paint</source>
@@ -11354,6 +11457,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Erkennung:</translation>
     </message>
     <message>
+        <source>The DDJ-XP2 follows the XDJ-XZ&apos;s decks (1↔3, 2↔4)</source>
+        <translation>Der DDJ-XP2 folgt den Decks des XDJ-XZ (1↔3, 2↔4)</translation>
+    </message>
+    <message>
+        <source>Switch decks on the XDJ-XZ only: the DDJ-XP2&apos;s pads then play the same deck. In Serato DJ Pro → Setup → MIDI, untick the DDJ-XP2 and tick “{port}” with your XP2 preset. The XP2&apos;s lights stay on its own deck.</source>
+        <translation>Wechseln Sie die Decks nur am XDJ-XZ: Die Pads des DDJ-XP2 spielen dann dasselbe Deck. In Serato DJ Pro → Setup → MIDI den DDJ-XP2 abwählen und „{port}“ mit Ihrem XP2-Preset wählen. Die Lichter des XP2 bleiben auf seinem eigenen Deck.</translation>
+    </message>
+    <message>
         <source>Pad sounds</source>
         <translation>Pad-Sounds</translation>
     </message>
@@ -11388,6 +11499,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Controller Setup default file:</source>
         <translation>Standarddatei der Controller-Einrichtung:</translation>
+    </message>
+    <message>
+        <source>{first}-{second} · {place}</source>
+        <translation>{first}-{second} · {place}</translation>
     </message>
     <message>
         <source>Your files folder:</source>
@@ -11519,6 +11634,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Hold SHIFT and press {control}</source>
         <translation>SHIFT halten und {control} drücken</translation>
+    </message>
+    <message>
+        <source>Turn {control} a few steps to the right, then to the left</source>
+        <translation>Drehe {control} ein paar Schritte nach rechts, dann nach links</translation>
     </message>
     <message>
         <source>got {trigger}, which the profile gives to {other}</source>
@@ -13635,6 +13754,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Clocks</translation>
     </message>
     <message>
+        <source>Decks</source>
+        <translation>Decks</translation>
+    </message>
+    <message>
         <source>Buttons</source>
         <translation>Tasten</translation>
     </message>
@@ -15049,6 +15172,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Touch-Strip</translation>
     </message>
     <message>
+        <source>Switch</source>
+        <translation>Schalter</translation>
+    </message>
+    <message>
         <source>Volume</source>
         <translation>Lautstärke</translation>
     </message>
@@ -15061,8 +15188,8 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>{count} Elemente senden dieselbe Nachricht: die DJ-Software kann sie nicht unterscheiden</translation>
     </message>
     <message>
-        <source>{count} controls have no function yet on deck 1</source>
-        <translation>{count} Elemente haben auf Deck 1 noch keine Funktion</translation>
+        <source>{count} controls have no function yet</source>
+        <translation>{count} Bedienelemente haben noch keine Funktion</translation>
     </message>
     <message>
         <source>Drag a pad, a knob or a fader onto the surface to start, or click From my live set.</source>
@@ -15144,6 +15271,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Diese Fläche löschen…</translation>
     </message>
     <message>
+        <source>Add the {count} controls it lacks</source>
+        <translation>Die {count} fehlenden Bedienelemente hinzufügen</translation>
+    </message>
+    <message>
         <source>Play it with other DJs (Mix Together)</source>
         <translation>Mit anderen DJs spielen (Gemeinsam mixen)</translation>
     </message>
@@ -15202,6 +15333,22 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Surface</source>
         <translation>Fläche</translation>
+    </message>
+    <message>
+        <source>The scene whose pad sounds you see and set. A scene plays the sounds of Every scene until you change one of its pads here.</source>
+        <translation>Die Szene, deren Pad-Sounds Sie sehen und einstellen. Eine Szene spielt die Sounds von Alle Szenen, bis Sie hier eines ihrer Pads ändern.</translation>
+    </message>
+    <message>
+        <source>Use the sounds of Every scene</source>
+        <translation>Die Sounds von Alle Szenen verwenden</translation>
+    </message>
+    <message>
+        <source>This scene forgets its own sounds and plays those of Every scene</source>
+        <translation>Diese Szene vergisst ihre eigenen Sounds und spielt die von Alle Szenen</translation>
+    </message>
+    <message>
+        <source>Sounds of:</source>
+        <translation>Sounds von:</translation>
     </message>
     <message>
         <source>Drag onto the surface</source>
@@ -15288,8 +15435,32 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Klicken Sie auf ein Element der Fläche, um ihm eine Funktion und eine Farbe zu geben.</translation>
     </message>
     <message>
+        <source>The control</source>
+        <translation>Das Bedienelement</translation>
+    </message>
+    <message>
+        <source>Light and sound</source>
+        <translation>Licht und Sound</translation>
+    </message>
+    <message>
         <source>Serato&apos;s slot number; for a hot cue, slot 0 is hot cue 1</source>
         <translation>Serato-Slotnummer; bei einem Hot Cue ist Slot 0 der Hot Cue 1</translation>
+    </message>
+    <message>
+        <source>The deck shown above</source>
+        <translation>Das oben gezeigte Deck</translation>
+    </message>
+    <message>
+        <source>One deck per column</source>
+        <translation>Ein Deck pro Spalte</translation>
+    </message>
+    <message>
+        <source>One deck per row</source>
+        <translation>Ein Deck pro Reihe</translation>
+    </message>
+    <message>
+        <source>One deck per column: the first selected column plays deck 1, the next deck 2… (deck 1 again after 4); hot cues start again in each column</source>
+        <translation>Ein Deck pro Spalte: Die erste gewählte Spalte spielt Deck 1, die nächste Deck 2 … (nach 4 wieder Deck 1); Hot Cues beginnen in jeder Spalte neu</translation>
     </message>
     <message>
         <source>Learn from the controller</source>
@@ -15388,6 +15559,18 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Das Pad, dessen Sound dieser Regler steuert, oder alle Sounds dieser Oberfläche</translation>
     </message>
     <message>
+        <source>The LED of the ring around this knob that the app lights while it is open. A knob turning the sounds then shows where it stands as you turn it.</source>
+        <translation>Die LED des Rings um diesen Regler, die die App leuchten lässt, solange sie offen ist. Ein Regler, der die Sounds steuert, zeigt dann beim Drehen, wo er steht.</translation>
+    </message>
+    <message>
+        <source>Find its ring of LEDs…</source>
+        <translation>Seinen LED-Ring finden…</translation>
+    </message>
+    <message>
+        <source>If this encoder has LEDs around it: turn it, watch one LED go round, save. Ring at rest then appears here.</source>
+        <translation>Wenn dieser Encoder LEDs ringsum hat: drehen Sie ihn, sehen Sie eine LED die Runde machen, speichern Sie. „Ring in Ruhe“ erscheint dann hier.</translation>
+    </message>
+    <message>
         <source>Name</source>
         <translation>Name</translation>
     </message>
@@ -15406,6 +15589,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Slot</source>
         <translation>Slot</translation>
+    </message>
+    <message>
+        <source>On decks</source>
+        <translation>Auf Decks</translation>
     </message>
     <message>
         <source>Message</source>
@@ -15442,6 +15629,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Of</source>
         <translation>Von</translation>
+    </message>
+    <message>
+        <source>Ring at rest</source>
+        <translation>Ring in Ruhe</translation>
     </message>
     <message>
         <source>Selected matrix</source>
@@ -15484,6 +15675,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Wählt alle Pads und Tasten dieser Matrix aus: Eine Farbe, ein Drückmodus oder eine Lautstärke gilt dann für alle</translation>
     </message>
     <message>
+        <source>Put sounds on its pads…</source>
+        <translation>Sounds auf seine Pads legen…</translation>
+    </message>
+    <message>
+        <source>Choose several sound files: one per pad, along the rows (you can also drop them on the matrix)</source>
+        <translation>Wählen Sie mehrere Sounddateien: eine pro Pad, Zeile für Zeile (Sie können sie auch auf die Matrix ziehen)</translation>
+    </message>
+    <message>
         <source>Draw your controller: add matrices of any size and place them, drag pads, buttons, knobs, faders, jog wheels and more onto them, then click a control to choose what it does on each deck and layer. Every change is saved.</source>
         <translation>Zeichnen Sie Ihren Controller: Fügen Sie Matrizen beliebiger Größe hinzu und platzieren Sie sie, ziehen Sie Pads, Tasten, Drehregler, Fader, Jogwheels und mehr darauf und klicken Sie dann auf ein Element, um seine Funktion pro Deck und Ebene zu wählen. Jede Änderung wird gespeichert.</translation>
     </message>
@@ -15496,6 +15695,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Vollbild verlassen</translation>
     </message>
     <message>
+        <source>{count} controls added at the bottom; move their matrix where you want.</source>
+        <translation>{count} Bedienelemente unten hinzugefügt; verschieben Sie ihre Matrix, wohin Sie wollen.</translation>
+    </message>
+    <message>
         <source>Drop a sound file on a pad of the {controller}, or click a pad and pick a ready-made sound: it plays it and lights up. Then click a knob: it can turn their volume or a filter.</source>
         <translation>Ziehen Sie eine Sounddatei auf ein Pad von {controller} oder klicken Sie auf ein Pad und wählen Sie einen fertigen Sound: Es spielt ihn ab und leuchtet. Klicken Sie dann auf einen Regler: Er kann deren Lautstärke oder einen Filter steuern.</translation>
     </message>
@@ -15504,8 +15707,8 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>{count} Bedienelemente des {controller} mit den Nachrichten platziert, die er sendet. Geben Sie nun jedem seine Funktion.</translation>
     </message>
     <message>
-        <source>{count} pads selected: colours, On press, volume and outputs go to all of them. Name and function: {name} only.</source>
-        <translation>{count} Pads ausgewählt: Farben, Beim Drücken, Lautstärke und Ausgänge gelten für alle. Name und Funktion: nur {name}.</translation>
+        <source>{count} pads selected: colours, On press, volume, outputs and function go to all of them (hot cues numbered in order, row by row, or column by column with one deck per column). Name: {name} only.</source>
+        <translation>{count} Pads ausgewählt: Farben, Beim Drücken, Lautstärke, Ausgänge und Funktion gelten für alle (Hot Cues der Reihe nach nummeriert, Reihe für Reihe, oder Spalte für Spalte mit einem Deck pro Spalte). Name: nur {name}.</translation>
     </message>
     <message>
         <source>Note {number} on channel {channel}</source>
@@ -15530,6 +15733,42 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Could not write the sound: {error}</source>
         <translation>Der Sound konnte nicht geschrieben werden: {error}</translation>
+    </message>
+    <message>
+        <source>Every scene</source>
+        <translation>Alle Szenen</translation>
+    </message>
+    <message>
+        <source>Choose the sounds of this matrix</source>
+        <translation>Die Sounds dieser Matrix wählen</translation>
+    </message>
+    <message>
+        <source>{count} sound(s) put on the pads.</source>
+        <translation>{count} Sound(s) auf die Pads gelegt.</translation>
+    </message>
+    <message>
+        <source>{left} left out: the matrix is full.</source>
+        <translation>{left} ausgelassen: Die Matrix ist voll.</translation>
+    </message>
+    <message>
+        <source>Where its sound stands</source>
+        <translation>Wo sein Sound steht</translation>
+    </message>
+    <message>
+        <source>Not lit by the app</source>
+        <translation>Nicht von der App beleuchtet</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Aus</translation>
+    </message>
+    <message>
+        <source>LED {led} of {count}</source>
+        <translation>LED {led} von {count}</translation>
+    </message>
+    <message>
+        <source>LED {led} of {count} (middle)</source>
+        <translation>LED {led} von {count} (Mitte)</translation>
     </message>
     <message>
         <source>As in Preferences</source>
@@ -15602,6 +15841,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>My controller</source>
         <translation>Mein Controller</translation>
+    </message>
+    <message>
+        <source>Deck {deck} · {function}</source>
+        <translation>Deck {deck} · {function}</translation>
     </message>
     <message>
         <source>Duplicate or delete the surface you see, or play it with other DJs</source>
@@ -15728,6 +15971,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>{count} Elemente platziert, die meistbenutzten zuerst; die Zahl auf jedem zeigt, wie oft Sie es benutzt haben. Geben Sie nun jedem eine Funktion.</translation>
     </message>
     <message>
+        <source>{count} controls of the {controller} are not here yet: This surface → Add the {count} controls it lacks</source>
+        <translation>{count} Bedienelemente des {controller} sind noch nicht hier: Diese Fläche → Die {count} fehlenden Bedienelemente hinzufügen</translation>
+    </message>
+    <message>
         <source>{count} functions can&apos;t go to Serato yet (Export for Serato says why)</source>
         <translation>{count} Funktionen können noch nicht zu Serato (Für Serato exportieren sagt, warum)</translation>
     </message>
@@ -15746,6 +15993,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>{pad} (no sound now)</source>
         <translation>{pad} (kein Sound mehr)</translation>
+    </message>
+    <message>
+        <source>Outputs {first}-{second} · {place}</source>
+        <translation>Ausgänge {first}-{second} · {place}</translation>
     </message>
     <message>
         <source>No MIDI input is open: plug in your controller, then try again.</source>

@@ -404,6 +404,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
 
         self.live_monitor_view = LiveMonitorView(on_event=self._on_live_midi_event)
         self.live_monitor_view.deckAlertChanged.connect(self._on_deck_alert)
+        self.live_monitor_view.followRequested.connect(self.offer_deck_follow)
         self.live_monitor_view.machineAlertChanged.connect(self._on_deck_alert)
         self.live_monitor_view.manifest_provider = self._live_set_manifest
         self.live_monitor_view.active_scene_provider = lambda: self.preferences.active_sync_scene
@@ -512,6 +513,10 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self.surface_designer.listen = self._ensure_learn_listening
         self.surface_designer.light_pad = self.pad_lighter.light
         self.surface_designer.try_press = self.try_pad_press
+        self.surface_designer.find_ring = self.find_ring_of
+        self.surface_designer.output_device = lambda: self.preferences.sampler_output
+        self.surface_designer.scene_names = lambda: scene_names(self.preferences.controller_sync_sets)
+        self.surface_designer.fill_sound_scenes(self.preferences.active_sync_scene)
         self.surface_designer.output_channels = lambda: (  # real app only: tests open no sound system
             self.sampler_output.output_channels(self.preferences.sampler_output) if self._layout_settings() is not None else 2
         )
@@ -520,6 +525,8 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
 
         self.sampler_output = SamplerOutput(parent=self)
         self.sampler_output.set_device(self.preferences.sampler_output, self.preferences.sampler_first_channel)
+        self.deck_follower = None  # the DDJ-XP2 following the XDJ-XZ's decks (Preferences, real app only)
+        QTimer.singleShot(0, self.apply_deck_follow)
         self._pad_sound_map = None  # read again from the surfaces when they change
         self._lit_sound_pads = {}  # feature id -> Feature of the pads lit for their sound
         self._pad_light_timer = QTimer(self)
@@ -1821,6 +1828,47 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
 
         return find_dj_software()
 
+    def offer_deck_follow(self) -> bool:
+        """The Live Monitor's "Let the DDJ-XP2 follow the XDJ-XZ": says the one Serato step, then turns it on."""
+        from djmidi.deck_follow import FOLLOW_PORT_NAME
+
+        answer = QMessageBox.question(
+            self,
+            self.tr("Let the DDJ-XP2 follow the XDJ-XZ"),
+            self.tr("From now on, switch decks on the XDJ-XZ only: the DDJ-XP2's pads play the same deck.\n\n"
+                    "Once, in Serato DJ Pro → Setup → MIDI: untick the DDJ-XP2 and tick “{port}” with your XP2 "
+                    "preset. The XP2's lights stay on its own deck.\n\nTurn it on now?").format(port=FOLLOW_PORT_NAME),
+        )
+        if answer != QMessageBox.StandardButton.Yes:
+            return False
+        self.preferences.xp2_follows_xz = True
+        self._save_preferences()
+        self.apply_deck_follow()
+        return True
+
+    def apply_deck_follow(self, force: bool = False) -> None:
+        """Starts or stops the DDJ-XP2 following the XDJ-XZ's decks, as Preferences say (real app only: it opens
+        a virtual MIDI port; `force` for tests)."""
+        wanted = self.preferences.xp2_follows_xz and (force or self._layout_settings() is not None)
+        if wanted and self.deck_follower is None:
+            from djmidi.gui.deck_follower import DeckFollower
+
+            follower = DeckFollower(parent=self)
+            try:
+                follower.start()
+            except Exception as error:  # noqa: BLE001 - no virtual MIDI port here (Windows): say so, keep going
+                _LOGGER.warning("Deck follow not started: %s", error)
+                self.statusBar().showMessage(self.tr("The DDJ-XP2 can't follow the XDJ-XZ here: {error}").format(error=error), 10000)
+                return
+            self.deck_follower = follower
+            self.live_monitor_view.set_following({follower.follow.follower})
+            self.statusBar().showMessage(self.tr("The DDJ-XP2 now plays the decks the XDJ-XZ is on."), 6000)
+        elif not wanted and self.deck_follower is not None:
+            self.deck_follower.stop()
+            self.deck_follower.deleteLater()
+            self.deck_follower = None
+            self.live_monitor_view.set_following(set())
+
     def watch_plugged_devices(self) -> StartupCheckDialog | None:
         """Polled every few seconds: when an input port appears, checks again
         and opens (or refreshes) the window if that brought something new
@@ -1832,6 +1880,8 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         appeared = ports - self._startup_seen_ports
         changed = ports != self._startup_seen_ports
         self._startup_seen_ports = ports
+        if changed and self.deck_follower is not None:
+            self.deck_follower.open_plugged()  # the XP2 or the XZ plugged in again
         if changed:
             report = self.run_startup_check()
             self.update_setup_summary(report)
@@ -2112,6 +2162,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
                 apply_theme(application, self.preferences.theme)
             self._apply_plugin_preferences()
             self.sampler_output.set_device(self.preferences.sampler_output, self.preferences.sampler_first_channel)
+            self.apply_deck_follow()
             self.apply_expert_mode()
             self._on_controller_applied(self.introduction_view._controller_combo.currentText())
             self.midi_routing_view.set_routing_enabled(self.preferences.routing_enabled)
@@ -2748,6 +2799,8 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self._save_preferences()
         if changed:
             self._reload_emulator_pad_colours()
+            self.surface_designer.fill_sound_scenes(scene)  # the Designer shows the scene's pad sounds
+            self._on_pad_sounds_changed()  # the pads play this scene's sounds
         message = self.tr("Sync scene: {scene}").format(scene=scene)
         results: list[SyncResult] = []
         if changed and self.preferences.sync_on_scene_switch:
@@ -2820,6 +2873,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
                 suggestion_provider=self._stage_suggestions,
             )
             window.closed.connect(self._on_stage_window_closed)
+            window.on_air.lampClicked.connect(lambda key: key == "sounds" and self.stop_pad_sounds())
             self._stage_window = window
             view = self.live_monitor_view
             window.set_deck_alert("\n".join(alert for alert in (view.deck_alert, view.machine_alert) if alert))
@@ -3036,6 +3090,13 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         dialog.show()
         return dialog
 
+    def find_ring_of(self, controller: str) -> ProfileCheckDialog:
+        """The Designer's Find its ring of LEDs…: Check a Controller on its Lights, Rings of LEDs… open."""
+        dialog = self.open_profile_check(controller)
+        dialog.show_lights()
+        QTimer.singleShot(0, dialog.open_ring_finder)
+        return dialog
+
     def _on_controller_library_changed(self, controller: str) -> None:
         """A capture or verified LED was recorded: every view showing that
         controller's features re-reads them (issue #451)."""
@@ -3048,6 +3109,9 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         dialog = self._profile_check_dialog
         if dialog is not None and self.sender() is not dialog and dialog.controller == controller:
             dialog.refresh_audit()
+        if self.surface_designer.surface.controller == controller:
+            self.surface_designer.refresh_control()  # a ring just found: Ring at rest shows up
+            self._on_pad_sounds_changed()  # and the rings light
 
     def _on_profile_check_closed(self, _result: int = 0) -> None:
         self._profile_check_dialog = None
@@ -3237,6 +3301,8 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self._plug_in_timer.stop()
         self._record_monitor.close_all()
         self._macro_player.stop_all()  # a waiting macro holds its port open (#314)
+        if self.deck_follower is not None:
+            self.deck_follower.stop()  # closes its virtual port
         settings = self._layout_settings()
         if settings is not None:
             settings.setValue("window/geometry", self.saveGeometry())
@@ -3329,6 +3395,11 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         dialog = getattr(self, "_remote_mix_dialog", None)
         if dialog is not None and getattr(dialog.sound_panel, "recorder", None) is not None:
             lamps.append(Lamp("mix", self.tr("REC mix"), self.tr("Mix Together is recording the mix. Click to see it.")))
+        if count := len(self.sampler_output.sampler.playing_keys()):
+            lamps.append(
+                Lamp("sounds", self.tr("♪ {count} · Stop").format(count=count),
+                     self.tr("Pad sounds playing (a loop goes on until its pad is pressed again). Click to stop them all."))
+            )
         return lamps
 
     def refresh_on_air(self) -> None:
@@ -3342,7 +3413,9 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             self._relayout_menu_corner()
 
     def _on_air_lamp_clicked(self, key: str) -> None:
-        if key == "live_set":
+        if key == "sounds":
+            self.stop_pad_sounds()
+        elif key == "live_set":
             self._show_tool_dock("monitor")
         elif key == "mix":
             self._on_remote_mix_test()

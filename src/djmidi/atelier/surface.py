@@ -50,13 +50,14 @@ KINDS: dict[str, tuple[str, str]] = {
     "jog": (QT_TRANSLATE_NOOP("Surface", "Jog wheel"), CC),
     "crossfader": (QT_TRANSLATE_NOOP("Surface", "Crossfader"), CC),
     "strip": (QT_TRANSLATE_NOOP("Surface", "Touch strip"), CC),
+    "switch": (QT_TRANSLATE_NOOP("Surface", "Switch"), CC),  # a selector with set positions (A / THRU / B)
 }
 # cells a new control of that kind takes (columns, rows); 1 x 1 otherwise
 SPANS: dict[str, tuple[int, int]] = {"jog": (2, 2), "crossfader": (2, 1), "fader": (1, 2), "strip": (1, 2)}
 MAX_SIZE = 16  # columns or rows of a matrix
 MAIN = "main"  # the id of a surface's first matrix
 LIT_KINDS = ("pad", "button")  # the ones with a light
-TURNED_KINDS = ("knob", "fader")  # the ones that can turn the pads' sounds (absolute values)
+TURNED_KINDS = ("knob", "fader", "encoder")  # the ones that can turn the pads' sounds (an encoder: relative steps)
 VOLUME = "volume"
 FILTER = "filter"
 KNOB_JOBS = {
@@ -108,7 +109,7 @@ def panel_height(rows: int) -> int:
 COLOURS = ("#ff3b5c", "#ff8c1a", "#ffd21a", "#3ddc84", "#1ad1ff", "#4c6fff", "#b04cff", "#ffffff")
 
 _CONFLICT = QT_TRANSLATE_NOOP("Surface", "{count} controls send the same message: the DJ software can't tell them apart")
-_UNSET = QT_TRANSLATE_NOOP("Surface", "{count} controls have no function yet on deck 1")
+_UNSET = QT_TRANSLATE_NOOP("Surface", "{count} controls have no function yet")
 _EMPTY = QT_TRANSLATE_NOOP("Surface", "Drag a pad, a knob or a fader onto the surface to start, or click From my live set.")
 _READY = QT_TRANSLATE_NOOP("Surface", "{count} controls, no conflict, each one has a function.")
 
@@ -172,6 +173,10 @@ class Panel:
         )
 
 
+def _ring_led(value: object) -> int | None:
+    return value if isinstance(value, int) and not isinstance(value, bool) and 0 <= value <= 127 else None
+
+
 def _pressed_from_json(data: object) -> dict:
     if not isinstance(data, dict):
         return {}
@@ -208,6 +213,8 @@ class SurfaceControl:
     pressed_colour: str = ""
     pressed_light: int | None = None
     press_mode: str = HOLD
+    # a knob with a ring of LEDs around it (led_data.RING_LED): the LED lit at rest, 0 = all off, None = not set
+    ring_led: int | None = None
 
     @property
     def mode(self) -> str:
@@ -226,7 +233,7 @@ class SurfaceControl:
 
     @property
     def turns_sounds(self) -> bool:
-        """A knob or fader sending Control Changes: it can turn the pads' sounds."""
+        """A knob, fader or encoder sending Control Changes: it can turn the pads' sounds."""
         return self.kind in TURNED_KINDS and self.event_type == CC
 
     def message(self) -> tuple[str, int, int]:
@@ -258,6 +265,7 @@ class SurfaceControl:
             **({"light": self.light} if self.light is not None else {}),
             **({"sound": self.sound.to_dict()} if self.sound is not None else {}),
             **({"sound_knob": self.sound_knob.to_dict()} if self.sound_knob is not None else {}),
+            **({"ring_led": self.ring_led} if self.ring_led is not None else {}),
             **(
                 {"pressed": {"colour": self.pressed_colour, "light": self.pressed_light, "mode": self.press_mode}}
                 if self.pressed_colour or self.press_mode != HOLD
@@ -285,6 +293,7 @@ class SurfaceControl:
             light=int(data["light"]) if isinstance(data.get("light"), int) and 0 <= data["light"] <= 127 else None,
             sound=PadSound.from_dict(data.get("sound")),
             sound_knob=SoundKnob.from_dict(data.get("sound_knob")),
+            ring_led=_ring_led(data.get("ring_led")),
             **_pressed_from_json(data.get("pressed")),
         )
 
@@ -297,6 +306,48 @@ class Surface:
     # the catalog controller it draws ("" = drawn by hand and not learned yet): its
     # recorded LEDs are what a colour lights on the real pad
     controller: str = ""
+    # Pad sounds per scene (2026-12-21): scene -> control name -> its sound there (None: silent in that scene).
+    # The controls' `sound` hold the set of `sound_scene` ("" = every scene, the default set); a scene without
+    # its own set plays the default one.
+    sound_sets: dict[str, dict[str, PadSound | None]] = field(default_factory=dict)
+    sound_scene: str = ""
+    _default_sounds: dict[str, PadSound | None] = field(default_factory=dict, repr=False, compare=False)
+
+    def _sounds_now(self) -> dict[str, PadSound | None]:
+        return {c.name: c.sound for c in self.controls if c.lit}
+
+    def has_own_sounds(self, scene: str) -> bool:
+        if not scene:
+            return False
+        if scene == self.sound_scene:  # shown now: whether its pads differ from the default set
+            return self._sounds_now() != self._default_sounds
+        return scene in self.sound_sets
+
+    def use_sound_scene(self, scene: str) -> None:
+        """Puts `scene`'s sounds in the controls ("" = the default set). What was edited for the scene left is kept
+        as its own set, unless it is the same as the default (then that scene follows the default again)."""
+        if scene == self.sound_scene:
+            return
+        now = self._sounds_now()
+        if self.sound_scene == "":
+            self._default_sounds = now
+        elif now == self._default_sounds:
+            self.sound_sets.pop(self.sound_scene, None)
+        else:
+            self.sound_sets[self.sound_scene] = now
+        wanted = self._default_sounds if scene == "" else self.sound_sets.get(scene, self._default_sounds)
+        for control in self.controls:
+            if control.lit:
+                control.sound = wanted.get(control.name)  # a pad added in another scene: silent here
+        self.sound_scene = scene
+
+    def follow_default_sounds(self, scene: str) -> None:
+        """`scene` drops its own set and plays the default one again."""
+        self.sound_sets.pop(scene, None)
+        if self.sound_scene == scene:
+            for control in self.controls:
+                if control.lit:
+                    control.sound = self._default_sounds.get(control.name)
 
     # the first matrix's size (one-grid surfaces and older callers)
     @property
@@ -590,8 +641,9 @@ class Surface:
             seen.setdefault(control.message(), []).append(control)
         return [c for group in seen.values() if len(group) > 1 for c in group]
 
-    def without_function(self, layer: str = "normal", deck: int = 1) -> list[SurfaceControl]:
-        return [c for c in self.controls if c.function(layer, deck) is None]
+    def without_function(self, layer: str = "normal") -> list[SurfaceControl]:
+        """Controls doing nothing on any deck of `layer` (a pad playing deck 3 only has its function)."""
+        return [c for c in self.controls if all(c.function(layer, deck) is None for deck in DECKS)]
 
     def status(self, translate: Translate = untranslated) -> list[tuple[str, str]]:
         """What the DJ should look at, as (level, text): "ok", "todo", "blocking"."""
@@ -609,14 +661,22 @@ class Surface:
         return lines
 
     def to_json(self) -> dict[str, object]:
-        return {
+        scene = self.sound_scene
+        self.use_sound_scene("")  # the controls' sounds = the default set, in the file
+        data = {
             "format": FORMAT,
             "name": self.name,
             "size": [self.columns, self.rows],
             "panels": [p.to_json() for p in self.panels],
             "controls": [c.to_json() for c in self.controls],
             **({"controller": self.controller} if self.controller else {}),
+            **({"sound_sets": {
+                name: {control: (sound.to_dict() if sound else None) for control, sound in sounds.items()}
+                for name, sounds in sorted(self.sound_sets.items())
+            }} if self.sound_sets else {}),
         }
+        self.use_sound_scene(scene)
+        return data
 
     @classmethod
     def from_json(cls, data: dict) -> Surface:
@@ -629,9 +689,52 @@ class Surface:
         for control in controls:
             if control.panel not in known:
                 control.panel = panels[0].id
+        sound_sets: dict[str, dict[str, PadSound | None]] = {}
+        raw_sets = data.get("sound_sets")
+        for scene, sounds in (raw_sets.items() if isinstance(raw_sets, dict) else ()):
+            if isinstance(scene, str) and scene and isinstance(sounds, dict):
+                sound_sets[scene] = {str(name): PadSound.from_dict(sound) for name, sound in sounds.items()}
         return cls(
-            name=str(data.get("name", "")), panels=panels, controls=controls, controller=str(data.get("controller", ""))
+            name=str(data.get("name", "")), panels=panels, controls=controls, controller=str(data.get("controller", "")),
+            sound_sets=sound_sets,
         )
+
+
+SHOWN_DECK, DECK_PER_COLUMN, DECK_PER_ROW = "shown", "columns", "rows"
+
+
+def assign_function(
+    controls: list[SurfaceControl], panel_ids: list[str], layer: str, deck: int,
+    tag: str | None, slot: int, spread: str = SHOWN_DECK,
+) -> None:
+    """One function on several pads. SHOWN_DECK: all on `deck`, in reading order. DECK_PER_COLUMN / DECK_PER_ROW:
+    the selection's first column (row) plays deck 1, the next deck 2… (deck 1 again after 4), and its other decks of
+    this layer are cleared (one message plays one deck in Serato). Hot cues are numbered on from `slot`, again in
+    each column (row); a pad past hot cue 16 keeps what it had."""
+
+    def panel(control: SurfaceControl) -> int:
+        return panel_ids.index(control.panel) if control.panel in panel_ids else 0
+
+    if spread == SHOWN_DECK:
+        lines = [sorted(controls, key=lambda c: (panel(c), c.row, c.column))]
+    else:
+        across = spread == DECK_PER_COLUMN
+        groups: dict[tuple[int, int], list[SurfaceControl]] = {}
+        for control in controls:
+            groups.setdefault((panel(control), control.column if across else control.row), []).append(control)
+        lines = [
+            sorted(groups[key], key=lambda c: (c.row, c.column) if across else (c.column, c.row)) for key in sorted(groups)
+        ]
+    for number, line in enumerate(lines):
+        line_deck = deck if spread == SHOWN_DECK else DECKS[number % len(DECKS)]
+        for index, control in enumerate(line):
+            value = slot + index if tag == "cue_point" else slot
+            if value > 15:
+                break
+            if spread != SHOWN_DECK:
+                for other in DECKS:
+                    control.set_function(layer, other, None)
+            control.set_function(layer, line_deck, Function(tag, value) if tag else None)
 
 
 def _next_number_in(name: str, step: int) -> str:
@@ -739,16 +842,20 @@ __all__ = [
     "CC",
     "COLOURS",
     "DECKS",
+    "DECK_PER_COLUMN",
+    "DECK_PER_ROW",
     "KINDS",
     "LAYERS",
     "MAIN",
     "NOTE",
+    "SHOWN_DECK",
     "SPANS",
     "Function",
     "History",
     "Panel",
     "Surface",
     "SurfaceControl",
+    "assign_function",
     "delete",
     "load_all",
     "panel_height",

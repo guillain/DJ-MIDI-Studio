@@ -148,7 +148,7 @@ def test_the_sound_tab_chooses_the_outputs_of_a_mixer_channel():
         tabs = [dialog.tabs.tabBar().tabData(i) for i in range(dialog.tabs.count())]
         assert "Sound" in tabs and dialog._sampler_output.window() is dialog
         pairs = dialog._sampler_pair
-        assert [pairs.itemText(i) for i in range(pairs.count())] == ["1-2", "3-4", "5-6", "7-8", "9-10", "11-12"]
+        assert [pairs.itemText(i) for i in range(pairs.count())] == ["1-2 · mixer channel 1", "3-4 · mixer channel 2", "5-6 · mixer channel 3", "7-8 · mixer channel 4", "9-10 · master", "11-12 · headphones"]
         assert pairs.currentData() == 2
         pairs.setCurrentIndex(pairs.findData(4))
         dialog._test_sampler_output()

@@ -400,10 +400,10 @@ class LiveDashboard(QDialog):
                 widgets["ear"] = ear
                 widgets["heard"].setToolTip(self.tr("Measured in its sound (+ = late)"))
                 earlier = QPushButton(self.tr("◀ Tick"))
-                earlier.setToolTip(self.tr("This machine one clock tick later (it plays ahead of the beat)"))
+                earlier.setToolTip(self.tr("This machine one clock tick later (it plays ahead of the beat); kept for the next launch"))
                 earlier.clicked.connect(lambda _c=False, f=follower: (f.nudge(-1), self.refresh()))
                 later = QPushButton(self.tr("Tick ▶"))
-                later.setToolTip(self.tr("This machine one clock tick earlier (it plays behind the beat)"))
+                later.setToolTip(self.tr("This machine one clock tick earlier (it plays behind the beat); kept for the next launch"))
                 later.clicked.connect(lambda _c=False, f=follower: (f.nudge(1), self.refresh()))
                 again = QPushButton(self.tr("↻ Back on the 1"))
                 again.setToolTip(self.tr("Stop this machine and start it again on the master's next bar"))

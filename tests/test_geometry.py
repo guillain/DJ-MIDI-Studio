@@ -6,6 +6,13 @@ from djmidi.gui.geometry import (
 )
 
 
+def _without_knobs(controller: str) -> set[str]:
+    """The controller's markers less its knobs and faders (`continuous_controls`, pinned in test_continuous_controls)."""
+    from djmidi import continuous_controls
+
+    knobs = {name for _section, name in continuous_controls.table(controller).values()}
+    return {label for label in CONTROL_GEOMETRY[controller] if label.removesuffix(" (R)") not in knobs}
+
 def test_control_geometry_fractions_are_within_the_unit_square():
     for controller, entries in CONTROL_GEOMETRY.items():
         for label, geom in entries.items():
@@ -312,7 +319,7 @@ def test_ddj_rev1_geometry_covers_every_catalog_entry():
         "2X",
         "SYNC",
     }
-    assert set(CONTROL_GEOMETRY["DDJ-REV1"]) == (
+    assert _without_knobs("DDJ-REV1") == (
         non_pad
         | {f"{name} (R)" for name in non_pad}
         | {f"Pad {n}" for n in range(1, 9)}
@@ -372,7 +379,7 @@ def test_numark_mixtrack_pro_fx_geometry_covers_every_catalog_entry():
         "PLAY/PAUSE", "CUE", "SYNC", "LOOP", "SHIFT", "SCRATCH", "PITCH BEND UP", "PITCH BEND DOWN",
         "HOT CUE", "AUTO LOOP", "FADER CUTS", "SAMPLE", "LOOP HALF", "LOOP DOUBLE", "PFL",
     }
-    assert set(CONTROL_GEOMETRY["Numark Mixtrack Pro FX"]) == (
+    assert _without_knobs("Numark Mixtrack Pro FX") == (
         sided
         | {f"{name} (R)" for name in sided}
         | {"LOAD DECK 1", "LOAD DECK 2"}
@@ -384,7 +391,7 @@ def test_numark_mixtrack_pro_fx_geometry_covers_every_catalog_entry():
 def test_numark_mixtrack_pro_fx_markers_resolve_to_catalog_cells():
     from djmidi.gui.layout import cell_key_for_geometry_label
 
-    for label in CONTROL_GEOMETRY["Numark Mixtrack Pro FX"]:
+    for label in _without_knobs("Numark Mixtrack Pro FX"):  # knobs and faders have no catalog cell
         assert cell_key_for_geometry_label("Numark Mixtrack Pro FX", label) is not None, label
     assert resolve_geometry_label("Numark Mixtrack Pro FX", "SYNC +SHIFT") == "SYNC"
 
@@ -483,7 +490,7 @@ def test_ddj_1000_geometry_covers_every_catalog_entry():
         "SLIP",
         "SLIP REVERSE",
     }
-    assert set(CONTROL_GEOMETRY["DDJ-1000"]) == (
+    assert _without_knobs("DDJ-1000") == (
         non_pad
         | {f"{name} (R)" for name in non_pad}
         | {f"Pad {n}" for n in range(1, 9)}
@@ -618,7 +625,7 @@ def test_ddj_flx10_geometry_covers_every_catalog_entry():
         "4 BEAT JUMP >",
         "SHIFT",
     }
-    assert set(CONTROL_GEOMETRY["DDJ-FLX10"]) == (
+    assert _without_knobs("DDJ-FLX10") == (
         non_pad
         | {f"{name} (R)" for name in non_pad}
         | {f"Pad {n}" for n in range(1, 9)}
@@ -722,7 +729,7 @@ def test_behringer_cmd_micro_geometry_covers_every_catalog_entry():
     """Every CMD Micro button has a marker, keyed by its catalog name, so a
     live hit resolves on either deck without any _RIGHT_GRID_DECKS entry."""
     names = {entry.name for entry in catalog.static_entries("Behringer CMD Micro")}
-    assert set(CONTROL_GEOMETRY["Behringer CMD Micro"]) == names
+    assert _without_knobs("Behringer CMD Micro") == names
     for name in names:
         assert resolve_geometry_label("Behringer CMD Micro", name) == name
 
@@ -748,7 +755,7 @@ def test_behringer_cmd_studio_4a_geometry_covers_every_catalog_entry():
     """Each side's names cover both of its deck layers ("(A/C)", "(B/D)"),
     so one marker per button resolves live hits from either layer."""
     names = {entry.name for entry in catalog.static_entries("Behringer CMD Studio 4a")}
-    assert set(CONTROL_GEOMETRY["Behringer CMD Studio 4a"]) == names
+    assert _without_knobs("Behringer CMD Studio 4a") == names
     for name in names:
         assert resolve_geometry_label("Behringer CMD Studio 4a", name) == name
 
@@ -796,13 +803,18 @@ def test_korg_nanopad2_pad_grid_is_a_non_overlapping_2x8_layout():
 
 
 def test_behringer_cmd_lc_1_geometry_covers_every_catalog_entry_in_13_rows_of_4():
+    from djmidi import continuous_controls
+
     names = {entry.name for entry in catalog.static_entries("Behringer CMD LC-1")}
+    encoders = {name for _section, name in continuous_controls.table("Behringer CMD LC-1").values()}
     geometry = CONTROL_GEOMETRY["Behringer CMD LC-1"]
-    assert set(geometry) == names and len(names) == 52
+    assert set(geometry) == names | encoders and len(names) == 52 and len(encoders) == 8
     for name in names:
         assert resolve_geometry_label("Behringer CMD LC-1", name) == name
+    knobs = sorted((geometry[name] for name in encoders), key=lambda b: (round(b.y, 2), b.x))
+    assert [round(b.y, 2) for b in knobs] == [0.09] * 4 + [0.19] * 4  # 2 rows of 4 above the buttons
     rows: list[list] = []
-    for box in sorted(geometry.values(), key=lambda b: b.y):
+    for box in sorted((geometry[name] for name in names), key=lambda b: b.y):
         if rows and abs(box.y - rows[-1][0].y) < 0.01:
             rows[-1].append(box)
         else:
@@ -842,7 +854,7 @@ def test_ddj_flx4_and_ddj_800_geometry_covers_every_catalog_entry_on_both_decks(
         for pad in range(1, 9):
             assert f"Pad {pad}" in geometry and f"Pad {pad} (R)" in geometry
         # Every label is a catalog name, a pad, or a display-only jog.
-        for label in geometry:
+        for label in _without_knobs(controller):
             base = label.removesuffix(" (R)")
             assert base in names or base.startswith("Pad ") or base == "Jog wheel", (controller, label)
 
@@ -895,7 +907,7 @@ def test_ddj_rev5_geometry_covers_every_catalog_entry_on_both_decks():
     single = {"FX1-1", "FX1-2", "FX1-3", "FX2-1", "FX2-2", "FX2-3", "BEAT <", "BEAT >", "SHIFT"}
     load = {f"LOAD DECK {n}" for n in range(1, 5)}
     per_deck = names - single - load - {"CROSSFADER REVERSE"}
-    assert set(geometry) == (
+    assert _without_knobs("DDJ-REV5") == (
         single
         | per_deck
         | {f"{name} (R)" for name in per_deck}
@@ -914,7 +926,7 @@ def test_ddj_rev5_geometry_covers_every_catalog_entry_on_both_decks():
 
 
 def test_hercules_inpulse_500_geometry_covers_every_catalog_entry_on_both_decks():
-    geometry = CONTROL_GEOMETRY["Hercules DJControl Inpulse 500"]
+    geometry = _without_knobs("Hercules DJControl Inpulse 500")
     deck = {
         "PLAY/PAUSE", "CUE", "SHIFT", "LOOP IN", "LOOP OUT", "AUTOLOOP (press)", "SYNC",
         "VINYL", "SLIP", "QUANTIZE", "PAD MODE 1/5", "PAD MODE 2/6", "PAD MODE 3/7", "PAD MODE 4/8",
@@ -924,7 +936,7 @@ def test_hercules_inpulse_500_geometry_covers_every_catalog_entry_on_both_decks(
         "LOAD DECK 1", "LOAD DECK 2", "BROWSE (press)", "FX 1", "FX 2", "FX 3", "FX 4",
         "DECK 1 PFL", "DECK 2 PFL", "MASTER PFL", "XFADER CURVE ON/OFF",
     }  # fmt: skip
-    assert set(geometry) == (
+    assert geometry == (
         deck
         | {f"{name} (R)" for name in deck}
         | shared

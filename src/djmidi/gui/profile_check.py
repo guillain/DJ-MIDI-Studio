@@ -39,7 +39,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from urllib.parse import quote
 
-from djmidi import catalog
+from djmidi import catalog, continuous_controls
 from djmidi.atelier import captures as captures_mod
 from djmidi.catalog.community import COMMUNITY_REPO
 from djmidi.gui import layout as layout_mod
@@ -55,6 +55,7 @@ Trigger = tuple[str, str, str]  # (channel, "NOTE"/"CC", data1)
 
 _PROMPT_PLAIN = QT_TRANSLATE_NOOP("ProfileCheck", "Press {control}")
 _PROMPT_SHIFT = QT_TRANSLATE_NOOP("ProfileCheck", "Hold SHIFT and press {control}")
+_PROMPT_TURN = QT_TRANSLATE_NOOP("ProfileCheck", "Turn {control} a few steps to the right, then to the left")
 _OTHER_CONTROL = QT_TRANSLATE_NOOP("ProfileCheck", "got {trigger}, which the profile gives to {other}")
 _UNKNOWN = QT_TRANSLATE_NOOP("ProfileCheck", "got {trigger}, which isn't in the profile")
 _REPEAT = QT_TRANSLATE_NOOP(
@@ -81,6 +82,7 @@ class CheckItem:
     layer: str  # PLAIN or SHIFT
     triggers: frozenset[Trigger]
     names: tuple[str, ...] = ()  # the catalog names behind it (photo markers)
+    turn: bool = False  # an encoder, knob or fader: turned instead of pressed
 
     @property
     def key(self) -> str:
@@ -96,6 +98,8 @@ class CheckItem:
         return self.label if self.layer == PLAIN else f"SHIFT + {self.label}"
 
     def prompt(self, translate: Translate = untranslated) -> str:
+        if self.turn:
+            return translate(_PROMPT_TURN).format(control=self.label)
         return translate(_PROMPT_PLAIN if self.layer == PLAIN else _PROMPT_SHIFT).format(control=self.label)
 
 
@@ -149,14 +153,31 @@ def check_items(controller: str, sections: set[str] | None = None) -> list[Check
             items.append(CheckItem(cell.label, cell.section, PLAIN, _triggers(plain), _names(plain)))
         if shifted:
             items.append(CheckItem(cell.label, cell.section, SHIFT, _triggers(shifted), _names(shifted)))
-    return items
+    return items + continuous_items(controller, sections)
+
+
+# Controllers whose encoders were seen turning on a real unit: asked after the buttons. Others can join once
+# their continuous controls are captured (the XDJ-XZ's faders send an MSB and an LSB, which needs its own judging).
+CHECKED_CONTINUOUS = frozenset({"Behringer CMD LC-1"})
+
+
+def continuous_items(controller: str, sections: set[str] | None = None) -> list[CheckItem]:
+    """One item per documented encoder of a controller in :data:`CHECKED_CONTINUOUS`, in channel and CC order:
+    any Control Change of its number counts, whichever way it turns."""
+    if controller not in CHECKED_CONTINUOUS:
+        return []
+    return [
+        CheckItem(name, section, PLAIN, frozenset({(str(channel), "CC", str(number))}), (), True)
+        for (channel, number), (section, name) in sorted(continuous_controls.table(controller).items())
+        if sections is None or section in sections
+    ]
 
 
 def check_sections(controller: str) -> list[str]:
     """The categories a check can be limited to, in the layout's order."""
-    return list(
-        dict.fromkeys(cell.section for cell in layout_mod.build_layout(controller) if not _output_only(cell.section))
-    )
+    sections = [cell.section for cell in layout_mod.build_layout(controller) if not _output_only(cell.section)]
+    sections += [item.section for item in continuous_items(controller)]
+    return list(dict.fromkeys(sections))
 
 
 def made_for(controller: str) -> str:
@@ -248,8 +269,8 @@ class ProfileCheck:
     def _needs(self, got: Trigger) -> str:
         """The software to start when ``got`` repeats a control already asked
         and none drives a controller made for one."""
-        if self.software != captures_mod.NO_SOFTWARE:
-            return ""
+        if self.software != captures_mod.NO_SOFTWARE or (self.current is not None and self.current.turn):
+            return ""  # an encoder turned twice is a wrong encoder, not a control the software unlocks
         if not any(got in item.triggers for item in self.items[: self.index]):
             return ""
         return made_for(self.controller)

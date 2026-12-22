@@ -392,6 +392,7 @@ _RIGHT_GRID_DECKS: dict[str, frozenset[int]] = {
     "DDJ-FLX10": frozenset({2, 4}),
     "DDJ-REV1": frozenset({2, 4}),
     "Numark Mixtrack Pro FX": frozenset({2}),
+    "Numark Mixtrack (Pro) 3": frozenset({2}),
     # issue #338 -- keep in sync with geometry.py's copy.
     "DDJ-FLX4": frozenset({2}),
     "DDJ-800": frozenset({2, 4}),
@@ -443,6 +444,8 @@ _RIGHT_SIDE_CHANNELS: dict[str, dict[str, frozenset[str]]] = {
         "MIXER": frozenset({"2", "4"}),
     },
     # issue #372: deck buttons on channel 1/2, the loop section on 5/6.
+    # deck buttons on channel 2 (deck 1) / 3 (deck 2)
+    "Numark Mixtrack (Pro) 3": {"DECK": frozenset({"3"})},
     "Numark Mixtrack Pro FX": {
         "DECK": frozenset({"2"}),
         "LOOP": frozenset({"6"}),

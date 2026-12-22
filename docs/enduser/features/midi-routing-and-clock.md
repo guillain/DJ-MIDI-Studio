@@ -150,8 +150,10 @@ while you play:
 - **Machines the app drives**: one line per Clock route with a light (sending,
   starting on the next bar, stopped), the beat it sends and catch-up buttons
   for when a machine slips: `◀ Tick` / `Tick ▶` move that machine one clock
-  tick (1/24 of a beat) later or earlier, `↻ Back on the 1` stops it and starts
-  it again on the master's next bar. These buttons never change the master's
+  tick (1/24 of a beat) later or earlier, and the app keeps those ticks for
+  that machine: at the next launch, or when you remove its route and make it
+  again, it starts where you left it. `↻ Back on the 1` stops it, clears its
+  ticks and starts it again on the master's next bar. These buttons never change the master's
   tempo (only `Force this tempo everywhere` does);
 - `🎧` on a machine's line listens to its sound (pick the audio input it is
   plugged into; the app remembers it, even after a restart): its offset from the master's beat shows

@@ -51,7 +51,9 @@ class LiveMidiMixin:
         from djmidi import pad_sounds
 
         if self._pad_sound_map is None:
-            self._pad_sound_map = pad_sounds.build(str(self.surface_designer.directory()))
+            self._pad_sound_map = pad_sounds.build(
+                str(self.surface_designer.directory()), scene=self.preferences.active_sync_scene
+            )
             if self._pad_sound_map:
                 self.sampler_output.sampler.preload(self._pad_sound_map.sounds())
             self.live_monitor_view.set_fast_poll(bool(self._pad_sound_map))  # a press waits less to be heard
@@ -76,7 +78,47 @@ class LiveMidiMixin:
                 self.pad_lighter.light(feature, feature.led.off_value, None)
                 del self._lit_sound_pads[feature_id]
         self._lit_sound_pads.update({light.feature.id: light.feature for light in lights})
+        self._light_rings(controllers)
         return len(lights)
+
+    def _ring_records(self, controller: str) -> list:
+        """The rings of LEDs recorded for `controller` (Rings of LEDs…), read once per lighting."""
+        from djmidi.atelier import led_data
+
+        cache = self.__dict__.setdefault("_ring_record_cache", {})
+        if controller not in cache:
+            cache[controller] = led_data.rings(controller)
+        return cache[controller]
+
+    def _light_rings(self, controllers: set[str] | None = None) -> None:
+        """The rings of LEDs at rest: the LED chosen in the Designer, else where the knob's sound stands."""
+        from djmidi import pad_sounds
+
+        self.__dict__["_ring_record_cache"] = {}  # LED data may have been saved since
+        for ring in self._pad_sound_map_now().rings(self._ring_records):
+            if controllers is not None and ring.controller not in controllers:
+                continue
+            value = ring.value
+            if value is None and ring.knob is not None:
+                value = pad_sounds.ring_led(ring.record, self.sampler_output.sampler.knob_amount(ring.knob.scope, ring.knob.job))
+            if value is not None:
+                self.pad_lighter.ring(ring.controller, ring.record, value)
+                self.__dict__.setdefault("_ring_shown", {})[ring.record.feature_id] = value
+
+    def _show_knob_ring(self, knob) -> None:
+        """A sound knob was turned: its ring of LEDs (when recorded) shows where it stands now."""
+        from djmidi import pad_sounds
+
+        if not knob.controller:
+            return
+        record = pad_sounds.ring_for(self._ring_records(knob.controller), knob.channel, knob.number)
+        if record is not None:
+            amount = self.sampler_output.sampler.knob_amount(knob.scope, knob.job)
+            led = pad_sounds.ring_led(record, amount)
+            shown = self.__dict__.setdefault("_ring_shown", {})
+            if shown.get(record.feature_id) != led:  # an encoder spun fast: one message per LED, not per step
+                shown[record.feature_id] = led
+                self.pad_lighter.ring(knob.controller, record, led)
 
     def sound_pad_controllers(self) -> set[str]:
         return {light.feature.controller for light in self._pad_sound_map_now().lights()}
@@ -98,10 +140,18 @@ class LiveMidiMixin:
             return
         port_controller = controller or controller_for_port(event.port)  # `controller`: a Designer try
         for knob in self._pad_sound_map.knobs(event.event_type, channel, number, port_controller):
-            if knob.job == surface_model.VOLUME:
+            player = self.sampler_output.sampler
+            if knob.relative:  # an encoder: a step each message
+                steps = sampler.encoder_steps(value)
+                if knob.job == surface_model.VOLUME:
+                    player.turn_level(knob.scope, steps)
+                else:
+                    player.turn_filter(knob.scope, steps)
+            elif knob.job == surface_model.VOLUME:
                 self.sampler_output.sampler.set_level(knob.scope, sampler.knob_level(value))
             else:
                 self.sampler_output.sampler.set_filter(knob.scope, sampler.knob_filter(value))
+            self._show_knob_ring(knob)
         what = pad_sounds.gesture(event.event_type, value)
         if what is None:
             return
@@ -118,6 +168,21 @@ class LiveMidiMixin:
             else:
                 self.sampler_output.release(key, entry.sound)
             self._light_pressed_pad(entry, what)
+
+    def stop_pad_sounds(self) -> None:
+        """Every pad sound stops (the On air lamp's ♪ Stop); pads lit by a loop go back to their colour at rest."""
+        self.sampler_output.stop_all()
+        lights = getattr(self, "_press_lights", None)
+        if lights is not None and self._pad_sound_map is not None:
+            from djmidi.gui.colour_names import LIT
+
+            for entry in self._pad_sound_map.entries():
+                if lights.is_on(entry):
+                    rest = lights.rest(entry)
+                    if rest is not None:
+                        shown = rest.colour or (LIT if rest.value != rest.feature.led.off_value else None)
+                        self.pad_lighter.light(rest.feature, rest.value, shown)
+        self.refresh_on_air()
 
     def try_pad_press(self, event_type: str, channel: int, number: int, value: int, controller: str | None) -> None:
         """The Designer's Try it: a press of one of its pads, as if from the controller (sound and lights)."""

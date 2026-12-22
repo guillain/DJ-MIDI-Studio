@@ -173,6 +173,21 @@ def knob_filter(value: int) -> float:
     return max(-1.0, min(1.0, amount))
 
 
+ENCODER_LEVEL_STEP = 2 / 127  # an encoder step of volume: a full turn of the CMD LC-1 (about 64 steps)
+ENCODER_FILTER_STEP = 1 / 32  # an encoder step of filter: 32 steps from the middle to one end
+
+
+def encoder_steps(value: int) -> int:
+    """The steps an encoder's message stands for, in either encoding a controller uses: offset 64 near 64
+    (65 = one step right, 63 = one left, as the CMD LC-1 sends them) or two's complement near the ends (1 = one
+    step right, 127 = one left: the Pioneer BROWSE knobs' lists, the Numark encoders in Mixxx's mappings, the
+    Inpulse 500's). The value alone tells which as long as one message is under 32 steps (the Pioneer lists
+    stop at 30; an Inpulse 500 spun very fast can send up to 63 and reads wrong then); 0 and 64 move nothing."""
+    if 32 < value < 96:
+        return value - 64
+    return value if value <= 32 else value - 128
+
+
 def filter_sections(amount: float) -> np.ndarray | None:
     """The filter for an amount (`knob_filter`), as second-order sections; ``None`` = off."""
     if abs(amount) < FILTER_DEAD_ZONE:
@@ -280,6 +295,26 @@ class Sampler:
             if _matches(scope, voice.key):
                 voice.set_filter(filter_sections(self.filter_for(voice.key)))
 
+    def turn_level(self, scope: tuple, steps: int) -> float:
+        """An encoder turned the volume of `scope` by `steps`; the new volume."""
+        level = self._levels.get(scope, 1.0) + steps * ENCODER_LEVEL_STEP
+        self.set_level(scope, level)
+        return self._levels[scope]
+
+    def turn_filter(self, scope: tuple, steps: int) -> float:
+        """An encoder turned the filter of `scope` by `steps`; the new amount."""
+        amount = self._filters.get(scope, 0.0) + steps * ENCODER_FILTER_STEP
+        if abs(amount) < ENCODER_FILTER_STEP / 2:
+            amount = 0.0
+        self.set_filter(scope, amount)
+        return self._filters[scope]
+
+    def knob_amount(self, scope: tuple, job: str) -> float:
+        """Where a sound knob of `scope` stands, 0..1: its volume, or its filter (0.5 = off, in the middle)."""
+        if job == "volume":
+            return self._levels.get(scope, 1.0)
+        return (self._filters.get(scope, 0.0) + 1) / 2
+
     def level_for(self, key: object) -> float:
         level = 1.0
         for scope, value in self._levels.items():
@@ -323,6 +358,14 @@ class Sampler:
 
     def playing(self, key: object | None = None) -> bool:
         return any(v.key == key and v.fade_left is None for v in self._voices) if key is not None else bool(self._voices)
+
+    def playing_keys(self) -> list[object]:
+        """The pads sounding now (not fading out), each once; the Preferences test beep left out."""
+        keys: list[object] = []
+        for voice in self._voices:
+            if voice.fade_left is None and voice.key != "test" and voice.key not in keys:
+                keys.append(voice.key)
+        return keys
 
     def press(self, key: object, sound: PadSound) -> bool:
         """A pad press. ``True`` when it started a voice, ``False`` when it stopped one.

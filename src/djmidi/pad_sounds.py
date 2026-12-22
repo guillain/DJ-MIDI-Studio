@@ -22,6 +22,7 @@ from dataclasses import dataclass
 
 from djmidi.atelier import surface as model
 from djmidi.atelier.features import Feature, feature_for_message
+from djmidi.atelier.led_data import LedRecord
 from djmidi.sampler import HOLD, LOOP, ONE_SHOT, PadSound
 
 PRESS = "press"
@@ -58,11 +59,37 @@ class KnobEntry:
     control: str
     job: str  # surface.VOLUME or surface.FILTER
     pad: str  # "" = every sound of the surface
+    relative: bool = False  # an encoder: each message is a step, not a position (`sampler.encoder_steps`)
+    channel: int = 0  # the Control Change it sends
+    number: int = 0
 
     @property
     def scope(self) -> tuple[str, ...]:
         """The sampler voice keys it turns: those starting with this (see `PadEntry.key`)."""
         return (self.surface, self.pad) if self.pad else (self.surface,)
+
+
+@dataclass(frozen=True)
+class RingLight:
+    """A ring of LEDs around a knob, lit by the app: at `value` (an LED, or its off value), or with value None
+    where its sound knob stands (`knob`)."""
+
+    controller: str
+    record: LedRecord
+    value: int | None
+    knob: KnobEntry | None = None
+
+
+def ring_led(record: LedRecord, amount: float) -> int:
+    """The LED of `record`'s ring showing `amount` (0..1): LED 1 at the left end, the last one at the right."""
+    if record.positions < 1:
+        return record.on_value
+    return 1 + round(max(0.0, min(1.0, amount)) * (record.positions - 1))
+
+
+def ring_for(records: Iterable[LedRecord], channel: int, number: int) -> LedRecord | None:
+    return next((r for r in records if (r.channel, r.note) == (channel, number)), None)
+
 
 
 def gesture(event_type: str, value: int) -> str | None:
@@ -80,11 +107,25 @@ class PadSoundMap:
     def __init__(self, surfaces: Iterable[model.Surface] = ()) -> None:
         self._entries: dict[tuple[str, int, int], list[tuple[PadEntry, model.SurfaceControl]]] = {}
         self._knobs: dict[tuple[int, int], list[KnobEntry]] = {}
+        # knobs of a catalog controller whose ring of LEDs the app lights: (controller, control, its sound knob)
+        self._ring_knobs: list[tuple[str, model.SurfaceControl, KnobEntry | None]] = []
         for surface in surfaces:
             for control in surface.controls:
+                knob = None
                 if control.sound_knob is not None and control.turns_sounds:
-                    knob = KnobEntry(surface.name, surface.controller, control.name, control.sound_knob.job, control.sound_knob.pad)
+                    knob = KnobEntry(
+                        surface.name,
+                        surface.controller,
+                        control.name,
+                        control.sound_knob.job,
+                        control.sound_knob.pad,
+                        control.kind == "encoder",
+                        control.channel,
+                        control.number,
+                    )
                     self._knobs.setdefault((control.channel, control.number), []).append(knob)
+                if surface.controller and control.turns_sounds and (knob is not None or control.ring_led is not None):
+                    self._ring_knobs.append((surface.controller, control, knob))
                 if (control.sound is None and not control.pressed_colour) or not control.lit:
                     continue
                 event_type, channel, number = control.message()
@@ -92,7 +133,10 @@ class PadSoundMap:
                 self._entries.setdefault((event_type, channel, number), []).append((entry, control))
 
     def __bool__(self) -> bool:
-        return bool(self._entries)
+        return bool(self._entries or self._knobs or self._ring_knobs)
+
+    def entries(self) -> list[PadEntry]:
+        return [entry for entries in self._entries.values() for entry, _ in entries]
 
     def sounds(self) -> list[PadSound]:
         return [entry.sound for entries in self._entries.values() for entry, _ in entries if entry.sound is not None]
@@ -134,6 +178,21 @@ class PadSoundMap:
             if not entry.controller or port_controller is None or entry.controller == port_controller
         ]
 
+
+    def rings(self, records_for: Callable[[str], list[LedRecord]]) -> list[RingLight]:
+        """The rings of LEDs to light at rest: a knob's LED at rest from the Designer, else (a sound knob) where it
+        stands. Only rings recorded with Rings of LEDs… (`records_for(controller)`): nothing is guessed."""
+        found = []
+        for controller, control, knob in self._ring_knobs:
+            record = ring_for(records_for(controller), control.channel, control.number)
+            if record is None:
+                continue
+            if control.ring_led is not None:
+                value = record.off_value if control.ring_led == 0 else control.ring_led
+                found.append(RingLight(controller, record, value, knob))
+            else:
+                found.append(RingLight(controller, record, None, knob))
+        return found
 
     def knobs(self, event_type: str, channel: int, number: int, port_controller: str | None = None) -> list[KnobEntry]:
         """The knobs a live Control Change turns (same port rule as `match`)."""
@@ -203,6 +262,12 @@ class PressLights:
             return LightChange(feature, value, colour, sound_ms if sound_ms else FLASH_MS)
         return None
 
+    def is_on(self, entry: PadEntry) -> bool:
+        """Whether its pad is lit by an "until pressed again" press."""
+        control = entry.source
+        feature = feature_for_message(entry.controller, *control.message()) if control is not None and entry.controller else None
+        return feature is not None and feature.id in self._on
+
     def rest(self, entry: PadEntry) -> LightChange | None:
         """Its colour at rest (after a "once" press)."""
         control = entry.source
@@ -214,5 +279,14 @@ class PressLights:
         return LightChange(feature, value, colour)
 
 
-def build(directory: str, load: Callable[[str], list[model.Surface]] = model.load_all) -> PadSoundMap:
-    return PadSoundMap(load(directory))
+def build(
+    directory: str, load: Callable[[str], list[model.Surface]] = model.load_all, scene: str = ""
+) -> PadSoundMap:
+    """The pads of every surface, with the sounds of `scene` (the app's active scene; its own set, else the
+    default one)."""
+    from djmidi.controller_sync import DEFAULT_SCENE
+
+    surfaces = load(directory)
+    for surface in surfaces:
+        surface.use_sound_scene("" if scene in ("", DEFAULT_SCENE) else scene)
+    return PadSoundMap(surfaces)

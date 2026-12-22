@@ -3247,6 +3247,34 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>Écarte les morceaux qui ont l’un de ces mots aux mêmes endroits</translation>
     </message>
     <message>
+        <source>Any</source>
+        <translation>Tous</translation>
+    </message>
+    <message>
+        <source>The slowest BPM the set may use</source>
+        <translation>Le BPM le plus lent que le set peut utiliser</translation>
+    </message>
+    <message>
+        <source>The fastest BPM the set may use</source>
+        <translation>Le BPM le plus rapide que le set peut utiliser</translation>
+    </message>
+    <message>
+        <source>Half or double time counts too</source>
+        <translation>La moitié ou le double compte aussi</translation>
+    </message>
+    <message>
+        <source>A track at half or double a BPM of the range fits too: a dub at 72 in a set from 140 to 150</source>
+        <translation>Un morceau à la moitié ou au double d&apos;un BPM de la plage convient aussi : un dub à 72 dans un set de 140 à 150</translation>
+    </message>
+    <message>
+        <source>BPM from</source>
+        <translation>BPM de</translation>
+    </message>
+    <message>
+        <source>to</source>
+        <translation>à</translation>
+    </message>
+    <message>
         <source>Filters</source>
         <translation>Filtres</translation>
     </message>
@@ -5227,16 +5255,16 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>◀ Tick</translation>
     </message>
     <message>
-        <source>This machine one clock tick later (it plays ahead of the beat)</source>
-        <translation>Cette machine un tick plus tard (elle joue en avance sur le temps)</translation>
-    </message>
-    <message>
         <source>Tick ▶</source>
         <translation>Tick ▶</translation>
     </message>
     <message>
-        <source>This machine one clock tick earlier (it plays behind the beat)</source>
-        <translation>Cette machine un tick plus tôt (elle joue en retard sur le temps)</translation>
+        <source>This machine one clock tick later (it plays ahead of the beat); kept for the next launch</source>
+        <translation>Cette machine un tick plus tard (elle joue en avance sur le temps) ; gardé au prochain lancement</translation>
+    </message>
+    <message>
+        <source>This machine one clock tick earlier (it plays behind the beat); kept for the next launch</source>
+        <translation>Cette machine un tick plus tôt (elle joue en retard sur le temps) ; gardé au prochain lancement</translation>
     </message>
     <message>
         <source>↻ Back on the 1</source>
@@ -5360,6 +5388,26 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     <message>
         <source>No MIDI Clock heard.</source>
         <translation>Aucune horloge MIDI entendue.</translation>
+    </message>
+    <message>
+        <source>Controllers on different decks</source>
+        <translation>Contrôleurs sur des platines différentes</translation>
+    </message>
+    <message>
+        <source>{count} time(s), {minutes} min in all: two controllers drove different decks on the same side.</source>
+        <translation>{count} fois, {minutes} min en tout : deux contrôleurs pilotaient des platines différentes du même côté.</translation>
+    </message>
+    <message>
+        <source>till the end</source>
+        <translation>jusqu&apos;à la fin</translation>
+    </message>
+    <message>
+        <source>How long</source>
+        <translation>Durée</translation>
+    </message>
+    <message>
+        <source>What the app showed</source>
+        <translation>Ce que l&apos;app affichait</translation>
     </message>
     <message>
         <source>⚠ {port} runs at {tempo} BPM, not at the tempo of {reference} ({aim} BPM).</source>
@@ -5595,6 +5643,14 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     <message>
         <source>Each controller switches between decks 1/3 and 2/4 on its own, and Serato follows each one. This line says where they stand and warns when two of them play different decks.</source>
         <translation>Chaque contrôleur passe seul des decks 1/3 aux decks 2/4, et Serato suit chacun d&apos;eux. Cette ligne indique où ils en sont et prévient quand deux d&apos;entre eux jouent des decks différents.</translation>
+    </message>
+    <message>
+        <source>Let the DDJ-XP2 follow the XDJ-XZ</source>
+        <translation>Faire suivre l&apos;XDJ-XZ à la DDJ-XP2</translation>
+    </message>
+    <message>
+        <source>Switch decks on the XDJ-XZ only: the app moves the DDJ-XP2&apos;s pads to the same deck</source>
+        <translation>Changez de platine sur l&apos;XDJ-XZ seulement : l&apos;app envoie les pads de la DDJ-XP2 sur la même platine</translation>
     </message>
     <message>
         <source>Sync controllers</source>
@@ -6898,6 +6954,30 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Aucun contrôleur branché : branchez-en un et l&apos;app s&apos;occupe du reste.</translation>
     </message>
     <message>
+        <source>Let the DDJ-XP2 follow the XDJ-XZ</source>
+        <translation>Faire suivre l&apos;XDJ-XZ à la DDJ-XP2</translation>
+    </message>
+    <message>
+        <source>From now on, switch decks on the XDJ-XZ only: the DDJ-XP2&apos;s pads play the same deck.
+
+Once, in Serato DJ Pro → Setup → MIDI: untick the DDJ-XP2 and tick “{port}” with your XP2 preset. The XP2&apos;s lights stay on its own deck.
+
+Turn it on now?</source>
+        <translation>Désormais, changez de platine sur l&apos;XDJ-XZ seulement : les pads de la DDJ-XP2 jouent la même platine.
+
+Une seule fois, dans Serato DJ Pro → Setup → MIDI : décochez la DDJ-XP2 et cochez « {port} » avec votre preset XP2. Les lumières de la XP2 restent sur sa propre platine.
+
+L&apos;activer maintenant ?</translation>
+    </message>
+    <message>
+        <source>The DDJ-XP2 can&apos;t follow the XDJ-XZ here: {error}</source>
+        <translation>La DDJ-XP2 ne peut pas suivre l&apos;XDJ-XZ ici : {error}</translation>
+    </message>
+    <message>
+        <source>The DDJ-XP2 now plays the decks the XDJ-XZ is on.</source>
+        <translation>La DDJ-XP2 joue maintenant les platines de l&apos;XDJ-XZ.</translation>
+    </message>
+    <message>
         <source>The setup check is one click away: Dashboard → See what&apos;s missing.</source>
         <translation>La vérification de votre installation est à un clic : Tableau de bord → Voir ce qui manque.</translation>
     </message>
@@ -7080,6 +7160,14 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     <message>
         <source>Mix Together is recording the mix. Click to see it.</source>
         <translation>Mix Together enregistre le mix. Cliquez pour le voir.</translation>
+    </message>
+    <message>
+        <source>♪ {count} · Stop</source>
+        <translation>♪ {count} · Arrêter</translation>
+    </message>
+    <message>
+        <source>Pad sounds playing (a loop goes on until its pad is pressed again). Click to stop them all.</source>
+        <translation>Sons de pads en cours (une boucle continue jusqu&apos;au prochain appui sur son pad). Cliquez pour tous les arrêter.</translation>
     </message>
     <message>
         <source>Supported mapping files (*.xml *.nml *.tsi *.csv);;All files (*)</source>
@@ -11008,6 +11096,21 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
 </context>
 <context>
+    <name>OutputNames</name>
+    <message>
+        <source>mixer channel {channel}</source>
+        <translation>voie {channel} de la table</translation>
+    </message>
+    <message>
+        <source>master</source>
+        <translation>master</translation>
+    </message>
+    <message>
+        <source>headphones</source>
+        <translation>casque</translation>
+    </message>
+</context>
+<context>
     <name>PadColourPanel</name>
     <message>
         <source>Paint</source>
@@ -11354,6 +11457,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Détection :</translation>
     </message>
     <message>
+        <source>The DDJ-XP2 follows the XDJ-XZ&apos;s decks (1↔3, 2↔4)</source>
+        <translation>La DDJ-XP2 suit les platines de l&apos;XDJ-XZ (1↔3, 2↔4)</translation>
+    </message>
+    <message>
+        <source>Switch decks on the XDJ-XZ only: the DDJ-XP2&apos;s pads then play the same deck. In Serato DJ Pro → Setup → MIDI, untick the DDJ-XP2 and tick “{port}” with your XP2 preset. The XP2&apos;s lights stay on its own deck.</source>
+        <translation>Changez de platine sur l&apos;XDJ-XZ seulement : les pads de la DDJ-XP2 jouent alors la même platine. Dans Serato DJ Pro → Setup → MIDI, décochez la DDJ-XP2 et cochez « {port} » avec votre preset XP2. Les lumières de la XP2 restent sur sa propre platine.</translation>
+    </message>
+    <message>
         <source>Pad sounds</source>
         <translation>Sons des pads</translation>
     </message>
@@ -11388,6 +11499,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Controller Setup default file:</source>
         <translation>Fichier par défaut de la configuration :</translation>
+    </message>
+    <message>
+        <source>{first}-{second} · {place}</source>
+        <translation>{first}-{second} · {place}</translation>
     </message>
     <message>
         <source>Your files folder:</source>
@@ -11519,6 +11634,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Hold SHIFT and press {control}</source>
         <translation>Maintenez SHIFT et appuyez sur {control}</translation>
+    </message>
+    <message>
+        <source>Turn {control} a few steps to the right, then to the left</source>
+        <translation>Tourne {control} de quelques crans vers la droite, puis vers la gauche</translation>
     </message>
     <message>
         <source>got {trigger}, which the profile gives to {other}</source>
@@ -13635,6 +13754,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Horloges</translation>
     </message>
     <message>
+        <source>Decks</source>
+        <translation>Platines</translation>
+    </message>
+    <message>
         <source>Buttons</source>
         <translation>Boutons</translation>
     </message>
@@ -15049,6 +15172,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Touch strip</translation>
     </message>
     <message>
+        <source>Switch</source>
+        <translation>Sélecteur</translation>
+    </message>
+    <message>
         <source>Volume</source>
         <translation>Volume</translation>
     </message>
@@ -15061,8 +15188,8 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>{count} contrôles envoient le même message : le logiciel DJ ne peut pas les distinguer</translation>
     </message>
     <message>
-        <source>{count} controls have no function yet on deck 1</source>
-        <translation>{count} contrôles n&apos;ont pas encore de fonction sur la platine 1</translation>
+        <source>{count} controls have no function yet</source>
+        <translation>{count} contrôles n&apos;ont pas encore de fonction</translation>
     </message>
     <message>
         <source>Drag a pad, a knob or a fader onto the surface to start, or click From my live set.</source>
@@ -15144,6 +15271,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Supprimer cette surface…</translation>
     </message>
     <message>
+        <source>Add the {count} controls it lacks</source>
+        <translation>Ajouter les {count} contrôles qui lui manquent</translation>
+    </message>
+    <message>
         <source>Play it with other DJs (Mix Together)</source>
         <translation>La jouer avec d&apos;autres DJ (Mixer ensemble)</translation>
     </message>
@@ -15202,6 +15333,22 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Surface</source>
         <translation>Surface</translation>
+    </message>
+    <message>
+        <source>The scene whose pad sounds you see and set. A scene plays the sounds of Every scene until you change one of its pads here.</source>
+        <translation>La scène dont vous voyez et réglez les sons de pads. Une scène joue les sons de Toutes les scènes tant que vous n&apos;y changez pas un de ses pads.</translation>
+    </message>
+    <message>
+        <source>Use the sounds of Every scene</source>
+        <translation>Reprendre les sons de Toutes les scènes</translation>
+    </message>
+    <message>
+        <source>This scene forgets its own sounds and plays those of Every scene</source>
+        <translation>Cette scène oublie ses propres sons et joue ceux de Toutes les scènes</translation>
+    </message>
+    <message>
+        <source>Sounds of:</source>
+        <translation>Sons de :</translation>
     </message>
     <message>
         <source>Drag onto the surface</source>
@@ -15288,8 +15435,32 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Cliquez sur un contrôle de la surface pour lui donner une fonction et une couleur.</translation>
     </message>
     <message>
+        <source>The control</source>
+        <translation>Le contrôle</translation>
+    </message>
+    <message>
+        <source>Light and sound</source>
+        <translation>Lumière et son</translation>
+    </message>
+    <message>
         <source>Serato&apos;s slot number; for a hot cue, slot 0 is hot cue 1</source>
         <translation>Numéro de slot de Serato ; pour un hot cue, le slot 0 est le hot cue 1</translation>
+    </message>
+    <message>
+        <source>The deck shown above</source>
+        <translation>La platine affichée en haut</translation>
+    </message>
+    <message>
+        <source>One deck per column</source>
+        <translation>Une platine par colonne</translation>
+    </message>
+    <message>
+        <source>One deck per row</source>
+        <translation>Une platine par rangée</translation>
+    </message>
+    <message>
+        <source>One deck per column: the first selected column plays deck 1, the next deck 2… (deck 1 again after 4); hot cues start again in each column</source>
+        <translation>Une platine par colonne : la première colonne sélectionnée joue la platine 1, la suivante la platine 2… (de nouveau la platine 1 après 4) ; les hot cues repartent de 1 dans chaque colonne</translation>
     </message>
     <message>
         <source>Learn from the controller</source>
@@ -15388,6 +15559,18 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Le pad dont ce potard règle le son, ou tous les sons de cette surface</translation>
     </message>
     <message>
+        <source>The LED of the ring around this knob that the app lights while it is open. A knob turning the sounds then shows where it stands as you turn it.</source>
+        <translation>La LED de l&apos;anneau autour de ce potar que l&apos;app allume tant qu&apos;elle est ouverte. Un potar qui règle les sons montre ensuite où il en est quand vous le tournez.</translation>
+    </message>
+    <message>
+        <source>Find its ring of LEDs…</source>
+        <translation>Trouver son anneau de LED…</translation>
+    </message>
+    <message>
+        <source>If this encoder has LEDs around it: turn it, watch one LED go round, save. Ring at rest then appears here.</source>
+        <translation>Si cet encodeur a des LED autour : tournez-le, regardez une LED faire le tour, enregistrez. « Anneau au repos » apparaît alors ici.</translation>
+    </message>
+    <message>
         <source>Name</source>
         <translation>Nom</translation>
     </message>
@@ -15406,6 +15589,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Slot</source>
         <translation>Slot</translation>
+    </message>
+    <message>
+        <source>On decks</source>
+        <translation>Sur les platines</translation>
     </message>
     <message>
         <source>Message</source>
@@ -15442,6 +15629,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Of</source>
         <translation>De</translation>
+    </message>
+    <message>
+        <source>Ring at rest</source>
+        <translation>Anneau au repos</translation>
     </message>
     <message>
         <source>Selected matrix</source>
@@ -15484,6 +15675,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Sélectionne tous les pads et boutons de cette matrice : une couleur, un mode d&apos;appui ou un volume va alors à tous</translation>
     </message>
     <message>
+        <source>Put sounds on its pads…</source>
+        <translation>Mettre des sons sur ses pads…</translation>
+    </message>
+    <message>
+        <source>Choose several sound files: one per pad, along the rows (you can also drop them on the matrix)</source>
+        <translation>Choisissez plusieurs fichiers son : un par pad, ligne après ligne (vous pouvez aussi les déposer sur la matrice)</translation>
+    </message>
+    <message>
         <source>Draw your controller: add matrices of any size and place them, drag pads, buttons, knobs, faders, jog wheels and more onto them, then click a control to choose what it does on each deck and layer. Every change is saved.</source>
         <translation>Dessinez votre contrôleur : ajoutez des matrices de la taille voulue et placez-les, glissez-y pads, boutons, potards, faders, jogs et plus encore, puis cliquez sur un contrôle pour choisir ce qu&apos;il fait sur chaque platine et chaque couche. Chaque modification est enregistrée.</translation>
     </message>
@@ -15496,6 +15695,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Quitter le plein écran</translation>
     </message>
     <message>
+        <source>{count} controls added at the bottom; move their matrix where you want.</source>
+        <translation>{count} contrôles ajoutés en bas ; déplacez leur matrice où vous voulez.</translation>
+    </message>
+    <message>
         <source>Drop a sound file on a pad of the {controller}, or click a pad and pick a ready-made sound: it plays it and lights up. Then click a knob: it can turn their volume or a filter.</source>
         <translation>Déposez un fichier son sur un pad de {controller}, ou cliquez sur un pad et choisissez un son prêt à l&apos;emploi : il le joue et s&apos;allume. Cliquez ensuite sur un potard : il peut régler leur volume ou un filtre.</translation>
     </message>
@@ -15504,8 +15707,8 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>{count} commandes du {controller} placées avec les messages qu&apos;il envoie. Donnez maintenant une fonction à chacune.</translation>
     </message>
     <message>
-        <source>{count} pads selected: colours, On press, volume and outputs go to all of them. Name and function: {name} only.</source>
-        <translation>{count} pads sélectionnés : couleurs, À l&apos;appui, volume et sorties vont à tous. Nom et fonction : {name} seulement.</translation>
+        <source>{count} pads selected: colours, On press, volume, outputs and function go to all of them (hot cues numbered in order, row by row, or column by column with one deck per column). Name: {name} only.</source>
+        <translation>{count} pads sélectionnés : couleurs, À l&apos;appui, volume, sorties et fonction vont à tous (hot cues numérotés dans l&apos;ordre, rangée par rangée, ou colonne par colonne avec une platine par colonne). Nom : {name} seulement.</translation>
     </message>
     <message>
         <source>Note {number} on channel {channel}</source>
@@ -15530,6 +15733,42 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Could not write the sound: {error}</source>
         <translation>Impossible d&apos;écrire le son : {error}</translation>
+    </message>
+    <message>
+        <source>Every scene</source>
+        <translation>Toutes les scènes</translation>
+    </message>
+    <message>
+        <source>Choose the sounds of this matrix</source>
+        <translation>Choisir les sons de cette matrice</translation>
+    </message>
+    <message>
+        <source>{count} sound(s) put on the pads.</source>
+        <translation>{count} son(s) mis sur les pads.</translation>
+    </message>
+    <message>
+        <source>{left} left out: the matrix is full.</source>
+        <translation>{left} laissé(s) de côté : la matrice est pleine.</translation>
+    </message>
+    <message>
+        <source>Where its sound stands</source>
+        <translation>Là où en est son son</translation>
+    </message>
+    <message>
+        <source>Not lit by the app</source>
+        <translation>Pas allumé par l&apos;app</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Éteint</translation>
+    </message>
+    <message>
+        <source>LED {led} of {count}</source>
+        <translation>LED {led} sur {count}</translation>
+    </message>
+    <message>
+        <source>LED {led} of {count} (middle)</source>
+        <translation>LED {led} sur {count} (milieu)</translation>
     </message>
     <message>
         <source>As in Preferences</source>
@@ -15602,6 +15841,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>My controller</source>
         <translation>Mon contrôleur</translation>
+    </message>
+    <message>
+        <source>Deck {deck} · {function}</source>
+        <translation>Platine {deck} · {function}</translation>
     </message>
     <message>
         <source>Duplicate or delete the surface you see, or play it with other DJs</source>
@@ -15728,6 +15971,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>{count} contrôles placés, les plus utilisés d&apos;abord ; le nombre sur chacun indique combien de fois vous l&apos;avez utilisé. Donnez maintenant une fonction à chacun.</translation>
     </message>
     <message>
+        <source>{count} controls of the {controller} are not here yet: This surface → Add the {count} controls it lacks</source>
+        <translation>{count} contrôles du {controller} ne sont pas encore ici : Cette surface → Ajouter les {count} contrôles qui lui manquent</translation>
+    </message>
+    <message>
         <source>{count} functions can&apos;t go to Serato yet (Export for Serato says why)</source>
         <translation>{count} fonctions ne peuvent pas encore aller dans Serato (Exporter pour Serato dit pourquoi)</translation>
     </message>
@@ -15746,6 +15993,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>{pad} (no sound now)</source>
         <translation>{pad} (plus de son)</translation>
+    </message>
+    <message>
+        <source>Outputs {first}-{second} · {place}</source>
+        <translation>Sorties {first}-{second} · {place}</translation>
     </message>
     <message>
         <source>No MIDI input is open: plug in your controller, then try again.</source>

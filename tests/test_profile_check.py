@@ -13,6 +13,7 @@ from djmidi.gui.profile_check import (
     SKIPPED,
     ProfileCheck,
     check_items,
+    check_sections,
     press_from_event,
     report_issue_url,
     report_text,
@@ -186,3 +187,28 @@ def test_both_clicks_of_a_slow_double_press_make_one_attempt(tmp_path):
     dialog.feed_event(event)
     assert dialog._judge_timer.remainingTime() > 700
     assert len(dialog._pending) == 2
+
+
+def test_the_lc1_encoders_are_asked_after_its_buttons_and_turned():
+    lc1 = "Behringer CMD LC-1"
+    items = check_items(lc1)
+    encoders = [item for item in items if item.section == "ENCODER"]
+    assert items[-8:] == encoders and len(items) == 52 + 8  # after every button
+    assert [item.label for item in encoders] == [f"Encoder {n}" for n in range(1, 9)]
+    assert encoders[0].triggers == {("8", "CC", "16")} and encoders[7].triggers == {("8", "CC", "23")}
+    assert encoders[0].prompt() == "Turn Encoder 1 a few steps to the right, then to the left"
+    assert items[0].prompt() == "Press Button 1"
+    assert "ENCODER" in check_sections(lc1)
+
+    check = ProfileCheck.start(lc1, {"ENCODER"})
+    assert len(check.items) == 8
+    # a turn right (65) then left (63) is one attempt, judged on every message
+    assert check.judge([("8", "CC", "16"), ("8", "CC", "16")]).status == OK
+    wrong = check.judge([("8", "CC", "16")])  # Encoder 2 asked, Encoder 1 turned again
+    assert wrong.status == MISMATCH and wrong.detail() == "got CC 16 on channel 8, which the profile gives to Encoder 1"
+
+
+def test_other_controllers_keep_buttons_only():
+    _register()
+    assert all(not item.turn for item in check_items(NAME))
+    assert not any(item.section == "ENCODER" for item in check_items("DDJ-XP2"))

@@ -311,3 +311,29 @@ def test_a_machine_lost_while_recording_is_said_at_once_over_every_app(tmp_path,
     view.power_on = None
     view.stop_recording()
     window.close()
+
+
+def test_the_stretches_with_controllers_on_different_decks_are_counted(tmp_path):
+    """2026-12-20 set: the XDJ-XZ and the DDJ-XP2 apart 5 times; the analysis now says when and how long."""
+    path = tmp_path / "live-20261220-174713.jsonl"
+    _lines(path, [{"t": 100.0, "port": "XDJ-XZ (1)", "dir": "in", "ch": 1, "type": "Note On", "d1": 1, "d2": 127}])
+    (tmp_path / "live-20261220-174713.manifest.json").write_text(
+        json.dumps({"started": 1100.0, "wall_offset": 1000.0, "stopped": 1400.0}), encoding="utf-8"
+    )
+    first = "⚠ XDJ-XZ on deck 3 · DDJ-XP2 too?\n→ switch DDJ-XP2 to deck 3"
+    second = "⚠ DDJ-XP2 on deck 1 · XDJ-XZ on deck 3\n→ switch XDJ-XZ to deck 1"
+    _lines(tmp_path / "live-20261220-174713.events.jsonl", [
+        {"t": 160.0, "kind": "deck_alert", "text": first},
+        {"t": 190.0, "kind": "deck_alert", "text": second},  # another disagreement right after
+        {"t": 220.0, "kind": "deck_alert", "text": ""},
+        {"t": 340.0, "kind": "deck_alert", "text": first},  # till the end of the set (400)
+    ])
+    dataset = read_dataset(path)
+    assert [(a.start, a.end) for a in dataset.decks_apart] == [(60.0, 90.0), (90.0, 120.0), (240.0, None)]
+    assert live_dataset.decks_row(dataset.decks_apart[2], dataset.end) == [
+        "4:00.0", "till the end", "1:00.0", "⚠ XDJ-XZ on deck 3 · DDJ-XP2 too? → switch DDJ-XP2 to deck 3"
+    ]
+    text = report("set", dataset)
+    assert "## Controllers on different decks" in text and "3 time(s), 2.0 min in all" in text
+    dialog = SetAnalysisDialog(analyse(load_set(path)), path, dataset=dataset)
+    assert dialog.decks_table is not None and dialog.decks_table.rowCount() == 3

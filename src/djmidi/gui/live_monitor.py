@@ -35,8 +35,10 @@ from PySide6.QtWidgets import (
 )
 
 from djmidi import catalog, live_dataset, system_usb_log, user_paths
+from djmidi.deck_follow import FOLLOW_PORT_NAME
 from djmidi.deck_layers import DeckLayers
 from djmidi.gui import help_texts, simple_mode
+from djmidi.gui.action_groups import CheckBoxLabel
 from djmidi.gui.empty_state import EmptyState
 from djmidi.gui.help_button import help_row
 from djmidi.gui.jog import jog_cell_keys_for_event
@@ -95,29 +97,11 @@ _VIRTUAL_MONITOR_HELP = QT_TRANSLATE_NOOP(
 _LOGGER = logging.getLogger(__name__)
 
 
-class _CheckBoxLabel(QLabel):
-    """A word-wrapped label that toggles its check box when clicked: a
-    QCheckBox's own text never wraps, and the French "Créer une destination
-    virtuelle (sortie de Serato)" forced the Live Monitor into a sideways
-    scroll at 1000x650 (issue #331)."""
-
-    def __init__(self, text: str, checkbox: QCheckBox) -> None:
-        super().__init__(text)
-        self._checkbox = checkbox
-        self.setWordWrap(True)
-        self.setBuddy(checkbox)
-        checkbox.setAccessibleName(text)
-
-    def mouseReleaseEvent(self, event) -> None:
-        if event.button() == Qt.MouseButton.LeftButton and self._checkbox.isEnabled():
-            self._checkbox.toggle()
-        super().mouseReleaseEvent(event)
-
-
 class LiveMonitorView(QWidget):
     eventReceived = Signal(object)  # MidiEvent
     # The short "controllers on different decks" warning, "" once they agree (#550).
     deckAlertChanged = Signal(str)
+    followRequested = Signal()  # the DJ asked for the DDJ-XP2 to follow the XDJ-XZ's decks
     # A machine went away during a recorded set ("" once back or after MACHINE_ALERT_MS).
     machineAlertChanged = Signal(str)
     # Around every read's events (one MIDI poll), so views redraw once.
@@ -183,7 +167,7 @@ class LiveMonitorView(QWidget):
         ports_layout.addWidget(select_all_button)
 
         self._virtual_checkbox = QCheckBox()
-        self._virtual_label = _CheckBoxLabel(
+        self._virtual_label = CheckBoxLabel(
             self.tr("Create virtual monitor destination (for Serato output)"), self._virtual_checkbox
         )
         virtual_row = QHBoxLayout()
@@ -246,6 +230,13 @@ class LiveMonitorView(QWidget):
             )
         )
         self.decks_label.hide()  # shown once a controller switched decks
+        # offered while the XDJ-XZ and the DDJ-XP2 disagree: one click and the XP2 plays the XZ's decks
+        self.follow_button = QPushButton(self.tr("Let the DDJ-XP2 follow the XDJ-XZ"))
+        self.follow_button.setToolTip(
+            self.tr("Switch decks on the XDJ-XZ only: the app moves the DDJ-XP2's pads to the same deck")
+        )
+        self.follow_button.clicked.connect(self.followRequested)
+        self.follow_button.hide()
         self._recording_label = QLabel()
         self._recording_label.setWordWrap(True)
         self._recording_label.hide()  # shown once there's something to say
@@ -277,6 +268,7 @@ class LiveMonitorView(QWidget):
         controls_layout.addWidget(self._recording_label)
         controls_layout.addWidget(self.analyse_last_button)
         controls_layout.addWidget(self.decks_label)
+        controls_layout.addWidget(self.follow_button)
         controls_layout.addWidget(self._analyse_button)
         controls_layout.addWidget(self._sync_button)
         controls_layout.addStretch(1)
@@ -564,6 +556,20 @@ class LiveMonitorView(QWidget):
     def visible_rows(self) -> int:
         return sum(not self._log.isRowHidden(row) for row in range(self._log.rowCount()))
 
+    def set_following(self, controllers: set[str]) -> None:
+        """Controllers the app makes follow another's decks: their own deck layer no longer warns."""
+        self.deck_layers.set_following(controllers)
+        alert = self.deck_layers.alert(translator("DeckLayers"))
+        if alert != self.deck_alert:
+            self.deck_alert = alert
+            self.deckAlertChanged.emit(alert)
+        self._refresh_follow_offer()
+
+    def _refresh_follow_offer(self) -> None:
+        layers = self.deck_layers
+        both = {"XDJ-XZ", "DDJ-XP2"} <= (layers.present | set(layers.decks))
+        self.follow_button.setVisible(bool(self.deck_alert) and both and "DDJ-XP2" not in layers.following)
+
     def _update_decks(self, event: MidiEvent) -> None:
         if self.deck_layers.feed(
             event.port, event.direction, event.event_type, event.channel, event.data1, event.data2
@@ -577,6 +583,7 @@ class LiveMonitorView(QWidget):
                 self.deck_alert = alert
                 self.note_event("deck_alert", text=self.deck_layers.alert())  # English, whatever the UI language
                 self.deckAlertChanged.emit(alert)
+                self._refresh_follow_offer()
 
     def _append_event(self, event: MidiEvent) -> None:
         self._update_decks(event)
@@ -785,7 +792,7 @@ class LiveMonitorView(QWidget):
             return
         opened = set(self._monitor.input_names)
         for name in names:
-            if name in opened or name == MidiMonitor.VIRTUAL_MONITOR_NAME:
+            if name in opened or name in (MidiMonitor.VIRTUAL_MONITOR_NAME, FOLLOW_PORT_NAME):
                 continue
             try:
                 self._monitor.open_input(name)

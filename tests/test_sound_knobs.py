@@ -125,3 +125,194 @@ def test_the_designer_gives_a_knob_its_job_and_its_pad_and_follows_a_renamed_pad
     designer.knob_job.setCurrentIndex(0)
     designer._set_knob()
     assert knob.sound_knob is None
+
+
+def test_an_encoder_turns_the_sounds_a_step_at_a_time():
+    assert sampler.encoder_steps(65) == 1 and sampler.encoder_steps(63) == -1 and sampler.encoder_steps(67) == 3
+    # two's complement (Pioneer BROWSE, Numark encoders): 1 = one step right, 127 = one left
+    assert sampler.encoder_steps(1) == 1 and sampler.encoder_steps(127) == -1 and sampler.encoder_steps(98) == -30
+    assert sampler.encoder_steps(0) == 0 and sampler.encoder_steps(64) == 0
+    player = Sampler(_loud)
+    assert player.turn_level(("Mine",), -1) == 1.0 - sampler.ENCODER_LEVEL_STEP
+    assert player.turn_level(("Mine",), 500) == 1.0  # never past the ends
+    assert player.turn_filter(("Mine",), -32) == -1.0
+    assert player.turn_filter(("Mine",), 32) == 0.0  # back in the middle: off
+
+
+def test_the_cmd_lc_1_surface_has_its_8_encoders_on_their_photo_places_and_they_turn_sounds(monkeypatch):
+    from djmidi.atelier.surface_from_catalog import surface_from_controller
+    from djmidi.gui import main_window as main_window_module
+    from djmidi.gui.surface_designer import photo_box
+
+    surface = surface_from_controller("Behringer CMD LC-1", "LC-1", positions=photo_box("Behringer CMD LC-1"))
+    encoders = [c for c in surface.controls if c.kind == "encoder"]
+    assert [(c.channel, c.number) for c in sorted(encoders, key=lambda c: c.number)] == [(8, 16 + i) for i in range(8)]
+    assert all(c.turns_sounds for c in encoders)
+    first = min(encoders, key=lambda c: c.number)
+    pad = next(c for c in surface.controls if c.lit)
+    pad.sound = PadSound("kick.wav")
+    first.sound_knob = model.SoundKnob(model.VOLUME)
+
+    window = main_window_module.MainWindow()
+    model.save(surface, window.surface_designer.directory())
+    window._pad_sound_map = None
+    window.sampler_output.sampler._loader = _loud
+    for _ in range(3):
+        window._on_live_midi_event(MidiEvent("in", "8", "Control Change", str(first.number), "63", 0.0, "CMD LC-1"))
+    level = window.sampler_output.sampler.level_for((surface.name, pad.name, "kick.wav"))
+    assert abs(level - (1 - 3 * sampler.ENCODER_LEVEL_STEP)) < 1e-9
+    window.close()
+
+
+def test_a_cmd_lc_1_surface_made_before_the_encoders_is_offered_them(tmp_path):
+    from djmidi.atelier.surface_from_catalog import surface_from_controller
+
+    old = surface_from_controller("Behringer CMD LC-1", "My LC-1")
+    old.controls = [c for c in old.controls if c.kind != "encoder"]
+    old.panels = [p for p in old.panels if any(c.panel == p.id for c in old.controls)]
+    pad = next(c for c in old.controls if c.lit)
+    pad.sound = PadSound("kick.wav")
+    designer = SurfaceDesigner()
+    model.save(old, designer.directory())
+    designer.reload(select="My LC-1")
+    assert designer.add_missing_action.isVisible() and "8" in designer.add_missing_action.text()
+    assert "not here yet" in designer.status_label.text()
+    assert designer.add_missing_controls() == 8
+    again = next(s for s in model.load_all(designer.directory()) if s.name == "My LC-1")
+    assert sum(c.kind == "encoder" for c in again.controls) == 8
+    assert next(c for c in again.controls if c.name == pad.name).sound == PadSound("kick.wav")  # the rest kept
+    designer.reload(select="My LC-1")
+    assert not designer.add_missing_action.isVisible()
+
+
+def _lc1_rings():
+    """The CMD LC-1's rings as Rings of LEDs… saved them on the maintainer's unit (15 LEDs, CC 16-23 on channel 8)."""
+    from djmidi.atelier import led_data
+
+    for index in range(8):
+        record = led_data.LedRecord(
+            f"ring.encoder-{index + 1}@8", 8, 16 + index, 8, 0, source="ring finder", kind=led_data.RING_LED, positions=15
+        )
+        led_data.save_led_record("Behringer CMD LC-1", record)
+
+
+def test_a_ring_shows_the_knob_amount_from_its_first_to_its_last_led():
+    from djmidi.atelier.led_data import RING_LED, LedRecord
+
+    ring = LedRecord("ring.encoder-1@8", 8, 16, 8, 0, kind=RING_LED, positions=15)
+    assert [pad_sounds.ring_led(ring, amount) for amount in (0.0, 0.5, 1.0, 2.0)] == [1, 8, 15, 15]
+
+
+def test_the_lc_1_rings_light_at_rest_and_follow_a_sound_knob_as_it_turns():
+    from djmidi.atelier.surface_from_catalog import surface_from_controller
+    from djmidi.gui import main_window as main_window_module
+    from djmidi.gui.surface_designer import photo_box
+
+    _lc1_rings()
+    surface = surface_from_controller("Behringer CMD LC-1", "LC-1", positions=photo_box("Behringer CMD LC-1"))
+    encoders = sorted((c for c in surface.controls if c.kind == "encoder"), key=lambda c: c.number)
+    next(c for c in surface.controls if c.lit).sound = PadSound("kick.wav")
+    encoders[0].sound_knob = model.SoundKnob(model.FILTER)
+    encoders[1].ring_led = 3
+    encoders[2].ring_led = 0  # off
+    window = main_window_module.MainWindow()
+    model.save(surface, window.surface_designer.directory())
+    window._pad_sound_map = None
+    window.sampler_output.sampler._loader = _loud
+    sent = []
+    window.pad_lighter.port_for = lambda controller: "CMD LC-1"
+    window.pad_lighter._sender = lambda **message: sent.append(
+        (message["event_type"], message["channel_1_based"], message["data1"], message["data2"])
+    )
+    window.light_sound_pads()
+    rings = [message for message in sent if message[0] == "Control Change"]
+    assert rings == [("Control Change", 8, 16, 8), ("Control Change", 8, 17, 3), ("Control Change", 8, 18, 0)]
+    sent.clear()
+    for _ in range(3):  # three steps to the left: the filter closes a little, the ring goes down one LED
+        window._on_live_midi_event(MidiEvent("in", "8", "Control Change", "16", "63", 0.0, "CMD LC-1"))
+    assert sent == [("Control Change", 8, 16, 7)]  # once per LED, not once per step
+    window.close()
+
+
+def test_the_designer_offers_the_led_at_rest_of_a_knob_with_a_ring(tmp_path):
+    from djmidi.atelier import led_data
+    from djmidi.atelier.surface_from_catalog import surface_from_controller
+    from djmidi.gui.surface_designer import photo_box
+
+    designer = SurfaceDesigner(directory=lambda: tmp_path)
+    led_data.save_led_record(
+        "Behringer CMD LC-1",
+        led_data.LedRecord("ring.encoder-1@8", 8, 16, 8, 0, kind=led_data.RING_LED, positions=15),
+        tmp_path,
+    )
+    surface = surface_from_controller("Behringer CMD LC-1", "LC-1", positions=photo_box("Behringer CMD LC-1"))
+    designer.canvas.set_surface(surface)
+    first, second = sorted((c for c in surface.controls if c.kind == "encoder"), key=lambda c: c.number)[:2]
+    designer.canvas.select(second)
+    assert designer.ring_combo.isHidden()  # no ring recorded for it: nothing offered
+    designer.canvas.select(first)
+    assert not designer.ring_combo.isHidden()
+    assert designer.ring_combo.itemText(0) == "Not lit by the app" and designer.ring_combo.count() == 17
+    designer.ring_combo.setCurrentIndex(designer.ring_combo.findData(8))
+    designer._set_ring()
+    assert first.ring_led == 8 and model.SurfaceControl.from_json(first.to_json()).ring_led == 8
+    designer.knob_job.setCurrentIndex(designer.knob_job.findData(model.FILTER))
+    designer._set_knob()
+    assert designer.ring_combo.itemText(0) == "Where its sound stands"
+
+
+def test_an_encoder_without_a_ring_recorded_offers_to_find_it_and_ring_at_rest_follows(monkeypatch):
+    from djmidi.atelier import led_data
+    from djmidi.atelier.surface_from_catalog import surface_from_controller
+    from djmidi.gui import main_window as main_window_module
+    from djmidi.gui import profile_check_dialog
+    from djmidi.gui.surface_designer import photo_box
+
+    window = main_window_module.MainWindow()
+    designer = window.surface_designer
+    surface = surface_from_controller("Behringer CMD LC-1", "LC-1", positions=photo_box("Behringer CMD LC-1"))
+    designer.canvas.set_surface(surface)
+    first = min((c for c in surface.controls if c.kind == "encoder"), key=lambda c: c.number)
+    designer.canvas.select(first)
+    assert not designer.find_ring_button.isHidden() and designer.ring_combo.isHidden()
+    opened = []
+    monkeypatch.setattr(profile_check_dialog.ProfileCheckDialog, "open_ring_finder", lambda self: opened.append(self) or True)
+    designer.find_ring_button.click()
+    dialog = window._profile_check_dialog
+    assert dialog is not None and dialog.controller == "Behringer CMD LC-1" and dialog.tabs.currentIndex() == 1
+    main_window_module.QApplication.processEvents()
+    assert opened == [dialog]  # Rings of LEDs… opens on its own
+    led_data.save_led_record(
+        "Behringer CMD LC-1", led_data.LedRecord("ring.encoder-1@8", 8, 16, 8, 0, kind=led_data.RING_LED, positions=15)
+    )
+    dialog.libraryChanged.emit("Behringer CMD LC-1")
+    assert designer.find_ring_button.isHidden() and not designer.ring_combo.isHidden()
+    dialog.close()
+    window.close()
+
+
+def test_the_board_draws_a_knob_ring_with_its_led_at_rest(tmp_path):
+    from djmidi.atelier import led_data
+    from djmidi.atelier.surface_from_catalog import surface_from_controller
+    from djmidi.gui import surface_designer as gui
+
+    led_data.save_led_record(
+        "Behringer CMD LC-1",
+        led_data.LedRecord("ring.encoder-1@8", 8, 16, 8, 0, kind=led_data.RING_LED, positions=15),
+        tmp_path,
+    )
+    designer = SurfaceDesigner(directory=lambda: tmp_path)
+    surface = surface_from_controller("Behringer CMD LC-1", "LC-1", positions=gui.photo_box("Behringer CMD LC-1"))
+    first = min((c for c in surface.controls if c.kind == "encoder"), key=lambda c: c.number)
+    first.ring_led = 15
+    model.save(surface, tmp_path)
+    designer.reload()
+    assert designer.canvas.rings == {(8, 16): 15}
+    image = gui.QPixmap(60, 60)
+    image.fill(gui.QColor("black"))
+    painter = gui.QPainter(image)
+    gui.draw_ring(painter, gui.QRectF(10, 10, 40, 40), 15, 15, gui.QColor("#ff0000"))
+    painter.end()
+    picture = image.toImage()
+    reds = [(x, y) for x in range(60) for y in range(60) if picture.pixelColor(x, y).red() > 200]
+    assert reds and all(x > 30 and y > 30 for x, y in reds)  # LED 15: lower right

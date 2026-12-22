@@ -35,7 +35,8 @@ warns you when two controls would send the same one.
 ## Draw the surface
 
 - Drag a **Pad**, **Button**, **Knob**, **Encoder**, **Fader**, **Jog
-  wheel**, **Crossfader** or **Touch strip** onto a free cell. Clicking it
+  wheel**, **Crossfader**, **Touch strip** or **Switch** (a selector with set
+  positions, like a crossfader assign A / THRU / B) onto a free cell. Clicking it
   instead puts one on the first free place.
 - Some controls take more than one cell: a jog wheel 2×2, a fader and a
   touch strip 1×2, a crossfader 2×1. Change it with **Size** in the
@@ -51,9 +52,14 @@ warns you when two controls would send the same one.
   message it sends, one matrix per section and deck, each laid out with the
   rows and columns of the real unit (measured on its photo), top to bottom as
   on the unit (plain layer, first pad mode, decks 1 and 2), with its SHIFT
-  button, its jogs and the faders and knobs its official MIDI list gives (XDJ-XZ
-  mixer and tempo, DDJ-XP2 touch strips and browse knob). A control the photo
-  doesn't place yet goes in a row under its matrix. No function is set: give
+  button, its jogs and the faders and knobs its official MIDI list gives (the
+  mixer, tempo and effect knobs of the XDJ-XZ (with its VINYL SPEED ADJUST knobs, its X-PAD, its MIC EQ, AUX TRIM and ROTARY SELECTOR), DDJ-FLX4, DDJ-REV1, DDJ-800,
+  DDJ-1000, DDJ-FLX10 and DDJ-REV5; the browse encoders of all of them but
+  the XDJ-XZ, and of the DDJ-XP2, and the DDJ-XP2's touch strips; the Hercules DJControl Inpulse 500's knobs, faders, crossfader curve switch and encoders (from its MIDI COMMANDS sheet) and the Inpulse 300's (with its FX and DRY/WET knobs) and 200's (from Mixxx's mappings, on Hercules' own top-down photo); the Korg nanoKONTROL2's eight faders, eight knobs, S / M / R and transport buttons (from Mixxx's mapping, on Korg's own top-down photo); the Numark Mixtrack Pro FX's and Mixtrack (Pro) 3's knobs, faders, encoders,
+  FX toggles and touch strips, from Mixxx's mappings; the DDJ-S1's knobs, faders, NEEDLE SEARCH strips, encoders (AUTO LOOP, EFFECT SELECT, PARAMETER, BROWSE) and switches (FX CH SELECT, FADER START, C.F.REV, crossfader curve) and the CMD LC-1's eight
+  encoders, from real units; and for every other controller of the catalog and its library, the knobs, faders and encoders rekordbox's or Mixxx's mapping of it binds; the CMD Micro's pitch and volume faders, MAIN/CUE LEVEL, BROWSE and crossfader and the CMD Studio 4a's FX, EQ and MAIN knobs, faders, crossfader and BROWSE encoder from their Traktor export, on their photos), each where it sits on the
+  unit (the DDJ-REV5's front-panel knobs excepted). A control the photo
+  doesn't place yet goes in a row under its matrix, or in a matrix of its own. No function is set: give
   each control its function, then **Export for Serato…**.
 - **Add a matrix** adds another grid of cells (4×2, 4×4, 8×2, 2×2, 1×4,
   8×1, or **Custom size…** up to 16×16), or a **filled matrix** (a deck,
@@ -82,7 +88,9 @@ warns you when two controls would send the same one.
 
 ## Give each control a function
 
-Click a control: the **Selected control** panel shows its settings.
+Click a control: the **Selected control** panel shows its settings in two
+columns, **The control** (name, type, size, function, its MIDI message) and
+**Light and sound** (colours, sound, what a press does).
 
 - **Normal** / **SHIFT** and **Deck 1** to **Deck 4** at the top choose the
   layer and deck you are setting. A control can do something different on
@@ -108,10 +116,21 @@ Click a control: the **Selected control** panel shows its settings.
   - a control with no light recorded says **Shown in the app only**.
 - **Several pads at once**: ⌘-click or Shift-click pads to add them to the
   selection (again to take one out), or select a matrix and click **Select its
-  pads**. A colour at rest, a colour when pressed, **On press**, the volume,
+  pads**, or drag a rectangle from a free cell over them, or press ⌘A (Ctrl+A)
+  for the whole matrix. A colour at rest, a colour when pressed, **On press**, the volume,
   **Plays on** and **No sound** then go to every selected pad (the line at the
   top of the settings says how many); a changed press mode keeps each pad's own
-  volume. Name and function stay per control. Delete removes them all.
+  volume. A **Function** goes to all of them too: **Hot cue** numbers them in
+  reading order, row by row, from the number shown (a grid of 8 pads → hot
+  cues 1 to 8; past hot cue 16 the pads keep what they had). The name stays
+  per control. Delete removes them all.
+- **One deck per column** (or per row): with several pads selected, **On decks**
+  chooses where their function goes. **The deck shown above** puts it on the
+  deck chosen at the top; **One deck per column** makes the first selected
+  column play deck 1, the next deck 2, and so on (deck 1 again after deck 4),
+  with hot cues starting again at the top of each column — on a CMD LC-1, four
+  columns of hot cues for four decks in one click. A pad playing another deck
+  than the one shown says it: **Deck 3 · Hot cue 1**.
 - **Colour when pressed** is the colour the pad shows while you press it on
   your controller (**Unchanged**: a press keeps its colour at rest). Picking
   one shows it on the real pad for a moment. **On press** says how long it
@@ -146,6 +165,11 @@ itself, on the sound card you choose: nothing is sent to your DJ software.
 - **Drop a sound file** (WAV, MP3, FLAC, AIFF, M4A, OGG…) on a pad of the
   surface: the pad shows `♪` and the file's name. Dropped on a free cell, it
   makes a new pad for it. Your file is only read, never changed or moved.
+- **Several sound files dropped at once** on a matrix (or its **Put sounds on
+  its pads…** button) go one per pad, sorted by name, along the rows from where
+  they land: free cells get a new pad, knobs are skipped, the files past the
+  end are left out (the line under the surface says how many). The pads that
+  got one stay selected, ready for a colour or a press mode.
 - **Sound** in the settings of the selected pad shows the file; **Choose a
   sound…** picks another one and **Remove** takes it off.
 - **Ready-made sound** is for when you have no file at hand: pick a **Kick**, a
@@ -160,6 +184,16 @@ itself, on the sound card you choose: nothing is sent to your DJ software.
   next one stops it) or **While held** (it stops when you let go). It is the
   same setting as for the colour when pressed: the light follows the sound. **Volume** sets how loud that pad
   plays.
+- **Sounds of:** (next to Normal / SHIFT / Deck) chooses whose pad sounds you
+  see and set: **Every scene** (the default set) or one of your scenes (the
+  **Scene:** menu at the top right of the window). A scene plays the sounds of
+  Every scene until you change one of its pads here; from then on it keeps its
+  own (a pad can even be silent in it), and **Use the sounds of Every scene**
+  makes it follow the default set again. Switching the app's scene switches
+  the sounds the pads play, and the Designer shows that scene.
+- While pad sounds play, a **♪ 2 · Stop** lamp shows at the top right of the
+  window (and in Stage Mode) with how many play: a click stops them all and
+  puts the pads lit by a loop back to their colour at rest.
 - It plays whenever the app is open, the Designer on screen or not, as long as
   the controller's presses reach the app (the Live Monitor listens to your
   controller).
@@ -167,8 +201,10 @@ itself, on the sound card you choose: nothing is sent to your DJ software.
   (headphones, a mixer channel, speakers; by default the computer's output), and
   **Outputs** its pair of outputs: on a DJ mixer or an all-in-one (an XDJ-XZ has
   12 outputs) each pair goes to one of its channels, so you choose which channel
-  the pads play on; set that channel's input to USB. Outputs 1-2 play on the
-  XDJ-XZ's channel 1.
+  the pads play on; set that channel's input to USB. On an XDJ-XZ each pair
+  shows where it arrives: **1-2 · mixer channel 1** to **7-8 · mixer channel
+  4**, **9-10 · master** (past the channels) and **11-12 · headphones** (to
+  pre-listen a pad in your headphones only).
 - **Plays on** (in a pad's settings, when the sound card has more than two
   outputs) sends that pad to its own outputs, so one pad plays on a mixer's
   channel 1 and another on channel 2; **As in Preferences** follows the outputs
@@ -191,12 +227,29 @@ itself, on the sound card you choose: nothing is sent to your DJ software.
 A pad whose file has moved says so in the status bar when you press it. Faders,
 knobs and wheels take no sound, but a knob or a fader can turn them:
 
-- **Click a knob or a fader**: **Turns** chooses what it does to the sounds,
+- **Click a knob, a fader or an encoder**: **Turns** chooses what it does to the sounds,
   **Volume** or **Filter**. **Of** chooses **Every sound** of the surface or one
   pad.
 - **Filter** works like a DJ mixer's: in the middle everything goes through,
   to the left it keeps the lows (a low-pass), to the right the highs (a
   high-pass).
+- An **encoder** (an endless knob, like the CMD LC-1's eight or a Pioneer
+  BROWSE knob) moves them a step each notch: about a full turn from silent to full volume, 32 notches
+  from the middle of the filter to one end.
+- A knob with a **ring of LEDs** around it (the CMD LC-1's encoders, once found
+  with Check a Controller → Lights → **Rings of LEDs…**) gets **Ring at rest**:
+  the LED the app lights while it is open (**Off**, or **LED 1 of 15** to **LED 15
+  of 15**), drawn as a ring of dots around the knob on the board. A knob that **Turns** a sound starts at **Where its sound stands**,
+  and its ring follows as you turn it: LED 1 at the left end, the middle one
+  with the filter open, the last one at the right end. The app chooses which
+  LED lights; no ring colour has been found on a controller yet. An encoder
+  whose ring isn't recorded yet shows **Find its ring of LEDs…** instead: it
+  opens Check a Controller on that controller's Lights with Rings of LEDs…
+  started; once saved, **Ring at rest** appears in its place.
+- A surface made from a controller before the app knew some of its controls
+  (the CMD LC-1's encoders) says so under the board: **This surface → Add the
+  controls it lacks** puts them in a new matrix at the bottom, and leaves the
+  rest as it is.
 - It acts at once on the sounds that are playing, and the next press of a pad
   keeps where the knob is. Turning it never plays a sound.
 - Renaming a pad keeps the knobs that turn it. For the filter, a knob for one pad

@@ -146,11 +146,27 @@ def set_track_from_row(row: LibraryRow) -> SetTrack:
 @dataclass(frozen=True)
 class SetFilter:
     """Which library tracks a generated set may use: one of `styles` (none = every style), every word of
-    `contains` somewhere in its tags or file name (comment included), none of the words of `leave_out`."""
+    `contains` somewhere in its tags or file name (comment included), none of the words of `leave_out`,
+    a BPM from `bpm_min` to `bpm_max` (0 = no limit; a track without a BPM is left out once a limit is
+    set), or at half or double that when `half_double` (a dub at 72 mixed into a tek block at 144)."""
 
     styles: frozenset[str] = frozenset()
     contains: str = ""
     leave_out: str = ""
+    bpm_min: float = 0.0
+    bpm_max: float = 0.0
+    half_double: bool = False
+
+    def bpm_fits(self, bpm: float | None) -> bool:
+        if not self.bpm_min and not self.bpm_max:
+            return True
+        if not bpm:
+            return False
+        tempos = (bpm, bpm * 2, bpm / 2) if self.half_double else (bpm,)
+        return any(
+            (not self.bpm_min or tempo >= self.bpm_min) and (not self.bpm_max or tempo <= self.bpm_max)
+            for tempo in tempos
+        )
 
 
 def _searched_text(track: SetTrack) -> str:
@@ -166,6 +182,8 @@ def filter_tracks(tracks: Iterable[SetTrack], wanted: SetFilter) -> list[SetTrac
     kept = []
     for track in tracks:
         if styles and (track.style or "").casefold() not in styles:
+            continue
+        if not wanted.bpm_fits(track.bpm):
             continue
         text = _searched_text(track) if needed or refused else ""
         if any(word not in text for word in needed) or any(word in text for word in refused):

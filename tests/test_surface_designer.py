@@ -420,7 +420,12 @@ def test_matrices_controls_and_surfaces_duplicate_and_go(tmp_path):
 
 
 def test_the_board_zooms_and_goes_full_screen_for_a_live(tmp_path):
-    from djmidi.gui.surface_designer import ZOOM_MAX, ZOOM_MIN, SurfaceDesigner
+    from djmidi.gui.surface_designer import (
+        SIDE_WIDTH,
+        ZOOM_MAX,
+        ZOOM_MIN,
+        SurfaceDesigner,
+    )
 
     designer = SurfaceDesigner(directory=lambda: tmp_path, logs=lambda: tmp_path)
     canvas = designer.canvas
@@ -446,7 +451,7 @@ def test_the_board_zooms_and_goes_full_screen_for_a_live(tmp_path):
     designer.set_full_screen(False)
     assert not designer.full_screen and not designer.full_screen_button.isChecked()
     assert designer.canvas_scroll.window() is designer.window()
-    assert designer.side.maximumWidth() <= 330
+    assert designer.side.maximumWidth() <= SIDE_WIDTH  # the board keeps the rest
 
 
 def test_matrices_sit_close_stick_together_and_make_room():
@@ -648,3 +653,41 @@ def test_a_catalog_template_has_shift_the_jogs_and_the_documented_faders():
     assert "TEMPO (fine)" not in by_name
     inpulse = surface_from_controller("Hercules DJControl Inpulse 500", "I", positions=photo_box("Hercules DJControl Inpulse 500"))
     assert {(c.channel, c.number) for c in inpulse.controls if c.kind == "jog"} == {(2, 9), (3, 9)}
+
+
+def test_one_deck_per_column_of_a_pad_grid_hot_cues_again_in_each_column():
+    """The CMD LC-1 case: 8 columns of pads, each column a deck (deck 1 again after 4)."""
+    surface = model.Surface("LC-1")
+    panel = surface.add_panel(8, 2, "Pads")
+    pads = [surface.add("pad", column, row, panel=panel.id) for row in range(2) for column in range(8)]
+    pads[0].set_function("normal", 3, model.Function("play"))  # an old deck: cleared, one message plays one deck
+    model.assign_function(pads, [p.id for p in surface.panels], "normal", 1, "cue_point", 0, model.DECK_PER_COLUMN)
+    at = surface.at
+    assert at(0, 0, panel.id).functions == {"normal/1": model.Function("cue_point", 0)}
+    assert at(0, 1, panel.id).function("normal", 1) == model.Function("cue_point", 1)
+    assert at(1, 1, panel.id).functions == {"normal/2": model.Function("cue_point", 1)}
+    assert at(3, 0, panel.id).function("normal", 4) == model.Function("cue_point", 0)
+    assert at(4, 0, panel.id).function("normal", 1) == model.Function("cue_point", 0)  # column 5: deck 1 again
+    model.assign_function(pads, [panel.id], "normal", 1, "play", 0, model.DECK_PER_ROW)
+    assert at(5, 1, panel.id).functions == {"normal/2": model.Function("play")}
+
+
+def test_the_designer_offers_one_deck_per_column_when_pads_are_selected(tmp_path):
+    from djmidi.gui import surface_designer as gui
+
+    designer = gui.SurfaceDesigner(directory=lambda: tmp_path)
+    designer.new_surface("pad_controller")
+    designer.ask_matrix_size = lambda: (4, 2, "Grid")
+    panel = designer.add_custom_matrix()
+    pads = [designer.surface.add("pad", c, r, panel=panel.id) for r in range(2) for c in range(4)]
+    designer.canvas.set_surface(designer.surface)
+    designer.canvas.select(pads[0])
+    assert designer.deck_spread.isHidden()  # one pad: no question about decks
+    designer.canvas.select_many(pads)
+    assert not designer.deck_spread.isHidden()
+    designer.deck_spread.setCurrentIndex(designer.deck_spread.findData(model.DECK_PER_COLUMN))
+    designer.function_combo.setCurrentIndex(designer.function_combo.findData("cue_point"))
+    designer._set_function()
+    assert pads[2].function("normal", 3) == model.Function("cue_point", 0)
+    assert pads[6].function("normal", 3) == model.Function("cue_point", 1) and pads[6].function("normal", 1) is None
+    assert not any(pad in designer.surface.without_function() for pad in pads)  # deck 3 only is still a function

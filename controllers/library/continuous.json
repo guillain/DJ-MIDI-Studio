@@ -1,0 +1,15740 @@
+{
+ "schema": 1,
+ "controllers": {
+  "Akai LPD8": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     103,
+     "MIXER",
+     "HEADPHONES VOLUME",
+     "knob"
+    ],
+    [
+     1,
+     104,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     2,
+     103,
+     "MIXER",
+     "HEADPHONES VOLUME",
+     "knob"
+    ],
+    [
+     2,
+     104,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     3,
+     103,
+     "MIXER",
+     "HEADPHONES VOLUME",
+     "knob"
+    ],
+    [
+     3,
+     104,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     4,
+     103,
+     "MIXER",
+     "HEADPHONES VOLUME",
+     "knob"
+    ],
+    [
+     4,
+     104,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ]
+   ]
+  },
+  "Akai MPD24": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     23,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     50,
+     "MIXER",
+     "BALANCE",
+     "knob"
+    ],
+    [
+     1,
+     3,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ],
+    [
+     1,
+     38,
+     "MIXER",
+     "HEADPHONES VOLUME",
+     "knob"
+    ],
+    [
+     1,
+     4,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     1,
+     1,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     2,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     7,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     9,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     17,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     19,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     6,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     5,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     8,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     16,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     18,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     20,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ]
+   ]
+  },
+  "American Audio VMS2": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     40,
+     "DECK",
+     "NEEDLE SEARCH · Deck 1",
+     "strip"
+    ],
+    [
+     1,
+     45,
+     "DECK",
+     "NEEDLE SEARCH · Deck 2",
+     "strip"
+    ],
+    [
+     1,
+     34,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     1,
+     35,
+     "MIXER",
+     "HEADPHONES VOLUME",
+     "knob"
+    ],
+    [
+     1,
+     28,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ],
+    [
+     1,
+     29,
+     "MIXER",
+     "BALANCE",
+     "knob"
+    ],
+    [
+     1,
+     0,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     1,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     2,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     3,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     5,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     6,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     7,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     8,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ]
+   ]
+  },
+  "American Audio VMS4/4.1": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     34,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     1,
+     35,
+     "MIXER",
+     "HEADPHONES VOLUME",
+     "knob"
+    ],
+    [
+     1,
+     28,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ],
+    [
+     1,
+     29,
+     "MIXER",
+     "BALANCE",
+     "knob"
+    ],
+    [
+     1,
+     5,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     6,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     7,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     8,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     10,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     11,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     12,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     13,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     0,
+     "MIXER",
+     "GAIN · Deck 3",
+     "knob"
+    ],
+    [
+     1,
+     1,
+     "MIXER",
+     "EQ HIGH · Deck 3",
+     "knob"
+    ],
+    [
+     1,
+     2,
+     "MIXER",
+     "EQ MID · Deck 3",
+     "knob"
+    ],
+    [
+     1,
+     3,
+     "MIXER",
+     "EQ LOW · Deck 3",
+     "knob"
+    ],
+    [
+     1,
+     15,
+     "MIXER",
+     "GAIN · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     16,
+     "MIXER",
+     "EQ HIGH · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     17,
+     "MIXER",
+     "EQ MID · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     18,
+     "MIXER",
+     "EQ LOW · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     39,
+     "MIXER",
+     "GAIN",
+     "knob"
+    ]
+   ]
+  },
+  "Behringer BCD2000": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     0,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     1,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     2,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     3,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     4,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     5,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     6,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     7,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     8,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     9,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     10,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     11,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     12,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     13,
+     "EFFECT",
+     "FLANGER DELAY",
+     "knob"
+    ],
+    [
+     1,
+     14,
+     "EFFECT",
+     "FLANGER DEPTH",
+     "knob"
+    ],
+    [
+     1,
+     15,
+     "EFFECT",
+     "FLANGER PERIOD",
+     "knob"
+    ],
+    [
+     1,
+     16,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ],
+    [
+     1,
+     17,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ]
+   ]
+  },
+  "Behringer BCD3000": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     0,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     1,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     2,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     3,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     4,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     5,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     6,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     7,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     8,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     9,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     10,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     11,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     12,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     13,
+     "EFFECT",
+     "FLANGER DEPTH",
+     "knob"
+    ],
+    [
+     1,
+     14,
+     "EFFECT",
+     "FLANGER DELAY",
+     "knob"
+    ],
+    [
+     1,
+     15,
+     "EFFECT",
+     "FLANGER PERIOD",
+     "knob"
+    ],
+    [
+     1,
+     16,
+     "MIXER",
+     "BALANCE",
+     "knob"
+    ],
+    [
+     1,
+     17,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ]
+   ]
+  },
+  "Behringer BCD3000 Advanced": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     0,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     1,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     16,
+     "MIXER",
+     "BALANCE",
+     "knob"
+    ],
+    [
+     1,
+     2,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     3,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     4,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     5,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     6,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     7,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     8,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     9,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     10,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     11,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     12,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     13,
+     "EFFECT",
+     "FLANGER PERIOD",
+     "knob"
+    ],
+    [
+     1,
+     14,
+     "EFFECT",
+     "FLANGER DEPTH",
+     "knob"
+    ],
+    [
+     1,
+     15,
+     "EFFECT",
+     "FLANGER DELAY",
+     "knob"
+    ]
+   ]
+  },
+  "DDJ-200": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     1,
+     0,
+     "Mixer",
+     "Tempo Slider · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     0,
+     "Mixer",
+     "Tempo Slider · Deck 2",
+     "fader"
+    ],
+    [
+     7,
+     31,
+     "Mixer",
+     "Cross Fader",
+     "crossfader"
+    ],
+    [
+     1,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     7,
+     "Mixer",
+     "EQ High · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     7,
+     "Mixer",
+     "EQ High · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     15,
+     "Mixer",
+     "EQ Low · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     15,
+     "Mixer",
+     "EQ Low · Deck 2",
+     "knob"
+    ],
+    [
+     7,
+     23,
+     "Mixer",
+     "CFX Parameter CH1",
+     "knob"
+    ],
+    [
+     7,
+     24,
+     "Mixer",
+     "CFX Parameter CH2",
+     "knob"
+    ],
+    [
+     7,
+     1,
+     "Mixer",
+     "Headphones Mix",
+     "knob"
+    ]
+   ]
+  },
+  "DDJ-400": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     7,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     1,
+     0,
+     "Scratch",
+     "Tempo Slider · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     0,
+     "Scratch",
+     "Tempo Slider · Deck 2",
+     "fader"
+    ],
+    [
+     7,
+     31,
+     "Mixer",
+     "Cross Fader",
+     "crossfader"
+    ],
+    [
+     1,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     4,
+     "Mixer",
+     "Gain · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     4,
+     "Mixer",
+     "Gain · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     7,
+     "Mixer",
+     "EQ High · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     7,
+     "Mixer",
+     "EQ High · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     15,
+     "Mixer",
+     "EQ Low · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     15,
+     "Mixer",
+     "EQ Low · Deck 2",
+     "knob"
+    ],
+    [
+     7,
+     23,
+     "Mixer",
+     "CFX Parameter CH1",
+     "knob"
+    ],
+    [
+     7,
+     24,
+     "Mixer",
+     "CFX Parameter CH2",
+     "knob"
+    ],
+    [
+     7,
+     8,
+     "Mixer",
+     "Master Level",
+     "knob"
+    ],
+    [
+     7,
+     12,
+     "Mixer",
+     "Headphones Mix",
+     "knob"
+    ],
+    [
+     7,
+     13,
+     "Mixer",
+     "Headphones Volume",
+     "knob"
+    ],
+    [
+     5,
+     2,
+     "Mixer",
+     "FX1-1",
+     "knob"
+    ]
+   ]
+  },
+  "DDJ-ERGO": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     7,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     1,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 4",
+     "fader"
+    ],
+    [
+     1,
+     19,
+     "Deck",
+     "Auto Loop · Deck 1",
+     "encoder"
+    ],
+    [
+     2,
+     19,
+     "Deck",
+     "Auto Loop · Deck 2",
+     "encoder"
+    ],
+    [
+     3,
+     19,
+     "Deck",
+     "Auto Loop · Deck 3",
+     "encoder"
+    ],
+    [
+     4,
+     19,
+     "Deck",
+     "Auto Loop · Deck 4",
+     "encoder"
+    ],
+    [
+     7,
+     31,
+     "Mixer",
+     "Cross Fader",
+     "crossfader"
+    ],
+    [
+     7,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     7,
+     21,
+     "Mixer",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     7,
+     23,
+     "Mixer",
+     "Channel Fader · Deck 3",
+     "fader"
+    ],
+    [
+     7,
+     25,
+     "Mixer",
+     "Channel Fader · Deck 4",
+     "fader"
+    ],
+    [
+     7,
+     3,
+     "Mixer",
+     "Gain · Deck 1",
+     "knob"
+    ],
+    [
+     7,
+     4,
+     "Mixer",
+     "Gain · Deck 2",
+     "knob"
+    ],
+    [
+     7,
+     5,
+     "Mixer",
+     "Gain · Deck 3",
+     "knob"
+    ],
+    [
+     7,
+     6,
+     "Mixer",
+     "Gain · Deck 4",
+     "knob"
+    ],
+    [
+     7,
+     7,
+     "Mixer",
+     "EQ High · Deck 1",
+     "knob"
+    ],
+    [
+     7,
+     8,
+     "Mixer",
+     "EQ High · Deck 2",
+     "knob"
+    ],
+    [
+     7,
+     9,
+     "Mixer",
+     "EQ High · Deck 3",
+     "knob"
+    ],
+    [
+     7,
+     10,
+     "Mixer",
+     "EQ High · Deck 4",
+     "knob"
+    ],
+    [
+     7,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 1",
+     "knob"
+    ],
+    [
+     7,
+     12,
+     "Mixer",
+     "EQ Mid · Deck 2",
+     "knob"
+    ],
+    [
+     7,
+     13,
+     "Mixer",
+     "EQ Mid · Deck 3",
+     "knob"
+    ],
+    [
+     7,
+     14,
+     "Mixer",
+     "EQ Mid · Deck 4",
+     "knob"
+    ],
+    [
+     7,
+     15,
+     "Mixer",
+     "EQ Low · Deck 1",
+     "knob"
+    ],
+    [
+     7,
+     16,
+     "Mixer",
+     "EQ Low · Deck 2",
+     "knob"
+    ],
+    [
+     7,
+     17,
+     "Mixer",
+     "EQ Low · Deck 3",
+     "knob"
+    ],
+    [
+     7,
+     18,
+     "Mixer",
+     "EQ Low · Deck 4",
+     "knob"
+    ],
+    [
+     7,
+     0,
+     "Mixer",
+     "Master Level",
+     "knob"
+    ],
+    [
+     7,
+     1,
+     "Mixer",
+     "Headphones Mix",
+     "knob"
+    ],
+    [
+     7,
+     2,
+     "Mixer",
+     "Headphones Volume",
+     "knob"
+    ],
+    [
+     5,
+     2,
+     "Effect",
+     "FX1-1",
+     "knob"
+    ],
+    [
+     5,
+     4,
+     "Effect",
+     "FX1-2",
+     "knob"
+    ],
+    [
+     5,
+     6,
+     "Effect",
+     "FX1-3",
+     "knob"
+    ],
+    [
+     5,
+     0,
+     "Effect",
+     "FX1 Beat",
+     "knob"
+    ],
+    [
+     6,
+     2,
+     "Effect",
+     "FX2-1",
+     "knob"
+    ],
+    [
+     6,
+     4,
+     "Effect",
+     "FX2-2",
+     "knob"
+    ],
+    [
+     6,
+     6,
+     "Effect",
+     "FX2-3",
+     "knob"
+    ],
+    [
+     6,
+     0,
+     "Effect",
+     "FX2 Beat",
+     "knob"
+    ],
+    [
+     7,
+     27,
+     "Effect",
+     "CFX Parameter CH1",
+     "knob"
+    ],
+    [
+     7,
+     28,
+     "Effect",
+     "CFX Parameter CH2",
+     "knob"
+    ],
+    [
+     7,
+     29,
+     "Effect",
+     "CFX Parameter CH3",
+     "knob"
+    ],
+    [
+     7,
+     30,
+     "Effect",
+     "CFX Parameter CH4",
+     "knob"
+    ],
+    [
+     1,
+     68,
+     "Performance",
+     "Sampler Volume",
+     "encoder"
+    ],
+    [
+     2,
+     68,
+     "Performance",
+     "Sampler Volume",
+     "encoder"
+    ],
+    [
+     3,
+     68,
+     "Performance",
+     "Sampler Volume",
+     "encoder"
+    ],
+    [
+     4,
+     68,
+     "Performance",
+     "Sampler Volume",
+     "encoder"
+    ]
+   ]
+  },
+  "DDJ-FLX2": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     1,
+     0,
+     "Scratch",
+     "Tempo Slider · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     0,
+     "Scratch",
+     "Tempo Slider · Deck 2",
+     "fader"
+    ],
+    [
+     7,
+     31,
+     "Mixer",
+     "Cross Fader",
+     "crossfader"
+    ],
+    [
+     1,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     7,
+     "Mixer",
+     "EQ High · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     7,
+     "Mixer",
+     "EQ High · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     15,
+     "Mixer",
+     "EQ Low · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     15,
+     "Mixer",
+     "EQ Low · Deck 2",
+     "knob"
+    ],
+    [
+     7,
+     23,
+     "Mixer",
+     "CFX Parameter CH1",
+     "knob"
+    ],
+    [
+     7,
+     24,
+     "Mixer",
+     "CFX Parameter CH2",
+     "knob"
+    ],
+    [
+     7,
+     8,
+     "Mixer",
+     "Master Level",
+     "knob"
+    ],
+    [
+     7,
+     13,
+     "Mixer",
+     "Headphones Volume",
+     "knob"
+    ]
+   ]
+  },
+  "DDJ-FLX6": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     7,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     1,
+     0,
+     "Scratch",
+     "Tempo Slider · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     0,
+     "Scratch",
+     "Tempo Slider · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     0,
+     "Scratch",
+     "Tempo Slider · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     0,
+     "Scratch",
+     "Tempo Slider · Deck 4",
+     "fader"
+    ],
+    [
+     7,
+     31,
+     "Mixer",
+     "Cross Fader",
+     "crossfader"
+    ],
+    [
+     1,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 4",
+     "fader"
+    ],
+    [
+     1,
+     4,
+     "Mixer",
+     "Gain · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     4,
+     "Mixer",
+     "Gain · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     4,
+     "Mixer",
+     "Gain · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     4,
+     "Mixer",
+     "Gain · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     7,
+     "Mixer",
+     "EQ High · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     7,
+     "Mixer",
+     "EQ High · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     7,
+     "Mixer",
+     "EQ High · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     7,
+     "Mixer",
+     "EQ High · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     15,
+     "Mixer",
+     "EQ Low · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     15,
+     "Mixer",
+     "EQ Low · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     15,
+     "Mixer",
+     "EQ Low · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     15,
+     "Mixer",
+     "EQ Low · Deck 4",
+     "knob"
+    ],
+    [
+     7,
+     23,
+     "Mixer",
+     "CFX Parameter CH1",
+     "knob"
+    ],
+    [
+     7,
+     24,
+     "Mixer",
+     "CFX Parameter CH2",
+     "knob"
+    ],
+    [
+     7,
+     25,
+     "Mixer",
+     "CFX Parameter CH3",
+     "knob"
+    ],
+    [
+     7,
+     26,
+     "Mixer",
+     "CFX Parameter CH4",
+     "knob"
+    ],
+    [
+     5,
+     2,
+     "Effect",
+     "FX1-1",
+     "knob"
+    ],
+    [
+     5,
+     4,
+     "Effect",
+     "FX1-2",
+     "knob"
+    ],
+    [
+     5,
+     6,
+     "Effect",
+     "FX1-3",
+     "knob"
+    ],
+    [
+     6,
+     2,
+     "Effect",
+     "FX2-1",
+     "knob"
+    ],
+    [
+     6,
+     4,
+     "Effect",
+     "FX2-2",
+     "knob"
+    ],
+    [
+     6,
+     6,
+     "Effect",
+     "FX2-3",
+     "knob"
+    ]
+   ]
+  },
+  "DDJ-GRV6": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     7,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     1,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 4",
+     "fader"
+    ],
+    [
+     7,
+     31,
+     "Mixer",
+     "Cross Fader",
+     "crossfader"
+    ],
+    [
+     1,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 4",
+     "fader"
+    ],
+    [
+     1,
+     4,
+     "Mixer",
+     "Gain · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     4,
+     "Mixer",
+     "Gain · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     4,
+     "Mixer",
+     "Gain · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     4,
+     "Mixer",
+     "Gain · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     7,
+     "Mixer",
+     "EQ High · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     7,
+     "Mixer",
+     "EQ High · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     7,
+     "Mixer",
+     "EQ High · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     7,
+     "Mixer",
+     "EQ High · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     15,
+     "Mixer",
+     "EQ Low · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     15,
+     "Mixer",
+     "EQ Low · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     15,
+     "Mixer",
+     "EQ Low · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     15,
+     "Mixer",
+     "EQ Low · Deck 4",
+     "knob"
+    ],
+    [
+     7,
+     23,
+     "Effect",
+     "CFX Parameter CH1",
+     "knob"
+    ],
+    [
+     7,
+     24,
+     "Effect",
+     "CFX Parameter CH2",
+     "knob"
+    ],
+    [
+     7,
+     25,
+     "Effect",
+     "CFX Parameter CH3",
+     "knob"
+    ],
+    [
+     7,
+     26,
+     "Effect",
+     "CFX Parameter CH4",
+     "knob"
+    ],
+    [
+     5,
+     2,
+     "Effect",
+     "FX1-1",
+     "knob"
+    ]
+   ]
+  },
+  "DDJ-RB": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     7,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     1,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     4,
+     "Mixer",
+     "Gain · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     4,
+     "Mixer",
+     "Gain · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     7,
+     "Mixer",
+     "EQ High · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     7,
+     "Mixer",
+     "EQ High · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     15,
+     "Mixer",
+     "EQ Low · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     15,
+     "Mixer",
+     "EQ Low · Deck 2",
+     "knob"
+    ],
+    [
+     7,
+     8,
+     "Mixer",
+     "Master Level",
+     "knob"
+    ],
+    [
+     7,
+     13,
+     "Mixer",
+     "Headphones Volume",
+     "knob"
+    ],
+    [
+     5,
+     2,
+     "Effect",
+     "FX1-1",
+     "knob"
+    ],
+    [
+     6,
+     2,
+     "Effect",
+     "FX2-1",
+     "knob"
+    ],
+    [
+     7,
+     23,
+     "Effect",
+     "CFX Parameter CH1",
+     "knob"
+    ],
+    [
+     7,
+     24,
+     "Effect",
+     "CFX Parameter CH2",
+     "knob"
+    ]
+   ]
+  },
+  "DDJ-REV7": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     7,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     1,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 2",
+     "fader"
+    ],
+    [
+     7,
+     31,
+     "Mixer",
+     "Cross Fader",
+     "crossfader"
+    ],
+    [
+     1,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     7,
+     "Mixer",
+     "ISO High · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     7,
+     "Mixer",
+     "ISO High · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     11,
+     "Mixer",
+     "ISO Mid · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     11,
+     "Mixer",
+     "ISO Mid · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     15,
+     "Mixer",
+     "ISO Low · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     15,
+     "Mixer",
+     "ISO Low · Deck 2",
+     "knob"
+    ],
+    [
+     5,
+     2,
+     "Effect",
+     "FX1-1",
+     "knob"
+    ],
+    [
+     5,
+     4,
+     "Effect",
+     "FX1-2",
+     "knob"
+    ],
+    [
+     5,
+     6,
+     "Effect",
+     "FX1-3",
+     "knob"
+    ],
+    [
+     6,
+     2,
+     "Effect",
+     "FX2-1",
+     "knob"
+    ],
+    [
+     6,
+     4,
+     "Effect",
+     "FX2-2",
+     "knob"
+    ],
+    [
+     6,
+     6,
+     "Effect",
+     "FX2-3",
+     "knob"
+    ],
+    [
+     7,
+     16,
+     "Effect",
+     "Bpm Information · Deck 1",
+     "knob"
+    ],
+    [
+     7,
+     3,
+     "Performance",
+     "Sampler Volume",
+     "knob"
+    ]
+   ]
+  },
+  "DDJ-RR": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     7,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     1,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 4",
+     "fader"
+    ],
+    [
+     1,
+     4,
+     "Mixer",
+     "Gain · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     4,
+     "Mixer",
+     "Gain · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     4,
+     "Mixer",
+     "Gain · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     4,
+     "Mixer",
+     "Gain · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     7,
+     "Mixer",
+     "EQ High · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     7,
+     "Mixer",
+     "EQ High · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     7,
+     "Mixer",
+     "EQ High · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     7,
+     "Mixer",
+     "EQ High · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     15,
+     "Mixer",
+     "EQ Low · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     15,
+     "Mixer",
+     "EQ Low · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     15,
+     "Mixer",
+     "EQ Low · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     15,
+     "Mixer",
+     "EQ Low · Deck 4",
+     "knob"
+    ],
+    [
+     5,
+     2,
+     "Effect",
+     "FX1-1",
+     "knob"
+    ],
+    [
+     5,
+     4,
+     "Effect",
+     "FX1-2",
+     "knob"
+    ],
+    [
+     5,
+     6,
+     "Effect",
+     "FX1-3",
+     "knob"
+    ],
+    [
+     5,
+     0,
+     "Effect",
+     "FX1 Release Fx",
+     "encoder"
+    ],
+    [
+     6,
+     2,
+     "Effect",
+     "FX2-1",
+     "knob"
+    ],
+    [
+     6,
+     4,
+     "Effect",
+     "FX2-2",
+     "knob"
+    ],
+    [
+     6,
+     6,
+     "Effect",
+     "FX2-3",
+     "knob"
+    ],
+    [
+     6,
+     0,
+     "Effect",
+     "FX2 Release Fx",
+     "encoder"
+    ],
+    [
+     7,
+     23,
+     "SoundColorFX",
+     "CFX Parameter CH1",
+     "knob"
+    ],
+    [
+     7,
+     24,
+     "SoundColorFX",
+     "CFX Parameter CH2",
+     "knob"
+    ],
+    [
+     7,
+     25,
+     "SoundColorFX",
+     "CFX Parameter CH3",
+     "knob"
+    ],
+    [
+     7,
+     26,
+     "SoundColorFX",
+     "CFX Parameter CH4",
+     "knob"
+    ],
+    [
+     7,
+     3,
+     "Performance",
+     "Sampler Volume",
+     "knob"
+    ]
+   ]
+  },
+  "DDJ-RX": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     7,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     1,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 4",
+     "fader"
+    ],
+    [
+     7,
+     31,
+     "Mixer",
+     "Cross Fader",
+     "crossfader"
+    ],
+    [
+     1,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 4",
+     "fader"
+    ],
+    [
+     1,
+     4,
+     "Mixer",
+     "Gain · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     4,
+     "Mixer",
+     "Gain · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     4,
+     "Mixer",
+     "Gain · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     4,
+     "Mixer",
+     "Gain · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     7,
+     "Mixer",
+     "EQ High · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     7,
+     "Mixer",
+     "EQ High · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     7,
+     "Mixer",
+     "EQ High · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     7,
+     "Mixer",
+     "EQ High · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     15,
+     "Mixer",
+     "EQ Low · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     15,
+     "Mixer",
+     "EQ Low · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     15,
+     "Mixer",
+     "EQ Low · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     15,
+     "Mixer",
+     "EQ Low · Deck 4",
+     "knob"
+    ],
+    [
+     7,
+     1,
+     "Mixer",
+     "Cross Fader Curve",
+     "crossfader"
+    ],
+    [
+     5,
+     2,
+     "Effect",
+     "FX1-1",
+     "knob"
+    ],
+    [
+     5,
+     4,
+     "Effect",
+     "FX1-2",
+     "knob"
+    ],
+    [
+     5,
+     6,
+     "Effect",
+     "FX1-3",
+     "knob"
+    ],
+    [
+     5,
+     0,
+     "Effect",
+     "FX1 Release Fx",
+     "encoder"
+    ],
+    [
+     6,
+     2,
+     "Effect",
+     "FX2-1",
+     "knob"
+    ],
+    [
+     6,
+     4,
+     "Effect",
+     "FX2-2",
+     "knob"
+    ],
+    [
+     6,
+     6,
+     "Effect",
+     "FX2-3",
+     "knob"
+    ],
+    [
+     6,
+     0,
+     "Effect",
+     "FX2 Release Fx",
+     "encoder"
+    ],
+    [
+     7,
+     23,
+     "SoundColorFX",
+     "CFX Parameter CH1",
+     "knob"
+    ],
+    [
+     7,
+     24,
+     "SoundColorFX",
+     "CFX Parameter CH2",
+     "knob"
+    ],
+    [
+     7,
+     25,
+     "SoundColorFX",
+     "CFX Parameter CH3",
+     "knob"
+    ],
+    [
+     7,
+     26,
+     "SoundColorFX",
+     "CFX Parameter CH4",
+     "knob"
+    ],
+    [
+     7,
+     3,
+     "Performance",
+     "Sampler Volume",
+     "knob"
+    ]
+   ]
+  },
+  "DDJ-RZ": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     7,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     1,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 4",
+     "fader"
+    ],
+    [
+     5,
+     8,
+     "Deck",
+     "Vinyl Adjust Brake.Left",
+     "knob"
+    ],
+    [
+     6,
+     8,
+     "Deck",
+     "Vinyl Adjust Brake.Right",
+     "knob"
+    ],
+    [
+     1,
+     4,
+     "Mixer",
+     "Gain · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     4,
+     "Mixer",
+     "Gain · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     4,
+     "Mixer",
+     "Gain · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     4,
+     "Mixer",
+     "Gain · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     7,
+     "Mixer",
+     "EQ High · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     7,
+     "Mixer",
+     "EQ High · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     7,
+     "Mixer",
+     "EQ High · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     7,
+     "Mixer",
+     "EQ High · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     15,
+     "Mixer",
+     "EQ Low · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     15,
+     "Mixer",
+     "EQ Low · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     15,
+     "Mixer",
+     "EQ Low · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     15,
+     "Mixer",
+     "EQ Low · Deck 4",
+     "knob"
+    ],
+    [
+     7,
+     1,
+     "Mixer",
+     "Cross Fader Curve",
+     "crossfader"
+    ],
+    [
+     5,
+     2,
+     "Effect",
+     "FX1-1",
+     "knob"
+    ],
+    [
+     5,
+     4,
+     "Effect",
+     "FX1-2",
+     "knob"
+    ],
+    [
+     5,
+     6,
+     "Effect",
+     "FX1-3",
+     "knob"
+    ],
+    [
+     5,
+     0,
+     "Effect",
+     "FX1 Release Fx",
+     "encoder"
+    ],
+    [
+     6,
+     2,
+     "Effect",
+     "FX2-1",
+     "knob"
+    ],
+    [
+     6,
+     4,
+     "Effect",
+     "FX2-2",
+     "knob"
+    ],
+    [
+     6,
+     6,
+     "Effect",
+     "FX2-3",
+     "knob"
+    ],
+    [
+     6,
+     0,
+     "Effect",
+     "FX2 Release Fx",
+     "encoder"
+    ],
+    [
+     7,
+     23,
+     "SoundColorFX",
+     "CFX Parameter CH1",
+     "knob"
+    ],
+    [
+     7,
+     24,
+     "SoundColorFX",
+     "CFX Parameter CH2",
+     "knob"
+    ],
+    [
+     7,
+     25,
+     "SoundColorFX",
+     "CFX Parameter CH3",
+     "knob"
+    ],
+    [
+     7,
+     26,
+     "SoundColorFX",
+     "CFX Parameter CH4",
+     "knob"
+    ],
+    [
+     7,
+     27,
+     "SoundColorFX",
+     "CFX Parameter Sampler",
+     "knob"
+    ],
+    [
+     7,
+     28,
+     "SoundColorFX",
+     "CFX Parameter Master",
+     "knob"
+    ],
+    [
+     7,
+     30,
+     "TransitionFX",
+     "OSCILLATOR.Volume",
+     "knob"
+    ],
+    [
+     7,
+     29,
+     "TransitionFX",
+     "OSCILLATOR.Parameter",
+     "knob"
+    ],
+    [
+     7,
+     3,
+     "Performance",
+     "Sampler Volume",
+     "knob"
+    ]
+   ]
+  },
+  "DDJ-RZX": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     7,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     7,
+     65,
+     "Browser",
+     "Touch Screen.Left.X",
+     "fader"
+    ],
+    [
+     7,
+     74,
+     "Browser",
+     "Touch Screen.Left.Y",
+     "fader"
+    ],
+    [
+     7,
+     66,
+     "Browser",
+     "Touch Screen.Center.X",
+     "fader"
+    ],
+    [
+     7,
+     75,
+     "Browser",
+     "Touch Screen.Center.Y",
+     "fader"
+    ],
+    [
+     7,
+     67,
+     "Browser",
+     "Touch Screen.Right.X",
+     "fader"
+    ],
+    [
+     7,
+     76,
+     "Browser",
+     "Touch Screen.Right.Y",
+     "fader"
+    ],
+    [
+     1,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 4",
+     "fader"
+    ],
+    [
+     5,
+     8,
+     "Deck",
+     "Vinyl Adjust Brake.Left",
+     "knob"
+    ],
+    [
+     6,
+     8,
+     "Deck",
+     "Vinyl Adjust Brake.Right",
+     "knob"
+    ],
+    [
+     1,
+     4,
+     "Mixer",
+     "Gain · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     4,
+     "Mixer",
+     "Gain · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     4,
+     "Mixer",
+     "Gain · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     4,
+     "Mixer",
+     "Gain · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     7,
+     "Mixer",
+     "EQ High · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     7,
+     "Mixer",
+     "EQ High · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     7,
+     "Mixer",
+     "EQ High · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     7,
+     "Mixer",
+     "EQ High · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     15,
+     "Mixer",
+     "EQ Low · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     15,
+     "Mixer",
+     "EQ Low · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     15,
+     "Mixer",
+     "EQ Low · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     15,
+     "Mixer",
+     "EQ Low · Deck 4",
+     "knob"
+    ],
+    [
+     5,
+     2,
+     "Effect",
+     "FX1-1",
+     "knob"
+    ],
+    [
+     5,
+     4,
+     "Effect",
+     "FX1-2",
+     "knob"
+    ],
+    [
+     5,
+     6,
+     "Effect",
+     "FX1-3",
+     "knob"
+    ],
+    [
+     5,
+     16,
+     "Effect",
+     "FX1 Adjust Time",
+     "encoder"
+    ],
+    [
+     6,
+     2,
+     "Effect",
+     "FX2-1",
+     "knob"
+    ],
+    [
+     6,
+     4,
+     "Effect",
+     "FX2-2",
+     "knob"
+    ],
+    [
+     6,
+     6,
+     "Effect",
+     "FX2-3",
+     "knob"
+    ],
+    [
+     6,
+     16,
+     "Effect",
+     "FX2 Adjust Time",
+     "encoder"
+    ],
+    [
+     7,
+     22,
+     "SoundColorFX",
+     "CFX Sub Parameter",
+     "knob"
+    ],
+    [
+     7,
+     23,
+     "SoundColorFX",
+     "CFX Parameter CH1",
+     "knob"
+    ],
+    [
+     7,
+     24,
+     "SoundColorFX",
+     "CFX Parameter CH2",
+     "knob"
+    ],
+    [
+     7,
+     25,
+     "SoundColorFX",
+     "CFX Parameter CH3",
+     "knob"
+    ],
+    [
+     7,
+     26,
+     "SoundColorFX",
+     "CFX Parameter CH4",
+     "knob"
+    ],
+    [
+     7,
+     27,
+     "SoundColorFX",
+     "CFX Parameter Sampler",
+     "knob"
+    ],
+    [
+     7,
+     28,
+     "SoundColorFX",
+     "CFX Parameter Master",
+     "knob"
+    ],
+    [
+     7,
+     30,
+     "TransitionFX",
+     "OSCILLATOR.Volume",
+     "knob"
+    ],
+    [
+     7,
+     29,
+     "TransitionFX",
+     "OSCILLATOR.Parameter",
+     "knob"
+    ],
+    [
+     7,
+     4,
+     "Performance",
+     "Sampler Gain",
+     "knob"
+    ],
+    [
+     7,
+     3,
+     "Performance",
+     "Sampler Volume",
+     "knob"
+    ]
+   ]
+  },
+  "DDJ-SB": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     7,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     1,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 2",
+     "fader"
+    ],
+    [
+     7,
+     31,
+     "Mixer",
+     "Cross Fader",
+     "crossfader"
+    ],
+    [
+     1,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     7,
+     "Mixer",
+     "EQ High · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     7,
+     "Mixer",
+     "EQ High · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     15,
+     "Mixer",
+     "EQ Low · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     15,
+     "Mixer",
+     "EQ Low · Deck 2",
+     "knob"
+    ],
+    [
+     5,
+     2,
+     "Effect",
+     "FX1-1",
+     "knob"
+    ],
+    [
+     5,
+     4,
+     "Effect",
+     "FX1-2",
+     "knob"
+    ],
+    [
+     5,
+     6,
+     "Effect",
+     "FX1-3",
+     "knob"
+    ],
+    [
+     5,
+     0,
+     "Effect",
+     "FX1 Beat",
+     "knob"
+    ],
+    [
+     6,
+     2,
+     "Effect",
+     "FX2-1",
+     "knob"
+    ],
+    [
+     6,
+     4,
+     "Effect",
+     "FX2-2",
+     "knob"
+    ],
+    [
+     6,
+     6,
+     "Effect",
+     "FX2-3",
+     "knob"
+    ],
+    [
+     6,
+     0,
+     "Effect",
+     "FX2 Beat",
+     "knob"
+    ],
+    [
+     7,
+     23,
+     "Effect",
+     "CFX Parameter CH1",
+     "knob"
+    ],
+    [
+     7,
+     24,
+     "Effect",
+     "CFX Parameter CH2",
+     "knob"
+    ]
+   ]
+  },
+  "DDJ-SB2": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     7,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     1,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 4",
+     "fader"
+    ],
+    [
+     7,
+     31,
+     "Mixer",
+     "Cross Fader",
+     "crossfader"
+    ],
+    [
+     1,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 4",
+     "fader"
+    ],
+    [
+     1,
+     4,
+     "Mixer",
+     "Gain · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     4,
+     "Mixer",
+     "Gain · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     4,
+     "Mixer",
+     "Gain · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     4,
+     "Mixer",
+     "Gain · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     7,
+     "Mixer",
+     "EQ High · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     7,
+     "Mixer",
+     "EQ High · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     7,
+     "Mixer",
+     "EQ High · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     7,
+     "Mixer",
+     "EQ High · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     15,
+     "Mixer",
+     "EQ Low · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     15,
+     "Mixer",
+     "EQ Low · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     15,
+     "Mixer",
+     "EQ Low · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     15,
+     "Mixer",
+     "EQ Low · Deck 4",
+     "knob"
+    ],
+    [
+     5,
+     2,
+     "Effect",
+     "FX1-1",
+     "knob"
+    ],
+    [
+     5,
+     4,
+     "Effect",
+     "FX1-2",
+     "knob"
+    ],
+    [
+     5,
+     6,
+     "Effect",
+     "FX1-3",
+     "knob"
+    ],
+    [
+     5,
+     0,
+     "Effect",
+     "FX1 Beat",
+     "knob"
+    ],
+    [
+     6,
+     2,
+     "Effect",
+     "FX2-1",
+     "knob"
+    ],
+    [
+     6,
+     4,
+     "Effect",
+     "FX2-2",
+     "knob"
+    ],
+    [
+     6,
+     6,
+     "Effect",
+     "FX2-3",
+     "knob"
+    ],
+    [
+     6,
+     0,
+     "Effect",
+     "FX2 Beat",
+     "knob"
+    ],
+    [
+     7,
+     23,
+     "Effect",
+     "CFX Parameter CH1",
+     "knob"
+    ],
+    [
+     7,
+     24,
+     "Effect",
+     "CFX Parameter CH2",
+     "knob"
+    ],
+    [
+     7,
+     25,
+     "Effect",
+     "CFX Parameter CH3",
+     "knob"
+    ],
+    [
+     7,
+     26,
+     "Effect",
+     "CFX Parameter CH4",
+     "knob"
+    ]
+   ]
+  },
+  "DDJ-SP1": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     7,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     1,
+     23,
+     "Deck",
+     "Auto Loop · Deck 1",
+     "encoder"
+    ],
+    [
+     2,
+     23,
+     "Deck",
+     "Auto Loop · Deck 2",
+     "encoder"
+    ],
+    [
+     3,
+     23,
+     "Deck",
+     "Auto Loop · Deck 3",
+     "encoder"
+    ],
+    [
+     4,
+     23,
+     "Deck",
+     "Auto Loop · Deck 4",
+     "encoder"
+    ],
+    [
+     5,
+     2,
+     "Effect",
+     "FX1-1",
+     "knob"
+    ],
+    [
+     5,
+     4,
+     "Effect",
+     "FX1-2",
+     "knob"
+    ],
+    [
+     5,
+     6,
+     "Effect",
+     "FX1-3",
+     "knob"
+    ],
+    [
+     5,
+     0,
+     "Effect",
+     "FX1 Beat",
+     "encoder"
+    ],
+    [
+     6,
+     2,
+     "Effect",
+     "FX2-1",
+     "knob"
+    ],
+    [
+     6,
+     4,
+     "Effect",
+     "FX2-2",
+     "knob"
+    ],
+    [
+     6,
+     6,
+     "Effect",
+     "FX2-3",
+     "knob"
+    ],
+    [
+     6,
+     0,
+     "Effect",
+     "FX2 Beat",
+     "encoder"
+    ],
+    [
+     7,
+     3,
+     "Performance",
+     "Sampler Volume",
+     "knob"
+    ]
+   ]
+  },
+  "DDJ-SR": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     7,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     1,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 4",
+     "fader"
+    ],
+    [
+     7,
+     31,
+     "Mixer",
+     "Cross Fader",
+     "crossfader"
+    ],
+    [
+     1,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 4",
+     "fader"
+    ],
+    [
+     1,
+     4,
+     "Mixer",
+     "Gain · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     4,
+     "Mixer",
+     "Gain · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     4,
+     "Mixer",
+     "Gain · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     4,
+     "Mixer",
+     "Gain · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     7,
+     "Mixer",
+     "EQ High · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     7,
+     "Mixer",
+     "EQ High · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     7,
+     "Mixer",
+     "EQ High · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     7,
+     "Mixer",
+     "EQ High · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     15,
+     "Mixer",
+     "EQ Low · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     15,
+     "Mixer",
+     "EQ Low · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     15,
+     "Mixer",
+     "EQ Low · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     15,
+     "Mixer",
+     "EQ Low · Deck 4",
+     "knob"
+    ],
+    [
+     7,
+     1,
+     "Mixer",
+     "Cross Fader Curve",
+     "crossfader"
+    ],
+    [
+     5,
+     2,
+     "Effect",
+     "FX1-1",
+     "knob"
+    ],
+    [
+     5,
+     4,
+     "Effect",
+     "FX1-2",
+     "knob"
+    ],
+    [
+     5,
+     6,
+     "Effect",
+     "FX1-3",
+     "knob"
+    ],
+    [
+     5,
+     0,
+     "Effect",
+     "FX1 Beat",
+     "knob"
+    ],
+    [
+     6,
+     2,
+     "Effect",
+     "FX2-1",
+     "knob"
+    ],
+    [
+     6,
+     4,
+     "Effect",
+     "FX2-2",
+     "knob"
+    ],
+    [
+     6,
+     6,
+     "Effect",
+     "FX2-3",
+     "knob"
+    ],
+    [
+     6,
+     0,
+     "Effect",
+     "FX2 Beat",
+     "knob"
+    ],
+    [
+     7,
+     23,
+     "Effect",
+     "CFX Parameter CH1",
+     "knob"
+    ],
+    [
+     7,
+     25,
+     "Effect",
+     "CFX Parameter CH3",
+     "knob"
+    ],
+    [
+     7,
+     24,
+     "Effect",
+     "CFX Parameter CH2",
+     "knob"
+    ],
+    [
+     7,
+     26,
+     "Effect",
+     "CFX Parameter CH4",
+     "knob"
+    ],
+    [
+     7,
+     3,
+     "Performance",
+     "Sampler Volume",
+     "knob"
+    ]
+   ]
+  },
+  "DDJ-SX": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     7,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     1,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 4",
+     "fader"
+    ],
+    [
+     7,
+     31,
+     "Mixer",
+     "Cross Fader",
+     "crossfader"
+    ],
+    [
+     1,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 4",
+     "fader"
+    ],
+    [
+     1,
+     4,
+     "Mixer",
+     "Gain · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     4,
+     "Mixer",
+     "Gain · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     4,
+     "Mixer",
+     "Gain · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     4,
+     "Mixer",
+     "Gain · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     7,
+     "Mixer",
+     "EQ High · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     7,
+     "Mixer",
+     "EQ High · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     7,
+     "Mixer",
+     "EQ High · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     7,
+     "Mixer",
+     "EQ High · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     15,
+     "Mixer",
+     "EQ Low · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     15,
+     "Mixer",
+     "EQ Low · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     15,
+     "Mixer",
+     "EQ Low · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     15,
+     "Mixer",
+     "EQ Low · Deck 4",
+     "knob"
+    ],
+    [
+     7,
+     1,
+     "Mixer",
+     "Cross Fader Curve",
+     "crossfader"
+    ],
+    [
+     5,
+     2,
+     "Effect",
+     "FX1-1",
+     "knob"
+    ],
+    [
+     5,
+     4,
+     "Effect",
+     "FX1-2",
+     "knob"
+    ],
+    [
+     5,
+     6,
+     "Effect",
+     "FX1-3",
+     "knob"
+    ],
+    [
+     5,
+     0,
+     "Effect",
+     "FX1 Beat",
+     "encoder"
+    ],
+    [
+     6,
+     2,
+     "Effect",
+     "FX2-1",
+     "knob"
+    ],
+    [
+     6,
+     4,
+     "Effect",
+     "FX2-2",
+     "knob"
+    ],
+    [
+     6,
+     6,
+     "Effect",
+     "FX2-3",
+     "knob"
+    ],
+    [
+     6,
+     0,
+     "Effect",
+     "FX2 Beat",
+     "encoder"
+    ],
+    [
+     7,
+     23,
+     "Effect",
+     "CFX Parameter CH1",
+     "knob"
+    ],
+    [
+     7,
+     24,
+     "Effect",
+     "CFX Parameter CH2",
+     "knob"
+    ],
+    [
+     7,
+     25,
+     "Effect",
+     "CFX Parameter CH3",
+     "knob"
+    ],
+    [
+     7,
+     26,
+     "Effect",
+     "CFX Parameter CH4",
+     "knob"
+    ],
+    [
+     7,
+     3,
+     "Performance",
+     "Sampler Volume",
+     "knob"
+    ]
+   ]
+  },
+  "DDJ-SX2": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     7,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     1,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 4",
+     "fader"
+    ],
+    [
+     7,
+     31,
+     "Mixer",
+     "Cross Fader",
+     "crossfader"
+    ],
+    [
+     1,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 4",
+     "fader"
+    ],
+    [
+     1,
+     4,
+     "Mixer",
+     "Gain · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     4,
+     "Mixer",
+     "Gain · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     4,
+     "Mixer",
+     "Gain · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     4,
+     "Mixer",
+     "Gain · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     7,
+     "Mixer",
+     "EQ High · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     7,
+     "Mixer",
+     "EQ High · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     7,
+     "Mixer",
+     "EQ High · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     7,
+     "Mixer",
+     "EQ High · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     15,
+     "Mixer",
+     "EQ Low · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     15,
+     "Mixer",
+     "EQ Low · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     15,
+     "Mixer",
+     "EQ Low · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     15,
+     "Mixer",
+     "EQ Low · Deck 4",
+     "knob"
+    ],
+    [
+     7,
+     1,
+     "Mixer",
+     "Cross Fader Curve",
+     "crossfader"
+    ],
+    [
+     5,
+     2,
+     "Effect",
+     "FX1-1",
+     "knob"
+    ],
+    [
+     5,
+     4,
+     "Effect",
+     "FX1-2",
+     "knob"
+    ],
+    [
+     5,
+     6,
+     "Effect",
+     "FX1-3",
+     "knob"
+    ],
+    [
+     5,
+     0,
+     "Effect",
+     "FX1 Beat",
+     "encoder"
+    ],
+    [
+     6,
+     2,
+     "Effect",
+     "FX2-1",
+     "knob"
+    ],
+    [
+     6,
+     4,
+     "Effect",
+     "FX2-2",
+     "knob"
+    ],
+    [
+     6,
+     6,
+     "Effect",
+     "FX2-3",
+     "knob"
+    ],
+    [
+     6,
+     0,
+     "Effect",
+     "FX2 Beat",
+     "encoder"
+    ],
+    [
+     7,
+     23,
+     "Effect",
+     "CFX Parameter CH1",
+     "knob"
+    ],
+    [
+     7,
+     24,
+     "Effect",
+     "CFX Parameter CH2",
+     "knob"
+    ],
+    [
+     7,
+     25,
+     "Effect",
+     "CFX Parameter CH3",
+     "knob"
+    ],
+    [
+     7,
+     26,
+     "Effect",
+     "CFX Parameter CH4",
+     "knob"
+    ],
+    [
+     7,
+     3,
+     "Performance",
+     "Sampler Volume",
+     "knob"
+    ]
+   ]
+  },
+  "DDJ-SZ": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     7,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     1,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 4",
+     "fader"
+    ],
+    [
+     5,
+     8,
+     "Deck",
+     "Stop Time.Left",
+     "knob"
+    ],
+    [
+     6,
+     8,
+     "Deck",
+     "Stop Time.Right",
+     "knob"
+    ],
+    [
+     7,
+     31,
+     "Mixer",
+     "Cross Fader",
+     "crossfader"
+    ],
+    [
+     1,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 4",
+     "fader"
+    ],
+    [
+     1,
+     4,
+     "Mixer",
+     "Gain · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     4,
+     "Mixer",
+     "Gain · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     4,
+     "Mixer",
+     "Gain · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     4,
+     "Mixer",
+     "Gain · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     7,
+     "Mixer",
+     "EQ High · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     7,
+     "Mixer",
+     "EQ High · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     7,
+     "Mixer",
+     "EQ High · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     7,
+     "Mixer",
+     "EQ High · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     15,
+     "Mixer",
+     "EQ Low · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     15,
+     "Mixer",
+     "EQ Low · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     15,
+     "Mixer",
+     "EQ Low · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     15,
+     "Mixer",
+     "EQ Low · Deck 4",
+     "knob"
+    ],
+    [
+     7,
+     1,
+     "Mixer",
+     "Cross Fader Curve",
+     "crossfader"
+    ],
+    [
+     5,
+     2,
+     "Effect",
+     "FX1-1",
+     "knob"
+    ],
+    [
+     5,
+     4,
+     "Effect",
+     "FX1-2",
+     "knob"
+    ],
+    [
+     5,
+     6,
+     "Effect",
+     "FX1-3",
+     "knob"
+    ],
+    [
+     5,
+     0,
+     "Effect",
+     "FX1 Beat",
+     "encoder"
+    ],
+    [
+     6,
+     2,
+     "Effect",
+     "FX2-1",
+     "knob"
+    ],
+    [
+     6,
+     4,
+     "Effect",
+     "FX2-2",
+     "knob"
+    ],
+    [
+     6,
+     6,
+     "Effect",
+     "FX2-3",
+     "knob"
+    ],
+    [
+     6,
+     0,
+     "Effect",
+     "FX2 Beat",
+     "encoder"
+    ],
+    [
+     7,
+     3,
+     "Performance",
+     "Sampler Volume",
+     "knob"
+    ]
+   ]
+  },
+  "DDJ-WeGO": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     7,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     1,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 4",
+     "fader"
+    ],
+    [
+     1,
+     19,
+     "Deck",
+     "Auto Loop · Deck 1",
+     "encoder"
+    ],
+    [
+     2,
+     19,
+     "Deck",
+     "Auto Loop · Deck 2",
+     "encoder"
+    ],
+    [
+     3,
+     19,
+     "Deck",
+     "Auto Loop · Deck 3",
+     "encoder"
+    ],
+    [
+     4,
+     19,
+     "Deck",
+     "Auto Loop · Deck 4",
+     "encoder"
+    ],
+    [
+     7,
+     31,
+     "Mixer",
+     "Cross Fader",
+     "crossfader"
+    ],
+    [
+     7,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     7,
+     21,
+     "Mixer",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     7,
+     23,
+     "Mixer",
+     "Channel Fader · Deck 3",
+     "fader"
+    ],
+    [
+     7,
+     25,
+     "Mixer",
+     "Channel Fader · Deck 4",
+     "fader"
+    ],
+    [
+     7,
+     7,
+     "Mixer",
+     "EQ High · Deck 1",
+     "knob"
+    ],
+    [
+     7,
+     8,
+     "Mixer",
+     "EQ High · Deck 2",
+     "knob"
+    ],
+    [
+     7,
+     9,
+     "Mixer",
+     "EQ High · Deck 3",
+     "knob"
+    ],
+    [
+     7,
+     10,
+     "Mixer",
+     "EQ High · Deck 4",
+     "knob"
+    ],
+    [
+     7,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 1",
+     "knob"
+    ],
+    [
+     7,
+     12,
+     "Mixer",
+     "EQ Mid · Deck 2",
+     "knob"
+    ],
+    [
+     7,
+     13,
+     "Mixer",
+     "EQ Mid · Deck 3",
+     "knob"
+    ],
+    [
+     7,
+     14,
+     "Mixer",
+     "EQ Mid · Deck 4",
+     "knob"
+    ],
+    [
+     7,
+     15,
+     "Mixer",
+     "EQ Low · Deck 1",
+     "knob"
+    ],
+    [
+     7,
+     16,
+     "Mixer",
+     "EQ Low · Deck 2",
+     "knob"
+    ],
+    [
+     7,
+     17,
+     "Mixer",
+     "EQ Low · Deck 3",
+     "knob"
+    ],
+    [
+     7,
+     18,
+     "Mixer",
+     "EQ Low · Deck 4",
+     "knob"
+    ],
+    [
+     7,
+     1,
+     "Mixer",
+     "Headphones Mix",
+     "knob"
+    ],
+    [
+     5,
+     2,
+     "Effect",
+     "FX1-1",
+     "knob"
+    ],
+    [
+     5,
+     4,
+     "Effect",
+     "FX1-2",
+     "knob"
+    ],
+    [
+     5,
+     6,
+     "Effect",
+     "FX1-3",
+     "knob"
+    ],
+    [
+     5,
+     7,
+     "Effect",
+     "FX1 Beat",
+     "knob"
+    ],
+    [
+     6,
+     2,
+     "Effect",
+     "FX2-1",
+     "knob"
+    ],
+    [
+     6,
+     4,
+     "Effect",
+     "FX2-2",
+     "knob"
+    ],
+    [
+     6,
+     6,
+     "Effect",
+     "FX2-3",
+     "knob"
+    ],
+    [
+     6,
+     7,
+     "Effect",
+     "FX2 Beat",
+     "knob"
+    ],
+    [
+     5,
+     0,
+     "Effect",
+     "CFX Parameter CH1",
+     "knob"
+    ],
+    [
+     6,
+     0,
+     "Effect",
+     "CFX Parameter CH2",
+     "knob"
+    ],
+    [
+     5,
+     8,
+     "Effect",
+     "CFX Parameter CH3",
+     "knob"
+    ],
+    [
+     6,
+     8,
+     "Effect",
+     "CFX Parameter CH4",
+     "knob"
+    ]
+   ]
+  },
+  "DDJ-WeGO2": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     7,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     1,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 4",
+     "fader"
+    ],
+    [
+     1,
+     19,
+     "Deck",
+     "Auto Loop · Deck 1",
+     "encoder"
+    ],
+    [
+     2,
+     19,
+     "Deck",
+     "Auto Loop · Deck 2",
+     "encoder"
+    ],
+    [
+     3,
+     19,
+     "Deck",
+     "Auto Loop · Deck 3",
+     "encoder"
+    ],
+    [
+     4,
+     19,
+     "Deck",
+     "Auto Loop · Deck 4",
+     "encoder"
+    ],
+    [
+     7,
+     31,
+     "Mixer",
+     "Cross Fader",
+     "crossfader"
+    ],
+    [
+     7,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     7,
+     21,
+     "Mixer",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     7,
+     23,
+     "Mixer",
+     "Channel Fader · Deck 3",
+     "fader"
+    ],
+    [
+     7,
+     25,
+     "Mixer",
+     "Channel Fader · Deck 4",
+     "fader"
+    ],
+    [
+     7,
+     7,
+     "Mixer",
+     "EQ High · Deck 1",
+     "knob"
+    ],
+    [
+     7,
+     8,
+     "Mixer",
+     "EQ High · Deck 2",
+     "knob"
+    ],
+    [
+     7,
+     9,
+     "Mixer",
+     "EQ High · Deck 3",
+     "knob"
+    ],
+    [
+     7,
+     10,
+     "Mixer",
+     "EQ High · Deck 4",
+     "knob"
+    ],
+    [
+     7,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 1",
+     "knob"
+    ],
+    [
+     7,
+     12,
+     "Mixer",
+     "EQ Mid · Deck 2",
+     "knob"
+    ],
+    [
+     7,
+     13,
+     "Mixer",
+     "EQ Mid · Deck 3",
+     "knob"
+    ],
+    [
+     7,
+     14,
+     "Mixer",
+     "EQ Mid · Deck 4",
+     "knob"
+    ],
+    [
+     7,
+     15,
+     "Mixer",
+     "EQ Low · Deck 1",
+     "knob"
+    ],
+    [
+     7,
+     16,
+     "Mixer",
+     "EQ Low · Deck 2",
+     "knob"
+    ],
+    [
+     7,
+     17,
+     "Mixer",
+     "EQ Low · Deck 3",
+     "knob"
+    ],
+    [
+     7,
+     18,
+     "Mixer",
+     "EQ Low · Deck 4",
+     "knob"
+    ],
+    [
+     7,
+     1,
+     "Mixer",
+     "Headphones Mix",
+     "knob"
+    ],
+    [
+     5,
+     2,
+     "Effect",
+     "FX1-1",
+     "knob"
+    ],
+    [
+     5,
+     4,
+     "Effect",
+     "FX1-2",
+     "knob"
+    ],
+    [
+     5,
+     6,
+     "Effect",
+     "FX1-3",
+     "knob"
+    ],
+    [
+     5,
+     7,
+     "Effect",
+     "FX1 Beat",
+     "knob"
+    ],
+    [
+     6,
+     2,
+     "Effect",
+     "FX2-1",
+     "knob"
+    ],
+    [
+     6,
+     4,
+     "Effect",
+     "FX2-2",
+     "knob"
+    ],
+    [
+     6,
+     6,
+     "Effect",
+     "FX2-3",
+     "knob"
+    ],
+    [
+     6,
+     7,
+     "Effect",
+     "FX2 Beat",
+     "knob"
+    ],
+    [
+     5,
+     0,
+     "Effect",
+     "CFX Parameter CH1",
+     "knob"
+    ],
+    [
+     6,
+     0,
+     "Effect",
+     "CFX Parameter CH2",
+     "knob"
+    ],
+    [
+     5,
+     8,
+     "Effect",
+     "CFX Parameter CH3",
+     "knob"
+    ],
+    [
+     6,
+     8,
+     "Effect",
+     "CFX Parameter CH4",
+     "knob"
+    ]
+   ]
+  },
+  "DDJ-WeGO3": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     7,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     1,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 2",
+     "fader"
+    ],
+    [
+     7,
+     31,
+     "Mixer",
+     "Cross Fader",
+     "crossfader"
+    ],
+    [
+     7,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     7,
+     21,
+     "Mixer",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     7,
+     7,
+     "Mixer",
+     "EQ High · Deck 1",
+     "knob"
+    ],
+    [
+     7,
+     8,
+     "Mixer",
+     "EQ High · Deck 2",
+     "knob"
+    ],
+    [
+     7,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 1",
+     "knob"
+    ],
+    [
+     7,
+     12,
+     "Mixer",
+     "EQ Mid · Deck 2",
+     "knob"
+    ],
+    [
+     7,
+     15,
+     "Mixer",
+     "EQ Low · Deck 1",
+     "knob"
+    ],
+    [
+     7,
+     16,
+     "Mixer",
+     "EQ Low · Deck 2",
+     "knob"
+    ],
+    [
+     5,
+     2,
+     "Effect",
+     "FX1-1",
+     "knob"
+    ],
+    [
+     5,
+     4,
+     "Effect",
+     "FX1-2",
+     "knob"
+    ],
+    [
+     5,
+     6,
+     "Effect",
+     "FX1-3",
+     "knob"
+    ],
+    [
+     6,
+     2,
+     "Effect",
+     "FX2-1",
+     "knob"
+    ],
+    [
+     6,
+     4,
+     "Effect",
+     "FX2-2",
+     "knob"
+    ],
+    [
+     6,
+     6,
+     "Effect",
+     "FX2-3",
+     "knob"
+    ]
+   ]
+  },
+  "DDJ-WeGO4": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     7,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     1,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 2",
+     "fader"
+    ],
+    [
+     7,
+     7,
+     "Mixer",
+     "EQ High · Deck 1",
+     "knob"
+    ],
+    [
+     7,
+     8,
+     "Mixer",
+     "EQ High · Deck 2",
+     "knob"
+    ],
+    [
+     7,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 1",
+     "knob"
+    ],
+    [
+     7,
+     12,
+     "Mixer",
+     "EQ Mid · Deck 2",
+     "knob"
+    ],
+    [
+     7,
+     15,
+     "Mixer",
+     "EQ Low · Deck 1",
+     "knob"
+    ],
+    [
+     7,
+     16,
+     "Mixer",
+     "EQ Low · Deck 2",
+     "knob"
+    ],
+    [
+     7,
+     23,
+     "SoundColorFX",
+     "CFX Parameter CH1",
+     "knob"
+    ],
+    [
+     7,
+     24,
+     "SoundColorFX",
+     "CFX Parameter CH2",
+     "knob"
+    ]
+   ]
+  },
+  "DDJ-XP1": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     7,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ]
+   ]
+  },
+  "Denon HS5500": {
+   "source": "mixxx",
+   "rows": [
+    [
+     2,
+     85,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ]
+   ]
+  },
+  "Denon MC3000 v0.995": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     22,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     5,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     3,
+     16,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     2,
+     17,
+     "MIXER",
+     "VOLUME · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     33,
+     "MIXER",
+     "VOLUME · Deck 4",
+     "fader"
+    ],
+    [
+     1,
+     1,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     3,
+     18,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     2,
+     7,
+     "MIXER",
+     "GAIN · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     23,
+     "MIXER",
+     "GAIN · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     2,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     3,
+     13,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     2,
+     8,
+     "MIXER",
+     "EQ HIGH · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     24,
+     "MIXER",
+     "EQ HIGH · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     3,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     3,
+     14,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     2,
+     9,
+     "MIXER",
+     "EQ MID · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     25,
+     "MIXER",
+     "EQ MID · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     4,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     3,
+     21,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     2,
+     16,
+     "MIXER",
+     "EQ LOW · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     32,
+     "MIXER",
+     "EQ LOW · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     48,
+     "MIXER",
+     "GAIN",
+     "knob"
+    ]
+   ]
+  },
+  "Denon MC4000": {
+   "source": "mixxx",
+   "rows": [
+    [
+     16,
+     0,
+     "BROWSE",
+     "BROWSE (rotate)",
+     "encoder"
+    ],
+    [
+     9,
+     0,
+     "EFFECT",
+     "FX LEVEL · FX 1",
+     "knob"
+    ],
+    [
+     10,
+     0,
+     "EFFECT",
+     "FX LEVEL · FX 2",
+     "knob"
+    ],
+    [
+     2,
+     22,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     28,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     28,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     26,
+     "MIXER",
+     "FILTER · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     26,
+     "MIXER",
+     "FILTER · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     25,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     25,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     24,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     24,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     23,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     23,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     22,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     16,
+     8,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     16,
+     12,
+     "MIXER",
+     "HEADPHONES GAIN",
+     "knob"
+    ],
+    [
+     16,
+     13,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     1,
+     9,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     9,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ]
+   ]
+  },
+  "Denon MC6000MK2": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     22,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     20,
+     "MIXER",
+     "EQ LOW · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     18,
+     "MIXER",
+     "EQ HIGH · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     16,
+     "MIXER",
+     "VOLUME · Deck 3",
+     "fader"
+    ],
+    [
+     1,
+     14,
+     "MIXER",
+     "EQ MID · Deck 3",
+     "knob"
+    ],
+    [
+     1,
+     12,
+     "MIXER",
+     "GAIN · Deck 3",
+     "knob"
+    ],
+    [
+     1,
+     10,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     67,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     1,
+     8,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     4,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     2,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     21,
+     "MIXER",
+     "VOLUME · Deck 4",
+     "fader"
+    ],
+    [
+     1,
+     19,
+     "MIXER",
+     "EQ MID · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     17,
+     "MIXER",
+     "GAIN · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     15,
+     "MIXER",
+     "EQ LOW · Deck 3",
+     "knob"
+    ],
+    [
+     1,
+     13,
+     "MIXER",
+     "EQ HIGH · Deck 3",
+     "knob"
+    ],
+    [
+     1,
+     11,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     68,
+     "MIXER",
+     "HEADPHONES GAIN",
+     "knob"
+    ],
+    [
+     1,
+     9,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     7,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     5,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     3,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     1,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ]
+   ]
+  },
+  "Denon MC7000": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     23,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     23,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     23,
+     "MIXER",
+     "EQ HIGH · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     23,
+     "MIXER",
+     "EQ HIGH · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     24,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     24,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     24,
+     "MIXER",
+     "EQ MID · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     24,
+     "MIXER",
+     "EQ MID · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     25,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     25,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     25,
+     "MIXER",
+     "EQ LOW · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     25,
+     "MIXER",
+     "EQ LOW · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     26,
+     "MIXER",
+     "FILTER · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     26,
+     "MIXER",
+     "FILTER · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     26,
+     "MIXER",
+     "FILTER · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     26,
+     "MIXER",
+     "FILTER · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     22,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     22,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     22,
+     "MIXER",
+     "GAIN · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     22,
+     "MIXER",
+     "GAIN · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     28,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     28,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     28,
+     "MIXER",
+     "VOLUME · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     28,
+     "MIXER",
+     "VOLUME · Deck 4",
+     "fader"
+    ],
+    [
+     16,
+     8,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     16,
+     0,
+     "BROWSE",
+     "BROWSE (rotate)",
+     "encoder"
+    ],
+    [
+     9,
+     0,
+     "EFFECT",
+     "FX LEVEL · FX 1",
+     "knob"
+    ],
+    [
+     10,
+     0,
+     "EFFECT",
+     "FX LEVEL · FX 2",
+     "knob"
+    ]
+   ]
+  },
+  "DJ-Tech i-Mix Reload": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     65,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     66,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     67,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     69,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     71,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     72,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     73,
+     "MIXER",
+     "HEADPHONES VOLUME",
+     "knob"
+    ],
+    [
+     1,
+     74,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     1,
+     75,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     77,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     78,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     79,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     80,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     81,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     82,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     68,
+     "EFFECT",
+     "FLANGER DEPTH",
+     "knob"
+    ],
+    [
+     1,
+     64,
+     "EFFECT",
+     "FLANGER DELAY",
+     "knob"
+    ],
+    [
+     1,
+     70,
+     "EFFECT",
+     "FLANGER PERIOD",
+     "knob"
+    ]
+   ]
+  },
+  "DJ-Tech MIX-101": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     16,
+     "MIXER",
+     "HEADPHONES VOLUME",
+     "knob"
+    ],
+    [
+     1,
+     17,
+     "BROWSE",
+     "BROWSE (rotate)",
+     "encoder"
+    ],
+    [
+     1,
+     18,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ],
+    [
+     1,
+     33,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     34,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     35,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     36,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     37,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     38,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     39,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     40,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     41,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     42,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     43,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ]
+   ]
+  },
+  "DJ-Tech Mixer One": {
+   "source": "mixxx",
+   "rows": [
+    [
+     6,
+     11,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ],
+    [
+     8,
+     11,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ],
+    [
+     6,
+     12,
+     "MIXER",
+     "HEADPHONES VOLUME",
+     "knob"
+    ],
+    [
+     8,
+     12,
+     "MIXER",
+     "HEADPHONES VOLUME",
+     "knob"
+    ],
+    [
+     6,
+     13,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     8,
+     13,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     6,
+     15,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     8,
+     15,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     6,
+     16,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     6,
+     17,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     6,
+     18,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     6,
+     19,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     6,
+     20,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     8,
+     16,
+     "MIXER",
+     "GAIN · Deck 3",
+     "knob"
+    ],
+    [
+     8,
+     17,
+     "MIXER",
+     "EQ HIGH · Deck 3",
+     "knob"
+    ],
+    [
+     8,
+     18,
+     "MIXER",
+     "EQ MID · Deck 3",
+     "knob"
+    ],
+    [
+     8,
+     19,
+     "MIXER",
+     "EQ LOW · Deck 3",
+     "knob"
+    ],
+    [
+     8,
+     20,
+     "MIXER",
+     "VOLUME · Deck 3",
+     "fader"
+    ],
+    [
+     7,
+     21,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     7,
+     22,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     7,
+     23,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     7,
+     24,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     7,
+     25,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     9,
+     21,
+     "MIXER",
+     "GAIN · Deck 4",
+     "knob"
+    ],
+    [
+     9,
+     22,
+     "MIXER",
+     "EQ HIGH · Deck 4",
+     "knob"
+    ],
+    [
+     9,
+     23,
+     "MIXER",
+     "EQ MID · Deck 4",
+     "knob"
+    ],
+    [
+     9,
+     24,
+     "MIXER",
+     "EQ LOW · Deck 4",
+     "knob"
+    ],
+    [
+     9,
+     25,
+     "MIXER",
+     "VOLUME · Deck 4",
+     "fader"
+    ]
+   ]
+  },
+  "DJM-250MK2": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     1,
+     17,
+     "CH1-CH4",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     18,
+     "CH1-CH4",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     11,
+     "CROSS FADER",
+     "Cross Fader",
+     "crossfader"
+    ]
+   ]
+  },
+  "DJM-450": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     1,
+     17,
+     "CH1-CH4",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     18,
+     "CH1-CH4",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     11,
+     "CROSS FADER",
+     "Cross Fader",
+     "crossfader"
+    ]
+   ]
+  },
+  "DJM-750MK2": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     1,
+     17,
+     "CH1-CH4",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     18,
+     "CH1-CH4",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     19,
+     "CH1-CH4",
+     "Channel Fader · Deck 3",
+     "fader"
+    ],
+    [
+     1,
+     20,
+     "CH1-CH4",
+     "Channel Fader · Deck 4",
+     "fader"
+    ],
+    [
+     1,
+     11,
+     "CROSS FADER",
+     "Cross Fader",
+     "crossfader"
+    ]
+   ]
+  },
+  "DJM-900NXS2": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     1,
+     17,
+     "CH1-CH4",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     18,
+     "CH1-CH4",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     19,
+     "CH1-CH4",
+     "Channel Fader · Deck 3",
+     "fader"
+    ],
+    [
+     1,
+     20,
+     "CH1-CH4",
+     "Channel Fader · Deck 4",
+     "fader"
+    ],
+    [
+     1,
+     11,
+     "CROSS FADER",
+     "Cross Fader",
+     "crossfader"
+    ]
+   ]
+  },
+  "DJM-A9": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     1,
+     17,
+     "CH1-CH4",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     18,
+     "CH1-CH4",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     19,
+     "CH1-CH4",
+     "Channel Fader · Deck 3",
+     "fader"
+    ],
+    [
+     1,
+     20,
+     "CH1-CH4",
+     "Channel Fader · Deck 4",
+     "fader"
+    ],
+    [
+     1,
+     11,
+     "CROSS FADER",
+     "Cross Fader",
+     "crossfader"
+    ]
+   ]
+  },
+  "DJM-S11": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     1,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     2,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     3,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     4,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     7,
+     31,
+     "Mixer",
+     "Cross Fader",
+     "crossfader"
+    ],
+    [
+     1,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     2,
+     "Mixer",
+     "Bpm Information · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     2,
+     "Mixer",
+     "Bpm Information · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     2,
+     "Mixer",
+     "Bpm Information · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     2,
+     "Mixer",
+     "Bpm Information · Deck 4",
+     "knob"
+    ],
+    [
+     5,
+     2,
+     "Effect",
+     "FX1-1",
+     "knob"
+    ],
+    [
+     5,
+     4,
+     "Effect",
+     "FX1-2",
+     "knob"
+    ],
+    [
+     5,
+     6,
+     "Effect",
+     "FX1-3",
+     "knob"
+    ],
+    [
+     6,
+     2,
+     "Effect",
+     "FX2-1",
+     "knob"
+    ],
+    [
+     6,
+     4,
+     "Effect",
+     "FX2-2",
+     "knob"
+    ],
+    [
+     6,
+     6,
+     "Effect",
+     "FX2-3",
+     "knob"
+    ],
+    [
+     7,
+     3,
+     "Performance",
+     "Sampler Volume",
+     "knob"
+    ]
+   ]
+  },
+  "DJM-S7": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     1,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     2,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     7,
+     31,
+     "Mixer",
+     "Cross Fader",
+     "crossfader"
+    ],
+    [
+     1,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     2,
+     "Mixer",
+     "Bpm Information · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     2,
+     "Mixer",
+     "Bpm Information · Deck 2",
+     "knob"
+    ],
+    [
+     5,
+     2,
+     "Effect",
+     "FX1-1",
+     "knob"
+    ],
+    [
+     5,
+     4,
+     "Effect",
+     "FX1-2",
+     "knob"
+    ],
+    [
+     5,
+     6,
+     "Effect",
+     "FX1-3",
+     "knob"
+    ],
+    [
+     6,
+     2,
+     "Effect",
+     "FX2-1",
+     "knob"
+    ],
+    [
+     6,
+     4,
+     "Effect",
+     "FX2-2",
+     "knob"
+    ],
+    [
+     6,
+     6,
+     "Effect",
+     "FX2-3",
+     "knob"
+    ],
+    [
+     7,
+     3,
+     "Performance",
+     "Sampler Volume",
+     "knob"
+    ]
+   ]
+  },
+  "DJM-S9": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     7,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     7,
+     31,
+     "Mixer",
+     "Cross Fader",
+     "crossfader"
+    ],
+    [
+     1,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 4",
+     "fader"
+    ],
+    [
+     1,
+     2,
+     "Mixer",
+     "Bpm Information · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     2,
+     "Mixer",
+     "Bpm Information · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     2,
+     "Mixer",
+     "Bpm Information · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     2,
+     "Mixer",
+     "Bpm Information · Deck 4",
+     "knob"
+    ],
+    [
+     5,
+     2,
+     "Effect",
+     "FX1-1",
+     "knob"
+    ],
+    [
+     5,
+     4,
+     "Effect",
+     "FX1-2",
+     "knob"
+    ],
+    [
+     5,
+     6,
+     "Effect",
+     "FX1-3",
+     "knob"
+    ],
+    [
+     6,
+     2,
+     "Effect",
+     "FX2-1",
+     "knob"
+    ],
+    [
+     6,
+     4,
+     "Effect",
+     "FX2-2",
+     "knob"
+    ],
+    [
+     6,
+     6,
+     "Effect",
+     "FX2-3",
+     "knob"
+    ],
+    [
+     7,
+     3,
+     "Performance",
+     "Sampler Volume",
+     "knob"
+    ]
+   ]
+  },
+  "DJM-T1": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     1,
+     0,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     1,
+     9,
+     "Deck",
+     "Auto Loop · Deck 1",
+     "encoder"
+    ],
+    [
+     1,
+     11,
+     "Deck",
+     "Auto Loop · Deck 2",
+     "encoder"
+    ],
+    [
+     1,
+     24,
+     "Mixer",
+     "Cross Fader",
+     "crossfader"
+    ],
+    [
+     1,
+     21,
+     "Mixer",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     22,
+     "Mixer",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     3,
+     "Effect",
+     "FX1-1",
+     "knob"
+    ],
+    [
+     1,
+     5,
+     "Effect",
+     "FX1-2",
+     "knob"
+    ],
+    [
+     1,
+     7,
+     "Effect",
+     "FX1-3",
+     "knob"
+    ],
+    [
+     1,
+     1,
+     "Effect",
+     "FX1 Beat",
+     "knob"
+    ],
+    [
+     1,
+     4,
+     "Effect",
+     "FX2-1",
+     "knob"
+    ],
+    [
+     1,
+     6,
+     "Effect",
+     "FX2-2",
+     "knob"
+    ],
+    [
+     1,
+     8,
+     "Effect",
+     "FX2-3",
+     "knob"
+    ],
+    [
+     1,
+     2,
+     "Effect",
+     "FX2 Beat",
+     "knob"
+    ]
+   ]
+  },
+  "DJM-TOUR1": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     1,
+     17,
+     "CH1-CH4",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     18,
+     "CH1-CH4",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     19,
+     "CH1-CH4",
+     "Channel Fader · Deck 3",
+     "fader"
+    ],
+    [
+     1,
+     20,
+     "CH1-CH4",
+     "Channel Fader · Deck 4",
+     "fader"
+    ],
+    [
+     1,
+     11,
+     "CROSS FADER",
+     "Cross Fader",
+     "crossfader"
+    ]
+   ]
+  },
+  "DJM-V10": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     1,
+     17,
+     "CH1-CH4",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     18,
+     "CH1-CH4",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     19,
+     "CH1-CH4",
+     "Channel Fader · Deck 3",
+     "fader"
+    ],
+    [
+     1,
+     20,
+     "CH1-CH4",
+     "Channel Fader · Deck 4",
+     "fader"
+    ],
+    [
+     1,
+     109,
+     "CH5",
+     "Channel Fader",
+     "fader"
+    ],
+    [
+     1,
+     11,
+     "CROSS FADER",
+     "Cross Fader",
+     "crossfader"
+    ]
+   ]
+  },
+  "Electrix Tweaker": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     55,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ]
+   ]
+  },
+  "EUPHONIA": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     1,
+     17,
+     "CH1-CH4",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     18,
+     "CH1-CH4",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     19,
+     "CH1-CH4",
+     "Channel Fader · Deck 3",
+     "fader"
+    ],
+    [
+     1,
+     20,
+     "CH1-CH4",
+     "Channel Fader · Deck 4",
+     "fader"
+    ]
+   ]
+  },
+  "Evolution X-Session": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     10,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     31,
+     "MIXER",
+     "BALANCE",
+     "knob"
+    ],
+    [
+     1,
+     23,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ],
+    [
+     1,
+     22,
+     "MIXER",
+     "HEADPHONES VOLUME",
+     "knob"
+    ],
+    [
+     1,
+     24,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     25,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     29,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     28,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     27,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     26,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     16,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     17,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     21,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     20,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     19,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     18,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ]
+   ]
+  },
+  "FaderFox DJ2": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     3,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     12,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     1,
+     7,
+     "MIXER",
+     "GAIN · Deck 1",
+     "encoder"
+    ],
+    [
+     1,
+     27,
+     "DECK",
+     "TEMPO · Deck 1",
+     "encoder"
+    ],
+    [
+     1,
+     1,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     2,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     5,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     0,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     10,
+     "MIXER",
+     "GAIN · Deck 2",
+     "encoder"
+    ],
+    [
+     1,
+     28,
+     "DECK",
+     "TEMPO · Deck 2",
+     "encoder"
+    ],
+    [
+     1,
+     11,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     8,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     9,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     13,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     4,
+     "EFFECT",
+     "FX DRY/WET · FX 1",
+     "knob"
+    ],
+    [
+     1,
+     6,
+     "EFFECT",
+     "FX SUPER · FX 1",
+     "knob"
+    ],
+    [
+     1,
+     20,
+     "EFFECT",
+     "FX DRY/WET · FX 2",
+     "knob"
+    ],
+    [
+     1,
+     22,
+     "EFFECT",
+     "FX SUPER · FX 2",
+     "knob"
+    ]
+   ]
+  },
+  "Gemini CDMP-7000 L": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     41,
+     "EFFECT",
+     "FLANGER DEPTH",
+     "knob"
+    ],
+    [
+     1,
+     33,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ]
+   ]
+  },
+  "Gemini CDMP-7000 R": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     41,
+     "EFFECT",
+     "FLANGER DEPTH",
+     "knob"
+    ],
+    [
+     1,
+     33,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ]
+   ]
+  },
+  "Gemini FirstMix": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     8,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     9,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     10,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     16,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     17,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     20,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     21,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     22,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     23,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     1,
+     26,
+     "BROWSE",
+     "BROWSE (rotate)",
+     "encoder"
+    ],
+    [
+     1,
+     28,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ]
+   ]
+  },
+  "Hercules DJ Console 4-Mx": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     35,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     1,
+     33,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ]
+   ]
+  },
+  "Hercules DJ Console MK4": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     61,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     1,
+     52,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     53,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     54,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     55,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     56,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     57,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     58,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     59,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     60,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ]
+   ]
+  },
+  "Hercules DJ Console RMX2": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     68,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ],
+    [
+     1,
+     70,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     1,
+     72,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     54,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     56,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     58,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     74,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     66,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     82,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     60,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     62,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     64,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     76,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     78,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     80,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     84,
+     "EFFECT",
+     "FX SUPER · FX 1",
+     "knob"
+    ],
+    [
+     1,
+     85,
+     "EFFECT",
+     "FX SUPER · FX 2",
+     "knob"
+    ],
+    [
+     1,
+     92,
+     "EFFECT",
+     "FX DRY/WET · FX 1",
+     "knob"
+    ],
+    [
+     1,
+     93,
+     "EFFECT",
+     "FX DRY/WET · FX 2",
+     "knob"
+    ]
+   ]
+  },
+  "Hercules DJ Control AIR": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     52,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     53,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     54,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     55,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     56,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     57,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     58,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     59,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     60,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     61,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     62,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     63,
+     "EFFECT",
+     "FLANGER DEPTH",
+     "knob"
+    ]
+   ]
+  },
+  "Hercules DJ Control Instinct": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     54,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     55,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     56,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     57,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     58,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     59,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     60,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     61,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     62,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ]
+   ]
+  },
+  "Hercules DJ Control MP3 e2 / MP3 LE / Glow": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     56,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ]
+   ]
+  },
+  "Hercules DJControl Compact": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     59,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     63,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     64,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     57,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     61,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     60,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     54,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ]
+   ]
+  },
+  "Hercules DJControl Jogvision": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     0,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     1,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     5,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     4,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     3,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     2,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     71,
+     "EFFECT",
+     "FX LEVEL · FX 1",
+     "knob"
+    ],
+    [
+     2,
+     1,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     2,
+     5,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     2,
+     4,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     2,
+     3,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     2,
+     2,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ],
+    [
+     2,
+     71,
+     "EFFECT",
+     "FX LEVEL · FX 2",
+     "knob"
+    ]
+   ]
+  },
+  "Hercules DJControl MIX": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     0,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     3,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ],
+    [
+     1,
+     4,
+     "MIXER",
+     "HEADPHONES GAIN",
+     "knob"
+    ],
+    [
+     2,
+     0,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     2,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     1,
+     "MIXER",
+     "FILTER · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     8,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ],
+    [
+     3,
+     0,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     2,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     1,
+     "MIXER",
+     "FILTER · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     8,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ]
+   ]
+  },
+  "Hercules DJControl Starlight": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     0,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     2,
+     0,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     2,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     1,
+     "MIXER",
+     "FILTER · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     8,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ],
+    [
+     3,
+     0,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     2,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     1,
+     "MIXER",
+     "FILTER · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     8,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ]
+   ]
+  },
+  "Hercules P32 DJ": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     1,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ]
+   ]
+  },
+  "Ion Discover DJ": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     9,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     20,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     8,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     23,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ],
+    [
+     1,
+     17,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     16,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     10,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     21,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     26,
+     "BROWSE",
+     "BROWSE (rotate)",
+     "encoder"
+    ]
+   ]
+  },
+  "Ion Discover DJ Pro": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     12,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     1,
+     23,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ],
+    [
+     1,
+     11,
+     "MIXER",
+     "HEADPHONES VOLUME",
+     "knob"
+    ],
+    [
+     1,
+     10,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     16,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     18,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     20,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     8,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     13,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     17,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     19,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     21,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     9,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     14,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ]
+   ]
+  },
+  "Keith McMillen Instruments QuNeo": {
+   "source": "mixxx",
+   "rows": [
+    [
+     6,
+     0,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ],
+    [
+     6,
+     1,
+     "MIXER",
+     "HEADPHONES VOLUME",
+     "knob"
+    ],
+    [
+     6,
+     2,
+     "EFFECT",
+     "FLANGER PERIOD",
+     "knob"
+    ],
+    [
+     6,
+     3,
+     "EFFECT",
+     "FLANGER DEPTH",
+     "knob"
+    ],
+    [
+     4,
+     0,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ]
+   ]
+  },
+  "Kontrol DJ KDJ500": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     1,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     2,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     3,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     4,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     5,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     6,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     7,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     8,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     9,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     10,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     11,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     12,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     13,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ]
+   ]
+  },
+  "Korg KAOSS DJ": {
+   "source": "mixxx",
+   "rows": [
+    [
+     7,
+     23,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     8,
+     24,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     9,
+     24,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     8,
+     25,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ],
+    [
+     9,
+     25,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ],
+    [
+     8,
+     26,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     9,
+     26,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     8,
+     27,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     9,
+     27,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     8,
+     28,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     9,
+     28,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     8,
+     29,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     9,
+     29,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     8,
+     33,
+     "DECK",
+     "NEEDLE SEARCH · Deck 1",
+     "strip"
+    ],
+    [
+     9,
+     33,
+     "DECK",
+     "NEEDLE SEARCH · Deck 2",
+     "strip"
+    ]
+   ]
+  },
+  "M-Audio X-Session Pro": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     17,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     32,
+     "MIXER",
+     "BALANCE",
+     "knob"
+    ],
+    [
+     1,
+     33,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ],
+    [
+     1,
+     26,
+     "MIXER",
+     "HEADPHONES VOLUME",
+     "knob"
+    ],
+    [
+     1,
+     25,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     1,
+     11,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     12,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     29,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     28,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     27,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     24,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     14,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     15,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     36,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     35,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     34,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     31,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ]
+   ]
+  },
+  "MIDI Keyboard": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     1,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ]
+   ]
+  },
+  "MidiTech MidiControl": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     16,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     11,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     12,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     13,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     14,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     15,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     17,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     18,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     19,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     20,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     21,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ]
+   ]
+  },
+  "Mixman DM2 (Linux)": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     2,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     121,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ],
+    [
+     1,
+     4,
+     "EFFECT",
+     "FLANGER DEPTH",
+     "knob"
+    ],
+    [
+     1,
+     20,
+     "DECK",
+     "NEEDLE SEARCH · Deck 1",
+     "strip"
+    ],
+    [
+     1,
+     23,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     22,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     21,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     36,
+     "DECK",
+     "NEEDLE SEARCH · Deck 2",
+     "strip"
+    ],
+    [
+     1,
+     39,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     38,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     37,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     16,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     17,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     18,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     32,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     33,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     34,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ]
+   ]
+  },
+  "Mixman DM2 (Windows)": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     2,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ]
+   ]
+  },
+  "MixVibes U-Mix Control 2": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     21,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     3,
+     1,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     3,
+     3,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ],
+    [
+     3,
+     4,
+     "BROWSE",
+     "BROWSE (rotate)",
+     "encoder"
+    ],
+    [
+     2,
+     15,
+     "EFFECT",
+     "FLANGER DEPTH",
+     "knob"
+    ],
+    [
+     2,
+     17,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     2,
+     18,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     2,
+     19,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     2,
+     20,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     2,
+     21,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     15,
+     "EFFECT",
+     "FLANGER DEPTH",
+     "knob"
+    ],
+    [
+     1,
+     17,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     18,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     19,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     20,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ]
+   ]
+  },
+  "MixVibes U-Mix Control Pro 2": {
+   "source": "mixxx",
+   "rows": [
+    [
+     3,
+     1,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     3,
+     3,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ],
+    [
+     3,
+     7,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     1,
+     17,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     17,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     21,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     21,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     18,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     18,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     19,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     19,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     20,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     20,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     4,
+     "BROWSE",
+     "BROWSE (rotate)",
+     "encoder"
+    ]
+   ]
+  },
+  "Numark DJ2Go": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     23,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ],
+    [
+     1,
+     11,
+     "MIXER",
+     "HEADPHONES VOLUME",
+     "knob"
+    ],
+    [
+     1,
+     10,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     8,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     13,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     9,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     14,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ]
+   ]
+  },
+  "Numark DJ2GO2 Touch": {
+   "source": "mixxx",
+   "rows": [
+    [
+     16,
+     8,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     16,
+     10,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ],
+    [
+     16,
+     12,
+     "MIXER",
+     "HEADPHONES GAIN",
+     "knob"
+    ]
+   ]
+  },
+  "Numark iDJ Live II": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     23,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ],
+    [
+     1,
+     10,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     26,
+     "BROWSE",
+     "BROWSE (rotate)",
+     "encoder"
+    ],
+    [
+     1,
+     8,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     20,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     16,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     9,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     21,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     17,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ]
+   ]
+  },
+  "Numark MIXTRACK": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     12,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     1,
+     23,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ],
+    [
+     1,
+     11,
+     "MIXER",
+     "HEADPHONES VOLUME",
+     "knob"
+    ],
+    [
+     1,
+     10,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     28,
+     "EFFECT",
+     "FLANGER DEPTH",
+     "encoder"
+    ],
+    [
+     1,
+     27,
+     "EFFECT",
+     "FLANGER PERIOD",
+     "encoder"
+    ],
+    [
+     1,
+     29,
+     "EFFECT",
+     "FLANGER DELAY",
+     "encoder"
+    ],
+    [
+     1,
+     16,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     18,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     20,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     8,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     13,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     17,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     19,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     21,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     9,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     14,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ]
+   ]
+  },
+  "Numark MixTrack (Pro) II": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     7,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     23,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ],
+    [
+     1,
+     22,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     21,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     20,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     19,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     18,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     17,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     16,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     14,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     13,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     12,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     1,
+     11,
+     "MIXER",
+     "HEADPHONES VOLUME",
+     "knob"
+    ],
+    [
+     1,
+     10,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ]
+   ]
+  },
+  "Numark Mixtrack Platinum": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     45,
+     "DECK",
+     "NEEDLE SEARCH · Deck 1",
+     "strip"
+    ],
+    [
+     2,
+     45,
+     "DECK",
+     "NEEDLE SEARCH · Deck 2",
+     "strip"
+    ],
+    [
+     3,
+     45,
+     "DECK",
+     "NEEDLE SEARCH · Deck 3",
+     "strip"
+    ],
+    [
+     4,
+     45,
+     "DECK",
+     "NEEDLE SEARCH · Deck 4",
+     "strip"
+    ],
+    [
+     1,
+     28,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     28,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     28,
+     "MIXER",
+     "VOLUME · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     28,
+     "MIXER",
+     "VOLUME · Deck 4",
+     "fader"
+    ],
+    [
+     16,
+     13,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     16,
+     10,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ],
+    [
+     16,
+     8,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ]
+   ]
+  },
+  "Numark Mixtrack Platinum FX": {
+   "source": "mixxx",
+   "rows": [
+    [
+     16,
+     0,
+     "BROWSE",
+     "BROWSE (rotate)",
+     "encoder"
+    ],
+    [
+     2,
+     8,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     16,
+     8,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ]
+   ]
+  },
+  "Numark MixTrack Pro": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     12,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     1,
+     23,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ],
+    [
+     1,
+     11,
+     "MIXER",
+     "HEADPHONES VOLUME",
+     "knob"
+    ],
+    [
+     1,
+     10,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     27,
+     "EFFECT",
+     "FLANGER DEPTH",
+     "encoder"
+    ],
+    [
+     1,
+     28,
+     "EFFECT",
+     "FLANGER DELAY",
+     "encoder"
+    ],
+    [
+     1,
+     29,
+     "MIXER",
+     "GAIN · Deck 1",
+     "encoder"
+    ],
+    [
+     1,
+     16,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     18,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     20,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     8,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     32,
+     "MIXER",
+     "GAIN · Deck 2",
+     "encoder"
+    ],
+    [
+     1,
+     17,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     19,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     21,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     9,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ]
+   ]
+  },
+  "Numark N4": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     7,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     8,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     13,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     19,
+     "MIXER",
+     "VOLUME · Deck 3",
+     "fader"
+    ],
+    [
+     1,
+     24,
+     "MIXER",
+     "VOLUME · Deck 4",
+     "fader"
+    ]
+   ]
+  },
+  "Numark NS7": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     4,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     69,
+     "DECK",
+     "NEEDLE SEARCH · Deck 1",
+     "strip"
+    ],
+    [
+     1,
+     5,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     77,
+     "DECK",
+     "NEEDLE SEARCH · Deck 2",
+     "strip"
+    ],
+    [
+     1,
+     7,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     18,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     1,
+     66,
+     "MIXER",
+     "HEADPHONES VOLUME",
+     "knob"
+    ],
+    [
+     1,
+     64,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ],
+    [
+     1,
+     12,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     11,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     10,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     9,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     8,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     17,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     16,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     15,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     14,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     13,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ]
+   ]
+  },
+  "Numark Omni Control": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     0,
+     "EFFECT",
+     "FLANGER DEPTH",
+     "encoder"
+    ],
+    [
+     1,
+     1,
+     "EFFECT",
+     "FLANGER PERIOD",
+     "encoder"
+    ],
+    [
+     1,
+     2,
+     "EFFECT",
+     "FLANGER DELAY",
+     "encoder"
+    ],
+    [
+     1,
+     8,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     9,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     10,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     11,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     12,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     13,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     14,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     15,
+     "MIXER",
+     "HEADPHONES VOLUME",
+     "knob"
+    ],
+    [
+     1,
+     16,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     17,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     18,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     19,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     20,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     21,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     22,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     1,
+     23,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ]
+   ]
+  },
+  "Numark Party Mix": {
+   "source": "mixxx",
+   "rows": [
+    [
+     16,
+     10,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ],
+    [
+     16,
+     13,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     16,
+     12,
+     "MIXER",
+     "HEADPHONES GAIN",
+     "knob"
+    ],
+    [
+     16,
+     8,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ]
+   ]
+  },
+  "Numark Scratch": {
+   "source": "mixxx",
+   "rows": [
+    [
+     16,
+     13,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ]
+   ]
+  },
+  "Numark Total Control": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     15,
+     "MIXER",
+     "HEADPHONES VOLUME",
+     "knob"
+    ],
+    [
+     1,
+     22,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     1,
+     23,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ],
+    [
+     1,
+     10,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     0,
+     "EFFECT",
+     "FLANGER DEPTH",
+     "encoder"
+    ],
+    [
+     1,
+     2,
+     "EFFECT",
+     "FLANGER DELAY",
+     "encoder"
+    ],
+    [
+     1,
+     1,
+     "EFFECT",
+     "FLANGER PERIOD",
+     "encoder"
+    ],
+    [
+     1,
+     11,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     12,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     8,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     9,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     13,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     14,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     16,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     18,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     20,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     17,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     19,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     21,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ]
+   ]
+  },
+  "Numark V7": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     68,
+     "BROWSE",
+     "BROWSE (rotate)",
+     "encoder"
+    ]
+   ]
+  },
+  "OMNIS-DUO": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     1,
+     46,
+     "Other",
+     "Auto Loop · Deck 1",
+     "encoder"
+    ],
+    [
+     2,
+     46,
+     "Other",
+     "Auto Loop · Deck 2",
+     "encoder"
+    ],
+    [
+     3,
+     46,
+     "Other",
+     "Auto Loop · Deck 3",
+     "encoder"
+    ],
+    [
+     4,
+     46,
+     "Other",
+     "Auto Loop · Deck 4",
+     "encoder"
+    ],
+    [
+     1,
+     0,
+     "HotCue",
+     "Tempo Slider · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     0,
+     "HotCue",
+     "Tempo Slider · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     0,
+     "HotCue",
+     "Tempo Slider · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     0,
+     "HotCue",
+     "Tempo Slider · Deck 4",
+     "fader"
+    ],
+    [
+     5,
+     91,
+     "Beat FX",
+     "FX1-1",
+     "knob"
+    ],
+    [
+     5,
+     5,
+     "SoundColor FX",
+     "CFX Parameter CH1",
+     "knob"
+    ],
+    [
+     5,
+     10,
+     "SoundColor FX",
+     "CFX Parameter CH2",
+     "knob"
+    ],
+    [
+     5,
+     22,
+     "SoundColor FX",
+     "CFX Parameter CH3",
+     "knob"
+    ],
+    [
+     5,
+     83,
+     "SoundColor FX",
+     "CFX Parameter CH4",
+     "knob"
+    ],
+    [
+     5,
+     1,
+     "SoundColor FX",
+     "Gain · Deck 1",
+     "knob"
+    ],
+    [
+     5,
+     6,
+     "SoundColor FX",
+     "Gain · Deck 2",
+     "knob"
+    ],
+    [
+     5,
+     12,
+     "SoundColor FX",
+     "Gain · Deck 3",
+     "knob"
+    ],
+    [
+     5,
+     80,
+     "SoundColor FX",
+     "Gain · Deck 4",
+     "knob"
+    ],
+    [
+     5,
+     2,
+     "SoundColor FX",
+     "EQ High · Deck 1",
+     "knob"
+    ],
+    [
+     5,
+     7,
+     "SoundColor FX",
+     "EQ High · Deck 2",
+     "knob"
+    ],
+    [
+     5,
+     14,
+     "SoundColor FX",
+     "EQ High · Deck 3",
+     "knob"
+    ],
+    [
+     5,
+     81,
+     "SoundColor FX",
+     "EQ High · Deck 4",
+     "knob"
+    ],
+    [
+     5,
+     3,
+     "SoundColor FX",
+     "EQ Mid · Deck 1",
+     "knob"
+    ],
+    [
+     5,
+     8,
+     "SoundColor FX",
+     "EQ Mid · Deck 2",
+     "knob"
+    ],
+    [
+     5,
+     15,
+     "SoundColor FX",
+     "EQ Mid · Deck 3",
+     "knob"
+    ],
+    [
+     5,
+     92,
+     "SoundColor FX",
+     "EQ Mid · Deck 4",
+     "knob"
+    ],
+    [
+     5,
+     4,
+     "SoundColor FX",
+     "EQ Low · Deck 1",
+     "knob"
+    ],
+    [
+     5,
+     9,
+     "SoundColor FX",
+     "EQ Low · Deck 2",
+     "knob"
+    ],
+    [
+     5,
+     21,
+     "SoundColor FX",
+     "EQ Low · Deck 3",
+     "knob"
+    ],
+    [
+     5,
+     82,
+     "SoundColor FX",
+     "EQ Low · Deck 4",
+     "knob"
+    ],
+    [
+     5,
+     11,
+     "SoundColor FX",
+     "Cross Fader",
+     "crossfader"
+    ],
+    [
+     5,
+     17,
+     "SoundColor FX",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     5,
+     18,
+     "SoundColor FX",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     5,
+     19,
+     "SoundColor FX",
+     "Channel Fader · Deck 3",
+     "fader"
+    ],
+    [
+     5,
+     20,
+     "SoundColor FX",
+     "Channel Fader · Deck 4",
+     "fader"
+    ],
+    [
+     5,
+     95,
+     "SoundColor FX",
+     "Cross Fader Curve",
+     "crossfader"
+    ],
+    [
+     1,
+     79,
+     "SoundColor FX",
+     "Browse",
+     "encoder"
+    ]
+   ]
+  },
+  "OPUS-QUAD": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     1,
+     79,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     1,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 4",
+     "fader"
+    ],
+    [
+     1,
+     30,
+     "JogAdjust",
+     "Vinyl Adjust Brake · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     30,
+     "JogAdjust",
+     "Vinyl Adjust Brake · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     30,
+     "JogAdjust",
+     "Vinyl Adjust Brake · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     30,
+     "JogAdjust",
+     "Vinyl Adjust Brake · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     46,
+     "JogAdjust",
+     "Auto Loop · Deck 1",
+     "encoder"
+    ],
+    [
+     2,
+     46,
+     "JogAdjust",
+     "Auto Loop · Deck 2",
+     "encoder"
+    ],
+    [
+     3,
+     46,
+     "JogAdjust",
+     "Auto Loop · Deck 3",
+     "encoder"
+    ],
+    [
+     4,
+     46,
+     "JogAdjust",
+     "Auto Loop · Deck 4",
+     "encoder"
+    ],
+    [
+     5,
+     11,
+     "Mixer",
+     "Cross Fader",
+     "crossfader"
+    ],
+    [
+     5,
+     17,
+     "Mixer",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     5,
+     18,
+     "Mixer",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     5,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 3",
+     "fader"
+    ],
+    [
+     5,
+     20,
+     "Mixer",
+     "Channel Fader · Deck 4",
+     "fader"
+    ]
+   ]
+  },
+  "Pioneer CDJ-2000": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     29,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     29,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ]
+   ]
+  },
+  "Pioneer CDJ-350 CH1": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     29,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ]
+   ]
+  },
+  "Pioneer CDJ-350 CH2": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     29,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ]
+   ]
+  },
+  "Pioneer CDJ-850": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     30,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     29,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     30,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     2,
+     29,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ]
+   ]
+  },
+  "Pioneer DDJ-SB3": {
+   "source": "mixxx",
+   "rows": [
+    [
+     7,
+     8,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ],
+    [
+     7,
+     13,
+     "MIXER",
+     "HEADPHONES GAIN",
+     "knob"
+    ],
+    [
+     7,
+     31,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ]
+   ]
+  },
+  "Reloop Beatmix 2/4 MK2": {
+   "source": "mixxx",
+   "rows": [
+    [
+     2,
+     16,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     17,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     18,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     19,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     20,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     3,
+     16,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     17,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     18,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     19,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     20,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     4,
+     16,
+     "MIXER",
+     "GAIN · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     17,
+     "MIXER",
+     "EQ HIGH · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     18,
+     "MIXER",
+     "EQ MID · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     19,
+     "MIXER",
+     "EQ LOW · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     20,
+     "MIXER",
+     "VOLUME · Deck 3",
+     "fader"
+    ],
+    [
+     5,
+     16,
+     "MIXER",
+     "GAIN · Deck 4",
+     "knob"
+    ],
+    [
+     5,
+     17,
+     "MIXER",
+     "EQ HIGH · Deck 4",
+     "knob"
+    ],
+    [
+     5,
+     18,
+     "MIXER",
+     "EQ MID · Deck 4",
+     "knob"
+    ],
+    [
+     5,
+     19,
+     "MIXER",
+     "EQ LOW · Deck 4",
+     "knob"
+    ],
+    [
+     5,
+     20,
+     "MIXER",
+     "VOLUME · Deck 4",
+     "fader"
+    ],
+    [
+     6,
+     47,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     6,
+     0,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ],
+    [
+     6,
+     2,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ]
+   ]
+  },
+  "Reloop Beatpad": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     79,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     79,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     78,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     78,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     77,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     77,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     76,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     76,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     75,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     75,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     5,
+     69,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     5,
+     67,
+     "MIXER",
+     "HEADPHONES GAIN",
+     "knob"
+    ],
+    [
+     5,
+     66,
+     "BROWSE",
+     "BROWSE (rotate)",
+     "encoder"
+    ]
+   ]
+  },
+  "Reloop Digital Jockey 2 Controller": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     62,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     63,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     64,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     65,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     66,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     2,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     3,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     4,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     5,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     6,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     15,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ],
+    [
+     1,
+     16,
+     "MIXER",
+     "HEADPHONES VOLUME",
+     "knob"
+    ],
+    [
+     1,
+     17,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     1,
+     18,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ]
+   ]
+  },
+  "Reloop Digital Jockey 2 Interface Edition": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     15,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ],
+    [
+     1,
+     16,
+     "MIXER",
+     "HEADPHONES GAIN",
+     "knob"
+    ],
+    [
+     1,
+     17,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     1,
+     18,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     5,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     4,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     3,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     33,
+     "MIXER",
+     "FILTER · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     6,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     2,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     65,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     64,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     63,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     93,
+     "MIXER",
+     "FILTER · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     66,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     62,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ]
+   ]
+  },
+  "Reloop Jockey 3 ME": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     54,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     1,
+     51,
+     "MIXER",
+     "BALANCE",
+     "knob"
+    ],
+    [
+     1,
+     113,
+     "MIXER",
+     "GAIN",
+     "knob"
+    ],
+    [
+     1,
+     50,
+     "MIXER",
+     "FILTER · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     50,
+     "MIXER",
+     "FILTER · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     50,
+     "MIXER",
+     "FILTER · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     50,
+     "MIXER",
+     "FILTER · Deck 4",
+     "knob"
+    ]
+   ]
+  },
+  "Reloop Mixage": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     51,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     53,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     54,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     55,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     56,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     57,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     59,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     60,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     61,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     62,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     50,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     1,
+     49,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ]
+   ]
+  },
+  "Reloop Terminal Mix 2/4": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     51,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     1,
+     47,
+     "MIXER",
+     "FILTER · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     41,
+     "DECK",
+     "NEEDLE SEARCH · Deck 1",
+     "strip"
+    ],
+    [
+     1,
+     46,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     45,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     44,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     43,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     47,
+     "MIXER",
+     "FILTER · Deck 2",
+     "knob"
+    ],
+    [
+     2,
+     41,
+     "DECK",
+     "NEEDLE SEARCH · Deck 2",
+     "strip"
+    ],
+    [
+     2,
+     46,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     2,
+     45,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     2,
+     44,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     2,
+     43,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     47,
+     "MIXER",
+     "FILTER · Deck 3",
+     "knob"
+    ],
+    [
+     3,
+     41,
+     "DECK",
+     "NEEDLE SEARCH · Deck 3",
+     "strip"
+    ],
+    [
+     3,
+     46,
+     "MIXER",
+     "EQ LOW · Deck 3",
+     "knob"
+    ],
+    [
+     3,
+     45,
+     "MIXER",
+     "EQ MID · Deck 3",
+     "knob"
+    ],
+    [
+     3,
+     44,
+     "MIXER",
+     "EQ HIGH · Deck 3",
+     "knob"
+    ],
+    [
+     3,
+     43,
+     "MIXER",
+     "GAIN · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     47,
+     "MIXER",
+     "FILTER · Deck 4",
+     "knob"
+    ],
+    [
+     4,
+     41,
+     "DECK",
+     "NEEDLE SEARCH · Deck 4",
+     "strip"
+    ],
+    [
+     4,
+     46,
+     "MIXER",
+     "EQ LOW · Deck 4",
+     "knob"
+    ],
+    [
+     4,
+     45,
+     "MIXER",
+     "EQ MID · Deck 4",
+     "knob"
+    ],
+    [
+     4,
+     44,
+     "MIXER",
+     "EQ HIGH · Deck 4",
+     "knob"
+    ],
+    [
+     4,
+     43,
+     "MIXER",
+     "GAIN · Deck 4",
+     "knob"
+    ]
+   ]
+  },
+  "Soundless joyMIDI": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     1,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ]
+   ]
+  },
+  "Stanton DJC.4": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     3,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     3,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     3,
+     "MIXER",
+     "GAIN · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     3,
+     "MIXER",
+     "GAIN · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     4,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     4,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     4,
+     "MIXER",
+     "EQ HIGH · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     4,
+     "MIXER",
+     "EQ HIGH · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     5,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     5,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     5,
+     "MIXER",
+     "EQ MID · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     5,
+     "MIXER",
+     "EQ MID · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     6,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     6,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     6,
+     "MIXER",
+     "EQ LOW · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     6,
+     "MIXER",
+     "EQ LOW · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     7,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     7,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     7,
+     "MIXER",
+     "VOLUME · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     7,
+     "MIXER",
+     "VOLUME · Deck 4",
+     "fader"
+    ],
+    [
+     1,
+     16,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     19,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     1,
+     20,
+     "MIXER",
+     "HEADPHONES GAIN",
+     "knob"
+    ],
+    [
+     1,
+     36,
+     "MIXER",
+     "FILTER · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     36,
+     "MIXER",
+     "FILTER · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     36,
+     "MIXER",
+     "FILTER · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     36,
+     "MIXER",
+     "FILTER · Deck 4",
+     "knob"
+    ]
+   ]
+  },
+  "Stanton SCS.1m": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     0,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     4,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     5,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     6,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     7,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     13,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     14,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     15,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     16,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     24,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     25,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     22,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     18,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     29,
+     "MIXER",
+     "HEADPHONES VOLUME",
+     "knob"
+    ],
+    [
+     1,
+     30,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     1,
+     31,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ],
+    [
+     1,
+     27,
+     "EFFECT",
+     "FLANGER DEPTH",
+     "knob"
+    ],
+    [
+     1,
+     23,
+     "EFFECT",
+     "FLANGER DELAY",
+     "knob"
+    ],
+    [
+     1,
+     20,
+     "EFFECT",
+     "FLANGER PERIOD",
+     "knob"
+    ],
+    [
+     1,
+     21,
+     "MIXER",
+     "BALANCE",
+     "knob"
+    ]
+   ]
+  },
+  "Tascam US-428": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     164,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     76,
+     "MIXER",
+     "HEADPHONES VOLUME",
+     "knob"
+    ],
+    [
+     1,
+     77,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     1,
+     64,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     66,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     67,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     68,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     72,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     74,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     96,
+     "DECK",
+     "NEEDLE SEARCH · Deck 1",
+     "strip"
+    ],
+    [
+     1,
+     65,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     69,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     70,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     71,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     73,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     75,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     2,
+     96,
+     "DECK",
+     "NEEDLE SEARCH · Deck 2",
+     "strip"
+    ],
+    [
+     1,
+     80,
+     "EFFECT",
+     "FLANGER DEPTH",
+     "knob"
+    ],
+    [
+     1,
+     81,
+     "EFFECT",
+     "FLANGER DELAY",
+     "knob"
+    ],
+    [
+     1,
+     82,
+     "EFFECT",
+     "FLANGER PERIOD",
+     "knob"
+    ]
+   ]
+  },
+  "Vestax Spin": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     14,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     23,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     22,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     21,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     20,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     12,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     14,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ],
+    [
+     2,
+     23,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     2,
+     22,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     2,
+     21,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     2,
+     20,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     2,
+     12,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     8,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     3,
+     81,
+     "EFFECT",
+     "FLANGER DEPTH",
+     "knob"
+    ],
+    [
+     3,
+     82,
+     "EFFECT",
+     "FLANGER PERIOD",
+     "knob"
+    ]
+   ]
+  },
+  "Vestax Typhoon": {
+   "source": "mixxx",
+   "rows": [
+    [
+     3,
+     81,
+     "EFFECT",
+     "FX DRY/WET · FX 1",
+     "knob"
+    ],
+    [
+     3,
+     82,
+     "EFFECT",
+     "FX DRY/WET · FX 2",
+     "knob"
+    ],
+    [
+     1,
+     14,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     14,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     23,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     22,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     21,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     20,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     12,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     23,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     2,
+     22,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     2,
+     21,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     2,
+     20,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     2,
+     12,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     8,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ]
+   ]
+  },
+  "Vestax Typhoon Enhanced": {
+   "source": "mixxx",
+   "rows": [
+    [
+     3,
+     81,
+     "EFFECT",
+     "FX DRY/WET · FX 1",
+     "knob"
+    ],
+    [
+     3,
+     82,
+     "EFFECT",
+     "FX DRY/WET · FX 2",
+     "knob"
+    ],
+    [
+     1,
+     20,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     12,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     20,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     2,
+     12,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     8,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ]
+   ]
+  },
+  "Vestax VCI-100": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     8,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     7,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ],
+    [
+     1,
+     88,
+     "MIXER",
+     "HEADPHONES VOLUME",
+     "knob"
+    ],
+    [
+     1,
+     89,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     1,
+     31,
+     "MIXER",
+     "BALANCE",
+     "knob"
+    ],
+    [
+     1,
+     70,
+     "EFFECT",
+     "FLANGER DEPTH",
+     "knob"
+    ],
+    [
+     1,
+     71,
+     "EFFECT",
+     "FLANGER DELAY",
+     "knob"
+    ],
+    [
+     1,
+     72,
+     "EFFECT",
+     "FLANGER PERIOD",
+     "knob"
+    ],
+    [
+     1,
+     12,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     20,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     21,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     22,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     23,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     14,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     13,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     24,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     25,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     26,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     27,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     15,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ]
+   ]
+  },
+  "Vestax VCI-100 (MixVibes 3DEX Editon)": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     8,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     7,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ],
+    [
+     1,
+     88,
+     "MIXER",
+     "HEADPHONES VOLUME",
+     "knob"
+    ],
+    [
+     1,
+     89,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     1,
+     12,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     20,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     21,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     22,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     23,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     14,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     13,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     24,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     25,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     26,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     27,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     15,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     73,
+     "EFFECT",
+     "FLANGER PERIOD",
+     "knob"
+    ],
+    [
+     1,
+     72,
+     "EFFECT",
+     "FLANGER DEPTH",
+     "knob"
+    ],
+    [
+     1,
+     71,
+     "EFFECT",
+     "FLANGER DELAY",
+     "knob"
+    ],
+    [
+     1,
+     74,
+     "MIXER",
+     "GAIN",
+     "knob"
+    ]
+   ]
+  },
+  "Vestax VCI-100MKII": {
+   "source": "mixxx",
+   "rows": [
+    [
+     5,
+     16,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     5,
+     18,
+     "MIXER",
+     "HEADPHONES GAIN",
+     "knob"
+    ],
+    [
+     5,
+     19,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     5,
+     20,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ],
+    [
+     1,
+     28,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     22,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     28,
+     "MIXER",
+     "VOLUME · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     22,
+     "MIXER",
+     "VOLUME · Deck 4",
+     "fader"
+    ],
+    [
+     1,
+     17,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     20,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     17,
+     "MIXER",
+     "EQ HIGH · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     20,
+     "MIXER",
+     "EQ HIGH · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     18,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     28,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     18,
+     "MIXER",
+     "EQ MID · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     28,
+     "MIXER",
+     "EQ MID · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     19,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     19,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     19,
+     "MIXER",
+     "EQ LOW · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     19,
+     "MIXER",
+     "EQ LOW · Deck 4",
+     "knob"
+    ],
+    [
+     1,
+     21,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     21,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     21,
+     "MIXER",
+     "GAIN · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     21,
+     "MIXER",
+     "GAIN · Deck 4",
+     "knob"
+    ]
+   ]
+  },
+  "Vestax VCI-300": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     24,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     25,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     1,
+     14,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     20,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     12,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     18,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     15,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     17,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     21,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     23,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ]
+   ]
+  },
+  "Vestax VCI-400": {
+   "source": "mixxx",
+   "rows": [
+    [
+     3,
+     12,
+     "MIXER",
+     "GAIN · Deck 1",
+     "knob"
+    ],
+    [
+     4,
+     12,
+     "MIXER",
+     "GAIN · Deck 2",
+     "knob"
+    ],
+    [
+     5,
+     12,
+     "MIXER",
+     "GAIN · Deck 3",
+     "knob"
+    ],
+    [
+     6,
+     12,
+     "MIXER",
+     "GAIN · Deck 4",
+     "knob"
+    ],
+    [
+     3,
+     13,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     4,
+     13,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     5,
+     13,
+     "MIXER",
+     "EQ HIGH · Deck 3",
+     "knob"
+    ],
+    [
+     6,
+     13,
+     "MIXER",
+     "EQ HIGH · Deck 4",
+     "knob"
+    ],
+    [
+     3,
+     14,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     4,
+     14,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     5,
+     14,
+     "MIXER",
+     "EQ MID · Deck 3",
+     "knob"
+    ],
+    [
+     6,
+     14,
+     "MIXER",
+     "EQ MID · Deck 4",
+     "knob"
+    ],
+    [
+     3,
+     15,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     4,
+     15,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     5,
+     15,
+     "MIXER",
+     "EQ LOW · Deck 3",
+     "knob"
+    ],
+    [
+     6,
+     15,
+     "MIXER",
+     "EQ LOW · Deck 4",
+     "knob"
+    ],
+    [
+     3,
+     16,
+     "MIXER",
+     "FILTER · Deck 1",
+     "knob"
+    ],
+    [
+     4,
+     16,
+     "MIXER",
+     "FILTER · Deck 2",
+     "knob"
+    ],
+    [
+     5,
+     16,
+     "MIXER",
+     "FILTER · Deck 3",
+     "knob"
+    ],
+    [
+     6,
+     16,
+     "MIXER",
+     "FILTER · Deck 4",
+     "knob"
+    ],
+    [
+     3,
+     17,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     4,
+     17,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     5,
+     17,
+     "MIXER",
+     "VOLUME · Deck 3",
+     "fader"
+    ],
+    [
+     6,
+     17,
+     "MIXER",
+     "VOLUME · Deck 4",
+     "fader"
+    ],
+    [
+     3,
+     18,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ],
+    [
+     4,
+     18,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ],
+    [
+     5,
+     18,
+     "DECK",
+     "TEMPO · Deck 3",
+     "fader"
+    ],
+    [
+     6,
+     18,
+     "DECK",
+     "TEMPO · Deck 4",
+     "fader"
+    ],
+    [
+     1,
+     20,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     15,
+     40,
+     "BROWSE",
+     "BROWSE (rotate)",
+     "encoder"
+    ],
+    [
+     15,
+     42,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ],
+    [
+     15,
+     43,
+     "MIXER",
+     "MASTER",
+     "knob"
+    ]
+   ]
+  },
+  "Wireless DJ App": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     20,
+     "DECK",
+     "TEMPO · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     21,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     23,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     24,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     25,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     28,
+     "EFFECT",
+     "FLANGER DELAY",
+     "knob"
+    ],
+    [
+     1,
+     29,
+     "EFFECT",
+     "FLANGER DEPTH",
+     "knob"
+    ],
+    [
+     1,
+     30,
+     "EFFECT",
+     "FLANGER PERIOD",
+     "knob"
+    ],
+    [
+     2,
+     21,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     2,
+     20,
+     "DECK",
+     "TEMPO · Deck 2",
+     "fader"
+    ],
+    [
+     2,
+     23,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     2,
+     24,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     2,
+     25,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     2,
+     28,
+     "EFFECT",
+     "FLANGER DELAY",
+     "knob"
+    ],
+    [
+     2,
+     29,
+     "EFFECT",
+     "FLANGER DEPTH",
+     "knob"
+    ],
+    [
+     2,
+     30,
+     "EFFECT",
+     "FLANGER PERIOD",
+     "knob"
+    ],
+    [
+     1,
+     26,
+     "MIXER",
+     "CROSSFADER",
+     "crossfader"
+    ],
+    [
+     1,
+     27,
+     "MIXER",
+     "CUE MIX",
+     "knob"
+    ]
+   ]
+  },
+  "XDJ-AERO": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     1,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     2,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     3,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     4,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     1,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 4",
+     "fader"
+    ],
+    [
+     1,
+     19,
+     "Deck",
+     "Auto Loop · Deck 1",
+     "encoder"
+    ],
+    [
+     2,
+     19,
+     "Deck",
+     "Auto Loop · Deck 2",
+     "encoder"
+    ],
+    [
+     3,
+     19,
+     "Deck",
+     "Auto Loop · Deck 3",
+     "encoder"
+    ],
+    [
+     4,
+     19,
+     "Deck",
+     "Auto Loop · Deck 4",
+     "encoder"
+    ],
+    [
+     7,
+     31,
+     "Mixer",
+     "Cross Fader",
+     "crossfader"
+    ],
+    [
+     7,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     7,
+     21,
+     "Mixer",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     7,
+     23,
+     "Mixer",
+     "Channel Fader · Deck 3",
+     "fader"
+    ],
+    [
+     7,
+     25,
+     "Mixer",
+     "Channel Fader · Deck 4",
+     "fader"
+    ],
+    [
+     7,
+     3,
+     "Mixer",
+     "Gain · Deck 1",
+     "knob"
+    ],
+    [
+     7,
+     4,
+     "Mixer",
+     "Gain · Deck 2",
+     "knob"
+    ],
+    [
+     7,
+     5,
+     "Mixer",
+     "Gain · Deck 3",
+     "knob"
+    ],
+    [
+     7,
+     6,
+     "Mixer",
+     "Gain · Deck 4",
+     "knob"
+    ],
+    [
+     7,
+     7,
+     "Mixer",
+     "EQ High · Deck 1",
+     "knob"
+    ],
+    [
+     7,
+     8,
+     "Mixer",
+     "EQ High · Deck 2",
+     "knob"
+    ],
+    [
+     7,
+     9,
+     "Mixer",
+     "EQ High · Deck 3",
+     "knob"
+    ],
+    [
+     7,
+     10,
+     "Mixer",
+     "EQ High · Deck 4",
+     "knob"
+    ],
+    [
+     7,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 1",
+     "knob"
+    ],
+    [
+     7,
+     12,
+     "Mixer",
+     "EQ Mid · Deck 2",
+     "knob"
+    ],
+    [
+     7,
+     13,
+     "Mixer",
+     "EQ Mid · Deck 3",
+     "knob"
+    ],
+    [
+     7,
+     14,
+     "Mixer",
+     "EQ Mid · Deck 4",
+     "knob"
+    ],
+    [
+     7,
+     15,
+     "Mixer",
+     "EQ Low · Deck 1",
+     "knob"
+    ],
+    [
+     7,
+     16,
+     "Mixer",
+     "EQ Low · Deck 2",
+     "knob"
+    ],
+    [
+     7,
+     17,
+     "Mixer",
+     "EQ Low · Deck 3",
+     "knob"
+    ],
+    [
+     7,
+     18,
+     "Mixer",
+     "EQ Low · Deck 4",
+     "knob"
+    ],
+    [
+     5,
+     2,
+     "Effect",
+     "FX1-1",
+     "knob"
+    ],
+    [
+     5,
+     0,
+     "Effect",
+     "FX1 Beat",
+     "encoder"
+    ],
+    [
+     6,
+     2,
+     "Effect",
+     "FX2-1",
+     "knob"
+    ],
+    [
+     6,
+     0,
+     "Effect",
+     "FX2 Beat",
+     "encoder"
+    ],
+    [
+     7,
+     27,
+     "Effect",
+     "CFX Parameter CH1",
+     "knob"
+    ],
+    [
+     7,
+     28,
+     "Effect",
+     "CFX Parameter CH2",
+     "knob"
+    ],
+    [
+     7,
+     29,
+     "Effect",
+     "CFX Parameter CH3",
+     "knob"
+    ],
+    [
+     7,
+     30,
+     "Effect",
+     "CFX Parameter CH4",
+     "knob"
+    ]
+   ]
+  },
+  "XDJ-AZ": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     1,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 4",
+     "fader"
+    ],
+    [
+     1,
+     30,
+     "Deck",
+     "Vinyl Adjust Brake · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     30,
+     "Deck",
+     "Vinyl Adjust Brake · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     30,
+     "Deck",
+     "Vinyl Adjust Brake · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     30,
+     "Deck",
+     "Vinyl Adjust Brake · Deck 4",
+     "knob"
+    ],
+    [
+     5,
+     11,
+     "Mixer",
+     "Cross Fader",
+     "crossfader"
+    ],
+    [
+     5,
+     17,
+     "Mixer",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     5,
+     18,
+     "Mixer",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     5,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 3",
+     "fader"
+    ],
+    [
+     5,
+     20,
+     "Mixer",
+     "Channel Fader · Deck 4",
+     "fader"
+    ],
+    [
+     1,
+     79,
+     "Browser",
+     "Browse",
+     "encoder"
+    ]
+   ]
+  },
+  "XDJ-R1": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     1,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     2,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     3,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     4,
+     64,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     1,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 4",
+     "fader"
+    ],
+    [
+     1,
+     19,
+     "Deck",
+     "Auto Loop · Deck 1",
+     "encoder"
+    ],
+    [
+     2,
+     19,
+     "Deck",
+     "Auto Loop · Deck 2",
+     "encoder"
+    ],
+    [
+     3,
+     19,
+     "Deck",
+     "Auto Loop · Deck 3",
+     "encoder"
+    ],
+    [
+     4,
+     19,
+     "Deck",
+     "Auto Loop · Deck 4",
+     "encoder"
+    ],
+    [
+     7,
+     31,
+     "Mixer",
+     "Cross Fader",
+     "crossfader"
+    ],
+    [
+     7,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     7,
+     21,
+     "Mixer",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     7,
+     23,
+     "Mixer",
+     "Channel Fader · Deck 3",
+     "fader"
+    ],
+    [
+     7,
+     25,
+     "Mixer",
+     "Channel Fader · Deck 4",
+     "fader"
+    ],
+    [
+     7,
+     3,
+     "Mixer",
+     "Gain · Deck 1",
+     "knob"
+    ],
+    [
+     7,
+     4,
+     "Mixer",
+     "Gain · Deck 2",
+     "knob"
+    ],
+    [
+     7,
+     5,
+     "Mixer",
+     "Gain · Deck 3",
+     "knob"
+    ],
+    [
+     7,
+     6,
+     "Mixer",
+     "Gain · Deck 4",
+     "knob"
+    ],
+    [
+     7,
+     7,
+     "Mixer",
+     "EQ High · Deck 1",
+     "knob"
+    ],
+    [
+     7,
+     8,
+     "Mixer",
+     "EQ High · Deck 2",
+     "knob"
+    ],
+    [
+     7,
+     9,
+     "Mixer",
+     "EQ High · Deck 3",
+     "knob"
+    ],
+    [
+     7,
+     10,
+     "Mixer",
+     "EQ High · Deck 4",
+     "knob"
+    ],
+    [
+     7,
+     11,
+     "Mixer",
+     "EQ Mid · Deck 1",
+     "knob"
+    ],
+    [
+     7,
+     12,
+     "Mixer",
+     "EQ Mid · Deck 2",
+     "knob"
+    ],
+    [
+     7,
+     13,
+     "Mixer",
+     "EQ Mid · Deck 3",
+     "knob"
+    ],
+    [
+     7,
+     14,
+     "Mixer",
+     "EQ Mid · Deck 4",
+     "knob"
+    ],
+    [
+     7,
+     15,
+     "Mixer",
+     "EQ Low · Deck 1",
+     "knob"
+    ],
+    [
+     7,
+     16,
+     "Mixer",
+     "EQ Low · Deck 2",
+     "knob"
+    ],
+    [
+     7,
+     17,
+     "Mixer",
+     "EQ Low · Deck 3",
+     "knob"
+    ],
+    [
+     7,
+     18,
+     "Mixer",
+     "EQ Low · Deck 4",
+     "knob"
+    ],
+    [
+     7,
+     0,
+     "Mixer",
+     "Master Level",
+     "knob"
+    ],
+    [
+     7,
+     1,
+     "Mixer",
+     "Headphones Mix",
+     "knob"
+    ],
+    [
+     7,
+     2,
+     "Mixer",
+     "Headphones Volume",
+     "knob"
+    ],
+    [
+     5,
+     2,
+     "Effect",
+     "FX1-1",
+     "knob"
+    ],
+    [
+     5,
+     0,
+     "Effect",
+     "FX1 Beat",
+     "knob"
+    ],
+    [
+     6,
+     2,
+     "Effect",
+     "FX2-1",
+     "knob"
+    ],
+    [
+     6,
+     0,
+     "Effect",
+     "FX2 Beat",
+     "knob"
+    ],
+    [
+     7,
+     27,
+     "Effect",
+     "CFX Parameter CH1",
+     "knob"
+    ],
+    [
+     7,
+     28,
+     "Effect",
+     "CFX Parameter CH2",
+     "knob"
+    ],
+    [
+     7,
+     29,
+     "Effect",
+     "CFX Parameter CH3",
+     "knob"
+    ],
+    [
+     7,
+     30,
+     "Effect",
+     "CFX Parameter CH4",
+     "knob"
+    ]
+   ]
+  },
+  "XDJ-RR": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     1,
+     79,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     1,
+     0,
+     "new version",
+     "Tempo Slider · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     0,
+     "new version",
+     "Tempo Slider · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     0,
+     "new version",
+     "Tempo Slider · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     0,
+     "new version",
+     "Tempo Slider · Deck 4",
+     "fader"
+    ],
+    [
+     5,
+     11,
+     "Mixer",
+     "Cross Fader",
+     "crossfader"
+    ],
+    [
+     5,
+     17,
+     "Mixer",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     5,
+     18,
+     "Mixer",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     5,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 3",
+     "fader"
+    ],
+    [
+     5,
+     20,
+     "Mixer",
+     "Channel Fader · Deck 4",
+     "fader"
+    ],
+    [
+     5,
+     1,
+     "Mixer",
+     "Gain · Deck 1",
+     "knob"
+    ],
+    [
+     5,
+     6,
+     "Mixer",
+     "Gain · Deck 2",
+     "knob"
+    ],
+    [
+     5,
+     12,
+     "Mixer",
+     "Gain · Deck 3",
+     "knob"
+    ],
+    [
+     5,
+     80,
+     "Mixer",
+     "Gain · Deck 4",
+     "knob"
+    ],
+    [
+     5,
+     2,
+     "Mixer",
+     "EQ High · Deck 1",
+     "knob"
+    ],
+    [
+     5,
+     7,
+     "Mixer",
+     "EQ High · Deck 2",
+     "knob"
+    ],
+    [
+     5,
+     14,
+     "Mixer",
+     "EQ High · Deck 3",
+     "knob"
+    ],
+    [
+     5,
+     81,
+     "Mixer",
+     "EQ High · Deck 4",
+     "knob"
+    ],
+    [
+     5,
+     3,
+     "Mixer",
+     "EQ Mid · Deck 1",
+     "knob"
+    ],
+    [
+     5,
+     8,
+     "Mixer",
+     "EQ Mid · Deck 2",
+     "knob"
+    ],
+    [
+     5,
+     15,
+     "Mixer",
+     "EQ Mid · Deck 3",
+     "knob"
+    ],
+    [
+     5,
+     92,
+     "Mixer",
+     "EQ Mid · Deck 4",
+     "knob"
+    ],
+    [
+     5,
+     4,
+     "Mixer",
+     "EQ Low · Deck 1",
+     "knob"
+    ],
+    [
+     5,
+     9,
+     "Mixer",
+     "EQ Low · Deck 2",
+     "knob"
+    ],
+    [
+     5,
+     21,
+     "Mixer",
+     "EQ Low · Deck 3",
+     "knob"
+    ],
+    [
+     5,
+     82,
+     "Mixer",
+     "EQ Low · Deck 4",
+     "knob"
+    ],
+    [
+     5,
+     95,
+     "Mixer",
+     "Cross Fader Curve",
+     "crossfader"
+    ],
+    [
+     5,
+     93,
+     "Mixer",
+     "Aux Trim",
+     "knob"
+    ],
+    [
+     5,
+     91,
+     "Effect",
+     "FX1-1",
+     "knob"
+    ],
+    [
+     5,
+     5,
+     "SoundColorFX",
+     "CFX Parameter CH1",
+     "knob"
+    ],
+    [
+     5,
+     10,
+     "SoundColorFX",
+     "CFX Parameter CH2",
+     "knob"
+    ],
+    [
+     5,
+     22,
+     "SoundColorFX",
+     "CFX Parameter CH3",
+     "knob"
+    ],
+    [
+     5,
+     83,
+     "SoundColorFX",
+     "CFX Parameter CH4",
+     "knob"
+    ]
+   ]
+  },
+  "XDJ-RX": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     1,
+     79,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     1,
+     29,
+     "Deck",
+     "Tempo Slider · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     29,
+     "Deck",
+     "Tempo Slider · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     29,
+     "Deck",
+     "Tempo Slider · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     29,
+     "Deck",
+     "Tempo Slider · Deck 4",
+     "fader"
+    ],
+    [
+     1,
+     30,
+     "Deck",
+     "Vinyl Adjust Touch Release · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     30,
+     "Deck",
+     "Vinyl Adjust Touch Release · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     30,
+     "Deck",
+     "Vinyl Adjust Touch Release · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     30,
+     "Deck",
+     "Vinyl Adjust Touch Release · Deck 4",
+     "knob"
+    ],
+    [
+     5,
+     11,
+     "Mixer",
+     "Cross Fader",
+     "crossfader"
+    ],
+    [
+     5,
+     17,
+     "Mixer",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     5,
+     18,
+     "Mixer",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     5,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 3",
+     "fader"
+    ],
+    [
+     5,
+     20,
+     "Mixer",
+     "Channel Fader · Deck 4",
+     "fader"
+    ],
+    [
+     5,
+     1,
+     "Mixer",
+     "Gain · Deck 1",
+     "knob"
+    ],
+    [
+     5,
+     6,
+     "Mixer",
+     "Gain · Deck 2",
+     "knob"
+    ],
+    [
+     5,
+     12,
+     "Mixer",
+     "Gain · Deck 3",
+     "knob"
+    ],
+    [
+     5,
+     80,
+     "Mixer",
+     "Gain · Deck 4",
+     "knob"
+    ],
+    [
+     5,
+     2,
+     "Mixer",
+     "EQ High · Deck 1",
+     "knob"
+    ],
+    [
+     5,
+     7,
+     "Mixer",
+     "EQ High · Deck 2",
+     "knob"
+    ],
+    [
+     5,
+     14,
+     "Mixer",
+     "EQ High · Deck 3",
+     "knob"
+    ],
+    [
+     5,
+     81,
+     "Mixer",
+     "EQ High · Deck 4",
+     "knob"
+    ],
+    [
+     5,
+     3,
+     "Mixer",
+     "EQ Mid · Deck 1",
+     "knob"
+    ],
+    [
+     5,
+     8,
+     "Mixer",
+     "EQ Mid · Deck 2",
+     "knob"
+    ],
+    [
+     5,
+     15,
+     "Mixer",
+     "EQ Mid · Deck 3",
+     "knob"
+    ],
+    [
+     5,
+     92,
+     "Mixer",
+     "EQ Mid · Deck 4",
+     "knob"
+    ],
+    [
+     5,
+     4,
+     "Mixer",
+     "EQ Low · Deck 1",
+     "knob"
+    ],
+    [
+     5,
+     9,
+     "Mixer",
+     "EQ Low · Deck 2",
+     "knob"
+    ],
+    [
+     5,
+     21,
+     "Mixer",
+     "EQ Low · Deck 3",
+     "knob"
+    ],
+    [
+     5,
+     82,
+     "Mixer",
+     "EQ Low · Deck 4",
+     "knob"
+    ],
+    [
+     5,
+     95,
+     "Mixer",
+     "Cross Fader Curve",
+     "crossfader"
+    ],
+    [
+     5,
+     91,
+     "Effect",
+     "FX1-1",
+     "knob"
+    ],
+    [
+     5,
+     45,
+     "Effect",
+     "FX1 Release Fx",
+     "encoder"
+    ],
+    [
+     5,
+     5,
+     "SoundColorFX",
+     "CFX Parameter CH1",
+     "knob"
+    ],
+    [
+     5,
+     10,
+     "SoundColorFX",
+     "CFX Parameter CH2",
+     "knob"
+    ],
+    [
+     5,
+     22,
+     "SoundColorFX",
+     "CFX Parameter CH3",
+     "knob"
+    ],
+    [
+     5,
+     83,
+     "SoundColorFX",
+     "CFX Parameter CH4",
+     "knob"
+    ]
+   ]
+  },
+  "XDJ-RX2": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     1,
+     79,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     1,
+     0,
+     "new version",
+     "Tempo Slider · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     0,
+     "new version",
+     "Tempo Slider · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     0,
+     "new version",
+     "Tempo Slider · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     0,
+     "new version",
+     "Tempo Slider · Deck 4",
+     "fader"
+    ],
+    [
+     1,
+     30,
+     "new version",
+     "Vinyl Adjust Brake · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     30,
+     "new version",
+     "Vinyl Adjust Brake · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     30,
+     "new version",
+     "Vinyl Adjust Brake · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     30,
+     "new version",
+     "Vinyl Adjust Brake · Deck 4",
+     "knob"
+    ],
+    [
+     5,
+     11,
+     "Mixer",
+     "Cross Fader",
+     "crossfader"
+    ],
+    [
+     5,
+     17,
+     "Mixer",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     5,
+     18,
+     "Mixer",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     5,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 3",
+     "fader"
+    ],
+    [
+     5,
+     20,
+     "Mixer",
+     "Channel Fader · Deck 4",
+     "fader"
+    ],
+    [
+     5,
+     1,
+     "Mixer",
+     "Gain · Deck 1",
+     "knob"
+    ],
+    [
+     5,
+     6,
+     "Mixer",
+     "Gain · Deck 2",
+     "knob"
+    ],
+    [
+     5,
+     12,
+     "Mixer",
+     "Gain · Deck 3",
+     "knob"
+    ],
+    [
+     5,
+     80,
+     "Mixer",
+     "Gain · Deck 4",
+     "knob"
+    ],
+    [
+     5,
+     2,
+     "Mixer",
+     "EQ High · Deck 1",
+     "knob"
+    ],
+    [
+     5,
+     7,
+     "Mixer",
+     "EQ High · Deck 2",
+     "knob"
+    ],
+    [
+     5,
+     14,
+     "Mixer",
+     "EQ High · Deck 3",
+     "knob"
+    ],
+    [
+     5,
+     81,
+     "Mixer",
+     "EQ High · Deck 4",
+     "knob"
+    ],
+    [
+     5,
+     3,
+     "Mixer",
+     "EQ Mid · Deck 1",
+     "knob"
+    ],
+    [
+     5,
+     8,
+     "Mixer",
+     "EQ Mid · Deck 2",
+     "knob"
+    ],
+    [
+     5,
+     15,
+     "Mixer",
+     "EQ Mid · Deck 3",
+     "knob"
+    ],
+    [
+     5,
+     92,
+     "Mixer",
+     "EQ Mid · Deck 4",
+     "knob"
+    ],
+    [
+     5,
+     4,
+     "Mixer",
+     "EQ Low · Deck 1",
+     "knob"
+    ],
+    [
+     5,
+     9,
+     "Mixer",
+     "EQ Low · Deck 2",
+     "knob"
+    ],
+    [
+     5,
+     21,
+     "Mixer",
+     "EQ Low · Deck 3",
+     "knob"
+    ],
+    [
+     5,
+     82,
+     "Mixer",
+     "EQ Low · Deck 4",
+     "knob"
+    ],
+    [
+     5,
+     95,
+     "Mixer",
+     "Cross Fader Curve",
+     "crossfader"
+    ],
+    [
+     5,
+     93,
+     "Mixer",
+     "Aux Trim",
+     "knob"
+    ],
+    [
+     5,
+     91,
+     "Effect",
+     "FX1-1",
+     "knob"
+    ],
+    [
+     5,
+     45,
+     "Effect",
+     "FX1 Release Fx",
+     "encoder"
+    ],
+    [
+     5,
+     5,
+     "SoundColorFX",
+     "CFX Parameter CH1",
+     "knob"
+    ],
+    [
+     5,
+     10,
+     "SoundColorFX",
+     "CFX Parameter CH2",
+     "knob"
+    ],
+    [
+     5,
+     22,
+     "SoundColorFX",
+     "CFX Parameter CH3",
+     "knob"
+    ],
+    [
+     5,
+     83,
+     "SoundColorFX",
+     "CFX Parameter CH4",
+     "knob"
+    ],
+    [
+     5,
+     108,
+     "SoundColorFX",
+     "CFX Sub Parameter",
+     "knob"
+    ]
+   ]
+  },
+  "XDJ-RX3": {
+   "source": "rekordbox",
+   "rows": [
+    [
+     1,
+     79,
+     "Browser",
+     "Browse",
+     "encoder"
+    ],
+    [
+     1,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 1",
+     "fader"
+    ],
+    [
+     2,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 2",
+     "fader"
+    ],
+    [
+     3,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 3",
+     "fader"
+    ],
+    [
+     4,
+     0,
+     "Deck",
+     "Tempo Slider · Deck 4",
+     "fader"
+    ],
+    [
+     1,
+     30,
+     "Deck",
+     "Vinyl Adjust Brake · Deck 1",
+     "knob"
+    ],
+    [
+     2,
+     30,
+     "Deck",
+     "Vinyl Adjust Brake · Deck 2",
+     "knob"
+    ],
+    [
+     3,
+     30,
+     "Deck",
+     "Vinyl Adjust Brake · Deck 3",
+     "knob"
+    ],
+    [
+     4,
+     30,
+     "Deck",
+     "Vinyl Adjust Brake · Deck 4",
+     "knob"
+    ],
+    [
+     5,
+     11,
+     "Mixer",
+     "Cross Fader",
+     "crossfader"
+    ],
+    [
+     5,
+     17,
+     "Mixer",
+     "Channel Fader · Deck 1",
+     "fader"
+    ],
+    [
+     5,
+     18,
+     "Mixer",
+     "Channel Fader · Deck 2",
+     "fader"
+    ],
+    [
+     5,
+     19,
+     "Mixer",
+     "Channel Fader · Deck 3",
+     "fader"
+    ],
+    [
+     5,
+     20,
+     "Mixer",
+     "Channel Fader · Deck 4",
+     "fader"
+    ],
+    [
+     5,
+     1,
+     "Mixer",
+     "Gain · Deck 1",
+     "knob"
+    ],
+    [
+     5,
+     6,
+     "Mixer",
+     "Gain · Deck 2",
+     "knob"
+    ],
+    [
+     5,
+     12,
+     "Mixer",
+     "Gain · Deck 3",
+     "knob"
+    ],
+    [
+     5,
+     80,
+     "Mixer",
+     "Gain · Deck 4",
+     "knob"
+    ],
+    [
+     5,
+     2,
+     "Mixer",
+     "EQ High · Deck 1",
+     "knob"
+    ],
+    [
+     5,
+     7,
+     "Mixer",
+     "EQ High · Deck 2",
+     "knob"
+    ],
+    [
+     5,
+     14,
+     "Mixer",
+     "EQ High · Deck 3",
+     "knob"
+    ],
+    [
+     5,
+     81,
+     "Mixer",
+     "EQ High · Deck 4",
+     "knob"
+    ],
+    [
+     5,
+     3,
+     "Mixer",
+     "EQ Mid · Deck 1",
+     "knob"
+    ],
+    [
+     5,
+     8,
+     "Mixer",
+     "EQ Mid · Deck 2",
+     "knob"
+    ],
+    [
+     5,
+     15,
+     "Mixer",
+     "EQ Mid · Deck 3",
+     "knob"
+    ],
+    [
+     5,
+     92,
+     "Mixer",
+     "EQ Mid · Deck 4",
+     "knob"
+    ],
+    [
+     5,
+     4,
+     "Mixer",
+     "EQ Low · Deck 1",
+     "knob"
+    ],
+    [
+     5,
+     9,
+     "Mixer",
+     "EQ Low · Deck 2",
+     "knob"
+    ],
+    [
+     5,
+     21,
+     "Mixer",
+     "EQ Low · Deck 3",
+     "knob"
+    ],
+    [
+     5,
+     82,
+     "Mixer",
+     "EQ Low · Deck 4",
+     "knob"
+    ],
+    [
+     5,
+     95,
+     "Mixer",
+     "Cross Fader Curve",
+     "crossfader"
+    ],
+    [
+     5,
+     122,
+     "Mixer",
+     "Aux Trim",
+     "knob"
+    ],
+    [
+     5,
+     91,
+     "Effect",
+     "FX1-1",
+     "knob"
+    ],
+    [
+     5,
+     45,
+     "Effect",
+     "FX1 Release Fx",
+     "encoder"
+    ],
+    [
+     5,
+     5,
+     "SoundColorFX",
+     "CFX Parameter CH1",
+     "knob"
+    ],
+    [
+     5,
+     10,
+     "SoundColorFX",
+     "CFX Parameter CH2",
+     "knob"
+    ],
+    [
+     5,
+     22,
+     "SoundColorFX",
+     "CFX Parameter CH3",
+     "knob"
+    ],
+    [
+     5,
+     83,
+     "SoundColorFX",
+     "CFX Parameter CH4",
+     "knob"
+    ],
+    [
+     5,
+     108,
+     "SoundColorFX",
+     "CFX Sub Parameter",
+     "knob"
+    ]
+   ]
+  },
+  "Yaeltex MiniMixxx": {
+   "source": "mixxx",
+   "rows": [
+    [
+     1,
+     9,
+     "MIXER",
+     "VOLUME · Deck 1",
+     "fader"
+    ],
+    [
+     1,
+     10,
+     "MIXER",
+     "VOLUME · Deck 2",
+     "fader"
+    ],
+    [
+     1,
+     6,
+     "MIXER",
+     "EQ LOW · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     14,
+     "MIXER",
+     "EQ LOW · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     5,
+     "MIXER",
+     "EQ MID · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     13,
+     "MIXER",
+     "EQ MID · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     4,
+     "MIXER",
+     "EQ HIGH · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     12,
+     "MIXER",
+     "EQ HIGH · Deck 2",
+     "knob"
+    ],
+    [
+     1,
+     7,
+     "MIXER",
+     "FILTER · Deck 1",
+     "knob"
+    ],
+    [
+     1,
+     15,
+     "MIXER",
+     "FILTER · Deck 2",
+     "knob"
+    ]
+   ]
+  }
+ }
+}
