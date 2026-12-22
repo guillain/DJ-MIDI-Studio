@@ -42,7 +42,7 @@ next step's button (**Later** to stop there).
 | Line | Button |
 |---|---|
 | A device the app doesn't know | **Teach it**: Controller Setup, to learn its controls by pressing them |
-| A controller never checked on your unit | **Check it**: the guided check of every button |
+| A controller never checked on your unit | **Check it**: the guided check of every button (for a controller nobody on the project owns, it asks you to send the report at the end) |
 | Its lights were never probed | **Probe its lights**: Check a Controller on its Lights tab, which lights each LED and tries the usual values for you ([guide](profile-check.md)) |
 | No light scene for it | **Create a scene**: the Atelier's scene designer |
 | No DJ software is running and none of the controller's pads carries a sound yet | **Put sounds on its pads**: the Designer, on that controller's surface (made for you the first time); drop a sound file on a pad and it plays it and lights up ([guide](surface-designer.md#sounds-on-pads)). Close the line with × if you don't want it |

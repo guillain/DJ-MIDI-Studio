@@ -376,3 +376,11 @@ def test_the_sounds_offer_stays_quiet_when_software_runs_or_sounds_exist_or_ther
     assert "sounds" not in texts()  # software assumed running: nothing offered
     assert "sounds" not in texts(without_software=True, has_sounds=lambda _c: True)
     assert "sounds" not in texts(without_software=True, has_pads=lambda _c: False)
+
+
+def test_a_controller_nobody_on_the_project_has_asks_its_dj_to_send_the_check():
+    ours = sc.check_startup(["DDJ-XP2"], []).items[0]
+    theirs = sc.check_startup(["DDJ-FLX4"], []).items[0]
+    assert ours.text_key == theirs.text_key == "never_checked"  # the same journey step
+    assert "send the report" not in ours.text()
+    assert "send the report to the project" in theirs.text()

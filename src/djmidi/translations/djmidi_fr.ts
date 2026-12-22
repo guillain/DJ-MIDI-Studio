@@ -11899,6 +11899,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Redemander les commandes répondues Rien ne s&apos;est allumé, pour chercher leur lumière</translation>
     </message>
     <message>
+        <source>Only the lights without an answer</source>
+        <translation>Seulement les lumières sans réponse</translation>
+    </message>
+    <message>
+        <source>Skip the lights already found or marked as none: ask only the ones never answered, and the ones left as not found</source>
+        <translation>Passe les lumières déjà trouvées ou marquées sans lumière : ne demande que celles jamais traitées et celles laissées « non trouvées »</translation>
+    </message>
+    <message>
         <source>Light the whole category at once, each light on another value, and name the colours you see</source>
         <translation>Allumer toute la catégorie d&apos;un coup, chaque lumière sur une autre valeur, et nommer les couleurs vues</translation>
     </message>
@@ -11933,6 +11941,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Stop trying other values: this control has no light</source>
         <translation>Arrêter d&apos;essayer d&apos;autres valeurs : cette commande n&apos;a pas de lumière</translation>
+    </message>
+    <message>
+        <source>It has a light, not found</source>
+        <translation>Il a une lumière, introuvable</translation>
+    </message>
+    <message>
+        <source>This control has a light but none of the values lit it: keep it to look for again later</source>
+        <translation>Ce contrôle a une lumière mais aucune valeur ne l&apos;a allumée : le garder pour la rechercher plus tard</translation>
     </message>
     <message>
         <source>Control</source>
@@ -11995,6 +12011,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Terminé, tout est conforme. Bravo !</translation>
     </message>
     <message>
+        <source>Nobody on the project has this controller: click Submit to the project… to send this report.</source>
+        <translation>Personne sur le projet n&apos;a ce contrôleur : cliquez sur Envoyer au projet… pour envoyer ce rapport.</translation>
+    </message>
+    <message>
         <source>{count} lights to check. Click Light the next one.</source>
         <translation>{count} lumières à vérifier. Cliquez sur Allumer la suivante.</translation>
     </message>
@@ -12041,6 +12061,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Many lights stay dark on 127 and answer 0 or 1. {count} more values to try, one click each.</source>
         <translation>Beaucoup de lumières restent éteintes sur 127 et répondent à 0 ou 1. Encore {count} valeurs à essayer, un clic chacune.</translation>
+    </message>
+    <message>
+        <source>Saved: {name} has a light that wasn&apos;t found. It will be asked again.</source>
+        <translation>Enregistré : {name} a une lumière introuvable. Elle sera redemandée.</translation>
     </message>
     <message>
         <source>Watch the controller: each framed control should light in turn.</source>
@@ -14551,6 +14575,77 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
 </context>
 <context>
+    <name>SoundBank</name>
+    <message>
+        <source>Drums</source>
+        <translation>Percussions</translation>
+    </message>
+    <message>
+        <source>Effects</source>
+        <translation>Effets</translation>
+    </message>
+    <message>
+        <source>Bass</source>
+        <translation>Basses</translation>
+    </message>
+    <message>
+        <source>Kick</source>
+        <translation>Kick</translation>
+    </message>
+    <message>
+        <source>Snare</source>
+        <translation>Caisse claire</translation>
+    </message>
+    <message>
+        <source>Clap</source>
+        <translation>Clap</translation>
+    </message>
+    <message>
+        <source>Closed hat</source>
+        <translation>Charley fermé</translation>
+    </message>
+    <message>
+        <source>Open hat</source>
+        <translation>Charley ouvert</translation>
+    </message>
+    <message>
+        <source>Tom</source>
+        <translation>Tom</translation>
+    </message>
+    <message>
+        <source>Siren</source>
+        <translation>Sirène</translation>
+    </message>
+    <message>
+        <source>Laser</source>
+        <translation>Laser</translation>
+    </message>
+    <message>
+        <source>Riser</source>
+        <translation>Montée</translation>
+    </message>
+    <message>
+        <source>Horn</source>
+        <translation>Klaxon</translation>
+    </message>
+    <message>
+        <source>Rewind</source>
+        <translation>Rembobinage</translation>
+    </message>
+    <message>
+        <source>Impact</source>
+        <translation>Impact</translation>
+    </message>
+    <message>
+        <source>Bass drop</source>
+        <translation>Chute de basse</translation>
+    </message>
+    <message>
+        <source>Bass hit</source>
+        <translation>Coup de basse</translation>
+    </message>
+</context>
+<context>
     <name>Stage</name>
     <message>
         <source>ON</source>
@@ -14661,6 +14756,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Never checked on your unit: a guided check confirms every button in a few minutes.</source>
         <translation>Jamais vérifié sur votre appareil : une vérification guidée confirme chaque bouton en quelques minutes.</translation>
+    </message>
+    <message>
+        <source>Nobody on the project has this controller: its profile comes from the maker&apos;s documents or another DJ program&apos;s mapping. Check every button in a few minutes, then send the report to the project at the end: it makes the profile right for every DJ who plays this controller.</source>
+        <translation>Personne sur le projet n&apos;a ce contrôleur : son profil vient des documents du fabricant ou du mapping d&apos;un autre logiciel DJ. Vérifiez chaque bouton en quelques minutes, puis envoyez le rapport au projet à la fin : il rend le profil juste pour tous les DJ qui jouent sur ce contrôleur.</translation>
     </message>
     <message>
         <source>Its lights were never probed: the app is guessing which note lights what.</source>
@@ -15440,6 +15539,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Choisir un son…</translation>
     </message>
     <message>
+        <source>Ready-made sound</source>
+        <translation>Son prêt à l&apos;emploi</translation>
+    </message>
+    <message>
+        <source>No sound file? Pick a kick, a siren, a bass drop… the pad plays it right away</source>
+        <translation>Pas de fichier son ? Choisissez un kick, une sirène, une chute de basse… le pad le joue tout de suite</translation>
+    </message>
+    <message>
         <source>No sound</source>
         <translation>Sans son</translation>
     </message>
@@ -15620,6 +15727,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>{count} contrôles ajoutés en bas ; déplacez leur matrice où vous voulez.</translation>
     </message>
     <message>
+        <source>Drop a sound file on a pad of the {controller}, or click a pad and pick a ready-made sound: it plays it and lights up. Then click a knob: it can turn their volume or a filter.</source>
+        <translation>Déposez un fichier son sur un pad de {controller}, ou cliquez sur un pad et choisissez un son prêt à l&apos;emploi : il le joue et s&apos;allume. Cliquez ensuite sur un potard : il peut régler leur volume ou un filtre.</translation>
+    </message>
+    <message>
         <source>{count} controls of the {controller} placed with the messages it sends. Now give each one its function.</source>
         <translation>{count} commandes du {controller} placées avec les messages qu&apos;il envoie. Donnez maintenant une fonction à chacune.</translation>
     </message>
@@ -15646,6 +15757,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Sounds ({filters})</source>
         <translation>Sons ({filters})</translation>
+    </message>
+    <message>
+        <source>Could not write the sound: {error}</source>
+        <translation>Impossible d&apos;écrire le son : {error}</translation>
     </message>
     <message>
         <source>Every scene</source>
@@ -15874,10 +15989,6 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Why</source>
         <translation>Pourquoi</translation>
-    </message>
-    <message>
-        <source>Drop a sound file on a pad of the {controller}: it plays it and lights up. Then click a knob: it can turn their volume or a filter.</source>
-        <translation>Déposez un fichier son sur un pad du {controller} : il le joue et s&apos;allume. Puis cliquez sur un potard : il peut régler leur volume ou un filtre.</translation>
     </message>
     <message>
         <source>{machine} · live {date}</source>

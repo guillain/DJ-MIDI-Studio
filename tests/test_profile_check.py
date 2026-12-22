@@ -212,3 +212,16 @@ def test_other_controllers_keep_buttons_only():
     _register()
     assert all(not item.turn for item in check_items(NAME))
     assert not any(item.section == "ENCODER" for item in check_items("DDJ-XP2"))
+
+
+def test_a_controller_nobody_on_the_project_has_ends_on_sending_the_report(tmp_path):
+    from djmidi.gui.profile_check_dialog import ProfileCheckDialog
+
+    _register()
+    dialog = ProfileCheckDialog([NAME], ["TEST"], ensure_listening=lambda: True, initial=NAME,
+                                open_url=lambda _url: None, reports_dir=tmp_path)
+    assert dialog.start()
+    while dialog.running:
+        dialog.skip()
+    assert "Submit to the project" in dialog.prompt.text()
+    assert dialog.submit_button.isDefault() and dialog.submit_button.isEnabled()
