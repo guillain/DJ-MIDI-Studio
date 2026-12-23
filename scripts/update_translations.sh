@@ -106,6 +106,9 @@ SOURCES=(
   src/djmidi/gui/live_monitor.py
   src/djmidi/gui/set_analysis_dialog.py
   src/djmidi/gui/set_catalogue_dialog.py
+  src/djmidi/gui/set_insights_dialog.py
+  src/djmidi/gui/track_index_dialog.py
+  src/djmidi/set_insights.py
   src/djmidi/gui/power_on_dialog.py
   src/djmidi/live_dataset.py
   src/djmidi/gui/surface_designer.py

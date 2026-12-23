@@ -606,7 +606,33 @@ def _set_catalogue():
     return SetCatalogueDialog(logs, user_paths.subfolder(user_paths.DATASETS))
 
 
+def _set_insights():
+    from djmidi import set_catalogue as cat
+    from djmidi import set_insights as ins
+    from djmidi.gui.set_insights_dialog import SetInsightsDialog
+
+    plays = [
+        ins.Play(n * 330.0, None, f"A track with a rather long title number {n}", path=f"/m/Style{n % 4}/t{n}.mp3",
+                 deck=1 + n % 2, duration=360.0)
+        for n in range(24)
+    ]
+    entry = cat.SetEntry(path=None, name="live-20261220-140637", duration_s=8000.0, tracks=24, inputs=("XDJ-XZ",))
+    return SetInsightsDialog(entry, plays, [{"kind": "port_gone", "port": "XDJ-XZ (2)"}], ins.no_facts)
+
+
+def _track_index():
+    from datetime import UTC, datetime
+
+    from djmidi import set_insights as ins
+    from djmidi.gui.track_index_dialog import TrackIndexDialog
+
+    plays = [ins.Play(float(n), None, f"A track with a rather long title number {n}", path=f"/m/{n}.mp3") for n in range(40)]
+    return TrackIndexDialog([ins.SetPlays("s1", datetime(2026, 12, 1, tzinfo=UTC), plays)])
+
+
 WINDOWS = {
+    "set insights": _set_insights,
+    "track index": _track_index,
     "set catalogue": _set_catalogue,
     "startup check": _startup_check,
     "set analysis": _set_analysis,

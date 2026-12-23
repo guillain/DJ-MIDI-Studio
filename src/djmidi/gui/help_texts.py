@@ -616,6 +616,36 @@ SET_CATALOGUE: HelpEntry = (
     "set-catalogue.md",
 )
 
+SET_INSIGHTS: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "Set insights"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "What the tracks of one recorded set say. Read-only; nothing is written but the report you export.<ul>"
+        "<li><b>Overview</b>: the styles that fill the set (from each file's genre tag, else its folder), what to "
+        "check after the live (output not recorded, a device missing since the last set or lost during it, "
+        "long gaps) and the matching audio recording of your DJ software.</li>"
+        "<li><b>Timeline</b>: one lane per deck, one colour per style, the gaps shaded and the tempo as a line "
+        "when your library knows it. Point at a track to see it.</li>"
+        "<li><b>Tracks</b>: every track with its minute, deck, tempo, key and style.</li>"
+        "<li><b>Compare</b>: this set next to another one: length, tracks, time per track, tempo, gaps, styles "
+        "and the tracks they share.</li>"
+        "<li><b>Export the report…</b> writes the set on one page as a Markdown file.</li></ul>",
+    ),
+    "set-insights.md",
+)
+
+TRACK_INDEX: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "My tracks"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "Every track played in your recorded sets, with how often, in how many sets, and when it was first and "
+        "last played. Tick <b>Only the tracks played once</b> to see what you never played a second time. "
+        "Select a track to see what you played after it in your past sets: a starting point for the next "
+        "one. Read-only.",
+    ),
+    "set-insights.md",
+)
+
 SURFACE_DESIGNER: HelpEntry = (
     QT_TRANSLATE_NOOP("HelpTexts", "Designer"),
     QT_TRANSLATE_NOOP(
