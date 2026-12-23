@@ -86,7 +86,7 @@ def _window() -> MainWindow:
     return window
 
 
-def test_ctrl_k_action_is_in_the_view_menu():
+def test_ctrl_k_opens_the_palette():
     window = _window()
     action = window._command_palette_action
     assert action.shortcut().toString() == "Ctrl+K"

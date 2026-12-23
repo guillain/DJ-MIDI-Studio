@@ -2,7 +2,7 @@
 
 A separate top-level window, shown full screen, holding only a Controller
 Emulator and a compact Live Monitor -- large, high-contrast, Esc to exit.
-Session-only: MainWindow creates it from ``View → Stage Mode`` and drops it
+Session-only: MainWindow creates it from the top bar's ``Stage Mode`` button and drops it
 when it closes; nothing about it is persisted.
 
 The emulator is an ordinary ``ControllerEmulatorView`` instance, so it

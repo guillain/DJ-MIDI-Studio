@@ -34,7 +34,7 @@ overrides.
 - Editing goes through `edit_panel.py` + `commands.py` (`QUndoStack`); the Music Library has its own undo stack.
 - Selecting anything highlights matching cells in all three `ControllerLayoutView`s (`_update_layout_selection`);
   cross-tab navigation lands on the raw `Control` in By Channel.
-- Toggles with real side effects go in Preferences (`PluginPreferences`), not the View menu. Session-only view
+- Toggles with real side effects go in Preferences (`PluginPreferences`), not a menu. No View menu: the Live Dashboard and Stage Mode are top-bar buttons (`_live_dashboard_button`, `_stage_mode_button`), the expert view switches sit in Tools. Session-only view
   toggles: Performance Mode, Stage Mode (`gui/stage_window.py`, fullscreen emulator + monitor + set panel).
 - `_layout_settings()` returns QSettings in the real app and `None` in tests: anything persisting UI state or
   running only in the real app (startup sync, update check, first-run wizard, library suggestions) is gated on it.
