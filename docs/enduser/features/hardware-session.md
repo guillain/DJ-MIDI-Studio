@@ -23,7 +23,8 @@
 
 **Start with `Tests → Test Center...`** (Ctrl+Shift+T, ⌘⇧T on a Mac). On top,
 *Next for your rig* lists what your plugged-in gear still needs (a controller
-never checked, lights never probed…), one button each. Below, every test as a
+never checked, lights never probed…), each with the button that fixes it
+(**Probe its lights**, **Check it**…, or **Check again** once you've plugged it in). Below, every test as a
 card, grouped by what you want to know: **My controllers**, **My DJ software**,
 **My live**. `Live Dashboard...` sits right under it; every other tool is one
 submenu away in `All Tests and Tools`.

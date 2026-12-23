@@ -17430,8 +17430,16 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>✓ Rien en attente : votre matériel branché est vérifié.</translation>
     </message>
     <message>
-        <source>{device}: {what}</source>
-        <translation>{device} : {what}</translation>
+        <source>&lt;b&gt;{device}&lt;/b&gt;: {what}</source>
+        <translation>&lt;b&gt;{device}&lt;/b&gt; : {what}</translation>
+    </message>
+    <message>
+        <source>Check again</source>
+        <translation>Vérifier à nouveau</translation>
+    </message>
+    <message>
+        <source>Look again at what is plugged in.</source>
+        <translation>Regarder à nouveau ce qui est branché.</translation>
     </message>
     <message>
         <source>and {count} more after these.</source>

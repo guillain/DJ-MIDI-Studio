@@ -11,12 +11,14 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 
+from PySide6.QtCore import Qt
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import (
     QDialog,
     QFrame,
     QGridLayout,
     QGroupBox,
+    QHBoxLayout,
     QLabel,
     QPushButton,
     QScrollArea,
@@ -112,14 +114,32 @@ class TestCenter(QDialog):
         if not items:
             self.next_layout.addWidget(QLabel(self.tr("✓ Nothing waiting: your plugged-in gear is checked.")))
             return
+        from djmidi.gui.startup_check_dialog import action_label
+
         texts = translator("StartupCheck")
+        self.next_labels: list[QLabel] = []
         for item in items[:NEXT_SHOWN]:
+            # What is missing in words, and a button that names what it does (golden rule: a
+            # status written on a button doesn't say what pressing it will do).
             name = item.controller or item.device
-            button = QPushButton(self.tr("{device}: {what}").format(device=name, what=item.text(texts)))
-            button.setStyleSheet("text-align: left; padding: 8px;")
-            button.clicked.connect(lambda _c=False, it=item: (self.hide(), self._on_item(it)))
-            self.next_layout.addWidget(button)
+            row = QWidget()
+            row_layout = QHBoxLayout(row)
+            row_layout.setContentsMargins(0, 0, 0, 0)
+            label = QLabel(self.tr("<b>{device}</b>: {what}").format(device=name, what=item.text(texts)))
+            label.setWordWrap(True)
+            row_layout.addWidget(label, 1)
+            if item.action is not None:
+                button = QPushButton(action_label(item))
+                button.clicked.connect(lambda _c=False, it=item: (self.hide(), self._on_item(it)))
+            else:
+                button = QPushButton(self.tr("Check again"))
+                button.setToolTip(self.tr("Look again at what is plugged in."))
+                button.clicked.connect(self.refresh)
+            button.setProperty("chip", True)
+            row_layout.addWidget(button, 0, Qt.AlignmentFlag.AlignTop)
+            self.next_layout.addWidget(row)
             self.next_buttons.append(button)
+            self.next_labels.append(label)
         if len(items) > NEXT_SHOWN:
             self.next_layout.addWidget(
                 QLabel(self.tr("and {count} more after these.").format(count=len(items) - NEXT_SHOWN))

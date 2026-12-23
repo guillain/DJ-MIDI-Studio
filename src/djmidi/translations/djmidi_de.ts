@@ -17430,8 +17430,16 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>✓ Nichts offen: Ihre angeschlossenen Geräte sind geprüft.</translation>
     </message>
     <message>
-        <source>{device}: {what}</source>
-        <translation>{device}: {what}</translation>
+        <source>&lt;b&gt;{device}&lt;/b&gt;: {what}</source>
+        <translation>&lt;b&gt;{device}&lt;/b&gt;: {what}</translation>
+    </message>
+    <message>
+        <source>Check again</source>
+        <translation>Erneut prüfen</translation>
+    </message>
+    <message>
+        <source>Look again at what is plugged in.</source>
+        <translation>Erneut nachsehen, was angeschlossen ist.</translation>
     </message>
     <message>
         <source>and {count} more after these.</source>
