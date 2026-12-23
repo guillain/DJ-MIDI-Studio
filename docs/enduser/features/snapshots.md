@@ -14,7 +14,7 @@
 
 ## Save a snapshot
 
-With a mapping open, choose `File → Save Snapshot...` and give the version
+With a mapping open, choose `File → Save Snapshot…` and give the version
 a name. The snapshot is the mapping exactly as it is in the app at that
 moment, unsaved edits included — the file on disk isn't touched.
 
@@ -23,7 +23,7 @@ Version...`); snapshots keep as many as you like, under names you choose.
 
 ## Compare, restore, delete
 
-`File → Snapshots...` lists the open mapping's snapshots, newest first:
+`File → Snapshots…` lists the open mapping's snapshots, newest first:
 
 - **Compare** (or double-click) opens the [mapping diff](mapping-diff.md):
   what the mapping in the app does differently from that snapshot, control
@@ -39,7 +39,7 @@ Version...`); snapshots keep as many as you like, under names you choose.
 In the `Snapshots` folder of your DJ MIDI Studio folder
 (`Documents/DJ MIDI Studio`), one subfolder per mapping, each snapshot a
 normal mapping file you could also open directly. A workspace backup
-(`File → Back Up Workspace...`) includes them.
+(`File → Back Up Workspace…`) includes them.
 
 ## Related
 

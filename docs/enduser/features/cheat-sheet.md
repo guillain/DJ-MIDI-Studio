@@ -18,8 +18,8 @@
 
 ## Export a cheat sheet
 
-1. Open a mapping (`File → Open Mapping...`).
-2. Choose `File → Export → Cheat Sheet (PDF)...`.
+1. Open a mapping (`File → Open Mapping…`).
+2. Choose `File → Export → Cheat Sheet (PDF)…`.
 3. Tick the controllers to print, click `Export…`, and pick where to save.
    The dialog starts in the `Exports` folder of your
    [workspace](workspace.md).
@@ -28,7 +28,7 @@ The PDF is A4 landscape. Nothing in your mapping is changed.
 
 ## On a phone or tablet: the web page
 
-`File → Export → Cheat Sheet (Web Page)...` exports the same pages as one
+`File → Export → Cheat Sheet (Web Page)…` exports the same pages as one
 `.html` file you can open in any browser, on a phone or tablet beside the
 decks:
 
