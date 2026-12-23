@@ -1815,3 +1815,29 @@ def test_controller_detection_question_never_blocks_startup(monkeypatch):
     assert box is not None and box.isVisible() and not applied
     box.button(QMessageBox.StandardButton.Yes).click()
     assert applied == [("Some Controller", 70, "port name")] and window._detection_question is None
+
+
+def test_live_pitch_bend_moves_the_cmd_studio_4a_pitch_fader_on_its_emulator():
+    """Issue #442: the Studio 4a's pitch faders send Pitch Bend; its emulator's
+    fader follows, and the layouts' selection doesn't move."""
+    from djmidi.gui.controller_emulator import ControllerEmulatorView
+    from djmidi.midi_io import MidiEvent
+
+    window = _loaded_window()
+    emu = window._create_emulator_instance("Behringer CMD Studio 4a").widget()
+    assert isinstance(emu, ControllerEmulatorView)
+    other = window._create_emulator_instance("DDJ-XP2").widget()
+    window._on_live_midi_event(
+        MidiEvent(direction="in", channel="2", event_type="Pitch Bend", data1="0", data2="16383", timestamp=0.0,
+                  port="Studio 4A")
+    )
+    window._on_live_midi_event(
+        MidiEvent(direction="in", channel="1", event_type="Control Change", data1="112", data2="90", timestamp=0.0,
+                  port="Studio 4A")
+    )
+    QApplication.processEvents()
+    values = emu._emulator._values
+    assert values[("Behringer CMD Studio 4a", "DISPLAY", "PITCH FADER · Deck 2")] == 127
+    assert values[("Behringer CMD Studio 4a", "DISPLAY", "VOLUME · Deck 1")] == 90
+    assert not any(key[0] == "Behringer CMD Studio 4a" for key in other._emulator._values)
+    window.close()
