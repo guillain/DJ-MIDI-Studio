@@ -101,3 +101,23 @@ def test_the_studio_follows_the_scene_picked_at_the_top():
     assert window.atelier_view.scene_combo.currentText() == "Peak"
     assert window.atelier_view.scene_combo.isHidden()
     window.close()
+
+
+def test_a_fresh_install_with_nothing_plugged_shows_no_controller_as_the_djs(monkeypatch):
+    """Golden rule audit: Working on falls back to the catalog's first model, but My controllers
+    must not list that model's to-do as if the DJ owned it."""
+    from djmidi.gui import main_window as main_window_mod
+
+    monkeypatch.setattr(main_window_mod, "list_input_ports", list)
+    window = MainWindow()
+    view = window.controller_hub_view
+    window.refresh_controller_selection()
+    assert window.controller_selection.current  # the tools still have a model to show
+    view.refresh()
+    assert view.card_controllers() == []
+    assert view.headline.text() == "No controller yet: plug one in, or add one below."
+    # Picked by the DJ: now it's theirs.
+    window.controller_selection.set_current(catalog.CONTROLLER_NAMES[-1], by_user=True)
+    view.refresh()
+    assert view.card_controllers() == [catalog.CONTROLLER_NAMES[-1]]
+    window.close()
