@@ -102,7 +102,7 @@ def test_has_help_button():
     assert any(b.property("help") for b in dialog.findChildren(QPushButton))
 
 
-def test_main_window_view_menu_opens_dialog(monkeypatch):
+def test_main_window_latency_action_opens_dialog(monkeypatch):
     from djmidi.gui import main_window as mw
 
     monkeypatch.setattr(mw, "MidiLatencyDialog", lambda parent: _dialog())

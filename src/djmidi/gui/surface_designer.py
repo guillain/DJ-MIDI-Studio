@@ -420,7 +420,7 @@ class SurfaceCanvas(QWidget):
 
     def show_move(self, control: model.SurfaceControl, value: int) -> None:
         """A control played (here or by another DJ): it lights up, a knob shows where it is."""
-        if control.event_type == model.CC:
+        if control.event_type in (model.CC, model.PITCH_BEND):
             self.values[id(control)] = value
         self.flash(control)
 
@@ -1272,6 +1272,7 @@ class SurfaceDesigner(QWidget):
         self.message_combo = QComboBox()
         self.message_combo.addItem(self.tr("Note"), model.NOTE)
         self.message_combo.addItem(self.tr("Control Change"), model.CC)
+        self.message_combo.addItem(self.tr("Pitch Bend"), model.PITCH_BEND)
         self.message_combo.activated.connect(lambda _index: self._set_message(0))
         self.learn_button = chip(QPushButton(self.tr("Learn from the controller")), "auto")
         self.learn_button.setCheckable(True)
@@ -2125,8 +2126,11 @@ class SurfaceDesigner(QWidget):
             summary = (
                 self.tr("Note {number} on channel {channel}")
                 if control.event_type == model.NOTE
+                else self.tr("Pitch Bend on channel {channel}")
+                if control.event_type == model.PITCH_BEND
                 else self.tr("Control Change {number} on channel {channel}")
             )
+            self.number_spin.setEnabled(control.event_type != model.PITCH_BEND)  # Pitch Bend has no number
             self.midi_summary.setText(summary.format(number=control.number, channel=control.channel))
             for swatch in self.colour_buttons:
                 swatch.setChecked(swatch.property("swatch") == control.colour)
@@ -2467,7 +2471,7 @@ class SurfaceDesigner(QWidget):
     def feed_event(self, event) -> bool:
         """A live MIDI event while the Designer is on screen: learn it,
         select the control that sends it, or add one. True when used."""
-        if event.direction != "in" or not (self.isVisible() or self.full_screen) or event.event_type not in (model.NOTE, model.CC):
+        if event.direction != "in" or not (self.isVisible() or self.full_screen) or event.event_type not in (model.NOTE, model.CC, model.PITCH_BEND):
             return False
         try:
             channel, number, value = int(event.channel), int(event.data1), int(event.data2)
@@ -2515,6 +2519,8 @@ class SurfaceDesigner(QWidget):
     def _message_text(self, event_type: str, channel: int, number: int) -> str:
         if event_type == model.NOTE:
             return self.tr("Note {number}, channel {channel}").format(number=number, channel=channel)
+        if event_type == model.PITCH_BEND:
+            return self.tr("Pitch Bend, channel {channel}").format(channel=channel)
         return self.tr("CC {number}, channel {channel}").format(number=number, channel=channel)
 
     def feature_of(self, control: model.SurfaceControl) -> Feature | None:

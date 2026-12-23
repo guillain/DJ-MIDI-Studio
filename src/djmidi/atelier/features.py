@@ -29,6 +29,7 @@ from djmidi.gui.layout import PAD_BANK_RE, is_shift_variant, visual_kind_for
 
 NOTE = "NOTE"
 CC = "CC"
+PITCH_BEND = "PITCH_BEND"  # only a fader the documents list (continuous_controls.pitch_bend_name), never a catalog entry
 ASSUMED_LED_SOURCE = "assumed: LED note = input note"
 
 _DECK_IN_NAME = re.compile(r"\bDeck\s+([1-4A-D])\b", re.IGNORECASE)
