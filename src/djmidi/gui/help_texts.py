@@ -614,7 +614,9 @@ SAMPLE_LIBRARY: HelpEntry = (
         "<b>Goes with key…</b> for what mixes with the key you play in.</li>"
         "<li><b>Plays as</b> chooses how a pad plays it: once (punch), in a loop, or only while the pad is held; "
         "<b>Volume</b> sets its level. <b>Play</b> lets you listen on the output you chose for the pads.</li>"
-        "<li>Drag a sample onto a pad in the Designer: it brings the way you set it to play.</li></ul>",
+        "<li>Drag the two ends of the waveform, or type <b>Starts at</b> and <b>Ends at</b>, to play only part of "
+        "the sample (the file is never cut). <b>Loop length</b> cuts a loop to a whole number of beats at its tempo.</li>"
+        "<li>Drag a sample onto a pad in the Designer: it brings the way you set it to play, trim included.</li></ul>",
     ),
     "sample-library.md",
 )

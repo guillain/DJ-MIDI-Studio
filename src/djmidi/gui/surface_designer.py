@@ -6,6 +6,7 @@ Controllers folder."""
 from __future__ import annotations
 
 import dataclasses
+import json
 import math
 import shutil
 import tempfile
@@ -806,7 +807,28 @@ class SurfaceCanvas(QWidget):
         files = [u.toLocalFile() for u in mime.urls() if u.isLocalFile() and sampler.is_audio_file(u.toLocalFile())]
         return sorted(files, key=lambda path: Path(path).name.casefold())
 
-    def drop_sounds(self, paths: list[str], target: tuple[str, int, int]) -> list[model.SurfaceControl]:
+    @staticmethod
+    def sample_sounds_of(mime: QMimeData) -> dict[str, sampler.PadSound]:
+        """How the sample library says each dragged sample plays (mode, volume, trim), by file."""
+        if not mime.hasFormat(sampler.SAMPLE_MIME):
+            return {}
+        try:
+            items = json.loads(bytes(mime.data(sampler.SAMPLE_MIME)).decode())
+        except (ValueError, UnicodeDecodeError):
+            return {}
+        sounds = (sampler.PadSound.from_dict(item) for item in items) if isinstance(items, list) else ()
+        return {sound.path: sound for sound in sounds if sound is not None}
+
+    def _sound_for(self, path: str, previous: sampler.PadSound | None, control: model.SurfaceControl, given: sampler.PadSound | None) -> sampler.PadSound:
+        """What a pad plays once `path` is dropped on it. A sample from the library brings its own mode, volume
+        and trim; a plain file keeps the pad's mode and volume (its press mode when a pressed colour was set first)."""
+        outputs = previous.outputs if previous else None
+        if given is not None:
+            return dataclasses.replace(given, outputs=outputs)
+        mode = previous.mode if previous else control.press_mode if control.pressed_colour else sampler.ONE_SHOT
+        return sampler.PadSound(path, mode, previous.volume if previous else sampler.DEFAULT_VOLUME, outputs)
+
+    def drop_sounds(self, paths: list[str], target: tuple[str, int, int], given: dict[str, sampler.PadSound] | None = None) -> list[model.SurfaceControl]:
         """Several sound files: one per pad, from `target` along the matrix's rows (free cells get a new
         pad, knobs and faders are skipped). The pads that got one; files past the matrix's end are left."""
         panel_id, column, row = target
@@ -825,12 +847,8 @@ class SurfaceCanvas(QWidget):
                 control = self.surface.add("pad", cell_column, cell_row, translate=translator("Surface"), panel=panel_id)
             elif not control.lit or control in filled:
                 continue  # a knob, or the other cells of a bigger pad
-            previous = control.sound
-            mode = previous.mode if previous else control.press_mode if control.pressed_colour else sampler.ONE_SHOT
-            control.sound = sampler.PadSound(
-                path, mode, previous.volume if previous else sampler.DEFAULT_VOLUME, previous.outputs if previous else None
-            )
-            control.press_mode = mode
+            control.sound = self._sound_for(path, control.sound, control, (given or {}).get(path))
+            control.press_mode = control.sound.mode
             filled.append(control)
             path = next(files, None)
         if filled:
@@ -872,11 +890,12 @@ class SurfaceCanvas(QWidget):
         mime = event.mimeData()
         if cell is None:
             return
+        given = self.sample_sounds_of(mime)
         if len(files := self.audio_files_of(mime)) > 1:
-            if self.drop_sounds(files, cell):
+            if self.drop_sounds(files, cell, given):
                 event.acceptProposedAction()
         elif (file := self.audio_file_of(mime)) is not None:
-            if self.drop_sound(file, cell) is not None:
+            if self.drop_sound(file, cell, given.get(file)) is not None:
                 event.acceptProposedAction()
         elif mime.hasFormat(KIND_MIME):
             if self.add(bytes(mime.data(KIND_MIME)).decode(), cell) is not None:
@@ -888,7 +907,9 @@ class SurfaceCanvas(QWidget):
             event.acceptProposedAction()
         self.update()
 
-    def drop_sound(self, path: str, target: tuple[str, int, int]) -> model.SurfaceControl | None:
+    def drop_sound(
+        self, path: str, target: tuple[str, int, int], given: sampler.PadSound | None = None
+    ) -> model.SurfaceControl | None:
         """A sound file dropped on a cell: a pad or button there plays it from now on; on a free cell
         a new pad is made for it."""
         panel_id, column, row = target
@@ -897,13 +918,10 @@ class SurfaceCanvas(QWidget):
             control = self.add("pad", target)
         if control is None or not control.lit:
             return None
-        previous = control.sound
-        # its press mode when a pressed colour was set up first (one mode for both), else once
-        mode = previous.mode if previous else control.press_mode if control.pressed_colour else sampler.ONE_SHOT
-        control.sound = sampler.PadSound(
-            path, mode, previous.volume if previous else sampler.DEFAULT_VOLUME, previous.outputs if previous else None
-        )
-        control.press_mode = mode
+        # a plain file takes the pad's press mode when a pressed colour was set up first (one mode for both), else
+        # once; a sample from the library brings its own mode, volume and trim
+        control.sound = self._sound_for(path, control.sound, control, given)
+        control.press_mode = control.sound.mode
         self.changed.emit()
         self.select(control)
         return control

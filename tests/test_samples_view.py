@@ -1,8 +1,10 @@
 """The Samples page of the Music tab."""
 
+import json
 import wave
 from pathlib import Path
 
+import pytest
 from PySide6.QtCore import QMimeData
 from PySide6.QtWidgets import QApplication
 
@@ -164,7 +166,8 @@ def test_a_dragged_sample_carries_its_file_and_its_id(tmp_path):
 
     assert isinstance(mime, QMimeData)
     assert [url.toLocalFile().endswith("Kick 01.wav") for url in mime.urls()] == [True]
-    assert bytes(mime.data(MIME_SAMPLE)).decode() == str(view._selected.id if view._selected else view.selected_ids()[0])
+    carried = json.loads(bytes(mime.data(MIME_SAMPLE)).decode())
+    assert [item["path"].endswith("Kick 01.wav") for item in carried] == [True]
     assert view.table.dragEnabled()
     view.deleteLater()
 
@@ -198,3 +201,57 @@ def test_the_music_tab_holds_tracks_and_samples_pages():
     top = tabs.top
     assert "Music" in [top.tabText(i) for i in range(top.count())]
     window.close()
+
+
+def test_a_drag_carries_how_each_sample_plays_trim_included(tmp_path):
+    view, _ = _view(tmp_path)
+    view.search.setText("loop")
+    view.table.selectRow(0)
+    view.mode_box.setCurrentIndex(view.mode_box.findData(sampler.HOLD))
+    view.mode_box.activated.emit(view.mode_box.currentIndex())
+    view.start_spin.setValue(0.5)
+    view.start_spin.editingFinished.emit()
+    view.loop_box.setCurrentIndex(view.loop_box.findData(2))
+    view.loop_box.activated.emit(view.loop_box.currentIndex())
+    view.table.selectAll()
+
+    mime = view.table.mimeData(view.table.selectedItems())
+
+    (item,) = json.loads(bytes(mime.data(MIME_SAMPLE)).decode())
+    assert item["mode"] == sampler.HOLD and item["start"] == 0.5
+    assert item["end"] == 0.5 + 2 * 60 / 140  # two beats at the 140 bpm of its name
+    view.deleteLater()
+
+
+def test_dragging_the_handles_sets_the_trim_and_clears_a_loop_length(tmp_path):
+    view, db = _view(tmp_path)
+    view.search.setText("loop")
+    view.table.selectRow(0)
+    sample = view._selected
+    view.loop_box.setCurrentIndex(view.loop_box.findData(4))
+    view.loop_box.activated.emit(view.loop_box.currentIndex())
+    assert sl.SampleStore(db).get(sample.id).loop_beats == 4
+    assert view.trim_bar._duration == pytest.approx(2.0, abs=0.05) and view.trim_bar.isEnabled()
+
+    view.trim_bar.trimChanged.emit(0.4, 1.2)
+
+    saved = sl.SampleStore(db).get(sample.id)
+    assert (saved.start, saved.end, saved.loop_beats) == (0.4, 1.2, None)
+    assert view.loop_box.currentData() is None
+    assert saved.pad_sound().start == 0.4 and saved.pad_sound().end == 1.2
+
+    view.end_spin.setValue(0)
+    view.end_spin.editingFinished.emit()
+    assert sl.SampleStore(db).get(sample.id).end is None  # back to the end of the file
+    view.deleteLater()
+
+
+def test_the_loop_length_needs_a_tempo(tmp_path):
+    view, _ = _view(tmp_path)
+    view.search.setText("kick")
+    view.table.selectRow(0)
+    assert not view.loop_box.isEnabled()
+    view.search.setText("loop")
+    view.table.selectRow(0)
+    assert view.loop_box.isEnabled()
+    view.deleteLater()
