@@ -37,6 +37,8 @@ DDJ-FLX4     platter 0x22 / 0x23 / 0x29(+SHIFT);            MIDI Message
              wheel-side 0x21                                List E1, Fig 1-4
 DDJ-800      platter 0x22 / 0x23 / 0x29(+SEARCH) /          MIDI Message
              0x1F(+SHIFT); wheel-side 0x21 / 0x26(+SHIFT)   List E3, Fig D3
+CMD Studio4a 0x1A ch 1/3 (left) / 0x3A ch 2/4 (right)         Traktor export
+CMD Micro    0x11 (left) / 0x21 (right), both ch 1          + Mixxx mapping
 ===========  ===========================================  ==================
 
 **Hercules DJControl Inpulse 500** (issue #347) is the exception, read from
@@ -148,6 +150,31 @@ _INPULSE_500_JOG_KEYS: dict[str, CellKey] = {
 }
 
 
+# issue #442, Behringer CMD Studio 4a: no MIDI list from Behringer. The
+# maintainer's own Traktor export (data/traktor/cmd-studio-4a.tsi.zip,
+# device S4A_MAPPING) binds Ch01/Ch03 CC 26 and Ch02/Ch04 CC 58 as
+# Encoder / Relative, and Mixxx's maintained mapping (Behringer
+# CMDStudio4a.midi.xml + its script, value - 64) names them the deck A/C and
+# B/D "wheel turn": 0x40-centred. Each side has its own CC, so the rule is
+# keyed by (channel, CC). Its Pitch Bend messages are the pitch faders.
+_CMD_STUDIO_4A = "Behringer CMD Studio 4a"
+_CMD_STUDIO_4A_JOG_KEYS: dict[tuple[str, str], CellKey] = {
+    **{(channel, "26"): (_CMD_STUDIO_4A, "DISPLAY", "Jog wheel") for channel in ("1", "3")},
+    **{(channel, "58"): (_CMD_STUDIO_4A, "DISPLAY", "Jog wheel (R)") for channel in ("2", "4")},
+}
+
+
+# Behringer CMD Micro: the same two sources (Traktor export device "CMD
+# MICRO Mixer": Ch01 CC 17 / CC 33, Encoder / Relative, decks 1 / 2; Mixxx's
+# Behringer CMD Micro.midi.xml + script: wheelTick, value - 64). Both jogs
+# send on channel 1, told apart by their CC.
+_CMD_MICRO = "Behringer CMD Micro"
+_CMD_MICRO_JOG_KEYS: dict[tuple[str, str], CellKey] = {
+    ("1", "17"): (_CMD_MICRO, "DISPLAY", "Jog wheel"),
+    ("1", "33"): (_CMD_MICRO, "DISPLAY", "Jog wheel (R)"),
+}
+
+
 def jog_turn_messages(controller: str) -> list[tuple[int, int, int]]:
     """(deck, channel, CC) of the jog-turn message of decks 1 and 2, from the tables above (the wheel-side
     CC 0x21 when the controller has it, else its lowest documented one); [] for a controller without one."""
@@ -165,6 +192,10 @@ def jog_turn_messages(controller: str) -> list[tuple[int, int, int]]:
         return [(1, 1, pick(_DDJ_FLX4_JOG_DATA1)), (2, 2, pick(_DDJ_FLX4_JOG_DATA1))]
     if controller == _INPULSE_500:
         return [(1, 2, pick(_INPULSE_500_JOG_DATA1)), (2, 3, pick(_INPULSE_500_JOG_DATA1))]
+    if controller == _CMD_STUDIO_4A:
+        return [(1, 1, 26), (2, 2, 58)]
+    if controller == _CMD_MICRO:
+        return [(1, 1, 17), (2, 1, 33)]
     return []
 
 
@@ -224,6 +255,10 @@ def jog_cell_keys_for_event(
             keys.append(key)
     if data1 in _DDJ_FLX4_JOG_DATA1 and channel in _DDJ_FLX4_JOG_KEYS:
         keys.append(_DDJ_FLX4_JOG_KEYS[channel])
+    for rules in (_CMD_STUDIO_4A_JOG_KEYS, _CMD_MICRO_JOG_KEYS):
+        key = rules.get((channel, data1 or ""))
+        if key is not None:
+            keys.append(key)
     return keys
 
 

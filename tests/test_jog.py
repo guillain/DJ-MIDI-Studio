@@ -1,6 +1,7 @@
 """gui/jog.py -- live jog-wheel turn resolution (Qt-free)."""
 
 from djmidi.gui import jog
+from djmidi.gui.geometry import CONTROL_GEOMETRY
 
 
 def test_decode_jog_delta_is_signed_around_0x40():
@@ -103,7 +104,7 @@ def test_ddj_rev1_platter_and_wheel_side_resolve_on_every_deck_channel():
 def test_shared_jog_cc_returns_every_controllers_marker():
     # data1 0x21 ("33") is a jog CC for XDJ-XZ (wheel-side), DDJ-1000
     # (platter), DDJ-FLX10 and DDJ-REV1 (wheel-side), all on the deck
-    # channel -- each view spins only its own.
+    # channel, and the CMD Micro's right jog -- each view spins only its own.
     keys = set(jog.jog_cell_keys_for_event("1", "Control Change", "33"))
     assert keys == {
         ("XDJ-XZ", "DISPLAY", "Jog wheel"),
@@ -113,6 +114,7 @@ def test_shared_jog_cc_returns_every_controllers_marker():
         ("DDJ-FLX4", "DISPLAY", "Jog wheel"),
         ("DDJ-800", "DISPLAY", "Jog wheel"),
         ("DDJ-REV5", "DISPLAY", "Jog wheel"),
+        ("Behringer CMD Micro", "DISPLAY", "Jog wheel (R)"),  # its right jog, channel 1 CC 33
     }
 
 
@@ -168,3 +170,32 @@ def test_decode_jog_delta_for_key_uses_each_controllers_encoding():
     assert jog.decode_jog_delta_for_key(inpulse, 0x02) == 2
     assert jog.decode_jog_delta_for_key(xdj, 0x7F) == 63
     assert jog.decode_jog_delta_for_key(xdj, 0x42) == 2
+
+
+def test_cmd_studio_4a_jogs_turn_from_the_maintainers_traktor_export_and_mixxx():
+    """Issue #442: CC 26 on channels 1/3 is the left jog, CC 58 on 2/4 the right
+    one (Traktor export: Encoder / Relative; Mixxx: value - 64)."""
+    left = ("Behringer CMD Studio 4a", "DISPLAY", "Jog wheel")
+    right = ("Behringer CMD Studio 4a", "DISPLAY", "Jog wheel (R)")
+    for channel in ("1", "3"):
+        assert left in jog.jog_cell_keys_for_event(channel, "Control Change", "26")
+        assert right not in jog.jog_cell_keys_for_event(channel, "Control Change", "26")
+    for channel in ("2", "4"):
+        assert right in jog.jog_cell_keys_for_event(channel, "Control Change", "58")
+    assert left not in jog.jog_cell_keys_for_event("1", "Note On", "26")  # the touch, not a turn
+    assert jog.jog_turn_messages("Behringer CMD Studio 4a") == [(1, 1, 26), (2, 2, 58)]
+    assert jog.decode_jog_delta_for_key(left, 65) == 1
+    assert jog.decode_jog_delta_for_key(right, 63) == -1
+    geometry = CONTROL_GEOMETRY["Behringer CMD Studio 4a"]
+    assert geometry["Jog wheel"].shape == geometry["Jog wheel (R)"].shape == "circle"
+
+
+def test_cmd_micro_jogs_are_cc_17_and_33_on_channel_1():
+    """Traktor export ("CMD MICRO Mixer": Encoder / Relative, decks 1 / 2) and Mixxx agree."""
+    left = ("Behringer CMD Micro", "DISPLAY", "Jog wheel")
+    right = ("Behringer CMD Micro", "DISPLAY", "Jog wheel (R)")
+    assert left in jog.jog_cell_keys_for_event("1", "Control Change", "17")
+    assert right in jog.jog_cell_keys_for_event("1", "Control Change", "33")
+    assert left not in jog.jog_cell_keys_for_event("2", "Control Change", "17")
+    assert jog.jog_turn_messages("Behringer CMD Micro") == [(1, 1, 17), (2, 1, 33)]
+    assert {"Jog wheel", "Jog wheel (R)"} <= set(CONTROL_GEOMETRY["Behringer CMD Micro"])

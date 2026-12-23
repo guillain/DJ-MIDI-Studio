@@ -20,8 +20,10 @@ HOT CUE DEL sits before pad 1 rather than after pad 4, as printed.
 
 Knobs (BROWSE, FX, EQ, MAIN), faders, the crossfader and the jog wheels are
 continuous controls: the knobs, faders and crossfader are in
-djmidi.continuous_controls (from the same Traktor export), the jogs and pitch
-faders are left out. None of the knobs
+djmidi.continuous_controls (from the same Traktor export), the jogs turn on
+screen through gui/jog.py (CC 26 / 58, Traktor's Encoder / Relative, Mixxx's
+"wheel turn"), and the pitch faders (Pitch Bend, Mixxx's "Pitch Slider") are
+left out. None of the knobs
 has a push switch.
 """
 

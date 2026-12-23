@@ -106,14 +106,16 @@ controller without one, from real captures:
   PHONES MIX / VOLUME). Like its buttons, a side only changes channel with its
   deck layer: left channel 1 (deck A) / 3 (deck C), right 2 (B) / 4 (D). The
   four FX knobs of a side send the CC numbers of the FX buttons under them.
-  Left out: the pitch faders (Pitch Bend, not a CC) and the jogs.
+  Left out: the pitch faders (Pitch Bend, not a CC; Mixxx's "Pitch Slider"). The
+  jogs (CC 26 / 58) turn on screen through gui/jog.py.
 - Behringer CMD Micro: no MIDI list from Behringer; the maintainer's own
   Traktor export (data/traktor/cmd-studio-4a.tsi.zip, device "CMD MICRO
   Mixer") binds each of these as a knob/fader or a relative encoder, Mixxx's
   mapping agrees on every number, and the names are those of Behringer's
   Traktor map (controllers/hardware/behringer/CMD-micro/) and the panel. All
   on channel 1: PITCH FADER 16/32, TRACK VOLUME 18/34, MAIN LEVEL 48, CUE
-  LEVEL 49, BROWSE 50 (relative), CROSSFADER 64. Left out: the jogs (17/33).
+  LEVEL 49, BROWSE 50 (relative), CROSSFADER 64. The jogs (17/33) turn on screen
+  through gui/jog.py.
 
 Rows the document leaves ambiguous (the deck CC 28 printed between LOAD and
 NEEDLE POSITION) are not named.
