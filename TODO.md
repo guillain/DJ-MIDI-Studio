@@ -139,6 +139,13 @@ Implemented contract, runtime, test, and documentation work:
 
 ### Recent evolution chapters
 
+- [x] **My sets, the catalogue of recorded sets** (`feat/set-catalogue`) — first step of the dataset management the
+  maintainer asked for (record, catalogue, analyse, recommend; 2026-12-22). Qt-free `set_catalogue.py` lists the
+  `Logs/live-*.jsonl` recordings from their small manifests only (date from the name, length, tracks, events, gear
+  without the IAC buses, scene, whether Serato's output was recorded), keeps the DJ's title / tags / note / "this is a
+  set" in `Datasets/catalogue.json` (recordings never touched; under 10 min = a test, hidden by default), searches
+  accent-insensitively. `gui/set_catalogue_dialog.py` (Tests → My Sets…) opens the analysis through
+  `LiveMonitorView.analyse_set`. Next: analyse across sets, then recommendations.
 - [x] **Output monitor with the recording** (`feat/record-software-output`) — the 2026-12-20 live recorded no outgoing
   message (`software_output_monitor: false`: the virtual port was a manual Live Monitor checkbox). Recording now opens it
   (`PluginPreferences.record_software_output`, default on; a failure never blocks the recording). Serato still needs the

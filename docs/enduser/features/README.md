@@ -61,6 +61,7 @@
 | [controller-setup.md](controller-setup.md) | Learning, importing Serato/Traktor mappings, labelling, MIDI output, apply/export/share |
 | [controller-sync.md](controller-sync.md) | Recording sync sets, syncing, port matching |
 | [live-monitor.md](live-monitor.md) | Event log, live feedback, Serato LED feedback |
+| [set-catalogue.md](set-catalogue.md) | My sets: every recorded live set, titles, tags, notes, analysis |
 | [music-library.md](music-library.md) | Scan, tags, bulk tag writes, categories, playlists, import/export |
 | [controller-emulator.md](controller-emulator.md) | Click-to-resolve, modes and SHIFT, Live send |
 | [mapping-editor.md](mapping-editor.md) | Dashboard, the three views, editing, validation, saving |

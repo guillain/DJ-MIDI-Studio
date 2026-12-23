@@ -167,6 +167,7 @@ from djmidi.gui.remote_mix_dialog import RemoteMixDialog
 from djmidi.gui.report_problem_dialog import ReportProblemDialog
 from djmidi.gui.scroll_utils import AutoSizeScrollArea
 from djmidi.gui.serato_learn_dialog import SeratoLearnDialog
+from djmidi.gui.set_catalogue_dialog import SetCatalogueDialog
 from djmidi.gui.snapshots_dialog import SnapshotsDialog
 from djmidi.gui.splitter_utils import scrollable_columns
 from djmidi.gui.stage_window import StageWindow
@@ -1506,6 +1507,9 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             ("_tests_power_on_action", self.tr("Machines &Power-On..."),
              self.tr("Turn your machines on one at a time and record what each one sends as it starts, then mix."),
              lambda: self.open_power_on()),
+            ("_tests_my_sets_action", self.tr("My &Sets..."),
+             self.tr("Every set you recorded: find one, give it a title and tags, open its analysis."),
+             lambda: self.open_set_catalogue()),
             ("_tests_analyse_action", self.tr("&Analyse a Set..."),
              self.tr("Which controls a recorded set used, how often and in which order."),
              lambda: self.open_test_tool(TOOL_ANALYSE_SET)),
@@ -1573,6 +1577,26 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         dialog.finished.connect(lambda _result=0: setattr(self, "_serato_learn_dialog", None))
         self._serato_learn_dialog = dialog
+        dialog.show()
+        return dialog
+
+    def open_set_catalogue(self) -> SetCatalogueDialog:
+        """Tests → My Sets…: the catalogue of the recorded live sets, one non-modal window."""
+        dialog = getattr(self, "_set_catalogue_dialog", None)
+        if dialog is not None:
+            dialog.reload()
+            dialog.raise_()
+            dialog.activateWindow()
+            return dialog
+        dialog = SetCatalogueDialog(
+            user_paths.subfolder(user_paths.LOGS),
+            user_paths.subfolder(user_paths.DATASETS),
+            analyse=self.live_monitor_view.analyse_set,
+            parent=self,
+        )
+        dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        dialog.finished.connect(lambda _result=0: setattr(self, "_set_catalogue_dialog", None))
+        self._set_catalogue_dialog = dialog
         dialog.show()
         return dialog
 
