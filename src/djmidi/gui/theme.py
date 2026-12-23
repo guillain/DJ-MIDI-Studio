@@ -167,6 +167,16 @@ QPushButton[chip="true"]:checked {
     border: 2px solid $accent;
     font-weight: 700;
 }
+/* The one next step of a card (golden rule: one clear primary action). */
+QPushButton[primary="true"] {
+    background: $accent;
+    border-color: $accent_soft;
+    color: #ffffff;
+    font-weight: 600;
+}
+QPushButton[primary="true"]:hover {
+    background: $accent_soft;
+}
 QLabel#nowCover {
     background: $field_bg;
     border-radius: 6px;

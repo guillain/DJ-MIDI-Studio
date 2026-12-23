@@ -4524,6 +4524,10 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>{count} modèle(s) de contrôleur pris en charge</translation>
     </message>
     <message>
+        <source>Nothing plugged in: here are the controllers the app knows. Plug yours in and its card comes first.</source>
+        <translation>Rien de branché : voici les contrôleurs que l’app connaît. Branchez le vôtre et sa carte passe en premier.</translation>
+    </message>
+    <message>
         <source>Back to simple mode</source>
         <translation>Revenir au mode simple</translation>
     </message>
@@ -7048,6 +7052,10 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     <message>
         <source>Almost ready: {count} thing(s) to finish</source>
         <translation>Presque prêt : {count} point(s) à finir</translation>
+    </message>
+    <message>
+        <source>Plug in your controller to start</source>
+        <translation>Branchez votre contrôleur pour commencer</translation>
     </message>
     <message>
         <source>All set: everything plugged in is ready</source>
