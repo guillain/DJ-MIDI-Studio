@@ -34,6 +34,7 @@ To add a new controller (e.g. a Behringer CMD LC-1 or a generic "miniPad"):
 
 from __future__ import annotations
 
+import dataclasses
 import importlib
 import importlib.metadata
 import logging
@@ -172,6 +173,18 @@ def hits_heard_on(port: str, hits: list[ControlInfo]) -> list[ControlInfo]:
     return [hit for hit in hits if hit.controller in controllers]
 
 
+def on_channel_heard(channel: str | None, hits: list[ControlInfo]) -> list[ControlInfo]:
+    """The hits as heard on `channel`: an entry listed on several channels (the XDJ-XZ's deck buttons on
+    1-4) keeps only that one, so the deck it came from (left 1/3, right 2/4) is known. An entry not listed on
+    it (an alternate unit channel) is left as it is."""
+    if not channel:
+        return hits
+    return [
+        dataclasses.replace(hit, channels=(channel,)) if channel in hit.channels and len(hit.channels) > 1 else hit
+        for hit in hits
+    ]
+
+
 __all__ = [
     "CONTROLLER_NAMES",
     "DISCOVERY_DIAGNOSTICS",
@@ -190,6 +203,7 @@ __all__ = [
     "hits_heard_on",
     "lookup",
     "make_sequential_pad_lookup",
+    "on_channel_heard",
     "register",
     "set_enabled_plugin_ids",
     "static_entries",

@@ -2093,7 +2093,18 @@ def _reverse_index(controller: str) -> dict[str, str]:
 _SHIFT_PRESS_SUFFIX = " (+SHIFT press)"
 
 
-def resolve_geometry_label(controller: str, hit_name: str) -> str | None:
+def resolve_geometry_label(controller: str, hit_name: str, right: bool = False) -> str | None:
+    """`resolve_label` on the side the hit came from: with `right` (a deck 2/4 hit, per
+    `layout.is_definitively_right_side`), the label's " (R)" copy when the photo has one."""
+    label = resolve_label(controller, hit_name)
+    if right and label is not None and not label.endswith(" (R)"):
+        right_label = f"{label} (R)"
+        if right_label in CONTROL_GEOMETRY.get(controller, {}):
+            return right_label
+    return label
+
+
+def resolve_label(controller: str, hit_name: str) -> str | None:
     """Maps a live ``catalog.lookup()`` hit's raw ``ControlInfo.name`` (e.g.
     ``"PLAY/PAUSE"``, ``"Deck 1 Pad 3 (PAD MODE 2)"``, ``"PAD MODE 5"``) to
     the ``CONTROL_GEOMETRY`` label it should flash, or ``None`` if that
