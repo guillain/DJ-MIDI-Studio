@@ -12,6 +12,7 @@
 - [How a sample is sorted](#how-a-sample-is-sorted)
 - [Find a sample](#find-a-sample)
 - [Set how a sample plays](#set-how-a-sample-plays)
+- [Play only part of a sample](#play-only-part-of-a-sample)
 - [Listen](#listen)
 - [Use a sample on a pad](#use-a-sample-on-a-pad)
 - [Safety: what is never touched](#safety-what-is-never-touched)
@@ -72,6 +73,17 @@ They are kept by this app only.
 
 These are the settings a pad takes when you drop the sample on it.
 
+## Play only part of a sample
+
+Under the settings, the waveform shows the sample with two handles. Drag them to keep only the part you want,
+for a punch on a short beat or a clean slice of a long sound; or type `Starts at` and `Ends at` in seconds
+(`End of file` means to its end). The file is never cut: only what the pad plays changes.
+
+`Loop length` cuts a loop to 1, 2, 4, 8 or 16 beats at its tempo, so it repeats without a gap or a stutter. It needs a
+BPM (read from the name or typed in `BPM`), and it is guessed when the loop lasts a clean number of beats. Choosing a
+length replaces a typed end, and dragging a handle replaces a length: one or the other decides where it stops. A
+loop pad loops over this part only.
+
 ## Listen
 
 `Play` plays the selected sample on the output you chose for the pads (Preferences › Sound),
@@ -79,9 +91,10 @@ the way a pad would play it; `Stop` stops it. Double-click a row to play it too.
 
 ## Use a sample on a pad
 
-Drag a row from the table onto a pad in the [Designer](surface-designer.md). Several rows
-dropped on a matrix go one per pad. The pad then plays the file as in
-[pad sounds](surface-designer.md).
+Drag a row from the table onto a pad in the [Designer](surface-designer.md). The pad takes the sample as
+you set it up here: **Plays as**, **Volume** and the part that plays. Several rows dropped on a matrix go one
+per pad, each with its own settings. Settings changed later in the library do not move pads already set: drop the
+sample again to renew them.
 
 ## Safety: what is never touched
 
