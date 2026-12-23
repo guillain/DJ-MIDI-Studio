@@ -1252,6 +1252,23 @@ class MusicLibraryView(QWidget):
         self._alias_row.setLayout(alias_row)
         self._alias_row.hide()
         box.addWidget(self._alias_row)
+        # Categories the app suggests (shown "? …" in the table): it offers them here, at the top,
+        # instead of waiting for the DJ to find the button in the Track panel (golden rule audit).
+        suggestions_row = QHBoxLayout()
+        suggestions_row.setContentsMargins(0, 0, 0, 0)
+        self.suggestions_label = QLabel()
+        self.suggestions_label.setWordWrap(True)
+        suggestions_row.addWidget(self.suggestions_label, 1)
+        self.review_suggestions_button = QPushButton(self.tr("Review suggestions…"))
+        self.review_suggestions_button.setToolTip(
+            self.tr("Lists each genre and the category the app suggests for it, then confirms them all on your OK.")
+        )
+        self.review_suggestions_button.clicked.connect(self._on_confirm_all_suggestions_clicked)
+        suggestions_row.addWidget(self.review_suggestions_button)
+        self._suggestions_row = QWidget()
+        self._suggestions_row.setLayout(suggestions_row)
+        self._suggestions_row.hide()
+        box.addWidget(self._suggestions_row)
         self._alias_check_signature: object = None
         self._folders_body = QWidget()
         body = QVBoxLayout(self._folders_body)
@@ -3025,6 +3042,11 @@ class MusicLibraryView(QWidget):
         if not hasattr(self, "accept_all_suggestions_button"):
             return
         count = len(self.pending_suggestions())
+        if hasattr(self, "_suggestions_row"):
+            self.suggestions_label.setText(
+                self.tr("The app suggests a category for {count} genre(s) (shown “?” in the table).").format(count=count)
+            )
+            self._suggestions_row.setVisible(count > 0)
         self.accept_all_suggestions_button.setEnabled(count > 0)
         self.accept_all_suggestions_button.setText(
             self.tr("Confirm all suggestions ({count})").format(count=count)
@@ -3052,18 +3074,14 @@ class MusicLibraryView(QWidget):
         pairs = self.pending_suggestions()
         if not pairs:
             return
-        lines = [f"“{genre}” → {category_label(category)}" for genre, category in sorted(pairs.items())]
-        shown = "\n".join(lines[:20]) + (
-            "\n" + self.tr("… and {count} more").format(count=len(lines) - 20) if len(lines) > 20 else ""
-        )
-        answer = QMessageBox.question(
+        if confirm_list(
             self,
             self.tr("Confirm all suggestions"),
-            self.tr("Each genre below becomes an alias of its suggested category, for every track with that genre:")
-            + "\n\n"
-            + shown,
-        )
-        if answer == QMessageBox.StandardButton.Yes:
+            self.tr("Each genre below becomes an alias of its suggested category, for every track with that genre:"),
+            [self.tr("Genre"), self.tr("Suggested category")],
+            [(genre, category_label(category)) for genre, category in sorted(pairs.items())],
+            accept_text=self.tr("Confirm all"),
+        ):
             self.confirm_all_suggestions()
 
     def visible_rows(self) -> list[workspace.LibraryRow]:

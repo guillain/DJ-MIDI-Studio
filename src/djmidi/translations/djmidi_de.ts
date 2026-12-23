@@ -9352,10 +9352,6 @@ Ausgewählte Zeilen in der Controller-Einrichtung: {selected}</translation>
 <context>
     <name>MusicLibraryView</name>
     <message>
-        <source>… and {count} more</source>
-        <translation>… und {count} weitere</translation>
-    </message>
-    <message>
         <source>Title</source>
         <translation>Titel</translation>
     </message>
@@ -9498,6 +9494,14 @@ Ausgewählte Zeilen in der Controller-Einrichtung: {selected}</translation>
     <message>
         <source>Lists the aliases that file tracks against their genre tags, to remove the wrong ones.</source>
         <translation>Listet die Aliase, die Tracks gegen ihre Genre-Tags einordnen, um die falschen zu entfernen.</translation>
+    </message>
+    <message>
+        <source>Review suggestions…</source>
+        <translation>Vorschläge ansehen…</translation>
+    </message>
+    <message>
+        <source>Lists each genre and the category the app suggests for it, then confirms them all on your OK.</source>
+        <translation>Listet jedes Genre und die Kategorie, die die App dafür vorschlägt, und bestätigt nach Ihrem OK alle.</translation>
     </message>
     <message>
         <source>Folders this app indexes. Scanning never modifies your files.</source>
@@ -10356,6 +10360,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>{shown} / {total} Tracks</translation>
     </message>
     <message>
+        <source>The app suggests a category for {count} genre(s) (shown “?” in the table).</source>
+        <translation>Die App schlägt für {count} Genre(s) eine Kategorie vor (mit „?“ in der Tabelle).</translation>
+    </message>
+    <message>
         <source>Confirm all suggestions ({count})</source>
         <translation>Alle Vorschläge bestätigen ({count})</translation>
     </message>
@@ -10366,6 +10374,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Each genre below becomes an alias of its suggested category, for every track with that genre:</source>
         <translation>Jedes Genre unten wird zu einem Alias seiner vorgeschlagenen Kategorie, für jeden Track mit diesem Genre:</translation>
+    </message>
+    <message>
+        <source>Suggested category</source>
+        <translation>Vorgeschlagene Kategorie</translation>
+    </message>
+    <message>
+        <source>Confirm all</source>
+        <translation>Alle bestätigen</translation>
     </message>
     <message>
         <source>Select a track in the table.</source>
