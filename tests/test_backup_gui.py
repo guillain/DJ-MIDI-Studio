@@ -16,8 +16,8 @@ def test_back_up_and_restore_from_the_file_menu(tmp_path, monkeypatch):
     window = MainWindow()
     try:
         labels = [action.text() for action in window.menuBar().actions()[0].menu().actions()]
-        assert "&Back Up Workspace..." in labels
-        assert "Restore &Workspace..." in labels
+        assert "&Back Up Workspace…" in labels
+        assert "Restore &Workspace…" in labels
 
         window._save_preferences()
         profile = user_paths.controllers_dir() / "mine.json"

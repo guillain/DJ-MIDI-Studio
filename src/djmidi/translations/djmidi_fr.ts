@@ -6518,8 +6518,8 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>&amp;Fichier</translation>
     </message>
     <message>
-        <source>&amp;Open Mapping...</source>
-        <translation>&amp;Ouvrir un mapping...</translation>
+        <source>&amp;Open Mapping…</source>
+        <translation>&amp;Ouvrir un mapping…</translation>
     </message>
     <message>
         <source>Open &amp;Recent Mapping</source>
@@ -6530,20 +6530,20 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>&amp;Enregistrer le mapping</translation>
     </message>
     <message>
-        <source>Save Mapping &amp;As...</source>
-        <translation>Enregistrer le mapping &amp;sous...</translation>
+        <source>Save Mapping &amp;As…</source>
+        <translation>Enregistrer le mapping &amp;sous…</translation>
     </message>
     <message>
-        <source>Restore &amp;Previous Version...</source>
-        <translation>Restaurer la version &amp;précédente...</translation>
+        <source>Restore &amp;Previous Version…</source>
+        <translation>Restaurer la version &amp;précédente…</translation>
     </message>
     <message>
         <source>Replace the mapping with the version saved before its last save.</source>
         <translation>Remplace le mapping par la version enregistrée avant sa dernière sauvegarde.</translation>
     </message>
     <message>
-        <source>Co&amp;mpare Mapping With...</source>
-        <translation>Co&amp;mparer le mapping avec...</translation>
+        <source>Co&amp;mpare Mapping With…</source>
+        <translation>Co&amp;mparer le mapping avec…</translation>
     </message>
     <message>
         <source>List what another mapping file does differently from the one open.</source>
@@ -6558,16 +6558,16 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Liste ce qui a changé depuis la version enregistrée avant la dernière sauvegarde.</translation>
     </message>
     <message>
-        <source>Save S&amp;napshot...</source>
-        <translation>Enregistrer un &amp;instantané...</translation>
+        <source>Save S&amp;napshot…</source>
+        <translation>Enregistrer un &amp;instantané…</translation>
     </message>
     <message>
         <source>Keep the mapping as it is now under a name, to compare or restore later.</source>
         <translation>Garder le mapping tel qu&apos;il est sous un nom, pour le comparer ou le restaurer plus tard.</translation>
     </message>
     <message>
-        <source>Snapshots...</source>
-        <translation>Instantanés...</translation>
+        <source>Snapshots…</source>
+        <translation>Instantanés…</translation>
     </message>
     <message>
         <source>Compare, restore or delete this mapping&apos;s snapshots.</source>
@@ -6590,32 +6590,32 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Nouveau brouillon</translation>
     </message>
     <message>
-        <source>Open Draft...</source>
-        <translation>Ouvrir un brouillon...</translation>
+        <source>Open Draft…</source>
+        <translation>Ouvrir un brouillon…</translation>
     </message>
     <message>
-        <source>Save Draft...</source>
-        <translation>Enregistrer le brouillon...</translation>
+        <source>Save Draft…</source>
+        <translation>Enregistrer le brouillon…</translation>
     </message>
     <message>
-        <source>Learn Triggers from a Mapping...</source>
-        <translation>Apprendre les déclencheurs d&apos;un mapping...</translation>
+        <source>Learn Triggers from a Mapping…</source>
+        <translation>Apprendre les déclencheurs d&apos;un mapping…</translation>
     </message>
     <message>
         <source>Install Profile</source>
         <translation>Installer le profil</translation>
     </message>
     <message>
-        <source>Verify Profile with the Controller...</source>
-        <translation>Vérifier le profil avec le contrôleur...</translation>
+        <source>Verify Profile with the Controller…</source>
+        <translation>Vérifier le profil avec le contrôleur…</translation>
     </message>
     <message>
-        <source>Place Controls on a Picture...</source>
-        <translation>Placer les commandes sur une image...</translation>
+        <source>Place Controls on a Picture…</source>
+        <translation>Placer les commandes sur une image…</translation>
     </message>
     <message>
-        <source>Install from Library...</source>
-        <translation>Installer depuis la bibliothèque...</translation>
+        <source>Install from Library…</source>
+        <translation>Installer depuis la bibliothèque…</translation>
     </message>
     <message>
         <source>Show Installed Profiles</source>
@@ -6626,64 +6626,64 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>&amp;Importer</translation>
     </message>
     <message>
-        <source>Serato Crates into the Music Library...</source>
-        <translation>Crates Serato dans la bibliothèque musicale...</translation>
+        <source>Serato Crates into the Music Library…</source>
+        <translation>Crates Serato dans la bibliothèque musicale…</translation>
     </message>
     <message>
-        <source>Traktor Playlists into the Music Library...</source>
-        <translation>Playlists Traktor dans la bibliothèque musicale...</translation>
+        <source>Traktor Playlists into the Music Library…</source>
+        <translation>Playlists Traktor dans la bibliothèque musicale…</translation>
     </message>
     <message>
-        <source>Rekordbox USB Export into the Music Library...</source>
-        <translation>Export USB Rekordbox dans la bibliothèque musicale...</translation>
+        <source>Rekordbox USB Export into the Music Library…</source>
+        <translation>Export USB Rekordbox dans la bibliothèque musicale…</translation>
     </message>
     <message>
         <source>&amp;Export</source>
         <translation>E&amp;xporter</translation>
     </message>
     <message>
-        <source>Selected Playlist as a Serato Crate...</source>
-        <translation>Playlist sélectionnée en crate Serato...</translation>
+        <source>Selected Playlist as a Serato Crate…</source>
+        <translation>Playlist sélectionnée en crate Serato…</translation>
     </message>
     <message>
-        <source>Selected Playlist as a Traktor Playlist...</source>
-        <translation>Playlist sélectionnée en playlist Traktor...</translation>
+        <source>Selected Playlist as a Traktor Playlist…</source>
+        <translation>Playlist sélectionnée en playlist Traktor…</translation>
     </message>
     <message>
-        <source>Live Monitor Log...</source>
-        <translation>Journal du Live Monitor...</translation>
+        <source>Live Monitor Log…</source>
+        <translation>Journal du Live Monitor…</translation>
     </message>
     <message>
-        <source>Cheat Sheet (PDF)...</source>
-        <translation>Antisèche (PDF)...</translation>
+        <source>Cheat Sheet (PDF)…</source>
+        <translation>Antisèche (PDF)…</translation>
     </message>
     <message>
-        <source>Cheat Sheet (Web Page)...</source>
-        <translation>Antisèche (page web)...</translation>
+        <source>Cheat Sheet (Web Page)…</source>
+        <translation>Antisèche (page web)…</translation>
     </message>
     <message>
         <source>One offline web page to open on a phone or tablet: tap a control to see its functions</source>
         <translation>Une page web hors ligne à ouvrir sur un téléphone ou une tablette : touchez un contrôle pour voir ses fonctions</translation>
     </message>
     <message>
-        <source>Mixxx Mapping from Profile...</source>
-        <translation>Mapping Mixxx depuis un profil...</translation>
+        <source>Mixxx Mapping from Profile…</source>
+        <translation>Mapping Mixxx depuis un profil…</translation>
     </message>
     <message>
         <source>Write a Mixxx mapping for a controller profile, a function per button</source>
         <translation>Écrire un mapping Mixxx pour un profil de contrôleur, une fonction par bouton</translation>
     </message>
     <message>
-        <source>&amp;Back Up Workspace...</source>
-        <translation>&amp;Sauvegarder l&apos;espace de travail...</translation>
+        <source>&amp;Back Up Workspace…</source>
+        <translation>&amp;Sauvegarder l&apos;espace de travail…</translation>
     </message>
     <message>
         <source>Save your profiles, sync sets, drafts, preferences (and optionally the library index) in one zip.</source>
         <translation>Enregistre vos profils, jeux de synchronisation, brouillons, préférences (et, au choix, l&apos;index de la bibliothèque) dans un seul zip.</translation>
     </message>
     <message>
-        <source>Restore &amp;Workspace...</source>
-        <translation>Restaurer l&apos;espace de &amp;travail...</translation>
+        <source>Restore &amp;Workspace…</source>
+        <translation>Restaurer l&apos;espace de &amp;travail…</translation>
     </message>
     <message>
         <source>Restore a workspace backup, after confirming what it overwrites.</source>
@@ -6726,16 +6726,16 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>&amp;Outils</translation>
     </message>
     <message>
-        <source>Command Palette...</source>
-        <translation>Palette de commandes...</translation>
+        <source>Command Palette…</source>
+        <translation>Palette de commandes…</translation>
     </message>
     <message>
         <source>Search every action, tab, mapping function and library track</source>
         <translation>Rechercher parmi les actions, onglets, fonctions de mapping et morceaux de la bibliothèque</translation>
     </message>
     <message>
-        <source>Helpful Notes...</source>
-        <translation>Notes utiles...</translation>
+        <source>Helpful Notes…</source>
+        <translation>Notes utiles…</translation>
     </message>
     <message>
         <source>New Controller Emulator…</source>
@@ -6758,8 +6758,8 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Designer</translation>
     </message>
     <message>
-        <source>Live Dashboard...</source>
-        <translation>Tableau de bord Live...</translation>
+        <source>Live Dashboard…</source>
+        <translation>Tableau de bord Live…</translation>
     </message>
     <message>
         <source>Who is master, whether every machine follows its tempo and beat, with catch-up buttons</source>
@@ -6790,8 +6790,8 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>&amp;Macros</translation>
     </message>
     <message>
-        <source>Preferences...</source>
-        <translation>Préférences...</translation>
+        <source>Preferences…</source>
+        <translation>Préférences…</translation>
     </message>
     <message>
         <source>⟳ Sync</source>
@@ -6834,32 +6834,32 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Références officielles et externes</translation>
     </message>
     <message>
-        <source>Startup &amp;Check...</source>
-        <translation>&amp;Bilan de démarrage...</translation>
+        <source>Startup &amp;Check…</source>
+        <translation>&amp;Bilan de démarrage…</translation>
     </message>
     <message>
         <source>What&apos;s plugged in, what&apos;s missing, and the button that fixes each thing.</source>
         <translation>Ce qui est branché, ce qui manque, et le bouton qui règle chaque point.</translation>
     </message>
     <message>
-        <source>First-Run &amp;Setup...</source>
-        <translation>Configuration &amp;initiale...</translation>
+        <source>First-Run &amp;Setup…</source>
+        <translation>Configuration &amp;initiale…</translation>
     </message>
     <message>
         <source>Detect your controllers, open your Serato mapping and record a controller sync set.</source>
         <translation>Détecte vos contrôleurs, ouvre votre mapping Serato et enregistre un jeu de synchronisation.</translation>
     </message>
     <message>
-        <source>Check for &amp;Updates...</source>
-        <translation>Rechercher des &amp;mises à jour...</translation>
+        <source>Check for &amp;Updates…</source>
+        <translation>Rechercher des &amp;mises à jour…</translation>
     </message>
     <message>
         <source>Ask GitHub whether a newer DJ MIDI Studio release exists.</source>
         <translation>Demande à GitHub si une version plus récente de DJ MIDI Studio existe.</translation>
     </message>
     <message>
-        <source>&amp;Report a Problem...</source>
-        <translation>&amp;Signaler un problème...</translation>
+        <source>&amp;Report a Problem…</source>
+        <translation>&amp;Signaler un problème…</translation>
     </message>
     <message>
         <source>My controllers</source>
@@ -6938,8 +6938,8 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>&amp;Tests</translation>
     </message>
     <message>
-        <source>Test &amp;Center...</source>
-        <translation>&amp;Centre de tests...</translation>
+        <source>Test &amp;Center…</source>
+        <translation>&amp;Centre de tests…</translation>
     </message>
     <message>
         <source>Every test in one place, and what your plugged-in gear still needs</source>
@@ -6950,40 +6950,40 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>&amp;Tous les tests et outils</translation>
     </message>
     <message>
-        <source>&amp;Hardware Scenarios...</source>
-        <translation>Scénarios &amp;matériel...</translation>
+        <source>&amp;Hardware Scenarios…</source>
+        <translation>Scénarios &amp;matériel…</translation>
     </message>
     <message>
         <source>Step-by-step checks on real controllers and DJ software, with a report to share.</source>
         <translation>Des tests pas à pas sur les vrais contrôleurs et logiciels DJ, avec un rapport à partager.</translation>
     </message>
     <message>
-        <source>Check a &amp;Controller...</source>
-        <translation>Vérifier un &amp;contrôleur...</translation>
+        <source>Check a &amp;Controller…</source>
+        <translation>Vérifier un &amp;contrôleur…</translation>
     </message>
     <message>
         <source>Press each control and answer for each light, to verify a controller&apos;s profile.</source>
         <translation>Appuyez sur chaque contrôle et répondez pour chaque lumière, pour vérifier le profil d&apos;un contrôleur.</translation>
     </message>
     <message>
-        <source>Name a Controller&apos;s C&amp;olours...</source>
-        <translation>Nommer les c&amp;ouleurs d&apos;un contrôleur...</translation>
+        <source>Name a Controller&apos;s C&amp;olours…</source>
+        <translation>Nommer les c&amp;ouleurs d&apos;un contrôleur…</translation>
     </message>
     <message>
         <source>Light a pad grid with one value per pad and name the colours you see, a page at a time.</source>
         <translation>Allumer une grille de pads avec une valeur par pad et nommer les couleurs vues, une page à la fois.</translation>
     </message>
     <message>
-        <source>&amp;Serato MIDI Learn...</source>
-        <translation>MIDI Learn &amp;Serato...</translation>
+        <source>&amp;Serato MIDI Learn…</source>
+        <translation>MIDI Learn &amp;Serato…</translation>
     </message>
     <message>
         <source>Teach Serato the notes this app&apos;s macros send on the IAC bus, one function at a time.</source>
         <translation>Apprendre à Serato les notes que les macros de l&apos;app envoient sur le bus IAC, une fonction à la fois.</translation>
     </message>
     <message>
-        <source>Check a Serato &amp;Export...</source>
-        <translation>Vérifier un &amp;export Serato...</translation>
+        <source>Check a Serato &amp;Export…</source>
+        <translation>Vérifier un &amp;export Serato…</translation>
     </message>
     <message>
         <source>Try what Export for Serato writes in Serato: hot cues, Play, Sync, an FX knob, one by one.</source>
@@ -6998,32 +6998,32 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Enregistre chaque message MIDI à partir de maintenant, pour analyser le set ensuite.</translation>
     </message>
     <message>
-        <source>Machines &amp;Power-On...</source>
-        <translation>&amp;Allumage des machines...</translation>
+        <source>Machines &amp;Power-On…</source>
+        <translation>&amp;Allumage des machines…</translation>
     </message>
     <message>
         <source>Turn your machines on one at a time and record what each one sends as it starts, then mix.</source>
         <translation>Allumez vos machines une par une et enregistrez ce que chacune envoie au démarrage, puis mixez.</translation>
     </message>
     <message>
-        <source>My &amp;Sets...</source>
-        <translation>Mes &amp;sets...</translation>
+        <source>My &amp;Sets…</source>
+        <translation>Mes &amp;sets…</translation>
     </message>
     <message>
         <source>Every set you recorded: find one, give it a title and tags, open its analysis.</source>
         <translation>Tous les sets enregistrés : en retrouver un, lui donner un titre et des étiquettes, ouvrir son analyse.</translation>
     </message>
     <message>
-        <source>&amp;Analyse a Set...</source>
-        <translation>&amp;Analyser un set...</translation>
+        <source>&amp;Analyse a Set…</source>
+        <translation>&amp;Analyser un set…</translation>
     </message>
     <message>
         <source>Which controls a recorded set used, how often and in which order.</source>
         <translation>Quels contrôles un set enregistré a utilisés, combien de fois et dans quel ordre.</translation>
     </message>
     <message>
-        <source>S&amp;ync Console...</source>
-        <translation>Console de s&amp;ynchro...</translation>
+        <source>S&amp;ync Console…</source>
+        <translation>Console de s&amp;ynchro…</translation>
     </message>
     <message>
         <source>Is everything on the same beat? Tempo and offset of every clock, the click and a machine&apos;s sound.</source>
