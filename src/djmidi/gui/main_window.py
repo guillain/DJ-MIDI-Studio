@@ -187,7 +187,10 @@ from djmidi.hardware_session import (
     TOOL_ANALYSE_SET,
     TOOL_ATELIER,
     TOOL_COLOUR_CHART,
+    TOOL_DESIGNER,
+    TOOL_IMAGES,
     TOOL_LIGHTS,
+    TOOL_LIVE_MONITOR,
     TOOL_MACROS,
     TOOL_PROFILE_CHECK,
     TOOL_RECORD_SET,
@@ -1724,6 +1727,15 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             self.open_colour_chart(controller or None)
         elif tool == TOOL_LIGHTS:
             self.open_profile_check(controller or None).show_lights()
+        elif tool == TOOL_DESIGNER:
+            self.left_tabs.setCurrentIndex(self._tab_indexes["designer"])
+        elif tool == TOOL_IMAGES:
+            if controller:
+                self.controller_selection.set_current(controller, by_user=True)
+            self.left_tabs.setCurrentIndex(self._tab_indexes["images"])
+        elif tool == TOOL_LIVE_MONITOR:
+            self._tool_docks["monitor"].show()
+            self._tool_docks["monitor"].raise_()
 
     def _show_helpful_notes(self) -> None:
         self.helpful_notes_dialog.show()

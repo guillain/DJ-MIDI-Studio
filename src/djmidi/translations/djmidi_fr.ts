@@ -3453,6 +3453,18 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>Ouvrir ses lumières</translation>
     </message>
     <message>
+        <source>Open the Designer</source>
+        <translation>Ouvrir le Designer</translation>
+    </message>
+    <message>
+        <source>Open its photo</source>
+        <translation>Ouvrir sa photo</translation>
+    </message>
+    <message>
+        <source>Open the Live Monitor</source>
+        <translation>Ouvrir le Live Monitor</translation>
+    </message>
+    <message>
         <source>The way that found all 60 lights of the CMD LC-1. Close the DJ software first, or it repaints the lights. Check a Controller → Lights, pick the controller and its output. 1) Light the next one, category by category: when Nothing lit, the app tries 0, 1, 64, 2 and 5 itself, so answer each value (It lit there keeps the value that lit). 2) Pads: Colour chart…, type the colour each pad shows on each page (&quot;blinking&quot; too), Save. 3) Knobs with LEDs around: Rings of LEDs…, turn the first knob, Go round, set the LEDs and the knobs in a row, Save. 4) Play the light show and note any light that differs from the others.</source>
         <translation>La méthode qui a trouvé les 60 lumières de la CMD LC-1. Fermez d&apos;abord le logiciel DJ, sinon il repeint les lumières. Vérifier un contrôleur → Lumières, choisissez le contrôleur et sa sortie. 1) Allumer la suivante, catégorie par catégorie : quand Rien ne s&apos;est allumé, l&apos;app essaie elle-même 0, 1, 64, 2 et 5, répondez donc à chaque valeur (Ça s&apos;est allumé là garde la valeur qui a allumé). 2) Pads : Nuancier…, tapez la couleur de chaque pad à chaque page (« clignotant » aussi), Enregistrer. 3) Potards entourés de LED : Anneaux de LED…, tournez le premier potard, Faire le tour, réglez les LED et les potards alignés, Enregistrer. 4) Lancez le jeu de lumières et notez toute lumière qui diffère des autres.</translation>
     </message>
@@ -3541,6 +3553,34 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>Serato ouvert et contrôleurs branchés, appuyez sur le pad de chaque macro (la liste des macros les montre) et regardez Serato. Notez toute macro qui ne fait rien ou pas la bonne chose ; une macro envoyée sur le bus IAC demande d&apos;abord MIDI Learn Serato.</translation>
     </message>
     <message>
+        <source>The DDJ-XP2 follows the XDJ-XZ in Serato</source>
+        <translation>La DDJ-XP2 suit l&apos;XDJ-XZ dans Serato</translation>
+    </message>
+    <message>
+        <source>With the Live Monitor open, switch only the XDJ-XZ&apos;s left deck to 3 and click Let the DDJ-XP2 follow the XDJ-XZ when the warning offers it. In Serato&apos;s MIDI settings, untick the DDJ-XP2 and tick DJ MIDI Studio Follow with the DDJ-XP2 preset. Press a few DDJ-XP2 pads: Serato must play them on deck 3. Switch the XDJ-XZ back to deck 1: the pads go back to deck 1. Do the same on the right side (2 and 4).</source>
+        <translation>Live Monitor ouvert, passez seulement la platine gauche de l&apos;XDJ-XZ en 3 et cliquez sur Faire suivre l&apos;XDJ-XZ à la DDJ-XP2 quand l&apos;avertissement le propose. Dans les réglages MIDI de Serato, décochez la DDJ-XP2 et cochez DJ MIDI Studio Follow avec le preset de la DDJ-XP2. Appuyez sur quelques pads de la DDJ-XP2 : Serato doit les jouer sur la platine 3. Repassez l&apos;XDJ-XZ en platine 1 : les pads reviennent sur la platine 1. Faites de même à droite (2 et 4).</translation>
+    </message>
+    <message>
+        <source>XDJ-XZ decks 3 and 4 light the right side of its photo</source>
+        <translation>Les platines 3 et 4 de l&apos;XDJ-XZ allument le bon côté de sa photo</translation>
+    </message>
+    <message>
+        <source>With the photo of the XDJ-XZ open (Controller, Images), switch its left deck to 3 and press PLAY: the left PLAY must light. Switch its right deck to 4 and press PLAY: the right PLAY must light. Note any control that lights on the wrong side.</source>
+        <translation>Photo de l&apos;XDJ-XZ ouverte (Contrôleur, Images), passez sa platine gauche en 3 et appuyez sur PLAY : le PLAY de gauche doit s&apos;allumer. Passez sa platine droite en 4 et appuyez sur PLAY : le PLAY de droite doit s&apos;allumer. Notez tout contrôle qui s&apos;allume du mauvais côté.</translation>
+    </message>
+    <message>
+        <source>CMD LC-1: one deck per column of pads</source>
+        <translation>CMD LC-1 : une platine par colonne de pads</translation>
+    </message>
+    <message>
+        <source>CMD LC-1: the rings of LEDs of the sound knobs</source>
+        <translation>CMD LC-1 : les anneaux de LED des potards de son</translation>
+    </message>
+    <message>
+        <source>Close the DJ software. In the Designer, on the CMD LC-1&apos;s surface with a sound on a pad, select encoder 1, set Turns to Filter and leave Ring at rest on Where its sound stands. Turn the knob: its ring must follow it. Set Ring at rest to Off, then to an LED: the ring must show that at rest.</source>
+        <translation>Fermez le logiciel DJ. Dans le Designer, sur la surface de la CMD LC-1 avec un son sur un pad, sélectionnez l&apos;encodeur 1, réglez Règle sur Filtre et laissez Anneau au repos sur Là où en est son son. Tournez le potard : son anneau doit le suivre. Réglez Anneau au repos sur Éteinte, puis sur une LED : l&apos;anneau doit l&apos;afficher au repos.</translation>
+    </message>
+    <message>
         <source>Record a set and analyse it</source>
         <translation>Enregistrer un set et l&apos;analyser</translation>
     </message>
@@ -3591,6 +3631,10 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
     <message>
         <source>Install MIDI Monitor (free, snoize.com). In its window, under Spy on output to destinations, tick the XDJ-XZ and DDJ-XP2 outputs. With Serato open, switch the XDJ-XZ&apos;s left deck 1 to 3 and back, wait five seconds, then the DDJ-XP2&apos;s. Save the MIDI Monitor document (File, Save) and attach it to the issue: if Serato tells a controller which deck it is on, the app can tell the other one the same way.</source>
         <translation>Installez MIDI Monitor (gratuit, snoize.com). Dans sa fenêtre, sous Spy on output to destinations, cochez les sorties XDJ-XZ et DDJ-XP2. Serato ouvert, passez le deck gauche de la XDJ-XZ de 1 à 3 puis revenez, attendez cinq secondes, puis faites de même sur la DDJ-XP2. Enregistrez le document MIDI Monitor (File, Save) et joignez-le au ticket : si Serato indique à une manette sur quel deck elle est, l’app pourra l’indiquer à l’autre de la même façon.</translation>
+    </message>
+    <message>
+        <source>In the Designer, open the CMD LC-1&apos;s surface, select a whole block of pads, choose a hot cue and set On decks to One deck per column. Click Export for Serato…, load a track on each deck and press the pads: each column must play its own deck (1 to 4).</source>
+        <translation>Dans le Designer, ouvrez la surface de la CMD LC-1, sélectionnez tout un bloc de pads, choisissez un hot cue et réglez Sur les platines sur Une platine par colonne. Cliquez sur Exporter pour Serato…, chargez un morceau sur chaque platine et appuyez sur les pads : chaque colonne doit jouer sa propre platine (1 à 4).</translation>
     </message>
     <message>
         <source>Close the DJ software, then follow Any controller: find every light (under Lights, any controller) with this controller: each light in turn (the app tries the other values, and reuses the one found for the rest of the row), the colour chart on its pads, Rings of LEDs… if its knobs have some, then the light show. Note what differs from the CMD LC-1.</source>
