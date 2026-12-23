@@ -165,6 +165,7 @@ from djmidi.gui.profile_check_dialog import ProfileCheckDialog
 from djmidi.gui.profile_library_dialog import ProfileLibraryDialog
 from djmidi.gui.remote_mix_dialog import RemoteMixDialog
 from djmidi.gui.report_problem_dialog import ReportProblemDialog
+from djmidi.gui.samples_view import SamplesView
 from djmidi.gui.scroll_utils import AutoSizeScrollArea
 from djmidi.gui.serato_learn_dialog import SeratoLearnDialog
 from djmidi.gui.set_catalogue_dialog import SetCatalogueDialog
@@ -559,7 +560,16 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         ):
             self.left_tabs.set_page_tooltip(key, text)
         self._setup_controller_selection(controller_tabs)
-        self._tab_indexes["library"] = self.left_tabs.add_page("library", self.music_library_view, self.tr("Music"))
+        music_tabs = self.left_tabs.add_group(self.tr("Music"))
+        self._tab_indexes["library"] = self.left_tabs.add_page("library", self.music_library_view, self.tr("Tracks"), music_tabs)
+        self.samples_view = SamplesView(
+            lambda: self.music_library_view.ensure_open(), sampler_output=lambda: self.sampler_output
+        )
+        self._tab_indexes["samples"] = self.left_tabs.add_page("samples", self.samples_view, self.tr("Samples"), music_tabs)
+        self.left_tabs.set_page_tooltip("library", self.tr("Your tracks: scan, tags, keys, playlists and set preparation."))
+        self.left_tabs.set_page_tooltip(
+            "samples", self.tr("Short sounds for your pads: find them by type, tag or key, listen, drag onto a pad.")
+        )
         # Mix Together gets its own tab; its content (sound devices, sockets) is built on first visit.
         self._remote_mix_page = QWidget()
         QVBoxLayout(self._remote_mix_page).setContentsMargins(0, 0, 0, 0)
