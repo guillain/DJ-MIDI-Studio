@@ -4035,10 +4035,6 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>Mode scène</translation>
     </message>
     <message>
-        <source>A full-screen, high-contrast view for playing live: one Controller Emulator and a compact Live Monitor, nothing else.&lt;ul&gt;&lt;li&gt;The emulator follows the real controller like any other emulator; pick the controller in its list.&lt;/li&gt;&lt;li&gt;The monitor shows the latest event in large type and the last few below it. The full log stays in the Live Monitor window.&lt;/li&gt;&lt;li&gt;Live monitoring starts on its own when Stage Mode opens.&lt;/li&gt;&lt;li&gt;Above the monitor, the set prepared in Music Library → Set: the current and next track with BPM, key and energy, and whether the mix into the next one is compatible. &lt;b&gt;Next ▶&lt;/b&gt; / &lt;b&gt;◀ Previous&lt;/b&gt;, or PageDown / PageUp (a presenter remote), move through it. Below, up to five library tracks that would also mix well after the current one, in case the night leaves the plan.&lt;/li&gt;&lt;/ul&gt;Press &lt;b&gt;Esc&lt;/b&gt; (or &lt;b&gt;Exit&lt;/b&gt;) to leave. Open it again with &lt;b&gt;View → Stage Mode&lt;/b&gt;; it is not remembered across restarts.</source>
-        <translation>Une vue plein écran à fort contraste pour jouer en live : un émulateur de contrôleur et un Live Monitor compact, rien d&apos;autre.&lt;ul&gt;&lt;li&gt;L&apos;émulateur suit le vrai contrôleur comme tout autre émulateur ; choisissez le contrôleur dans sa liste.&lt;/li&gt;&lt;li&gt;Le moniteur affiche le dernier événement en gros caractères et les quelques précédents en dessous. Le journal complet reste dans la fenêtre Live Monitor.&lt;/li&gt;&lt;li&gt;L&apos;écoute MIDI démarre toute seule à l&apos;ouverture du Mode scène.&lt;/li&gt;&lt;li&gt;Au-dessus du moniteur, le set préparé dans Bibliothèque → Set : le morceau en cours et le suivant avec BPM, tonalité et énergie, et si l&apos;enchaînement vers le suivant est compatible. &lt;b&gt;Suivant ▶&lt;/b&gt; / &lt;b&gt;◀ Précédent&lt;/b&gt;, ou PageDown / PageUp (une télécommande de présentation), s&apos;y déplacent. En dessous, jusqu&apos;à cinq morceaux de la bibliothèque qui s&apos;enchaîneraient bien aussi après le morceau en cours, au cas où la soirée s&apos;écarte du programme.&lt;/li&gt;&lt;/ul&gt;Appuyez sur &lt;b&gt;Échap&lt;/b&gt; (ou &lt;b&gt;Quitter&lt;/b&gt;) pour quitter. Rouvrez-le avec &lt;b&gt;Affichage → Mode scène&lt;/b&gt; ; il n&apos;est pas mémorisé d&apos;un lancement à l&apos;autre.</translation>
-    </message>
-    <message>
         <source>Live Monitor</source>
         <translation>Live Monitor</translation>
     </message>
@@ -4075,16 +4071,28 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>Samples</translation>
     </message>
     <message>
-        <source>Short sounds for your pads (kicks, loops, vocal shots, effects), kept apart from your tracks.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Add folder…&lt;/b&gt;: pick a folder of samples, then it is scanned. No file is touched; each sub-folder is a pack.&lt;/li&gt;&lt;li&gt;The app guesses each sample&apos;s type (kick, snare, vocal, effect…) and shape (one-shot or loop) from its name and folders, and reads a tempo or key written in the name (&quot;140 bpm&quot;, &quot;Cm&quot;). Correct it in &lt;b&gt;Selected sample&lt;/b&gt;: your correction is kept when you scan again.&lt;/li&gt;&lt;li&gt;Find a sample with the search box and the filters: type, shape, pack, tag, favourites, and &lt;b&gt;Goes with key…&lt;/b&gt; for what mixes with the key you play in.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Plays as&lt;/b&gt; chooses how a pad plays it: once (punch), in a loop, or only while the pad is held; &lt;b&gt;Volume&lt;/b&gt; sets its level. &lt;b&gt;Play&lt;/b&gt; lets you listen on the output you chose for the pads.&lt;/li&gt;&lt;li&gt;Drag a sample onto a pad in the Designer: it brings the way you set it to play.&lt;/li&gt;&lt;/ul&gt;</source>
-        <translation>Des sons courts pour vos pads (grosses caisses, boucles, coups de voix, effets), à part de vos morceaux.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ajouter un dossier…&lt;/b&gt; : choisissez un dossier de samples, il est alors scanné. Aucun fichier n&apos;est touché ; chaque sous-dossier est un pack.&lt;/li&gt;&lt;li&gt;L&apos;app devine le type de chaque sample (grosse caisse, caisse claire, voix, effet…) et sa forme (coup unique ou boucle) d&apos;après son nom et ses dossiers, et lit un tempo ou une tonalité écrits dans le nom (« 140 bpm », « Cm »). Corrigez-les dans &lt;b&gt;Sample sélectionné&lt;/b&gt; : votre correction est gardée quand vous scannez de nouveau.&lt;/li&gt;&lt;li&gt;Trouvez un sample avec la recherche et les filtres : type, forme, pack, tag, favoris, et &lt;b&gt;Va avec la tonalité…&lt;/b&gt; pour ce qui se mélange avec la tonalité dans laquelle vous jouez.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Joué comme&lt;/b&gt; choisit comment un pad le joue : une fois (punch), en boucle, ou seulement tant que le pad est maintenu ; &lt;b&gt;Volume&lt;/b&gt; règle son niveau. &lt;b&gt;Lire&lt;/b&gt; vous laisse l&apos;écouter sur la sortie choisie pour les pads.&lt;/li&gt;&lt;li&gt;Glissez un sample sur un pad dans le Designer : il emporte la façon dont vous l&apos;avez réglé.&lt;/li&gt;&lt;/ul&gt;</translation>
-    </message>
-    <message>
         <source>My sets</source>
         <translation>Mes sets</translation>
     </message>
     <message>
         <source>Every live set you recorded, in one list.&lt;ul&gt;&lt;li&gt;Search a title, a tag, a note or a controller, or pick a tag: the list narrows as you type.&lt;/li&gt;&lt;li&gt;A recording under 10 minutes is taken for a test and hidden; tick &lt;b&gt;Show the short test recordings too&lt;/b&gt; to see it, or tick &lt;b&gt;This is a real set, not a test&lt;/b&gt; on it.&lt;/li&gt;&lt;li&gt;Give a set a title, tags and a note, then &lt;b&gt;Save notes&lt;/b&gt;. They are kept in Datasets, beside your datasets; the recordings themselves are never changed.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Analyse this set&lt;/b&gt; opens its analysis, where &lt;b&gt;Save as a dataset&lt;/b&gt; copies it with its scenes into Datasets. A ✓ in the last column says that was done.&lt;/li&gt;&lt;/ul&gt;</source>
         <translation>Tous les sets que vous avez enregistrés, dans une seule liste.&lt;ul&gt;&lt;li&gt;Chercher un titre, une étiquette, une note ou un contrôleur, ou choisir une étiquette : la liste se réduit pendant que vous tapez.&lt;/li&gt;&lt;li&gt;Un enregistrement de moins de 10 minutes est pris pour un test et masqué ; cochez &lt;b&gt;Montrer aussi les courts enregistrements de test&lt;/b&gt; pour le voir, ou cochez &lt;b&gt;C&apos;est un vrai set, pas un test&lt;/b&gt; dessus.&lt;/li&gt;&lt;li&gt;Donnez à un set un titre, des étiquettes et une note, puis &lt;b&gt;Enregistrer les notes&lt;/b&gt;. Elles sont gardées dans Datasets, à côté de vos datasets ; les enregistrements eux-mêmes ne sont jamais modifiés.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Analyser ce set&lt;/b&gt; ouvre son analyse, où &lt;b&gt;Enregistrer comme dataset&lt;/b&gt; le copie avec ses scènes dans Datasets. Un ✓ dans la dernière colonne indique que c&apos;est fait.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Set insights</source>
+        <translation>Analyses du set</translation>
+    </message>
+    <message>
+        <source>What the tracks of one recorded set say. Read-only; nothing is written but the report you export.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Overview&lt;/b&gt;: the styles that fill the set (from each file&apos;s genre tag, else its folder), what to check after the live (output not recorded, a device missing since the last set or lost during it, long gaps) and the matching audio recording of your DJ software.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Timeline&lt;/b&gt;: one lane per deck, one colour per style, the gaps shaded and the tempo as a line when your library knows it. Point at a track to see it.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Tracks&lt;/b&gt;: every track with its minute, deck, tempo, key and style.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Compare&lt;/b&gt;: this set next to another one: length, tracks, time per track, tempo, gaps, styles and the tracks they share.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Export the report…&lt;/b&gt; writes the set on one page as a Markdown file.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Ce que disent les morceaux d&apos;un set enregistré. Lecture seule ; rien n&apos;est écrit sauf le rapport que vous exportez.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Vue d&apos;ensemble&lt;/b&gt; : les styles qui remplissent le set (d&apos;après le genre de chaque fichier, sinon son dossier), ce qu&apos;il faut vérifier après le live (sortie non enregistrée, un appareil absent depuis le dernier set ou perdu pendant celui-ci, longs trous) et l&apos;enregistrement audio correspondant de votre logiciel DJ.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Frise&lt;/b&gt; : une voie par deck, une couleur par style, les trous grisés et le tempo en courbe quand votre bibliothèque le connaît. Pointez un morceau pour le voir.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Morceaux&lt;/b&gt; : chaque morceau avec sa minute, son deck, son tempo, sa tonalité et son style.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Comparer&lt;/b&gt; : ce set à côté d&apos;un autre : durée, morceaux, temps par morceau, tempo, trous, styles et morceaux en commun.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Exporter le rapport…&lt;/b&gt; écrit le set sur une page dans un fichier Markdown.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>My tracks</source>
+        <translation>Mes morceaux</translation>
+    </message>
+    <message>
+        <source>Every track played in your recorded sets, with how often, in how many sets, and when it was first and last played. Tick &lt;b&gt;Only the tracks played once&lt;/b&gt; to see what you never played a second time. Select a track to see what you played after it in your past sets: a starting point for the next one. Read-only.</source>
+        <translation>Tous les morceaux joués dans vos sets enregistrés, avec leur nombre de jeux, le nombre de sets, et la première et la dernière fois. Cochez &lt;b&gt;Seulement les morceaux joués une fois&lt;/b&gt; pour voir ce que vous n&apos;avez jamais rejoué. Choisissez un morceau pour voir ce que vous avez joué après lui dans vos sets passés : un point de départ pour le suivant. Lecture seule.</translation>
     </message>
     <message>
         <source>Designer</source>
@@ -4159,12 +4167,20 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>Jouez d&apos;un contrôleur à la souris. Cliquez sur un pad ou un bouton : il clignote et la ligne d&apos;état montre à quoi le mapping chargé le relie. Rien n&apos;est envoyé tant que &lt;b&gt;Envoi live&lt;/b&gt; n&apos;est pas activé.&lt;ul&gt;&lt;li&gt;Les boutons de mode (modes de pad) et &lt;b&gt;SHIFT&lt;/b&gt; sont mémorisés comme sur le matériel.&lt;/li&gt;&lt;li&gt;Faites glisser verticalement potentiomètres, faders et jog wheels pour les bouger (visuel seulement).&lt;/li&gt;&lt;li&gt;Couches : photo &lt;b&gt;Contrôleur&lt;/b&gt;, image &lt;b&gt;MIDI&lt;/b&gt; (seule) et &lt;b&gt;Disposition&lt;/b&gt; (les commandes cliquables).&lt;/li&gt;&lt;li&gt;L&apos;émulateur suit aussi le vrai contrôleur quand le Live Monitor tourne.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Couleurs des pads&lt;/b&gt; (seulement pour les contrôleurs dont la documentation les liste, par ex. Hercules DJControl Inpulse 500) : choisissez une couleur, activez &lt;b&gt;Peindre&lt;/b&gt;, cliquez sur les pads, puis &lt;b&gt;Enregistrer en synchro&lt;/b&gt;.&lt;/li&gt;&lt;/ul&gt;Ouvrez d&apos;autres émulateurs avec &lt;b&gt;Outils → Nouvel émulateur de contrôleur…&lt;/b&gt;.</translation>
     </message>
     <message>
+        <source>A full-screen, high-contrast view for playing live: one Controller Emulator and a compact Live Monitor, nothing else.&lt;ul&gt;&lt;li&gt;The emulator follows the real controller like any other emulator; pick the controller in its list.&lt;/li&gt;&lt;li&gt;The monitor shows the latest event in large type and the last few below it. The full log stays in the Live Monitor window.&lt;/li&gt;&lt;li&gt;Live monitoring starts on its own when Stage Mode opens.&lt;/li&gt;&lt;li&gt;Above the monitor, the set prepared in Music Library → Set: the current and next track with BPM, key and energy, and whether the mix into the next one is compatible. &lt;b&gt;Next ▶&lt;/b&gt; / &lt;b&gt;◀ Previous&lt;/b&gt;, or PageDown / PageUp (a presenter remote), move through it. Below, up to five library tracks that would also mix well after the current one, in case the night leaves the plan.&lt;/li&gt;&lt;/ul&gt;Press &lt;b&gt;Esc&lt;/b&gt; (or &lt;b&gt;Exit&lt;/b&gt;) to leave. Open it again with &lt;b&gt;Stage Mode&lt;/b&gt; in the top bar (or Ctrl+Shift+F); it is not remembered across restarts.</source>
+        <translation>Une vue plein écran à fort contraste pour jouer en live : un émulateur de contrôleur et un Live Monitor compact, rien d&apos;autre.&lt;ul&gt;&lt;li&gt;L&apos;émulateur suit le vrai contrôleur comme tout autre émulateur ; choisissez le contrôleur dans sa liste.&lt;/li&gt;&lt;li&gt;Le moniteur affiche le dernier événement en gros caractères et les quelques précédents en dessous. Le journal complet reste dans la fenêtre Live Monitor.&lt;/li&gt;&lt;li&gt;L&apos;écoute MIDI démarre toute seule à l&apos;ouverture du Mode scène.&lt;/li&gt;&lt;li&gt;Au-dessus du moniteur, le set préparé dans Bibliothèque → Set : le morceau en cours et le suivant avec BPM, tonalité et énergie, et si l&apos;enchaînement vers le suivant est compatible. &lt;b&gt;Suivant ▶&lt;/b&gt; / &lt;b&gt;◀ Précédent&lt;/b&gt;, ou PageDown / PageUp (une télécommande de présentation), s&apos;y déplacent. En dessous, jusqu&apos;à cinq morceaux de la bibliothèque qui s&apos;enchaîneraient bien aussi après le morceau en cours, au cas où la soirée s&apos;écarte du programme.&lt;/li&gt;&lt;/ul&gt;Appuyez sur &lt;b&gt;Échap&lt;/b&gt; (ou &lt;b&gt;Quitter&lt;/b&gt;) pour quitter. Rouvrez-le avec &lt;b&gt;Mode scène&lt;/b&gt; dans le bandeau du haut (ou Ctrl+Shift+F) ; il n&apos;est pas mémorisé d&apos;un lancement à l&apos;autre.</translation>
+    </message>
+    <message>
         <source>Logs every MIDI event from the ticked inputs, with the physical control and the function the loaded mapping gives it, and makes every layout, the Controller Images overlay and the emulators react to the real hardware.&lt;br&gt;&lt;br&gt;It starts on its own when a mapping is loaded (⚙ Preferences). To choose ports yourself: &lt;b&gt;Refresh ports&lt;/b&gt;, tick inputs, &lt;b&gt;Start monitoring&lt;/b&gt;.&lt;br&gt;&lt;br&gt;Simple mode shows the time, the device and the control&apos;s name; Expert mode adds the raw MIDI columns, the log filters and &lt;b&gt;Save log…&lt;/b&gt;.&lt;br&gt;&lt;br&gt;To see the LED messages Serato sends back, in Expert mode tick &lt;b&gt;Create virtual monitor&lt;/b&gt; and add &lt;i&gt;DJMidiStudio Monitor&lt;/i&gt; as an extra MIDI output in Serato.&lt;br&gt;&lt;br&gt;A press that fires two or more different functions on the same deck is shown in amber as &lt;b&gt;CONFLICT&lt;/b&gt; and counted; Serato&apos;s identical repeated triggers are not conflicts.&lt;br&gt;&lt;br&gt;While &lt;b&gt;● Rec&lt;/b&gt; records, Start/Stop and the inputs are locked until &lt;b&gt;■ Stop&lt;/b&gt;.</source>
         <translation>Journalise chaque événement MIDI des entrées cochées, avec la commande physique et la fonction que lui donne le mapping chargé, et fait réagir au vrai matériel chaque disposition, la surcouche d&apos;Images contrôleur et les émulateurs.&lt;br&gt;&lt;br&gt;Il démarre tout seul au chargement d&apos;un mapping (⚙ Préférences). Pour choisir les ports vous-même : &lt;b&gt;Actualiser les ports&lt;/b&gt;, cochez les entrées, &lt;b&gt;Démarrer la surveillance&lt;/b&gt;.&lt;br&gt;&lt;br&gt;Le mode simple affiche l&apos;heure, l&apos;appareil et le nom de la commande ; le mode expert ajoute les colonnes MIDI brutes, les filtres du journal et &lt;b&gt;Enregistrer le journal…&lt;/b&gt;.&lt;br&gt;&lt;br&gt;Pour voir les messages de LED que Serato renvoie, en mode expert cochez &lt;b&gt;Créer une destination virtuelle&lt;/b&gt; et ajoutez &lt;i&gt;DJMidiStudio Monitor&lt;/i&gt; comme sortie MIDI supplémentaire dans Serato.&lt;br&gt;&lt;br&gt;Un appui qui déclenche au moins deux fonctions différentes sur la même platine est affiché en ambre comme &lt;b&gt;CONFLIT&lt;/b&gt; et compté ; les déclencheurs identiques que Serato répète ne sont pas des conflits.&lt;br&gt;&lt;br&gt;Pendant que &lt;b&gt;● Enr&lt;/b&gt; enregistre, Démarrer/Arrêter et les entrées sont verrouillés jusqu&apos;à &lt;b&gt;■ Arrêt&lt;/b&gt;.</translation>
     </message>
     <message>
         <source>Mix Together</source>
         <translation>Mixer ensemble</translation>
+    </message>
+    <message>
+        <source>Short sounds for your pads (kicks, loops, vocal shots, effects), kept apart from your tracks.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Add folder…&lt;/b&gt;: pick a folder of samples, then it is scanned. No file is touched; each sub-folder is a pack.&lt;/li&gt;&lt;li&gt;The app guesses each sample&apos;s type (kick, snare, vocal, effect…) and shape (one-shot or loop) from its name and folders, and reads a tempo or key written in the name (&quot;140 bpm&quot;, &quot;Cm&quot;). Correct it in &lt;b&gt;Selected sample&lt;/b&gt;: your correction is kept when you scan again.&lt;/li&gt;&lt;li&gt;Find a sample with the search box and the filters: type, shape, pack, tag, favourites, and &lt;b&gt;Goes with key…&lt;/b&gt; for what mixes with the key you play in.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Plays as&lt;/b&gt; chooses how a pad plays it: once (punch), in a loop, or only while the pad is held; &lt;b&gt;Volume&lt;/b&gt; sets its level. &lt;b&gt;Play&lt;/b&gt; lets you listen on the output you chose for the pads.&lt;/li&gt;&lt;li&gt;Drag the two ends of the waveform, or type &lt;b&gt;Starts at&lt;/b&gt; and &lt;b&gt;Ends at&lt;/b&gt;, to play only part of the sample (the file is never cut). &lt;b&gt;Loop length&lt;/b&gt; cuts a loop to a whole number of beats at its tempo.&lt;/li&gt;&lt;li&gt;Drag a sample onto a pad in the Designer: it brings the way you set it to play, trim included.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Des sons courts pour vos pads (grosses caisses, boucles, coups de voix, effets), à part de vos morceaux.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ajouter un dossier…&lt;/b&gt; : choisissez un dossier de samples, il est alors scanné. Aucun fichier n&apos;est touché ; chaque sous-dossier est un pack.&lt;/li&gt;&lt;li&gt;L&apos;app devine le type de chaque sample (grosse caisse, caisse claire, voix, effet…) et sa forme (coup unique ou boucle) d&apos;après son nom et ses dossiers, et lit un tempo ou une tonalité écrits dans le nom (« 140 bpm », « Cm »). Corrigez-les dans &lt;b&gt;Sample sélectionné&lt;/b&gt; : votre correction est gardée quand vous scannez de nouveau.&lt;/li&gt;&lt;li&gt;Trouvez un sample avec la recherche et les filtres : type, forme, pack, tag, favoris, et &lt;b&gt;Va avec la tonalité…&lt;/b&gt; pour ce qui se mélange avec la tonalité dans laquelle vous jouez.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Joué comme&lt;/b&gt; choisit comment un pad le joue : une fois (punch), en boucle, ou seulement tant que le pad est maintenu ; &lt;b&gt;Volume&lt;/b&gt; règle son niveau. &lt;b&gt;Lire&lt;/b&gt; vous laisse l&apos;écouter sur la sortie choisie pour les pads.&lt;/li&gt;&lt;li&gt;Glissez les deux extrémités de la forme d&apos;onde, ou tapez &lt;b&gt;Débute à&lt;/b&gt; et &lt;b&gt;Finit à&lt;/b&gt;, pour ne jouer qu&apos;une partie du sample (le fichier n&apos;est jamais coupé). &lt;b&gt;Longueur de boucle&lt;/b&gt; coupe une boucle à un nombre entier de temps à son tempo.&lt;/li&gt;&lt;li&gt;Glissez un sample sur un pad dans le Designer : il emporte la façon dont vous l&apos;avez réglé, découpe comprise.&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
         <source>Draw a controller and choose what each control does, without typing MIDI.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Add a matrix&lt;/b&gt;: another grid of cells, of the size you pick; drag its title bar to place it, click it to rename or resize it. Build the whole controller from several matrices.&lt;/li&gt;&lt;li&gt;Drag a pad, button, knob, encoder, fader, jog wheel, crossfader or touch strip onto a free cell (or click it: it goes on the first free place). A jog wheel takes 2×2 cells, a fader 1×2: change its &lt;b&gt;Size&lt;/b&gt; in the control&apos;s settings. Drag a control to move it, to another matrix too; onto another one, they swap.&lt;/li&gt;&lt;li&gt;Click a control: give it a &lt;b&gt;Function&lt;/b&gt; for the deck and layer shown at the top (&lt;b&gt;Normal&lt;/b&gt; or &lt;b&gt;SHIFT&lt;/b&gt;, decks 1 to 4). A pad or button has a &lt;b&gt;Colour at rest&lt;/b&gt; and a &lt;b&gt;Colour when pressed&lt;/b&gt;; &lt;b&gt;On press&lt;/b&gt; says how long the pressed colour shows: once, until pressed again, or while held.&lt;/li&gt;&lt;li&gt;Each new control gets the next free MIDI message; change its &lt;b&gt;Number&lt;/b&gt; or &lt;b&gt;Channel&lt;/b&gt; to match your controller. A red outline: two controls send the same message.&lt;/li&gt;&lt;li&gt;With your controller plugged in: touching a control selects it here; &lt;b&gt;Learn from the controller&lt;/b&gt; takes the message of the next control you touch; &lt;b&gt;Add each control I touch&lt;/b&gt; builds the surface as you play.&lt;/li&gt;&lt;li&gt;&lt;b&gt;From my live set&lt;/b&gt;: pick a recorded live set and a machine; the controls you really used are placed most used first, each with how often you used it.&lt;/li&gt;&lt;li&gt;&lt;b&gt;From a Serato mapping…&lt;/b&gt;: a new surface from a Serato MIDI mapping file, each control with its message and functions per deck (the file is only read).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Export for Serato…&lt;/b&gt;: saves the surface as a Serato DJ Pro MIDI mapping, each binding copied from a real Serato file, and lists what was left out (knobs and faders other than the effect knob, functions not seen in a real file yet). For a SHIFT layer, give one button the function Modifier 1: it becomes SHIFT.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Cheat sheet&lt;/b&gt;: a printable page of the surface, each control with its function per deck.&lt;/li&gt;&lt;li&gt;Drop a sound file (WAV, MP3, FLAC…) on a pad: the app plays it when you press that pad on your controller, on the sound card (and its outputs: a mixer channel) chosen in ⚙ Preferences → Sound. &lt;b&gt;Sound&lt;/b&gt; shows the file; &lt;b&gt;On press&lt;/b&gt; plays it once, until pressed again (in a loop) or while held.&lt;/li&gt;&lt;li&gt;The functions are the Serato functions found in real mapping files. A colour lights the real pad (and every open emulator of it) when the surface is a controller whose colours you named in the Studio: pick it by name, or click &lt;b&gt;Find its colours…&lt;/b&gt; first.&lt;/li&gt;&lt;/ul&gt;Every change is saved in the Controllers folder of your workspace.</source>
@@ -6662,10 +6678,6 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Vérifie le mapping avant une soirée (lecture seule).</translation>
     </message>
     <message>
-        <source>&amp;View</source>
-        <translation>Afficha&amp;ge</translation>
-    </message>
-    <message>
         <source>&amp;Tools</source>
         <translation>&amp;Outils</translation>
     </message>
@@ -6856,6 +6868,18 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     <message>
         <source>Short sounds for your pads: find them by type, tag or key, listen, drag onto a pad.</source>
         <translation>Des sons courts pour vos pads : trouvez-les par type, tag ou tonalité, écoutez-les, glissez-les sur un pad.</translation>
+    </message>
+    <message>
+        <source>Live Dashboard</source>
+        <translation>Tableau de bord Live</translation>
+    </message>
+    <message>
+        <source>Live Dashboard ({shortcut}): who is master, whether every machine follows its tempo and beat</source>
+        <translation>Tableau de bord Live ({shortcut}) : qui est maître, si chaque machine suit son tempo et son temps</translation>
+    </message>
+    <message>
+        <source>Stage Mode ({shortcut}): full screen, big controller and compact Live Monitor; Esc to exit</source>
+        <translation>Mode scène ({shortcut}) : plein écran, grand contrôleur et Live Monitor compact ; Échap pour sortir</translation>
     </message>
     <message>
         <source>My DJ software</source>
@@ -11565,16 +11589,16 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Fichier par défaut de la configuration :</translation>
     </message>
     <message>
+        <source>Disabled controllers are hidden from the mapping tabs, the Dashboard, and the Controller Images selector. Use Tools → Show all controllers to see every registered controller without changing these choices.</source>
+        <translation>Les contrôleurs désactivés sont masqués dans les onglets de mapping, le tableau de bord et le sélecteur d&apos;Images du contrôleur. Utilisez Outils → Afficher tous les contrôleurs pour tous les voir sans modifier ces choix.</translation>
+    </message>
+    <message>
         <source>{first}-{second} · {place}</source>
         <translation>{first}-{second} · {place}</translation>
     </message>
     <message>
         <source>Your files folder:</source>
         <translation>Dossier de vos fichiers :</translation>
-    </message>
-    <message>
-        <source>Disabled controllers are hidden from the mapping tabs, the Dashboard, and the Controller Images selector. Use View → Show all controllers to see every registered controller without changing these choices.</source>
-        <translation>Les contrôleurs désactivés sont masqués dans les onglets de mapping, le tableau de bord et le sélecteur d&apos;Images du contrôleur. Utilisez Affichage → Afficher tous les contrôleurs pour tous les voir sans modifier ces choix.</translation>
     </message>
     <message>
         <source>Enable all controllers</source>
@@ -13652,6 +13676,46 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Volume</translation>
     </message>
     <message>
+        <source> s</source>
+        <translation> s</translation>
+    </message>
+    <message>
+        <source>Where the sample starts, in seconds. The file itself is never cut.</source>
+        <translation>Où le sample commence, en secondes. Le fichier lui-même n&apos;est jamais coupé.</translation>
+    </message>
+    <message>
+        <source>Starts at</source>
+        <translation>Débute à</translation>
+    </message>
+    <message>
+        <source>End of file</source>
+        <translation>Fin du fichier</translation>
+    </message>
+    <message>
+        <source>Where the sample stops, in seconds.</source>
+        <translation>Où le sample s&apos;arrête, en secondes.</translation>
+    </message>
+    <message>
+        <source>Ends at</source>
+        <translation>Finit à</translation>
+    </message>
+    <message>
+        <source>Whole sample</source>
+        <translation>Sample entier</translation>
+    </message>
+    <message>
+        <source>{count} beat(s)</source>
+        <translation>{count} temps</translation>
+    </message>
+    <message>
+        <source>Cut a loop to a whole number of beats at its tempo, so it repeats cleanly. Needs a BPM.</source>
+        <translation>Coupe une boucle à un nombre entier de temps à son tempo, pour qu&apos;elle se répète proprement. Demande un BPM.</translation>
+    </message>
+    <message>
+        <source>Loop length</source>
+        <translation>Longueur de boucle</translation>
+    </message>
+    <message>
         <source>Play</source>
         <translation>Lire</translation>
     </message>
@@ -13889,6 +13953,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>{function}: Serato binds it to a knob or fader (control change); this control sends a note</source>
         <translation>{function} : Serato la lie à un potard ou un fader (control change) ; ce contrôle envoie une note</translation>
+    </message>
+    <message>
+        <source>{function}: this control sends Pitch Bend; no real Serato file binds a function to it yet</source>
+        <translation>{function} : ce contrôle envoie du Pitch Bend ; aucun vrai fichier Serato n&apos;y lie encore de fonction</translation>
     </message>
     <message>
         <source>{function}: no real Serato file binds this function yet</source>
@@ -14205,6 +14273,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Un enregistrement de moins de 10 minutes est pris pour un test et masqué, sauf si vous l&apos;avez déclaré comme set.</translation>
     </message>
     <message>
+        <source>My tracks…</source>
+        <translation>Mes morceaux…</translation>
+    </message>
+    <message>
+        <source>Every track played across all your sets, and what usually follows it.</source>
+        <translation>Tous les morceaux joués dans l&apos;ensemble de vos sets, et ce qui les suit d&apos;habitude.</translation>
+    </message>
+    <message>
         <source>Date</source>
         <translation>Date</translation>
     </message>
@@ -14269,6 +14345,22 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Analyser ce set</translation>
     </message>
     <message>
+        <source>Insights…</source>
+        <translation>Analyses…</translation>
+    </message>
+    <message>
+        <source>Styles, timeline with its gaps, every track, what to check, the audio file, a comparison and a report.</source>
+        <translation>Styles, frise avec ses trous, chaque morceau, ce qu&apos;il faut vérifier, le fichier audio, une comparaison et un rapport.</translation>
+    </message>
+    <message>
+        <source>Suggest tags</source>
+        <translation>Suggérer des étiquettes</translation>
+    </message>
+    <message>
+        <source>Adds the styles that fill this set to the tags. Save notes keeps them.</source>
+        <translation>Ajoute aux étiquettes les styles qui remplissent ce set. Enregistrer les notes les garde.</translation>
+    </message>
+    <message>
         <source>Open the folder</source>
         <translation>Ouvrir le dossier</translation>
     </message>
@@ -14316,6 +14408,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <source>Couldn&apos;t save the notes: {error}</source>
         <translation>Impossible d&apos;enregistrer les notes : {error}</translation>
     </message>
+    <message>
+        <source>No style stood out in this set: no tag to suggest.</source>
+        <translation>Aucun style ne ressort dans ce set : pas d&apos;étiquette à suggérer.</translation>
+    </message>
 </context>
 <context>
     <name>SetCurveWidget</name>
@@ -14330,6 +14426,204 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Empty set</source>
         <translation>Set vide</translation>
+    </message>
+</context>
+<context>
+    <name>SetInsights</name>
+    <message>
+        <source>What the DJ software sent was not recorded (the virtual monitor port was not open).</source>
+        <translation>Ce que le logiciel DJ envoyait n&apos;a pas été enregistré (le port de moniteur virtuel n&apos;était pas ouvert).</translation>
+    </message>
+    <message>
+        <source>No track was recorded: the DJ software&apos;s history could not be read.</source>
+        <translation>Aucun morceau n&apos;a été enregistré : l&apos;historique du logiciel DJ n&apos;a pas pu être lu.</translation>
+    </message>
+    <message>
+        <source>Only the virtual MIDI buses were open when the recording started.</source>
+        <translation>Seuls les bus MIDI virtuels étaient ouverts au début de l&apos;enregistrement.</translation>
+    </message>
+    <message>
+        <source>{device} was plugged in during the previous set and not in this one.</source>
+        <translation>{device} était branché pendant le set précédent, pas dans celui-ci.</translation>
+    </message>
+    <message>
+        <source>{port} disappeared during the set (cable or hub?).</source>
+        <translation>{port} a disparu pendant le set (câble ou hub ?).</translation>
+    </message>
+    <message>
+        <source>{minutes} min with no track playing, at minute {at}.</source>
+        <translation>{minutes} min sans morceau en cours, à la minute {at}.</translation>
+    </message>
+</context>
+<context>
+    <name>SetInsightsDialog</name>
+    <message>
+        <source>Set insights</source>
+        <translation>Analyses du set</translation>
+    </message>
+    <message>
+        <source>{minutes} · {tracks} track(s)</source>
+        <translation>{minutes} · {tracks} morceau(x)</translation>
+    </message>
+    <message>
+        <source>Overview</source>
+        <translation>Vue d&apos;ensemble</translation>
+    </message>
+    <message>
+        <source>Timeline</source>
+        <translation>Frise</translation>
+    </message>
+    <message>
+        <source>Tracks</source>
+        <translation>Morceaux</translation>
+    </message>
+    <message>
+        <source>Compare</source>
+        <translation>Comparer</translation>
+    </message>
+    <message>
+        <source>Export the report…</source>
+        <translation>Exporter le rapport…</translation>
+    </message>
+    <message>
+        <source>Writes this set on one page, as a Markdown file you choose.</source>
+        <translation>Écrit ce set sur une page, dans un fichier Markdown de votre choix.</translation>
+    </message>
+    <message>
+        <source>Styles</source>
+        <translation>Styles</translation>
+    </message>
+    <message>
+        <source>From the genre tag of each file, else the folder it is in.</source>
+        <translation>D&apos;après le genre de chaque fichier, sinon son dossier.</translation>
+    </message>
+    <message>
+        <source>No style to show: the set has no track with a known folder or genre.</source>
+        <translation>Aucun style à montrer : le set n&apos;a aucun morceau avec un dossier ou un genre connu.</translation>
+    </message>
+    <message>
+        <source>To check</source>
+        <translation>À vérifier</translation>
+    </message>
+    <message>
+        <source>Nothing to report.</source>
+        <translation>Rien à signaler.</translation>
+    </message>
+    <message>
+        <source>Audio recording</source>
+        <translation>Enregistrement audio</translation>
+    </message>
+    <message>
+        <source>{file}, {length}, starts at minute {at} of the recording</source>
+        <translation>{file}, {length}, commence à la minute {at} de l&apos;enregistrement</translation>
+    </message>
+    <message>
+        <source>No audio recording of the DJ software found for this set.</source>
+        <translation>Aucun enregistrement audio du logiciel DJ trouvé pour ce set.</translation>
+    </message>
+    <message>
+        <source>This set has no track to draw.</source>
+        <translation>Ce set n&apos;a aucun morceau à dessiner.</translation>
+    </message>
+    <message>
+        <source>At minute</source>
+        <translation>À la minute</translation>
+    </message>
+    <message>
+        <source>Nothing playing for</source>
+        <translation>Rien ne jouait pendant</translation>
+    </message>
+    <message>
+        <source>Gaps in the mix</source>
+        <translation>Trous dans le mix</translation>
+    </message>
+    <message>
+        <source>No gap: a track was playing the whole set.</source>
+        <translation>Aucun trou : un morceau jouait pendant tout le set.</translation>
+    </message>
+    <message>
+        <source>Minute</source>
+        <translation>Minute</translation>
+    </message>
+    <message>
+        <source>Deck</source>
+        <translation>Deck</translation>
+    </message>
+    <message>
+        <source>Track</source>
+        <translation>Morceau</translation>
+    </message>
+    <message>
+        <source>BPM</source>
+        <translation>BPM</translation>
+    </message>
+    <message>
+        <source>Key</source>
+        <translation>Tonalité</translation>
+    </message>
+    <message>
+        <source>Style</source>
+        <translation>Style</translation>
+    </message>
+    <message>
+        <source>This set has no track recorded.</source>
+        <translation>Ce set n&apos;a aucun morceau enregistré.</translation>
+    </message>
+    <message>
+        <source>Compare with:</source>
+        <translation>Comparer avec :</translation>
+    </message>
+    <message>
+        <source>There is no other set to compare with yet.</source>
+        <translation>Il n&apos;y a pas encore d&apos;autre set à comparer.</translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation>Durée</translation>
+    </message>
+    <message>
+        <source>Time per track</source>
+        <translation>Temps par morceau</translation>
+    </message>
+    <message>
+        <source>Average tempo</source>
+        <translation>Tempo moyen</translation>
+    </message>
+    <message>
+        <source>Main styles</source>
+        <translation>Styles principaux</translation>
+    </message>
+    <message>
+        <source>{common} track(s) in both sets, {only_a} only in this one, {only_b} only in the other.</source>
+        <translation>{common} morceau(x) dans les deux sets, {only_a} seulement dans celui-ci, {only_b} seulement dans l&apos;autre.</translation>
+    </message>
+    <message>
+        <source>Track in both</source>
+        <translation>Morceau dans les deux</translation>
+    </message>
+    <message>
+        <source>Plays here</source>
+        <translation>Joué ici</translation>
+    </message>
+    <message>
+        <source>Plays in the other</source>
+        <translation>Joué dans l&apos;autre</translation>
+    </message>
+    <message>
+        <source>Export the set report</source>
+        <translation>Exporter le rapport du set</translation>
+    </message>
+    <message>
+        <source>Markdown files (*.md)</source>
+        <translation>Fichiers Markdown (*.md)</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t write the report: {error}</source>
+        <translation>Impossible d&apos;écrire le rapport : {error}</translation>
+    </message>
+    <message>
+        <source>Report written to {path}</source>
+        <translation>Rapport écrit dans {path}</translation>
     </message>
 </context>
 <context>
@@ -14656,6 +14950,69 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>{duration}+ total (some durations unknown)</source>
         <translation>{duration}+ au total (certaines durées sont inconnues)</translation>
+    </message>
+</context>
+<context>
+    <name>SetReport</name>
+    <message>
+        <source>{date} · {length} · {tracks} track(s)</source>
+        <translation>{date} · {length} · {tracks} morceau(x)</translation>
+    </message>
+    <message>
+        <source>Plugged in: {devices}</source>
+        <translation>Branché : {devices}</translation>
+    </message>
+    <message>
+        <source>Styles</source>
+        <translation>Styles</translation>
+    </message>
+    <message>
+        <source>Tracks</source>
+        <translation>Morceaux</translation>
+    </message>
+    <message>
+        <source>To check</source>
+        <translation>À vérifier</translation>
+    </message>
+    <message>
+        <source>Gaps in the mix</source>
+        <translation>Trous dans le mix</translation>
+    </message>
+    <message>
+        <source>Audio recording</source>
+        <translation>Enregistrement audio</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>Note</translation>
+    </message>
+    <message>
+        <source>Minute</source>
+        <translation>Minute</translation>
+    </message>
+    <message>
+        <source>Deck</source>
+        <translation>Deck</translation>
+    </message>
+    <message>
+        <source>Track</source>
+        <translation>Morceau</translation>
+    </message>
+    <message>
+        <source>BPM</source>
+        <translation>BPM</translation>
+    </message>
+    <message>
+        <source>Style</source>
+        <translation>Style</translation>
+    </message>
+    <message>
+        <source>{minutes} min at minute {at}</source>
+        <translation>{minutes} min à la minute {at}</translation>
+    </message>
+    <message>
+        <source>{file}, starts at minute {at} of the recording</source>
+        <translation>{file}, commence à la minute {at} de l&apos;enregistrement</translation>
     </message>
 </context>
 <context>
@@ -15970,6 +16327,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Une platine par colonne : la première colonne sélectionnée joue la platine 1, la suivante la platine 2… (de nouveau la platine 1 après 4) ; les hot cues repartent de 1 dans chaque colonne</translation>
     </message>
     <message>
+        <source>Pitch Bend</source>
+        <translation>Pitch Bend</translation>
+    </message>
+    <message>
         <source>Learn from the controller</source>
         <translation>Apprendre depuis le contrôleur</translation>
     </message>
@@ -16222,6 +16583,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Note {number} sur le canal {channel}</translation>
     </message>
     <message>
+        <source>Pitch Bend on channel {channel}</source>
+        <translation>Pitch Bend sur le canal {channel}</translation>
+    </message>
+    <message>
         <source>Control Change {number} on channel {channel}</source>
         <translation>Control Change {number} sur le canal {channel}</translation>
     </message>
@@ -16284,6 +16649,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Outputs {first}-{second}</source>
         <translation>Sorties {first}-{second}</translation>
+    </message>
+    <message>
+        <source>Pitch Bend, channel {channel}</source>
+        <translation>Pitch Bend, canal {channel}</translation>
     </message>
     <message>
         <source>Lights the pad in {colour} on your controller</source>
@@ -17026,6 +17395,77 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
 </context>
 <context>
+    <name>TrackIndexDialog</name>
+    <message>
+        <source>My tracks</source>
+        <translation>Mes morceaux</translation>
+    </message>
+    <message>
+        <source>Search a title or an artist…</source>
+        <translation>Chercher un titre ou un artiste…</translation>
+    </message>
+    <message>
+        <source>Only the tracks played once</source>
+        <translation>Seulement les morceaux joués une fois</translation>
+    </message>
+    <message>
+        <source>The tracks you never played a second time.</source>
+        <translation>Les morceaux que vous n&apos;avez jamais rejoués.</translation>
+    </message>
+    <message>
+        <source>Track</source>
+        <translation>Morceau</translation>
+    </message>
+    <message>
+        <source>Plays</source>
+        <translation>Joué</translation>
+    </message>
+    <message>
+        <source>Sets</source>
+        <translation>Sets</translation>
+    </message>
+    <message>
+        <source>First played</source>
+        <translation>Premier jeu</translation>
+    </message>
+    <message>
+        <source>Last played</source>
+        <translation>Dernier jeu</translation>
+    </message>
+    <message>
+        <source>No track to show</source>
+        <translation>Aucun morceau à montrer</translation>
+    </message>
+    <message>
+        <source>The tracks of your recorded sets are listed here once a set has a tracklist.</source>
+        <translation>Les morceaux de vos sets enregistrés sont listés ici dès qu&apos;un set a une liste de morceaux.</translation>
+    </message>
+    <message>
+        <source>Often played after the selected track</source>
+        <translation>Souvent joués après le morceau sélectionné</translation>
+    </message>
+    <message>
+        <source>Times</source>
+        <translation>Fois</translation>
+    </message>
+    <message>
+        <source>{tracks} track(s) played in {sets} set(s) · {once} played only once</source>
+        <translation>{tracks} morceau(x) joué(s) dans {sets} set(s) · {once} joué(s) une seule fois</translation>
+    </message>
+    <message>
+        <source>Select a track.</source>
+        <translation>Choisissez un morceau.</translation>
+    </message>
+    <message>
+        <source>Nothing was ever played after this one (it ended a set, or was played once, last).</source>
+        <translation>Rien n&apos;a jamais été joué après celui-ci (il a fini un set, ou n&apos;a été joué qu&apos;une fois, en dernier).</translation>
+    </message>
+    <message>
+        <source>In your past sets, after {track}:</source>
+        <translation>Dans vos sets passés, après {track} :</translation>
+    </message>
+</context>
+<context>
     <name>TracklistPanel</name>
     <message>
         <source>Tracklist</source>
@@ -17153,6 +17593,17 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>You can put them back from the Trash. They are flagged missing in this app&apos;s index.</source>
         <translation>Vous pourrez les remettre depuis la corbeille. Ils sont marqués manquants dans l&apos;index de cette application.</translation>
+    </message>
+</context>
+<context>
+    <name>TrimBar</name>
+    <message>
+        <source>Drag the two ends to choose the part of the sample that plays.</source>
+        <translation>Glissez les deux extrémités pour choisir la partie du sample qui est jouée.</translation>
+    </message>
+    <message>
+        <source>Waveform with the start and end of the sample</source>
+        <translation>Forme d&apos;onde avec le début et la fin du sample</translation>
     </message>
 </context>
 <context>

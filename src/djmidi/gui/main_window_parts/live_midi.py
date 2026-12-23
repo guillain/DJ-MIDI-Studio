@@ -203,7 +203,7 @@ class LiveMidiMixin:
                 playing = self.sampler_output.sampler.playing(entry.key)
             elif entry.sound.mode == sampler.ONE_SHOT:
                 try:
-                    sound_ms = int(len(self.sampler_output.sampler.data_for(entry.sound.path)) / sampler.RATE * 1000)
+                    sound_ms = int(entry.sound.seconds(self.sampler_output.sampler.data_for(entry.sound.path)) * 1000)
                 except sampler.SoundError:
                     sound_ms = None
         change = self._press_lights.change(entry, what, playing, sound_ms)

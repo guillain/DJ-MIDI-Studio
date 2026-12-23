@@ -70,6 +70,9 @@ def test_what_cannot_go_to_serato_is_said():
     knob.set_function("normal", 2, model.Function("play"))  # a control change
     other = surface.add("button", 2, 0)
     other.set_function("normal", 1, model.Function("censor"))  # no real binding here
+    pitch = surface.add("fader", 3, 0)
+    surface.learn(pitch, model.PITCH_BEND, 1, 0)
+    pitch.set_function("normal", 1, model.Function("effect_level_1_slot_parameter_1"))  # Pitch Bend, not a CC
     result = serato_export.export(surface)
     assert result.exported == [("Pad 1", "Hot cue 2 · deck 1")]
     reasons = [why for _name, why in result.skipped]
@@ -77,6 +80,7 @@ def test_what_cannot_go_to_serato_is_said():
     assert any("deck 3" in why and "deck 1 is kept" in why for why in reasons)
     assert any("control change" in why for why in reasons)
     assert any("no real Serato file binds" in why for why in reasons)
+    assert any("sends Pitch Bend" in why for why in reasons)
     control, *copies = ET.fromstring(result.xml())
     assert len(copies) == serato_export.COPIES - 1
     assert (control.get("channel"), control.get("event_type"), control.get("control")) == ("1", "Note On", "36")

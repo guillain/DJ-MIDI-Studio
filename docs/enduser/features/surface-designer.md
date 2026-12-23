@@ -153,6 +153,12 @@ to take its message, no number to type. Expert mode shows **Message**,
 **Number** and **Channel** to edit by hand. A red outline means two controls send the same message on the same
 channel: the DJ software couldn't tell them apart.
 
+A fader can also send **Pitch Bend**, as the CMD Studio 4a's pitch faders do
+(they come with its surface): Pitch Bend has no number, so only one control
+per channel can send it. Serato export leaves such a fader out (no real
+Serato file binds a function to Pitch Bend yet), and Mix Together doesn't
+play it on the other computers.
+
 The line under the surface says what is left: conflicts, controls without a
 function on deck 1, or that the surface is complete.
 

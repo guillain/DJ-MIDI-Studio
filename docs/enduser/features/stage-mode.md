@@ -26,8 +26,8 @@ messages it sent.
 
 ## Open and leave Stage Mode
 
-`View → Stage Mode` (or `Ctrl+Shift+F`, `⌘⇧F` on macOS) opens it. Press
-**Esc**, click **Exit (Esc)**, or untick `View → Stage Mode` to go back to
+The **Stage Mode** button at the top right of the window (or `Ctrl+Shift+F`, `⌘⇧F` on macOS) opens it. Press
+**Esc**, click **Exit (Esc)**, or click **Stage Mode** again to go back to
 the main window, which stays exactly as you left it.
 
 Opening Stage Mode starts the [Live Monitor](live-monitor.md) on every MIDI

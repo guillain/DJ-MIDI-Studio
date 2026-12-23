@@ -212,3 +212,38 @@ def test_packs_and_tags_list_what_exists():
     library = _library()
     assert sl.packs_of(library) == ["Dub", "Tek"]
     assert sl.tags_of(library) == ["dub", "heavy"]
+
+
+def test_a_samples_trim_becomes_the_pad_sounds_part():
+    plain = sl.Sample(id=1, root_id=1, path="/s/a.wav")
+    assert (plain.pad_sound().start, plain.pad_sound().end) == (0.0, None)
+
+    cut = sl.Sample(id=2, root_id=1, path="/s/b.wav", start=0.2, end=0.9)
+    assert (cut.pad_sound().start, cut.pad_sound().end) == (0.2, 0.9)
+
+    loop = sl.Sample(id=3, root_id=1, path="/s/c.wav", shape=sl.LOOP_SHAPE, bpm=120, loop_beats=4, start=0.5)
+    assert loop.pad_sound().end == pytest.approx(0.5 + 2.0)  # four beats at 120 bpm last two seconds
+
+    explicit = sl.Sample(id=4, root_id=1, path="/s/d.wav", bpm=120, loop_beats=4, end=1.0)
+    assert explicit.pad_sound().end == 1.0  # a chosen end wins over a length in beats
+    assert sl.Sample(id=5, root_id=1, path="/s/e.wav", loop_beats=4).pad_sound().end is None  # no tempo: no cut
+
+
+def test_a_loop_length_the_dj_chose_is_kept_on_a_rescan(tmp_path):
+    root = tmp_path / "Samples"
+    path = _wav(root / "Drum Loop 120 bpm.wav", 2.0)
+    db = LibraryDB()
+    store = sl.SampleStore(db)
+    sl.scan_samples(root, db)
+    sample = store.get_by_path(path)
+    assert sample.loop_beats == 4  # guessed: two seconds at 120 bpm
+
+    store.update(sample.id, loop_beats=2, start_s=0.25)
+    _wav(path, 2.0)
+    import os
+
+    os.utime(path, (5, 5))
+    sl.scan_samples(root, db)
+
+    again = store.get(sample.id)
+    assert again.loop_beats == 2 and again.start == 0.25

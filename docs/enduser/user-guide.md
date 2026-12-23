@@ -134,7 +134,7 @@ them in ⚙ Preferences.
 
 | Symptom | Try |
 | --- | --- |
-| A controller isn't listed | Check it is enabled in ⚙ Preferences → `Plugins`, or tick `View → Show all controllers` |
+| A controller isn't listed | Check it is enabled in ⚙ Preferences → `Plugins`, or tick `Tools → Show all controllers` |
 | No events in Live Monitor | `Refresh ports`, tick the controller's input, `Start monitoring`; another app may hold the port |
 | Serato's LED feedback doesn't show | Add `DJMidiStudio Monitor` as an extra MIDI output in Serato |
 | `CLOCK INACTIVE` | See [MIDI Clock compatibility](midi-clock-compatibility.md) |
