@@ -853,10 +853,12 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             saved = str(settings.value("ui/current_controller", "") or "")
             if saved in self.controller_selection.names():
                 self.controller_selection.current = saved
+                if settings.value("ui/current_controller_mine", False, type=bool):
+                    self._remembered_controller = saved
         self.controller_bar = ControllerBar(self.controller_selection)
         controller_tabs.setCornerWidget(self.controller_bar, Qt.Corner.TopRightCorner)
         self.controller_selection.changed.connect(self._follow_controller)
-        self.controller_hub_view.set_current(self.controller_selection.current)
+        self.controller_hub_view.set_current(self._hub_controller(self.controller_selection.current))
         self.controller_image_view.controllerChanged.connect(self.controller_selection.set_current)
         self.atelier_view.controller_combo.currentTextChanged.connect(self.controller_selection.set_current)
         self.controller_image_view.set_picker_visible(False)
@@ -921,6 +923,19 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         """Picks the plugged controller when the DJ has not chosen one; redraws the bar."""
         self.controller_selection.refresh()
         self.controller_bar.sync()
+        # The same controller plugged in now: it becomes the DJ's (no `changed` signal for it).
+        self.controller_hub_view.set_current(self._hub_controller(self.controller_selection.current))
+
+    _remembered_controller = ""  # the DJ's controller of a previous session (plugged in or picked then)
+
+    def _hub_controller(self, name: str) -> str:
+        """`name` when it is the DJ's controller (picked, plugged in, or so last time), else "": with nothing
+        plugged in and nothing picked, Working on falls back to the first model of the catalog, and My
+        controllers must not show that model's to-do list as if the DJ owned it."""
+        selection = self.controller_selection
+        if selection.chosen or name in selection.plugged() or name == self._remembered_controller:
+            return name
+        return ""
 
     def _follow_controller(self, name: str) -> None:
         """Every tool of the Controller tab shows `name`."""
@@ -935,10 +950,14 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         if self.atelier_view.controller_combo.currentText() != name:
             self.atelier_view.controller_combo.setCurrentText(name)
         self.surface_designer.show_controller(name)
-        self.controller_hub_view.set_current(name)
+        mine = self._hub_controller(name)
+        self.controller_hub_view.set_current(mine)
         settings = self._layout_settings()
         if settings is not None:
             settings.setValue("ui/current_controller", name)
+            settings.setValue("ui/current_controller_mine", bool(mine))
+        if mine:
+            self._remembered_controller = mine
 
     def _apply_detected_controller(self, name: str, score: int, reason: str) -> None:
         selected = (

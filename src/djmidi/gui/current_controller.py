@@ -42,9 +42,10 @@ class ControllerSelection(QObject):
         """Selects `name` (False when unknown). `by_user` pins the choice."""
         if name not in self.names():
             return False
+        newly_pinned = by_user and not self.chosen
         if by_user:
             self.chosen = True
-        if name != self.current:
+        if name != self.current or newly_pinned:  # picking the model shown by default makes it the DJ's too
             self.current = name
             self.changed.emit(name)
         return True
