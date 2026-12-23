@@ -285,7 +285,7 @@ def test_the_routing_forces_the_tempo_on_link_and_the_set_tempo_clock(monkeypatc
     view.close()
 
 
-def test_the_midi_clock_panel_and_the_view_menu_force_the_tempo_too(monkeypatch):
+def test_the_midi_clock_panel_forces_the_tempo_too(monkeypatch):
     from djmidi.gui import main_window as main_window_module
     from djmidi.gui import midi_routing_view
 
