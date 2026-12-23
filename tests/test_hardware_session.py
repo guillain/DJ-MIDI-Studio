@@ -238,7 +238,8 @@ def test_the_checks_are_grouped_by_controller_then_by_what_they_are_about(tmp_pa
     assert sorted(c.id for _n, checks in groups for c in checks) == sorted(c.id for c in CHECKS)
     lc1 = dict(groups)["Behringer CMD LC-1"]
     assert [c.id for c in lc1] == [
-        "lc1-colour-chart", "lc1-button-lights", "behringer-cmd-lc-1-every-control", "behringer-cmd-lc-1-every-light"
+        "lc1-colour-chart", "lc1-button-lights", "lc1-deck-per-column", "lc1-knob-rings",
+        "behringer-cmd-lc-1-every-control", "behringer-cmd-lc-1-every-light",
     ]
     assert dict(groups)["Lights, any controller"][0].id == "every-light"
     for controller in catalog.CONTROLLER_NAMES:  # a bench for every controller of the catalog
@@ -252,6 +253,34 @@ def test_the_checks_are_grouped_by_controller_then_by_what_they_are_about(tmp_pa
     dialog.select_check("lc1-button-lights")
     assert dialog.current_check.id == "lc1-button-lights"
     dialog.close()
+
+
+def test_the_recent_features_wait_for_the_hardware_with_their_tool(monkeypatch):
+    from djmidi.gui import main_window as mw
+    from djmidi.hardware_session import (
+        CHECKS_BY_ID,
+        TOOL_DESIGNER,
+        TOOL_IMAGES,
+        TOOL_LIVE_MONITOR,
+        TOOLS,
+    )
+
+    assert CHECKS_BY_ID["xp2-follows-xz"].tool == TOOL_LIVE_MONITOR
+    assert CHECKS_BY_ID["xz-decks-3-4-photo"].tool == TOOL_IMAGES
+    assert CHECKS_BY_ID["lc1-deck-per-column"].tool == TOOL_DESIGNER
+    assert CHECKS_BY_ID["lc1-knob-rings"].tool == TOOL_DESIGNER
+    assert {TOOL_DESIGNER, TOOL_IMAGES, TOOL_LIVE_MONITOR} <= set(TOOLS)
+
+    monkeypatch.setattr(mw, "list_input_ports", list)
+    window = mw.MainWindow()
+    window.open_test_tool(TOOL_DESIGNER)
+    assert window.left_tabs.currentIndex() == window._tab_indexes["designer"]
+    window.open_test_tool(TOOL_IMAGES, "XDJ-XZ")
+    assert window.left_tabs.currentIndex() == window._tab_indexes["images"]
+    assert window.controller_selection.current == "XDJ-XZ"
+    window.open_test_tool(TOOL_LIVE_MONITOR)
+    assert not window._tool_docks["monitor"].isHidden()
+    window.close()
 
 
 def test_a_bench_opens_the_lights_of_its_controller(monkeypatch):

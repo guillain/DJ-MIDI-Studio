@@ -708,3 +708,40 @@ def test_the_sends_line_is_never_cut_in_the_settings(tmp_path):
     assert summary.text() == "Control Change 16 on channel 8" and not summary.isHidden()
     assert summary.width() >= summary.fontMetrics().horizontalAdvance(summary.text())  # on one line, whole
     designer.close()
+
+
+def test_a_fader_can_send_pitch_bend_and_the_studio_4a_pitch_faders_do():
+    """Issue #442: Pitch Bend has no number (kept as 0), one per channel."""
+    surface = model.Surface("T")
+    fader = surface.add("fader", 0, 0)
+    surface.learn(fader, model.PITCH_BEND, 2, 55)
+    assert fader.message() == (model.PITCH_BEND, 2, 0)
+    assert surface.next_number(model.PITCH_BEND, 2) == 0
+    again = model.Surface.from_json(surface.to_json())
+    assert again.controls[0].message() == (model.PITCH_BEND, 2, 0)
+    added = surface.add_touched(model.PITCH_BEND, 3, 0)
+    assert added is not None and added.kind == "fader" and added.event_type == model.PITCH_BEND
+    # From the catalog: the CMD Studio 4a's two pitch faders, decks 1-2.
+    from djmidi.atelier.surface_from_catalog import surface_from_controller
+
+    studio = surface_from_controller("Behringer CMD Studio 4a", "Studio")
+    pitch = sorted(c.message() for c in studio.controls if c.event_type == model.PITCH_BEND)
+    assert pitch == [(model.PITCH_BEND, 1, 0), (model.PITCH_BEND, 2, 0)]
+    assert {c.kind for c in studio.controls if c.event_type == model.PITCH_BEND} == {"fader"}
+
+
+def test_the_designer_hears_pitch_bend(tmp_path):
+    from djmidi.gui import surface_designer as gui
+
+    designer = gui.SurfaceDesigner(directory=lambda: tmp_path)
+    designer.show()
+    canvas = designer.canvas
+    fader = canvas.add("fader")
+    canvas.select(fader)
+    designer.listen = lambda: True
+    designer.learn_button.setChecked(True)
+    assert designer.feed_event(_event(model.PITCH_BEND, 1, 0, 8192))
+    assert fader.message() == (model.PITCH_BEND, 1, 0)
+    assert "Pitch Bend, channel 1" in designer.touch_label.text()
+    assert designer.message_combo.currentData() == model.PITCH_BEND and not designer.number_spin.isEnabled()
+    assert "Pitch Bend on channel 1" in designer.midi_summary.text()

@@ -354,7 +354,7 @@ class PreferencesDialog(QDialog):
         hint = QLabel(
             self.tr(
                 "Disabled controllers are hidden from the mapping tabs, the Dashboard, "
-                "and the Controller Images selector. Use View → Show all controllers "
+                "and the Controller Images selector. Use Tools → Show all controllers "
                 "to see every registered controller without changing these choices."
             )
         )

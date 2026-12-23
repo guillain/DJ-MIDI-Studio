@@ -134,6 +134,12 @@ class IntroductionView(QWidget):
         cards_box = QGroupBox(self.tr("Controller overview"))
         cards_box_layout = QVBoxLayout(cards_box)
         cards_box_layout.addLayout(help_row(self, *help_texts.DASHBOARD_OVERVIEW))
+        # Nothing plugged in: say that these are the models the app knows, not the DJ's own.
+        self.overview_hint = QLabel(
+            self.tr("Nothing plugged in: here are the controllers the app knows. Plug yours in and its card comes first.")
+        )
+        self.overview_hint.setWordWrap(True)
+        cards_box_layout.addWidget(self.overview_hint)
         cards_box_layout.addWidget(self._controller_tabs)
 
         tools_box = QGroupBox(self.tr("MIDI tools"))
@@ -293,6 +299,7 @@ class IntroductionView(QWidget):
         # What's plugged in comes first: show the first connected controller.
         plugged = [name for name in catalog.CONTROLLER_NAMES if name in detected]
         self._plugged = plugged
+        self.overview_hint.setVisible(not plugged)
         self._show_plugged_cards()
         if plugged and self._controller_combo.currentText() not in plugged:
             self.set_controller(plugged[0])
@@ -511,11 +518,12 @@ class IntroductionView(QWidget):
         self.setup_check_button = QPushButton(self.tr("See what's missing"))
         self.setup_check_button.setToolTip(self.tr("Every plugged-in device, what's missing, and the button that fixes it."))
         self.setup_check_button.setDefault(True)
+        self.setup_check_button.setProperty("primary", True)  # until the first check says otherwise
         self.setup_check_button.clicked.connect(self.startupCheckRequested)
-        controller_button = QPushButton(self.tr("Set up a controller"))
+        self.setup_controller_button = controller_button = QPushButton(self.tr("Set up a controller"))
         controller_button.setToolTip(self.tr("Teach the app a controller by pressing its buttons."))
         controller_button.clicked.connect(lambda: self.drillDownRequested.emit("setup", self._controller_combo.currentText()))
-        set_button = QPushButton(self.tr("Prepare a set"))
+        self.setup_set_button = set_button = QPushButton(self.tr("Prepare a set"))
         set_button.setToolTip(self.tr("Your music: tags, keys, playlists and the set you'll play."))
         set_button.clicked.connect(lambda: self.drillDownRequested.emit("library", self._controller_combo.currentText()))
         buttons = QVBoxLayout()
@@ -628,12 +636,25 @@ class IntroductionView(QWidget):
             )
             self.setup_mappings.addWidget(button, 0, Qt.AlignmentFlag.AlignLeft)
 
-    def set_setup_summary(self, headline: str, devices: str, status: str) -> None:
-        """Shows the startup check's verdict: `status` is ok / todo / blocking."""
+    def set_setup_summary(self, headline: str, devices: str, status: str, plugged: bool = True) -> None:
+        """Shows the startup check's verdict: `status` is ok / todo / blocking. One of the three buttons
+        is the next step, drawn as the primary one: what's missing first, else setting up a controller
+        when none is plugged in, else preparing a set."""
         self.setup_headline.setText(headline)
         self.setup_devices.setText(devices)
         self._setup_card.setProperty("status", status)
         self.setup_check_button.setText(self.tr("See my setup") if status == "ok" else self.tr("See what's missing"))
+        if status != "ok":
+            primary = self.setup_check_button
+        elif not plugged:
+            primary = self.setup_controller_button
+        else:
+            primary = self.setup_set_button
+        for button in (self.setup_check_button, self.setup_controller_button, self.setup_set_button):
+            button.setProperty("primary", button is primary)
+            button.setDefault(button is primary)
+            button.style().unpolish(button)
+            button.style().polish(button)
         self._restyle_setup_card()
 
     def _restyle_setup_card(self) -> None:

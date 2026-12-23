@@ -142,13 +142,37 @@ def test_the_metronome_says_what_it_does():
     assert "Controller Setup session" in MetronomeView().purpose_label.text()
 
 
-def test_tools_have_their_own_menu_and_view_only_changes_the_look(monkeypatch):
+def test_tools_have_their_own_menu_and_the_live_screens_are_buttons_of_the_top_bar(monkeypatch):
     _mw, window = _window(monkeypatch)
     menus = {a.text(): a.menu() for a in window.menuBar().actions() if a.menu()}
-    assert list(menus)[:7] == ["&File", "&Edit", "&View", "&Tools", "&Macros", "&Tests", "&Help"]
+    assert list(menus)[:6] == ["&File", "&Edit", "&Tools", "&Macros", "&Tests", "&Help"]  # no View menu
     tools = menus["&Tools"].actions()
-    for action in (window._new_emulator_action, window._layer_map_action):
-        assert action in tools and action not in menus["&View"].actions()
+    for action in (window._new_emulator_action, window._layer_map_action, window._command_palette_action,
+                   window._show_all_controllers_action, window._performance_mode_action):
+        assert action in tools
+    # The Live Dashboard once in the menus (Tests), and both live screens one click away in the top bar.
+    in_menus = [a for menu in menus.values() for a in menu.actions() if a is window._live_dashboard_action]
+    assert len(in_menus) == 1 and window._live_dashboard_action in menus["&Tests"].actions()
+    corner = window.menuBar().cornerWidget()
+    assert window._live_dashboard_button.parent() is corner and window._stage_mode_button.parent() is corner
+    assert window._live_dashboard_button.text() == "Live Dashboard"
+    from PySide6.QtGui import QKeySequence
+
+    native = QKeySequence.SequenceFormat.NativeText
+    assert window._live_dashboard_action.shortcut().toString(native) in window._live_dashboard_button.toolTip()
+    assert window._stage_mode_action in window.actions()  # its shortcut works without a menu
+    opened = []
+    window.open_live_dashboard = lambda: opened.append(True)
+    window._live_dashboard_button.click()
+    assert opened == [True]
+    toggled = []
+    window._stage_mode_action.toggled.disconnect()
+    window._stage_mode_action.toggled.connect(toggled.append)
+    window._stage_mode_action.toggled.connect(window._stage_mode_button.setChecked)
+    window._stage_mode_button.click()
+    assert toggled == [True] and window._stage_mode_button.isChecked()
+    window._stage_mode_action.setChecked(False)  # Esc leaves Stage Mode: the button follows
+    assert not window._stage_mode_button.isChecked()
     assert window._latency_action in window._all_tests_menu.actions()  # every tool one submenu away
     assert window._test_center_action in menus["&Tests"].actions()
     assert window._tool_docks["monitor"].toggleViewAction() in tools
@@ -334,3 +358,19 @@ def test_the_samples_editor_is_greyed_until_a_sample_is_picked():
     view = window.findChild(SamplesView)
     assert not view.kind_box.isEnabled() and not view.volume_slider.isEnabled()
     window.close()
+
+
+def test_the_studios_empty_scene_hint_is_at_the_top_of_its_list():
+    """Audit: the side panel scrolls and the list is taller than what shows; centred, the hint
+    sat under the visible edge."""
+    from PySide6.QtWidgets import QApplication, QListWidget
+
+    from djmidi.gui.empty_state import EmptyState
+
+    view = QListWidget()
+    view.resize(300, 600)
+    view.show()
+    top = EmptyState(view, "", "Empty", "Hint", top=True)
+    centred = EmptyState(view, "", "Empty", "Hint")
+    QApplication.processEvents()
+    assert top.title_label.y() < 120 < centred.title_label.y()

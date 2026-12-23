@@ -147,11 +147,25 @@ def test_the_test_center_groups_every_tool_and_puts_the_rig_needs_first(monkeypa
     center = window.open_test_center()
     assert {"Check a Controller", "Serato MIDI Learn", "Live Dashboard", "Sync Console"} <= set(center.cards)
     [button] = center.next_buttons
-    assert button.text().startswith("DDJ-XP2: Its lights were never probed")
+    [label] = center.next_labels
+    assert label.text().startswith("<b>DDJ-XP2</b>: Its lights were never probed")
+    assert button.text() == "Probe its lights"  # the button says what it does
     button.click()
     assert done == [item]
     opened = []
     monkeypatch.setattr(window, "open_sync_console", lambda: opened.append(True))
     center.cards["Sync Console"].click()  # a card plays its menu action
     assert opened
+    window.close()
+
+
+def test_a_rig_need_without_a_fix_offers_to_check_again(monkeypatch):
+    from djmidi.startup_check import BLOCKING, StartupItem, StartupReport
+
+    window = MainWindow()
+    item = StartupItem("midi", "MIDI", BLOCKING, "nothing_plugged", None, "")
+    monkeypatch.setattr(window, "run_startup_check", lambda: StartupReport([item], []))
+    center = window.open_test_center()
+    [button] = center.next_buttons
+    assert button.text() == "Check again"
     window.close()

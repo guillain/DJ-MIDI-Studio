@@ -23,7 +23,8 @@
 
 **Start with `Tests → Test Center...`** (Ctrl+Shift+T, ⌘⇧T on a Mac). On top,
 *Next for your rig* lists what your plugged-in gear still needs (a controller
-never checked, lights never probed…), one button each. Below, every test as a
+never checked, lights never probed…), each with the button that fixes it
+(**Probe its lights**, **Check it**…, or **Check again** once you've plugged it in). Below, every test as a
 card, grouped by what you want to know: **My controllers**, **My DJ software**,
 **My live**. `Live Dashboard...` sits right under it; every other tool is one
 submenu away in `All Tests and Tools`.
@@ -95,6 +96,10 @@ value from 0 to 16383 (8192 is the centre).
 | DDJ-XP2: the app lights each pad | The pad LEDs, from the Lights tab with Serato closed | #451 |
 | Startup Check: each button opens its tool | The Startup Check's buttons | #451 |
 | Macros: each one does what its name says | Macros played into Serato | #486 |
+| The DDJ-XP2 follows the XDJ-XZ in Serato | The XP2's pads play the deck the XZ is on, through **DJ MIDI Studio Follow** | #550 |
+| XDJ-XZ decks 3 and 4 light the right side of its photo | Decks 1/3 light the left side, 2/4 the right, on [the photo](controller-images.md) | #550 |
+| CMD LC-1: one deck per column of pads | *On decks → One deck per column* in [the Designer](surface-designer.md), played in Serato | #413 |
+| CMD LC-1: the rings of LEDs of the sound knobs | A sound knob's ring follows it, and shows what *Ring at rest* says | #413 |
 | Record a set and analyse it | Named controls and repeated gestures in a real set | #488 |
 
 ## Share the report

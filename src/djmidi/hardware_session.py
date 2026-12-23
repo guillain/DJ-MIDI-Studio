@@ -74,6 +74,9 @@ TOOL_MACROS = "macros"
 TOOL_STARTUP_CHECK = "startup-check"
 TOOL_COLOUR_CHART = "colour-chart"
 TOOL_LIGHTS = "lights"
+TOOL_DESIGNER = "designer"
+TOOL_IMAGES = "images"
+TOOL_LIVE_MONITOR = "live-monitor"
 TOOLS = {
     TOOL_PROFILE_CHECK: QT_TRANSLATE_NOOP("HardwareSession", "Open Check a Controller"),
     TOOL_SERATO_LEARN: QT_TRANSLATE_NOOP("HardwareSession", "Open Serato MIDI Learn"),
@@ -84,6 +87,9 @@ TOOLS = {
     TOOL_STARTUP_CHECK: QT_TRANSLATE_NOOP("HardwareSession", "Open the Startup Check"),
     TOOL_COLOUR_CHART: QT_TRANSLATE_NOOP("HardwareSession", "Open the colour chart"),
     TOOL_LIGHTS: QT_TRANSLATE_NOOP("HardwareSession", "Open its lights"),
+    TOOL_DESIGNER: QT_TRANSLATE_NOOP("HardwareSession", "Open the Designer"),
+    TOOL_IMAGES: QT_TRANSLATE_NOOP("HardwareSession", "Open its photo"),
+    TOOL_LIVE_MONITOR: QT_TRANSLATE_NOOP("HardwareSession", "Open the Live Monitor"),
 }
 
 
@@ -337,6 +343,60 @@ CHECKS: tuple[Check, ...] = (
             "the same way.",
         ),
         "#550",
+    ),
+    Check(
+        "xp2-follows-xz",
+        QT_TRANSLATE_NOOP("HardwareSession", "The DDJ-XP2 follows the XDJ-XZ in Serato"),
+        QT_TRANSLATE_NOOP(
+            "HardwareSession",
+            "With the Live Monitor open, switch only the XDJ-XZ's left deck to 3 and click Let the DDJ-XP2 "
+            "follow the XDJ-XZ when the warning offers it. In Serato's MIDI settings, untick the DDJ-XP2 and "
+            "tick DJ MIDI Studio Follow with the DDJ-XP2 preset. Press a few DDJ-XP2 pads: Serato must play "
+            "them on deck 3. Switch the XDJ-XZ back to deck 1: the pads go back to deck 1. Do the same on the "
+            "right side (2 and 4).",
+        ),
+        "#550",
+        controller="DDJ-XP2",
+        tool=TOOL_LIVE_MONITOR,
+    ),
+    Check(
+        "xz-decks-3-4-photo",
+        QT_TRANSLATE_NOOP("HardwareSession", "XDJ-XZ decks 3 and 4 light the right side of its photo"),
+        QT_TRANSLATE_NOOP(
+            "HardwareSession",
+            "With the photo of the XDJ-XZ open (Controller, Images), switch its left deck to 3 and press PLAY: "
+            "the left PLAY must light. Switch its right deck to 4 and press PLAY: the right PLAY must light. "
+            "Note any control that lights on the wrong side.",
+        ),
+        "#550",
+        controller="XDJ-XZ",
+        tool=TOOL_IMAGES,
+    ),
+    Check(
+        "lc1-deck-per-column",
+        QT_TRANSLATE_NOOP("HardwareSession", "CMD LC-1: one deck per column of pads"),
+        QT_TRANSLATE_NOOP(
+            "HardwareSession",
+            "In the Designer, open the CMD LC-1's surface, select a whole block of pads, choose a hot cue and "
+            "set On decks to One deck per column. Click Export for Serato…, load a track on each deck and press the "
+            "pads: each column must play its own deck (1 to 4).",
+        ),
+        "#413",
+        controller="Behringer CMD LC-1",
+        tool=TOOL_DESIGNER,
+    ),
+    Check(
+        "lc1-knob-rings",
+        QT_TRANSLATE_NOOP("HardwareSession", "CMD LC-1: the rings of LEDs of the sound knobs"),
+        QT_TRANSLATE_NOOP(
+            "HardwareSession",
+            "Close the DJ software. In the Designer, on the CMD LC-1's surface with a sound on a pad, select "
+            "encoder 1, set Turns to Filter and leave Ring at rest on Where its sound stands. Turn the knob: its ring must follow it. Set Ring "
+            "at rest to Off, then to an LED: the ring must show that at rest.",
+        ),
+        "#413",
+        controller="Behringer CMD LC-1",
+        tool=TOOL_DESIGNER,
     ),
     Check(
         "record-and-analyse",

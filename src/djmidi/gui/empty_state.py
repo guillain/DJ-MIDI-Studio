@@ -29,13 +29,17 @@ class EmptyState(QWidget):
         hint: str,
         action: tuple[str, Callable[[], None]] | None = None,
         is_empty: Callable[[], bool] | None = None,
+        top: bool = False,
     ) -> None:
+        """`top`: the text sits at the top, for a view taller than what its scroll area shows (centred,
+        it would be under the visible edge)."""
         super().__init__(view.viewport())
         self.setProperty("emptyState", True)
         self._view = view
         self._is_empty = is_empty
         box = QVBoxLayout(self)
-        box.addStretch(1)
+        if not top:
+            box.addStretch(1)
         for text, name in ((glyph, "emptyGlyph"), (title, "emptyTitle"), (hint, "emptyHint")):
             label = QLabel(text)
             label.setObjectName(name)

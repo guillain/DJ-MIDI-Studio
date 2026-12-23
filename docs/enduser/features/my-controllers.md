@@ -21,6 +21,10 @@ controller you already did something for, then the ones you add with **Add it
 here**. You no longer have to know that the lights are in *Studio* and the pad
 sounds in *Designer*: press the button on the line.
 
+With nothing plugged in and nothing picked yet, the tab lists no controller:
+plug yours in, or pick it in **Working on** or **Add it here**, and its card
+shows up. It stays listed the next time you open the app.
+
 ## The four lines
 
 | Line | Says | Button |

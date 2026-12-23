@@ -236,3 +236,40 @@ def test_expert_dashboard_next_to_a_docked_tool_has_no_sideways_scroll_and_stack
         QApplication.processEvents()
         assert not scroll.horizontalScrollBar().isVisible(), width
         assert view.findChild(ResponsiveRow).is_stacked() is stacked, width
+
+
+def test_the_overview_says_its_models_are_not_the_djs_when_nothing_is_plugged_in():
+    view = IntroductionView()
+    view.refresh_midi_availability([])
+    assert not view.overview_hint.isHidden()
+    view.refresh_midi_availability(["DDJ-XP2"])
+    assert view.overview_hint.isHidden()
+
+
+def test_the_setup_card_draws_one_next_step_as_the_primary_button():
+    view = IntroductionView()
+    buttons = (view.setup_check_button, view.setup_controller_button, view.setup_set_button)
+
+    def primary():
+        return [button for button in buttons if button.property("primary")]
+
+    view.set_setup_summary("Almost ready", "Plugged in: DDJ-XP2", "todo")
+    assert primary() == [view.setup_check_button]
+    view.set_setup_summary("All set", "No controller plugged in", "ok", plugged=False)
+    assert primary() == [view.setup_controller_button]
+    view.set_setup_summary("All set", "Plugged in: DDJ-XP2", "ok")
+    assert primary() == [view.setup_set_button]
+
+
+def test_with_nothing_plugged_in_the_setup_card_asks_for_the_controller(monkeypatch):
+    from djmidi.gui import main_window as main_window_mod
+    from djmidi.gui.main_window import MainWindow
+
+    monkeypatch.setattr(main_window_mod, "list_input_ports", list)
+    window = MainWindow()
+    window.update_setup_summary(window.run_startup_check())
+    view = window.introduction_view
+    if view._setup_card.property("status") == "ok":  # nothing else needs the DJ
+        assert view.setup_headline.text() == "Plug in your controller to start"
+        assert view.setup_controller_button.property("primary")
+    window.close()
