@@ -34,7 +34,7 @@ overrides.
 - Editing goes through `edit_panel.py` + `commands.py` (`QUndoStack`); the Music Library has its own undo stack.
 - Selecting anything highlights matching cells in all three `ControllerLayoutView`s (`_update_layout_selection`);
   cross-tab navigation lands on the raw `Control` in By Channel.
-- Toggles with real side effects go in Preferences (`PluginPreferences`), not the View menu. Session-only view
+- Toggles with real side effects go in Preferences (`PluginPreferences`), not a menu. No View menu: the Live Dashboard and Stage Mode are top-bar buttons (`_live_dashboard_button`, `_stage_mode_button`), the expert view switches sit in Tools. Session-only view
   toggles: Performance Mode, Stage Mode (`gui/stage_window.py`, fullscreen emulator + monitor + set panel).
 - `_layout_settings()` returns QSettings in the real app and `None` in tests: anything persisting UI state or
   running only in the real app (startup sync, update check, first-run wizard, library suggestions) is gated on it.
@@ -92,6 +92,10 @@ overrides.
 - **My sets** (Tests → My Sets…, `MainWindow.open_set_catalogue`): Qt-free `set_catalogue` (`scan(Logs, Datasets)` → `SetEntry` from each
   recording's `.manifest.json` only; the DJ's `SetNote` in `Datasets/catalogue.json`; `filtered`, `totals`, `devices_of`) →
   `gui/set_catalogue_dialog.SetCatalogueDialog` (search, tag filter, notes, Analyse → `LiveMonitorView.analyse_set`).
+  Qt-free `set_insights` (plays from `.tracks.jsonl`, styles via the taxonomy, `timeline`, `compare`, `track_index`,
+  `transitions`, `alerts`, `audio_for`, `report_markdown`; BPM/key/genre from the library index opened read-only,
+  `library_facts`) → `gui/set_insights_dialog` (Insights…, `MainWindow.open_set_insights`) and `gui/track_index_dialog`
+  (My tracks…, `open_track_index`).
 - Deck layers (#550, Qt-free `deck_layers.DeckLayers`): reads each controller's deck-switch message (XDJ-XZ CC 102,
   DDJ-XP2 Note 60, value 127 on the new deck's channel) → the Live Monitor's `decks_label` (where each side is, ⚠ when
   two controllers differ). Sends nothing. `DeckLayers.alert` → `LiveMonitorView.deckAlertChanged` →

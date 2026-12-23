@@ -214,6 +214,7 @@ class ProfileCheckDialog(QDialog):
         form.addRow(self.tr("Categories"), self.sections_box)
 
         self.start_button = QPushButton(self.tr("Start"))
+        self.start_button.setProperty("primary", True)
         self.start_button.clicked.connect(self.start)
         self.skip_button = QPushButton(self.tr("Skip (not on my unit)"))
         self.skip_button.clicked.connect(self.skip)
@@ -610,6 +611,11 @@ class ProfileCheckDialog(QDialog):
         for button in (self.copy_button, self.save_button, self.submit_button):
             button.setEnabled(has_results)
         self.start_button.setText(self.tr("Restart") if check is not None else self.tr("Start"))
+        # Before the check, Start is the one thing to press: drawn as the primary button.
+        if bool(self.start_button.property("primary")) != (check is None):
+            self.start_button.setProperty("primary", check is None)
+            self.start_button.style().unpolish(self.start_button)
+            self.start_button.style().polish(self.start_button)
         self.results.clear()
         if check is None:
             self.progress.setText("")

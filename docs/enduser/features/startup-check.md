@@ -37,6 +37,13 @@ the controller taught and applied, the light scene saved) and the controller
 moved forward, a small **Step done** window shows its new score and offers the
 next step's button (**Later** to stop there).
 
+Of the card's three buttons, the coloured one is your next step:
+**See what's missing** while something still needs you, **Set up a controller**
+when nothing is plugged in (the card then says *Plug in your controller to
+start*), **Prepare a set** once everything is ready. With nothing plugged in,
+the **Controller overview** below says that its cards are the models the app
+knows, not yours.
+
 ## What it looks at
 
 | Line | Button |

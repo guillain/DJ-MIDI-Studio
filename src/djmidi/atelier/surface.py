@@ -38,7 +38,9 @@ LAYERS = ("normal", "shift")
 DECKS = (1, 2, 3, 4)
 NOTE = "Note On"
 CC = "Control Change"
-FIRST_NUMBER = {NOTE: 36, CC: 16}  # where automatic numbering starts
+# A fader sending Pitch Bend (14-bit, no number: kept as 0), as the CMD Studio 4a's pitch faders (issue #442).
+PITCH_BEND = "Pitch Bend"
+FIRST_NUMBER = {NOTE: 36, CC: 16, PITCH_BEND: 0}  # where automatic numbering starts
 
 # kind -> (English name marked for translation, message type)
 KINDS: dict[str, tuple[str, str]] = {
@@ -198,7 +200,7 @@ class SurfaceControl:
     number: int
     channel: int = 1  # 1-based
     colour: str = ""
-    message_type: str = ""  # NOTE or CC; "" = the kind's usual one
+    message_type: str = ""  # NOTE, CC or PITCH_BEND; "" = the kind's usual one
     uses: int = 0  # times used in the live set it was made from
     # "layer/deck" -> function, e.g. "shift/3"
     functions: dict[str, Function] = field(default_factory=dict)
@@ -413,6 +415,8 @@ class Surface:
 
     def next_number(self, event_type: str, channel: int = 1) -> int:
         """The first message number of that type nobody uses on `channel`."""
+        if event_type == PITCH_BEND:
+            return 0  # Pitch Bend has no number: one per channel
         used = {c.number for c in self.controls if c.event_type == event_type and c.channel == channel}
         start = FIRST_NUMBER[event_type]
         for number in [*range(start, 128), *range(start)]:
@@ -607,10 +611,10 @@ class Surface:
 
     def learn(self, control: SurfaceControl, event_type: str, channel: int, number: int) -> None:
         """`control` now sends what the real controller sent."""
-        if event_type not in (NOTE, CC):
-            raise ValueError("only notes and control changes can be learned")
+        if event_type not in (NOTE, CC, PITCH_BEND):
+            raise ValueError("only notes, control changes and pitch bend can be learned")
         control.message_type = "" if event_type == KINDS[control.kind][1] else event_type
-        control.channel, control.number = channel, number
+        control.channel, control.number = channel, 0 if event_type == PITCH_BEND else number
 
     def add_touched(self, event_type: str, channel: int, number: int, translate: Translate = untranslated) -> SurfaceControl | None:
         """A control for a message nobody sends yet, on the first free cell:
@@ -619,7 +623,8 @@ class Surface:
         if place is None or self.find(event_type, channel, number) is not None:
             return None
         panel_id, column, row = place
-        control = self.add("pad" if event_type == NOTE else "knob", column, row, translate=translate, panel=panel_id)
+        kind = "pad" if event_type == NOTE else "fader" if event_type == PITCH_BEND else "knob"
+        control = self.add(kind, column, row, translate=translate, panel=panel_id)
         self.learn(control, event_type, channel, number)
         return control
 

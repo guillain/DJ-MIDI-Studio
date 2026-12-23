@@ -30,6 +30,7 @@ from PySide6.QtWidgets import (
 
 from djmidi import set_catalogue
 from djmidi.gui import help_texts
+from djmidi.gui.action_groups import FlowLayout
 from djmidi.gui.empty_state import EmptyState
 from djmidi.gui.help_button import help_button
 from djmidi.gui.window_size import (
@@ -55,12 +56,16 @@ class SetCatalogueDialog(QDialog):
         logs: Path,
         datasets: Path,
         analyse: Callable[[Path], object] | None = None,
+        insights: Callable[[SetEntry, list[SetEntry]], object] | None = None,
+        tracks: Callable[[list[SetEntry]], object] | None = None,
+        suggest: Callable[[SetEntry], list[str]] | None = None,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
         self.setWindowTitle(self.tr("My sets"))
         fit_to_screen(self, 980, 640)
         self._logs, self._datasets, self._analyse = logs, datasets, analyse
+        self._insights, self._tracks, self._suggest = insights, tracks, suggest
         self._all: list[SetEntry] = []
         self._shown: list[SetEntry] = []
         box = QVBoxLayout(self)
@@ -85,6 +90,9 @@ class SetCatalogueDialog(QDialog):
         filters.addWidget(self.search, 1)
         filters.addWidget(self.tag_filter)
         filters.addWidget(self.show_tests)
+        self.tracks_button = QPushButton(self.tr("My tracks…"))
+        self.tracks_button.setToolTip(self.tr("Every track played across all your sets, and what usually follows it."))
+        filters.addWidget(self.tracks_button)
         box.addLayout(filters)
 
         self.table = QTableWidget(0, 7)
@@ -103,7 +111,7 @@ class SetCatalogueDialog(QDialog):
         header.setSectionResizeMode(4, QHeaderView.ResizeMode.Interactive)
         header.resizeSection(4, 260)
         header.setStretchLastSection(False)
-        usable_minimum(self.table, 420, 160)
+        usable_minimum(self.table, 420, 120)
         self.empty = EmptyState(
             self.table,
             "♪",
@@ -129,14 +137,20 @@ class SetCatalogueDialog(QDialog):
         self.is_set_box = QCheckBox(self.tr("This is a real set, not a test"))
         for widget in (self.title_edit, self.tags_edit, self.note_edit, self.is_set_box):
             form.addWidget(widget)
-        row = QHBoxLayout()
+        row = FlowLayout()
         self.save_button = QPushButton(self.tr("Save notes"))
         self.analyse_button = QPushButton(self.tr("Analyse this set"))
         self.analyse_button.setObjectName("primaryAction")
+        self.insights_button = QPushButton(self.tr("Insights…"))
+        self.insights_button.setToolTip(
+            self.tr("Styles, timeline with its gaps, every track, what to check, the audio file, a comparison and a report.")
+        )
+        self.suggest_button = QPushButton(self.tr("Suggest tags"))
+        self.suggest_button.setToolTip(self.tr("Adds the styles that fill this set to the tags. Save notes keeps them."))
         self.folder_button = QPushButton(self.tr("Open the folder"))
-        for button in (self.analyse_button, self.save_button, self.folder_button):
+        for button in (self.analyse_button, self.insights_button, self.suggest_button, self.save_button,
+                       self.folder_button):
             row.addWidget(button)
-        row.addStretch(1)
         form.addLayout(row)
         box.addWidget(self.detail)
 
@@ -150,6 +164,9 @@ class SetCatalogueDialog(QDialog):
         self.table.itemSelectionChanged.connect(self._show_selected)
         self.save_button.clicked.connect(self.save_notes)
         self.analyse_button.clicked.connect(self.analyse_selected)
+        self.insights_button.clicked.connect(self.insights_selected)
+        self.suggest_button.clicked.connect(self.suggest_tags)
+        self.tracks_button.clicked.connect(self.open_tracks)
         self.folder_button.clicked.connect(self.open_folder)
         self.reload()
         keep_wrapped_text_visible(self)
@@ -220,8 +237,8 @@ class SetCatalogueDialog(QDialog):
 
     def _show_selected(self) -> None:
         entry = self.selected_entry()
-        for widget in (self.title_edit, self.tags_edit, self.note_edit, self.is_set_box,
-                       self.save_button, self.analyse_button, self.folder_button):
+        for widget in (self.title_edit, self.tags_edit, self.note_edit, self.is_set_box, self.save_button,
+                       self.analyse_button, self.folder_button, self.insights_button, self.suggest_button):
             widget.setEnabled(entry is not None)
         if entry is None:
             self.detail_label.setText(self.tr("Select a set to see it, write about it and analyse it."))
@@ -273,6 +290,26 @@ class SetCatalogueDialog(QDialog):
         entry = self.selected_entry()
         if entry is not None and self._analyse is not None:
             self._analyse(entry.path)
+
+    def insights_selected(self) -> None:
+        entry = self.selected_entry()
+        if entry is not None and self._insights is not None:
+            self._insights(entry, self._all)
+
+    def open_tracks(self) -> None:
+        if self._tracks is not None:
+            self._tracks(self._all)
+
+    def suggest_tags(self) -> None:
+        """Puts the styles that fill the set into the tags box (the DJ saves them, or not)."""
+        entry = self.selected_entry()
+        if entry is None or self._suggest is None:
+            return
+        wanted = self._suggest(entry)
+        if not wanted:
+            self.detail_label.setText(self.tr("No style stood out in this set: no tag to suggest."))
+            return
+        self.tags_edit.setText(", ".join(set_catalogue.parse_tags(", ".join([self.tags_edit.text(), *wanted]))))
 
     def open_folder(self) -> None:
         entry = self.selected_entry()

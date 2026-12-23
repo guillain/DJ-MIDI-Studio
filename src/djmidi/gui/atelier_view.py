@@ -277,6 +277,7 @@ class AtelierView(QWidget):
             self.tr("No light in this scene yet"),
             self.tr("Click a control on the photo, then choose its light: on, off or a value."),
             is_empty=lambda: self.state_list.count() == 0,
+            top=True,  # the side panel scrolls: centred, the hint fell under its visible edge
         )
         side_layout.addWidget(self.rings_box)
         side_layout.addWidget(self.lower_tabs, 1)
