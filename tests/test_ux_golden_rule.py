@@ -330,6 +330,36 @@ def test_a_controller_shows_one_step_at_a_time_on_the_dashboard(monkeypatch):
     assert "Probe its lights" not in step_buttons and "Create a scene" not in step_buttons
 
 
+def test_the_mapping_views_follow_working_on_without_a_strip_of_their_own():
+    """Audit: each mapping view had its own strip of every catalog model; a click there changed that
+    view alone, out of step with Working on."""
+    from djmidi.gui.main_window import MainWindow
+
+    window = MainWindow()
+    for view in (window.layout_view, window.deck_layout_view, window.controller_layout_view):
+        assert view._controller_scroll.isHidden()
+    window.close()
+
+
+def test_check_a_controller_draws_start_as_the_primary_button():
+    from djmidi.gui.profile_check_dialog import ProfileCheckDialog
+
+    dialog = ProfileCheckDialog(["DDJ-XP2"])
+    assert dialog.start_button.property("primary")
+    dialog.close()
+
+
+def test_the_samples_editor_is_greyed_until_a_sample_is_picked():
+    """Audit: with no sample, the editor showed live fields (Kick, One-shot, a volume) as if one were open."""
+    from djmidi.gui.main_window import MainWindow
+    from djmidi.gui.samples_view import SamplesView
+
+    window = MainWindow()
+    view = window.findChild(SamplesView)
+    assert not view.kind_box.isEnabled() and not view.volume_slider.isEnabled()
+    window.close()
+
+
 def test_the_studios_empty_scene_hint_is_at_the_top_of_its_list():
     """Audit: the side panel scrolls and the list is taller than what shows; centred, the hint
     sat under the visible edge."""

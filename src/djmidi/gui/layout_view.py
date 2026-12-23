@@ -689,6 +689,7 @@ class ControllerLayoutView(DeferredRebuild, QWidget):
         self._deck_combo: QComboBox | None = None
         controls_layout = QHBoxLayout()
         controls_layout.addWidget(self._controller_scroll, 1)
+        controls_layout.addStretch(0)  # strip hidden (Working on picks): the toggles stay on the right
         if show_deck_filter:
             deck_combo = QComboBox()
             # The deck id is the item data, so the filter never depends on
@@ -777,6 +778,11 @@ class ControllerLayoutView(DeferredRebuild, QWidget):
         layout.addWidget(self._detail_label)
 
         self._rebuild()
+
+    def set_picker_visible(self, visible: bool) -> None:
+        """The Controller tabs' shared bar (Working on) picks the controller: this view's own strip of
+        every catalog model can go (a click on it changed this view alone, out of step with the bar)."""
+        self._controller_scroll.setVisible(visible)
 
     def _on_controller_tab_changed(self, index: int) -> None:
         if index < 0:

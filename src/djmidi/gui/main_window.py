@@ -866,6 +866,8 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self.atelier_view.controller_combo.currentTextChanged.connect(self.controller_selection.set_current)
         self.controller_image_view.set_picker_visible(False)
         self.atelier_view.set_picker_visible(False)
+        for view in (self.layout_view, self.deck_layout_view, self.controller_layout_view):
+            view.set_picker_visible(False)
         self.atelier_view.set_scene_picker_visible(False)
         self.refresh_controller_selection()
 
