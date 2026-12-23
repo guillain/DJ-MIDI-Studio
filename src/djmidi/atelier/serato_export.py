@@ -46,6 +46,9 @@ _CC = QT_TRANSLATE_NOOP(
 _NEEDS_CC = QT_TRANSLATE_NOOP(
     "SeratoExport", "{function}: Serato binds it to a knob or fader (control change); this control sends a note"
 )
+_PITCH_BEND = QT_TRANSLATE_NOOP(
+    "SeratoExport", "{function}: this control sends Pitch Bend; no real Serato file binds a function to it yet"
+)
 _UNKNOWN = QT_TRANSLATE_NOOP("SeratoExport", "{function}: no real Serato file binds this function yet")
 _SECOND_DECK = QT_TRANSLATE_NOOP("SeratoExport", "{function} on deck {deck}: one deck per control; deck {kept} is kept")
 _EXPORTED = QT_TRANSLATE_NOOP("SeratoExport", "{function} · deck {deck}")
@@ -97,7 +100,11 @@ def _layer(
         if template is None:
             result.skipped.append((control.name, translate(_UNKNOWN).format(function=label)))
         elif control.event_type != template.event_type:
-            why = _NEEDS_CC if template.event_type == model.CC else _CC
+            why = (
+                _PITCH_BEND
+                if control.event_type == model.PITCH_BEND
+                else _NEEDS_CC if template.event_type == model.CC else _CC
+            )
             result.skipped.append((control.name, translate(why).format(function=label)))
         elif kept is not None:
             why = translate(_SECOND_DECK).format(function=label, deck=deck, kept=kept)

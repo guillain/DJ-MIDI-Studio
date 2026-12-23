@@ -131,7 +131,7 @@ them. `Forget the start controls` clears the list.
 
 ### Live Dashboard
 
-**View → Live Dashboard...** (Ctrl+Shift+L, ⌘⇧L on a Mac) shows your whole rig
+The **Live Dashboard** button at the top right of the window, or **Tests → Live Dashboard...** (Ctrl+Shift+L, ⌘⇧L on a Mac) shows your whole rig
 while you play:
 
 - one line on top says if everything follows the master, and if not, what to

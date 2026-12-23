@@ -41,6 +41,7 @@
 | 📋 | [Copy Deck Mappings](deck-copy.md) | One deck's mappings copied onto another, channel by channel |
 | 🎨 | [Atelier](atelier.md) | A controller's LED state per sync scene, designed on its photo |
 | ✏️ | [Designer](surface-designer.md) | Draw a controller from matrices, a function per control; full screen for a live |
+| 🥁 | [Sample Library](sample-library.md) | Short sounds for your pads, apart from your tracks: type, tags, key, listen, drag onto a pad |
 | 🧩 | [Layer Map](layer-map.md) | Every control in every layer (normal, SHIFT, pad modes), free combinations highlighted |
 | 🔀 | [MIDI Routing, Clock and Metronome](midi-routing-and-clock.md) | Route MIDI, generate Clock from Ableton Link, loop MIDI |
 | ⏯️ | [MIDI Macros](midi-macros.md) | Named MIDI message sequences, played from a menu or a keyboard shortcut |
@@ -62,6 +63,7 @@
 | [controller-sync.md](controller-sync.md) | Recording sync sets, syncing, port matching |
 | [live-monitor.md](live-monitor.md) | Event log, live feedback, Serato LED feedback |
 | [set-catalogue.md](set-catalogue.md) | My sets: every recorded live set, titles, tags, notes, analysis |
+| [set-insights.md](set-insights.md) | Styles, timeline and gaps, compare two sets, My tracks, alerts, audio, report |
 | [music-library.md](music-library.md) | Scan, tags, bulk tag writes, categories, playlists, import/export |
 | [controller-emulator.md](controller-emulator.md) | Click-to-resolve, modes and SHIFT, Live send |
 | [mapping-editor.md](mapping-editor.md) | Dashboard, the three views, editing, validation, saving |
@@ -80,6 +82,7 @@
 | [deck-copy.md](deck-copy.md) | Source/target deck, channel table, skip or replace, undo |
 | [atelier.md](atelier.md) | Scene designer on the photo, LED choices, save / send / reload, what is kept |
 | [surface-designer.md](surface-designer.md) | Drag and drop surface, functions per deck and layer, MIDI conflicts, where it is kept |
+| [sample-library.md](sample-library.md) | Samples folders, type and shape guessed from names, filters, play settings, listen, drag onto a pad |
 | [layer-map.md](layer-map.md) | Controls × layers table, free and partly free combinations, filters |
 | [midi-routing-and-clock.md](midi-routing-and-clock.md) | Routes, transforms, MIDI Clock from Link, Metronome |
 | [midi-macros.md](midi-macros.md) | Creating, playing and storing MIDI macros, delays, shortcuts |

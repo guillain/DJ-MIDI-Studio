@@ -473,7 +473,7 @@ STAGE_MODE: HelpEntry = (
         "through it. Below, up to five library tracks that would also mix well after the "
         "current one, in case the night leaves the plan.</li></ul>"
         "Press <b>Esc</b> (or <b>Exit</b>) to leave. Open it again with "
-        "<b>View → Stage Mode</b>; it is not remembered across restarts.",
+        "<b>Stage Mode</b> in the top bar (or Ctrl+Shift+F); it is not remembered across restarts.",
     ),
     "stage-mode.md",
 )
@@ -600,6 +600,27 @@ SET_ANALYSIS: HelpEntry = (
     "live-monitor.md",
 )
 
+SAMPLE_LIBRARY: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "Samples"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "Short sounds for your pads (kicks, loops, vocal shots, effects), kept apart from your tracks.<ul>"
+        "<li><b>Add folder…</b>: pick a folder of samples, then it is scanned. No file is touched; each sub-folder is a "
+        "pack.</li>"
+        "<li>The app guesses each sample's type (kick, snare, vocal, effect…) and shape (one-shot or loop) "
+        "from its name and folders, and reads a tempo or key written in the name (\"140 bpm\", \"Cm\"). Correct it in "
+        "<b>Selected sample</b>: your correction is kept when you scan again.</li>"
+        "<li>Find a sample with the search box and the filters: type, shape, pack, tag, favourites, and "
+        "<b>Goes with key…</b> for what mixes with the key you play in.</li>"
+        "<li><b>Plays as</b> chooses how a pad plays it: once (punch), in a loop, or only while the pad is held; "
+        "<b>Volume</b> sets its level. <b>Play</b> lets you listen on the output you chose for the pads.</li>"
+        "<li>Drag the two ends of the waveform, or type <b>Starts at</b> and <b>Ends at</b>, to play only part of "
+        "the sample (the file is never cut). <b>Loop length</b> cuts a loop to a whole number of beats at its tempo.</li>"
+        "<li>Drag a sample onto a pad in the Designer: it brings the way you set it to play, trim included.</li></ul>",
+    ),
+    "sample-library.md",
+)
+
 SET_CATALOGUE: HelpEntry = (
     QT_TRANSLATE_NOOP("HelpTexts", "My sets"),
     QT_TRANSLATE_NOOP(
@@ -614,6 +635,36 @@ SET_CATALOGUE: HelpEntry = (
         "scenes into Datasets. A ✓ in the last column says that was done.</li></ul>",
     ),
     "set-catalogue.md",
+)
+
+SET_INSIGHTS: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "Set insights"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "What the tracks of one recorded set say. Read-only; nothing is written but the report you export.<ul>"
+        "<li><b>Overview</b>: the styles that fill the set (from each file's genre tag, else its folder), what to "
+        "check after the live (output not recorded, a device missing since the last set or lost during it, "
+        "long gaps) and the matching audio recording of your DJ software.</li>"
+        "<li><b>Timeline</b>: one lane per deck, one colour per style, the gaps shaded and the tempo as a line "
+        "when your library knows it. Point at a track to see it.</li>"
+        "<li><b>Tracks</b>: every track with its minute, deck, tempo, key and style.</li>"
+        "<li><b>Compare</b>: this set next to another one: length, tracks, time per track, tempo, gaps, styles "
+        "and the tracks they share.</li>"
+        "<li><b>Export the report…</b> writes the set on one page as a Markdown file.</li></ul>",
+    ),
+    "set-insights.md",
+)
+
+TRACK_INDEX: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "My tracks"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "Every track played in your recorded sets, with how often, in how many sets, and when it was first and "
+        "last played. Tick <b>Only the tracks played once</b> to see what you never played a second time. "
+        "Select a track to see what you played after it in your past sets: a starting point for the next "
+        "one. Read-only.",
+    ),
+    "set-insights.md",
 )
 
 SURFACE_DESIGNER: HelpEntry = (

@@ -56,6 +56,7 @@ MODE_LABELS = {
 }
 AUDIO_SUFFIXES = (".wav", ".aif", ".aiff", ".flac", ".mp3", ".m4a", ".aac", ".ogg", ".opus")
 DEFAULT_VOLUME = 100
+SAMPLE_MIME = "application/x-djmidi-sample"  # a drag from the sample library: JSON list of `PadSound.to_dict()`
 FILTER_DEAD_ZONE = 0.04  # around the middle the filter is off
 LOW_PASS_END = 120.0  # Hz, the low-pass fully turned left
 HIGH_PASS_END = 6000.0  # Hz, the high-pass fully turned right
@@ -74,10 +75,31 @@ class PadSound:
     volume: int = DEFAULT_VOLUME  # 0-100
     # the first of its pair of outputs on a mixer's sound card (2 = outputs 3-4); None = the one in Preferences
     outputs: int | None = None
+    # the part of the file that plays, in seconds (a trim, the file is never changed): from `start` to `end`
+    # (None = to its end). A loop loops over this part only.
+    start: float = 0.0
+    end: float | None = None
 
     @property
     def name(self) -> str:
         return Path(self.path).stem
+
+    @property
+    def trimmed(self) -> bool:
+        return self.start > 0 or self.end is not None
+
+    def cut(self, data: np.ndarray) -> np.ndarray:
+        """The part of the decoded sound this pad plays (a view, nothing is copied). A trim that leaves
+        nothing (past the end, or end before start) plays the whole sound rather than staying silent."""
+        if not self.trimmed:
+            return data
+        first = max(0, int(self.start * RATE))
+        last = len(data) if self.end is None else min(len(data), int(self.end * RATE))
+        return data[first:last] if first < last else data
+
+    def seconds(self, data: np.ndarray) -> float:
+        """How long it plays once, for a sound decoded as `data`."""
+        return len(self.cut(data)) / RATE
 
     @property
     def gain(self) -> float:
@@ -87,6 +109,10 @@ class PadSound:
         data = {"path": self.path, "mode": self.mode, "volume": self.volume}
         if self.outputs is not None:
             data["outputs"] = self.outputs
+        if self.start > 0:
+            data["start"] = self.start
+        if self.end is not None:
+            data["end"] = self.end
         return data
 
     @classmethod
@@ -97,11 +123,16 @@ class PadSound:
         mode = data.get("mode")
         volume = data.get("volume")
         outputs = data.get("outputs")
+        start, end = data.get("start"), data.get("end")
+        start = float(start) if isinstance(start, (int, float)) and not isinstance(start, bool) and start > 0 else 0.0
+        end = float(end) if isinstance(end, (int, float)) and not isinstance(end, bool) and end > start else None
         return cls(
             data["path"],
             mode if mode in MODES else ONE_SHOT,
             max(0, min(100, volume)) if isinstance(volume, int) and not isinstance(volume, bool) else DEFAULT_VOLUME,
             outputs if isinstance(outputs, int) and not isinstance(outputs, bool) and 0 <= outputs < 64 and outputs % 2 == 0 else None,
+            start,
+            end,
         )
 
 
@@ -374,7 +405,7 @@ class Sampler:
         if sound.mode == LOOP and self.playing(key):
             self.stop(key)
             return False
-        data = self.data_for(sound.path)
+        data = sound.cut(self.data_for(sound.path))
         self.stop(key)  # a pad plays one voice at a time: again = from the start
         if len(self._voices) >= MAX_VOICES:
             self._voices.pop(0)

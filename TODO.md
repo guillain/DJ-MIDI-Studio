@@ -139,6 +139,16 @@ Implemented contract, runtime, test, and documentation work:
 
 ### Recent evolution chapters
 
+- [x] **Set insights, My tracks** (`feat/set-insights`) — the rest of the dataset ideas (2026-12-23). Qt-free `set_insights.py`
+  reads each set's `.tracks.jsonl` / `.events.jsonl` (tried loads under 30 s dropped) and the library index read-only
+  (`library_facts`: BPM, key, genre): `style_of` (taxonomy category on an exact/alias match, never fuzzy; else the genre
+  tag, else the folder), `suggested_tags` (≥15 % of the playing time), `timeline` (lane per deck, gaps ≥30 s), `compare`,
+  `track_index` / `transitions` / `followed_by` (the base of next-track recommendations), `alerts` (output not recorded,
+  no tracks, only IAC buses, device missing since the previous set, port lost, gaps ≥2 min), `audio_for` (Serato
+  `Recording/*.wav` overlapping the set, from the file mtime minus the WAV length), `report_markdown`.
+  `gui/set_insights_dialog.py` (Overview / Timeline / Tracks / Compare, Export the report) and `gui/track_index_dialog.py`,
+  opened from My Sets. Not done: compare controls used (needs the full analysis of both sets), recommending a track from
+  BPM/key as well as from past transitions.
 - [x] **My sets, the catalogue of recorded sets** (`feat/set-catalogue`) — first step of the dataset management the
   maintainer asked for (record, catalogue, analyse, recommend; 2026-12-22). Qt-free `set_catalogue.py` lists the
   `Logs/live-*.jsonl` recordings from their small manifests only (date from the name, length, tracks, events, gear
@@ -3759,7 +3769,8 @@ close what can't be unblocked here.
      mappings agree with the maintainer's Traktor export (Studio 4a: jogs CC 26 ch 1/3, CC 58 ch 2/4, pitch bend =
      "Pitch Slider"; Micro: jogs CC 17/33 ch 1, value - 64), so both jogs now turn on screen (gui/jog.py); the
      hardware check only confirms them. 2026-12-23: every documented knob and fader (continuous_controls) now
-     follows the real one on the emulators, the Studio 4a's Pitch Bend pitch faders included (gui/live_values.py).
+     follows the real one on the emulators, the Studio 4a's Pitch Bend pitch faders included (gui/live_values.py). The Designer
+     holds Pitch Bend faders too (atelier/surface.PITCH_BEND), so the Studio 4a's surface has its pitch faders.
 3. **Phase 2 — implementation**, one PR and tag each: #194 converter (Play/Cue/
    Sync/hot cues only, everything else refused), #233 decision, rekordbox
    (read-only, **done** in `v0.48.144-rekordbox-mapping-plugin`) and
