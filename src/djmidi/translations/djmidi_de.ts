@@ -4035,10 +4035,6 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>Bühnenmodus</translation>
     </message>
     <message>
-        <source>A full-screen, high-contrast view for playing live: one Controller Emulator and a compact Live Monitor, nothing else.&lt;ul&gt;&lt;li&gt;The emulator follows the real controller like any other emulator; pick the controller in its list.&lt;/li&gt;&lt;li&gt;The monitor shows the latest event in large type and the last few below it. The full log stays in the Live Monitor window.&lt;/li&gt;&lt;li&gt;Live monitoring starts on its own when Stage Mode opens.&lt;/li&gt;&lt;li&gt;Above the monitor, the set prepared in Music Library → Set: the current and next track with BPM, key and energy, and whether the mix into the next one is compatible. &lt;b&gt;Next ▶&lt;/b&gt; / &lt;b&gt;◀ Previous&lt;/b&gt;, or PageDown / PageUp (a presenter remote), move through it. Below, up to five library tracks that would also mix well after the current one, in case the night leaves the plan.&lt;/li&gt;&lt;/ul&gt;Press &lt;b&gt;Esc&lt;/b&gt; (or &lt;b&gt;Exit&lt;/b&gt;) to leave. Open it again with &lt;b&gt;View → Stage Mode&lt;/b&gt;; it is not remembered across restarts.</source>
-        <translation>Eine Vollbildansicht mit hohem Kontrast zum Live-Spielen: ein Controller-Emulator und ein kompakter Live Monitor, sonst nichts.&lt;ul&gt;&lt;li&gt;Der Emulator folgt dem echten Controller wie jeder andere Emulator; wählen Sie den Controller in seiner Liste.&lt;/li&gt;&lt;li&gt;Der Monitor zeigt das letzte Ereignis in großer Schrift und die letzten darunter. Das vollständige Protokoll bleibt im Fenster Live Monitor.&lt;/li&gt;&lt;li&gt;Die Live-Überwachung startet von selbst, wenn der Bühnenmodus geöffnet wird.&lt;/li&gt;&lt;li&gt;Über dem Monitor das in Musikbibliothek → Set vorbereitete Set: der aktuelle und der nächste Track mit BPM, Tonart und Energie, und ob der Übergang zum nächsten kompatibel ist. &lt;b&gt;Weiter ▶&lt;/b&gt; / &lt;b&gt;◀ Zurück&lt;/b&gt; oder Bild ab / Bild auf (eine Präsentationsfernbedienung) bewegen sich darin. Darunter bis zu fünf Tracks der Bibliothek, die ebenfalls gut nach dem aktuellen passen würden, falls der Abend vom Plan abweicht.&lt;/li&gt;&lt;/ul&gt;Drücken Sie &lt;b&gt;Esc&lt;/b&gt; (oder &lt;b&gt;Beenden&lt;/b&gt;) zum Verlassen. Öffnen Sie ihn erneut mit &lt;b&gt;Ansicht → Bühnenmodus&lt;/b&gt;; er wird nicht über Neustarts hinweg gemerkt.</translation>
-    </message>
-    <message>
         <source>Live Monitor</source>
         <translation>Live Monitor</translation>
     </message>
@@ -4169,6 +4165,10 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
     <message>
         <source>Play one controller with the mouse. Click a pad or button: it flashes and the status line shows what the loaded mapping binds it to. Nothing is sent unless &lt;b&gt;Live send&lt;/b&gt; is on.&lt;ul&gt;&lt;li&gt;Mode buttons (pad modes) and &lt;b&gt;SHIFT&lt;/b&gt; are remembered like on the hardware.&lt;/li&gt;&lt;li&gt;Drag knobs, faders and jog wheels vertically to move them (visual only).&lt;/li&gt;&lt;li&gt;Layers: &lt;b&gt;Controller&lt;/b&gt; photo, &lt;b&gt;MIDI&lt;/b&gt; picture (alone) and &lt;b&gt;Layout&lt;/b&gt; (the clickable controls).&lt;/li&gt;&lt;li&gt;The emulator also follows the real controller when the Live Monitor is running.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Pad colours&lt;/b&gt; (only for controllers whose documentation lists them, e.g. Hercules DJControl Inpulse 500): pick a colour, switch &lt;b&gt;Paint&lt;/b&gt; on, click pads, then &lt;b&gt;Save to sync set&lt;/b&gt;.&lt;/li&gt;&lt;/ul&gt;Open more emulators with &lt;b&gt;Tools → New Controller Emulator…&lt;/b&gt;.</source>
         <translation>Einen Controller mit der Maus spielen. Klicken Sie auf ein Pad oder eine Taste: Es blinkt, und die Statuszeile zeigt, womit das geladene Mapping es belegt. Nichts wird gesendet, außer &lt;b&gt;Live-Senden&lt;/b&gt; ist eingeschaltet.&lt;ul&gt;&lt;li&gt;Modus-Tasten (Pad-Modi) und &lt;b&gt;SHIFT&lt;/b&gt; werden wie auf der Hardware gemerkt.&lt;/li&gt;&lt;li&gt;Ziehen Sie Drehregler, Fader und Jog-Wheels senkrecht, um sie zu bewegen (nur optisch).&lt;/li&gt;&lt;li&gt;Ebenen: &lt;b&gt;Controller&lt;/b&gt;-Foto, &lt;b&gt;MIDI&lt;/b&gt;-Bild (allein) und &lt;b&gt;Layout&lt;/b&gt; (die anklickbaren Bedienelemente).&lt;/li&gt;&lt;li&gt;Der Emulator folgt auch dem echten Controller, wenn der Live Monitor läuft.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Pad-Farben&lt;/b&gt; (nur bei Controllern, deren Dokumentation sie auflistet, z. B. Hercules DJControl Inpulse 500): eine Farbe wählen, &lt;b&gt;Malen&lt;/b&gt; einschalten, Pads anklicken, dann &lt;b&gt;Im Sync-Set speichern&lt;/b&gt;.&lt;/li&gt;&lt;/ul&gt;Weitere Emulatoren öffnen Sie mit &lt;b&gt;Werkzeuge → Neuer Controller-Emulator…&lt;/b&gt;.</translation>
+    </message>
+    <message>
+        <source>A full-screen, high-contrast view for playing live: one Controller Emulator and a compact Live Monitor, nothing else.&lt;ul&gt;&lt;li&gt;The emulator follows the real controller like any other emulator; pick the controller in its list.&lt;/li&gt;&lt;li&gt;The monitor shows the latest event in large type and the last few below it. The full log stays in the Live Monitor window.&lt;/li&gt;&lt;li&gt;Live monitoring starts on its own when Stage Mode opens.&lt;/li&gt;&lt;li&gt;Above the monitor, the set prepared in Music Library → Set: the current and next track with BPM, key and energy, and whether the mix into the next one is compatible. &lt;b&gt;Next ▶&lt;/b&gt; / &lt;b&gt;◀ Previous&lt;/b&gt;, or PageDown / PageUp (a presenter remote), move through it. Below, up to five library tracks that would also mix well after the current one, in case the night leaves the plan.&lt;/li&gt;&lt;/ul&gt;Press &lt;b&gt;Esc&lt;/b&gt; (or &lt;b&gt;Exit&lt;/b&gt;) to leave. Open it again with &lt;b&gt;Stage Mode&lt;/b&gt; in the top bar (or Ctrl+Shift+F); it is not remembered across restarts.</source>
+        <translation>Eine Vollbildansicht mit hohem Kontrast zum Live-Spielen: ein Controller-Emulator und ein kompakter Live Monitor, sonst nichts.&lt;ul&gt;&lt;li&gt;Der Emulator folgt dem echten Controller wie jeder andere Emulator; wählen Sie den Controller in seiner Liste.&lt;/li&gt;&lt;li&gt;Der Monitor zeigt das letzte Ereignis in großer Schrift und die letzten darunter. Das vollständige Protokoll bleibt im Fenster Live Monitor.&lt;/li&gt;&lt;li&gt;Die Live-Überwachung startet von selbst, wenn der Bühnenmodus geöffnet wird.&lt;/li&gt;&lt;li&gt;Über dem Monitor das in Musikbibliothek → Set vorbereitete Set: der aktuelle und der nächste Track mit BPM, Tonart und Energie, und ob der Übergang zum nächsten kompatibel ist. &lt;b&gt;Weiter ▶&lt;/b&gt; / &lt;b&gt;◀ Zurück&lt;/b&gt; oder Bild ab / Bild auf (eine Präsentationsfernbedienung) bewegen sich darin. Darunter bis zu fünf Tracks der Bibliothek, die ebenfalls gut nach dem aktuellen passen würden, falls der Abend vom Plan abweicht.&lt;/li&gt;&lt;/ul&gt;Drücken Sie &lt;b&gt;Esc&lt;/b&gt; (oder &lt;b&gt;Beenden&lt;/b&gt;) zum Verlassen. Öffnen Sie ihn erneut mit &lt;b&gt;Bühnenmodus&lt;/b&gt; in der oberen Leiste (oder Ctrl+Shift+F); er wird nicht über Neustarts hinweg gemerkt.</translation>
     </message>
     <message>
         <source>Logs every MIDI event from the ticked inputs, with the physical control and the function the loaded mapping gives it, and makes every layout, the Controller Images overlay and the emulators react to the real hardware.&lt;br&gt;&lt;br&gt;It starts on its own when a mapping is loaded (⚙ Preferences). To choose ports yourself: &lt;b&gt;Refresh ports&lt;/b&gt;, tick inputs, &lt;b&gt;Start monitoring&lt;/b&gt;.&lt;br&gt;&lt;br&gt;Simple mode shows the time, the device and the control&apos;s name; Expert mode adds the raw MIDI columns, the log filters and &lt;b&gt;Save log…&lt;/b&gt;.&lt;br&gt;&lt;br&gt;To see the LED messages Serato sends back, in Expert mode tick &lt;b&gt;Create virtual monitor&lt;/b&gt; and add &lt;i&gt;DJMidiStudio Monitor&lt;/i&gt; as an extra MIDI output in Serato.&lt;br&gt;&lt;br&gt;A press that fires two or more different functions on the same deck is shown in amber as &lt;b&gt;CONFLICT&lt;/b&gt; and counted; Serato&apos;s identical repeated triggers are not conflicts.&lt;br&gt;&lt;br&gt;While &lt;b&gt;● Rec&lt;/b&gt; records, Start/Stop and the inputs are locked until &lt;b&gt;■ Stop&lt;/b&gt;.</source>
@@ -6844,10 +6844,6 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Das Mapping vor einem Gig prüfen (nur lesend).</translation>
     </message>
     <message>
-        <source>&amp;View</source>
-        <translation>&amp;Ansicht</translation>
-    </message>
-    <message>
         <source>&amp;Tools</source>
         <translation>&amp;Werkzeuge</translation>
     </message>
@@ -7086,6 +7082,18 @@ Jetzt einschalten?</translation>
     <message>
         <source>Record controller setup: press the controls to send at initialization, then click again to save them as each controller&apos;s sync set (played by ⟳ Sync and at launch)</source>
         <translation>Controller-Einrichtung aufzeichnen: die bei der Initialisierung zu sendenden Bedienelemente drücken, dann erneut klicken, um sie als Sync-Set jedes Controllers zu speichern (gespielt von ⟳ Sync und beim Start)</translation>
+    </message>
+    <message>
+        <source>Live Dashboard</source>
+        <translation>Live-Dashboard</translation>
+    </message>
+    <message>
+        <source>Live Dashboard ({shortcut}): who is master, whether every machine follows its tempo and beat</source>
+        <translation>Live-Dashboard ({shortcut}): wer Master ist, ob jede Maschine seinem Tempo und Beat folgt</translation>
+    </message>
+    <message>
+        <source>Stage Mode ({shortcut}): full screen, big controller and compact Live Monitor; Esc to exit</source>
+        <translation>Bühnenmodus ({shortcut}): Vollbild, großer Controller und kompakter Live Monitor; Esc zum Beenden</translation>
     </message>
     <message>
         <source>Scene:</source>
@@ -11573,16 +11581,16 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Standarddatei der Controller-Einrichtung:</translation>
     </message>
     <message>
+        <source>Disabled controllers are hidden from the mapping tabs, the Dashboard, and the Controller Images selector. Use Tools → Show all controllers to see every registered controller without changing these choices.</source>
+        <translation>Deaktivierte Controller werden in den Mapping-Tabs, der Übersicht und der Auswahl der Controller-Bilder ausgeblendet. Verwenden Sie Werkzeuge → Alle Controller zeigen, um jeden registrierten Controller zu sehen, ohne diese Auswahl zu ändern.</translation>
+    </message>
+    <message>
         <source>{first}-{second} · {place}</source>
         <translation>{first}-{second} · {place}</translation>
     </message>
     <message>
         <source>Your files folder:</source>
         <translation>Ordner Ihrer Dateien:</translation>
-    </message>
-    <message>
-        <source>Disabled controllers are hidden from the mapping tabs, the Dashboard, and the Controller Images selector. Use View → Show all controllers to see every registered controller without changing these choices.</source>
-        <translation>Deaktivierte Controller werden in den Mapping-Tabs, der Übersicht und der Auswahl der Controller-Bilder ausgeblendet. Verwenden Sie Ansicht → Alle Controller zeigen, um jeden registrierten Controller zu sehen, ohne diese Auswahl zu ändern.</translation>
     </message>
     <message>
         <source>Enable all controllers</source>

@@ -42,6 +42,7 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QMessageBox,
     QPushButton,
+    QSizePolicy,
     QSplitter,
     QStatusBar,
     QTableWidget,
@@ -303,7 +304,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         # The open Manage Macros dialog, fed live events for its Learn button
         # (issue #252); macros don't fire from the controller while it's open.
         self._macro_dialog: MacroManagerDialog | None = None
-        # "Show all controllers" (View menu) bypasses the per-controller
+        # "Show all controllers" (Tools menu) bypasses the per-controller
         # Preferences enablement so the mapping tabs list every registered
         # controller again; the real state is restored from QSettings in
         # _restore_user_layout once the menu action exists.
@@ -1163,9 +1164,8 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         live_ready_action.triggered.connect(self._on_live_ready_check)
         edit_menu.addAction(live_ready_action)
 
-        view_menu = self.menuBar().addMenu(self.tr("&View"))
-        # Golden rule: the windows you open live in their own menu; View keeps
-        # what changes how the app looks.
+        # No View menu: the Live Dashboard and Stage Mode are buttons of the top bar (beside ● Rec and
+        # ⟳ Sync); the expert view switches sit in Tools.
         tools_menu = self.menuBar().addMenu(self.tr("&Tools"))
         self._expert_items.append(tools_menu.menuAction())
         # Issue #222: one keyboard search over everything below. Ctrl maps to
@@ -1176,7 +1176,9 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self._command_palette_action.setShortcutContext(Qt.ShortcutContext.ApplicationShortcut)
         self._command_palette_action.setToolTip(self.tr("Search every action, tab, mapping function and library track"))
         self._command_palette_action.triggered.connect(lambda _checked=False: self.open_command_palette())
-        view_menu.addAction(self._command_palette_action)
+        tools_menu.addAction(self._command_palette_action)
+        self.addAction(self._command_palette_action)  # Ctrl+K even when Tools is hidden (Simple mode)
+        tools_menu.addSeparator()
         # The whole rig at a glance while playing: master, machines, clocks, catch-up buttons.
         self._live_dashboard_action = QAction(self.tr("Live Dashboard..."), self)
         self._live_dashboard_action.setShortcut(QKeySequence("Ctrl+Shift+L"))
@@ -1184,8 +1186,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             self.tr("Who is master, whether every machine follows its tempo and beat, with catch-up buttons")
         )
         self._live_dashboard_action.triggered.connect(lambda _checked=False: self.open_live_dashboard())
-        view_menu.addAction(self._live_dashboard_action)
-        view_menu.addSeparator()
+        self.addAction(self._live_dashboard_action)  # its shortcut works from the top-bar button's window
         self._helpful_notes_action = QAction(self.tr("Helpful Notes..."), self)
         self._helpful_notes_action.triggered.connect(self._show_helpful_notes)
         for key in ("monitor", "routing", "clock", "metronome"):
@@ -1224,9 +1225,8 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             self.tr("Ignore the per-controller Preferences enablement and list every registered controller")
         )
         self._show_all_controllers_action.toggled.connect(self._on_show_all_controllers_toggled)
-        view_menu.addAction(self._show_all_controllers_action)
-
-        view_menu.addSeparator()
+        tools_menu.addSeparator()
+        tools_menu.addAction(self._show_all_controllers_action)
         self._performance_mode_action = QAction(self.tr("Performance Mode"), self, checkable=True)
         self._expert_items.append(self._performance_mode_action)
         self._performance_mode_action.setToolTip(
@@ -1236,7 +1236,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             )
         )
         self._performance_mode_action.toggled.connect(self._on_performance_mode_toggled)
-        view_menu.addAction(self._performance_mode_action)
+        tools_menu.addAction(self._performance_mode_action)
         self._stage_mode_action = QAction(self.tr("Stage Mode"), self, checkable=True)
         self._stage_mode_action.setShortcut(QKeySequence("Ctrl+Shift+F"))
         self._stage_mode_action.setToolTip(
@@ -1246,7 +1246,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             )
         )
         self._stage_mode_action.toggled.connect(self._on_stage_mode_toggled)
-        view_menu.addAction(self._stage_mode_action)
+        self.addAction(self._stage_mode_action)  # Ctrl+Shift+F; the top bar holds its button
 
         # MIDI macros (issue #228): one entry per macro, each with its own
         # shortcut, rebuilt by _rebuild_macro_menu whenever the list changes.
@@ -1330,6 +1330,27 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self._on_air_timer.setInterval(1000)
         self._on_air_timer.timeout.connect(self.refresh_on_air)
         self._on_air_timer.start()
+        # Golden rule: the two screens to play with, one click away on every tab.
+        self._live_dashboard_button = QPushButton(self.tr("Live Dashboard"))
+        self._live_dashboard_button.setFixedHeight(28)
+        self._live_dashboard_button.setToolTip(
+            self.tr("Live Dashboard ({shortcut}): who is master, whether every machine follows its tempo and beat")
+            .format(shortcut=self._live_dashboard_action.shortcut().toString(QKeySequence.SequenceFormat.NativeText))
+        )
+        self._live_dashboard_button.clicked.connect(lambda _checked=False: self._live_dashboard_action.trigger())
+        self._stage_mode_button = QPushButton(self.tr("Stage Mode"))
+        self._stage_mode_button.setCheckable(True)
+        self._stage_mode_button.setFixedHeight(28)
+        self._stage_mode_button.setToolTip(
+            self.tr("Stage Mode ({shortcut}): full screen, big controller and compact Live Monitor; Esc to exit")
+            .format(shortcut=self._stage_mode_action.shortcut().toString(QKeySequence.SequenceFormat.NativeText))
+        )
+        self._stage_mode_button.clicked.connect(lambda checked: self._stage_mode_action.setChecked(checked))
+        self._stage_mode_action.toggled.connect(self._stage_mode_button.setChecked)
+        for button in (self._live_dashboard_button, self._stage_mode_button):  # never stretched (Simple mode)
+            button.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        corner_layout.addWidget(self._live_dashboard_button)
+        corner_layout.addWidget(self._stage_mode_button)
         corner_layout.addWidget(self._record_button)
         self._sync_scene_label = QLabel(self.tr("Scene:"))
         self._sync_scene_label.setToolTip(self._sync_scene_combo.toolTip())
@@ -1410,7 +1431,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         return None if sides is None else (sides.get(LEFT), sides.get(RIGHT))
 
     def open_live_dashboard(self):
-        """View → Live Dashboard (non-modal; brought to the front when already open)."""
+        """Live Dashboard (top-bar button, Tests menu) (non-modal; brought to the front when already open)."""
         from djmidi.gui.live_dashboard import LiveDashboard
 
         dashboard = getattr(self, "_live_dashboard", None)
@@ -2912,7 +2933,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             if self.preferences.is_enabled(definition.plugin_id)
         }
         software.set_enabled_plugin_ids(software_ids)
-        # The View-menu "Show all controllers" override wins over the
+        # The Tools-menu "Show all controllers" override wins over the
         # per-controller Preferences checkboxes without discarding them —
         # unticking it restores exactly this enabled set.
         catalog.set_enabled_plugin_ids(None if self._show_all_controllers else controller_ids)
