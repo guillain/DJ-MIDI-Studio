@@ -22,9 +22,9 @@ def test_the_tests_menu_sits_between_macros_and_help():
     assert titles.index("&Tests") == titles.index("&Macros") + 1
     assert titles.index("&Help") == titles.index("&Tests") + 1
     top = [action.text() for action in window._tests_menu.actions() if not action.isSeparator()]
-    assert top[0] == "Test &Center..." and "Live Dashboard..." in top  # one door first
+    assert top[0] == "Test &Center…" and "Live Dashboard…" in top  # one door first
     texts = [action.text() for action in window._all_tests_menu.actions()]
-    assert "&Hardware Scenarios..." in texts and "&Serato MIDI Learn..." in texts
+    assert "&Hardware Scenarios…" in texts and "&Serato MIDI Learn…" in texts
     assert "MIDI Latency Test…" in texts
     help_menu = next(a.menu() for a in window.menuBar().actions() if a.text() == "&Help")
     assert window._hardware_session_action not in help_menu.actions()
@@ -123,7 +123,7 @@ def test_the_colour_chart_opens_straight_from_the_tests_menu_and_its_scenario(mo
     opened = []
     monkeypatch.setattr(profile_check_dialog.ProfileCheckDialog, "open_colour_chart", lambda self: opened.append(self))
     window = MainWindow()
-    assert window._tests_colour_chart_action.text().replace("&", "") == "Name a Controller's Colours..."
+    assert window._tests_colour_chart_action.text().replace("&", "") == "Name a Controller's Colours…"
     window._tests_colour_chart_action.trigger()
     dialog = window._profile_check_dialog
     assert dialog.controller == "Behringer CMD LC-1" and dialog.tabs.currentIndex() == 1

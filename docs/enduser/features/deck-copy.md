@@ -15,7 +15,7 @@
 
 ## Copy a deck
 
-1. Open a Serato mapping (`File → Open Mapping...`).
+1. Open a Serato mapping (`File → Open Mapping…`).
 2. Choose `Edit → Copy Deck Mappings…`.
 3. Pick the deck to copy **From** and the deck to copy **To**. Decks are
    numbered as Serato numbers them, from 0, as in the By Deck tab.

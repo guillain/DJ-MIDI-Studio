@@ -131,7 +131,7 @@ them. `Forget the start controls` clears the list.
 
 ### Live Dashboard
 
-The **Live Dashboard** button at the top right of the window, or **Tests → Live Dashboard...** (Ctrl+Shift+L, ⌘⇧L on a Mac) shows your whole rig
+The **Live Dashboard** button at the top right of the window, or **Tests → Live Dashboard…** (Ctrl+Shift+L, ⌘⇧L on a Mac) shows your whole rig
 while you play:
 
 - one line on top says if everything follows the master, and if not, what to
@@ -178,7 +178,7 @@ master shows its bar and beat in numbers next to the dots.
 
 ### Sync Console
 
-**Tests → Sync Console...** shows everything that keeps time against the beat
+**Tests → Sync Console…** shows everything that keeps time against the beat
 your Clock routes follow, refreshed four times a second: the reference and its
 tempo, each Clock route sent, each MIDI Clock heard on an input (tempo, how far
 its ticks are from the reference, how even they are), the click, and a

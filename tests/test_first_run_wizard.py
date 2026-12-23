@@ -105,7 +105,7 @@ def test_wizard_never_opens_by_itself_in_tests(tmp_path):
 
 def test_help_menu_offers_the_wizard(tmp_path):
     window = _window(tmp_path)
-    assert window._first_run_action.text() == "First-Run &Setup..."
+    assert window._first_run_action.text() == "First-Run &Setup…"
 
 
 def test_accepted_wizard_applies_choices(tmp_path, monkeypatch):

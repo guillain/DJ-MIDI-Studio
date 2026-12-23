@@ -230,7 +230,7 @@ def test_compiled_catalogue_translates_the_follow_up_menu_entries():
     assert translator.translate("MainWindow", "Ready for &Live…") == "Prêt pour le &live…"
     assert translator.translate("MainWindow", "MIDI Latency Test…") == "Test de latence MIDI…"
     assert translator.translate("MainWindow", "Layer Map…") == "Carte des couches…"
-    assert translator.translate("MainWindow", "First-Run &Setup...") == "Configuration &initiale..."
+    assert translator.translate("MainWindow", "First-Run &Setup…") == "Configuration &initiale…"
     assert translator.translate("MusicLibraryView", "Statistics…") == "Statistiques…"
 
 

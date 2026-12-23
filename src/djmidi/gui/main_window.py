@@ -1021,7 +1021,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         # as QAction references, never matched on their (translated) text.
         self._expert_items: list[QAction] = []
 
-        open_action = QAction(self.tr("&Open Mapping..."), self)
+        open_action = QAction(self.tr("&Open Mapping…"), self)
         open_action.setShortcut(QKeySequence.StandardKey.Open)
         open_action.triggered.connect(self._on_open)
         file_menu.addAction(open_action)
@@ -1032,18 +1032,18 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         save_action.triggered.connect(self._on_save)
         file_menu.addAction(save_action)
 
-        save_as_action = QAction(self.tr("Save Mapping &As..."), self)
+        save_as_action = QAction(self.tr("Save Mapping &As…"), self)
         save_as_action.triggered.connect(self._on_save_as)
         file_menu.addAction(save_as_action)
 
-        self._rollback_action = QAction(self.tr("Restore &Previous Version..."), self)
+        self._rollback_action = QAction(self.tr("Restore &Previous Version…"), self)
         self._rollback_action.setToolTip(self.tr("Replace the mapping with the version saved before its last save."))
         self._rollback_action.setEnabled(False)
         self._rollback_action.triggered.connect(self._on_rollback_last_save)
         file_menu.addAction(self._rollback_action)
 
         # Issue #189: what changed, trigger by trigger, instead of a raw XML diff.
-        self._compare_action = QAction(self.tr("Co&mpare Mapping With..."), self)
+        self._compare_action = QAction(self.tr("Co&mpare Mapping With…"), self)
         self._expert_items.append(self._compare_action)
         self._compare_action.setToolTip(self.tr("List what another mapping file does differently from the one open."))
         self._compare_action.setEnabled(False)
@@ -1056,13 +1056,13 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self._compare_backup_action.triggered.connect(self._on_compare_with_backup)
         file_menu.addAction(self._compare_backup_action)
 
-        self._save_snapshot_action = QAction(self.tr("Save S&napshot..."), self)
+        self._save_snapshot_action = QAction(self.tr("Save S&napshot…"), self)
         self._expert_items.append(self._save_snapshot_action)
         self._save_snapshot_action.setToolTip(self.tr("Keep the mapping as it is now under a name, to compare or restore later."))
         self._save_snapshot_action.setEnabled(False)
         self._save_snapshot_action.triggered.connect(lambda _checked=False: self.save_snapshot())
         file_menu.addAction(self._save_snapshot_action)
-        self._snapshots_action = QAction(self.tr("Snapshots..."), self)
+        self._snapshots_action = QAction(self.tr("Snapshots…"), self)
         self._expert_items.append(self._snapshots_action)
         self._snapshots_action.setToolTip(self.tr("Compare, restore or delete this mapping's snapshots."))
         self._snapshots_action.setEnabled(False)
@@ -1082,23 +1082,23 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         setup = self.controller_setup_view
         for label, handler in (
             (self.tr("New Draft"), setup._on_new_session_clicked),
-            (self.tr("Open Draft..."), setup._on_load_session_clicked),
-            (self.tr("Save Draft..."), setup._on_save_session_clicked),
-            (self.tr("Learn Triggers from a Mapping..."), setup._on_import_xml_clicked),
+            (self.tr("Open Draft…"), setup._on_load_session_clicked),
+            (self.tr("Save Draft…"), setup._on_save_session_clicked),
+            (self.tr("Learn Triggers from a Mapping…"), setup._on_import_xml_clicked),
             (self.tr("Install Profile"), setup._on_apply_clicked),
         ):
             action = QAction(label, self)
             action.triggered.connect(lambda _checked=False, h=handler: self._run_in_tab("setup", h))
             profile_menu.addAction(action)
             self._expert_items.append(action)  # drafts: building a profile by hand
-        check_action = QAction(self.tr("Verify Profile with the Controller..."), self)
+        check_action = QAction(self.tr("Verify Profile with the Controller…"), self)
         check_action.triggered.connect(lambda: self.open_profile_check())
         profile_menu.addAction(check_action)
-        place_action = QAction(self.tr("Place Controls on a Picture..."), self)
+        place_action = QAction(self.tr("Place Controls on a Picture…"), self)
         self._expert_items.append(place_action)
         place_action.triggered.connect(lambda: self.open_geometry_editor())
         profile_menu.addAction(place_action)
-        library_action = QAction(self.tr("Install from Library..."), self)
+        library_action = QAction(self.tr("Install from Library…"), self)
         self._expert_items.append(library_action)
         library_action.triggered.connect(lambda: self.open_profile_library())
         profile_menu.addAction(library_action)
@@ -1110,52 +1110,52 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         library = self.music_library_view
         import_menu = file_menu.addMenu(self.tr("&Import"))
         for label, handler in (
-            (self.tr("Serato Crates into the Music Library..."), library._on_import_serato_clicked),
-            (self.tr("Traktor Playlists into the Music Library..."), library._on_import_traktor_clicked),
-            (self.tr("Rekordbox USB Export into the Music Library..."), library._on_import_rekordbox_clicked),
+            (self.tr("Serato Crates into the Music Library…"), library._on_import_serato_clicked),
+            (self.tr("Traktor Playlists into the Music Library…"), library._on_import_traktor_clicked),
+            (self.tr("Rekordbox USB Export into the Music Library…"), library._on_import_rekordbox_clicked),
         ):
             action = QAction(label, self)
             action.triggered.connect(lambda _checked=False, h=handler: self._run_in_tab("library", h))
             import_menu.addAction(action)
         export_menu = file_menu.addMenu(self.tr("&Export"))
         for label, handler in (
-            (self.tr("Selected Playlist as a Serato Crate..."), library._on_export_serato_clicked),
-            (self.tr("Selected Playlist as a Traktor Playlist..."), library._on_export_traktor_clicked),
+            (self.tr("Selected Playlist as a Serato Crate…"), library._on_export_serato_clicked),
+            (self.tr("Selected Playlist as a Traktor Playlist…"), library._on_export_traktor_clicked),
         ):
             action = QAction(label, self)
             action.triggered.connect(lambda _checked=False, h=handler: self._run_in_tab("library", h))
             export_menu.addAction(action)
-        log_action = QAction(self.tr("Live Monitor Log..."), self)
+        log_action = QAction(self.tr("Live Monitor Log…"), self)
         self._expert_items.append(log_action)
         log_action.triggered.connect(self.live_monitor_view._save_log)
         export_menu.addAction(log_action)
         export_menu.addSeparator()
-        self._cheat_sheet_action = QAction(self.tr("Cheat Sheet (PDF)..."), self)
+        self._cheat_sheet_action = QAction(self.tr("Cheat Sheet (PDF)…"), self)
         self._cheat_sheet_action.setToolTip(
             self.tr("Print each controller's photo with the function the loaded mapping binds to every control")
         )
         self._cheat_sheet_action.setEnabled(False)
         self._cheat_sheet_action.triggered.connect(lambda _checked=False: self._on_export_cheat_sheet())
         export_menu.addAction(self._cheat_sheet_action)
-        self._cheat_sheet_web_action = QAction(self.tr("Cheat Sheet (Web Page)..."), self)
+        self._cheat_sheet_web_action = QAction(self.tr("Cheat Sheet (Web Page)…"), self)
         self._cheat_sheet_web_action.setToolTip(
             self.tr("One offline web page to open on a phone or tablet: tap a control to see its functions")
         )
         self._cheat_sheet_web_action.setEnabled(False)
         self._cheat_sheet_web_action.triggered.connect(lambda _checked=False: self._on_export_cheat_sheet(web=True))
         export_menu.addAction(self._cheat_sheet_web_action)
-        mixxx_export_action = QAction(self.tr("Mixxx Mapping from Profile..."), self)
+        mixxx_export_action = QAction(self.tr("Mixxx Mapping from Profile…"), self)
         self._expert_items.append(mixxx_export_action)
         mixxx_export_action.setToolTip(self.tr("Write a Mixxx mapping for a controller profile, a function per button"))
         mixxx_export_action.triggered.connect(lambda _checked=False: self.open_mixxx_export())
         export_menu.addAction(mixxx_export_action)
 
         file_menu.addSeparator()
-        backup_action = QAction(self.tr("&Back Up Workspace..."), self)
+        backup_action = QAction(self.tr("&Back Up Workspace…"), self)
         backup_action.setToolTip(self.tr("Save your profiles, sync sets, drafts, preferences (and optionally the library index) in one zip."))
         backup_action.triggered.connect(self._on_backup_workspace)
         file_menu.addAction(backup_action)
-        restore_action = QAction(self.tr("Restore &Workspace..."), self)
+        restore_action = QAction(self.tr("Restore &Workspace…"), self)
         restore_action.setToolTip(self.tr("Restore a workspace backup, after confirming what it overwrites."))
         restore_action.triggered.connect(self._on_restore_workspace)
         file_menu.addAction(restore_action)
@@ -1194,7 +1194,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self._expert_items.append(tools_menu.menuAction())
         # Issue #222: one keyboard search over everything below. Ctrl maps to
         # Cmd on macOS; application-wide so it also works from a floating dock.
-        self._command_palette_action = QAction(self.tr("Command Palette..."), self)
+        self._command_palette_action = QAction(self.tr("Command Palette…"), self)
         self._expert_items.append(self._command_palette_action)
         self._command_palette_action.setShortcut(QKeySequence("Ctrl+K"))
         self._command_palette_action.setShortcutContext(Qt.ShortcutContext.ApplicationShortcut)
@@ -1204,14 +1204,14 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self.addAction(self._command_palette_action)  # Ctrl+K even when Tools is hidden (Simple mode)
         tools_menu.addSeparator()
         # The whole rig at a glance while playing: master, machines, clocks, catch-up buttons.
-        self._live_dashboard_action = QAction(self.tr("Live Dashboard..."), self)
+        self._live_dashboard_action = QAction(self.tr("Live Dashboard…"), self)
         self._live_dashboard_action.setShortcut(QKeySequence("Ctrl+Shift+L"))
         self._live_dashboard_action.setToolTip(
             self.tr("Who is master, whether every machine follows its tempo and beat, with catch-up buttons")
         )
         self._live_dashboard_action.triggered.connect(lambda _checked=False: self.open_live_dashboard())
         self.addAction(self._live_dashboard_action)  # its shortcut works from the top-bar button's window
-        self._helpful_notes_action = QAction(self.tr("Helpful Notes..."), self)
+        self._helpful_notes_action = QAction(self.tr("Helpful Notes…"), self)
         self._helpful_notes_action.triggered.connect(self._show_helpful_notes)
         for key in ("monitor", "routing", "clock", "metronome"):
             dock = self._tool_docks[key]
@@ -1288,7 +1288,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self._preferences_button = QPushButton("⚙")
         self._preferences_button.setFixedSize(28, 28)
         self._preferences_button.setProperty("compact", True)
-        self._preferences_button.setToolTip(self.tr("Preferences..."))
+        self._preferences_button.setToolTip(self.tr("Preferences…"))
         self._preferences_button.clicked.connect(lambda: self._on_preferences())
         # One-click controller initialization (Sync), beside the gear so it's
         # reachable from every tab; Live Monitor carries the same action.
@@ -1419,24 +1419,24 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self._expert_items += [controller_menu.menuAction(), online_menu.menuAction()]
 
         help_menu.addSeparator()
-        self._startup_check_action = QAction(self.tr("Startup &Check..."), self)
+        self._startup_check_action = QAction(self.tr("Startup &Check…"), self)
         self._startup_check_action.setToolTip(
             self.tr("What's plugged in, what's missing, and the button that fixes each thing.")
         )
         self._startup_check_action.triggered.connect(lambda: self.open_startup_check())
         help_menu.addAction(self._startup_check_action)
-        self._first_run_action = QAction(self.tr("First-Run &Setup..."), self)
+        self._first_run_action = QAction(self.tr("First-Run &Setup…"), self)
         self._expert_items.append(self._first_run_action)  # the Dashboard does it in simple mode
         self._first_run_action.setToolTip(
             self.tr("Detect your controllers, open your Serato mapping and record a controller sync set.")
         )
         self._first_run_action.triggered.connect(lambda: self._on_first_run_wizard())
         help_menu.addAction(self._first_run_action)
-        self._check_updates_action = QAction(self.tr("Check for &Updates..."), self)
+        self._check_updates_action = QAction(self.tr("Check for &Updates…"), self)
         self._check_updates_action.setToolTip(self.tr("Ask GitHub whether a newer DJ MIDI Studio release exists."))
         self._check_updates_action.triggered.connect(self._on_check_for_updates)
         help_menu.addAction(self._check_updates_action)
-        self._report_problem_action = QAction(self.tr("&Report a Problem..."), self)
+        self._report_problem_action = QAction(self.tr("&Report a Problem…"), self)
         self._report_problem_action.setToolTip(
             self.tr(
                 "Preview a bug report with your app version, system and recent log lines, "
@@ -1530,7 +1530,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         # One door first (golden rule): the Test Center groups every test and says what the rig still
         # needs; the Live Dashboard is the one to keep open while playing. Every tool stays one
         # submenu away for those who know what they want.
-        self._test_center_action = QAction(self.tr("Test &Center..."), self)
+        self._test_center_action = QAction(self.tr("Test &Center…"), self)
         self._test_center_action.setShortcut(QKeySequence("Ctrl+Shift+T"))
         self._test_center_action.setToolTip(
             self.tr("Every test in one place, and what your plugged-in gear still needs")
@@ -1542,35 +1542,35 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         menu.addSeparator()
         tools_menu = self._all_tests_menu = menu.addMenu(self.tr("&All Tests and Tools"))
         entries = (
-            ("_hardware_session_action", self.tr("&Hardware Scenarios..."),
+            ("_hardware_session_action", self.tr("&Hardware Scenarios…"),
              self.tr("Step-by-step checks on real controllers and DJ software, with a report to share."),
              lambda: self.open_hardware_session()),
-            ("_tests_profile_check_action", self.tr("Check a &Controller..."),
+            ("_tests_profile_check_action", self.tr("Check a &Controller…"),
              self.tr("Press each control and answer for each light, to verify a controller's profile."),
              lambda: self.open_profile_check()),
-            ("_tests_colour_chart_action", self.tr("Name a Controller's C&olours..."),
+            ("_tests_colour_chart_action", self.tr("Name a Controller's C&olours…"),
              self.tr("Light a pad grid with one value per pad and name the colours you see, a page at a time."),
              lambda: self.open_colour_chart()),
-            ("_serato_learn_action", self.tr("&Serato MIDI Learn..."),
+            ("_serato_learn_action", self.tr("&Serato MIDI Learn…"),
              self.tr("Teach Serato the notes this app's macros send on the IAC bus, one function at a time."),
              lambda: self.open_serato_learn()),
-            ("_serato_check_action", self.tr("Check a Serato &Export..."),
+            ("_serato_check_action", self.tr("Check a Serato &Export…"),
              self.tr("Try what Export for Serato writes in Serato: hot cues, Play, Sync, an FX knob, one by one."),
              lambda: self.open_serato_check()),
             None,
             ("_tests_record_action", self.tr("&Record a Live Set"),
              self.tr("Record every MIDI message from now on, to analyse the set afterwards."),
              lambda: self.open_test_tool(TOOL_RECORD_SET)),
-            ("_tests_power_on_action", self.tr("Machines &Power-On..."),
+            ("_tests_power_on_action", self.tr("Machines &Power-On…"),
              self.tr("Turn your machines on one at a time and record what each one sends as it starts, then mix."),
              lambda: self.open_power_on()),
-            ("_tests_my_sets_action", self.tr("My &Sets..."),
+            ("_tests_my_sets_action", self.tr("My &Sets…"),
              self.tr("Every set you recorded: find one, give it a title and tags, open its analysis."),
              lambda: self.open_set_catalogue()),
-            ("_tests_analyse_action", self.tr("&Analyse a Set..."),
+            ("_tests_analyse_action", self.tr("&Analyse a Set…"),
              self.tr("Which controls a recorded set used, how often and in which order."),
              lambda: self.open_test_tool(TOOL_ANALYSE_SET)),
-            ("_sync_console_action", self.tr("S&ync Console..."),
+            ("_sync_console_action", self.tr("S&ync Console…"),
              self.tr("Is everything on the same beat? Tempo and offset of every clock, the click and a machine's sound."),
              lambda: self.open_sync_console()),
             ("_latency_action", self.tr("MIDI Latency Test…"),
