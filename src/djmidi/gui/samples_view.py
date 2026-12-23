@@ -12,9 +12,21 @@ Nothing here touches the files: the index and the DJ's notes live in the library
 
 from __future__ import annotations
 
+import json
+import weakref
 from collections.abc import Callable
 
-from PySide6.QtCore import QCoreApplication, QMimeData, Qt, QTimer, QUrl, Signal
+from PySide6.QtCore import (
+    QCoreApplication,
+    QMimeData,
+    QPointF,
+    QSize,
+    Qt,
+    QTimer,
+    QUrl,
+    Signal,
+)
+from PySide6.QtGui import QColor, QMouseEvent, QPainter, QPaintEvent, QPalette, QPen
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QCheckBox,
@@ -48,8 +60,10 @@ from djmidi.library import samples as sl
 from djmidi.library.db import LibraryDB
 
 AUDITION_KEY = ("samples", "audition")
+WAVE_BARS = 160
+WAVE_MAX_SECONDS = 120  # a longer file is not decoded just to draw it
 SCAN_SLICE_MS = 25  # how long one timer tick scans before handing the window back
-MIME_SAMPLE = "application/x-djmidi-sample"  # the Designer reads a sample's settings from it
+MIME_SAMPLE = sampler.SAMPLE_MIME  # the Designer reads how a sample plays from it
 
 FAVOURITE, NAME, KIND, SHAPE, BPM, KEY, LENGTH, PACK, TAGS = range(9)
 
@@ -65,16 +79,105 @@ class _SortItem(QTableWidgetItem):
 
 
 class _SampleTable(QTableWidget):
-    """The sample table: a row is dragged out as its file (a pad accepts it) and as its settings."""
+    """The sample table: a row is dragged out as its file (a pad accepts it) and as how it plays."""
+
+    sounds_of = None  # set by the page: sample ids -> the pad sounds (mode, volume, trim) they stand for
 
     def mimeData(self, items):
         rows = sorted({item.row() for item in items})
         mime = QMimeData()
         paths = [self.item(row, NAME).data(Qt.ItemDataRole.UserRole) for row in rows]
         mime.setUrls([QUrl.fromLocalFile(path) for path in paths])
-        ids = [str(self.item(row, NAME).data(Qt.ItemDataRole.UserRole + 2)) for row in rows]
-        mime.setData(MIME_SAMPLE, ",".join(ids).encode())
+        if self.sounds_of is not None:
+            ids = [self.item(row, NAME).data(Qt.ItemDataRole.UserRole + 2) for row in rows]
+            mime.setData(MIME_SAMPLE, json.dumps([sound.to_dict() for sound in self.sounds_of(ids)]).encode())
         return mime
+
+
+class TrimBar(QWidget):
+    """A sample's waveform with two handles: drag them to choose the part that plays (the file is never changed)."""
+
+    trimChanged = Signal(float, object)  # start in seconds, end in seconds or None for "to the end"
+    HANDLE_GRAB_PX = 8
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.setFixedHeight(64)
+        self.setCursor(Qt.CursorShape.SizeHorCursor)
+        self.setToolTip(self.tr("Drag the two ends to choose the part of the sample that plays."))
+        self.setAccessibleName(self.tr("Waveform with the start and end of the sample"))
+        self._peaks: list[float] = []
+        self._duration = 0.0
+        self._start = 0.0
+        self._end: float | None = None
+        self._dragging: str | None = None
+
+    def sizeHint(self) -> QSize:
+        return QSize(200, 64)
+
+    def set_data(self, peaks: list[float], duration: float, start: float, end: float | None) -> None:
+        self._peaks, self._duration, self._start, self._end = peaks, duration, start, end
+        self.setEnabled(duration > 0)
+        self.update()
+
+    def clear(self) -> None:
+        self.set_data([], 0.0, 0.0, None)
+
+    def _x(self, seconds: float) -> float:
+        return seconds / self._duration * self.width() if self._duration else 0.0
+
+    def _seconds(self, x: float) -> float:
+        return max(0.0, min(self._duration, x / max(1, self.width()) * self._duration))
+
+    def _end_seconds(self) -> float:
+        return self._duration if self._end is None else min(self._end, self._duration)
+
+    def paintEvent(self, _event: QPaintEvent) -> None:
+        painter = QPainter(self)
+        palette = self.palette()
+        painter.fillRect(self.rect(), palette.color(QPalette.ColorRole.Base))
+        if not self._duration or not self._peaks:
+            return
+        inside = palette.color(QPalette.ColorRole.Highlight)
+        outside = QColor(palette.color(QPalette.ColorRole.Mid))
+        middle = self.height() / 2
+        start_x, end_x = self._x(self._start), self._x(self._end_seconds())
+        step = self.width() / len(self._peaks)
+        for index, peak in enumerate(self._peaks):
+            x = index * step
+            painter.setPen(QPen(inside if start_x <= x <= end_x else outside, max(1.0, step - 1)))
+            half = max(1.0, peak * (middle - 3))
+            painter.drawLine(QPointF(x + step / 2, middle - half), QPointF(x + step / 2, middle + half))
+        painter.setPen(QPen(palette.color(QPalette.ColorRole.Text), 2))
+        for x in (start_x, end_x):
+            painter.drawLine(QPointF(x, 0), QPointF(x, self.height()))
+
+    def mousePressEvent(self, event: QMouseEvent) -> None:
+        if not self._duration:
+            return
+        x = event.position().x()
+        near_start = abs(x - self._x(self._start))
+        near_end = abs(x - self._x(self._end_seconds()))
+        self._dragging = "start" if near_start <= near_end else "end"
+        self.mouseMoveEvent(event)
+
+    def mouseMoveEvent(self, event: QMouseEvent) -> None:
+        if self._dragging is None or not self._duration:
+            return
+        seconds = self._seconds(event.position().x())
+        minimum = 0.01
+        if self._dragging == "start":
+            self._start = min(seconds, self._end_seconds() - minimum)
+        else:
+            self._end = max(seconds, self._start + minimum)
+            if self._end >= self._duration - 0.001:
+                self._end = None
+        self.update()
+
+    def mouseReleaseEvent(self, _event: QMouseEvent) -> None:
+        if self._dragging is not None:
+            self._dragging = None
+            self.trimChanged.emit(self._start, self._end)
 
 
 def label(text: str) -> str:
@@ -103,6 +206,7 @@ class SamplesView(QWidget):
         self._store: sl.SampleStore | None = None
         self._samples: list[sl.Sample] = []
         self._roots: list[sl.SampleRoot] = []
+        self._waves: dict[tuple[str, float], tuple[list[float], float]] = {}
         self._loaded = False  # the database opens when the page is first shown, not when the window is built
         self._selected: sl.Sample | None = None
         self._loading = False
@@ -211,6 +315,8 @@ class SamplesView(QWidget):
         header.setSectionResizeMode(NAME, QHeaderView.ResizeMode.Stretch)
         self.table.sortByColumn(NAME, Qt.SortOrder.AscendingOrder)
         self.table.setMinimumHeight(260)
+        view_ref = weakref.ref(self)  # a weak link: the table must not keep its page alive (a reference cycle)
+        self.table.sounds_of = lambda ids: view._pad_sounds_of(ids) if (view := view_ref()) is not None else []
         self.table.itemSelectionChanged.connect(self._on_selection)
         self.table.cellDoubleClicked.connect(lambda *_: self.audition())
         self.table.horizontalHeader().setToolTip(self.tr("Click a title to sort. Drag a sample onto a pad in the Designer."))
@@ -264,6 +370,29 @@ class SamplesView(QWidget):
         self.volume_slider.setRange(0, 100)
         self.volume_slider.setValue(sampler.DEFAULT_VOLUME)
         form.addRow(self.tr("Volume"), self.volume_slider)
+        self.trim_bar = TrimBar()
+        form.addRow(self.trim_bar)
+        self.start_spin = QDoubleSpinBox()
+        self.start_spin.setRange(0, 3600)
+        self.start_spin.setDecimals(3)
+        self.start_spin.setSuffix(self.tr(" s"))
+        self.start_spin.setToolTip(self.tr("Where the sample starts, in seconds. The file itself is never cut."))
+        form.addRow(self.tr("Starts at"), self.start_spin)
+        self.end_spin = QDoubleSpinBox()
+        self.end_spin.setRange(0, 3600)
+        self.end_spin.setDecimals(3)
+        self.end_spin.setSuffix(self.tr(" s"))
+        self.end_spin.setSpecialValueText(self.tr("End of file"))
+        self.end_spin.setToolTip(self.tr("Where the sample stops, in seconds."))
+        form.addRow(self.tr("Ends at"), self.end_spin)
+        self.loop_box = QComboBox()
+        self.loop_box.addItem(self.tr("Whole sample"), None)
+        for beats in sl.LOOP_BEAT_CHOICES:
+            self.loop_box.addItem(self.tr("{count} beat(s)").format(count=beats), beats)
+        self.loop_box.setToolTip(
+            self.tr("Cut a loop to a whole number of beats at its tempo, so it repeats cleanly. Needs a BPM.")
+        )
+        form.addRow(self.tr("Loop length"), self.loop_box)
         box.addLayout(form)
         self.play_button = QPushButton(self.tr("Play"))
         self.play_button.setToolTip(self.tr("Listen to it on the output you chose for the pads (Preferences → Sound)."))
@@ -290,9 +419,14 @@ class SamplesView(QWidget):
             (self.volume_slider, self.volume_slider.sliderReleased),
         ):
             signal.connect(self._save_edits)
+        self.start_spin.editingFinished.connect(self._on_trim_typed)
+        self.end_spin.editingFinished.connect(self._on_end_typed)
+        self.loop_box.activated.connect(self._on_loop_chosen)
+        self.trim_bar.trimChanged.connect(self._on_trim_dragged)
         self.volume_slider.valueChanged.connect(lambda _v: self._save_edits() if not self.volume_slider.isSliderDown() else None)
         self._editor_widgets = [self.favourite_box, self.kind_box, self.shape_box, self.bpm_spin, self.key_edit, self.tags_edit,
-                                self.mode_box, self.volume_slider, self.play_button, self.stop_button]
+                                self.mode_box, self.volume_slider, self.trim_bar, self.start_spin, self.end_spin, self.loop_box,
+                                self.play_button, self.stop_button]
         return group
 
     # ---- data --------------------------------------------------------------
@@ -359,6 +493,7 @@ class SamplesView(QWidget):
             return
         shown = sl.filter_samples(self._samples, self.criteria())
         selected_id = self._selected.id if self._selected else None
+        self.table.clearSelection()  # a row left highlighted by the rebuild would not reach the editor
         self.table.setSortingEnabled(False)
         self.table.setRowCount(len(shown))
         for row, sample in enumerate(shown):
@@ -420,6 +555,7 @@ class SamplesView(QWidget):
             for widget in self._editor_widgets:
                 widget.setEnabled(sample is not None)
             if sample is None:
+                self.trim_bar.clear()
                 self.name_label.setText(
                     self.tr("Several samples selected: drag them onto pads together.") if multiple else self.tr("Pick a sample to listen to it and set how it plays.")
                 )
@@ -433,6 +569,11 @@ class SamplesView(QWidget):
             self.tags_edit.setText(sample.tags)
             self.mode_box.setCurrentIndex(max(self.mode_box.findData(sample.mode), 0))
             self.volume_slider.setValue(sample.volume)
+            self.start_spin.setValue(sample.start)
+            self.end_spin.setValue(sample.end or 0.0)
+            self.loop_box.setCurrentIndex(max(self.loop_box.findData(sample.loop_beats), 0))
+            self.loop_box.setEnabled(bool(sample.bpm))
+            self._show_wave(sample)
         finally:
             self._loading = False
 
@@ -450,10 +591,14 @@ class SamplesView(QWidget):
             "tags": self.tags_edit.text(),
             "mode": self.mode_box.currentData() or "",
             "volume": self.volume_slider.value(),
+            "start_s": self.start_spin.value(),
+            "end_s": self.end_spin.value() or None,
+            "loop_beats": self.loop_box.currentData(),
         }
         # Only what the DJ really changed locks a guessed fact against a rescan.
         current = {"favourite": sample.favourite, "kind": sample.kind, "shape": sample.shape, "bpm": sample.bpm,
-                   "key": sample.key, "tags": " ".join(sl.split_tags(sample.tags)), "mode": sample.mode, "volume": sample.volume}
+                   "key": sample.key, "tags": " ".join(sl.split_tags(sample.tags)), "mode": sample.mode, "volume": sample.volume,
+                   "start_s": sample.start, "end_s": sample.end, "loop_beats": sample.loop_beats}
         changes["tags"] = " ".join(sl.split_tags(str(changes["tags"])))
         changes = {name: value for name, value in changes.items() if value != current[name]}
         if not changes:
@@ -461,6 +606,46 @@ class SamplesView(QWidget):
         self.store.update(sample.id, **changes)
         self._reload_keeping_selection(sample.id)
         self.changed.emit()
+
+    def _show_wave(self, sample: sl.Sample) -> None:
+        """Draw the sample's waveform with its start and end (short files only: it is decoded to draw it)."""
+        if sample.missing or (sample.duration or 0) > WAVE_MAX_SECONDS:
+            self.trim_bar.clear()
+            return
+        key = (sample.path, sample.mtime)
+        if key not in self._waves:
+            try:
+                data = sampler.load_sound(sample.path)
+            except sampler.SoundError:
+                self.trim_bar.clear()
+                return
+            self._waves[key] = (sampler.peaks(data, WAVE_BARS), len(data) / sampler.RATE)
+        peaks, duration = self._waves[key]
+        self.trim_bar.set_data(peaks, duration, sample.start, sample.play_end)
+
+    def _on_trim_dragged(self, start: float, end: object) -> None:
+        """A handle was dragged: the explicit trim replaces a loop length in beats."""
+        self._loading = True
+        try:
+            self.start_spin.setValue(start)
+            self.end_spin.setValue(end or 0.0)
+            self.loop_box.setCurrentIndex(0)
+        finally:
+            self._loading = False
+        self._save_edits()
+
+    def _on_trim_typed(self) -> None:
+        self._save_edits()
+
+    def _on_end_typed(self) -> None:
+        if self.end_spin.value() > 0:
+            self.loop_box.setCurrentIndex(0)  # an end typed in seconds replaces a length in beats
+        self._save_edits()
+
+    def _on_loop_chosen(self, _index: int) -> None:
+        if self.loop_box.currentData():
+            self.end_spin.setValue(0.0)  # the length in beats decides where it stops
+        self._save_edits()
 
     def _reload_keeping_selection(self, sample_id: int) -> None:
         self._samples = self.store.list()
@@ -472,6 +657,9 @@ class SamplesView(QWidget):
             self._loading = False
         self._apply_filters()
         self._show_selected()
+
+    def _pad_sounds_of(self, ids: list[int]) -> list[sampler.PadSound]:
+        return [sample.pad_sound() for sample_id in ids if (sample := self.sample(sample_id)) is not None]
 
     def sample(self, sample_id: int) -> sl.Sample | None:
         return next((s for s in self._samples if s.id == sample_id), None)

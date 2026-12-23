@@ -215,9 +215,18 @@ class Sample:
     def camelot(self) -> str | None:
         return to_camelot(self.key)
 
+    @property
+    def play_end(self) -> float | None:
+        """Where it stops: the end the DJ set, else a loop cut to its length in beats at its tempo, else its end."""
+        if self.end is not None and self.end > self.start:
+            return self.end
+        if self.loop_beats and self.bpm:
+            return self.start + self.loop_beats * 60.0 / self.bpm
+        return None
+
     def pad_sound(self) -> PadSound:
-        """What a pad plays for this sample: its file, its usual mode and its volume."""
-        return PadSound(self.path, self.play_mode, self.volume)
+        """What a pad plays for this sample: its file, its usual mode, its volume and the part to play."""
+        return PadSound(self.path, self.play_mode, self.volume, start=self.start, end=self.play_end)
 
 
 @dataclass
@@ -295,7 +304,7 @@ _COLUMNS = (
 EDITABLE = frozenset(
     {"kind", "shape", "bpm", "key", "tags", "favourite", "mode", "volume", "start_s", "end_s", "loop_beats", "pack"}
 )
-_FACTS_THE_DJ_CORRECTS = ("kind", "shape", "bpm", "key")
+_FACTS_THE_DJ_CORRECTS = ("kind", "shape", "bpm", "key", "loop_beats")  # a loop length the DJ chose is kept too
 
 
 def _sample_from_row(row: tuple) -> Sample:

@@ -302,3 +302,38 @@ def test_a_function_chosen_for_several_pads_numbers_the_hot_cues_in_reading_orde
     combo.setCurrentIndex(combo.findData("play"))
     designer._set_function()
     assert {p.function(canvas.layer, canvas.deck).tag for p in pads} == {"play"}
+
+
+def test_a_sample_from_the_library_brings_its_mode_volume_and_trim_to_the_pad(tmp_path):
+    import json
+
+    designer = _canvas()
+    canvas = designer.canvas
+    pad = canvas.add("pad", (canvas.surface.panels[0].id, 0, 0))
+    path = str(tmp_path / "loop.wav")
+    sound = sampler.PadSound(path, sampler.LOOP, 70, start=0.5, end=2.5)
+    mime = QMimeData()
+    mime.setUrls([QUrl.fromLocalFile(path)])
+    mime.setData(sampler.SAMPLE_MIME, json.dumps([sound.to_dict()]).encode())
+
+    given = SurfaceCanvas.sample_sounds_of(mime)
+    assert given == {path: sound}
+    assert canvas.drop_sound(path, (pad.panel, 0, 0), given[path]) is pad
+    assert pad.sound == sound and pad.press_mode == sampler.LOOP
+
+    other = canvas.drop_sound(str(tmp_path / "plain.wav"), (pad.panel, 1, 0))
+    assert other.sound == sampler.PadSound(str(tmp_path / "plain.wav"))  # a plain file still takes the usual way
+
+
+def test_a_sample_drop_keeps_the_pads_outputs_and_ignores_a_broken_payload(tmp_path):
+    designer = _canvas()
+    canvas = designer.canvas
+    pad = canvas.add("pad", (canvas.surface.panels[0].id, 0, 0))
+    pad.sound = sampler.PadSound(str(tmp_path / "old.wav"), outputs=2)
+    path = str(tmp_path / "new.wav")
+    assert canvas.drop_sound(path, (pad.panel, 0, 0), sampler.PadSound(path, sampler.HOLD, 50, start=0.1)) is pad
+    assert pad.sound.outputs == 2 and pad.sound.mode == sampler.HOLD and pad.sound.start == 0.1
+
+    mime = QMimeData()
+    mime.setData(sampler.SAMPLE_MIME, b"not json")
+    assert SurfaceCanvas.sample_sounds_of(mime) == {}
