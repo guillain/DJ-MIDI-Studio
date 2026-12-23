@@ -374,3 +374,23 @@ def test_the_studios_empty_scene_hint_is_at_the_top_of_its_list():
     centred = EmptyState(view, "", "Empty", "Hint")
     QApplication.processEvents()
     assert top.title_label.y() < 120 < centred.title_label.y()
+
+
+def test_the_samples_empty_state_button_shows_in_a_normal_window():
+    """Audit: the Samples page scrolls; centred in its tall table, the Add folder… button sat under
+    the bottom edge of a 1280x800 window."""
+    from PySide6.QtWidgets import QApplication
+
+    from djmidi.gui.main_window import MainWindow
+    from djmidi.gui.samples_view import SamplesView
+
+    window = MainWindow()
+    window.resize(1280, 800)
+    window.show()
+    window.left_tabs.setCurrentIndex(window._tab_indexes["samples"])
+    QApplication.processEvents()
+    view = window.findChild(SamplesView)
+    button = view.empty.button
+    bottom = button.mapTo(window, button.rect().bottomLeft()).y()
+    assert button.isVisible() and bottom < window.height()
+    window.close()

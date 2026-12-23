@@ -328,6 +328,7 @@ class SamplesView(QWidget):
             self.tr("Add the folder that holds your samples (kicks, loops, vocal shots…) and scan it: nothing in your files changes."),
             (self.tr("Add folder…"), self.add_folder),
             is_empty=lambda: self.table.rowCount() == 0,
+            top=True,  # the page scrolls: centred, its Add folder… button fell under the window's edge
         )
         return self.table
 
