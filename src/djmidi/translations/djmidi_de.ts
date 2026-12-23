@@ -10856,10 +10856,6 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Nicht genug Platz auf dem Laufwerk: {needed} MB nötig, {free} MB frei.</translation>
     </message>
     <message>
-        <source>Into {folder}: {count} file(s) to copy ({needed} MB), {free} MB free. Your files are copied, never moved; a Traktor playlist of the copies is written there (Traktor: Import Playlist).</source>
-        <translation>Nach {folder}: {count} Datei(en) zu kopieren ({needed} MB), {free} MB frei. Ihre Dateien werden kopiert, nie verschoben; eine Traktor-Playlist der Kopien wird dort geschrieben (Traktor: Import Playlist).</translation>
-    </message>
-    <message>
         <source>A Serato crate is written on the drive too: {crate}.</source>
         <translation>Auch eine Serato-Crate wird auf das Laufwerk geschrieben: {crate}.</translation>
     </message>
@@ -11022,6 +11018,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>rekordbox library, XML or device export (master.db *.xml export.pdb exportLibrary.db)</source>
         <translation>rekordbox-Bibliothek, XML oder Geräte-Export (master.db *.xml export.pdb exportLibrary.db)</translation>
+    </message>
+    <message>
+        <source>Into {folder}: {count} file(s) to copy ({needed} MB), {free} MB free. Your files are copied, never moved; a Traktor playlist of the copies is written there (Traktor: Import Playlist), and a rekordbox one (rekordbox: Bridge, Imported Library).</source>
+        <translation>Nach {folder}: {count} Datei(en) zu kopieren ({needed} MB), {free} MB frei. Ihre Dateien werden kopiert, nie verschoben; eine Traktor-Playlist der Kopien wird dort geschrieben (Traktor: Import Playlist), und eine rekordbox-Playlist (rekordbox: Bridge, Imported Library).</translation>
+    </message>
+    <message>
+        <source>rekordbox: point its Imported Library at {file} (Bridge).</source>
+        <translation>rekordbox: Imported Library auf {file} zeigen lassen (Bridge).</translation>
     </message>
     <message>
         <source>Compare with rekordbox playlist</source>

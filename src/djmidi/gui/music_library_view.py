@@ -4136,7 +4136,8 @@ class MusicLibraryView(QWidget):
             return 0
         note = self.tr(
             "Into {folder}: {count} file(s) to copy ({needed} MB), {free} MB free. Your files are copied, never "
-            "moved; a Traktor playlist of the copies is written there (Traktor: Import Playlist)."
+            "moved; a Traktor playlist of the copies is written there (Traktor: Import Playlist), and a rekordbox "
+            "one (rekordbox: Bridge, Imported Library)."
         ).format(
             folder=drive_plan.folder,
             count=len(drive_plan.to_copy),
@@ -4182,6 +4183,12 @@ class MusicLibraryView(QWidget):
         if paths:
             workspace.export_traktor_playlist(drive_plan.playlist_file, name, paths, db=self.db)
             try:
+                workspace.export_rekordbox_xml(
+                    drive_plan.rekordbox_file, name, paths, db=self.db, product_version=current_version() or ""
+                )
+            except OSError:
+                _LOGGER.warning("Could not write the rekordbox playlist on %s", drive, exc_info=True)
+            try:
                 crate = drive_export.write_serato_crate(drive_plan)
             except OSError:
                 _LOGGER.warning("Could not write the Serato crate on %s", drive, exc_info=True)
@@ -4189,6 +4196,10 @@ class MusicLibraryView(QWidget):
         if crate is not None:
             message += " " + self.tr("Serato: plug the drive in, the crate {crate} is waiting.").format(
                 crate=crate.stem
+            )
+        if paths and drive_plan.rekordbox_file.is_file():
+            message += " " + self.tr("rekordbox: point its Imported Library at {file} (Bridge).").format(
+                file=drive_plan.rekordbox_file.name
             )
         if stopped:
             message += " " + self.tr("Stopped: copy again to finish, the files already there are skipped.")
