@@ -124,12 +124,17 @@ The app opens in **simple mode**: the Dashboard, your controllers (Setup,
 Images, By Controller), Music and Mix Together, with the menu commands most
 DJs need. **Show every tool** (top right of the Dashboard) or **Expert mode**
 in Preferences adds the mapping lists by channel and by deck, the Studio, the
-MIDI tools (Live Monitor, MIDI Routing, MIDI Clock, Metronome), the developer and MIDI reference pages of the Help menu and every menu
+MIDI tools (MIDI Routing, MIDI Clock, Metronome), the developer and MIDI reference pages of the Help menu and every menu
 command. Nothing is removed in simple mode: a button that needs an expert page
 still opens it.
 
 Simple mode also lightens the busiest screens:
 
+- **Menus**: **Tools** keeps the **Command Palette** (search everything), the
+  **Live Monitor** and **New Controller Emulator…**; **Tests** keeps one door,
+  the **Test Center**, which shows every test and tool as a card (the full
+  list, *All Tests and Tools*, is an expert menu). The **Live Dashboard** and
+  **Stage Mode** buttons stay at the top right.
 - **Dashboard**: only the controllers plugged in, the steps that need you
   with their buttons, and your own mapping one click away.
 - **By Controller**, **Images** and the controller tabs under the mapping
