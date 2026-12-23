@@ -12,6 +12,7 @@ from djmidi import (
 )
 from djmidi.gui import jog as jog_mod
 from djmidi.gui import layout as layout_mod
+from djmidi.gui import live_values
 from djmidi.gui.geometry import (
     CONTROL_GEOMETRY,
     resolve_geometry_label,
@@ -296,6 +297,19 @@ class LiveMidiMixin:
         if event.direction == "out":
             self._on_output_led_event(event, value)
             return
+
+        # A fader or knob documented in continuous_controls (a Control Change, or
+        # the CMD Studio 4a's Pitch Bend pitch faders) moves its marker on the
+        # emulators and layouts (issue #442). It goes on to the lookup below:
+        # a CC may also be a catalog control.
+        if event.port and event.event_type in (PITCH_BEND, "Control Change"):
+            for key, live_value in live_values.value_keys_for_event(
+                catalog.controllers_on_port(event.port), event.channel, event.event_type, event.data1, event.data2
+            ):
+                for lv in (self.layout_view, self.deck_layout_view, self.controller_layout_view):
+                    lv.set_value(key, live_value)
+                for view in self._emulator_views():
+                    view.set_value_from_key(key, live_value)
 
         # Pitch bend (issue #436) has no catalog entry and streams like a
         # jog: it reaches the log, Stage Mode and captures above, but must

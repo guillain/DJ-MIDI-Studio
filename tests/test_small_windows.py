@@ -590,7 +590,24 @@ def _list_report():
     return ListDialog("Some tags could not be written", "0 track(s) written, 200 failed:", ["File", "Reason"], rows)
 
 
+def _set_catalogue():
+    import json
+
+    from djmidi import user_paths
+    from djmidi.gui.set_catalogue_dialog import SetCatalogueDialog
+
+    logs = user_paths.subfolder(user_paths.LOGS)
+    logs.mkdir(parents=True, exist_ok=True)
+    for n in range(8):
+        name = f"live-2026120{n + 1}-190000"
+        (logs / f"{name}.jsonl").write_text("{}", encoding="utf-8")
+        manifest = {"started": 0.0, "stopped": 5400.0 + n, "tracks": 20, "inputs": ["XDJ-XZ", "DDJ-XP2", "MIDI 4x4"]}
+        (logs / f"{name}.manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    return SetCatalogueDialog(logs, user_paths.subfolder(user_paths.DATASETS))
+
+
 WINDOWS = {
+    "set catalogue": _set_catalogue,
     "startup check": _startup_check,
     "set analysis": _set_analysis,
     "machines power-on": _power_on,

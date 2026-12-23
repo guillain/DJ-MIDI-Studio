@@ -64,6 +64,10 @@ overrides.
   consumers ignore them, the live path returns before the layouts (no selection change), the log, MIDI export,
   Stage Mode and hardware-session captures keep them.
 - Live hits light only the controller of the event's port (`catalog.hits_heard_on` / `controllers_on_port`): a port that is no catalog controller (a drum machine on a MIDI interface) lights nothing.
+- Live faders/knobs (#442): Qt-free `gui/live_values.value_keys_for_event` (a CC in `continuous_controls.table`, or a
+  Pitch Bend in `continuous_controls.pitch_bend_name` — the CMD Studio 4a's pitch faders — scaled to 0-127, "(fine)"
+  skipped, deck 3/4 → the deck 1/2 marker) → `set_value` on the layouts and `ControllerEmulatorView.set_value_from_key`,
+  before the Pitch Bend early return; the event then goes on as usual.
 - `_on_live_midi_event` order: jog ticks (`gui/jog.py`, per-controller tables, early return) → selection, flash,
   held state, knob values → consumers in priority (● Rec, profile check, hardware session capture, remap Learn,
   macro editor Learn, edit-panel Learn, else macro triggers). Output-direction events (`direction == "out"`, from
@@ -85,6 +89,9 @@ overrides.
   **Analyse a set…**: Qt-free `set_analysis` (presses per control, jogs via `gui/jog.py` tables, sequences ≤1.5 s,
   activity per 10 min; reads the standalone `bytes`/`b` formats too; faders/knobs named by Qt-free `continuous_controls.py`: official MIDI lists — XDJ-XZ, DDJ-XP2 and, via `_pioneer`, FLX4/REV1/800/1000/FLX10/REV5 (MSB + "(fine)" LSB, rows whose dec/hex disagree left out) — the DDJ-S1's capture (`data/controllers/ddj_s1.json`), the Mixtrack Pro FX's Mixxx mapping and the CMD LC-1's captured encoders) → `gui/set_analysis_dialog.py`.
   Qt-free `live_dataset.py`: `read_dataset` (machines in the order they appeared from `.events.jsonl` + rows, clock runs with tempo **counted** over the run — a median gap is wrong through a MIDI interface that bursts ticks — `off_tempo` vs the longest clock, ×2/½ allowed), `report` (Markdown, `LiveDataset` context), `create_dataset` (copies into `Datasets/<set>/` with `Sync/`, `analysis.md`, `dataset.json`) → Machines / Clocks tabs and **Save as a dataset** (`LiveMonitorView.save_dataset`); **Analyse this set** after a stop and Power-On's **Analyse the recording** call `LiveMonitorView.analyse_last` (flushes the running recording). Power-On polls new ports every 100 ms (`set_port_check_interval`). macOS: `capture_system_log` (real app only) runs `/usr/bin/log stream` (`system_usb_log.PREDICATE`) in a QProcess into the `.system.log` companion while recording; `system_usb_log.parse` → USB enumerated/destroyed events → `MachineStart.usb_at` (device name = port name or its prefix) and the USB tab.
+- **My sets** (Tests → My Sets…, `MainWindow.open_set_catalogue`): Qt-free `set_catalogue` (`scan(Logs, Datasets)` → `SetEntry` from each
+  recording's `.manifest.json` only; the DJ's `SetNote` in `Datasets/catalogue.json`; `filtered`, `totals`, `devices_of`) →
+  `gui/set_catalogue_dialog.SetCatalogueDialog` (search, tag filter, notes, Analyse → `LiveMonitorView.analyse_set`).
 - Deck layers (#550, Qt-free `deck_layers.DeckLayers`): reads each controller's deck-switch message (XDJ-XZ CC 102,
   DDJ-XP2 Note 60, value 127 on the new deck's channel) → the Live Monitor's `decks_label` (where each side is, ⚠ when
   two controllers differ). Sends nothing. `DeckLayers.alert` → `LiveMonitorView.deckAlertChanged` →

@@ -96,6 +96,13 @@ Drag a knob, fader or jog wheel vertically to move it. This is visual only:
 continuous controls aren't part of the controller profiles, so dragging
 never resolves or sends anything.
 
+With `Mirror my controller` on, the real ones move it too: turn a knob or
+slide a fader on your controller and its picture follows, when the app knows
+what that control sends (its maker's MIDI list, or a real mapping file). On
+a four-deck controller, decks 3 and 4 move the same knobs and faders as
+decks 1 and 2. The CMD Studio 4a's pitch faders, which send Pitch Bend,
+follow too.
+
 ## Send real MIDI (Live send)
 
 Switch `Live send: off` to `LIVE SEND: ON` and pick an output port (`⟳`

@@ -619,6 +619,22 @@ SAMPLE_LIBRARY: HelpEntry = (
     "sample-library.md",
 )
 
+SET_CATALOGUE: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "My sets"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "Every live set you recorded, in one list.<ul>"
+        "<li>Search a title, a tag, a note or a controller, or pick a tag: the list narrows as you type.</li>"
+        "<li>A recording under 10 minutes is taken for a test and hidden; tick <b>Show the short test recordings "
+        "too</b> to see it, or tick <b>This is a real set, not a test</b> on it.</li>"
+        "<li>Give a set a title, tags and a note, then <b>Save notes</b>. They are kept in Datasets, beside "
+        "your datasets; the recordings themselves are never changed.</li>"
+        "<li><b>Analyse this set</b> opens its analysis, where <b>Save as a dataset</b> copies it with its "
+        "scenes into Datasets. A ✓ in the last column says that was done.</li></ul>",
+    ),
+    "set-catalogue.md",
+)
+
 SURFACE_DESIGNER: HelpEntry = (
     QT_TRANSLATE_NOOP("HelpTexts", "Designer"),
     QT_TRANSLATE_NOOP(

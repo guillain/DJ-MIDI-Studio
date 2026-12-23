@@ -491,6 +491,20 @@ _TABLES: dict[str, dict[tuple[int, int], tuple[str, str]]] = {
 }
 
 
+# Pitch Bend messages (14-bit, no data1) a controller sends from a fader: channel -> (section, name).
+# Behringer CMD Studio 4a (issue #442): the maintainer's own Traktor export binds Ch01-Ch04 PitchBend as
+# FaderOrKnob / Direct on decks A-D, and Mixxx's maintained mapping (Behringer CMDStudio4a.midi.xml,
+# status 0xE0-0xE3) names each one the deck's "Pitch Slider". Left side decks A/C, right side B/D.
+_PITCH_BEND: dict[str, dict[int, tuple[str, str]]] = {
+    "Behringer CMD Studio 4a": {deck: ("DECK", f"PITCH FADER · Deck {deck}") for deck in (1, 2, 3, 4)},
+}
+
+
+def pitch_bend_name(controller: str | None, channel: int) -> tuple[str, str] | None:
+    """(section, name) of the fader sending Pitch Bend on `channel`, or None."""
+    return _PITCH_BEND.get(controller or "", {}).get(channel)
+
+
 def continuous_name(controller: str | None, channel: int, number: int) -> tuple[str, str] | None:
     """(section, name) of a documented continuous control, or None."""
     return table(controller).get((channel, number))

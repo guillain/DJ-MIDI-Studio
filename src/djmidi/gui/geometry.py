@@ -1362,6 +1362,9 @@ CONTROL_GEOMETRY: dict[str, dict[str, ControlGeometry]] = {
         "VOLUME · Deck 1": ControlGeometry(0.4179, 0.6088, 0.0464, 0.2029, "rect", "#6fa8c9"),
         "VOLUME · Deck 2": ControlGeometry(0.5343, 0.6088, 0.0457, 0.2029, "rect", "#6fa8c9"),
         "CROSSFADER": ControlGeometry(0.4464, 0.8399, 0.1050, 0.0676, "rect", "#6fa8c9"),
+        # The pitch faders (issue #442): they send Pitch Bend (continuous_controls.pitch_bend_name).
+        "PITCH FADER · Deck 1": ControlGeometry(0.0475, 0.4970, 0.0350, 0.3410, "rect", "#6fa8c9"),
+        "PITCH FADER · Deck 2": ControlGeometry(0.9150, 0.4970, 0.0350, 0.3410, "rect", "#6fa8c9"),
     },
     # ---- DDJ-FLX4 (issue #338) -------------------------------------------
     "DDJ-FLX4": {

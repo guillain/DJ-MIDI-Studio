@@ -757,7 +757,10 @@ def test_behringer_cmd_studio_4a_geometry_covers_every_catalog_entry():
     so one marker per button resolves live hits from either layer."""
     names = {entry.name for entry in catalog.static_entries("Behringer CMD Studio 4a")}
     # Plus the two display-only jogs (issue #442: no catalog entry, a continuous control).
-    assert _without_knobs("Behringer CMD Studio 4a") == names | {"Jog wheel", "Jog wheel (R)"}
+    # Plus the two pitch faders, which send Pitch Bend (continuous_controls.pitch_bend_name).
+    assert _without_knobs("Behringer CMD Studio 4a") == names | {
+        "Jog wheel", "Jog wheel (R)", "PITCH FADER · Deck 1", "PITCH FADER · Deck 2"
+    }
     for name in names:
         assert resolve_geometry_label("Behringer CMD Studio 4a", name) == name
 

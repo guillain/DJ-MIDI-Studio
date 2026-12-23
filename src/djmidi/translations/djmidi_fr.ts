@@ -4079,6 +4079,14 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>Des sons courts pour vos pads (grosses caisses, boucles, coups de voix, effets), à part de vos morceaux.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ajouter un dossier…&lt;/b&gt; : choisissez un dossier de samples, il est alors scanné. Aucun fichier n&apos;est touché ; chaque sous-dossier est un pack.&lt;/li&gt;&lt;li&gt;L&apos;app devine le type de chaque sample (grosse caisse, caisse claire, voix, effet…) et sa forme (coup unique ou boucle) d&apos;après son nom et ses dossiers, et lit un tempo ou une tonalité écrits dans le nom (« 140 bpm », « Cm »). Corrigez-les dans &lt;b&gt;Sample sélectionné&lt;/b&gt; : votre correction est gardée quand vous scannez de nouveau.&lt;/li&gt;&lt;li&gt;Trouvez un sample avec la recherche et les filtres : type, forme, pack, tag, favoris, et &lt;b&gt;Va avec la tonalité…&lt;/b&gt; pour ce qui se mélange avec la tonalité dans laquelle vous jouez.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Joué comme&lt;/b&gt; choisit comment un pad le joue : une fois (punch), en boucle, ou seulement tant que le pad est maintenu ; &lt;b&gt;Volume&lt;/b&gt; règle son niveau. &lt;b&gt;Lire&lt;/b&gt; vous laisse l&apos;écouter sur la sortie choisie pour les pads.&lt;/li&gt;&lt;li&gt;Glissez un sample sur un pad dans le Designer : il emporte la façon dont vous l&apos;avez réglé.&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
+        <source>My sets</source>
+        <translation>Mes sets</translation>
+    </message>
+    <message>
+        <source>Every live set you recorded, in one list.&lt;ul&gt;&lt;li&gt;Search a title, a tag, a note or a controller, or pick a tag: the list narrows as you type.&lt;/li&gt;&lt;li&gt;A recording under 10 minutes is taken for a test and hidden; tick &lt;b&gt;Show the short test recordings too&lt;/b&gt; to see it, or tick &lt;b&gt;This is a real set, not a test&lt;/b&gt; on it.&lt;/li&gt;&lt;li&gt;Give a set a title, tags and a note, then &lt;b&gt;Save notes&lt;/b&gt;. They are kept in Datasets, beside your datasets; the recordings themselves are never changed.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Analyse this set&lt;/b&gt; opens its analysis, where &lt;b&gt;Save as a dataset&lt;/b&gt; copies it with its scenes into Datasets. A ✓ in the last column says that was done.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Tous les sets que vous avez enregistrés, dans une seule liste.&lt;ul&gt;&lt;li&gt;Chercher un titre, une étiquette, une note ou un contrôleur, ou choisir une étiquette : la liste se réduit pendant que vous tapez.&lt;/li&gt;&lt;li&gt;Un enregistrement de moins de 10 minutes est pris pour un test et masqué ; cochez &lt;b&gt;Montrer aussi les courts enregistrements de test&lt;/b&gt; pour le voir, ou cochez &lt;b&gt;C&apos;est un vrai set, pas un test&lt;/b&gt; dessus.&lt;/li&gt;&lt;li&gt;Donnez à un set un titre, des étiquettes et une note, puis &lt;b&gt;Enregistrer les notes&lt;/b&gt;. Elles sont gardées dans Datasets, à côté de vos datasets ; les enregistrements eux-mêmes ne sont jamais modifiés.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Analyser ce set&lt;/b&gt; ouvre son analyse, où &lt;b&gt;Enregistrer comme dataset&lt;/b&gt; le copie avec ses scènes dans Datasets. Un ✓ dans la dernière colonne indique que c&apos;est fait.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
         <source>Designer</source>
         <translation>Designer</translation>
     </message>
@@ -6924,6 +6932,14 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     <message>
         <source>Turn your machines on one at a time and record what each one sends as it starts, then mix.</source>
         <translation>Allumez vos machines une par une et enregistrez ce que chacune envoie au démarrage, puis mixez.</translation>
+    </message>
+    <message>
+        <source>My &amp;Sets...</source>
+        <translation>Mes &amp;sets...</translation>
+    </message>
+    <message>
+        <source>Every set you recorded: find one, give it a title and tags, open its analysis.</source>
+        <translation>Tous les sets enregistrés : en retrouver un, lui donner un titre et des étiquettes, ouvrir son analyse.</translation>
     </message>
     <message>
         <source>&amp;Analyse a Set...</source>
@@ -14156,6 +14172,141 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Dataset saved in {folder}</source>
         <translation>Dataset enregistré dans {folder}</translation>
+    </message>
+</context>
+<context>
+    <name>SetCatalogueDialog</name>
+    <message>
+        <source>My sets</source>
+        <translation>Mes sets</translation>
+    </message>
+    <message>
+        <source>Search a title, a tag, a note, a controller…</source>
+        <translation>Chercher un titre, une étiquette, une note, un contrôleur…</translation>
+    </message>
+    <message>
+        <source>Show only the sets with this tag.</source>
+        <translation>Ne montrer que les sets avec cette étiquette.</translation>
+    </message>
+    <message>
+        <source>Show the short test recordings too</source>
+        <translation>Montrer aussi les courts enregistrements de test</translation>
+    </message>
+    <message>
+        <source>A recording under 10 minutes is taken for a test and hidden, unless you called it a set.</source>
+        <translation>Un enregistrement de moins de 10 minutes est pris pour un test et masqué, sauf si vous l&apos;avez déclaré comme set.</translation>
+    </message>
+    <message>
+        <source>Date</source>
+        <translation>Date</translation>
+    </message>
+    <message>
+        <source>Title</source>
+        <translation>Titre</translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation>Durée</translation>
+    </message>
+    <message>
+        <source>Tracks</source>
+        <translation>Morceaux</translation>
+    </message>
+    <message>
+        <source>Plugged in</source>
+        <translation>Branché</translation>
+    </message>
+    <message>
+        <source>Tags</source>
+        <translation>Étiquettes</translation>
+    </message>
+    <message>
+        <source>Dataset</source>
+        <translation>Dataset</translation>
+    </message>
+    <message>
+        <source>No set to show</source>
+        <translation>Aucun set à montrer</translation>
+    </message>
+    <message>
+        <source>Tests → Record a Live Set (or Preferences → Record every live set from launch) keeps every set here, ready to analyse.</source>
+        <translation>Tests → Record a Live Set (ou Préférences → Enregistrer chaque live dès le lancement) garde chaque set ici, prêt à analyser.</translation>
+    </message>
+    <message>
+        <source>The selected set</source>
+        <translation>Le set sélectionné</translation>
+    </message>
+    <message>
+        <source>A title, for instance “Dub night at Léa&apos;s”</source>
+        <translation>Un titre, par exemple « Soirée dub chez Léa »</translation>
+    </message>
+    <message>
+        <source>Tags, separated by commas: dub, tek, home…</source>
+        <translation>Étiquettes, séparées par des virgules : dub, tek, maison…</translation>
+    </message>
+    <message>
+        <source>What you want to remember about this set</source>
+        <translation>Ce que vous voulez retenir de ce set</translation>
+    </message>
+    <message>
+        <source>This is a real set, not a test</source>
+        <translation>C&apos;est un vrai set, pas un test</translation>
+    </message>
+    <message>
+        <source>Save notes</source>
+        <translation>Enregistrer les notes</translation>
+    </message>
+    <message>
+        <source>Analyse this set</source>
+        <translation>Analyser ce set</translation>
+    </message>
+    <message>
+        <source>Open the folder</source>
+        <translation>Ouvrir le dossier</translation>
+    </message>
+    <message>
+        <source>All tags</source>
+        <translation>Toutes les étiquettes</translation>
+    </message>
+    <message>
+        <source>{sets} set(s) · {hours} h played · {tracks} track(s)</source>
+        <translation>{sets} set(s) · {hours} h jouées · {tracks} morceau(x)</translation>
+    </message>
+    <message>
+        <source>{count} short recording(s) hidden</source>
+        <translation>{count} court(s) enregistrement(s) masqué(s)</translation>
+    </message>
+    <message>
+        <source>Select a set to see it, write about it and analyse it.</source>
+        <translation>Choisissez un set pour le voir, écrire dessus et l&apos;analyser.</translation>
+    </message>
+    <message>
+        <source>{size} MB</source>
+        <translation>{size} Mo</translation>
+    </message>
+    <message>
+        <source>{count} MIDI event(s)</source>
+        <translation>{count} événement(s) MIDI</translation>
+    </message>
+    <message>
+        <source>scene {scene}</source>
+        <translation>scène {scene}</translation>
+    </message>
+    <message>
+        <source>app {version}</source>
+        <translation>appli {version}</translation>
+    </message>
+    <message>
+        <source>what the DJ software sent was recorded</source>
+        <translation>ce que le logiciel DJ envoyait a été enregistré</translation>
+    </message>
+    <message>
+        <source>what the DJ software sent was not recorded</source>
+        <translation>ce que le logiciel DJ envoyait n&apos;a pas été enregistré</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t save the notes: {error}</source>
+        <translation>Impossible d&apos;enregistrer les notes : {error}</translation>
     </message>
 </context>
 <context>
