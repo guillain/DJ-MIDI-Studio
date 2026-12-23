@@ -825,15 +825,19 @@ def test_confirm_all_suggestions_records_every_visible_pair(library, monkeypatch
     assert view.pending_suggestions() == {"Psytrancee": "Tek%%PsyTrance"}
     assert view.accept_all_suggestions_button.isEnabled()
     assert view.accept_all_suggestions_button.text() == "Confirm all suggestions (1)"
+    # The app offers them at the top too (golden rule audit), not only in the Track panel.
+    assert not view._suggestions_row.isHidden()
+    assert "1 genre(s)" in view.suggestions_label.text()
     asked = []
-    monkeypatch.setattr(
-        QMessageBox, "question", lambda *args, **kwargs: asked.append(args[2]) or QMessageBox.StandardButton.Yes
-    )
-    view.accept_all_suggestions_button.click()
-    assert "Psytrancee" in asked[0]
+    import djmidi.gui.music_library_view as module
+
+    monkeypatch.setattr(module, "confirm_list", lambda _parent, _title, _message, _headers, rows, **_kw: asked.append(rows) or True)
+    view.review_suggestions_button.click()
+    assert asked[0][0][0] == "Psytrancee"
     rows = {row.title: row for row in view.table_model.rows()}
     assert rows["Charlie"].category == "Tek%%PsyTrance" and rows["Charlie"].category_suggestion is None
     assert view.pending_suggestions() == {} and not view.accept_all_suggestions_button.isEnabled()
+    assert view._suggestions_row.isHidden()
 
 
 def test_confirm_all_suggestions_only_covers_the_filtered_tracks(library):

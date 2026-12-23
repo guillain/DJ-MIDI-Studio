@@ -473,7 +473,9 @@ then the genre tag, since a genre tag alone is often wrong.
   `Confirm suggested category` to make that spelling a permanent alias.
   `Confirm all suggestions (N)` does it for every track shown in the table
   (narrow them with the filters first if you want), after listing each
-  genre → category pair. Suggestions are never applied on their own.
+  genre → category pair. Suggestions are never applied on their own. You
+  don't have to look for them: a line at the top of the Music folders box says
+  how many genres have a suggestion, with **Review suggestions…** (the same list).
 - The **Categories** panel shows track counts and lets you create, rename,
   merge and delete categories and aliases (`DnB`, `D&B` and `Drum and Bass`
   can all mean `Drum & Bass`).

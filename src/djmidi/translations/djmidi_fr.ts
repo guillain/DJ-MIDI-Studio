@@ -9276,10 +9276,6 @@ Lignes sélectionnées dans Configuration du contrôleur : {selected}</translati
 <context>
     <name>MusicLibraryView</name>
     <message>
-        <source>… and {count} more</source>
-        <translation>… et {count} de plus</translation>
-    </message>
-    <message>
         <source>Title</source>
         <translation>Titre</translation>
     </message>
@@ -9422,6 +9418,14 @@ Lignes sélectionnées dans Configuration du contrôleur : {selected}</translati
     <message>
         <source>Lists the aliases that file tracks against their genre tags, to remove the wrong ones.</source>
         <translation>Liste les alias qui classent des morceaux contre leurs tags de genre, pour retirer les mauvais.</translation>
+    </message>
+    <message>
+        <source>Review suggestions…</source>
+        <translation>Voir les suggestions…</translation>
+    </message>
+    <message>
+        <source>Lists each genre and the category the app suggests for it, then confirms them all on your OK.</source>
+        <translation>Liste chaque genre et la catégorie que l’app propose pour lui, puis les confirme toutes après votre OK.</translation>
     </message>
     <message>
         <source>Folders this app indexes. Scanning never modifies your files.</source>
@@ -10280,6 +10284,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>{shown} / {total} morceaux</translation>
     </message>
     <message>
+        <source>The app suggests a category for {count} genre(s) (shown “?” in the table).</source>
+        <translation>L’app propose une catégorie pour {count} genre(s) (marqués « ? » dans le tableau).</translation>
+    </message>
+    <message>
         <source>Confirm all suggestions ({count})</source>
         <translation>Confirmer toutes les suggestions ({count})</translation>
     </message>
@@ -10290,6 +10298,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Each genre below becomes an alias of its suggested category, for every track with that genre:</source>
         <translation>Chaque genre ci-dessous devient un alias de sa catégorie suggérée, pour tous les morceaux de ce genre :</translation>
+    </message>
+    <message>
+        <source>Suggested category</source>
+        <translation>Catégorie proposée</translation>
+    </message>
+    <message>
+        <source>Confirm all</source>
+        <translation>Tout confirmer</translation>
     </message>
     <message>
         <source>Select a track in the table.</source>
