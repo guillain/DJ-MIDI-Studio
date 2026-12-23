@@ -92,6 +92,10 @@ overrides.
 - **My sets** (Tests → My Sets…, `MainWindow.open_set_catalogue`): Qt-free `set_catalogue` (`scan(Logs, Datasets)` → `SetEntry` from each
   recording's `.manifest.json` only; the DJ's `SetNote` in `Datasets/catalogue.json`; `filtered`, `totals`, `devices_of`) →
   `gui/set_catalogue_dialog.SetCatalogueDialog` (search, tag filter, notes, Analyse → `LiveMonitorView.analyse_set`).
+  Qt-free `set_insights` (plays from `.tracks.jsonl`, styles via the taxonomy, `timeline`, `compare`, `track_index`,
+  `transitions`, `alerts`, `audio_for`, `report_markdown`; BPM/key/genre from the library index opened read-only,
+  `library_facts`) → `gui/set_insights_dialog` (Insights…, `MainWindow.open_set_insights`) and `gui/track_index_dialog`
+  (My tracks…, `open_track_index`).
 - Deck layers (#550, Qt-free `deck_layers.DeckLayers`): reads each controller's deck-switch message (XDJ-XZ CC 102,
   DDJ-XP2 Note 60, value 127 on the new deck's channel) → the Live Monitor's `decks_label` (where each side is, ⚠ when
   two controllers differ). Sends nothing. `DeckLayers.alert` → `LiveMonitorView.deckAlertChanged` →

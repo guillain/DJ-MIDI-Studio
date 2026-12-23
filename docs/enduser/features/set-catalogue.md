@@ -11,6 +11,7 @@
 - [Open the list](#open-the-list)
 - [Find a set](#find-a-set)
 - [Write about a set](#write-about-a-set)
+- [Go further](#go-further)
 - [Analyse a set](#analyse-a-set)
 - [Good to know](#good-to-know)
 
@@ -48,6 +49,15 @@ in the tag list.
 Your notes are kept in `Datasets/catalogue.json`. The recordings are never
 changed.
 
+## Go further
+
+- **Insights…** opens [Set insights](set-insights.md): styles, timeline,
+  tracks, what to check after a live, the audio recording, a comparison with
+  another set and a one-page report.
+- **Suggest tags** adds the styles that fill the set to the tags box.
+- **My tracks…** lists every track played across your sets and what usually
+  follows each one.
+
 ## Analyse a set
 
 **Analyse this set** opens the [set analysis](live-monitor.md#analyse-a-recorded-set).
@@ -67,5 +77,6 @@ There, **Save as a dataset** copies the set with your sync scenes into
 
 ## Related
 
+- [Set insights](set-insights.md): styles, timeline, tracks, report.
 - [Live Monitor](live-monitor.md): record and analyse a set.
 - [Music Library](music-library.md): the tracks themselves, tags and playlists.

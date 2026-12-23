@@ -139,6 +139,16 @@ Implemented contract, runtime, test, and documentation work:
 
 ### Recent evolution chapters
 
+- [x] **Set insights, My tracks** (`feat/set-insights`) — the rest of the dataset ideas (2026-12-23). Qt-free `set_insights.py`
+  reads each set's `.tracks.jsonl` / `.events.jsonl` (tried loads under 30 s dropped) and the library index read-only
+  (`library_facts`: BPM, key, genre): `style_of` (taxonomy category on an exact/alias match, never fuzzy; else the genre
+  tag, else the folder), `suggested_tags` (≥15 % of the playing time), `timeline` (lane per deck, gaps ≥30 s), `compare`,
+  `track_index` / `transitions` / `followed_by` (the base of next-track recommendations), `alerts` (output not recorded,
+  no tracks, only IAC buses, device missing since the previous set, port lost, gaps ≥2 min), `audio_for` (Serato
+  `Recording/*.wav` overlapping the set, from the file mtime minus the WAV length), `report_markdown`.
+  `gui/set_insights_dialog.py` (Overview / Timeline / Tracks / Compare, Export the report) and `gui/track_index_dialog.py`,
+  opened from My Sets. Not done: compare controls used (needs the full analysis of both sets), recommending a track from
+  BPM/key as well as from past transitions.
 - [x] **My sets, the catalogue of recorded sets** (`feat/set-catalogue`) — first step of the dataset management the
   maintainer asked for (record, catalogue, analyse, recommend; 2026-12-22). Qt-free `set_catalogue.py` lists the
   `Logs/live-*.jsonl` recordings from their small manifests only (date from the name, length, tracks, events, gear
