@@ -304,3 +304,19 @@ def test_a_controller_shows_one_step_at_a_time_on_the_dashboard(monkeypatch):
     ]
     # Its later steps (lights, scene) wait their turn: only the journey's own button is offered.
     assert "Probe its lights" not in step_buttons and "Create a scene" not in step_buttons
+
+
+def test_the_studios_empty_scene_hint_is_at_the_top_of_its_list():
+    """Audit: the side panel scrolls and the list is taller than what shows; centred, the hint
+    sat under the visible edge."""
+    from PySide6.QtWidgets import QApplication, QListWidget
+
+    from djmidi.gui.empty_state import EmptyState
+
+    view = QListWidget()
+    view.resize(300, 600)
+    view.show()
+    top = EmptyState(view, "", "Empty", "Hint", top=True)
+    centred = EmptyState(view, "", "Empty", "Hint")
+    QApplication.processEvents()
+    assert top.title_label.y() < 120 < centred.title_label.y()
