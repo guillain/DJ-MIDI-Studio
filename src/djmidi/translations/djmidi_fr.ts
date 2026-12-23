@@ -10856,10 +10856,6 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Pas assez de place sur le disque : {needed} Mo nécessaires, {free} Mo libres.</translation>
     </message>
     <message>
-        <source>Into {folder}: {count} file(s) to copy ({needed} MB), {free} MB free. Your files are copied, never moved; a Traktor playlist of the copies is written there (Traktor: Import Playlist).</source>
-        <translation>Dans {folder} : {count} fichier(s) à copier ({needed} Mo), {free} Mo libres. Vos fichiers sont copiés, jamais déplacés ; une playlist Traktor des copies y est écrite (Traktor : Import Playlist).</translation>
-    </message>
-    <message>
         <source>A Serato crate is written on the drive too: {crate}.</source>
         <translation>Une crate Serato est aussi écrite sur le disque : {crate}.</translation>
     </message>
@@ -11022,6 +11018,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>rekordbox library, XML or device export (master.db *.xml export.pdb exportLibrary.db)</source>
         <translation>Bibliothèque rekordbox, XML ou export pour appareil (master.db *.xml export.pdb exportLibrary.db)</translation>
+    </message>
+    <message>
+        <source>Into {folder}: {count} file(s) to copy ({needed} MB), {free} MB free. Your files are copied, never moved; a Traktor playlist of the copies is written there (Traktor: Import Playlist), and a rekordbox one (rekordbox: Bridge, Imported Library).</source>
+        <translation>Dans {folder} : {count} fichier(s) à copier ({needed} Mo), {free} Mo libres. Vos fichiers sont copiés, jamais déplacés ; une playlist Traktor des copies y est écrite (Traktor : Import Playlist), et une playlist rekordbox (rekordbox : Bridge, Imported Library).</translation>
+    </message>
+    <message>
+        <source>rekordbox: point its Imported Library at {file} (Bridge).</source>
+        <translation>rekordbox : faites pointer son Imported Library sur {file} (Bridge).</translation>
     </message>
     <message>
         <source>Compare with rekordbox playlist</source>

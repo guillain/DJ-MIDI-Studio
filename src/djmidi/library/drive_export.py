@@ -5,7 +5,11 @@ The DJ takes a USB stick or a removable disk to another computer: the music
 files are **copied** (never moved, the collection is untouched) into one
 folder per playlist on the drive, and a Traktor playlist (``.nml``, the shape
 this app already writes for Traktor's Import Playlist) is written next to them,
-pointing at the copies on that drive.
+pointing at the copies on that drive. A rekordbox XML playlist (``.xml``, Pioneer's documented
+"XML file format for playlists sharing", the file this app already writes for rekordbox's
+Bridge / Imported Library) sits next to it: its locations are absolute (the format has no relative
+path), so rekordbox finds the copies when the drive is mounted where it is now (on a Mac,
+``/Volumes/<drive name>``).
 
 On an external drive a Serato crate is written too, where Serato keeps the
 crates of a drive's music: ``<drive>/_Serato_/Subcrates/<playlist>.crate``
@@ -79,6 +83,11 @@ class DrivePlan:
         """A copy as a Serato crate stores it: relative to the drive's root."""
         assert self.drive_root is not None, "no drive root on the system drive"
         return Path(target).relative_to(self.drive_root).as_posix()
+
+    @property
+    def rekordbox_file(self) -> Path:
+        """The rekordbox XML playlist, next to the Traktor one."""
+        return self.playlist_file.with_suffix(".xml")
 
     @property
     def to_copy(self) -> list[CopyItem]:

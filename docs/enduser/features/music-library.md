@@ -746,8 +746,13 @@ the list, click `Copy`.
   keeps a drive's crates (`_Serato_/Subcrates/<playlist>.crate`): plug the
   drive in on the other computer and the crate shows in Serato. Never on your
   computer's own disk (that is your Serato library), and never over a crate
-  of yours: one with the same name gets `(2)`. rekordbox's drive layout isn't
-  written yet.
+  of yours: one with the same name gets `(2)`.
+- A rekordbox playlist of the copies (`<playlist>.xml`, the XML file Pioneer
+  documents for sharing playlists) sits next to the Traktor one: in rekordbox,
+  point **Imported Library** (Bridge) at that file and import the playlist. The
+  format only holds full paths, so rekordbox finds the copies when the drive is
+  plugged in under the same name (a Mac: `/Volumes/<drive name>`). rekordbox's
+  own USB export (its database) isn't written.
 
 ## Repair Serato and Traktor playlists
 

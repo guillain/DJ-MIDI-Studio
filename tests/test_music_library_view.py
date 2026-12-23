@@ -2186,6 +2186,17 @@ def test_export_a_playlist_to_a_drive_copies_the_music_and_a_traktor_playlist(li
     assert statuses == ["to copy", "to copy", "missing, not copied"]
     keys = traktor_library.parse_playlists(folder / "Friday.nml")["Friday"]
     assert [k.rsplit("/:", 1)[-1] for k in keys] == ["a.mp3", "c.mp3"]
+    # A rekordbox XML playlist of the same copies, next to it (Bridge / Imported Library).
+    from xml.etree import ElementTree as ET
+
+    from djmidi.library.rekordbox_xml import location_uri
+
+    xml = ET.parse(folder / "Friday.xml").getroot()
+    assert [t.get("Location") for t in xml.iter("TRACK") if t.get("Location")] == [
+        location_uri(str(folder / "a.mp3")), location_uri(str(folder / "c.mp3"))
+    ]
+    assert [n.get("Name") for n in xml.iter("NODE")] == ["ROOT", "Friday"]
+    assert "rekordbox" in lists[0][1]["note"]
     assert "Copied 2 file(s)" in view.status_label.text()
     # Again: everything already there, nothing copied twice.
     assert view.export_playlist_to_drive(playlist, str(drive), "Friday") == 0
