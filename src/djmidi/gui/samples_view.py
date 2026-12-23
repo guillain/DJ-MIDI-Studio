@@ -230,6 +230,7 @@ class SamplesView(QWidget):
         layout.addWidget(self._build_filters())
         layout.addWidget(ResponsiveRow([(self._build_table(), 3), (self._build_editor(), 1)], spacing=10), 1)
         self._refresh_all()
+        self._show_selected()  # nothing picked yet: the editor is greyed, not showing "Kick" as if a sample were open
 
     def showEvent(self, event) -> None:
         super().showEvent(event)

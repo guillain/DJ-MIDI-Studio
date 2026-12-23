@@ -44,7 +44,8 @@ mapping. To edit a mapping, use `File → Open Mapping…` and the
 At the right of the **Controller** tabs, **Working on** names the controller
 every tab below uses: Images, Studio, Designer, Mapping and the Dashboard. A ●
 marks the ones that are plugged in, and the list starts with them. Pick one there
-once and all the tabs follow, so you no longer choose it again in each tab. With
+once and all the tabs follow, so you no longer choose it again in each tab (the
+Mapping views no longer have their own row of models). With
 a single controller plugged in, it is chosen for you; one you pick yourself stays
 until you pick another. In the Designer, the surface already drawn for that
 controller opens (nothing is created for you).
