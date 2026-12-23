@@ -3741,7 +3741,10 @@ close what can't be unblocked here.
      rekordbox's bundled CSV says notes 18/19, the official PDF and the
      catalog 16/17.
    - VirtualDJ: a real definition + mapping file pair — unblocks its plugin.
-     VirtualDJ isn't installed on the maintainer's Mac.
+     2026-12-22: VirtualDJ 8.5 is now installed on the maintainer's Mac, but its only mapper is an empty
+     custom one (`<mapper device="SIMPLE_MIDI_0_0" … />`) and Devices/ is empty: still no real pair.
+     Its `database.xml` (10,907 tracks) is real: `Bpm` = seconds per beat, now read for BPM/key
+     suggestions (`library/virtualdj_library.py`).
    - ~~CMD LC-1: a flat top-down photo — geometry.~~ Already shipped in
      `v0.48.47-cmd-lc-1-images` (photo + 52 markers); this entry was stale.
    - CMD Micro jog CC and CMD Studio 4a jog / pitch-fader messages, via Live Monitor (see the 2026-11-10
