@@ -138,3 +138,43 @@ def test_a_surface_control_keeps_its_sound_through_save_and_copy():
     assert copy.sound == control.sound
     plain = surface.add("pad", 5, 1)
     assert "sound" not in plain.to_json() and model.SurfaceControl.from_json(plain.to_json()).sound is None
+
+
+def _ramp(frames: int) -> np.ndarray:
+    """Frame n holds the value n / frames: which part of the sound plays can be read off the output."""
+    return np.repeat((np.arange(frames, dtype=np.float32) / frames)[:, None], 2, axis=1)
+
+
+def test_a_trimmed_pad_plays_only_the_chosen_part_and_a_loop_loops_over_it():
+    rate = sampler.RATE
+    engine = Sampler(loader=lambda _path: _ramp(rate))  # one second
+    sound = PadSound("a", ONE_SHOT, 100, start=0.25, end=0.5)
+
+    assert sound.trimmed and sound.seconds(_ramp(rate)) == pytest.approx(0.25)
+    engine.press("p", sound)
+    block = engine.render(rate // 4 + 100)
+    assert block[0, 0] == pytest.approx(0.25, abs=1e-3)  # starts where it was cut
+    assert block[rate // 4 - 1, 0] == pytest.approx(0.5, abs=1e-3)  # ends where it was cut
+    assert not engine.playing("p") or block[rate // 4 + 50, 0] == 0  # then silence (a one-shot is over)
+
+    engine = Sampler(loader=lambda _path: _ramp(rate))
+    engine.press("l", PadSound("a", LOOP, 100, start=0.25, end=0.5))
+    looped = engine.render(rate // 4 + 10)
+    assert looped[rate // 4, 0] == pytest.approx(0.25, abs=1e-3)  # back to the start of the part, not of the file
+
+
+def test_a_trim_that_leaves_nothing_plays_the_whole_sound():
+    data = _ramp(1000)
+    assert len(PadSound("a", start=5.0).cut(data)) == 1000
+    assert len(PadSound("a", start=0.0, end=0.0001).cut(data)) == 1000 or len(PadSound("a", end=0.0).cut(data)) == 1000
+    assert PadSound("a").cut(data) is data  # untrimmed: not even a copy
+
+
+def test_a_trim_survives_a_round_trip_and_garbage_is_ignored():
+    sound = PadSound("/a/loop.wav", LOOP, 70, start=0.5, end=2.0)
+    assert PadSound.from_dict(sound.to_dict()) == sound
+    assert "start" not in PadSound("/a/x.wav").to_dict() and "end" not in PadSound("/a/x.wav").to_dict()
+    bad = PadSound.from_dict({"path": "x.wav", "start": -3, "end": 0.1})
+    assert bad.start == 0.0 and bad.end == 0.1
+    assert PadSound.from_dict({"path": "x.wav", "start": 2.0, "end": 1.0}).end is None  # end before start: dropped
+    assert PadSound.from_dict({"path": "x.wav", "start": "soon", "end": True}) == PadSound("x.wav")

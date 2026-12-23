@@ -600,6 +600,27 @@ SET_ANALYSIS: HelpEntry = (
     "live-monitor.md",
 )
 
+SAMPLE_LIBRARY: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "Samples"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "Short sounds for your pads (kicks, loops, vocal shots, effects), kept apart from your tracks.<ul>"
+        "<li><b>Add folder…</b>: pick a folder of samples, then it is scanned. No file is touched; each sub-folder is a "
+        "pack.</li>"
+        "<li>The app guesses each sample's type (kick, snare, vocal, effect…) and shape (one-shot or loop) "
+        "from its name and folders, and reads a tempo or key written in the name (\"140 bpm\", \"Cm\"). Correct it in "
+        "<b>Selected sample</b>: your correction is kept when you scan again.</li>"
+        "<li>Find a sample with the search box and the filters: type, shape, pack, tag, favourites, and "
+        "<b>Goes with key…</b> for what mixes with the key you play in.</li>"
+        "<li><b>Plays as</b> chooses how a pad plays it: once (punch), in a loop, or only while the pad is held; "
+        "<b>Volume</b> sets its level. <b>Play</b> lets you listen on the output you chose for the pads.</li>"
+        "<li>Drag the two ends of the waveform, or type <b>Starts at</b> and <b>Ends at</b>, to play only part of "
+        "the sample (the file is never cut). <b>Loop length</b> cuts a loop to a whole number of beats at its tempo.</li>"
+        "<li>Drag a sample onto a pad in the Designer: it brings the way you set it to play, trim included.</li></ul>",
+    ),
+    "sample-library.md",
+)
+
 SET_CATALOGUE: HelpEntry = (
     QT_TRANSLATE_NOOP("HelpTexts", "My sets"),
     QT_TRANSLATE_NOOP(

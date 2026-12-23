@@ -4071,6 +4071,10 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>Ce qu&apos;un set enregistré avec &lt;b&gt;Enregistrer le set&lt;/b&gt; dit de votre façon de jouer. Lecture seule.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Morceaux&lt;/b&gt; : les morceaux joués, avec les appuis faits pendant chacun (repris ensuite de l&apos;historique du logiciel DJ quand le live n&apos;a pas de tracklist).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Boutons&lt;/b&gt; : chaque appui par contrôle physique, les plus utilisés d&apos;abord.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Jogs, potards et faders&lt;/b&gt; : les contrôles continus qui ont bougé, par nombre de messages.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Enchaînements&lt;/b&gt; : deux boutons différents pressés à moins de 1,5 s d&apos;intervalle, et combien de fois : des candidats pour une macro.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Activité&lt;/b&gt; : appuis par tranche de 10 minutes.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Machines&lt;/b&gt; : chaque entrée MIDI dans l&apos;ordre où elle est apparue : quand elle a été branchée, quand elle avait démarré, son premier message, ses SysEx, et quand elle a été débranchée. &lt;b&gt;USB&lt;/b&gt; : quand macOS a vu son appareil USB (Mac : l&apos;enregistrement garde le journal USB du système ; cet onglet liste chaque appareil qui arrive ou qui part). Une ligne ⚠ au-dessus des onglets dit quand une machine a disparu pendant le set, avec la raison donnée par macOS (câble, hub…).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Horloges&lt;/b&gt; : chaque horloge MIDI entendue et son tempo ; une ligne ⚠ nomme une machine qui n&apos;est pas au tempo des autres (ni au double ni à la moitié).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Enregistrer comme dataset&lt;/b&gt; : copie l&apos;enregistrement, vos scènes de synchronisation et cette analyse, rédigée, dans un dossier de Datasets de votre espace de travail. L&apos;enregistrement lui-même reste tel quel.&lt;/li&gt;&lt;/ul&gt;Un contrôle qu&apos;aucun profil ne connaît garde son numéro de note ou de CC et son canal.</translation>
     </message>
     <message>
+        <source>Samples</source>
+        <translation>Samples</translation>
+    </message>
+    <message>
         <source>My sets</source>
         <translation>Mes sets</translation>
     </message>
@@ -4173,6 +4177,10 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
     <message>
         <source>Mix Together</source>
         <translation>Mixer ensemble</translation>
+    </message>
+    <message>
+        <source>Short sounds for your pads (kicks, loops, vocal shots, effects), kept apart from your tracks.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Add folder…&lt;/b&gt;: pick a folder of samples, then it is scanned. No file is touched; each sub-folder is a pack.&lt;/li&gt;&lt;li&gt;The app guesses each sample&apos;s type (kick, snare, vocal, effect…) and shape (one-shot or loop) from its name and folders, and reads a tempo or key written in the name (&quot;140 bpm&quot;, &quot;Cm&quot;). Correct it in &lt;b&gt;Selected sample&lt;/b&gt;: your correction is kept when you scan again.&lt;/li&gt;&lt;li&gt;Find a sample with the search box and the filters: type, shape, pack, tag, favourites, and &lt;b&gt;Goes with key…&lt;/b&gt; for what mixes with the key you play in.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Plays as&lt;/b&gt; chooses how a pad plays it: once (punch), in a loop, or only while the pad is held; &lt;b&gt;Volume&lt;/b&gt; sets its level. &lt;b&gt;Play&lt;/b&gt; lets you listen on the output you chose for the pads.&lt;/li&gt;&lt;li&gt;Drag the two ends of the waveform, or type &lt;b&gt;Starts at&lt;/b&gt; and &lt;b&gt;Ends at&lt;/b&gt;, to play only part of the sample (the file is never cut). &lt;b&gt;Loop length&lt;/b&gt; cuts a loop to a whole number of beats at its tempo.&lt;/li&gt;&lt;li&gt;Drag a sample onto a pad in the Designer: it brings the way you set it to play, trim included.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Des sons courts pour vos pads (grosses caisses, boucles, coups de voix, effets), à part de vos morceaux.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ajouter un dossier…&lt;/b&gt; : choisissez un dossier de samples, il est alors scanné. Aucun fichier n&apos;est touché ; chaque sous-dossier est un pack.&lt;/li&gt;&lt;li&gt;L&apos;app devine le type de chaque sample (grosse caisse, caisse claire, voix, effet…) et sa forme (coup unique ou boucle) d&apos;après son nom et ses dossiers, et lit un tempo ou une tonalité écrits dans le nom (« 140 bpm », « Cm »). Corrigez-les dans &lt;b&gt;Sample sélectionné&lt;/b&gt; : votre correction est gardée quand vous scannez de nouveau.&lt;/li&gt;&lt;li&gt;Trouvez un sample avec la recherche et les filtres : type, forme, pack, tag, favoris, et &lt;b&gt;Va avec la tonalité…&lt;/b&gt; pour ce qui se mélange avec la tonalité dans laquelle vous jouez.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Joué comme&lt;/b&gt; choisit comment un pad le joue : une fois (punch), en boucle, ou seulement tant que le pad est maintenu ; &lt;b&gt;Volume&lt;/b&gt; règle son niveau. &lt;b&gt;Lire&lt;/b&gt; vous laisse l&apos;écouter sur la sortie choisie pour les pads.&lt;/li&gt;&lt;li&gt;Glissez les deux extrémités de la forme d&apos;onde, ou tapez &lt;b&gt;Débute à&lt;/b&gt; et &lt;b&gt;Finit à&lt;/b&gt;, pour ne jouer qu&apos;une partie du sample (le fichier n&apos;est jamais coupé). &lt;b&gt;Longueur de boucle&lt;/b&gt; coupe une boucle à un nombre entier de temps à son tempo.&lt;/li&gt;&lt;li&gt;Glissez un sample sur un pad dans le Designer : il emporte la façon dont vous l&apos;avez réglé, découpe comprise.&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
         <source>Draw a controller and choose what each control does, without typing MIDI.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Add a matrix&lt;/b&gt;: another grid of cells, of the size you pick; drag its title bar to place it, click it to rename or resize it. Build the whole controller from several matrices.&lt;/li&gt;&lt;li&gt;Drag a pad, button, knob, encoder, fader, jog wheel, crossfader or touch strip onto a free cell (or click it: it goes on the first free place). A jog wheel takes 2×2 cells, a fader 1×2: change its &lt;b&gt;Size&lt;/b&gt; in the control&apos;s settings. Drag a control to move it, to another matrix too; onto another one, they swap.&lt;/li&gt;&lt;li&gt;Click a control: give it a &lt;b&gt;Function&lt;/b&gt; for the deck and layer shown at the top (&lt;b&gt;Normal&lt;/b&gt; or &lt;b&gt;SHIFT&lt;/b&gt;, decks 1 to 4). A pad or button has a &lt;b&gt;Colour at rest&lt;/b&gt; and a &lt;b&gt;Colour when pressed&lt;/b&gt;; &lt;b&gt;On press&lt;/b&gt; says how long the pressed colour shows: once, until pressed again, or while held.&lt;/li&gt;&lt;li&gt;Each new control gets the next free MIDI message; change its &lt;b&gt;Number&lt;/b&gt; or &lt;b&gt;Channel&lt;/b&gt; to match your controller. A red outline: two controls send the same message.&lt;/li&gt;&lt;li&gt;With your controller plugged in: touching a control selects it here; &lt;b&gt;Learn from the controller&lt;/b&gt; takes the message of the next control you touch; &lt;b&gt;Add each control I touch&lt;/b&gt; builds the surface as you play.&lt;/li&gt;&lt;li&gt;&lt;b&gt;From my live set&lt;/b&gt;: pick a recorded live set and a machine; the controls you really used are placed most used first, each with how often you used it.&lt;/li&gt;&lt;li&gt;&lt;b&gt;From a Serato mapping…&lt;/b&gt;: a new surface from a Serato MIDI mapping file, each control with its message and functions per deck (the file is only read).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Export for Serato…&lt;/b&gt;: saves the surface as a Serato DJ Pro MIDI mapping, each binding copied from a real Serato file, and lists what was left out (knobs and faders other than the effect knob, functions not seen in a real file yet). For a SHIFT layer, give one button the function Modifier 1: it becomes SHIFT.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Cheat sheet&lt;/b&gt;: a printable page of the surface, each control with its function per deck.&lt;/li&gt;&lt;li&gt;Drop a sound file (WAV, MP3, FLAC…) on a pad: the app plays it when you press that pad on your controller, on the sound card (and its outputs: a mixer channel) chosen in ⚙ Preferences → Sound. &lt;b&gt;Sound&lt;/b&gt; shows the file; &lt;b&gt;On press&lt;/b&gt; plays it once, until pressed again (in a loop) or while held.&lt;/li&gt;&lt;li&gt;The functions are the Serato functions found in real mapping files. A colour lights the real pad (and every open emulator of it) when the surface is a controller whose colours you named in the Studio: pick it by name, or click &lt;b&gt;Find its colours…&lt;/b&gt; first.&lt;/li&gt;&lt;/ul&gt;Every change is saved in the Controllers folder of your workspace.</source>
@@ -6844,6 +6852,22 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     <message>
         <source>The mapping file grouped by the physical control of your controller.</source>
         <translation>Le fichier de mapping classé par contrôle physique de votre contrôleur.</translation>
+    </message>
+    <message>
+        <source>Tracks</source>
+        <translation>Morceaux</translation>
+    </message>
+    <message>
+        <source>Samples</source>
+        <translation>Samples</translation>
+    </message>
+    <message>
+        <source>Your tracks: scan, tags, keys, playlists and set preparation.</source>
+        <translation>Vos morceaux : scan, tags, tonalités, playlists et préparation de set.</translation>
+    </message>
+    <message>
+        <source>Short sounds for your pads: find them by type, tag or key, listen, drag onto a pad.</source>
+        <translation>Des sons courts pour vos pads : trouvez-les par type, tag ou tonalité, écoutez-les, glissez-les sur un pad.</translation>
     </message>
     <message>
         <source>My DJ software</source>
@@ -13415,6 +13439,326 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
 </context>
 <context>
+    <name>Samples</name>
+    <message>
+        <source>Kick</source>
+        <translation>Grosse caisse</translation>
+    </message>
+    <message>
+        <source>Snare</source>
+        <translation>Caisse claire</translation>
+    </message>
+    <message>
+        <source>Clap</source>
+        <translation>Clap</translation>
+    </message>
+    <message>
+        <source>Hat</source>
+        <translation>Charleston</translation>
+    </message>
+    <message>
+        <source>Cymbal</source>
+        <translation>Cymbale</translation>
+    </message>
+    <message>
+        <source>Tom</source>
+        <translation>Tom</translation>
+    </message>
+    <message>
+        <source>Percussion</source>
+        <translation>Percussion</translation>
+    </message>
+    <message>
+        <source>Bass</source>
+        <translation>Basse</translation>
+    </message>
+    <message>
+        <source>Synth</source>
+        <translation>Synthé</translation>
+    </message>
+    <message>
+        <source>Vocal</source>
+        <translation>Voix</translation>
+    </message>
+    <message>
+        <source>Drums</source>
+        <translation>Batterie</translation>
+    </message>
+    <message>
+        <source>Ambience</source>
+        <translation>Ambiance</translation>
+    </message>
+    <message>
+        <source>Effect</source>
+        <translation>Effet</translation>
+    </message>
+    <message>
+        <source>Other</source>
+        <translation>Autre</translation>
+    </message>
+    <message>
+        <source>One-shot</source>
+        <translation>Coup unique</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>Boucle</translation>
+    </message>
+</context>
+<context>
+    <name>SamplesView</name>
+    <message>
+        <source>Sample folders</source>
+        <translation>Dossiers de samples</translation>
+    </message>
+    <message>
+        <source>Folders this app indexes as samples. Scanning never modifies your files.</source>
+        <translation>Dossiers que l&apos;app indexe comme samples. Le scan ne modifie jamais vos fichiers.</translation>
+    </message>
+    <message>
+        <source>Add folder…</source>
+        <translation>Ajouter un dossier…</translation>
+    </message>
+    <message>
+        <source>Pick a folder of samples (a pack, or all your packs): it is scanned, no file is touched.</source>
+        <translation>Choisissez un dossier de samples (un pack, ou tous vos packs) : il est scanné, aucun fichier n&apos;est touché.</translation>
+    </message>
+    <message>
+        <source>Scan</source>
+        <translation>Scanner</translation>
+    </message>
+    <message>
+        <source>Read the folders again: new files are added, changed ones refreshed.</source>
+        <translation>Relit les dossiers : les nouveaux fichiers sont ajoutés, ceux qui ont changé sont mis à jour.</translation>
+    </message>
+    <message>
+        <source>Remove folder</source>
+        <translation>Retirer le dossier</translation>
+    </message>
+    <message>
+        <source>Forget the selected folder and what you noted on its samples. The files stay.</source>
+        <translation>Oublie le dossier sélectionné et ce que vous avez noté sur ses samples. Les fichiers restent.</translation>
+    </message>
+    <message>
+        <source>Folders</source>
+        <translation>Dossiers</translation>
+    </message>
+    <message>
+        <source>Search samples…</source>
+        <translation>Chercher un sample…</translation>
+    </message>
+    <message>
+        <source>All types</source>
+        <translation>Tous les types</translation>
+    </message>
+    <message>
+        <source>One-shots and loops</source>
+        <translation>Coups uniques et boucles</translation>
+    </message>
+    <message>
+        <source>Goes with key…</source>
+        <translation>Va avec la tonalité…</translation>
+    </message>
+    <message>
+        <source>A key (Am, 8A): shows the samples in that key, its relative and its neighbours on the wheel.</source>
+        <translation>Une tonalité (Am, 8A) : montre les samples dans cette tonalité, sa relative et ses voisines sur la roue.</translation>
+    </message>
+    <message>
+        <source>Favourites</source>
+        <translation>Favoris</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Nom</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Type</translation>
+    </message>
+    <message>
+        <source>Shape</source>
+        <translation>Forme</translation>
+    </message>
+    <message>
+        <source>BPM</source>
+        <translation>BPM</translation>
+    </message>
+    <message>
+        <source>Key</source>
+        <translation>Tonalité</translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation>Durée</translation>
+    </message>
+    <message>
+        <source>Pack</source>
+        <translation>Pack</translation>
+    </message>
+    <message>
+        <source>Tags</source>
+        <translation>Tags</translation>
+    </message>
+    <message>
+        <source>Click a title to sort. Drag a sample onto a pad in the Designer.</source>
+        <translation>Cliquez sur un titre pour trier. Glissez un sample sur un pad dans le Designer.</translation>
+    </message>
+    <message>
+        <source>No samples yet</source>
+        <translation>Pas encore de samples</translation>
+    </message>
+    <message>
+        <source>Add the folder that holds your samples (kicks, loops, vocal shots…) and scan it: nothing in your files changes.</source>
+        <translation>Ajoutez le dossier qui contient vos samples (grosses caisses, boucles, coups de voix…) et scannez-le : rien ne change dans vos fichiers.</translation>
+    </message>
+    <message>
+        <source>Selected sample</source>
+        <translation>Sample sélectionné</translation>
+    </message>
+    <message>
+        <source>Pick a sample to listen to it and set how it plays.</source>
+        <translation>Choisissez un sample pour l&apos;écouter et régler comment il se joue.</translation>
+    </message>
+    <message>
+        <source>Favourite</source>
+        <translation>Favori</translation>
+    </message>
+    <message>
+        <source>Am or 8A</source>
+        <translation>Am ou 8A</translation>
+    </message>
+    <message>
+        <source>reggae, dub, tek…</source>
+        <translation>reggae, dub, tek…</translation>
+    </message>
+    <message>
+        <source>As its shape</source>
+        <translation>Selon sa forme</translation>
+    </message>
+    <message>
+        <source>One-shot (punch)</source>
+        <translation>Coup unique (punch)</translation>
+    </message>
+    <message>
+        <source>Loop</source>
+        <translation>Boucle</translation>
+    </message>
+    <message>
+        <source>Hold (while pressed)</source>
+        <translation>Maintenu (tant qu&apos;il est pressé)</translation>
+    </message>
+    <message>
+        <source>How a pad plays it: once, in a loop, or only while the pad is held.</source>
+        <translation>Comment un pad le joue : une fois, en boucle, ou seulement tant que le pad est maintenu.</translation>
+    </message>
+    <message>
+        <source>Plays as</source>
+        <translation>Joué comme</translation>
+    </message>
+    <message>
+        <source>Volume</source>
+        <translation>Volume</translation>
+    </message>
+    <message>
+        <source> s</source>
+        <translation> s</translation>
+    </message>
+    <message>
+        <source>Where the sample starts, in seconds. The file itself is never cut.</source>
+        <translation>Où le sample commence, en secondes. Le fichier lui-même n&apos;est jamais coupé.</translation>
+    </message>
+    <message>
+        <source>Starts at</source>
+        <translation>Débute à</translation>
+    </message>
+    <message>
+        <source>End of file</source>
+        <translation>Fin du fichier</translation>
+    </message>
+    <message>
+        <source>Where the sample stops, in seconds.</source>
+        <translation>Où le sample s&apos;arrête, en secondes.</translation>
+    </message>
+    <message>
+        <source>Ends at</source>
+        <translation>Finit à</translation>
+    </message>
+    <message>
+        <source>Whole sample</source>
+        <translation>Sample entier</translation>
+    </message>
+    <message>
+        <source>{count} beat(s)</source>
+        <translation>{count} temps</translation>
+    </message>
+    <message>
+        <source>Cut a loop to a whole number of beats at its tempo, so it repeats cleanly. Needs a BPM.</source>
+        <translation>Coupe une boucle à un nombre entier de temps à son tempo, pour qu&apos;elle se répète proprement. Demande un BPM.</translation>
+    </message>
+    <message>
+        <source>Loop length</source>
+        <translation>Longueur de boucle</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Lire</translation>
+    </message>
+    <message>
+        <source>Listen to it on the output you chose for the pads (Preferences → Sound).</source>
+        <translation>Écoutez-le sur la sortie choisie pour les pads (Préférences → Son).</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Arrêter</translation>
+    </message>
+    <message>
+        <source>Listen</source>
+        <translation>Écouter</translation>
+    </message>
+    <message>
+        <source>Drag a sample onto a pad in the Designer: it brings the way you set it to play.</source>
+        <translation>Glissez un sample sur un pad dans le Designer : il emporte la façon dont vous l&apos;avez réglé.</translation>
+    </message>
+    <message>
+        <source>{count} samples in {folders} folder(s).</source>
+        <translation>{count} samples dans {folders} dossier(s).</translation>
+    </message>
+    <message>
+        <source>Short sounds for your pads, apart from your tracks: add a folder to begin.</source>
+        <translation>Des sons courts pour vos pads, à part de vos morceaux : ajoutez un dossier pour commencer.</translation>
+    </message>
+    <message>
+        <source>All packs</source>
+        <translation>Tous les packs</translation>
+    </message>
+    <message>
+        <source>All tags</source>
+        <translation>Tous les tags</translation>
+    </message>
+    <message>
+        <source>
+(file not found)</source>
+        <translation>
+(fichier introuvable)</translation>
+    </message>
+    <message>
+        <source>Several samples selected: drag them onto pads together.</source>
+        <translation>Plusieurs samples sélectionnés : glissez-les ensemble sur des pads.</translation>
+    </message>
+    <message>
+        <source>Choose a folder of samples</source>
+        <translation>Choisissez un dossier de samples</translation>
+    </message>
+    <message>
+        <source>Scanning…</source>
+        <translation>Scan en cours…</translation>
+    </message>
+    <message>
+        <source>Scanning… {count} files</source>
+        <translation>Scan en cours… {count} fichiers</translation>
+    </message>
+</context>
+<context>
     <name>SeratoCheck</name>
     <message>
         <source>Hot cue 1 · deck 1</source>
@@ -17217,6 +17561,17 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>You can put them back from the Trash. They are flagged missing in this app&apos;s index.</source>
         <translation>Vous pourrez les remettre depuis la corbeille. Ils sont marqués manquants dans l&apos;index de cette application.</translation>
+    </message>
+</context>
+<context>
+    <name>TrimBar</name>
+    <message>
+        <source>Drag the two ends to choose the part of the sample that plays.</source>
+        <translation>Glissez les deux extrémités pour choisir la partie du sample qui est jouée.</translation>
+    </message>
+    <message>
+        <source>Waveform with the start and end of the sample</source>
+        <translation>Forme d&apos;onde avec le début et la fin du sample</translation>
     </message>
 </context>
 <context>

@@ -851,7 +851,8 @@ def test_tab_titles_are_never_elided(french):
         assert window.introduction_view._controller_tabs.usesScrollButtons()
         # The side tabs grow instead (their panel is in a scroll area).
         assert not window.music_library_view.side_tabs.usesScrollButtons()
-        assert window.left_tabs.tabText(window._tab_indexes["library"]) == "Musique"
+        top = window.left_tabs.top
+        assert "Musique" in [top.tabText(i) for i in range(top.count())]
     finally:
         window.close()
 
@@ -874,7 +875,8 @@ def test_main_window_tabs_are_usable_in_german(german):
             if found:
                 problems[window.left_tabs.tabText(index)] = found[:6]
         assert problems == {}
-        assert window.left_tabs.tabText(window._tab_indexes["library"]) == "Musik"
+        top = window.left_tabs.top
+        assert "Musik" in [top.tabText(i) for i in range(top.count())]
     finally:
         window.close()
 
