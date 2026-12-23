@@ -4079,6 +4079,22 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>Alle aufgenommenen Live-Sets in einer Liste.&lt;ul&gt;&lt;li&gt;Suchen Sie einen Titel, einen Tag, eine Notiz oder einen Controller, oder wählen Sie einen Tag: die Liste wird beim Tippen enger.&lt;/li&gt;&lt;li&gt;Eine Aufnahme unter 10 Minuten gilt als Test und wird ausgeblendet; haken Sie &lt;b&gt;Auch die kurzen Testaufnahmen zeigen&lt;/b&gt; an, um sie zu sehen, oder haken Sie bei ihr &lt;b&gt;Das ist ein echtes Set, kein Test&lt;/b&gt; an.&lt;/li&gt;&lt;li&gt;Geben Sie einem Set Titel, Tags und eine Notiz und wählen Sie dann &lt;b&gt;Notizen speichern&lt;/b&gt;. Sie werden in Datasets neben Ihren Datasets gespeichert; die Aufnahmen selbst werden nie verändert.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Dieses Set analysieren&lt;/b&gt; öffnet seine Analyse, in der &lt;b&gt;Als Datensatz speichern&lt;/b&gt; es mit seinen Szenen nach Datasets kopiert. Ein ✓ in der letzten Spalte zeigt, dass das geschehen ist.&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
+        <source>Set insights</source>
+        <translation>Set-Analysen</translation>
+    </message>
+    <message>
+        <source>What the tracks of one recorded set say. Read-only; nothing is written but the report you export.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Overview&lt;/b&gt;: the styles that fill the set (from each file&apos;s genre tag, else its folder), what to check after the live (output not recorded, a device missing since the last set or lost during it, long gaps) and the matching audio recording of your DJ software.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Timeline&lt;/b&gt;: one lane per deck, one colour per style, the gaps shaded and the tempo as a line when your library knows it. Point at a track to see it.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Tracks&lt;/b&gt;: every track with its minute, deck, tempo, key and style.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Compare&lt;/b&gt;: this set next to another one: length, tracks, time per track, tempo, gaps, styles and the tracks they share.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Export the report…&lt;/b&gt; writes the set on one page as a Markdown file.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Was die Titel eines aufgenommenen Sets verraten. Nur lesend; geschrieben wird nur der Bericht, den Sie exportieren.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Übersicht&lt;/b&gt;: die Stile, die das Set ausfüllen (aus dem Genre-Tag jeder Datei, sonst aus ihrem Ordner), was nach dem Live zu prüfen ist (Ausgabe nicht aufgenommen, ein Gerät seit dem letzten Set fehlt oder ging währenddessen verloren, lange Lücken) und die passende Audioaufnahme Ihrer DJ-Software.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Zeitleiste&lt;/b&gt;: eine Spur pro Deck, eine Farbe pro Stil, die Lücken schattiert und das Tempo als Linie, wenn Ihre Bibliothek es kennt. Zeigen Sie auf einen Titel, um ihn zu sehen.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Titel&lt;/b&gt;: jeder Titel mit Minute, Deck, Tempo, Tonart und Stil.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Vergleichen&lt;/b&gt;: dieses Set neben einem anderen: Dauer, Titel, Zeit pro Titel, Tempo, Lücken, Stile und gemeinsame Titel.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Bericht exportieren…&lt;/b&gt; schreibt das Set auf eine Seite in eine Markdown-Datei.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>My tracks</source>
+        <translation>Meine Titel</translation>
+    </message>
+    <message>
+        <source>Every track played in your recorded sets, with how often, in how many sets, and when it was first and last played. Tick &lt;b&gt;Only the tracks played once&lt;/b&gt; to see what you never played a second time. Select a track to see what you played after it in your past sets: a starting point for the next one. Read-only.</source>
+        <translation>Jeder in Ihren aufgenommenen Sets gespielte Titel, mit Anzahl der Wiedergaben, Anzahl der Sets sowie erster und letzter Wiedergabe. Haken Sie &lt;b&gt;Nur die einmal gespielten Titel&lt;/b&gt; an, um zu sehen, was Sie nie ein zweites Mal gespielt haben. Wählen Sie einen Titel, um zu sehen, was Sie in Ihren früheren Sets danach gespielt haben: ein Ausgangspunkt für den nächsten. Nur lesend.</translation>
+    </message>
+    <message>
         <source>Designer</source>
         <translation>Designer</translation>
     </message>
@@ -14245,6 +14261,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Eine Aufnahme unter 10 Minuten gilt als Test und wird ausgeblendet, außer Sie haben sie als Set bezeichnet.</translation>
     </message>
     <message>
+        <source>My tracks…</source>
+        <translation>Meine Titel…</translation>
+    </message>
+    <message>
+        <source>Every track played across all your sets, and what usually follows it.</source>
+        <translation>Alle in Ihren Sets gespielten Titel und was normalerweise darauf folgt.</translation>
+    </message>
+    <message>
         <source>Date</source>
         <translation>Datum</translation>
     </message>
@@ -14309,6 +14333,22 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Dieses Set analysieren</translation>
     </message>
     <message>
+        <source>Insights…</source>
+        <translation>Analysen…</translation>
+    </message>
+    <message>
+        <source>Styles, timeline with its gaps, every track, what to check, the audio file, a comparison and a report.</source>
+        <translation>Stile, Zeitleiste mit ihren Lücken, jeder Titel, was zu prüfen ist, die Audiodatei, ein Vergleich und ein Bericht.</translation>
+    </message>
+    <message>
+        <source>Suggest tags</source>
+        <translation>Tags vorschlagen</translation>
+    </message>
+    <message>
+        <source>Adds the styles that fill this set to the tags. Save notes keeps them.</source>
+        <translation>Fügt die Stile, die dieses Set ausfüllen, zu den Tags hinzu. Notizen speichern behält sie.</translation>
+    </message>
+    <message>
         <source>Open the folder</source>
         <translation>Ordner öffnen</translation>
     </message>
@@ -14356,6 +14396,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <source>Couldn&apos;t save the notes: {error}</source>
         <translation>Die Notizen konnten nicht gespeichert werden: {error}</translation>
     </message>
+    <message>
+        <source>No style stood out in this set: no tag to suggest.</source>
+        <translation>In diesem Set sticht kein Stil hervor: kein Tag zum Vorschlagen.</translation>
+    </message>
 </context>
 <context>
     <name>SetCurveWidget</name>
@@ -14370,6 +14414,204 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Empty set</source>
         <translation>Leeres Set</translation>
+    </message>
+</context>
+<context>
+    <name>SetInsights</name>
+    <message>
+        <source>What the DJ software sent was not recorded (the virtual monitor port was not open).</source>
+        <translation>Was die DJ-Software gesendet hat, wurde nicht aufgenommen (der virtuelle Monitor-Port war nicht offen).</translation>
+    </message>
+    <message>
+        <source>No track was recorded: the DJ software&apos;s history could not be read.</source>
+        <translation>Es wurde kein Titel aufgenommen: der Verlauf der DJ-Software konnte nicht gelesen werden.</translation>
+    </message>
+    <message>
+        <source>Only the virtual MIDI buses were open when the recording started.</source>
+        <translation>Beim Start der Aufnahme waren nur die virtuellen MIDI-Busse offen.</translation>
+    </message>
+    <message>
+        <source>{device} was plugged in during the previous set and not in this one.</source>
+        <translation>{device} war beim vorherigen Set angeschlossen, in diesem nicht.</translation>
+    </message>
+    <message>
+        <source>{port} disappeared during the set (cable or hub?).</source>
+        <translation>{port} ist während des Sets verschwunden (Kabel oder Hub?).</translation>
+    </message>
+    <message>
+        <source>{minutes} min with no track playing, at minute {at}.</source>
+        <translation>{minutes} Min. ohne laufenden Titel, bei Minute {at}.</translation>
+    </message>
+</context>
+<context>
+    <name>SetInsightsDialog</name>
+    <message>
+        <source>Set insights</source>
+        <translation>Set-Analysen</translation>
+    </message>
+    <message>
+        <source>{minutes} · {tracks} track(s)</source>
+        <translation>{minutes} · {tracks} Titel</translation>
+    </message>
+    <message>
+        <source>Overview</source>
+        <translation>Übersicht</translation>
+    </message>
+    <message>
+        <source>Timeline</source>
+        <translation>Zeitleiste</translation>
+    </message>
+    <message>
+        <source>Tracks</source>
+        <translation>Titel</translation>
+    </message>
+    <message>
+        <source>Compare</source>
+        <translation>Vergleichen</translation>
+    </message>
+    <message>
+        <source>Export the report…</source>
+        <translation>Bericht exportieren…</translation>
+    </message>
+    <message>
+        <source>Writes this set on one page, as a Markdown file you choose.</source>
+        <translation>Schreibt dieses Set auf eine Seite, in eine Markdown-Datei Ihrer Wahl.</translation>
+    </message>
+    <message>
+        <source>Styles</source>
+        <translation>Stile</translation>
+    </message>
+    <message>
+        <source>From the genre tag of each file, else the folder it is in.</source>
+        <translation>Aus dem Genre-Tag jeder Datei, sonst aus ihrem Ordner.</translation>
+    </message>
+    <message>
+        <source>No style to show: the set has no track with a known folder or genre.</source>
+        <translation>Kein Stil anzuzeigen: das Set hat keinen Titel mit bekanntem Ordner oder Genre.</translation>
+    </message>
+    <message>
+        <source>To check</source>
+        <translation>Zu prüfen</translation>
+    </message>
+    <message>
+        <source>Nothing to report.</source>
+        <translation>Nichts zu melden.</translation>
+    </message>
+    <message>
+        <source>Audio recording</source>
+        <translation>Audioaufnahme</translation>
+    </message>
+    <message>
+        <source>{file}, {length}, starts at minute {at} of the recording</source>
+        <translation>{file}, {length}, beginnt bei Minute {at} der Aufnahme</translation>
+    </message>
+    <message>
+        <source>No audio recording of the DJ software found for this set.</source>
+        <translation>Keine Audioaufnahme der DJ-Software für dieses Set gefunden.</translation>
+    </message>
+    <message>
+        <source>This set has no track to draw.</source>
+        <translation>Dieses Set hat keinen Titel zum Zeichnen.</translation>
+    </message>
+    <message>
+        <source>At minute</source>
+        <translation>Bei Minute</translation>
+    </message>
+    <message>
+        <source>Nothing playing for</source>
+        <translation>Nichts spielte für</translation>
+    </message>
+    <message>
+        <source>Gaps in the mix</source>
+        <translation>Lücken im Mix</translation>
+    </message>
+    <message>
+        <source>No gap: a track was playing the whole set.</source>
+        <translation>Keine Lücke: während des ganzen Sets lief ein Titel.</translation>
+    </message>
+    <message>
+        <source>Minute</source>
+        <translation>Minute</translation>
+    </message>
+    <message>
+        <source>Deck</source>
+        <translation>Deck</translation>
+    </message>
+    <message>
+        <source>Track</source>
+        <translation>Titel</translation>
+    </message>
+    <message>
+        <source>BPM</source>
+        <translation>BPM</translation>
+    </message>
+    <message>
+        <source>Key</source>
+        <translation>Tonart</translation>
+    </message>
+    <message>
+        <source>Style</source>
+        <translation>Stil</translation>
+    </message>
+    <message>
+        <source>This set has no track recorded.</source>
+        <translation>Für dieses Set ist kein Titel aufgenommen.</translation>
+    </message>
+    <message>
+        <source>Compare with:</source>
+        <translation>Vergleichen mit:</translation>
+    </message>
+    <message>
+        <source>There is no other set to compare with yet.</source>
+        <translation>Es gibt noch kein anderes Set zum Vergleichen.</translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation>Dauer</translation>
+    </message>
+    <message>
+        <source>Time per track</source>
+        <translation>Zeit pro Titel</translation>
+    </message>
+    <message>
+        <source>Average tempo</source>
+        <translation>Durchschnittstempo</translation>
+    </message>
+    <message>
+        <source>Main styles</source>
+        <translation>Hauptstile</translation>
+    </message>
+    <message>
+        <source>{common} track(s) in both sets, {only_a} only in this one, {only_b} only in the other.</source>
+        <translation>{common} Titel in beiden Sets, {only_a} nur in diesem, {only_b} nur im anderen.</translation>
+    </message>
+    <message>
+        <source>Track in both</source>
+        <translation>Titel in beiden</translation>
+    </message>
+    <message>
+        <source>Plays here</source>
+        <translation>Hier gespielt</translation>
+    </message>
+    <message>
+        <source>Plays in the other</source>
+        <translation>Im anderen gespielt</translation>
+    </message>
+    <message>
+        <source>Export the set report</source>
+        <translation>Set-Bericht exportieren</translation>
+    </message>
+    <message>
+        <source>Markdown files (*.md)</source>
+        <translation>Markdown-Dateien (*.md)</translation>
+    </message>
+    <message>
+        <source>Couldn&apos;t write the report: {error}</source>
+        <translation>Der Bericht konnte nicht geschrieben werden: {error}</translation>
+    </message>
+    <message>
+        <source>Report written to {path}</source>
+        <translation>Bericht geschrieben nach {path}</translation>
     </message>
 </context>
 <context>
@@ -14696,6 +14938,69 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>{duration}+ total (some durations unknown)</source>
         <translation>{duration}+ insgesamt (einige Längen unbekannt)</translation>
+    </message>
+</context>
+<context>
+    <name>SetReport</name>
+    <message>
+        <source>{date} · {length} · {tracks} track(s)</source>
+        <translation>{date} · {length} · {tracks} Titel</translation>
+    </message>
+    <message>
+        <source>Plugged in: {devices}</source>
+        <translation>Angeschlossen: {devices}</translation>
+    </message>
+    <message>
+        <source>Styles</source>
+        <translation>Stile</translation>
+    </message>
+    <message>
+        <source>Tracks</source>
+        <translation>Titel</translation>
+    </message>
+    <message>
+        <source>To check</source>
+        <translation>Zu prüfen</translation>
+    </message>
+    <message>
+        <source>Gaps in the mix</source>
+        <translation>Lücken im Mix</translation>
+    </message>
+    <message>
+        <source>Audio recording</source>
+        <translation>Audioaufnahme</translation>
+    </message>
+    <message>
+        <source>Note</source>
+        <translation>Notiz</translation>
+    </message>
+    <message>
+        <source>Minute</source>
+        <translation>Minute</translation>
+    </message>
+    <message>
+        <source>Deck</source>
+        <translation>Deck</translation>
+    </message>
+    <message>
+        <source>Track</source>
+        <translation>Titel</translation>
+    </message>
+    <message>
+        <source>BPM</source>
+        <translation>BPM</translation>
+    </message>
+    <message>
+        <source>Style</source>
+        <translation>Stil</translation>
+    </message>
+    <message>
+        <source>{minutes} min at minute {at}</source>
+        <translation>{minutes} Min. bei Minute {at}</translation>
+    </message>
+    <message>
+        <source>{file}, starts at minute {at} of the recording</source>
+        <translation>{file}, beginnt bei Minute {at} der Aufnahme</translation>
     </message>
 </context>
 <context>
@@ -17063,6 +17368,77 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>and {count} more after these.</source>
         <translation>und {count} weitere danach.</translation>
+    </message>
+</context>
+<context>
+    <name>TrackIndexDialog</name>
+    <message>
+        <source>My tracks</source>
+        <translation>Meine Titel</translation>
+    </message>
+    <message>
+        <source>Search a title or an artist…</source>
+        <translation>Titel oder Künstler suchen…</translation>
+    </message>
+    <message>
+        <source>Only the tracks played once</source>
+        <translation>Nur die einmal gespielten Titel</translation>
+    </message>
+    <message>
+        <source>The tracks you never played a second time.</source>
+        <translation>Die Titel, die Sie nie ein zweites Mal gespielt haben.</translation>
+    </message>
+    <message>
+        <source>Track</source>
+        <translation>Titel</translation>
+    </message>
+    <message>
+        <source>Plays</source>
+        <translation>Gespielt</translation>
+    </message>
+    <message>
+        <source>Sets</source>
+        <translation>Sets</translation>
+    </message>
+    <message>
+        <source>First played</source>
+        <translation>Erstmals gespielt</translation>
+    </message>
+    <message>
+        <source>Last played</source>
+        <translation>Zuletzt gespielt</translation>
+    </message>
+    <message>
+        <source>No track to show</source>
+        <translation>Kein Titel anzuzeigen</translation>
+    </message>
+    <message>
+        <source>The tracks of your recorded sets are listed here once a set has a tracklist.</source>
+        <translation>Die Titel Ihrer aufgenommenen Sets werden hier aufgelistet, sobald ein Set eine Titelliste hat.</translation>
+    </message>
+    <message>
+        <source>Often played after the selected track</source>
+        <translation>Oft nach dem gewählten Titel gespielt</translation>
+    </message>
+    <message>
+        <source>Times</source>
+        <translation>Mal</translation>
+    </message>
+    <message>
+        <source>{tracks} track(s) played in {sets} set(s) · {once} played only once</source>
+        <translation>{tracks} Titel in {sets} Set(s) gespielt · {once} nur einmal gespielt</translation>
+    </message>
+    <message>
+        <source>Select a track.</source>
+        <translation>Wählen Sie einen Titel.</translation>
+    </message>
+    <message>
+        <source>Nothing was ever played after this one (it ended a set, or was played once, last).</source>
+        <translation>Nach diesem Titel wurde nie etwas gespielt (er beendete ein Set oder wurde nur einmal, zuletzt, gespielt).</translation>
+    </message>
+    <message>
+        <source>In your past sets, after {track}:</source>
+        <translation>In Ihren früheren Sets nach {track}:</translation>
     </message>
 </context>
 <context>

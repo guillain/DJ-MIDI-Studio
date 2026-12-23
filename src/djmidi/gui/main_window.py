@@ -170,6 +170,7 @@ from djmidi.gui.samples_view import SamplesView
 from djmidi.gui.scroll_utils import AutoSizeScrollArea
 from djmidi.gui.serato_learn_dialog import SeratoLearnDialog
 from djmidi.gui.set_catalogue_dialog import SetCatalogueDialog
+from djmidi.gui.set_insights_dialog import SetInsightsDialog
 from djmidi.gui.snapshots_dialog import SnapshotsDialog
 from djmidi.gui.splitter_utils import scrollable_columns
 from djmidi.gui.stage_window import StageWindow
@@ -178,6 +179,7 @@ from djmidi.gui.startup_check_dialog import StartupCheckDialog
 from djmidi.gui.surface_designer import SurfaceDesigner
 from djmidi.gui.theme import apply_theme
 from djmidi.gui.theme import signals as theme_signals
+from djmidi.gui.track_index_dialog import TrackIndexDialog
 from djmidi.gui.update_notice import UpdateChecker
 from djmidi.gui.whats_new_dialog import WhatsNewDialog
 from djmidi.hardware_session import (
@@ -1623,12 +1625,62 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             user_paths.subfolder(user_paths.LOGS),
             user_paths.subfolder(user_paths.DATASETS),
             analyse=self.live_monitor_view.analyse_set,
+            insights=self.open_set_insights,
+            tracks=self.open_track_index,
+            suggest=self._suggest_set_tags,
             parent=self,
         )
         dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         dialog.finished.connect(lambda _result=0: setattr(self, "_set_catalogue_dialog", None))
         self._set_catalogue_dialog = dialog
         dialog.show()
+        return dialog
+
+    def _facts_loader(self):
+        """The library index's facts (BPM, key, genre) about the tracks of a set, read-only; none without an index."""
+        from djmidi import set_insights
+        from djmidi.library.db import default_library_db_path
+
+        db_path = getattr(self.music_library_view, "_db_path", None) or default_library_db_path()
+        return set_insights.facts_loader(db_path)
+
+    def _suggest_set_tags(self, entry) -> list[str]:
+        from djmidi import set_insights
+
+        plays = set_insights.load_plays(entry.path)
+        return set_insights.suggested_tags(plays, self._facts_loader()(plays))
+
+    def open_set_insights(self, entry, entries) -> SetInsightsDialog:
+        """My Sets → Insights…: the styles, timeline, tracks, alerts, audio and comparison of one set."""
+        from djmidi import set_insights
+
+        plays = set_insights.load_plays(entry.path)
+        load_facts = self._facts_loader()
+        older = [e for e in entries if e.is_set and e.started and entry.started and e.started < entry.started]
+        dialog = SetInsightsDialog(
+            entry,
+            plays,
+            set_insights.load_events(entry.path),
+            load_facts(plays),
+            previous=older[0] if older else None,
+            audio=set_insights.audio_for(entry, [Path.home() / "Music" / "_Serato_" / set_insights.AUDIO_FOLDER_NAME]),
+            others=[e for e in entries if e.is_set],
+            facts_for=load_facts,
+            parent=self,
+        )
+        dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        dialog.show()
+        self._set_insights_dialog = dialog
+        return dialog
+
+    def open_track_index(self, entries) -> TrackIndexDialog:
+        """My Sets → My tracks…: every track played across the sets, and what usually follows it."""
+        from djmidi import set_insights
+
+        dialog = TrackIndexDialog(set_insights.sets_with_plays([e for e in entries if e.is_set]), parent=self)
+        dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        dialog.show()
+        self._track_index_dialog = dialog
         return dialog
 
     def open_serato_check(self):
