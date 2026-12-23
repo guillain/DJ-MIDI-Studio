@@ -19,10 +19,10 @@ from collections.abc import Callable
 
 from djmidi import catalog
 from djmidi.atelier import surface as model
-from djmidi.atelier.features import CC, Feature, FeatureInput, features_for
+from djmidi.atelier.features import CC, PITCH_BEND, Feature, FeatureInput, features_for
 from djmidi.i18n import QT_TRANSLATE_NOOP, Translate, untranslated
 
-_TYPES = {CC: model.CC}
+_TYPES = {CC: model.CC, PITCH_BEND: model.PITCH_BEND}
 _KINDS = {"pad": "pad", "knob": "knob", "encoder": "encoder", "fader": "fader", "jog": "jog", "crossfader": "crossfader", "strip": "strip", "switch": "switch"}
 ROW_COLUMNS = 8  # buttons per row of a section's matrix
 DECK_NAME = QT_TRANSLATE_NOOP("SurfaceFromCatalog", "{section} · Deck {deck}")
@@ -47,10 +47,12 @@ def catalog_controls(controller: str) -> list[Feature]:
     return chosen
 
 
-def _extra(controller: str, section: str, name: str, kind: str, deck: int | None, channel: int, number: int) -> Feature:
+def _extra(
+    controller: str, section: str, name: str, kind: str, deck: int | None, channel: int, number: int, message: str = CC
+) -> Feature:
     return Feature(
         id=f"extra.{section}.{name}@{channel}.{number}", controller=controller, section=section, name=name, kind=kind,
-        deck=deck, shift=False, bank=None, input=FeatureInput(CC, channel, number), led=None,
+        deck=deck, shift=False, bank=None, input=FeatureInput(message, channel, number), led=None,
     )
 
 
@@ -75,7 +77,8 @@ def _continuous_kind(name: str) -> str:
 
 def extra_controls(controller: str) -> list[Feature]:
     """What the catalog leaves out but official documents give: the jogs (`gui.jog` tables) and the faders and
-    knobs (`continuous_controls`), decks 1-2, one message each (the coarse one of a fine/coarse pair)."""
+    knobs (`continuous_controls`, Pitch Bend faders included), decks 1-2, one message each (the coarse one of a
+    fine/coarse pair)."""
     from djmidi import continuous_controls
     from djmidi.gui.jog import jog_turn_messages
 
@@ -97,6 +100,10 @@ def extra_controls(controller: str) -> list[Feature]:
         label = f"{name} (ch {channel})" if deck is None and len(names_by_channel[name]) > 1 else name
         kind = continuous_controls.kind(controller, name) or _continuous_kind(name)
         found.append(_extra(controller, section, label, kind, deck, channel, number))
+    for channel in (1, 2):  # faders sending Pitch Bend (the CMD Studio 4a's pitch faders), decks 1-2
+        named = continuous_controls.pitch_bend_name(controller, channel)
+        if named is not None:
+            found.append(_extra(controller, named[0], named[1], "fader", channel, channel, 0, PITCH_BEND))
     return found
 
 

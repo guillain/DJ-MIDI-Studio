@@ -13579,6 +13579,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>{function}: Serato bindet sie an einen Regler oder Fader (Control Change); dieses Bedienelement sendet eine Note</translation>
     </message>
     <message>
+        <source>{function}: this control sends Pitch Bend; no real Serato file binds a function to it yet</source>
+        <translation>{function}: Dieses Bedienelement sendet Pitch Bend; noch keine echte Serato-Datei bindet eine Funktion daran</translation>
+    </message>
+    <message>
         <source>{function}: no real Serato file binds this function yet</source>
         <translation>{function}: Noch keine echte Serato-Datei ordnet diese Funktion zu</translation>
     </message>
@@ -15658,6 +15662,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Ein Deck pro Spalte: Die erste gewählte Spalte spielt Deck 1, die nächste Deck 2 … (nach 4 wieder Deck 1); Hot Cues beginnen in jeder Spalte neu</translation>
     </message>
     <message>
+        <source>Pitch Bend</source>
+        <translation>Pitch Bend</translation>
+    </message>
+    <message>
         <source>Learn from the controller</source>
         <translation>Vom Controller lernen</translation>
     </message>
@@ -15910,6 +15918,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Note {number} auf Kanal {channel}</translation>
     </message>
     <message>
+        <source>Pitch Bend on channel {channel}</source>
+        <translation>Pitch Bend auf Kanal {channel}</translation>
+    </message>
+    <message>
         <source>Control Change {number} on channel {channel}</source>
         <translation>Control Change {number} auf Kanal {channel}</translation>
     </message>
@@ -15972,6 +15984,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Outputs {first}-{second}</source>
         <translation>Ausgänge {first}-{second}</translation>
+    </message>
+    <message>
+        <source>Pitch Bend, channel {channel}</source>
+        <translation>Pitch Bend, Kanal {channel}</translation>
     </message>
     <message>
         <source>Lights the pad in {colour} on your controller</source>

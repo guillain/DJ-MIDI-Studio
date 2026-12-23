@@ -13579,6 +13579,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>{function} : Serato la lie à un potard ou un fader (control change) ; ce contrôle envoie une note</translation>
     </message>
     <message>
+        <source>{function}: this control sends Pitch Bend; no real Serato file binds a function to it yet</source>
+        <translation>{function} : ce contrôle envoie du Pitch Bend ; aucun vrai fichier Serato n&apos;y lie encore de fonction</translation>
+    </message>
+    <message>
         <source>{function}: no real Serato file binds this function yet</source>
         <translation>{function} : aucun vrai fichier Serato ne lie encore cette fonction</translation>
     </message>
@@ -15658,6 +15662,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Une platine par colonne : la première colonne sélectionnée joue la platine 1, la suivante la platine 2… (de nouveau la platine 1 après 4) ; les hot cues repartent de 1 dans chaque colonne</translation>
     </message>
     <message>
+        <source>Pitch Bend</source>
+        <translation>Pitch Bend</translation>
+    </message>
+    <message>
         <source>Learn from the controller</source>
         <translation>Apprendre depuis le contrôleur</translation>
     </message>
@@ -15910,6 +15918,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Note {number} sur le canal {channel}</translation>
     </message>
     <message>
+        <source>Pitch Bend on channel {channel}</source>
+        <translation>Pitch Bend sur le canal {channel}</translation>
+    </message>
+    <message>
         <source>Control Change {number} on channel {channel}</source>
         <translation>Control Change {number} sur le canal {channel}</translation>
     </message>
@@ -15972,6 +15984,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Outputs {first}-{second}</source>
         <translation>Sorties {first}-{second}</translation>
+    </message>
+    <message>
+        <source>Pitch Bend, channel {channel}</source>
+        <translation>Pitch Bend, canal {channel}</translation>
     </message>
     <message>
         <source>Lights the pad in {colour} on your controller</source>
