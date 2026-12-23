@@ -11313,6 +11313,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Lance l’enregistrement du set dès l’ouverture de l’app (ou dès qu’une manette est branchée) : tous les messages MIDI, les morceaux joués et les changements de deck, dans Documents/DJ MIDI Studio/Logs. Un voyant rouge REC s’affiche pendant l’enregistrement.</translation>
     </message>
     <message>
+        <source>Also record what my DJ software sends</source>
+        <translation>Enregistrer aussi ce que mon logiciel DJ envoie</translation>
+    </message>
+    <message>
+        <source>A live set recording opens the virtual monitor port. Add that port as an extra MIDI output in your DJ software&apos;s MIDI setup (once) and its messages to the controllers are recorded too.</source>
+        <translation>Un enregistrement de live ouvre le port de moniteur virtuel. Ajoutez ce port comme sortie MIDI supplémentaire dans la configuration MIDI de votre logiciel DJ (une seule fois) : ses messages vers les contrôleurs sont alors enregistrés aussi.</translation>
+    </message>
+    <message>
         <source>Send the MIDI Clock to my machines at launch</source>
         <translation>Envoyer l&apos;horloge MIDI à mes machines au lancement</translation>
     </message>
