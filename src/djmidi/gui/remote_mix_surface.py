@@ -256,7 +256,10 @@ class SharedSurfacePanel(QFrame):
     # --- playing ------------------------------------------------------------------
 
     def _on_played(self, control: model.SurfaceControl, value: int) -> None:
-        """A control clicked or dragged on the board: in my DJ software and the others'."""
+        """A control clicked or dragged on the board: in my DJ software and the others'. A Pitch Bend
+        fader is not played: the shared board sends 7-bit values only."""
+        if control.event_type == model.PITCH_BEND:
+            return
         self._to_software(control, value)
         if self.shared is not None:
             self._note_move(control, value, self.shared.me)
