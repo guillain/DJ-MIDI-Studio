@@ -1802,6 +1802,9 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         elif todo:
             headline = self.tr("Almost ready: {count} thing(s) to finish").format(count=todo)
             status = startup_check.TODO
+        elif not report.devices:
+            headline = self.tr("Plug in your controller to start")
+            status = startup_check.OK
         else:
             headline = self.tr("All set: everything plugged in is ready")
             status = startup_check.OK
@@ -1810,7 +1813,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             if report.devices
             else self.tr("No controller plugged in: plug one in and the app takes it from there.")
         )
-        self.introduction_view.set_setup_summary(headline, devices, status)
+        self.introduction_view.set_setup_summary(headline, devices, status, plugged=bool(report.devices))
         journeys = startup_check.journeys(report)
         self._last_journeys = journeys
         self.introduction_view.set_journeys(journeys)

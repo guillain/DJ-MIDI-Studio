@@ -4464,6 +4464,10 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>{count} unterstützte(s) Controller-Modell(e)</translation>
     </message>
     <message>
+        <source>Nothing plugged in: here are the controllers the app knows. Plug yours in and its card comes first.</source>
+        <translation>Nichts angeschlossen: Hier sind die Controller, die die App kennt. Schließen Sie Ihren an, dann steht seine Karte zuerst.</translation>
+    </message>
+    <message>
         <source>Back to simple mode</source>
         <translation>Zurück zum einfachen Modus</translation>
     </message>
@@ -6870,6 +6874,10 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     <message>
         <source>Every set you recorded: find one, give it a title and tags, open its analysis.</source>
         <translation>Alle aufgenommenen Sets: eines finden, ihm Titel und Tags geben, seine Analyse öffnen.</translation>
+    </message>
+    <message>
+        <source>Plug in your controller to start</source>
+        <translation>Schließen Sie Ihren Controller an, um zu starten</translation>
     </message>
     <message>
         <source>Let the DDJ-XP2 follow the XDJ-XZ</source>
