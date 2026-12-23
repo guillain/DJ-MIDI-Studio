@@ -691,3 +691,20 @@ def test_the_designer_offers_one_deck_per_column_when_pads_are_selected(tmp_path
     assert pads[2].function("normal", 3) == model.Function("cue_point", 0)
     assert pads[6].function("normal", 3) == model.Function("cue_point", 1) and pads[6].function("normal", 1) is None
     assert not any(pad in designer.surface.without_function() for pad in pads)  # deck 3 only is still a function
+
+
+def test_the_sends_line_is_never_cut_in_the_settings(tmp_path):
+    from djmidi.atelier.surface_from_catalog import surface_from_controller
+    from djmidi.gui import surface_designer as gui
+
+    designer = gui.SurfaceDesigner(directory=lambda: tmp_path)
+    surface = surface_from_controller("Behringer CMD LC-1", "LC-1", positions=gui.photo_box("Behringer CMD LC-1"))
+    designer.canvas.set_surface(surface)
+    designer.canvas.select(min((c for c in surface.controls if c.kind == "encoder"), key=lambda c: c.number))
+    designer.resize(1400, 900)
+    designer.show()
+    gui.QApplication.processEvents()
+    summary = designer.midi_summary
+    assert summary.text() == "Control Change 16 on channel 8" and not summary.isHidden()
+    assert summary.width() >= summary.fontMetrics().horizontalAdvance(summary.text())  # on one line, whole
+    designer.close()

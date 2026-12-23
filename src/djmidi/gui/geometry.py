@@ -1161,6 +1161,9 @@ CONTROL_GEOMETRY: dict[str, dict[str, ControlGeometry]] = {
         # SYNC", "LOAD B"), so live hits resolve on both decks without any
         # _RIGHT_GRID_DECKS entry. Colors follow the hardware LEDs: green
         # PLAY, blue CUE, amber for the rest; the browse arrows are neutral.
+        # Jog wheels (issue #442): the outer ring's bounds on the same render.
+        "Jog wheel": ControlGeometry(0.0975, 0.0920, 0.1635, 0.6050, "circle", "#586b82"),
+        "Jog wheel (R)": ControlGeometry(0.7400, 0.0920, 0.1640, 0.6050, "circle", "#586b82"),
         "Deck A 1": ControlGeometry(0.2820, 0.0756, 0.0440, 0.1021, "rect", "#e0954a"),
         "Deck A 2": ControlGeometry(0.2820, 0.2647, 0.0470, 0.1021, "rect", "#e0954a"),
         "Deck A SYNC": ControlGeometry(0.2820, 0.4579, 0.0440, 0.1780, "rect", "#e0954a"),
@@ -1285,6 +1288,9 @@ CONTROL_GEOMETRY: dict[str, dict[str, ControlGeometry]] = {
         "LOOP ON/OFF (A/C)": ControlGeometry(0.3250, 0.1870, 0.0380, 0.0520, "rect", "#e0954a"),
         "SCRATCH (A/C)": ControlGeometry(0.1160, 0.2390, 0.0280, 0.0420, "circle", "#e0954a"),
         "LOCK (A/C)": ControlGeometry(0.0490, 0.4230, 0.0330, 0.0280, "rect", "#e0954a"),
+        # Jog wheels (issue #442): the outer ring's bounds on the same render.
+        "Jog wheel": ControlGeometry(0.1000, 0.2450, 0.3110, 0.4930, "circle", "#586b82"),
+        "Jog wheel (R)": ControlGeometry(0.5875, 0.2450, 0.3125, 0.4930, "circle", "#586b82"),
         "PITCH BEND - (A/C)": ControlGeometry(0.0290, 0.8850, 0.0330, 0.0280, "rect", "#e0954a"),
         "PITCH BEND + (A/C)": ControlGeometry(0.0700, 0.8850, 0.0320, 0.0280, "rect", "#e0954a"),
         "CUE (A/C)": ControlGeometry(0.1570, 0.8680, 0.0460, 0.0600, "rect", "#e0708f"),
@@ -2087,7 +2093,18 @@ def _reverse_index(controller: str) -> dict[str, str]:
 _SHIFT_PRESS_SUFFIX = " (+SHIFT press)"
 
 
-def resolve_geometry_label(controller: str, hit_name: str) -> str | None:
+def resolve_geometry_label(controller: str, hit_name: str, right: bool = False) -> str | None:
+    """`resolve_label` on the side the hit came from: with `right` (a deck 2/4 hit, per
+    `layout.is_definitively_right_side`), the label's " (R)" copy when the photo has one."""
+    label = resolve_label(controller, hit_name)
+    if right and label is not None and not label.endswith(" (R)"):
+        right_label = f"{label} (R)"
+        if right_label in CONTROL_GEOMETRY.get(controller, {}):
+            return right_label
+    return label
+
+
+def resolve_label(controller: str, hit_name: str) -> str | None:
     """Maps a live ``catalog.lookup()`` hit's raw ``ControlInfo.name`` (e.g.
     ``"PLAY/PAUSE"``, ``"Deck 1 Pad 3 (PAD MODE 2)"``, ``"PAD MODE 5"``) to
     the ``CONTROL_GEOMETRY`` label it should flash, or ``None`` if that

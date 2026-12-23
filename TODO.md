@@ -146,6 +146,10 @@ Implemented contract, runtime, test, and documentation work:
   set" in `Datasets/catalogue.json` (recordings never touched; under 10 min = a test, hidden by default), searches
   accent-insensitively. `gui/set_catalogue_dialog.py` (Tests → My Sets…) opens the analysis through
   `LiveMonitorView.analyse_set`. Next: analyse across sets, then recommendations.
+- [x] **Output monitor with the recording** (`feat/record-software-output`) — the 2026-12-20 live recorded no outgoing
+  message (`software_output_monitor: false`: the virtual port was a manual Live Monitor checkbox). Recording now opens it
+  (`PluginPreferences.record_software_output`, default on; a failure never blocks the recording). Serato still needs the
+  port added once as an extra MIDI output.
 - [x] **Lights not found vs no light** (`feat/lights-unfound`) — on the XDJ-XZ light check (2026-12-21) buttons that
   do have a light but did not answer any tried value were saved with the same "No light at all" as buttons without
   one, and 24 asked controls had no record at all. `LedRecord.unfound` (button **It has a light, not found**) keeps
@@ -3744,11 +3748,17 @@ close what can't be unblocked here.
      rekordbox's bundled CSV says notes 18/19, the official PDF and the
      catalog 16/17.
    - VirtualDJ: a real definition + mapping file pair — unblocks its plugin.
-     VirtualDJ isn't installed on the maintainer's Mac.
+     2026-12-22: VirtualDJ 8.5 is now installed on the maintainer's Mac, but its only mapper is an empty
+     custom one (`<mapper device="SIMPLE_MIDI_0_0" … />`) and Devices/ is empty: still no real pair.
+     Its `database.xml` (10,907 tracks) is real: `Bpm` = seconds per beat, now read for BPM/key
+     suggestions (`library/virtualdj_library.py`).
    - ~~CMD LC-1: a flat top-down photo — geometry.~~ Already shipped in
      `v0.48.47-cmd-lc-1-images` (photo + 52 markers); this entry was stale.
    - CMD Micro jog CC and CMD Studio 4a jog / pitch-fader messages, via Live Monitor (see the 2026-11-10
-     finding: the Studio 4a's pitch bend is bound as a fader in Traktor, #442).
+     finding: the Studio 4a's pitch bend is bound as a fader in Traktor, #442). 2026-12-22: Mixxx's maintained
+     mappings agree with the maintainer's Traktor export (Studio 4a: jogs CC 26 ch 1/3, CC 58 ch 2/4, pitch bend =
+     "Pitch Slider"; Micro: jogs CC 17/33 ch 1, value - 64), so both jogs now turn on screen (gui/jog.py); the
+     hardware check only confirms them.
 3. **Phase 2 — implementation**, one PR and tag each: #194 converter (Play/Cue/
    Sync/hot cues only, everything else refused), #233 decision, rekordbox
    (read-only, **done** in `v0.48.144-rekordbox-mapping-plugin`) and

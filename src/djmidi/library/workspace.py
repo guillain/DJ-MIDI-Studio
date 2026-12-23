@@ -291,6 +291,26 @@ def record_analysis(db: LibraryDB, target: AnalysisTarget, result: tuple[float |
     return bpm is not None or key is not None
 
 
+def record_dj_software_analysis(
+    db: LibraryDB, values: dict[str, tuple[float | None, str | None]]
+) -> tuple[int, int]:
+    """Stores another DJ program's analysis (``path -> (bpm, key)``, e.g.
+    `virtualdj_library.read_analysis`) as suggestions for the tracks still
+    missing a BPM or key -- the same amber suggestions as the audio analysis,
+    written to no file. Returns (tracks filled, tracks still to analyse)."""
+    filled = 0
+    targets = analysis_targets(db)
+    for target in targets:
+        bpm, key = values.get(target.record.path, (None, None))
+        bpm = bpm if target.want_bpm else None
+        key = key if target.want_key else None
+        if bpm is not None or key is not None:
+            db.set_analysis_suggestion(target.record.id, target.record.mtime, bpm, key)
+            filled += 1
+    db.commit()
+    return filled, len(targets) - filled
+
+
 def iter_analyse_missing(db: LibraryDB, analyser: Analyser | None = None) -> Generator[int, None, int]:
     """Estimate BPM/key from audio for every present track missing one of
     them, yielding the running count (one track per step); returns how many

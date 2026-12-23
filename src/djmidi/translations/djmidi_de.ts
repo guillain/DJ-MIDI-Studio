@@ -9460,6 +9460,10 @@ Ausgewählte Zeilen in der Controller-Einrichtung: {selected}</translation>
         <translation>Diagramme der angezeigten Tracks: Kategorien, Genres, BPM, Tonarten, pro Monat hinzugefügte Dateien und, mit geladenem DJ-Verlauf, meist-/nie gespielte. Nur lesend.</translation>
     </message>
     <message>
+        <source>Take the BPM and keys VirtualDJ already found for tracks whose tags lack them. Shown as amber suggestions only; nothing is written until you apply them.</source>
+        <translation>Übernimmt die BPM und Tonarten, die VirtualDJ bereits für Tracks ohne entsprechende Tags gefunden hat. Nur als bernsteinfarbene Vorschläge angezeigt; nichts wird geschrieben, bis Sie sie übernehmen.</translation>
+    </message>
+    <message>
         <source>Estimate BPM and key from the audio for tracks whose tags lack them. Results are shown as amber suggestions only; nothing is written until you apply them.</source>
         <translation>BPM und Tonart aus dem Audio schätzen für Tracks, deren Tags sie nicht enthalten. Ergebnisse werden nur als bernsteinfarbene Vorschläge angezeigt; nichts wird geschrieben, bevor Sie sie übernehmen.</translation>
     </message>
@@ -10186,6 +10190,10 @@ Nur der Index dieser App wird geleert -- keine Datei wird angerührt.</translati
     <message>
         <source>Not in the library table: {path}</source>
         <translation>Nicht in der Bibliothekstabelle: {path}</translation>
+    </message>
+    <message>
+        <source>VirtualDJ had already analysed {count} track(s): its BPM and keys are shown in amber. Select tracks and use Apply analysis suggestions… to write them.</source>
+        <translation>VirtualDJ hatte bereits {count} Track(s) analysiert: seine BPM und Tonarten werden bernsteinfarben angezeigt. Wählen Sie Tracks aus und verwenden Sie Analysevorschläge übernehmen…, um sie zu schreiben.</translation>
     </message>
     <message>
         <source>Every track has a BPM and a key tag (or was analysed already).</source>
@@ -11319,6 +11327,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Start Record live set as soon as the app opens (or as soon as a controller is plugged in): every MIDI message, the tracks played and the deck changes, in Documents/DJ MIDI Studio/Logs. A red REC lamp shows while it records.</source>
         <translation>Startet die Live-Set-Aufnahme, sobald die App öffnet (oder sobald ein Controller angeschlossen wird): jede MIDI-Nachricht, die gespielten Tracks und die Deckwechsel, in Documents/DJ MIDI Studio/Logs. Während der Aufnahme leuchtet eine rote REC-Lampe.</translation>
+    </message>
+    <message>
+        <source>Also record what my DJ software sends</source>
+        <translation>Auch aufzeichnen, was meine DJ-Software sendet</translation>
+    </message>
+    <message>
+        <source>A live set recording opens the virtual monitor port. Add that port as an extra MIDI output in your DJ software&apos;s MIDI setup (once) and its messages to the controllers are recorded too.</source>
+        <translation>Eine Live-Set-Aufnahme öffnet den virtuellen Monitor-Port. Fügen Sie diesen Port einmalig als zusätzlichen MIDI-Ausgang in den MIDI-Einstellungen Ihrer DJ-Software hinzu, dann werden auch deren Nachrichten an die Controller aufgezeichnet.</translation>
     </message>
     <message>
         <source>Send the MIDI Clock to my machines at launch</source>

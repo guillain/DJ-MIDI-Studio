@@ -173,3 +173,38 @@ def test_live_monitor_records_history_and_deck_changes(monkeypatch):
     assert [r["title"] for r in read_rows(companion(path, TRACKS_SUFFIX))] == ["Alpha"]
     assert [r["kind"] for r in read_rows(companion(path, EVENTS_SUFFIX))] == ["deck", "macro"]
     assert view._monitor.raw_sink is None
+
+
+def test_a_recording_opens_the_virtual_monitor_only_when_asked(monkeypatch):
+    opened = []
+    view = _monitor(monkeypatch, [])
+    monkeypatch.setattr(view._monitor, "open_virtual_monitor", lambda: opened.append(1))
+    view.output_monitor_provider = lambda: False
+    view.start_recording()
+    assert opened == []
+    view.stop_recording()
+    view.output_monitor_provider = lambda: True
+    view.start_recording()
+    assert opened == [1]
+    view.stop_recording()
+
+
+def test_a_failing_virtual_monitor_never_blocks_the_recording(monkeypatch):
+    view = _monitor(monkeypatch, [])
+
+    def refuse():
+        raise OSError("no virtual port")
+
+    monkeypatch.setattr(view._monitor, "open_virtual_monitor", refuse)
+    view.output_monitor_provider = lambda: True
+    assert view.start_recording() is not None and view.is_recording
+    view.stop_recording()
+
+
+def test_the_software_output_preference_is_on_by_default_and_saved():
+    from djmidi.plugins.preferences import PluginPreferences
+
+    preferences = PluginPreferences()
+    assert preferences.record_software_output is True
+    preferences.record_software_output = False
+    assert PluginPreferences.from_json(preferences.to_json()).record_software_output is False
