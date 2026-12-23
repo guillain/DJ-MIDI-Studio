@@ -874,6 +874,13 @@ class ControllerEmulatorView(QWidget):
             return
         self._emulator.spin_jog(key, delta_ticks)
 
+    def set_value_from_key(self, key: CellKey, value: int) -> None:
+        """Move this instance's fader or knob glyph from a live value (`gui/live_values`), self-filtered to the
+        controller it shows while it listens, like spin_jog_from_key."""
+        if key[0] != self._combo.currentText() or not self.listen_button.isChecked():
+            return
+        self._emulator.set_value(key, value)
+
     def _follow_real_state(self, key: CellKey, pressed: bool) -> None:
         """Mirror: the real SHIFT held or let go, a real pad mode button pressed, set the same state here."""
         if key[2].removesuffix(" (R)") == "SHIFT":

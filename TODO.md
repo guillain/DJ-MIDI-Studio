@@ -3751,7 +3751,8 @@ close what can't be unblocked here.
      finding: the Studio 4a's pitch bend is bound as a fader in Traktor, #442). 2026-12-22: Mixxx's maintained
      mappings agree with the maintainer's Traktor export (Studio 4a: jogs CC 26 ch 1/3, CC 58 ch 2/4, pitch bend =
      "Pitch Slider"; Micro: jogs CC 17/33 ch 1, value - 64), so both jogs now turn on screen (gui/jog.py); the
-     hardware check only confirms them.
+     hardware check only confirms them. 2026-12-23: every documented knob and fader (continuous_controls) now
+     follows the real one on the emulators, the Studio 4a's Pitch Bend pitch faders included (gui/live_values.py).
 3. **Phase 2 — implementation**, one PR and tag each: #194 converter (Play/Cue/
    Sync/hot cues only, everything else refused), #233 decision, rekordbox
    (read-only, **done** in `v0.48.144-rekordbox-mapping-plugin`) and
