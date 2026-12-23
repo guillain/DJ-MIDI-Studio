@@ -766,7 +766,7 @@ def test_show_all_controllers_toggle_persists_to_settings():
         window.close()
 
 
-def test_show_all_controllers_action_is_in_the_view_menu():
+def test_show_all_controllers_action_is_in_the_tools_menu():
     from djmidi import catalog
 
     window = MainWindow()
@@ -779,7 +779,7 @@ def test_show_all_controllers_action_is_in_the_view_menu():
         window.close()
 
 
-def test_performance_mode_action_is_in_the_view_menu():
+def test_performance_mode_action_is_in_the_tools_menu():
     window = MainWindow()
     try:
         action = window._performance_mode_action

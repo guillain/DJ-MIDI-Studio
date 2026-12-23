@@ -473,7 +473,7 @@ STAGE_MODE: HelpEntry = (
         "through it. Below, up to five library tracks that would also mix well after the "
         "current one, in case the night leaves the plan.</li></ul>"
         "Press <b>Esc</b> (or <b>Exit</b>) to leave. Open it again with "
-        "<b>View → Stage Mode</b>; it is not remembered across restarts.",
+        "<b>Stage Mode</b> in the top bar (or Ctrl+Shift+F); it is not remembered across restarts.",
     ),
     "stage-mode.md",
 )
