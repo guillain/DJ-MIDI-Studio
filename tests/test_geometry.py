@@ -729,7 +729,8 @@ def test_behringer_cmd_micro_geometry_covers_every_catalog_entry():
     """Every CMD Micro button has a marker, keyed by its catalog name, so a
     live hit resolves on either deck without any _RIGHT_GRID_DECKS entry."""
     names = {entry.name for entry in catalog.static_entries("Behringer CMD Micro")}
-    assert _without_knobs("Behringer CMD Micro") == names
+    # Plus the two display-only jogs (issue #442: no catalog entry, a continuous control).
+    assert _without_knobs("Behringer CMD Micro") == names | {"Jog wheel", "Jog wheel (R)"}
     for name in names:
         assert resolve_geometry_label("Behringer CMD Micro", name) == name
 
@@ -755,17 +756,28 @@ def test_behringer_cmd_studio_4a_geometry_covers_every_catalog_entry():
     """Each side's names cover both of its deck layers ("(A/C)", "(B/D)"),
     so one marker per button resolves live hits from either layer."""
     names = {entry.name for entry in catalog.static_entries("Behringer CMD Studio 4a")}
-    assert _without_knobs("Behringer CMD Studio 4a") == names
+    # Plus the two display-only jogs (issue #442: no catalog entry, a continuous control).
+    assert _without_knobs("Behringer CMD Studio 4a") == names | {"Jog wheel", "Jog wheel (R)"}
     for name in names:
         assert resolve_geometry_label("Behringer CMD Studio 4a", name) == name
 
 
 def test_behringer_cmd_studio_4a_markers_do_not_overlap():
-    boxes = list(CONTROL_GEOMETRY["Behringer CMD Studio 4a"].items())
+    geometry = CONTROL_GEOMETRY["Behringer CMD Studio 4a"]
+    jogs = {name: geometry[name] for name in ("Jog wheel", "Jog wheel (R)")}
+    boxes = [(name, box) for name, box in geometry.items() if name not in jogs]
     for i, (a_name, a) in enumerate(boxes):
         for b_name, b in boxes[i + 1 :]:
             overlap = a.x < b.x + b.w and b.x < a.x + a.w and a.y < b.y + b.h and b.y < a.y + a.h
             assert not overlap, (a_name, b_name)
+    # The jogs are round: no button's box reaches inside their circle (the
+    # SCRATCH buttons sit in the corner of a jog's square box).
+    for jog_name, jog in jogs.items():
+        cx, cy, rx, ry = jog.x + jog.w / 2, jog.y + jog.h / 2, jog.w / 2, jog.h / 2
+        for name, box in boxes:
+            nearest_x = min(max(cx, box.x), box.x + box.w)
+            nearest_y = min(max(cy, box.y), box.y + box.h)
+            assert ((nearest_x - cx) / rx) ** 2 + ((nearest_y - cy) / ry) ** 2 > 1, (jog_name, name)
 
 
 def test_behringer_cmd_studio_4a_sides_and_reversed_right_loop_arrows():

@@ -179,7 +179,7 @@ Each subsystem's working notes sit in a `CLAUDE.md` inside its folder; Claude Co
 ## Known gaps waiting on hardware or the maintainer
 
 Tracked in `TODO.md` (Phase 9 / "Waiting on hardware") and in the Hardware Session window: DDJ-XP2 1/2X / 2X
-notes, CMD Micro / Studio 4a jogs (the Studio 4a's Traktor export binds one pitch bend per deck as an absolute
-FaderOrKnob / Direct control, so probably its pitch fader, not its jog — #442), real LED probing and Pioneer colours, Serato
+notes, a hardware confirmation of the CMD Micro / Studio 4a jogs (turning on screen from the maintainer's Traktor
+export + Mixxx since #442: Micro CC 17/33, Studio 4a CC 26/58; the Studio 4a's pitch bend is its pitch fader), real LED probing and Pioneer colours, Serato
 Play/Cue/Sync tag names (#194), Traktor default settings for more commands (#233), a Traktor import of the `.nml` export,
 macOS notarization (Apple Developer account).

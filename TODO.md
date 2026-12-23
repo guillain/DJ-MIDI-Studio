@@ -3744,7 +3744,10 @@ close what can't be unblocked here.
    - ~~CMD LC-1: a flat top-down photo — geometry.~~ Already shipped in
      `v0.48.47-cmd-lc-1-images` (photo + 52 markers); this entry was stale.
    - CMD Micro jog CC and CMD Studio 4a jog / pitch-fader messages, via Live Monitor (see the 2026-11-10
-     finding: the Studio 4a's pitch bend is bound as a fader in Traktor, #442).
+     finding: the Studio 4a's pitch bend is bound as a fader in Traktor, #442). 2026-12-22: Mixxx's maintained
+     mappings agree with the maintainer's Traktor export (Studio 4a: jogs CC 26 ch 1/3, CC 58 ch 2/4, pitch bend =
+     "Pitch Slider"; Micro: jogs CC 17/33 ch 1, value - 64), so both jogs now turn on screen (gui/jog.py); the
+     hardware check only confirms them.
 3. **Phase 2 — implementation**, one PR and tag each: #194 converter (Play/Cue/
    Sync/hot cues only, everything else refused), #233 decision, rekordbox
    (read-only, **done** in `v0.48.144-rekordbox-mapping-plugin`) and
