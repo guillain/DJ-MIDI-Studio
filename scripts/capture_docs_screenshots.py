@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+import math
 import copy
 import os
 import shutil
@@ -558,19 +559,31 @@ def _capture_samples(app: QApplication, window: MainWindow) -> None:
         ):
             path = root / rel
             path.parent.mkdir(parents=True, exist_ok=True)
+            frames = int(8000 * seconds)
+            # a throwaway tone with a beat to it, so the waveform shows something
+            tone = (
+                int(12000 * math.sin(i * 0.15) * (0.3 + 0.7 * abs(math.sin(i * 0.0011)))).to_bytes(2, "little", signed=True)
+                for i in range(frames)
+            )
             with wave.open(str(path), "wb") as out:
                 out.setnchannels(1)
                 out.setsampwidth(2)
                 out.setframerate(8000)
-                out.writeframes(b"\x00\x00" * int(8000 * seconds))
+                out.writeframes(b"".join(tone))
         view = window.samples_view
         window.left_tabs.setCurrentIndex(window._tab_indexes["samples"])
         app.processEvents()
         view.add_folder(str(root))
         view.finish_scan()
+        view.search.setText("bass loop")
+        view.table.selectRow(0)
+        view.start_spin.setValue(0.4)
+        view.start_spin.editingFinished.emit()
+        for _ in range(5):
+            app.processEvents()
         view.search.setText("")
-        view.table.selectRow(2)
-        app.processEvents()
+        for _ in range(5):
+            app.processEvents()
         _save(window, "samples.png")
 
 

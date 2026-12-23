@@ -4075,10 +4075,6 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>Samples</translation>
     </message>
     <message>
-        <source>Short sounds for your pads (kicks, loops, vocal shots, effects), kept apart from your tracks.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Add folder…&lt;/b&gt;: pick a folder of samples, then it is scanned. No file is touched; each sub-folder is a pack.&lt;/li&gt;&lt;li&gt;The app guesses each sample&apos;s type (kick, snare, vocal, effect…) and shape (one-shot or loop) from its name and folders, and reads a tempo or key written in the name (&quot;140 bpm&quot;, &quot;Cm&quot;). Correct it in &lt;b&gt;Selected sample&lt;/b&gt;: your correction is kept when you scan again.&lt;/li&gt;&lt;li&gt;Find a sample with the search box and the filters: type, shape, pack, tag, favourites, and &lt;b&gt;Goes with key…&lt;/b&gt; for what mixes with the key you play in.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Plays as&lt;/b&gt; chooses how a pad plays it: once (punch), in a loop, or only while the pad is held; &lt;b&gt;Volume&lt;/b&gt; sets its level. &lt;b&gt;Play&lt;/b&gt; lets you listen on the output you chose for the pads.&lt;/li&gt;&lt;li&gt;Drag a sample onto a pad in the Designer: it brings the way you set it to play.&lt;/li&gt;&lt;/ul&gt;</source>
-        <translation>Des sons courts pour vos pads (grosses caisses, boucles, coups de voix, effets), à part de vos morceaux.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ajouter un dossier…&lt;/b&gt; : choisissez un dossier de samples, il est alors scanné. Aucun fichier n&apos;est touché ; chaque sous-dossier est un pack.&lt;/li&gt;&lt;li&gt;L&apos;app devine le type de chaque sample (grosse caisse, caisse claire, voix, effet…) et sa forme (coup unique ou boucle) d&apos;après son nom et ses dossiers, et lit un tempo ou une tonalité écrits dans le nom (« 140 bpm », « Cm »). Corrigez-les dans &lt;b&gt;Sample sélectionné&lt;/b&gt; : votre correction est gardée quand vous scannez de nouveau.&lt;/li&gt;&lt;li&gt;Trouvez un sample avec la recherche et les filtres : type, forme, pack, tag, favoris, et &lt;b&gt;Va avec la tonalité…&lt;/b&gt; pour ce qui se mélange avec la tonalité dans laquelle vous jouez.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Joué comme&lt;/b&gt; choisit comment un pad le joue : une fois (punch), en boucle, ou seulement tant que le pad est maintenu ; &lt;b&gt;Volume&lt;/b&gt; règle son niveau. &lt;b&gt;Lire&lt;/b&gt; vous laisse l&apos;écouter sur la sortie choisie pour les pads.&lt;/li&gt;&lt;li&gt;Glissez un sample sur un pad dans le Designer : il emporte la façon dont vous l&apos;avez réglé.&lt;/li&gt;&lt;/ul&gt;</translation>
-    </message>
-    <message>
         <source>My sets</source>
         <translation>Mes sets</translation>
     </message>
@@ -4165,6 +4161,10 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
     <message>
         <source>Mix Together</source>
         <translation>Mixer ensemble</translation>
+    </message>
+    <message>
+        <source>Short sounds for your pads (kicks, loops, vocal shots, effects), kept apart from your tracks.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Add folder…&lt;/b&gt;: pick a folder of samples, then it is scanned. No file is touched; each sub-folder is a pack.&lt;/li&gt;&lt;li&gt;The app guesses each sample&apos;s type (kick, snare, vocal, effect…) and shape (one-shot or loop) from its name and folders, and reads a tempo or key written in the name (&quot;140 bpm&quot;, &quot;Cm&quot;). Correct it in &lt;b&gt;Selected sample&lt;/b&gt;: your correction is kept when you scan again.&lt;/li&gt;&lt;li&gt;Find a sample with the search box and the filters: type, shape, pack, tag, favourites, and &lt;b&gt;Goes with key…&lt;/b&gt; for what mixes with the key you play in.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Plays as&lt;/b&gt; chooses how a pad plays it: once (punch), in a loop, or only while the pad is held; &lt;b&gt;Volume&lt;/b&gt; sets its level. &lt;b&gt;Play&lt;/b&gt; lets you listen on the output you chose for the pads.&lt;/li&gt;&lt;li&gt;Drag the two ends of the waveform, or type &lt;b&gt;Starts at&lt;/b&gt; and &lt;b&gt;Ends at&lt;/b&gt;, to play only part of the sample (the file is never cut). &lt;b&gt;Loop length&lt;/b&gt; cuts a loop to a whole number of beats at its tempo.&lt;/li&gt;&lt;li&gt;Drag a sample onto a pad in the Designer: it brings the way you set it to play, trim included.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Des sons courts pour vos pads (grosses caisses, boucles, coups de voix, effets), à part de vos morceaux.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ajouter un dossier…&lt;/b&gt; : choisissez un dossier de samples, il est alors scanné. Aucun fichier n&apos;est touché ; chaque sous-dossier est un pack.&lt;/li&gt;&lt;li&gt;L&apos;app devine le type de chaque sample (grosse caisse, caisse claire, voix, effet…) et sa forme (coup unique ou boucle) d&apos;après son nom et ses dossiers, et lit un tempo ou une tonalité écrits dans le nom (« 140 bpm », « Cm »). Corrigez-les dans &lt;b&gt;Sample sélectionné&lt;/b&gt; : votre correction est gardée quand vous scannez de nouveau.&lt;/li&gt;&lt;li&gt;Trouvez un sample avec la recherche et les filtres : type, forme, pack, tag, favoris, et &lt;b&gt;Va avec la tonalité…&lt;/b&gt; pour ce qui se mélange avec la tonalité dans laquelle vous jouez.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Joué comme&lt;/b&gt; choisit comment un pad le joue : une fois (punch), en boucle, ou seulement tant que le pad est maintenu ; &lt;b&gt;Volume&lt;/b&gt; règle son niveau. &lt;b&gt;Lire&lt;/b&gt; vous laisse l&apos;écouter sur la sortie choisie pour les pads.&lt;/li&gt;&lt;li&gt;Glissez les deux extrémités de la forme d&apos;onde, ou tapez &lt;b&gt;Débute à&lt;/b&gt; et &lt;b&gt;Finit à&lt;/b&gt;, pour ne jouer qu&apos;une partie du sample (le fichier n&apos;est jamais coupé). &lt;b&gt;Longueur de boucle&lt;/b&gt; coupe une boucle à un nombre entier de temps à son tempo.&lt;/li&gt;&lt;li&gt;Glissez un sample sur un pad dans le Designer : il emporte la façon dont vous l&apos;avez réglé, découpe comprise.&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
         <source>Draw a controller and choose what each control does, without typing MIDI.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Add a matrix&lt;/b&gt;: another grid of cells, of the size you pick; drag its title bar to place it, click it to rename or resize it. Build the whole controller from several matrices.&lt;/li&gt;&lt;li&gt;Drag a pad, button, knob, encoder, fader, jog wheel, crossfader or touch strip onto a free cell (or click it: it goes on the first free place). A jog wheel takes 2×2 cells, a fader 1×2: change its &lt;b&gt;Size&lt;/b&gt; in the control&apos;s settings. Drag a control to move it, to another matrix too; onto another one, they swap.&lt;/li&gt;&lt;li&gt;Click a control: give it a &lt;b&gt;Function&lt;/b&gt; for the deck and layer shown at the top (&lt;b&gt;Normal&lt;/b&gt; or &lt;b&gt;SHIFT&lt;/b&gt;, decks 1 to 4). A pad or button has a &lt;b&gt;Colour at rest&lt;/b&gt; and a &lt;b&gt;Colour when pressed&lt;/b&gt;; &lt;b&gt;On press&lt;/b&gt; says how long the pressed colour shows: once, until pressed again, or while held.&lt;/li&gt;&lt;li&gt;Each new control gets the next free MIDI message; change its &lt;b&gt;Number&lt;/b&gt; or &lt;b&gt;Channel&lt;/b&gt; to match your controller. A red outline: two controls send the same message.&lt;/li&gt;&lt;li&gt;With your controller plugged in: touching a control selects it here; &lt;b&gt;Learn from the controller&lt;/b&gt; takes the message of the next control you touch; &lt;b&gt;Add each control I touch&lt;/b&gt; builds the surface as you play.&lt;/li&gt;&lt;li&gt;&lt;b&gt;From my live set&lt;/b&gt;: pick a recorded live set and a machine; the controls you really used are placed most used first, each with how often you used it.&lt;/li&gt;&lt;li&gt;&lt;b&gt;From a Serato mapping…&lt;/b&gt;: a new surface from a Serato MIDI mapping file, each control with its message and functions per deck (the file is only read).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Export for Serato…&lt;/b&gt;: saves the surface as a Serato DJ Pro MIDI mapping, each binding copied from a real Serato file, and lists what was left out (knobs and faders other than the effect knob, functions not seen in a real file yet). For a SHIFT layer, give one button the function Modifier 1: it becomes SHIFT.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Cheat sheet&lt;/b&gt;: a printable page of the surface, each control with its function per deck.&lt;/li&gt;&lt;li&gt;Drop a sound file (WAV, MP3, FLAC…) on a pad: the app plays it when you press that pad on your controller, on the sound card (and its outputs: a mixer channel) chosen in ⚙ Preferences → Sound. &lt;b&gt;Sound&lt;/b&gt; shows the file; &lt;b&gt;On press&lt;/b&gt; plays it once, until pressed again (in a loop) or while held.&lt;/li&gt;&lt;li&gt;The functions are the Serato functions found in real mapping files. A colour lights the real pad (and every open emulator of it) when the surface is a controller whose colours you named in the Studio: pick it by name, or click &lt;b&gt;Find its colours…&lt;/b&gt; first.&lt;/li&gt;&lt;/ul&gt;Every change is saved in the Controllers folder of your workspace.</source>
@@ -13644,6 +13644,46 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Volume</translation>
     </message>
     <message>
+        <source> s</source>
+        <translation> s</translation>
+    </message>
+    <message>
+        <source>Where the sample starts, in seconds. The file itself is never cut.</source>
+        <translation>Où le sample commence, en secondes. Le fichier lui-même n&apos;est jamais coupé.</translation>
+    </message>
+    <message>
+        <source>Starts at</source>
+        <translation>Débute à</translation>
+    </message>
+    <message>
+        <source>End of file</source>
+        <translation>Fin du fichier</translation>
+    </message>
+    <message>
+        <source>Where the sample stops, in seconds.</source>
+        <translation>Où le sample s&apos;arrête, en secondes.</translation>
+    </message>
+    <message>
+        <source>Ends at</source>
+        <translation>Finit à</translation>
+    </message>
+    <message>
+        <source>Whole sample</source>
+        <translation>Sample entier</translation>
+    </message>
+    <message>
+        <source>{count} beat(s)</source>
+        <translation>{count} temps</translation>
+    </message>
+    <message>
+        <source>Cut a loop to a whole number of beats at its tempo, so it repeats cleanly. Needs a BPM.</source>
+        <translation>Coupe une boucle à un nombre entier de temps à son tempo, pour qu&apos;elle se répète proprement. Demande un BPM.</translation>
+    </message>
+    <message>
+        <source>Loop length</source>
+        <translation>Longueur de boucle</translation>
+    </message>
+    <message>
         <source>Play</source>
         <translation>Lire</translation>
     </message>
@@ -17145,6 +17185,17 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>You can put them back from the Trash. They are flagged missing in this app&apos;s index.</source>
         <translation>Vous pourrez les remettre depuis la corbeille. Ils sont marqués manquants dans l&apos;index de cette application.</translation>
+    </message>
+</context>
+<context>
+    <name>TrimBar</name>
+    <message>
+        <source>Drag the two ends to choose the part of the sample that plays.</source>
+        <translation>Glissez les deux extrémités pour choisir la partie du sample qui est jouée.</translation>
+    </message>
+    <message>
+        <source>Waveform with the start and end of the sample</source>
+        <translation>Forme d&apos;onde avec le début et la fin du sample</translation>
     </message>
 </context>
 <context>
