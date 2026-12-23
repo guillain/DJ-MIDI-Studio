@@ -137,14 +137,19 @@ class StartupCheckDialog(QDialog):
         blocking = sum(1 for item in visible if item.status == BLOCKING)
         todo = sum(1 for item in visible if item.status == TODO)
         if blocking:
-            self.headline.setText(
-                self.tr("{blocking} thing(s) won't work right now, {todo} to finish").format(
-                    blocking=blocking, todo=todo
-                )
+            headline = (
+                self.tr("1 thing won't work right now") if blocking == 1
+                else self.tr("{count} things won't work right now").format(count=blocking)
             )
+            if todo:
+                headline = self.tr("{headline}, {todo} to finish").format(headline=headline, todo=todo)
+            self.headline.setText(headline)
             self.headline.setProperty("status", BLOCKING)
         elif todo:
-            self.headline.setText(self.tr("Almost ready: {todo} thing(s) to finish").format(todo=todo))
+            self.headline.setText(
+                self.tr("Almost ready: 1 thing to finish") if todo == 1
+                else self.tr("Almost ready: {count} things to finish").format(count=todo)
+            )
             self.headline.setProperty("status", TODO)
         else:
             self.headline.setText(self.tr("All set: everything plugged in is ready"))

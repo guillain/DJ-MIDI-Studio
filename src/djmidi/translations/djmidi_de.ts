@@ -1285,8 +1285,12 @@ Seitdem erneut geänderte Dateien bleiben unberührt. Das Zurücknehmen wird hie
         <translation>Noch kein Controller: Schließe einen an oder füge unten einen hinzu.</translation>
     </message>
     <message>
-        <source>{count} thing(s) to finish on your controllers</source>
-        <translation>{count} Sache(n) auf deinen Controllern zu erledigen</translation>
+        <source>1 thing to finish on your controllers</source>
+        <translation>1 Sache auf deinen Controllern zu erledigen</translation>
+    </message>
+    <message>
+        <source>{count} things to finish on your controllers</source>
+        <translation>{count} Sachen auf deinen Controllern zu erledigen</translation>
     </message>
     <message>
         <source>Your controllers are ready.</source>
@@ -6932,6 +6936,22 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Alle aufgenommenen Sets: eines finden, ihm Titel und Tags geben, seine Analyse öffnen.</translation>
     </message>
     <message>
+        <source>1 thing won&apos;t work right now</source>
+        <translation>1 Punkt funktioniert gerade nicht</translation>
+    </message>
+    <message>
+        <source>{count} things won&apos;t work right now</source>
+        <translation>{count} Punkte funktionieren gerade nicht</translation>
+    </message>
+    <message>
+        <source>Almost ready: 1 thing to finish</source>
+        <translation>Fast bereit: 1 Punkt zu erledigen</translation>
+    </message>
+    <message>
+        <source>Almost ready: {count} things to finish</source>
+        <translation>Fast bereit: {count} Punkte zu erledigen</translation>
+    </message>
+    <message>
         <source>Plug in your controller to start</source>
         <translation>Schließen Sie Ihren Controller an, um zu starten</translation>
     </message>
@@ -7254,14 +7274,6 @@ Jetzt einschalten?</translation>
     <message>
         <source>Open a mapping…</source>
         <translation>Mapping öffnen…</translation>
-    </message>
-    <message>
-        <source>{count} thing(s) won&apos;t work right now</source>
-        <translation>{count} Punkt(e) funktionieren gerade nicht</translation>
-    </message>
-    <message>
-        <source>Almost ready: {count} thing(s) to finish</source>
-        <translation>Fast bereit: {count} Punkt(e) zu erledigen</translation>
     </message>
     <message>
         <source>All set: everything plugged in is ready</source>
@@ -15769,14 +15781,6 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Schließen</translation>
     </message>
     <message>
-        <source>{blocking} thing(s) won&apos;t work right now, {todo} to finish</source>
-        <translation>{blocking} Punkt(e) funktionieren gerade nicht, {todo} zu erledigen</translation>
-    </message>
-    <message>
-        <source>Almost ready: {todo} thing(s) to finish</source>
-        <translation>Fast bereit: {todo} Punkt(e) zu erledigen</translation>
-    </message>
-    <message>
         <source>All set: everything plugged in is ready</source>
         <translation>Alles bereit: Alles Angeschlossene ist bereit</translation>
     </message>
@@ -15791,6 +15795,26 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Move to {pad}</source>
         <translation>Nach {pad} verschieben</translation>
+    </message>
+    <message>
+        <source>1 thing won&apos;t work right now</source>
+        <translation>1 Punkt funktioniert gerade nicht</translation>
+    </message>
+    <message>
+        <source>{count} things won&apos;t work right now</source>
+        <translation>{count} Punkte funktionieren gerade nicht</translation>
+    </message>
+    <message>
+        <source>{headline}, {todo} to finish</source>
+        <translation>{headline}, {todo} zu erledigen</translation>
+    </message>
+    <message>
+        <source>Almost ready: 1 thing to finish</source>
+        <translation>Fast bereit: 1 Punkt zu erledigen</translation>
+    </message>
+    <message>
+        <source>Almost ready: {count} things to finish</source>
+        <translation>Fast bereit: {count} Punkte zu erledigen</translation>
     </message>
     <message>
         <source>Dismiss: don&apos;t show this again</source>

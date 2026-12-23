@@ -94,7 +94,10 @@ class ControllerHubView(QWidget):
         if not cards:
             self.headline.setText(self.tr("No controller yet: plug one in, or add one below."))
         elif todo:
-            self.headline.setText(self.tr("{count} thing(s) to finish on your controllers").format(count=todo))
+            self.headline.setText(
+                self.tr("1 thing to finish on your controllers") if todo == 1
+                else self.tr("{count} things to finish on your controllers").format(count=todo)
+            )
         else:
             self.headline.setText(self.tr("Your controllers are ready."))
         if not cards:

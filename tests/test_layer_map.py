@@ -176,6 +176,9 @@ def test_tools_menu_opens_the_layer_map():
     try:
         tools_menu = next(a.menu() for a in window.menuBar().actions() if a.text() == "&Tools")
         assert window._layer_map_action in tools_menu.actions()
+        assert not window._layer_map_action.isVisible()  # Simple mode: an Expert tool
+        window.preferences.expert_mode = True
+        window.apply_expert_mode()
         assert not window._layer_map_action.isEnabled()
         window.config = parse_file(FIXTURE)
         window._refresh_file_actions()

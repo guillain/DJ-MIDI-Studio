@@ -1191,11 +1191,10 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         # No View menu: the Live Dashboard and Stage Mode are buttons of the top bar (beside ● Rec and
         # ⟳ Sync); the expert view switches sit in Tools.
         tools_menu = self.menuBar().addMenu(self.tr("&Tools"))
-        self._expert_items.append(tools_menu.menuAction())
+        # Simple mode keeps the search, the Live Monitor and the emulator here; the rest is Expert.
         # Issue #222: one keyboard search over everything below. Ctrl maps to
         # Cmd on macOS; application-wide so it also works from a floating dock.
         self._command_palette_action = QAction(self.tr("Command Palette…"), self)
-        self._expert_items.append(self._command_palette_action)
         self._command_palette_action.setShortcut(QKeySequence("Ctrl+K"))
         self._command_palette_action.setShortcutContext(Qt.ShortcutContext.ApplicationShortcut)
         self._command_palette_action.setToolTip(self.tr("Search every action, tab, mapping function and library track"))
@@ -1216,6 +1215,8 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         for key in ("monitor", "routing", "clock", "metronome"):
             dock = self._tool_docks[key]
             tools_menu.addAction(dock.toggleViewAction())
+            if key != "monitor":
+                self._expert_items.append(dock.toggleViewAction())
         self._new_emulator_action = QAction(self.tr("New Controller Emulator…"), self)
         self._new_emulator_action.setToolTip(
             self.tr(
@@ -1232,6 +1233,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         )
         self._remote_mix_action.triggered.connect(self._on_remote_mix_test)
         tools_menu.addAction(self._remote_mix_action)
+        self._expert_items.append(self._remote_mix_action)  # Simple mode: the Mix Together tab
         self._layer_map_action = QAction(self.tr("Layer Map…"), self)
         self._layer_map_action.setToolTip(
             self.tr(
@@ -1242,6 +1244,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self._layer_map_action.setEnabled(False)
         self._layer_map_action.triggered.connect(lambda _checked=False: self._on_show_layer_map())
         tools_menu.addAction(self._layer_map_action)
+        self._expert_items.append(self._layer_map_action)
         self._show_all_controllers_action = QAction(self.tr("Show all controllers"), self, checkable=True)
         self._expert_items.append(self._show_all_controllers_action)
         self._show_all_controllers_action.setChecked(self._show_all_controllers)
@@ -1489,7 +1492,8 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             (
                 self.tr("My live"),
                 (
-                    "_live_dashboard_action", "_sync_console_action", "_tests_record_action", "_tests_power_on_action",
+                    "_live_dashboard_action", "_sync_console_action", "_tests_record_action", "_tests_my_sets_action",
+                    "_tests_power_on_action",
                     "_tests_analyse_action", "_latency_action",
                 ),
             ),
@@ -1541,6 +1545,8 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             menu.addAction(self._live_dashboard_action)
         menu.addSeparator()
         tools_menu = self._all_tests_menu = menu.addMenu(self.tr("&All Tests and Tools"))
+        # Simple mode: one door, the Test Center, which shows every one of these as a card.
+        self._expert_items.append(tools_menu.menuAction())
         entries = (
             ("_hardware_session_action", self.tr("&Hardware Scenarios…"),
              self.tr("Step-by-step checks on real controllers and DJ software, with a report to share."),
@@ -1903,10 +1909,16 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         blocking = sum(1 for item in needing if item.status == startup_check.BLOCKING)
         todo = len(needing) - blocking
         if blocking:
-            headline = self.tr("{count} thing(s) won't work right now").format(count=blocking)
+            headline = (
+                self.tr("1 thing won't work right now") if blocking == 1
+                else self.tr("{count} things won't work right now").format(count=blocking)
+            )
             status = startup_check.BLOCKING
         elif todo:
-            headline = self.tr("Almost ready: {count} thing(s) to finish").format(count=todo)
+            headline = (
+                self.tr("Almost ready: 1 thing to finish") if todo == 1
+                else self.tr("Almost ready: {count} things to finish").format(count=todo)
+            )
             status = startup_check.TODO
         elif not report.devices:
             headline = self.tr("Plug in your controller to start")
@@ -2254,6 +2266,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         for item in self._expert_items:
             item.setVisible(expert)
         self.introduction_view.set_expert_mode(expert)
+        self._relayout_menu_corner()  # Simple mode hides buttons: the corner shrinks to the rest
         if getattr(self, "_last_usage", None) is not None:
             self._refresh_controller_columns(self._last_usage)
         else:
@@ -2789,6 +2802,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         squeezed below its minimum until the window is next resized."""
         corner = getattr(self, "_menu_corner", None)
         if corner is not None:
+            corner.adjustSize()  # shrinks too, when buttons are hidden (Simple mode)
             self.menuBar().setCornerWidget(corner, Qt.Corner.TopRightCorner)
 
     def _on_sync_set_save_requested(self, sync_set: ControllerSyncSet) -> None:

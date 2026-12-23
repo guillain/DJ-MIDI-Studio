@@ -1285,8 +1285,12 @@ Les fichiers modifiés depuis ne sont pas touchés. L&apos;annulation est elle-m
         <translation>Pas encore de manette : branches-en une, ou ajoute-en une ci-dessous.</translation>
     </message>
     <message>
-        <source>{count} thing(s) to finish on your controllers</source>
-        <translation>{count} chose(s) à finir sur tes manettes</translation>
+        <source>1 thing to finish on your controllers</source>
+        <translation>1 chose à finir sur vos contrôleurs</translation>
+    </message>
+    <message>
+        <source>{count} things to finish on your controllers</source>
+        <translation>{count} choses à finir sur vos contrôleurs</translation>
     </message>
     <message>
         <source>Your controllers are ready.</source>
@@ -6750,6 +6754,22 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Mesure la latence MIDI aller-retour via un port ou un appareil qui renvoie ce qu&apos;il reçoit</translation>
     </message>
     <message>
+        <source>1 thing won&apos;t work right now</source>
+        <translation>1 point ne marche pas maintenant</translation>
+    </message>
+    <message>
+        <source>{count} things won&apos;t work right now</source>
+        <translation>{count} points ne marchent pas maintenant</translation>
+    </message>
+    <message>
+        <source>Almost ready: 1 thing to finish</source>
+        <translation>Presque prêt : 1 point à finir</translation>
+    </message>
+    <message>
+        <source>Almost ready: {count} things to finish</source>
+        <translation>Presque prêt : {count} points à finir</translation>
+    </message>
+    <message>
         <source>Layer Map…</source>
         <translation>Carte des couches…</translation>
     </message>
@@ -7044,14 +7064,6 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     <message>
         <source>Open a mapping…</source>
         <translation>Ouvrir un mapping…</translation>
-    </message>
-    <message>
-        <source>{count} thing(s) won&apos;t work right now</source>
-        <translation>{count} point(s) ne marchent pas maintenant</translation>
-    </message>
-    <message>
-        <source>Almost ready: {count} thing(s) to finish</source>
-        <translation>Presque prêt : {count} point(s) à finir</translation>
     </message>
     <message>
         <source>Plug in your controller to start</source>
@@ -15769,14 +15781,6 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Fermer</translation>
     </message>
     <message>
-        <source>{blocking} thing(s) won&apos;t work right now, {todo} to finish</source>
-        <translation>{blocking} point(s) ne marchent pas maintenant, {todo} à finir</translation>
-    </message>
-    <message>
-        <source>Almost ready: {todo} thing(s) to finish</source>
-        <translation>Presque prêt : {todo} point(s) à finir</translation>
-    </message>
-    <message>
         <source>All set: everything plugged in is ready</source>
         <translation>Tout est prêt : tout ce qui est branché est prêt</translation>
     </message>
@@ -15791,6 +15795,26 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Move to {pad}</source>
         <translation>Déplacer vers {pad}</translation>
+    </message>
+    <message>
+        <source>1 thing won&apos;t work right now</source>
+        <translation>1 point ne marche pas maintenant</translation>
+    </message>
+    <message>
+        <source>{count} things won&apos;t work right now</source>
+        <translation>{count} points ne marchent pas maintenant</translation>
+    </message>
+    <message>
+        <source>{headline}, {todo} to finish</source>
+        <translation>{headline}, {todo} à finir</translation>
+    </message>
+    <message>
+        <source>Almost ready: 1 thing to finish</source>
+        <translation>Presque prêt : 1 point à finir</translation>
+    </message>
+    <message>
+        <source>Almost ready: {count} things to finish</source>
+        <translation>Presque prêt : {count} points à finir</translation>
     </message>
     <message>
         <source>Dismiss: don&apos;t show this again</source>

@@ -1,6 +1,8 @@
 """Golden rule: our features must become obvious -- the next step is always
 on screen, with one clear button."""
 
+from pathlib import Path
+
 from djmidi import startup_check as sc
 from djmidi.gui.start_hint import StartHint
 
@@ -394,3 +396,40 @@ def test_the_samples_empty_state_button_shows_in_a_normal_window():
     bottom = button.mapTo(window, button.rect().bottomLeft()).y()
     assert button.isVisible() and bottom < window.height()
     window.close()
+
+
+def test_simple_mode_keeps_the_search_the_live_monitor_and_one_door_to_the_tests(monkeypatch):
+    _mw, window = _window(monkeypatch)
+    window.preferences.expert_mode = False
+    window.apply_expert_mode()
+    menus = {a.text(): a for a in window.menuBar().actions() if a.menu()}
+    assert menus["&Tools"].isVisible()
+    shown = [a for a in menus["&Tools"].menu().actions() if a.isVisible() and not a.isSeparator()]
+    assert shown == [
+        window._command_palette_action, window._tool_docks["monitor"].toggleViewAction(), window._new_emulator_action
+    ]
+    assert not window._all_tests_menu.menuAction().isVisible()  # the Test Center shows them all
+    window.preferences.expert_mode = True
+    window.apply_expert_mode()
+    assert window._all_tests_menu.menuAction().isVisible() and window._layer_map_action.isVisible()
+
+
+def test_the_headlines_count_in_plain_words():
+    # "1 thing", "3 things": never "thing(s)" in the headlines a DJ reads first.
+    for path in ("src/djmidi/gui/main_window.py", "src/djmidi/gui/startup_check_dialog.py",
+                 "src/djmidi/gui/controller_hub_view.py"):
+        assert "thing(s)" not in Path(path).read_text(encoding="utf-8"), path
+
+
+def test_the_top_bar_shrinks_to_its_buttons_in_simple_mode(monkeypatch):
+    _mw, window = _window(monkeypatch)
+    window.resize(1280, 800)
+    window.show()
+    window.preferences.expert_mode = True
+    window.apply_expert_mode()
+    expert_width = window.menuBar().cornerWidget().width()
+    window.preferences.expert_mode = False
+    window.apply_expert_mode()
+    corner = window.menuBar().cornerWidget()
+    assert corner.width() < expert_width
+    assert corner.width() <= corner.sizeHint().width()  # no empty band between the buttons
