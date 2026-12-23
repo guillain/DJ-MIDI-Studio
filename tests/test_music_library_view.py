@@ -2326,3 +2326,45 @@ def test_mix_styles_opens_from_the_playlists_panel_into_the_set(library):
     assert opened == [3]
     assert view.side_tabs.currentIndex() == view._set_tab
     assert [track.path for track in view.set_panel.tracks] == [row.path for row in rows]
+
+
+def _virtualdj_home(monkeypatch, tmp_path, songs: str):
+    """A VirtualDJ home folder holding a database.xml shaped like a real one."""
+    home = tmp_path / "vdj-home"
+    folder = home / "Library" / "Application Support" / "VirtualDJ"
+    folder.mkdir(parents=True)
+    (folder / "database.xml").write_text(
+        '<?xml version="1.0" encoding="UTF-8"?>\n<VirtualDJ_Database Version="2026">\n' + songs + "</VirtualDJ_Database>\n",
+        encoding="utf-8",
+    )
+    monkeypatch.setenv("DJMIDI_DJ_HOME", str(home))
+
+
+def test_virtualdjs_own_analysis_fills_missing_bpm_and_key_before_any_audio(untagged_library, monkeypatch, tmp_path):
+    view, music = untagged_library
+    bare = str(music / "bare.mp3")
+    _virtualdj_home(
+        monkeypatch,
+        tmp_path,
+        f' <Song FilePath="{bare}" FileSize="1">\n  <Tags Title="Bare" Bpm="0.434783" Key="Gm" />\n </Song>\n',
+    )
+    view.start_analysis(analyser=lambda *args: pytest.fail("VirtualDJ already analysed it"))
+    assert not view.is_busy()
+    assert "VirtualDJ had already analysed 1 track(s)" in view.status_label.text()
+    row = next(row for row in view.table_model.rows() if row.path == bare)
+    assert (row.bpm_suggestion, row.key_suggestion) == (138.0, "Gm")
+    assert read_metadata(bare).bpm is None  # a suggestion, no file written
+
+
+def test_virtualdj_alone_makes_the_analyse_button_work_without_librosa(untagged_library, monkeypatch, tmp_path):
+    view, music = untagged_library
+    bare = str(music / "bare.mp3")
+    _virtualdj_home(monkeypatch, tmp_path, f' <Song FilePath="{bare}">\n  <Tags Bpm="0.5" />\n </Song>\n')
+    monkeypatch.setattr(mlv, "analysis_available", lambda: False)
+    fresh = MusicLibraryView(db_path=":memory:")
+    assert fresh.analyse_button.isEnabled()
+    assert "VirtualDJ" in fresh.analyse_button.toolTip()
+    fresh.close_db()
+    view.start_analysis()
+    row = next(row for row in view.table_model.rows() if row.path == bare)
+    assert (row.bpm_suggestion, row.key_suggestion) == (120.0, None)

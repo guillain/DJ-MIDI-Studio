@@ -267,13 +267,19 @@ Camelot wheel. `Analyse BPM/key` listens to them and suggests the values:
    written; only empty BPM/key tags are filled, never one you already set.
    The whole batch is one `Undo` step.
 
+**Already analysed in VirtualDJ?** The button first takes the BPM and keys
+VirtualDJ found (its `database.xml`, only read, never changed) for the
+tracks missing them: instant, and from the whole track. Only the tracks
+VirtualDJ never analysed are listened to. They show in amber like any other
+estimate, and nothing is written until you apply them.
+
 Key estimates are right most of the time, but heavy bass can fool them:
 listen before applying them to a set you care about. A track is analysed
 once; it is looked at again only if the file changes outside this app.
 
 The button is greyed out, with the reason in its tooltip, when the optional
 audio-analysis component isn't installed (from a source checkout:
-`uv sync --extra analysis`).
+`uv sync --extra analysis`) and VirtualDJ isn't on this computer either.
 
 ## Find duplicate tracks
 

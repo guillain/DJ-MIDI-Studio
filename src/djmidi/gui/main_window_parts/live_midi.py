@@ -358,6 +358,7 @@ class LiveMidiMixin:
         if event.port and not catalog.controllers_on_port(event.port):
             return  # a machine on a MIDI interface, not a controller: its notes light no control
         hits = catalog.hits_heard_on(event.port, catalog.lookup(event.channel, lookup_type, event.data1))
+        hits = catalog.on_channel_heard(event.channel, hits)  # its deck (left 1/3, right 2/4) known
         self._update_layout_selection(event.channel, lookup_type, event.data1, hits=hits)
         if not (event.channel and event.event_type and event.data1):
             return
@@ -388,7 +389,8 @@ class LiveMidiMixin:
         for hit in hits:
             if hit.controller != image_controller:
                 continue
-            label = resolve_geometry_label(hit.controller, hit.name)
+            right = layout_mod.is_definitively_right_side(hit.controller, hit.section, hit)
+            label = resolve_geometry_label(hit.controller, hit.name, right)
             if label is None:
                 continue
             if is_press or is_release:
@@ -418,7 +420,7 @@ class LiveMidiMixin:
             return
         if not (event.channel and event.data1):
             return
-        hits = catalog.lookup(event.channel, "Note On", event.data1)
+        hits = catalog.on_channel_heard(event.channel, catalog.lookup(event.channel, "Note On", event.data1))
         keys = {layout_mod.presentation_key_for_hit(hit) for hit in hits}
         layouts = (self.layout_view, self.deck_layout_view, self.controller_layout_view)
         for key in keys:
@@ -428,7 +430,8 @@ class LiveMidiMixin:
         image_controller = self.controller_image_view.current_controller_name()
         for hit in hits:
             if hit.controller == image_controller:
-                label = resolve_geometry_label(hit.controller, hit.name)
+                right = layout_mod.is_definitively_right_side(hit.controller, hit.section, hit)
+                label = resolve_geometry_label(hit.controller, hit.name, right)
                 if label is not None:
                     self.controller_image_view.set_led(label, led_on)
 

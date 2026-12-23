@@ -9468,6 +9468,10 @@ Lignes sélectionnées dans Configuration du contrôleur : {selected}</translati
         <translation>Graphiques des morceaux affichés : catégories, genres, BPM, tonalités, fichiers ajoutés par mois et, avec l&apos;historique DJ chargé, les plus joués / jamais joués. Lecture seule.</translation>
     </message>
     <message>
+        <source>Take the BPM and keys VirtualDJ already found for tracks whose tags lack them. Shown as amber suggestions only; nothing is written until you apply them.</source>
+        <translation>Reprend les BPM et tonalités déjà trouvés par VirtualDJ pour les morceaux dont les tags n&apos;en ont pas. Affichés en ambre comme simples suggestions ; rien n&apos;est écrit avant que vous ne les appliquiez.</translation>
+    </message>
+    <message>
         <source>Estimate BPM and key from the audio for tracks whose tags lack them. Results are shown as amber suggestions only; nothing is written until you apply them.</source>
         <translation>Estime le BPM et la tonalité d&apos;après l&apos;audio pour les morceaux dont les tags n&apos;en ont pas. Les résultats ne sont que des suggestions en ambre ; rien n&apos;est écrit tant que vous ne les appliquez pas.</translation>
     </message>
@@ -10194,6 +10198,10 @@ Seul l&apos;index de cette application est vidé -- aucun fichier n&apos;est tou
     <message>
         <source>Not in the library table: {path}</source>
         <translation>Absent du tableau de la bibliothèque : {path}</translation>
+    </message>
+    <message>
+        <source>VirtualDJ had already analysed {count} track(s): its BPM and keys are shown in amber. Select tracks and use Apply analysis suggestions… to write them.</source>
+        <translation>VirtualDJ avait déjà analysé {count} morceau(x) : ses BPM et tonalités sont affichés en ambre. Sélectionnez des morceaux et utilisez Appliquer les suggestions d&apos;analyse… pour les écrire.</translation>
     </message>
     <message>
         <source>Every track has a BPM and a key tag (or was analysed already).</source>
