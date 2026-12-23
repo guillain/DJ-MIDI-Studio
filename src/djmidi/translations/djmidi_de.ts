@@ -11337,6 +11337,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Startet die Live-Set-Aufnahme, sobald die App öffnet (oder sobald ein Controller angeschlossen wird): jede MIDI-Nachricht, die gespielten Tracks und die Deckwechsel, in Documents/DJ MIDI Studio/Logs. Während der Aufnahme leuchtet eine rote REC-Lampe.</translation>
     </message>
     <message>
+        <source>Also record what my DJ software sends</source>
+        <translation>Auch aufzeichnen, was meine DJ-Software sendet</translation>
+    </message>
+    <message>
+        <source>A live set recording opens the virtual monitor port. Add that port as an extra MIDI output in your DJ software&apos;s MIDI setup (once) and its messages to the controllers are recorded too.</source>
+        <translation>Eine Live-Set-Aufnahme öffnet den virtuellen Monitor-Port. Fügen Sie diesen Port einmalig als zusätzlichen MIDI-Ausgang in den MIDI-Einstellungen Ihrer DJ-Software hinzu, dann werden auch deren Nachrichten an die Controller aufgezeichnet.</translation>
+    </message>
+    <message>
         <source>Send the MIDI Clock to my machines at launch</source>
         <translation>MIDI-Clock beim Start an meine Geräte senden</translation>
     </message>

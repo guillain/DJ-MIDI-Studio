@@ -86,6 +86,15 @@ class PreferencesDialog(QDialog):
             )
         )
         self._record_live_sets = record_live_sets
+        record_software_output = QCheckBox(self.tr("Also record what my DJ software sends"))
+        record_software_output.setChecked(preferences.record_software_output)
+        record_software_output.setToolTip(
+            self.tr(
+                "A live set recording opens the virtual monitor port. Add that port as an extra MIDI output in your "
+                "DJ software's MIDI setup (once) and its messages to the controllers are recorded too."
+            )
+        )
+        self._record_software_output = record_software_output
         clock_at_launch = QCheckBox(self.tr("Send the MIDI Clock to my machines at launch"))
         clock_at_launch.setChecked(preferences.clock_at_launch)
         clock_at_launch.setToolTip(
@@ -267,6 +276,7 @@ class PreferencesDialog(QDialog):
         launch_layout.addRow(auto_sync_on_startup)
         launch_layout.addRow(auto_start_live_monitor)
         launch_layout.addRow(record_live_sets)
+        launch_layout.addRow(record_software_output)
         launch_layout.addRow(clock_at_launch)
         launch_layout.addRow(check_for_updates)
         launch_layout.addRow(self.tr("Detection:"), detection)
@@ -594,6 +604,7 @@ class PreferencesDialog(QDialog):
         self._preferences.trust_external_plugins = self._trust.isChecked()
         self._preferences.auto_start_live_monitor = self._auto_start_live_monitor.isChecked()
         self._preferences.record_live_sets = self._record_live_sets.isChecked()
+        self._preferences.record_software_output = self._record_software_output.isChecked()
         self._preferences.clock_at_launch = self._clock_at_launch.isChecked()
         self._preferences.reopen_last_files = self._reopen_last_files.isChecked()
         self._preferences.auto_sync_on_startup = self._auto_sync_on_startup.isChecked()
