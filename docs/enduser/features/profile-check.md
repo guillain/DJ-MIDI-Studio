@@ -146,7 +146,7 @@ button sends, so the app never takes a light for granted:
    **`Each one lit`** or **`Some didn't`**.
 
 Each answer is recorded as verified LED data, which the
-[Atelier](atelier.md) then uses.
+[Studio](atelier.md) then uses.
 
 Rings of LEDs around knobs (the CMD LC-1's encoders: 15 LEDs, the knob's own
 Control Change, value N lights LED N, 0 clears it) are kept with the other
@@ -181,7 +181,7 @@ controller: what each control sent, under which DJ software, on which day
 (`<controller>.captures.json`), and the lights you confirmed
 (`<controller>.leds.json`). Together with the profile they are the
 controller's library, which the other tools read: the **Feature** card of
-the [Atelier](atelier.md) and of the Controller Emulator shows each
+the [Studio](atelier.md) and of the Controller Emulator shows each
 control's verdict and verified LED as soon as you answer. Nothing here ever
 changes the profile itself.
 
@@ -204,5 +204,5 @@ report is what confirms the profile for every DJ who plays that controller.
 
 - [Supported controllers](../controller-profiles.md): which profiles are verified.
 - [Controller Setup](controller-setup.md): build or correct a profile.
-- [Atelier](atelier.md): use the controller's features, lights included.
+- [Studio](atelier.md): use the controller's features, lights included.
 - [Live Monitor](live-monitor.md): watch raw MIDI from your controller.

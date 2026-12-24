@@ -14,90 +14,117 @@
   <img src="docs/images/layout/dashboard.png" alt="DJ MIDI Studio dashboard" width="900">
 </p>
 
+**For DJs, not programmers.** Plug in your controller: the app recognises it, tells you what is missing
+and offers the button that fixes it. It works beside **Serato DJ Pro, Traktor, rekordbox and Mixxx**,
+and it never changes their files or your music unless you click the feature made for exactly that.
+
 ## Table of Contents
 
-- [Highlights](#highlights)
-- [Also in the box](#also-in-the-box)
+- [Features](#features)
+  - [Your controllers](#your-controllers)
+  - [DJ software mappings](#dj-software-mappings)
+  - [Live and on stage](#live-and-on-stage)
+  - [Music and sets](#music-and-sets)
+  - [Tests and checks](#tests-and-checks)
+  - [The app](#the-app)
 - [Supported hardware and software](#supported-hardware-and-software)
 - [Install](#install)
 - [Documentation](#documentation)
+- [Community](#community)
 - [For developers](#for-developers)
+- [License](#license)
 
-## Highlights
+## Features
 
-### 🎛️ Controller Setup and ⟳ Sync
+Every feature has its own page (also bundled in the app, `Help` menu), and every tab has a `?` button.
+The app opens in **simple mode** with the essentials; **Show every tool** reveals the rest.
 
-Teach the app **any** MIDI controller by pressing its buttons, or import a
-Serato mapping you already use. No manufacturer documentation needed. Then
-record the buttons you always press after plugging in with `● Rec`, and put
-**every connected controller** in that state with one click on `⟳ Sync` — or
-automatically at launch.
-→ [Controller Setup](docs/enduser/features/controller-setup.md) ·
-[Controller Sync](docs/enduser/features/controller-sync.md)
+### Your controllers
+
+Plug in any controller: the app recognises it, checks it, and lets you design what it does and how it lights up.
+
+| | Feature | What it does |
+| --- | --- | --- |
+| 🎛️ | [My controllers](docs/enduser/features/my-controllers.md) | One card per controller: buttons, lights, pads and sounds, DJ software — each with the button that does it |
+| 🩺 | [Startup check](docs/enduser/features/startup-check.md) | What's plugged in, what's missing, and the button that fixes each thing — on its own at startup |
+| 🧭 | [First-run setup](docs/enduser/features/first-run-wizard.md) | Detect your controllers, open your Serato mapping, record a sync set — on first launch or from Help |
+| 🎛️ | [Controller Setup](docs/enduser/features/controller-setup.md) | Teach the app any controller by pressing its buttons, or import a mapping you already use — no manufacturer docs needed |
+| ✅ | [Verify a controller profile](docs/enduser/features/profile-check.md) | Press what is framed on the photo, check every light, audit, share the result with the project |
+| 🖼️ | [Controller Images](docs/enduser/features/controller-images.md) | Official diagrams and manuals, offline, with the real position of every control |
+| 🕹️ | [Controller Emulator](docs/enduser/features/controller-emulator.md) | A clickable twin of your controller on its photo: pad modes, SHIFT, and Live send to play your DJ software from the screen |
+| ⟳ | [Controller Sync](docs/enduser/features/controller-sync.md) | Record the buttons you press after plugging in, then put every controller in that state with one click |
+| 🎨 | [Studio (light scenes)](docs/enduser/features/atelier.md) | Design what each light shows, per scene, by clicking the controls on the photo |
+| ✏️ | [Designer](docs/enduser/features/surface-designer.md) | Draw a controller from matrices and give each control a function per deck and layer; full screen for a live, export for Serato |
+| 🧩 | [Layer Map](docs/enduser/features/layer-map.md) | What each control does in every layer — normal, SHIFT, each pad mode — with the free combinations highlighted |
 
 <p align="center"><img src="docs/images/layout/controlleur-setup-ddj-xp2.png" alt="Controller Setup" width="800"></p>
 
-### 📡 Live Monitor
+<p align="center"><img src="docs/images/layout/surface-designer.png" alt="Designer" width="800"></p>
 
-Every MIDI message, translated into the physical control and the DJ-software
-function it triggers — and the whole app reacts as you play: pads flash,
-knobs turn, jog wheels spin, Serato's LED feedback lights up on screen.
-→ [Live Monitor](docs/enduser/features/live-monitor.md)
+### DJ software mappings
 
-<p align="center"><img src="docs/images/layout/live-monitor.png" alt="Live Monitor" width="800"></p>
+Open the mapping your DJ software uses, see it on your controller, change it safely.
 
-### 🎵 Music Library
-
-Scan tens of thousands of tracks, fix tags on a whole selection at once, read
-every key on the Camelot wheel, sort tracks into genre categories that follow
-your own folders and crates, build harmonic playlists for Serato and
-Traktor, and mix styles (reggae / dub blocks into tek, by half or double
-time) — without ever touching their data inside your files.
-→ [Music Library](docs/enduser/features/music-library.md)
-
-<p align="center"><img src="docs/images/layout/music-library.png" alt="Music Library" width="800"></p>
-
-### 🕹️ Controller Emulator
-
-A clickable twin of your controller on its real photo: click a pad to see
-what the mapping does, switch pad modes, latch SHIFT, and turn on
-`Live send` to play your DJ software from the screen.
-→ [Controller Emulator](docs/enduser/features/controller-emulator.md)
-
-<p align="center"><img src="docs/images/controllers/ddj-xp2.png" alt="Controller Emulator" width="700"></p>
-
-## Also in the box
-
-| | Feature | In one line |
+| | Feature | What it does |
 | --- | --- | --- |
 | 🗺️ | [Mapping editor](docs/enduser/features/mapping-editor.md) | Serato mappings by channel, deck or physical control; grouped edits, validation, diff before save, rollback |
 | 🎧 | [Traktor mappings](docs/enduser/features/traktor-mappings.md) | Open Traktor `.tsi` mappings and re-assign MIDI triggers byte-safely |
 | 🎛️ | [rekordbox mappings](docs/enduser/features/rekordbox-mappings.md) | Open rekordbox `.midi.csv` mappings read-only, every bundled device file included |
 | 🎚️ | [Mixxx mappings](docs/enduser/features/mixxx-mappings.md) | Open Mixxx `.midi.xml` mappings and re-assign MIDI triggers byte-safely |
-| ✅ | [Verify a controller profile](docs/enduser/features/profile-check.md) | Check a profile against your controller (photo-guided, per DJ software), verify its lights, audit it, share the report |
-| 🧪 | [Tests menu](docs/enduser/features/hardware-session.md) | Hardware scenarios, Serato MIDI Learn, set recording and analysis, latency test: every check in one menu |
-| 🔍 | [Compare mappings](docs/enduser/features/mapping-diff.md) | What changed between two mappings or since the last save, by physical control, highlighted on the layouts |
 | ✅ | [Ready for live](docs/enduser/features/live-ready-check.md) | A pre-gig check: decks missing Play/Cue/Sync/Load, conflicting controls, buttons without LED feedback — explained, never auto-fixed |
-| 🏷️ | [Readable function names](docs/enduser/features/function-names.md) | `Loop roll` instead of `auto_loop_roll_specific_length` in the trees, search, diff and cheat sheet — original tag on hover |
-| ⌨️ | [Command palette](docs/enduser/features/command-palette.md) | Cmd+K, a few letters, Enter: every menu action, tab, mapping function and library track, keyboard-only |
-| 🖼️ | [Controller Images](docs/enduser/features/controller-images.md) | Official diagrams and manuals, offline, with real control positions |
-| 🖨️ | [Cheat Sheet (PDF)](docs/enduser/features/cheat-sheet.md) | Print the mapping on each controller's photo, one page per pad bank |
-| 📸 | [Snapshots](docs/enduser/features/snapshots.md) | Named versions of a mapping, compared with the mapping diff or restored in one undoable step |
+| 🔍 | [Compare mappings](docs/enduser/features/mapping-diff.md) | What changed between two mappings or since the last save, by physical control, highlighted on the layouts |
+| 📸 | [Snapshots](docs/enduser/features/snapshots.md) | Named versions of a mapping, compared or restored in one undoable step |
 | 📋 | [Copy Deck Mappings](docs/enduser/features/deck-copy.md) | Copy one deck's mappings onto another deck, on its own MIDI channel, as one undo step |
-| 🎨 | [Atelier](docs/enduser/features/atelier.md) | Design a controller's LED state for each sync scene by clicking its controls on its photo |
-| ✏️ | [Designer](docs/enduser/features/surface-designer.md) | Draw a controller from matrices (templates, magnet, colours) and give each control a function per deck and layer; zoom and full screen for a live, export for Serato |
-| 🥁 | [Sample Library](docs/enduser/features/sample-library.md) | Short sounds for your pads kept apart from your tracks: type, loop or one-shot, tags and key, listen, drag onto a pad |
-| 🧩 | [Layer Map](docs/enduser/features/layer-map.md) | What each control does in every layer — normal, SHIFT, each pad mode — with the free combinations highlighted |
-| 🔀 | [MIDI Routing, Clock and Metronome](docs/enduser/features/midi-routing-and-clock.md) | Route MIDI, generate 24 PPQN MIDI Clock from Ableton Link, loop MIDI |
-| ⏯️ | [MIDI Macros](docs/enduser/features/midi-macros.md) | Named MIDI message sequences with optional delays, from a menu or a keyboard shortcut |
+| 🏷️ | [Readable function names](docs/enduser/features/function-names.md) | `Loop roll` instead of `auto_loop_roll_specific_length`, the original tag on hover |
+| 🖨️ | [Cheat Sheet](docs/enduser/features/cheat-sheet.md) | Print the mapping on each controller's photo (PDF or web page), one page per pad bank |
+
+<p align="center"><img src="docs/images/layout/by-controller.png" alt="A Serato mapping by physical control" width="800"></p>
+
+### Live and on stage
+
+While you play: see every message, keep every machine on the beat, play from anywhere.
+
+| | Feature | What it does |
+| --- | --- | --- |
+| 📡 | [Live Monitor](docs/enduser/features/live-monitor.md) | Every MIDI message, named and mapped, with the whole app lighting up as you play; record your live set |
+| 🎤 | [Stage Mode](docs/enduser/features/stage-mode.md) | Full-screen, high-contrast emulator and live MIDI for the stage — Esc to exit |
+| 🔀 | [MIDI Routing, Clock and Live Dashboard](docs/enduser/features/midi-routing-and-clock.md) | Route MIDI, send a 24 PPQN clock from Ableton Link to your machines, and check the whole rig on one screen |
+| ⏯️ | [MIDI Macros](docs/enduser/features/midi-macros.md) | Named sequences of MIDI messages, from a menu, a keyboard shortcut or a button on your controller |
+| 🌍 | [Mix together](docs/enduser/features/remote-mix.md) | Two DJs in two places, one tempo: Link across, the other DJ's sound on your grid, a shared mixer and controller |
+
+<p align="center"><img src="docs/images/layout/live-monitor.png" alt="Live Monitor" width="800"></p>
+
+### Music and sets
+
+Your collection, ready to mix — without ever changing your DJ software's data.
+
+| | Feature | What it does |
+| --- | --- | --- |
+| 🎵 | [Music Library](docs/enduser/features/music-library.md) | Scan your tracks, fix tags in bulk, Camelot keys, genre categories, harmonic playlists and style mixes, export to Serato, Traktor, rekordbox or a USB drive |
+| 🥁 | [Sample Library](docs/enduser/features/sample-library.md) | Short sounds for your pads, apart from your tracks: type, loop or one-shot, tags and key, listen, drag onto a pad |
+| 🗂️ | [My sets](docs/enduser/features/set-catalogue.md) | Every live set you recorded: title, tags, notes, and its analysis |
+| 📈 | [Set insights](docs/enduser/features/set-insights.md) | What your sets say: styles, timeline and gaps, two sets side by side, every track you played |
+
+<p align="center"><img src="docs/images/layout/music-library.png" alt="Music Library" width="800"></p>
+
+### Tests and checks
+
+Before the gig: check the gear, the software and the timing, with a report to share.
+
+| | Feature | What it does |
+| --- | --- | --- |
+| 🧪 | [Tests menu and Test Center](docs/enduser/features/hardware-session.md) | Every check in one place: hardware scenarios, Serato MIDI Learn and export checks, set recording and analysis |
 | ⏱️ | [MIDI Latency Test](docs/enduser/features/midi-latency.md) | Round-trip min / median / max and jitter through a port or device that echoes |
-| 🧭 | [First-run setup](docs/enduser/features/first-run-wizard.md) | Detect your controllers, open your Serato mapping, record a sync set — on first launch or from Help |
-| 🎛️ | [My controllers](docs/enduser/features/my-controllers.md) | One card per controller: buttons, lights, pads and sounds, DJ software, each with its button |
-| 🩺 | [Startup check](docs/enduser/features/startup-check.md) | What's plugged in, what's missing, and the button that fixes each thing — on its own at startup |
-| 🌍 | [Mix together](docs/enduser/features/remote-mix.md) | Two DJs in two places, one tempo: Link across, the other DJ's sound on your grid, a shared mixer and a shared controller drawn in the Designer |
-| 🪟 | [Workspace and preferences](docs/enduser/features/workspace.md) | Dockable tools, Performance Mode, light/dark theme |
-| 🎤 | [Stage Mode](docs/enduser/features/stage-mode.md) | Full-screen, high-contrast Controller Emulator and live MIDI for playing on stage — Esc to exit |
-| 🌐 | [Interface language](docs/enduser/features/interface-language.md) | French or German interface (Preferences → Language), or follow the system language |
+
+### The app
+
+Find anything fast, in your language, and get help when something goes wrong.
+
+| | Feature | What it does |
+| --- | --- | --- |
+| 🪟 | [Workspace and preferences](docs/enduser/features/workspace.md) | Tabs and tool windows, simple and expert mode, backups, light/dark theme |
+| ⌨️ | [Command palette](docs/enduser/features/command-palette.md) | Cmd+K, a few letters, Enter: every menu action, tab, mapping function and library track |
+| 🌐 | [Interface language](docs/enduser/features/interface-language.md) | English, French or German, or follow the system language |
 | 🐞 | [Report a Problem](docs/enduser/features/report-a-problem.md) | Versions, plugins and recent log in an editable preview, opened as a pre-filled GitHub issue |
 
 ## Supported hardware and software
@@ -137,6 +164,16 @@ Then follow the [User guide](docs/enduser/user-guide.md).
 | 📚 [Documentation home](docs/README.md) | Map of every page |
 | 📖 [Controller references](controllers/README.md) | Bundled manuals and MIDI message lists |
 
+## Community
+
+| | |
+| --- | --- |
+| 🤝 [Contributing](CONTRIBUTING.md) | Report a bug, check a controller you own, translate, or send code |
+| 💬 [Getting help](SUPPORT.md) | Where to look first, and how to ask |
+| 🔒 [Security policy](SECURITY.md) | Report a vulnerability privately |
+| 🫶 [Code of Conduct](CODE_OF_CONDUCT.md) | How we treat each other here |
+| 📝 [Changelog](CHANGELOG.md) | Where each release's notes live |
+
 ## For developers
 
 Running from source takes `uv` and Python 3.14:
@@ -144,12 +181,12 @@ Running from source takes `uv` and Python 3.14:
 ```bash
 uv sync --group dev
 uv run djmidi
-uv run pytest
+uv run pytest -n auto -q
 ```
 
 Start with the [Quickstart](docs/developer/setup/quickstart.md) and the
-[services overview](docs/developer/README.md). Releases are built by GitHub
-Actions from annotated `v*` tags ([Build and release](docs/developer/cicd/build-and-release.md)).
+[services overview](docs/developer/README.md). Every merge to `main` is tagged and released by GitHub
+Actions ([Build and release](docs/developer/cicd/build-and-release.md)).
 This project is developed with AI assistance under human review; see
 [AI-assisted development](docs/developer/agent/ai-assisted-development.md).
 

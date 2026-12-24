@@ -17,6 +17,11 @@
 
 ## What to contribute
 
+The short version for newcomers is the root [CONTRIBUTING.md](../../CONTRIBUTING.md); this page is the
+full guide. Issues use the forms in `.github/ISSUE_TEMPLATE/` and pull requests the checklist in
+`.github/PULL_REQUEST_TEMPLATE.md`.
+
+
 - 🐛 Reproducible bug fixes with a regression test.
 - ✨ Focused features aligned with the current architecture.
 - 🎛️ Controller profiles backed by official documentation or clearly labeled

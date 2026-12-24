@@ -1,0 +1,10 @@
+# Blank issues stay open: the app's "Report a Problem…" and "Submit to the project…" open
+# pre-filled issues (title, body, label) that must keep working.
+blank_issues_enabled: true
+contact_links:
+  - name: Security problem
+    url: https://github.com/guillain/DJ-MIDI-Studio/security/advisories/new
+    about: Report a vulnerability privately — never in a public issue.
+  - name: Documentation
+    url: https://github.com/guillain/DJ-MIDI-Studio/blob/main/docs/enduser/README.md
+    about: The user guide and one page per feature (also bundled in the app, Help menu).

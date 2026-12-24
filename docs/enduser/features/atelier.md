@@ -1,9 +1,9 @@
-# 🎨 Atelier
+# 🎨 Studio (light scenes)
 
 > Design what your controller's LEDs show for each sync scene, by clicking
 > its controls on its photo — instead of recording or typing MIDI messages.
 
-📍 [Docs](../../README.md) › [End user](../README.md) › [Features](README.md) › Atelier
+📍 [Docs](../../README.md) › [End user](../README.md) › [Features](README.md) › Studio
 
 ## Table of Contents
 

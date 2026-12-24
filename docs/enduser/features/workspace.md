@@ -20,12 +20,20 @@
 
 ## Tabs and tool windows
 
-The main window has tabs: `Dashboard`, `Controller Setup`, `Controller
-Images`, `By Channel`, `By Deck`, `By Controller` and `Music Library`.
+The main window has four tabs, each with its own pages:
+
+| Tab | Pages |
+| --- | --- |
+| `Dashboard` | Your setup, your files, your controllers at a glance |
+| `Controller` | `My controllers`, `Setup`, `Images`, `Studio`, `Designer`, `Mapping` (`By Channel`, `By Deck`, `By Controller`) |
+| `Music` | `Tracks`, `Samples` |
+| `Mix Together` | Mixing with a DJ somewhere else |
+
+In simple mode (the default) some pages stay hidden until you click **Show every tool**.
 
 `Live Monitor`, `MIDI Routing`, `MIDI Clock`, `Metronome` and every
-`Controller Emulator` are **tool windows**: open them from the `View` menu
-(or the Dashboard), keep them docked beside the tabs, or float them as
+`Controller Emulator` are **tool windows**: open them from the `Tools` menu
+(the Live Monitor always; the others in Expert mode), keep them docked beside the tabs, or float them as
 separate windows. Window size, dock arrangement and each tool's settings
 are restored at the next launch.
 

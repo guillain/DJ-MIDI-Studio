@@ -378,6 +378,6 @@ mapping.
 
 ## Related
 
-- [Atelier](atelier.md)
+- [Studio](atelier.md)
 - [Controller Emulator](controller-emulator.md)
 - [Cheat sheet](cheat-sheet.md)

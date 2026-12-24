@@ -1,0 +1,37 @@
+name: Controller support
+description: A controller is missing, or its profile is wrong on your unit.
+labels: ["controller-submission"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The project never invents MIDI data: profiles come from official documents, real captures
+        or real exported mappings. The best report is made in the app —
+        **Tests → All Tests and Tools → Check a Controller…**, then **Submit to the project…**.
+  - type: input
+    id: model
+    attributes:
+      label: Controller (brand, model, firmware if known)
+      placeholder: "Pioneer DJ DDJ-FLX4, firmware 1.04"
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is it about
+      options:
+        - The controller is not in the app
+        - Its profile is wrong on my unit
+        - Its lights / LEDs
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: |
+        The manufacturer's MIDI document (link), a capture from the app, or a mapping file exported
+        from your DJ software. Say where each value comes from.
+    validations:
+      required: true

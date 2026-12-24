@@ -90,6 +90,6 @@ Check…**.
 ## Related
 
 - [Controller Setup](controller-setup.md)
-- [Atelier](atelier.md)
+- [Studio](atelier.md)
 - [MIDI macros](midi-macros.md)
 - [First-run setup](first-run-wizard.md)

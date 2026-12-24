@@ -90,7 +90,10 @@ fixed file path; use `tmp_path`.
   tables of the root `README.md`, `docs/enduser/README.md` and `docs/enduser/features/README.md`) and
   `docs/developer/` (services, design, CI). Every page follows one template (title, `>` summary, `📍` breadcrumb,
   `## Table of Contents`, content, `## Related` / `## In this section`); `tests/test_docs.py` enforces it and every
-  relative link. Screenshots come from `scripts/capture_docs_screenshots.py` (throwaway preferences/library).
+  relative link. Features are grouped in six categories (Your controllers, DJ software mappings, Live and on
+  stage, Music and sets, Tests and checks, The app), the same in the three tables; a new feature joins one.
+  Root community files: `CONTRIBUTING.md`, `SECURITY.md`, `SUPPORT.md`, `CODE_OF_CONDUCT.md`,
+  `CHANGELOG.md`, with `.github/ISSUE_TEMPLATE/` forms (blank issues stay on: the app opens pre-filled ones). Screenshots come from `scripts/capture_docs_screenshots.py` (throwaway preferences/library).
 - **Delivery** (maintainer's workflow): branch → `feat:` (code + tests + translations) → `docs:` →
   `release: prepare vX.Y.Z` (`uv version` + `uv lock`) → PR. No tag by hand: on merge,
   `tag-release-on-merge.yml` tags the merge commit `vX.Y.Z-<branch slug>` and builds/publishes the release (a version

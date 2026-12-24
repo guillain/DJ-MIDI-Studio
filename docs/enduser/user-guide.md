@@ -35,7 +35,7 @@ the `Help` menu works offline.
 
 ## First launch
 
-- **Helpful Notes** opens with quick tips (reopen it from `View`).
+- **Helpful Notes** opens with quick tips (reopen it from `Help → Helpful Notes…`).
 - The **Dashboard** shows every built-in controller. If you only own one or
   two, open ⚙ **Preferences** → `Plugins` and disable the others so the
   selectors stay short.

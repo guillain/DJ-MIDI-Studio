@@ -80,3 +80,13 @@ def test_relative_links_and_anchors_resolve(page):
 def test_help_menu_documents_exist():
     for _title, relative_path in [*main_window._LOCAL_HELP_DOCUMENTS, *main_window._LOCAL_CONTROLLER_DOCUMENTS]:
         assert (ROOT / relative_path).exists(), relative_path
+
+
+@pytest.mark.parametrize(
+    "index", [ROOT / "README.md", DOCS / "enduser" / "README.md", DOCS / "enduser" / "features" / "README.md"], ids=_rel
+)
+def test_every_feature_page_is_in_the_feature_tables(index):
+    """My sets and Set insights were missing from two of the three tables: every feature page is listed in each."""
+    text = index.read_text(encoding="utf-8")
+    pages = sorted(p.name for p in (DOCS / "enduser" / "features").glob("*.md") if p.name != "README.md")
+    assert [name for name in pages if f"{name})" not in text] == []

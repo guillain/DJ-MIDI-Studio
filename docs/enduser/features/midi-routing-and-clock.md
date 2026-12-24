@@ -17,8 +17,8 @@
 
 ## What it does
 
-Three independent tool windows, opened from the `View` menu or the
-Dashboard:
+Three independent tool windows, opened from the `Tools` menu (in Expert
+mode):
 
 | Tool | Purpose |
 | --- | --- |

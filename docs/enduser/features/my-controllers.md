@@ -55,5 +55,5 @@ plain words what it is for, and the line above the tabs always says where you ar
 
 - [Controller Setup](controller-setup.md): the profile of a controller, and the **Working on** bar
 - [Startup check](startup-check.md): what is missing on what is plugged in
-- [Atelier](atelier.md): light scenes
+- [Studio](atelier.md): light scenes
 - [Surface Designer](surface-designer.md): pads, functions and sounds

@@ -7,53 +7,91 @@
 
 ## Table of Contents
 
-- [Highlights](#highlights)
-- [Everything else](#everything-else)
+- [Your controllers](#your-controllers)
+- [DJ software mappings](#dj-software-mappings)
+- [Live and on stage](#live-and-on-stage)
+- [Music and sets](#music-and-sets)
+- [Tests and checks](#tests-and-checks)
+- [The app](#the-app)
 - [In this section](#in-this-section)
 
-## Highlights
+## Your controllers
 
-| | Feature | In one line |
+Plug in any controller: the app recognises it, checks it, and lets you design what it does and how it lights up.
+
+| | Feature | What it does |
 | --- | --- | --- |
-| 🎛️ | [Controller Setup](controller-setup.md) | Teach the app any controller by pressing its buttons — no manufacturer docs needed |
-| ⟳ | [Controller Sync](controller-sync.md) | One click puts every connected controller in its starting state |
-| 📡 | [Live Monitor](live-monitor.md) | Every MIDI message, named and mapped, with the whole app lighting up as you play |
-| 🎵 | [Music Library](music-library.md) | Bulk tag fixes, Camelot keys, genre categories, harmonic playlists and style mixes (half/double time) for Serato and Traktor |
-| 🕹️ | [Controller Emulator](controller-emulator.md) | A clickable twin of your controller, with pad modes, SHIFT and real MIDI output |
+| 🎛️ | [My controllers](my-controllers.md) | One card per controller: buttons, lights, pads and sounds, DJ software — each with the button that does it |
+| 🩺 | [Startup check](startup-check.md) | What's plugged in, what's missing, and the button that fixes each thing — on its own at startup |
+| 🧭 | [First-run setup](first-run-wizard.md) | Detect your controllers, open your Serato mapping, record a sync set — on first launch or from Help |
+| 🎛️ | [Controller Setup](controller-setup.md) | Teach the app any controller by pressing its buttons, or import a mapping you already use — no manufacturer docs needed |
+| ✅ | [Verify a controller profile](profile-check.md) | Press what is framed on the photo, check every light, audit, share the result with the project |
+| 🖼️ | [Controller Images](controller-images.md) | Official diagrams and manuals, offline, with the real position of every control |
+| 🕹️ | [Controller Emulator](controller-emulator.md) | A clickable twin of your controller on its photo: pad modes, SHIFT, and Live send to play your DJ software from the screen |
+| ⟳ | [Controller Sync](controller-sync.md) | Record the buttons you press after plugging in, then put every controller in that state with one click |
+| 🎨 | [Studio (light scenes)](atelier.md) | Design what each light shows, per scene, by clicking the controls on the photo |
+| ✏️ | [Designer](surface-designer.md) | Draw a controller from matrices and give each control a function per deck and layer; full screen for a live, export for Serato |
+| 🧩 | [Layer Map](layer-map.md) | What each control does in every layer — normal, SHIFT, each pad mode — with the free combinations highlighted |
 
-## Everything else
+## DJ software mappings
 
-| | Feature | In one line |
+Open the mapping your DJ software uses, see it on your controller, change it safely.
+
+| | Feature | What it does |
 | --- | --- | --- |
-| 🗺️ | [Mapping editor](mapping-editor.md) | Open, explore, edit, validate and save Serato mappings |
-| 🎧 | [Traktor mappings](traktor-mappings.md) | The same for Traktor `.tsi` controller mappings |
-| 🎛️ | [rekordbox mappings](rekordbox-mappings.md) | rekordbox `.midi.csv` mappings, read-only |
-| 🎚️ | [Mixxx mappings](mixxx-mappings.md) | Mixxx `.midi.xml` mappings: explore and re-assign triggers |
-| ✅ | [Verify a controller profile](profile-check.md) | Press what is framed; check the lights; audit; share |
-| 🧪 | [Tests menu](hardware-session.md) | Hardware scenarios, Serato MIDI Learn, set recording and analysis, latency test |
-| 🔍 | [Compare mappings](mapping-diff.md) | What changed between two mappings, highlighted on the layouts |
-| ✅ | [Ready for live](live-ready-check.md) | A pre-gig check of the mapping, explained and never auto-fixed |
-| 🏷️ | [Readable function names](function-names.md) | `Loop roll` instead of `auto_loop_roll_specific_length`, original tag on hover |
-| ⌨️ | [Command palette](command-palette.md) | Cmd+K: search every action, tab, mapping function and library track |
-| 🖼️ | [Controller Images](controller-images.md) | Official diagrams and manuals, offline, with real control positions |
-| 🖨️ | [Cheat Sheet (PDF)](cheat-sheet.md) | Print each controller's photo with the function of every mapped pad and button |
-| 📸 | [Snapshots](snapshots.md) | Named versions of a mapping: compare, restore, delete |
-| 📋 | [Copy Deck Mappings](deck-copy.md) | One deck's mappings copied onto another, channel by channel |
-| 🎨 | [Atelier](atelier.md) | A controller's LED state per sync scene, designed on its photo |
-| ✏️ | [Designer](surface-designer.md) | Draw a controller from matrices, a function per control; full screen for a live |
-| 🥁 | [Sample Library](sample-library.md) | Short sounds for your pads, apart from your tracks: type, tags, key, listen, drag onto a pad |
-| 🧩 | [Layer Map](layer-map.md) | Every control in every layer (normal, SHIFT, pad modes), free combinations highlighted |
-| 🔀 | [MIDI Routing, Clock and Metronome](midi-routing-and-clock.md) | Route MIDI, generate Clock from Ableton Link, loop MIDI |
-| ⏯️ | [MIDI Macros](midi-macros.md) | Named MIDI message sequences, played from a menu or a keyboard shortcut |
-| ⏱️ | [MIDI Latency Test](midi-latency.md) | Round-trip latency and jitter through a port or device that echoes |
-| 🧭 | [First-run setup](first-run-wizard.md) | A skippable first-launch wizard: your controllers, your Serato mapping, a sync set |
-| 🎛️ | [My controllers](my-controllers.md) | One card per controller with four lines and a button each |
-| 🩺 | [Startup check](startup-check.md) | Connected devices vs what the app knows, each gap with its fix button |
-| 🌍 | [Mix together](remote-mix.md) | Two DJs in two places: Link across, shared mixer, sound and controller |
-| 🪟 | [Workspace and preferences](workspace.md) | Tool windows, Performance Mode, Preferences |
-| 🎤 | [Stage Mode](stage-mode.md) | Full-screen, high-contrast emulator and live MIDI for playing on stage |
-| 🌐 | [Interface language](interface-language.md) | French or German interface, or follow the system language |
-| 🐞 | [Report a Problem](report-a-problem.md) | An editable bug report with your versions and recent log, opened as a GitHub issue |
+| 🗺️ | [Mapping editor](mapping-editor.md) | Serato mappings by channel, deck or physical control; grouped edits, validation, diff before save, rollback |
+| 🎧 | [Traktor mappings](traktor-mappings.md) | Open Traktor `.tsi` mappings and re-assign MIDI triggers byte-safely |
+| 🎛️ | [rekordbox mappings](rekordbox-mappings.md) | Open rekordbox `.midi.csv` mappings read-only, every bundled device file included |
+| 🎚️ | [Mixxx mappings](mixxx-mappings.md) | Open Mixxx `.midi.xml` mappings and re-assign MIDI triggers byte-safely |
+| ✅ | [Ready for live](live-ready-check.md) | A pre-gig check: decks missing Play/Cue/Sync/Load, conflicting controls, buttons without LED feedback — explained, never auto-fixed |
+| 🔍 | [Compare mappings](mapping-diff.md) | What changed between two mappings or since the last save, by physical control, highlighted on the layouts |
+| 📸 | [Snapshots](snapshots.md) | Named versions of a mapping, compared or restored in one undoable step |
+| 📋 | [Copy Deck Mappings](deck-copy.md) | Copy one deck's mappings onto another deck, on its own MIDI channel, as one undo step |
+| 🏷️ | [Readable function names](function-names.md) | `Loop roll` instead of `auto_loop_roll_specific_length`, the original tag on hover |
+| 🖨️ | [Cheat Sheet](cheat-sheet.md) | Print the mapping on each controller's photo (PDF or web page), one page per pad bank |
+
+## Live and on stage
+
+While you play: see every message, keep every machine on the beat, play from anywhere.
+
+| | Feature | What it does |
+| --- | --- | --- |
+| 📡 | [Live Monitor](live-monitor.md) | Every MIDI message, named and mapped, with the whole app lighting up as you play; record your live set |
+| 🎤 | [Stage Mode](stage-mode.md) | Full-screen, high-contrast emulator and live MIDI for the stage — Esc to exit |
+| 🔀 | [MIDI Routing, Clock and Live Dashboard](midi-routing-and-clock.md) | Route MIDI, send a 24 PPQN clock from Ableton Link to your machines, and check the whole rig on one screen |
+| ⏯️ | [MIDI Macros](midi-macros.md) | Named sequences of MIDI messages, from a menu, a keyboard shortcut or a button on your controller |
+| 🌍 | [Mix together](remote-mix.md) | Two DJs in two places, one tempo: Link across, the other DJ's sound on your grid, a shared mixer and controller |
+
+## Music and sets
+
+Your collection, ready to mix — without ever changing your DJ software's data.
+
+| | Feature | What it does |
+| --- | --- | --- |
+| 🎵 | [Music Library](music-library.md) | Scan your tracks, fix tags in bulk, Camelot keys, genre categories, harmonic playlists and style mixes, export to Serato, Traktor, rekordbox or a USB drive |
+| 🥁 | [Sample Library](sample-library.md) | Short sounds for your pads, apart from your tracks: type, loop or one-shot, tags and key, listen, drag onto a pad |
+| 🗂️ | [My sets](set-catalogue.md) | Every live set you recorded: title, tags, notes, and its analysis |
+| 📈 | [Set insights](set-insights.md) | What your sets say: styles, timeline and gaps, two sets side by side, every track you played |
+
+## Tests and checks
+
+Before the gig: check the gear, the software and the timing, with a report to share.
+
+| | Feature | What it does |
+| --- | --- | --- |
+| 🧪 | [Tests menu and Test Center](hardware-session.md) | Every check in one place: hardware scenarios, Serato MIDI Learn and export checks, set recording and analysis |
+| ⏱️ | [MIDI Latency Test](midi-latency.md) | Round-trip min / median / max and jitter through a port or device that echoes |
+
+## The app
+
+Find anything fast, in your language, and get help when something goes wrong.
+
+| | Feature | What it does |
+| --- | --- | --- |
+| 🪟 | [Workspace and preferences](workspace.md) | Tabs and tool windows, simple and expert mode, backups, light/dark theme |
+| ⌨️ | [Command palette](command-palette.md) | Cmd+K, a few letters, Enter: every menu action, tab, mapping function and library track |
+| 🌐 | [Interface language](interface-language.md) | English, French or German, or follow the system language |
+| 🐞 | [Report a Problem](report-a-problem.md) | Versions, plugins and recent log in an editable preview, opened as a pre-filled GitHub issue |
 
 ## In this section
 
