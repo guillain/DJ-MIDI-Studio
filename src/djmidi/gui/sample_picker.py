@@ -38,15 +38,24 @@ class SamplePicker(QDialog):
         stop: Callable[[], None] | None = None,
         open_library: Callable[[], None] | None = None,
         parent: QWidget | None = None,
+        several: bool = False,
     ) -> None:
+        """`several`: pick many (Shift/Ctrl-click, or Ctrl-A for what the filters show): one per pad, in table order."""
         super().__init__(parent)
-        self.setWindowTitle(self.tr("Choose a sample"))
+        self._several = several
+        self.setWindowTitle(self.tr("Choose the samples of this matrix") if several else self.tr("Choose a sample"))
         self._samples = [s for s in samples if not s.missing]
         self._shown: list[sl.Sample] = []
         self._audition, self._stop = audition, stop
         self.chosen: sl.Sample | None = None
+        self.chosen_many: list[sl.Sample] = []
         layout = QVBoxLayout(self)
-        intro = QLabel(self.tr("A sample from your library: it keeps the way you set it to play (mode, volume, trim)."))
+        intro = QLabel(
+            self.tr("Samples from your library, one per pad, in the order shown (Shift or Ctrl-click to pick several, Ctrl-A for all)."
+                    " Each keeps the way you set it to play.")
+            if several
+            else self.tr("A sample from your library: it keeps the way you set it to play (mode, volume, trim).")
+        )
         intro.setWordWrap(True)
         layout.addWidget(intro)
         filters = QHBoxLayout()
@@ -68,7 +77,9 @@ class SamplePicker(QDialog):
             [self.tr("Name"), self.tr("Type"), self.tr("Shape"), self.tr("BPM"), self.tr("Length"), self.tr("Pack")]
         )
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
-        self.table.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
+        self.table.setSelectionMode(
+            QAbstractItemView.SelectionMode.ExtendedSelection if several else QAbstractItemView.SelectionMode.SingleSelection
+        )
         self.table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
         self.table.verticalHeader().hide()
         self.table.horizontalHeader().setStretchLastSection(True)
@@ -96,7 +107,9 @@ class SamplePicker(QDialog):
         row.addStretch(1)
         layout.addLayout(row)
         self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Cancel)
-        self.use_button = self.buttons.addButton(self.tr("Use on the pad"), QDialogButtonBox.ButtonRole.AcceptRole)
+        self.use_button = self.buttons.addButton(
+            self.tr("Use on the pads") if several else self.tr("Use on the pad"), QDialogButtonBox.ButtonRole.AcceptRole
+        )
         self.use_button.setDefault(True)
         self.buttons.accepted.connect(self._use)
         self.buttons.rejected.connect(self.reject)
@@ -123,14 +136,19 @@ class SamplePicker(QDialog):
                 item.setToolTip(sample.path)
                 self.table.setItem(row, column, item)
         self.table.horizontalHeader().setSectionResizeMode(0, self.table.horizontalHeader().ResizeMode.Stretch)
-        if self._shown:
+        if self._shown and not self._several:
             self.table.selectRow(0)
         self._update_buttons()
 
     @property
     def selected(self) -> sl.Sample | None:
-        rows = self.table.selectionModel().selectedRows() if self.table.selectionModel() else []
-        return self._shown[rows[0].row()] if rows and rows[0].row() < len(self._shown) else None
+        picked = self.selected_all
+        return picked[0] if picked else None
+
+    @property
+    def selected_all(self) -> list[sl.Sample]:
+        rows = sorted(index.row() for index in self.table.selectionModel().selectedRows()) if self.table.selectionModel() else []
+        return [self._shown[row] for row in rows if row < len(self._shown)]
 
     def _update_buttons(self) -> None:
         have = self.selected is not None
@@ -154,6 +172,7 @@ class SamplePicker(QDialog):
             return
         self._stop_playing()
         self.chosen = sample
+        self.chosen_many = self.selected_all
         self.accept()
 
     def _open_library(self) -> None:

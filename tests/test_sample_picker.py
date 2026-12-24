@@ -78,3 +78,26 @@ def test_choosing_a_sample_for_pads_brings_its_mode_volume_and_trim(monkeypatch)
         assert pad.sound.mode == loop.pad_sound().mode
     assert pad.sound.end == loop.play_end
     assert isinstance(pad.sound, sampler.PadSound)
+
+
+def test_the_several_picker_returns_the_picked_samples_in_table_order():
+    picker = sample_picker.SamplePicker(_library(), several=True)
+    assert picker.table.rowCount() == 3 and picker.selected_all == []  # nothing picked until the DJ picks
+    picker.table.selectAll()
+    picker.use_button.click()
+    assert [s.name for s in picker.chosen_many] == [s.name for s in picker._shown]
+    assert picker.use_button.text() != sample_picker.SamplePicker(_library()).use_button.text()
+
+
+def test_samples_go_one_per_pad_along_a_matrix_with_their_own_settings():
+    designer = SurfaceDesigner()
+    designer.canvas.surface.name = ""
+    canvas = designer.canvas
+    panel = canvas.surface.panels[0]
+    kick, snare, loop = _library()
+    loop.start = 0.5
+    filled = designer.put_samples_on_matrix([kick, snare, loop], panel)
+    assert [c.sound.path for c in filled] == [kick.path, snare.path, loop.path]
+    assert filled[2].sound.start == 0.5 and filled[2].sound.mode == loop.pad_sound().mode
+    assert "3" in designer.touch_label.text()
+    assert designer.put_samples_on_matrix([], panel) == []

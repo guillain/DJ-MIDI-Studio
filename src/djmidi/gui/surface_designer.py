@@ -1556,6 +1556,12 @@ class SurfaceDesigner(QWidget):
         )
         self.panel_sounds.clicked.connect(self._choose_matrix_sounds)
         panel_form.addRow(self.panel_sounds)
+        self.panel_samples = chip(QPushButton(self.tr("Put samples on its pads…")), "files")
+        self.panel_samples.setToolTip(
+            self.tr("Pick several samples from your library: one per pad, along the rows, each as you set it there")
+        )
+        self.panel_samples.clicked.connect(self._choose_matrix_samples)
+        panel_form.addRow(self.panel_samples)
         panel_form.addRow(self.panel_duplicate)
         panel_form.addRow(self.panel_next_deck)
         panel_form.addRow(self.panel_remove)
@@ -2297,6 +2303,36 @@ class SurfaceDesigner(QWidget):
             self, self.tr("Choose the sounds of this matrix"), str(Path.home()), self.tr("Sounds ({filters})").format(filters=filters)
         )
         self.put_sounds_on_matrix(sorted(paths, key=lambda path: Path(path).name.casefold()), panel)
+
+    def _choose_matrix_samples(self) -> None:
+        from djmidi.gui import sample_picker
+
+        panel = self.canvas.selected_panel
+        if panel is None:
+            return
+        picker = sample_picker.SamplePicker(
+            self.sample_library(), self.audition_sample, self.stop_audition, self.open_samples, parent=self, several=True
+        )
+        picker.exec()
+        if picker.wants_library and self.open_samples is not None:
+            self.open_samples()
+            return
+        if picker.chosen_many:
+            self.put_samples_on_matrix(picker.chosen_many, panel)
+
+    def put_samples_on_matrix(self, samples: list, panel: model.Panel) -> list[model.SurfaceControl]:
+        """One sample per pad of the matrix, in the order given, each with its own mode, volume and trim."""
+        if not samples:
+            return []
+        paths = [sample.path for sample in samples]
+        given = {sample.path: sample.pad_sound() for sample in samples}
+        filled = self.canvas.drop_sounds(paths, (panel.id, 0, 0), given)
+        left = len(paths) - len(filled)
+        text = self.tr("{count} sample(s) put on the pads.").format(count=len(filled))
+        if left:
+            text += " " + self.tr("{left} left out: the matrix is full.").format(left=left)
+        self.touch_label.setText(text)
+        return filled
 
     def put_sounds_on_matrix(self, paths: list[str], panel: model.Panel) -> list[model.SurfaceControl]:
         """One sound per pad of the matrix, from its first cell; says how many went in and what was left."""
