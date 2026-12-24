@@ -29,6 +29,7 @@
 | Run the code from source | [Quickstart](developer/setup/quickstart.md) |
 | Understand the architecture | [Architecture](developer/design/architecture.md) |
 | Prepare a release | [Release checklist](developer/cicd/release-checklist.md) |
+| Help the project, report a bug or a security issue | [Contributing](../CONTRIBUTING.md) · [Getting help](../SUPPORT.md) · [Security](../SECURITY.md) |
 
 ## Documentation map
 

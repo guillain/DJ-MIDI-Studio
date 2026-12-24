@@ -23,7 +23,7 @@ controller mappings.
 - **`.midi.xml` mappings** — the ones Mixxx ships for its supported
   controllers and the ones you make or download. Both the current
   (`MixxxControllerPreset`) and the older (`MixxxMIDIPreset`) shape open; a
-  file is recognized by its content, so `File → Open` picks Mixxx without
+  file is recognized by its content, so `File → Open Mapping…` picks Mixxx without
   asking even though the name ends in `.xml`.
 
 ## What you see

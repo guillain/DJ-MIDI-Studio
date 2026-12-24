@@ -43,7 +43,7 @@ no controller profile recognizes is listed too: build a profile for it in
 The wizard looks in Serato's own MIDI folder (`~/Music/_Serato_/MIDI/Xml`)
 and lists the mappings it finds there, newest first, with the newest one
 selected. Pick one to open it in the [mapping editor](mapping-editor.md), or
-pick **Don't open a mapping now**. With no mapping found, use `File → Open`
+pick **Don't open a mapping now**. With no mapping found, use `File → Open Mapping…`
 later to open one from anywhere.
 
 ![First-run setup: the Serato mappings found, newest selected](../../images/layout/first-run-mapping.png)

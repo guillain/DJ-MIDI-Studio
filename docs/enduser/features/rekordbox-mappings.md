@@ -25,7 +25,7 @@ Pioneer/AlphaTheta rekordbox MIDI mappings.
   `rekordbox.app/Contents/Resources/MidiMappings/` (right-click the app →
   *Show Package Contents*). All 67 files bundled with rekordbox 7 open.
 - A file is recognized by its first line (`@file,1,<device name>`), whatever
-  its extension, so `File → Open` picks rekordbox without asking.
+  its extension, so `File → Open Mapping…` picks rekordbox without asking.
 
 ## What you see
 

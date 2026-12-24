@@ -61,7 +61,7 @@ the device name is intentionally kept in its dedicated column.
 
 1. In the MIDI Routing window, click `Turn routing on` (or tick `Enable MIDI routing policies` in Preferences → Show advanced settings).
 2. Open `MIDI Routing`, select a source and destination, then click `Add route`.
-3. Open the independent `MIDI Clock` tool from the `View` menu.
+3. Open the independent `MIDI Clock` tool from the `Tools` menu (Expert mode).
 4. Optionally enable the Clock policy and add one or more source/destination lines.
    For a direct Serato workflow, enable Link in Serato and
    choose `Ableton Link (DJ MIDI Studio)` as the source; otherwise choose a
