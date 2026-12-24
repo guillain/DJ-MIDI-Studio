@@ -121,3 +121,24 @@ def test_a_fresh_install_with_nothing_plugged_shows_no_controller_as_the_djs(mon
     view.refresh()
     assert view.card_controllers() == [catalog.CONTROLLER_NAMES[-1]]
     window.close()
+
+
+def test_the_cards_sit_two_by_two_on_a_wide_window_and_one_per_row_on_a_narrow_one():
+    from djmidi.gui.controller_hub_view import ControllerHubView
+
+    view = ControllerHubView(lambda shown: _cards(plugged={"A", "B", "C"}))
+    view.resize(1400, 800)
+    view.show()  # resizes reach a shown window only
+    grid = view._body_layout
+
+    def place(name):
+        frame = next(t for t in view._tiles if t.findChild(type(view.headline), "hubCardTitle").text() == name)
+        row, column, _, _ = grid.getItemPosition(grid.indexOf(frame))
+        return row, column
+
+    assert view.columns == 2
+    assert [place(name) for name in view.card_controllers()] == [(0, 0), (0, 1), (1, 0)]
+    view.resize(700, 800)
+    assert view.columns == 1
+    assert [place(name) for name in view.card_controllers()] == [(0, 0), (1, 0), (2, 0)]
+    view.deleteLater()
