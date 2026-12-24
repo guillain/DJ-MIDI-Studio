@@ -15,6 +15,7 @@ from __future__ import annotations
 import json
 import weakref
 from collections.abc import Callable
+from pathlib import Path
 
 from PySide6.QtCore import (
     QCoreApplication,
@@ -41,6 +42,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QLineEdit,
     QListWidget,
+    QProgressBar,
     QPushButton,
     QScrollArea,
     QSlider,
@@ -62,7 +64,8 @@ from djmidi.library.db import LibraryDB
 AUDITION_KEY = ("samples", "audition")
 WAVE_BARS = 160
 WAVE_MAX_SECONDS = 120  # a longer file is not decoded just to draw it
-SCAN_SLICE_MS = 25  # how long one timer tick scans before handing the window back
+SCAN_SLICE_MS = 25  # how long one timer tick stores read files before handing the window back
+SCAN_POLL_MS = 30  # how often the window takes what the scan thread has read
 MIME_SAMPLE = sampler.SAMPLE_MIME  # the Designer reads how a sample plays from it
 
 FAVOURITE, NAME, KIND, SHAPE, BPM, KEY, LENGTH, PACK, TAGS = range(9)
@@ -210,9 +213,13 @@ class SamplesView(QWidget):
         self._loaded = False  # the database opens when the page is first shown, not when the window is built
         self._selected: sl.Sample | None = None
         self._loading = False
-        self._scan_steps = None
+        # The files are read on a background thread (`SampleFolderReader`); this timer stores what it read.
+        self._scan_steps: sl.SampleFolderReader | None = None
+        self._scan_root: sl.SampleRoot | None = None
+        self._scan_seen: list[str] = []
+        self._scan_counts = {"added": 0, "updated": 0, "unchanged": 0}
         self._scan_queue: list[str] = []
-        self._scan_timer = QTimer(self, interval=0, timeout=self._scan_tick)
+        self._scan_timer = QTimer(self, interval=SCAN_POLL_MS, timeout=self._scan_tick)
         self.status_text = ""
 
         # The page scrolls when the window is short: nothing is squeezed (issue #19).
@@ -261,6 +268,20 @@ class SamplesView(QWidget):
         self.remove_button.setToolTip(self.tr("Forget the selected folder and what you noted on its samples. The files stay."))
         self.remove_button.clicked.connect(self.remove_selected_folder)
         box.addWidget(action_section(self.tr("Folders"), [(self.add_button, "add"), (self.scan_button, "scan"), (self.remove_button, "remove")]))
+        # While a scan runs: how far it is, and a way to stop it (the window keeps answering meanwhile).
+        self.scan_progress_row = QWidget()
+        progress_row = QHBoxLayout(self.scan_progress_row)
+        progress_row.setContentsMargins(0, 0, 0, 0)
+        self.scan_progress = QProgressBar()
+        self.scan_progress.setTextVisible(False)
+        self.scan_progress.setMaximumHeight(10)
+        self.stop_scan_button = QPushButton(self.tr("Stop"))
+        self.stop_scan_button.setToolTip(self.tr("Stop the scan: what is read so far is kept, Scan goes on later."))
+        self.stop_scan_button.clicked.connect(self.stop_scan)
+        progress_row.addWidget(self.scan_progress, 1)
+        progress_row.addWidget(self.stop_scan_button)
+        self.scan_progress_row.setVisible(False)
+        box.addWidget(self.scan_progress_row)
         self.roots_list.itemSelectionChanged.connect(self._update_buttons)
         return group
 
@@ -722,35 +743,90 @@ class SamplesView(QWidget):
         if not self._scan_queue:
             self._scan_steps = None
             self._scan_timer.stop()
+            self.scan_progress_row.setVisible(False)
             self.reload()
             self.changed.emit()
             return
-        self._scan_steps = sl.iter_scan_samples(self._scan_queue.pop(0), self._db())
-        self._scan_count = 0
+        path = self._scan_queue.pop(0)
+        self._scan_root = self.store.add_root(path)
+        self._roots = self.store.list_roots()
+        self._refresh_roots()  # the folder shows in the list as soon as its scan starts
+        known = {s.path: (s.size, s.mtime) for s in self.store.list(self._scan_root.id) if not s.missing}
+        self._scan_seen = []
+        self._scan_counts = {"added": 0, "updated": 0, "unchanged": 0}
+        self._scan_steps = sl.SampleFolderReader(path, known)
+        self._scan_steps.start()
         self.status_text = self.tr("Scanning…")
         self.summary.setText(self.status_text)
+        self.scan_progress.setRange(0, 0)  # counting the files first: a busy bar
+        self.scan_progress_row.setVisible(True)
         self._scan_timer.start()
         self._update_buttons()
 
     def _scan_tick(self) -> None:
+        import queue
         import time
 
+        reader = self._scan_steps
+        if reader is None:
+            return
         deadline = time.monotonic() + SCAN_SLICE_MS / 1000
-        while self._scan_steps is not None and time.monotonic() < deadline:
+        store = self.store
+        while time.monotonic() < deadline:
             try:
-                self._scan_count = next(self._scan_steps)
-            except StopIteration:
-                self._next_scan()
-                return
-        self.summary.setText(self.tr("Scanning… {count} files").format(count=self._scan_count))
+                item = reader.results.get_nowait()
+            except queue.Empty:
+                break
+            self._scan_seen.append(item.path)
+            if item.facts is None:
+                self._scan_counts["unchanged"] += 1
+                continue
+            existing = store.get_by_path(item.path)
+            self._scan_counts["updated" if existing else "added"] += 1
+            store.upsert(self._scan_root.id, item.path, item.size, item.mtime, item.facts, existing)
+        folder = Path(reader.root_path).name or str(reader.root_path)
+        if reader.done and reader.results.empty():
+            self._end_folder(reader)
+            return
+        if reader.total is None:
+            self.summary.setText(
+                self.tr("Looking for audio files in {folder}… {count} found").format(folder=folder, count=reader.found)
+            )
+        else:
+            self.scan_progress.setRange(0, max(reader.total, 1))
+            self.scan_progress.setValue(len(self._scan_seen))
+            self.summary.setText(
+                self.tr("Scanning {folder}… {done} / {total} files").format(
+                    folder=folder, done=len(self._scan_seen), total=reader.total
+                )
+            )
+
+    def _end_folder(self, reader: sl.SampleFolderReader) -> None:
+        """One folder read: keep what was stored; a folder read to its end also flags the files now gone."""
+        self._db().commit()
+        if not reader.stopped and reader.error is None and self._scan_root is not None:
+            self.store.mark_missing_except(self._scan_root.id, self._scan_seen)
+        if reader.error is not None:
+            self._scan_queue.clear()
+        self._next_scan()
+        if reader.error is not None:
+            self.summary.setText(self.tr("The scan stopped: {error}").format(error=reader.error))
+        elif reader.stopped:
+            self.summary.setText(
+                self.tr("Scan stopped: {count} files read and kept. Scan reads the rest.").format(count=len(self._scan_seen))
+            )
+
+    def stop_scan(self) -> None:
+        """Stop button: the folders still queued are dropped, the files read so far are kept."""
+        self._scan_queue.clear()
+        if self._scan_steps is not None:
+            self._scan_steps.stop()
 
     def finish_scan(self) -> None:
-        """Run a started scan to its end now (what the timer does, without waiting)."""
+        """Run a started scan to its end now (what the timer does, without waiting): tests, scripted use."""
         while self._scan_steps is not None:
-            try:
-                next(self._scan_steps)
-            except StopIteration:
-                self._next_scan()
+            self._scan_steps.wait(5)
+            self._scan_tick()
 
     def remove_selected_folder(self) -> None:
         items = self.roots_list.selectedItems()
@@ -766,6 +842,8 @@ class SamplesView(QWidget):
 
     def shutdown(self) -> None:
         self._scan_timer.stop()
+        if self._scan_steps is not None:
+            self._scan_steps.stop()
         self._scan_steps = None
         self.stop_audition()
         self._store = None

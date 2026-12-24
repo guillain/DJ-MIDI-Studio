@@ -13723,6 +13723,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Ordner</translation>
     </message>
     <message>
+        <source>Stop the scan: what is read so far is kept, Scan goes on later.</source>
+        <translation>Stoppt den Scan: Bereits Gelesenes bleibt erhalten, Scannen macht später weiter.</translation>
+    </message>
+    <message>
         <source>Search samples…</source>
         <translation>Samples suchen…</translation>
     </message>
@@ -13887,6 +13891,22 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Auf dem für die Pads gewählten Ausgang anhören (Einstellungen → Sound).</translation>
     </message>
     <message>
+        <source>Looking for audio files in {folder}… {count} found</source>
+        <translation>Suche nach Audiodateien in {folder}… {count} gefunden</translation>
+    </message>
+    <message>
+        <source>Scanning {folder}… {done} / {total} files</source>
+        <translation>Scanne {folder}… {done} / {total} Dateien</translation>
+    </message>
+    <message>
+        <source>The scan stopped: {error}</source>
+        <translation>Der Scan wurde abgebrochen: {error}</translation>
+    </message>
+    <message>
+        <source>Scan stopped: {count} files read and kept. Scan reads the rest.</source>
+        <translation>Scan gestoppt: {count} Dateien gelesen und behalten. Scannen liest den Rest.</translation>
+    </message>
+    <message>
         <source>Stop</source>
         <translation>Stopp</translation>
     </message>
@@ -13931,10 +13951,6 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Scanning…</source>
         <translation>Scan läuft…</translation>
-    </message>
-    <message>
-        <source>Scanning… {count} files</source>
-        <translation>Scan läuft… {count} Dateien</translation>
     </message>
 </context>
 <context>

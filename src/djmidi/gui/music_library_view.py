@@ -152,6 +152,7 @@ from djmidi.library import (
     workspace,
 )
 from djmidi.library.analysis import analysis_available, to_camelot
+from djmidi.library.background import BackgroundReads
 from djmidi.library.cover_art import load_cover_file, read_cover_art
 from djmidi.library.db import (
     ChangeItem,
@@ -2073,13 +2074,28 @@ class MusicLibraryView(QWidget):
                 if count % 50 == 0:
                     self.status_label.setText(self.tr("Scanning {folder}… {count} files").format(folder=root_path, count=count))
                 yield
-        pending = len(self.db.tracks_needing_metadata())
+        # Tags are read on a background thread (a slow drive never freezes the window); stored here.
+        reads = BackgroundReads(self.db.tracks_needing_metadata(), workspace.read_track_tags).start()
+        self._background_reads = reads
+        pending = reads.total
         self.progress_bar.setRange(0, max(pending, 1))
-        for count in workspace.iter_refresh_metadata(self.db):
+        count = 0
+        while not reads.finished:
+            got = reads.next_result()
+            if got is None:
+                yield
+                continue
+            record, metadata = got
+            self.db.set_cached_metadata(record.id, record.mtime, metadata)
+            count += 1
+            if count % 200 == 0:
+                self.db.commit()
             self.progress_bar.setValue(count)
             if count % 50 == 0:
                 self.status_label.setText(self.tr("Reading tags… {count}/{total}").format(count=count, total=pending))
             yield
+        self.db.commit()
+        self._background_reads = None
         self.status_label.setText(
             self.tr("Scan done: {added} new, {updated} changed, {unchanged} unchanged, {missing} missing.").format(
                 **totals
@@ -2801,6 +2817,10 @@ class MusicLibraryView(QWidget):
     def _stop_job(self) -> None:
         self._job_timer.stop()
         self._job = None
+        reads = getattr(self, "_background_reads", None)
+        if reads is not None:  # a tag reading thread left running (window closing, job failed)
+            reads.stop()
+            self._background_reads = None
         self._drop_analysis_future()
         self._analysing = False
         self.scan_button.setEnabled(True)

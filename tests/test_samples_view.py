@@ -255,3 +255,71 @@ def test_the_loop_length_needs_a_tempo(tmp_path):
     view.table.selectRow(0)
     assert view.loop_box.isEnabled()
     view.deleteLater()
+
+
+def test_a_slow_disk_never_freezes_the_window_and_the_scan_shows_how_far_it_is(tmp_path, monkeypatch):
+    """Reported 2026-12-24: the app froze while scanning samples. Files are read on a background thread:
+    adding a folder returns at once, a bar shows n / total, and the window stores what was read."""
+    import threading
+    import time
+
+    gate = threading.Event()
+    real_read = sl._read_facts
+
+    def slow_read(path, root):  # a file on a slow drive: blocks until the test lets it go
+        gate.wait(5)
+        return real_read(path, root)
+
+    monkeypatch.setattr(sl, "_read_facts", slow_read)
+    db = LibraryDB()
+    view = SamplesView(lambda: db)
+    view.show()
+    started = time.monotonic()
+    view.add_folder(str(_folder(tmp_path)))
+    assert time.monotonic() - started < 1  # the window got its hands back
+    assert view.scan_progress_row.isVisibleTo(view)
+    assert view.roots_list.count() == 1  # the folder shows while it is scanned
+    view._scan_steps.wait(0.2)  # still blocked on the first file
+    deadline = time.monotonic() + 2
+    while view._scan_steps.total is None and time.monotonic() < deadline:
+        time.sleep(0.01)
+    view._scan_tick()
+    assert view.summary.text() == "Scanning Samples… 0 / 3 files"
+    gate.set()
+    view.finish_scan()
+    assert not view.scan_progress_row.isVisibleTo(view)
+    assert len(_names(view)) == 3
+    view.shutdown()
+
+
+def test_stop_keeps_what_was_read_and_scan_reads_the_rest(tmp_path, monkeypatch):
+    import threading
+
+    gate = threading.Event()
+    real_read = sl._read_facts
+    calls = []
+
+    def one_then_wait(path, root):
+        calls.append(path)
+        if len(calls) > 1:
+            gate.wait(5)
+        return real_read(path, root)
+
+    monkeypatch.setattr(sl, "_read_facts", one_then_wait)
+    db = LibraryDB()
+    view = SamplesView(lambda: db)
+    view.show()
+    view.add_folder(str(_folder(tmp_path)))
+    reader = view._scan_steps
+    view.stop_scan()
+    gate.set()
+    view.finish_scan()
+    assert reader.stopped
+    assert view.summary.text().startswith("Scan stopped:")
+    assert len(sl.SampleStore(db).list()) < 3  # the files after Stop were not read
+    assert not any(s.missing for s in sl.SampleStore(db).list())  # a stopped scan flags nothing as gone
+    monkeypatch.setattr(sl, "_read_facts", real_read)
+    view.scan_all()
+    view.finish_scan()
+    assert len(_names(view)) == 3
+    view.shutdown()
