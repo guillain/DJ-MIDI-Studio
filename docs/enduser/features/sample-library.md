@@ -98,8 +98,9 @@ puts the sample on every selected pad. With an empty library, `Open Samples` tak
 folder. To fill a whole matrix, select it and click `Put samples on its pads…`: pick several samples
 (Shift or Ctrl-click, Ctrl-A for all) and they go one per pad along the rows, in the order shown, each as you set it. You can also drag a row from the table onto a pad. The pad takes the sample as
 you set it up here: **Plays as**, **Volume** and the part that plays. Several rows dropped on a matrix go one
-per pad, each with its own settings. Settings changed later in the library do not move pads already set: drop the
-sample again to renew them.
+per pad, each with its own settings. A pad keeps its own copy of those settings. When you change them later in the library, the pad's
+sound panel in the Designer shows `Update from the library`: one click brings the new mode, volume and trim
+over (the pad's own output pair stays).
 
 ## Safety: what is never touched
 

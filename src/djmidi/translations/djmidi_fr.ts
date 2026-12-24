@@ -16570,6 +16570,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Pas de fichier son ? Choisissez un kick, une sirène, une chute de basse… le pad le joue tout de suite</translation>
     </message>
     <message>
+        <source>Update from the library</source>
+        <translation>Mettre à jour depuis la bibliothèque</translation>
+    </message>
+    <message>
         <source>No sound</source>
         <translation>Sans son</translation>
     </message>
@@ -16792,6 +16796,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Sounds ({filters})</source>
         <translation>Sons ({filters})</translation>
+    </message>
+    <message>
+        <source>The sample&apos;s mode, volume or trim in your library differ from this pad&apos;s: bring them over</source>
+        <translation>Le mode, le volume ou la découpe du sample dans votre bibliothèque diffèrent de ceux de ce pad : les reprendre</translation>
     </message>
     <message>
         <source>Could not write the sound: {error}</source>

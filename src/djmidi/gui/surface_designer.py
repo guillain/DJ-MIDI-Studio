@@ -994,6 +994,7 @@ class SurfaceDesigner(QWidget):
         self.audition_sample: Callable[[object], None] | None = None
         self.stop_audition: Callable[[], None] | None = None
         self.open_samples: Callable[[], None] | None = None
+        self.sample_at: Callable[[str], object | None] = lambda _path: None  # the library's sample for a file
 
         # top bar: which surface, layer, deck
         self.surface_combo = QComboBox()
@@ -1378,6 +1379,10 @@ class SurfaceDesigner(QWidget):
             self.tr("No sound file? Pick a kick, a siren, a bass drop… the pad plays it right away")
         )
         self.sound_bank_button.setMenu(self._sound_bank_menu())
+        # a pad's sound is a copy of its sample's settings: when the library's differ, one click brings them over
+        self.sound_refresh = QPushButton(self.tr("Update from the library"))
+        self.sound_refresh.setVisible(False)
+        self.sound_refresh.clicked.connect(self._update_from_library)
         self.sound_remove = QPushButton(self.tr("No sound"))
         self.sound_remove.setToolTip(self.tr("Take the sound off this pad"))
         self.sound_remove.clicked.connect(self._remove_sound)
@@ -1386,6 +1391,7 @@ class SurfaceDesigner(QWidget):
         sound_buttons.addWidget(self.sound_remove)
         sound_layout.addLayout(sound_buttons)
         sound_layout.addWidget(self.sample_choose)
+        sound_layout.addWidget(self.sound_refresh)
         sound_layout.addWidget(self.sound_bank_button)
         self.sound_mode = QComboBox()
         for mode in sampler.MODES:
@@ -2167,6 +2173,7 @@ class SurfaceDesigner(QWidget):
             self.sound_label.setText(sound.name if sound else self.tr("None: drop a sound file on the pad"))
             self.sound_label.setToolTip(sound.path if sound else "")
             self.sound_remove.setVisible(sound is not None)
+            self._show_library_update()
             self.sound_mode.setCurrentIndex(max(0, self.sound_mode.findData(control.mode)))
             if sound:
                 self.sound_volume.setValue(sound.volume)
@@ -2206,6 +2213,37 @@ class SurfaceDesigner(QWidget):
         path, _ = QFileDialog.getOpenFileName(self, self.tr("Choose a sound"), start, self.tr("Sounds ({filters})").format(filters=filters))
         if path:
             self.canvas.drop_sound(path, (control.panel, control.column, control.row))
+
+    def _library_version(self, control: model.SurfaceControl) -> sampler.PadSound | None:
+        """The pad's sound as its library sample now sets it, when that differs (mode, volume, trim); else None.
+        The pad's own outputs are kept."""
+        sound = control.sound
+        if sound is None:
+            return None
+        sample = self.sample_at(sound.path)
+        if sample is None:
+            return None
+        wanted = sample.pad_sound()
+        wanted = dataclasses.replace(sound, mode=wanted.mode, volume=wanted.volume, start=wanted.start, end=wanted.end)
+        return wanted if wanted != sound else None
+
+    def _show_library_update(self) -> None:
+        group = [c for c in self.canvas.group if c.lit]  # not _targets(): it answers nothing while the panel loads
+        selected = self.canvas.selected
+        targets = [c for c in (group if len(group) > 1 and selected in group else [selected]) if c is not None and c.sound is not None]
+        self.sound_refresh.setVisible(any(self._library_version(c) is not None for c in targets))
+        self.sound_refresh.setToolTip(
+            self.tr("The sample's mode, volume or trim in your library differ from this pad's: bring them over")
+        )
+
+    def _update_from_library(self) -> None:
+        changed = False
+        for control in self._targets():
+            wanted = self._library_version(control)
+            if wanted is not None:
+                control.sound, control.press_mode, changed = wanted, wanted.mode, True
+        if changed:
+            self._on_changed()
 
     def _choose_sample(self) -> None:
         """A library sample on the selected pad(s), with its own mode, volume and trim."""

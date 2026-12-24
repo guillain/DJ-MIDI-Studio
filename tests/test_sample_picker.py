@@ -101,3 +101,31 @@ def test_samples_go_one_per_pad_along_a_matrix_with_their_own_settings():
     assert filled[2].sound.start == 0.5 and filled[2].sound.mode == loop.pad_sound().mode
     assert "3" in designer.touch_label.text()
     assert designer.put_samples_on_matrix([], panel) == []
+
+
+def test_a_pad_follows_the_library_only_when_asked():
+    designer = SurfaceDesigner()
+    designer.canvas.surface.name = ""
+    canvas = designer.canvas
+    pad = canvas.add("pad", (canvas.surface.panels[0].id, 0, 0))
+    sample = _library()[2]  # a loop
+    library = {sample.path: sample}
+    designer.sample_at = library.get
+    canvas.drop_sound(sample.path, (pad.panel, 0, 0), given=sample.pad_sound())
+    canvas.select(pad)
+    assert not designer.sound_refresh.isVisibleTo(designer)  # the same as the library
+    pad.sound = __import__("dataclasses").replace(pad.sound, outputs=2)
+    canvas.select(None)
+    canvas.select(pad)
+    assert not designer.sound_refresh.isVisibleTo(designer)  # its own outputs are not the library's business
+    sample.volume = 40  # the DJ turns the sample down in the library
+    sample.start = 0.3
+    canvas.select(None)
+    canvas.select(pad)
+    assert designer.sound_refresh.isVisibleTo(designer)
+    designer.sound_refresh.click()
+    assert pad.sound.volume == 40 and pad.sound.start == 0.3 and pad.sound.outputs == 2
+    assert not designer.sound_refresh.isVisibleTo(designer)
+    other = canvas.add("pad", (pad.panel, 1, 0))
+    canvas.drop_sound("/elsewhere/file.wav", (pad.panel, 1, 0))
+    assert designer._library_version(other) is None  # a file that is not a library sample
