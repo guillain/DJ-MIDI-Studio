@@ -1046,11 +1046,11 @@ Les fichiers modifiés depuis ne sont pas touchés. L&apos;annulation est elle-m
     </message>
     <message>
         <source>The controller every tab below works on. ● = plugged in. Change it here, once.</source>
-        <translation>La manette sur laquelle travaillent tous les onglets ci-dessous. ● = branchée. On la change ici, une seule fois.</translation>
+        <translation>Le contrôleur sur lequel travaillent tous les onglets ci-dessous. ● = branché. On le change ici, une seule fois.</translation>
     </message>
     <message>
         <source>Controller you are working on</source>
-        <translation>Manette sur laquelle tu travailles</translation>
+        <translation>Contrôleur sur lequel vous travaillez</translation>
     </message>
 </context>
 <context>
@@ -1191,11 +1191,11 @@ Les fichiers modifiés depuis ne sont pas touchés. L&apos;annulation est elle-m
     </message>
     <message>
         <source>Checked on your unit.</source>
-        <translation>Vérifiée sur ton appareil.</translation>
+        <translation>Vérifié sur votre appareil.</translation>
     </message>
     <message>
         <source>Not checked on your unit yet.</source>
-        <translation>Pas encore vérifiée sur ton appareil.</translation>
+        <translation>Pas encore vérifié sur votre appareil.</translation>
     </message>
     <message>
         <source>Its lights are not found yet.</source>
@@ -1274,7 +1274,7 @@ Les fichiers modifiés depuis ne sont pas touchés. L&apos;annulation est elle-m
     <name>ControllerHubView</name>
     <message>
         <source>Another controller</source>
-        <translation>Une autre manette</translation>
+        <translation>Un autre contrôleur</translation>
     </message>
     <message>
         <source>Add it here</source>
@@ -1282,7 +1282,7 @@ Les fichiers modifiés depuis ne sont pas touchés. L&apos;annulation est elle-m
     </message>
     <message>
         <source>No controller yet: plug one in, or add one below.</source>
-        <translation>Pas encore de manette : branches-en une, ou ajoute-en une ci-dessous.</translation>
+        <translation>Pas encore de contrôleur : branchez-en un, ou ajoutez-en un ci-dessous.</translation>
     </message>
     <message>
         <source>1 thing to finish on your controllers</source>
@@ -1294,11 +1294,11 @@ Les fichiers modifiés depuis ne sont pas touchés. L&apos;annulation est elle-m
     </message>
     <message>
         <source>Your controllers are ready.</source>
-        <translation>Tes manettes sont prêtes.</translation>
+        <translation>Vos contrôleurs sont prêts.</translation>
     </message>
     <message>
         <source>Plug a controller in and it shows up here.</source>
-        <translation>Branche une manette et elle apparaît ici.</translation>
+        <translation>Branchez un contrôleur et il apparaît ici.</translation>
     </message>
     <message>
         <source>● plugged in</source>
@@ -3626,15 +3626,15 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
     </message>
     <message>
         <source>With Serato open and the Live Monitor running, switch only the XDJ-XZ&apos;s left deck to 3 (SHIFT twice): a big warning must show over Serato, saying the DDJ-XP2 is still on deck 1. Switch the DDJ-XP2 to deck 3 too: the warning must go. Do the same on the right side (2 and 4). Neither controller switches when sent its own messages (test of 2026-11-28), so the app warns instead.</source>
-        <translation>Serato ouvert et le Live Monitor lancé, passez seulement le deck gauche de la XDJ-XZ sur 3 (SHIFT deux fois) : une grande alerte doit s’afficher par-dessus Serato, indiquant que la DDJ-XP2 est toujours sur le deck 1. Passez aussi la DDJ-XP2 sur le deck 3 : l’alerte doit disparaître. Faites de même à droite (2 et 4). Aucune des deux manettes ne change de deck quand on lui renvoie ses propres messages (test du 2026-11-28) : l’app vous prévient donc à la place.</translation>
+        <translation>Serato ouvert et le Live Monitor lancé, passez seulement le deck gauche de la XDJ-XZ sur 3 (SHIFT deux fois) : une grande alerte doit s’afficher par-dessus Serato, indiquant que la DDJ-XP2 est toujours sur le deck 1. Passez aussi la DDJ-XP2 sur le deck 3 : l’alerte doit disparaître. Faites de même à droite (2 et 4). Aucun des deux contrôleurs ne change de deck quand on lui renvoie ses propres messages (test du 2026-11-28) : l’app vous prévient donc à la place.</translation>
     </message>
     <message>
         <source>What does Serato send to the controllers when a deck switches?</source>
-        <translation>Qu’envoie Serato aux manettes quand un deck change ?</translation>
+        <translation>Qu’envoie Serato aux contrôleurs quand un deck change ?</translation>
     </message>
     <message>
         <source>Install MIDI Monitor (free, snoize.com). In its window, under Spy on output to destinations, tick the XDJ-XZ and DDJ-XP2 outputs. With Serato open, switch the XDJ-XZ&apos;s left deck 1 to 3 and back, wait five seconds, then the DDJ-XP2&apos;s. Save the MIDI Monitor document (File, Save) and attach it to the issue: if Serato tells a controller which deck it is on, the app can tell the other one the same way.</source>
-        <translation>Installez MIDI Monitor (gratuit, snoize.com). Dans sa fenêtre, sous Spy on output to destinations, cochez les sorties XDJ-XZ et DDJ-XP2. Serato ouvert, passez le deck gauche de la XDJ-XZ de 1 à 3 puis revenez, attendez cinq secondes, puis faites de même sur la DDJ-XP2. Enregistrez le document MIDI Monitor (File, Save) et joignez-le au ticket : si Serato indique à une manette sur quel deck elle est, l’app pourra l’indiquer à l’autre de la même façon.</translation>
+        <translation>Installez MIDI Monitor (gratuit, snoize.com). Dans sa fenêtre, sous Spy on output to destinations, cochez les sorties XDJ-XZ et DDJ-XP2. Serato ouvert, passez le deck gauche de la XDJ-XZ de 1 à 3 puis revenez, attendez cinq secondes, puis faites de même sur la DDJ-XP2. Enregistrez le document MIDI Monitor (File, Save) et joignez-le au ticket : si Serato indique à un contrôleur sur quel deck il est, l’app pourra l’indiquer à l’autre de la même façon.</translation>
     </message>
     <message>
         <source>In the Designer, open the CMD LC-1&apos;s surface, select a whole block of pads, choose a hot cue and set On decks to One deck per column. Click Export for Serato…, load a track on each deck and press the pads: each column must play its own deck (1 to 4).</source>
@@ -4088,15 +4088,15 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
     </message>
     <message>
         <source>Measures the line between two DJs before you mix together from two places. Both of you open this window: one ticks &lt;b&gt;I host&lt;/b&gt; and gives one of &lt;b&gt;Your addresses&lt;/b&gt; (the ZeroTier one when you use ZeroTier), the other ticks &lt;b&gt;I join&lt;/b&gt; and types it. Then &lt;b&gt;Start the test&lt;/b&gt; on both sides.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Network&lt;/b&gt;: round trip and lost packets. Green under 150 ms and 1 %.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Stability&lt;/b&gt;: jitter, how much the round trip moves. Green under 20 ms: this is what matters most, a steady delay can be hidden, a moving one can&apos;t.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Tempo and phase&lt;/b&gt;: with Link on in both DJ programs, whether both sides share one tempo and one beat. Two tempos means Link doesn&apos;t reach across.&lt;/li&gt;&lt;/ul&gt;Once connected, with Link on both sides, one DJ leads: &lt;b&gt;Keep our tempos together&lt;/b&gt; makes the other side&apos;s Link copy the leader&apos;s tempo and beat, and Serato or Traktor follow it like any Link app. &lt;b&gt;Take the lead&lt;/b&gt; hands the tempo over, as in a back-to-back; both windows count the bars to the next phrase.&lt;br&gt;&lt;br&gt;&lt;b&gt;Hear each other on the grid&lt;/b&gt;: pick where your sound comes from (your master: a sound-card input or a virtual device) and where theirs plays, then &lt;b&gt;Start the sound&lt;/b&gt;. Their sound plays one bar after its beat, so it lands on your grid; &lt;b&gt;Fine-tune&lt;/b&gt; moves it a few ms if your sound cards add delay. &lt;b&gt;Program mix to&lt;/b&gt; sends both DJs through the crossfader to an output of your choice, for a recorder or a stream. &lt;b&gt;Learn&lt;/b&gt; next to a volume or the crossfader, then move a fader or knob on your controller: it drives that mixer control from then on. Each DJ also has &lt;b&gt;Low&lt;/b&gt;, &lt;b&gt;Mid&lt;/b&gt;, &lt;b&gt;High&lt;/b&gt; and &lt;b&gt;Filter&lt;/b&gt; knobs, flat at noon; &lt;b&gt;Flat&lt;/b&gt; resets them. Once connected the mixer is shared: what one of you moves, the other sees and hears; the last gesture wins. One computer is the control room (the host, until the other presses &lt;b&gt;Make this computer the control room&lt;/b&gt;): only it sends the program mix and can &lt;b&gt;Record the mix&lt;/b&gt; to a WAV file in Exports (tick &lt;b&gt;One track per DJ too&lt;/b&gt; for separate tracks). A computer without decks ticks &lt;b&gt;I listen&lt;/b&gt; and types the control room&apos;s address to hear the official mix and see the tracklist. Up to four DJs can join the host: one strip each, with its crossfader side (A, B or Thru); &lt;b&gt;Cue&lt;/b&gt; hears a DJ in your headphones before bringing them in, and the host can &lt;b&gt;Mute&lt;/b&gt; a DJ for everyone. The console also has a &lt;b&gt;Gain&lt;/b&gt; per strip, a &lt;b&gt;Master&lt;/b&gt; level, a beat-synced &lt;b&gt;Delay&lt;/b&gt; and a &lt;b&gt;Reverb&lt;/b&gt; on the official mix; &lt;b&gt;Use my controller&lt;/b&gt;: click any knob or button (Cue, Mute, crossfader side), then move or press your controller; &lt;b&gt;Export my mapping…&lt;/b&gt; shares it with the other DJ. &lt;b&gt;Signals&lt;/b&gt; show big on the other DJs&apos; screens (the next track, a drop on the next phrase, your turn); &lt;b&gt;Learn a pad&lt;/b&gt; to send one from your controller. &lt;b&gt;Hold to talk&lt;/b&gt; sends your microphone to the other DJs&apos; headphones, never into the mix. The &lt;b&gt;Tracklist&lt;/b&gt; lists every DJ&apos;s tracks, read from their Serato or Traktor history (never changed) or typed by hand: &lt;b&gt;Copy the tracklist&lt;/b&gt; or &lt;b&gt;Save the tracklist&lt;/b&gt; at the end (&lt;b&gt;Find this track&lt;/b&gt; looks a row up online). The banner at the top always shows the next step, with the button that does it. No partner yet? &lt;b&gt;Try alone&lt;/b&gt;: a pretend DJ plays your own sound back a bar late and repeats your talkback.&lt;br&gt;&lt;br&gt;&lt;b&gt;Save the report&lt;/b&gt; (in your Logs folder) and send it to the other DJ. Nothing is sent to anyone else; only this window&apos;s own small packets travel.</source>
-        <translation>Mesure la ligne entre deux DJ avant de mixer ensemble depuis deux endroits. Vous ouvrez tous les deux cette fenêtre : l&apos;un coche &lt;b&gt;J&apos;héberge&lt;/b&gt; et donne une de &lt;b&gt;Vos adresses&lt;/b&gt; (celle de ZeroTier si vous utilisez ZeroTier), l&apos;autre coche &lt;b&gt;Je rejoins&lt;/b&gt; et la saisit. Puis &lt;b&gt;Lancer le test&lt;/b&gt; des deux côtés.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Réseau&lt;/b&gt; : aller-retour et paquets perdus. Vert sous 150 ms et 1 %.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Stabilité&lt;/b&gt; : la gigue, de combien l&apos;aller-retour varie. Vert sous 20 ms : c&apos;est le plus important, un retard stable se cache, un retard qui bouge non.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Tempo et phase&lt;/b&gt; : avec Link activé dans les deux logiciels DJ, si les deux côtés partagent un même tempo et un même temps. Deux tempos : Link ne passe pas d&apos;un côté à l&apos;autre.&lt;/li&gt;&lt;/ul&gt;Une fois connectés, avec Link des deux côtés, un DJ mène : &lt;b&gt;Garder nos tempos ensemble&lt;/b&gt; fait copier au Link de l&apos;autre côté le tempo et le temps du meneur, et Serato ou Traktor le suivent comme n&apos;importe quelle appli Link. &lt;b&gt;Je prends la main&lt;/b&gt; passe le tempo à l&apos;autre, comme en B2B ; les deux fenêtres comptent les mesures jusqu&apos;à la prochaine phrase.&lt;br&gt;&lt;br&gt;&lt;b&gt;S&apos;entendre sur la grille&lt;/b&gt; : choisissez d&apos;où vient votre son (votre master : une entrée de carte son ou un périphérique virtuel) et où joue le sien, puis &lt;b&gt;Lancer le son&lt;/b&gt;. Son son joue une mesure après son temps, il tombe donc sur votre grille ; &lt;b&gt;Réglage fin&lt;/b&gt; le décale de quelques ms si vos cartes son ajoutent du retard. &lt;b&gt;Mix diffusé vers&lt;/b&gt; envoie les deux DJ, à travers le crossfader, vers la sortie de votre choix, pour un enregistreur ou un stream. &lt;b&gt;Apprendre&lt;/b&gt; à côté d&apos;un volume ou du crossfader, puis bougez un fader ou un potard de votre contrôleur : il pilote ce réglage de la table dès lors. Chaque DJ a aussi des potards &lt;b&gt;Graves&lt;/b&gt;, &lt;b&gt;Médiums&lt;/b&gt;, &lt;b&gt;Aigus&lt;/b&gt; et &lt;b&gt;Filtre&lt;/b&gt;, neutres à midi ; &lt;b&gt;À plat&lt;/b&gt; les remet à zéro. Une fois connectés, la table est partagée : ce que l&apos;un bouge, l&apos;autre le voit et l&apos;entend ; le dernier geste gagne. Un seul ordinateur est la régie (l&apos;hôte, jusqu&apos;à ce que l&apos;autre appuie sur &lt;b&gt;Faire de cet ordinateur la régie&lt;/b&gt;) : lui seul envoie le mix diffusé et peut &lt;b&gt;Enregistrer le mix&lt;/b&gt; dans un fichier WAV du dossier Exports (coche &lt;b&gt;Une piste par DJ aussi&lt;/b&gt; pour des pistes séparées). Un ordinateur sans platines coche &lt;b&gt;J&apos;écoute&lt;/b&gt; et tape l&apos;adresse de la régie pour entendre le mix officiel et voir la tracklist. Jusqu&apos;à quatre DJ peuvent rejoindre l&apos;hôte : une tranche chacun, avec son côté du crossfader (A, B ou Thru) ; &lt;b&gt;Cue&lt;/b&gt; fait entendre un DJ dans ton casque avant de le monter, et l&apos;hôte peut &lt;b&gt;Couper&lt;/b&gt; un DJ pour tout le monde. La console a aussi un &lt;b&gt;Gain&lt;/b&gt; par tranche, un niveau &lt;b&gt;Master&lt;/b&gt;, un &lt;b&gt;Delay&lt;/b&gt; calé sur le tempo et une &lt;b&gt;Reverb&lt;/b&gt; sur le mix officiel ; &lt;b&gt;Utiliser mon contrôleur&lt;/b&gt; : clique un potard ou un bouton (Cue, Couper, côté du crossfader), puis bouge ou appuie sur ton contrôleur ; &lt;b&gt;Exporter mon mapping…&lt;/b&gt; le partage avec l&apos;autre DJ. Les &lt;b&gt;Signaux&lt;/b&gt; s&apos;affichent en grand chez les autres DJ (le morceau suivant, un drop à la prochaine phrase, à toi) ; &lt;b&gt;Apprendre un pad&lt;/b&gt; pour en envoyer un depuis ton contrôleur. &lt;b&gt;Maintenir pour parler&lt;/b&gt; envoie ton micro dans le casque des autres DJ, jamais dans le mix. La &lt;b&gt;Tracklist&lt;/b&gt; liste les morceaux de chaque DJ, lus dans son historique Serato ou Traktor (jamais modifié) ou tapés à la main : &lt;b&gt;Copier la tracklist&lt;/b&gt; ou &lt;b&gt;Enregistrer la tracklist&lt;/b&gt; à la fin (&lt;b&gt;Trouver ce morceau&lt;/b&gt; cherche une ligne en ligne). Le bandeau en haut montre toujours l&apos;étape suivante, avec le bouton qui la fait. Pas encore de partenaire ? &lt;b&gt;Essayer seul&lt;/b&gt; : un DJ fictif te renvoie ton propre son une mesure plus tard et répète ton talkback.&lt;br&gt;&lt;br&gt;&lt;b&gt;Enregistrer le rapport&lt;/b&gt; (dans votre dossier Logs) et envoyez-le à l&apos;autre DJ. Rien n&apos;est envoyé à personne d&apos;autre ; seuls les petits paquets de cette fenêtre circulent.</translation>
+        <translation>Mesure la ligne entre deux DJ avant de mixer ensemble depuis deux endroits. Vous ouvrez tous les deux cette fenêtre : l&apos;un coche &lt;b&gt;J&apos;héberge&lt;/b&gt; et donne une de &lt;b&gt;Vos adresses&lt;/b&gt; (celle de ZeroTier si vous utilisez ZeroTier), l&apos;autre coche &lt;b&gt;Je rejoins&lt;/b&gt; et la saisit. Puis &lt;b&gt;Lancer le test&lt;/b&gt; des deux côtés.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Réseau&lt;/b&gt; : aller-retour et paquets perdus. Vert sous 150 ms et 1 %.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Stabilité&lt;/b&gt; : la gigue, de combien l&apos;aller-retour varie. Vert sous 20 ms : c&apos;est le plus important, un retard stable se cache, un retard qui bouge non.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Tempo et phase&lt;/b&gt; : avec Link activé dans les deux logiciels DJ, si les deux côtés partagent un même tempo et un même temps. Deux tempos : Link ne passe pas d&apos;un côté à l&apos;autre.&lt;/li&gt;&lt;/ul&gt;Une fois connectés, avec Link des deux côtés, un DJ mène : &lt;b&gt;Garder nos tempos ensemble&lt;/b&gt; fait copier au Link de l&apos;autre côté le tempo et le temps du meneur, et Serato ou Traktor le suivent comme n&apos;importe quelle appli Link. &lt;b&gt;Je prends la main&lt;/b&gt; passe le tempo à l&apos;autre, comme en B2B ; les deux fenêtres comptent les mesures jusqu&apos;à la prochaine phrase.&lt;br&gt;&lt;br&gt;&lt;b&gt;S&apos;entendre sur la grille&lt;/b&gt; : choisissez d&apos;où vient votre son (votre master : une entrée de carte son ou un périphérique virtuel) et où joue le sien, puis &lt;b&gt;Lancer le son&lt;/b&gt;. Son son joue une mesure après son temps, il tombe donc sur votre grille ; &lt;b&gt;Réglage fin&lt;/b&gt; le décale de quelques ms si vos cartes son ajoutent du retard. &lt;b&gt;Mix diffusé vers&lt;/b&gt; envoie les deux DJ, à travers le crossfader, vers la sortie de votre choix, pour un enregistreur ou un stream. &lt;b&gt;Apprendre&lt;/b&gt; à côté d&apos;un volume ou du crossfader, puis bougez un fader ou un potard de votre contrôleur : il pilote ce réglage de la table dès lors. Chaque DJ a aussi des potards &lt;b&gt;Graves&lt;/b&gt;, &lt;b&gt;Médiums&lt;/b&gt;, &lt;b&gt;Aigus&lt;/b&gt; et &lt;b&gt;Filtre&lt;/b&gt;, neutres à midi ; &lt;b&gt;À plat&lt;/b&gt; les remet à zéro. Une fois connectés, la table est partagée : ce que l&apos;un bouge, l&apos;autre le voit et l&apos;entend ; le dernier geste gagne. Un seul ordinateur est la régie (l&apos;hôte, jusqu&apos;à ce que l&apos;autre appuie sur &lt;b&gt;Faire de cet ordinateur la régie&lt;/b&gt;) : lui seul envoie le mix diffusé et peut &lt;b&gt;Enregistrer le mix&lt;/b&gt; dans un fichier WAV du dossier Exports (cochez &lt;b&gt;Une piste par DJ aussi&lt;/b&gt; pour des pistes séparées). Un ordinateur sans platines coche &lt;b&gt;J&apos;écoute&lt;/b&gt; et tape l&apos;adresse de la régie pour entendre le mix officiel et voir la tracklist. Jusqu&apos;à quatre DJ peuvent rejoindre l&apos;hôte : une tranche chacun, avec son côté du crossfader (A, B ou Thru) ; &lt;b&gt;Cue&lt;/b&gt; fait entendre un DJ dans votre casque avant de le monter, et l&apos;hôte peut &lt;b&gt;Couper&lt;/b&gt; un DJ pour tout le monde. La console a aussi un &lt;b&gt;Gain&lt;/b&gt; par tranche, un niveau &lt;b&gt;Master&lt;/b&gt;, un &lt;b&gt;Delay&lt;/b&gt; calé sur le tempo et une &lt;b&gt;Reverb&lt;/b&gt; sur le mix officiel ; &lt;b&gt;Utiliser mon contrôleur&lt;/b&gt; : cliquez un potard ou un bouton (Cue, Couper, côté du crossfader), puis bougez ou appuyez sur votre contrôleur ; &lt;b&gt;Exporter mon mapping…&lt;/b&gt; le partage avec l&apos;autre DJ. Les &lt;b&gt;Signaux&lt;/b&gt; s&apos;affichent en grand chez les autres DJ (le morceau suivant, un drop à la prochaine phrase, à vous) ; &lt;b&gt;Apprendre un pad&lt;/b&gt; pour en envoyer un depuis votre contrôleur. &lt;b&gt;Maintenir pour parler&lt;/b&gt; envoie votre micro dans le casque des autres DJ, jamais dans le mix. La &lt;b&gt;Tracklist&lt;/b&gt; liste les morceaux de chaque DJ, lus dans son historique Serato ou Traktor (jamais modifié) ou tapés à la main : &lt;b&gt;Copier la tracklist&lt;/b&gt; ou &lt;b&gt;Enregistrer la tracklist&lt;/b&gt; à la fin (&lt;b&gt;Trouver ce morceau&lt;/b&gt; cherche une ligne en ligne). Le bandeau en haut montre toujours l&apos;étape suivante, avec le bouton qui la fait. Pas encore de partenaire ? &lt;b&gt;Essayer seul&lt;/b&gt; : un DJ fictif vous renvoie votre propre son une mesure plus tard et répète votre talkback.&lt;br&gt;&lt;br&gt;&lt;b&gt;Enregistrer le rapport&lt;/b&gt; (dans votre dossier Logs) et envoyez-le à l&apos;autre DJ. Rien n&apos;est envoyé à personne d&apos;autre ; seuls les petits paquets de cette fenêtre circulent.</translation>
     </message>
     <message>
         <source>My controllers</source>
-        <translation>Mes manettes</translation>
+        <translation>Mes contrôleurs</translation>
     </message>
     <message>
         <source>One card per controller, with four lines: its buttons (checked on your unit?), its lights (found, and lit by a scene?), its pads and sounds, and its DJ software mapping. Each line has the one button that opens the right tool, already set on that controller. Nothing changes until you click.&lt;ul&gt;&lt;li&gt;Green ✓: done. Amber ●: worth doing. Grey ○: optional.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Work on it&lt;/b&gt; makes every tab of Controller work on that controller.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Add it here&lt;/b&gt; shows a controller that is not plugged in.&lt;/li&gt;&lt;/ul&gt;</source>
-        <translation>Une carte par manette, avec quatre lignes : ses boutons (vérifiés sur ton appareil ?), ses lumières (trouvées, et éclairées par une scène ?), ses pads et sons, et son mapping de logiciel DJ. Chaque ligne a le bouton qui ouvre le bon outil, déjà réglé sur cette manette. Rien ne change tant que tu ne cliques pas.&lt;ul&gt;&lt;li&gt;✓ vert : fait. ● orange : à faire. ○ gris : facultatif.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Travailler dessus&lt;/b&gt; fait travailler tous les onglets de Controller sur cette manette.&lt;/li&gt;&lt;li&gt;&lt;b&gt;L’ajouter ici&lt;/b&gt; montre une manette qui n’est pas branchée.&lt;/li&gt;&lt;/ul&gt;</translation>
+        <translation>Une carte par contrôleur, avec quatre lignes : ses boutons (vérifiés sur votre appareil ?), ses lumières (trouvées, et éclairées par une scène ?), ses pads et sons, et son mapping de logiciel DJ. Chaque ligne a le bouton qui ouvre le bon outil, déjà réglé sur ce contrôleur. Rien ne change tant que vous ne cliquez pas.&lt;ul&gt;&lt;li&gt;✓ vert : fait. ● orange : à faire. ○ gris : facultatif.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Travailler dessus&lt;/b&gt; fait travailler tous les onglets de Contrôleur sur ce contrôleur.&lt;/li&gt;&lt;li&gt;&lt;b&gt;L’ajouter ici&lt;/b&gt; montre un contrôleur qui n’est pas branché.&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
         <source>Startup check</source>
@@ -5157,7 +5157,7 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     </message>
     <message>
         <source>No decks needed: you hear the official mix from the control room (the host, unless the other DJ took it). Type its address, pick your speakers or headphones, and listen.</source>
-        <translation>Pas besoin de platines : tu entends le mix officiel de la régie (l&apos;hôte, sauf si l&apos;autre DJ l&apos;a prise). Tape son adresse, choisis tes enceintes ou ton casque, et écoute.</translation>
+        <translation>Pas besoin de platines : vous entendez le mix officiel de la régie (l&apos;hôte, sauf si l&apos;autre DJ l&apos;a prise). Tapez son adresse, choisissez vos enceintes ou votre casque, et écoutez.</translation>
     </message>
     <message>
         <source>e.g. 10.147.17.5</source>
@@ -5213,7 +5213,7 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     </message>
     <message>
         <source>Type the control room&apos;s address first.</source>
-        <translation>Tape d&apos;abord l&apos;adresse de la régie.</translation>
+        <translation>Tapez d&apos;abord l&apos;adresse de la régie.</translation>
     </message>
     <message>
         <source>No speakers or headphones found on this computer.</source>
@@ -6887,23 +6887,23 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     </message>
     <message>
         <source>Start here: each of your controllers and what is left to do for it.</source>
-        <translation>Commence ici : chacune de tes manettes et ce qu’il reste à faire pour elle.</translation>
+        <translation>Commencez ici : chacun de vos contrôleurs et ce qu’il reste à faire pour lui.</translation>
     </message>
     <message>
         <source>Buttons: teach the app what each button of your controller is.</source>
-        <translation>Boutons : apprends à l’app ce qu’est chaque bouton de ta manette.</translation>
+        <translation>Boutons : apprenez à l’app ce qu’est chaque bouton de votre contrôleur.</translation>
     </message>
     <message>
         <source>Photo of your controller, lit live when you press a button.</source>
-        <translation>Photo de ta manette, éclairée en direct quand tu appuies sur un bouton.</translation>
+        <translation>Photo de votre contrôleur, éclairée en direct quand vous appuyez sur un bouton.</translation>
     </message>
     <message>
         <source>Lights: design how your controller lights up, in scenes.</source>
-        <translation>Lumières : dessine comment ta manette s’éclaire, en scènes.</translation>
+        <translation>Lumières : dessinez comment votre contrôleur s’éclaire, en scènes.</translation>
     </message>
     <message>
         <source>Pads and sounds: draw a surface, give pads a function or your own sound.</source>
-        <translation>Pads et sons : dessine une surface, donne aux pads une fonction ou ton propre son.</translation>
+        <translation>Pads et sons : dessinez une surface, donnez aux pads une fonction ou votre propre son.</translation>
     </message>
     <message>
         <source>The mapping file, control by control, grouped by MIDI channel.</source>
@@ -7279,7 +7279,7 @@ L&apos;activer maintenant ?</translation>
     </message>
     <message>
         <source>● Rec is recording the controllers&apos; setup: click ■ Stop to save it.</source>
-        <translation>● Rec enregistre les réglages des manettes : cliquez sur ■ Arrêt pour les garder.</translation>
+        <translation>● Rec enregistre les réglages des contrôleurs : cliquez sur ■ Arrêt pour les garder.</translation>
     </message>
     <message>
         <source>REC mix</source>
@@ -7986,7 +7986,7 @@ Quitter maintenant ?</translation>
     </message>
     <message>
         <source>What your controller drives on the console. Teach more in MIDI mode; forget one here.</source>
-        <translation>Ce que ton contrôleur pilote sur la console. Apprends-en d&apos;autres en mode MIDI ; oublie-en une ici.</translation>
+        <translation>Ce que votre contrôleur pilote sur la console. Apprenez-en d&apos;autres en mode MIDI ; oubliez-en une ici.</translation>
     </message>
     <message>
         <source>Console</source>
@@ -7994,7 +7994,7 @@ Quitter maintenant ?</translation>
     </message>
     <message>
         <source>Your controller</source>
-        <translation>Ton contrôleur</translation>
+        <translation>Votre contrôleur</translation>
     </message>
     <message>
         <source>Nothing assigned yet</source>
@@ -8002,7 +8002,7 @@ Quitter maintenant ?</translation>
     </message>
     <message>
         <source>Press MIDI on the console, click a knob or button, then move or press your controller.</source>
-        <translation>Appuie sur MIDI sur la console, clique un potard ou un bouton, puis bouge ou appuie sur ton contrôleur.</translation>
+        <translation>Appuyez sur MIDI sur la console, cliquez un potard ou un bouton, puis bougez ou appuyez sur votre contrôleur.</translation>
     </message>
     <message>
         <source>Forget</source>
@@ -8010,7 +8010,7 @@ Quitter maintenant ?</translation>
     </message>
     <message>
         <source>Your controller stops driving this console control</source>
-        <translation>Ton contrôleur ne pilote plus cette commande de la console</translation>
+        <translation>Votre contrôleur ne pilote plus cette commande de la console</translation>
     </message>
 </context>
 <context>
@@ -11301,15 +11301,15 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <name>PadLatency</name>
     <message>
         <source>✓ About {typical} ms from your press to the sound inside the app ({worst} ms at worst). Your controller&apos;s cable and your sound card add a little.</source>
-        <translation>✓ Environ {typical} ms entre ton appui et le son, dans l’app ({worst} ms au pire). Le câble de ta manette et ta carte son en ajoutent un peu.</translation>
+        <translation>✓ Environ {typical} ms entre votre appui et le son, dans l’app ({worst} ms au pire). Le câble de votre contrôleur et votre carte son en ajoutent un peu.</translation>
     </message>
     <message>
         <source>About {typical} ms from your press to the sound inside the app ({worst} ms at worst): fine for pads, you may feel it on fast rolls.</source>
-        <translation>Environ {typical} ms entre ton appui et le son, dans l’app ({worst} ms au pire) : correct pour des pads, tu peux le sentir sur des rolls rapides.</translation>
+        <translation>Environ {typical} ms entre votre appui et le son, dans l’app ({worst} ms au pire) : correct pour des pads, vous pouvez le sentir sur des rolls rapides.</translation>
     </message>
     <message>
         <source>About {typical} ms from your press to the sound inside the app ({worst} ms at worst): you will feel it. Try another sound output, ideally the one of an audio interface.</source>
-        <translation>Environ {typical} ms entre ton appui et le son, dans l’app ({worst} ms au pire) : tu le sentiras. Essaie une autre sortie son, idéalement celle d’une interface audio.</translation>
+        <translation>Environ {typical} ms entre votre appui et le son, dans l’app ({worst} ms au pire) : vous le sentirez. Essayez une autre sortie son, idéalement celle d’une interface audio.</translation>
     </message>
 </context>
 <context>
@@ -11458,7 +11458,7 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
     <message>
         <source>Start Record live set as soon as the app opens (or as soon as a controller is plugged in): every MIDI message, the tracks played and the deck changes, in Documents/DJ MIDI Studio/Logs. A red REC lamp shows while it records.</source>
-        <translation>Lance l’enregistrement du set dès l’ouverture de l’app (ou dès qu’une manette est branchée) : tous les messages MIDI, les morceaux joués et les changements de deck, dans Documents/DJ MIDI Studio/Logs. Un voyant rouge REC s’affiche pendant l’enregistrement.</translation>
+        <translation>Lance l’enregistrement du set dès l’ouverture de l’app (ou dès qu’un contrôleur est branché) : tous les messages MIDI, les morceaux joués et les changements de deck, dans Documents/DJ MIDI Studio/Logs. Un voyant rouge REC s’affiche pendant l’enregistrement.</translation>
     </message>
     <message>
         <source>Also record what my DJ software sends</source>
@@ -12513,7 +12513,7 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
     <message>
         <source>Learn: move a fader or knob on your controller and it drives this mixer control.</source>
-        <translation>Apprendre : bouge un fader ou un potard de ton contrôleur et il pilote ce réglage de la table.</translation>
+        <translation>Apprendre : bougez un fader ou un potard de votre contrôleur et il pilote ce réglage de la table.</translation>
     </message>
     <message>
         <source>Same as their sound</source>
@@ -12541,7 +12541,7 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
     <message>
         <source>Hear this DJ in your headphones before bringing them in (only you, never in the mix)</source>
-        <translation>Écoute ce DJ dans ton casque avant de le monter (toi seul, jamais dans le mix)</translation>
+        <translation>Écouter ce DJ dans votre casque avant de le monter (vous seul, jamais dans le mix)</translation>
     </message>
     <message>
         <source>Mute</source>
@@ -12581,7 +12581,7 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
     <message>
         <source>Records the official mix to a WAV file in your Exports folder</source>
-        <translation>Enregistre le mix officiel dans un fichier WAV de ton dossier Exports</translation>
+        <translation>Enregistre le mix officiel dans un fichier WAV de votre dossier Exports</translation>
     </message>
     <message>
         <source>WAV</source>
@@ -12609,7 +12609,7 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
     <message>
         <source>MIDI mode: click a knob or fader of the console, then move a control of your controller</source>
-        <translation>Mode MIDI : clique un potard ou un fader de la console, puis bouge une commande de ton contrôleur</translation>
+        <translation>Mode MIDI : cliquez un potard ou un fader de la console, puis bougez une commande de votre contrôleur</translation>
     </message>
     <message>
         <source>Export my mapping…</source>
@@ -12617,7 +12617,7 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
     <message>
         <source>Save which controls of your controller drive the console, to share it</source>
-        <translation>Enregistre quelles commandes de ton contrôleur pilotent la console, pour le partager</translation>
+        <translation>Enregistre quelles commandes de votre contrôleur pilotent la console, pour le partager</translation>
     </message>
     <message>
         <source>Import a mapping…</source>
@@ -12625,7 +12625,7 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
     <message>
         <source>Use a console mapping saved by you or another DJ</source>
-        <translation>Utilise un mapping de console enregistré par toi ou un autre DJ</translation>
+        <translation>Utiliser un mapping de console enregistré par vous ou un autre DJ</translation>
     </message>
     <message>
         <source>My mapping…</source>
@@ -12633,7 +12633,7 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
     <message>
         <source>Every console control your controller drives, to check or forget one</source>
-        <translation>Toutes les commandes de la console que pilote ton contrôleur, pour vérifier ou en oublier une</translation>
+        <translation>Toutes les commandes de la console que pilote votre contrôleur, pour vérifier ou en oublier une</translation>
     </message>
     <message>
         <source>No sound on this computer: the system audio library is missing ({error}).</source>
@@ -12733,11 +12733,11 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
     <message>
         <source>Move it now…</source>
-        <translation>Bouge-le…</translation>
+        <translation>Bougez-le…</translation>
     </message>
     <message>
         <source>Move a fader or knob on your controller, or click again to cancel</source>
-        <translation>Bouge un fader ou un potard de ton contrôleur, ou clique à nouveau pour annuler</translation>
+        <translation>Bougez un fader ou un potard de votre contrôleur, ou cliquez à nouveau pour annuler</translation>
     </message>
     <message>
         <source>Learn</source>
@@ -12745,19 +12745,19 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
     <message>
         <source>Drive this mixer control from a fader or knob of your controller</source>
-        <translation>Piloter ce réglage de la table avec un fader ou un potard de ton contrôleur</translation>
+        <translation>Piloter ce réglage de la table avec un fader ou un potard de votre contrôleur</translation>
     </message>
     <message>
         <source>Driven by your controller. Click to learn another control</source>
-        <translation>Piloté par ton contrôleur. Clique pour en apprendre un autre</translation>
+        <translation>Piloté par votre contrôleur. Cliquez pour en apprendre un autre</translation>
     </message>
     <message>
         <source>MIDI mode: click the knob or fader to drive from your controller.</source>
-        <translation>Mode MIDI : clique le potard ou le fader à piloter depuis ton contrôleur.</translation>
+        <translation>Mode MIDI : cliquez le potard ou le fader à piloter depuis votre contrôleur.</translation>
     </message>
     <message>
         <source>Now move a fader or knob of your controller for: {control}</source>
-        <translation>Bouge maintenant un fader ou un potard de ton contrôleur pour : {control}</translation>
+        <translation>Bougez maintenant un fader ou un potard de votre contrôleur pour : {control}</translation>
     </message>
     <message>
         <source>No controller is plugged in: plug one in, then press Learn again.</source>
@@ -12927,7 +12927,7 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
     <message>
         <source>Your DJ name:</source>
-        <translation>Ton nom de DJ :</translation>
+        <translation>Votre nom de DJ :</translation>
     </message>
     <message>
         <source>Beat from:</source>
@@ -12975,15 +12975,15 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
     <message>
         <source>Type the host&apos;s address (the other DJ sees theirs in this window), then start.</source>
-        <translation>Tape l&apos;adresse de l&apos;hôte (l&apos;autre DJ voit la sienne dans cette fenêtre), puis lance.</translation>
+        <translation>Tapez l&apos;adresse de l&apos;hôte (l&apos;autre DJ voit la sienne dans cette fenêtre), puis lancez.</translation>
     </message>
     <message>
         <source>Start: the lights test the line between you.</source>
-        <translation>Lance : les voyants testent la ligne entre vous.</translation>
+        <translation>Lancez : les voyants testent la ligne entre vous.</translation>
     </message>
     <message>
         <source>Give one of your addresses to the other DJ; they join with it.</source>
-        <translation>Donne une de tes adresses à l&apos;autre DJ : il rejoint avec.</translation>
+        <translation>Donnez une de vos adresses à l&apos;autre DJ : il rejoint avec.</translation>
     </message>
     <message>
         <source>Your addresses only work on your home network. For a DJ elsewhere, both join one ZeroTier network first (see ?), then give its address.</source>
@@ -12995,7 +12995,7 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
     <message>
         <source>Connected. Turn Link on in your DJ software (and tick Measure Ableton Link too).</source>
-        <translation>Connecté. Active Link dans ton logiciel DJ (et coche Mesurer aussi Ableton Link).</translation>
+        <translation>Connecté. Activez Link dans votre logiciel DJ (et cochez Mesurer aussi Ableton Link).</translation>
     </message>
     <message>
         <source>Connected. Pick where your master comes from and start the sound: the app listens for your beat.</source>
@@ -13011,7 +13011,7 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
     <message>
         <source>Same tempo. Pick where your master comes from, then start the sound.</source>
-        <translation>Même tempo. Choisis d&apos;où vient ton master, puis lance le son.</translation>
+        <translation>Même tempo. Choisissez d&apos;où vient votre master, puis lancez le son.</translation>
     </message>
     <message>
         <source>You&apos;re mixing together: the mixer, the signals and the tracklist are shared.</source>
@@ -13135,7 +13135,7 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
     <message>
         <source>Demo: the Demo DJ plays your own sound back a bar late and repeats your talkback. Nothing leaves this computer.</source>
-        <translation>Démo : le DJ démo te renvoie ton propre son une mesure plus tard et répète ton talkback. Rien ne sort de cet ordinateur.</translation>
+        <translation>Démo : le DJ démo vous renvoie votre propre son une mesure plus tard et répète votre talkback. Rien ne sort de cet ordinateur.</translation>
     </message>
     <message>
         <source>Connected to {host} for {seconds} s.</source>
@@ -13281,7 +13281,7 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
     <message>
         <source>Your turn</source>
-        <translation>À toi</translation>
+        <translation>À vous</translation>
     </message>
     <message>
         <source>Hold on, not yet</source>
@@ -15257,7 +15257,7 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
     <message>
         <source>A nod from afar: it shows big on the other DJs&apos; screens. Learn a pad to send it from your controller.</source>
-        <translation>Un signe de loin : il s&apos;affiche en grand chez les autres DJ. Apprends un pad pour l&apos;envoyer depuis ton contrôleur.</translation>
+        <translation>Un signe de loin : il s&apos;affiche en grand chez les autres DJ. Apprenez un pad pour l&apos;envoyer depuis votre contrôleur.</translation>
     </message>
     <message>
         <source>Forget this pad</source>
@@ -15269,7 +15269,7 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
     <message>
         <source>While you look at your DJ software, a signal shows at the top of the screen for a few seconds</source>
-        <translation>Pendant que tu regardes ton logiciel DJ, un signal s&apos;affiche en haut de l&apos;écran quelques secondes</translation>
+        <translation>Pendant que vous regardez votre logiciel DJ, un signal s&apos;affiche en haut de l&apos;écran quelques secondes</translation>
     </message>
     <message>
         <source>Sent: {signal}</source>
@@ -15285,7 +15285,7 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
     <message>
         <source>Press a pad on your controller…</source>
-        <translation>Appuie sur un pad de ton contrôleur…</translation>
+        <translation>Appuyez sur un pad de votre contrôleur…</translation>
     </message>
     <message>
         <source>{pad} now sends “{signal}”.</source>
@@ -15297,7 +15297,7 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
     <message>
         <source>Press a pad…</source>
-        <translation>Appuie sur un pad…</translation>
+        <translation>Appuyez sur un pad…</translation>
     </message>
     <message>
         <source>Learn a pad</source>
@@ -15305,7 +15305,7 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
     <message>
         <source>Send this signal from a pad of your controller</source>
-        <translation>Envoyer ce signal depuis un pad de ton contrôleur</translation>
+        <translation>Envoyer ce signal depuis un pad de votre contrôleur</translation>
     </message>
 </context>
 <context>
@@ -15750,7 +15750,7 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
     <message>
         <source>No DJ software is running: put your own sounds on its pads. The app plays them and lights the pads.</source>
-        <translation>Aucun logiciel DJ ne tourne : mets tes propres sons sur ses pads. L’app les joue et allume les pads.</translation>
+        <translation>Aucun logiciel DJ ne tourne : mettez vos propres sons sur ses pads. L’app les joue et allume les pads.</translation>
     </message>
     <message>
         <source>Ready: checked, lights probed and a scene saved.</source>
@@ -17456,7 +17456,7 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
     <message>
         <source>Hold to talk to the other DJs: only in their headphones, never in the mix.</source>
-        <translation>Maintiens pour parler aux autres DJ : seulement dans leur casque, jamais dans le mix.</translation>
+        <translation>Maintenez pour parler aux autres DJ : seulement dans leur casque, jamais dans le mix.</translation>
     </message>
     <message>
         <source>No microphone</source>
@@ -17472,11 +17472,11 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
     <message>
         <source>Your microphone goes to the other DJs while you hold it</source>
-        <translation>Ton micro part vers les autres DJ tant que tu maintiens</translation>
+        <translation>Votre micro part vers les autres DJ tant que vous maintenez</translation>
     </message>
     <message>
         <source>Hold a pad of your controller to talk</source>
-        <translation>Maintiens un pad de ton contrôleur pour parler</translation>
+        <translation>Maintenez un pad de votre contrôleur pour parler</translation>
     </message>
     <message>
         <source>Forget this pad</source>
@@ -17484,7 +17484,7 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
     <message>
         <source>Talking…</source>
-        <translation>Tu parles…</translation>
+        <translation>Vous parlez…</translation>
     </message>
     <message>
         <source>🎙 {names} talking…</source>
@@ -17492,11 +17492,11 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
     <message>
         <source>🎙 You&apos;re talking to the other DJs.</source>
-        <translation>🎙 Tu parles aux autres DJ.</translation>
+        <translation>🎙 Vous parlez aux autres DJ.</translation>
     </message>
     <message>
         <source>Pick a microphone before starting the sound to talk.</source>
-        <translation>Choisis un micro avant de lancer le son pour parler.</translation>
+        <translation>Choisissez un micro avant de lancer le son pour parler.</translation>
     </message>
     <message>
         <source>Pad not saved: {error}</source>
@@ -17504,7 +17504,7 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
     <message>
         <source>Press a pad…</source>
-        <translation>Appuie sur un pad…</translation>
+        <translation>Appuyez sur un pad…</translation>
     </message>
     <message>
         <source>Learn a pad</source>
@@ -17656,7 +17656,7 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
     <message>
         <source>Each track you play shows here for everyone, read from your DJ software&apos;s history.</source>
-        <translation>Chaque morceau joué s&apos;affiche ici pour tout le monde, lu dans l&apos;historique de ton logiciel DJ.</translation>
+        <translation>Chaque morceau joué s&apos;affiche ici pour tout le monde, lu dans l&apos;historique de votre logiciel DJ.</translation>
     </message>
     <message>
         <source>Artist – Title</source>
@@ -17668,7 +17668,7 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
     <message>
         <source>Add a track by hand, when your DJ software doesn&apos;t write its history live</source>
-        <translation>Ajouter un morceau à la main, quand ton logiciel DJ n&apos;écrit pas son historique en direct</translation>
+        <translation>Ajouter un morceau à la main, quand votre logiciel DJ n&apos;écrit pas son historique en direct</translation>
     </message>
     <message>
         <source>Find this track</source>
@@ -17676,7 +17676,7 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
     <message>
         <source>Look the selected track up (opens your browser)</source>
-        <translation>Cherche le morceau choisi (ouvre ton navigateur)</translation>
+        <translation>Chercher le morceau choisi (ouvre votre navigateur)</translation>
     </message>
     <message>
         <source>Copy the tracklist</source>
@@ -17688,23 +17688,23 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
     <message>
         <source>A text file in your Exports folder</source>
-        <translation>Un fichier texte dans ton dossier Exports</translation>
+        <translation>Un fichier texte dans votre dossier Exports</translation>
     </message>
     <message>
         <source>Once connected, the tracks you play are read from your DJ software&apos;s history (never changed).</source>
-        <translation>Une fois connecté, tes morceaux sont lus dans l&apos;historique de ton logiciel DJ (jamais modifié).</translation>
+        <translation>Une fois connecté, vos morceaux sont lus dans l&apos;historique de votre logiciel DJ (jamais modifié).</translation>
     </message>
     <message>
         <source>No Serato or Traktor history found on this computer: choose its folder, or type your tracks below.</source>
-        <translation>Aucun historique Serato ou Traktor trouvé sur cet ordinateur : choisis son dossier, ou tape tes morceaux ci-dessous.</translation>
+        <translation>Aucun historique Serato ou Traktor trouvé sur cet ordinateur : choisissez son dossier, ou tapez vos morceaux ci-dessous.</translation>
     </message>
     <message>
         <source>Your tracks come from your history: {folders}</source>
-        <translation>Tes morceaux viennent de ton historique : {folders}</translation>
+        <translation>Vos morceaux viennent de votre historique : {folders}</translation>
     </message>
     <message>
         <source>Your DJ software&apos;s History folder</source>
-        <translation>Le dossier History de ton logiciel DJ</translation>
+        <translation>Le dossier History de votre logiciel DJ</translation>
     </message>
     <message>
         <source>No Serato or Traktor history in {folder}.</source>

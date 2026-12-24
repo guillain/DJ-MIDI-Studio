@@ -1329,3 +1329,26 @@ def test_issue_337_undo_texts_show_french_and_summaries_stay_english(french):
     write.undo()
     # The change log keeps English: Change history re-reads and translates it.
     assert recorded == ["Edit bpm of a.mp3", "Undo: Edit bpm of a.mp3"]
+
+
+def test_the_german_catalogue_says_sie_never_du():
+    """One register: the app speaks to the DJ as "Sie" (most of the catalogue); a "du" string next to a
+    "Sie" one reads as a mistake (small-window FR/DE audit, 2026-12-24)."""
+    import re
+    from pathlib import Path
+
+    text = (Path(__file__).resolve().parents[1] / "src/djmidi/translations/djmidi_de.ts").read_text(encoding="utf-8")
+    informal = re.compile(r"\b(du|dich|dir|dein|deine|deinen|deinem|deiner|deines|euch|euer|eure)\b", re.IGNORECASE)
+    found = [t for t in re.findall(r"<translation>(.*?)</translation>", text, re.DOTALL) if informal.search(t)]
+    assert found == []
+
+
+def test_the_french_catalogue_says_vous_and_controleur():
+    """One register and one word: "vous" (most of the catalogue), and "contrôleur", never "manette"."""
+    import re
+    from pathlib import Path
+
+    text = (Path(__file__).resolve().parents[1] / "src/djmidi/translations/djmidi_fr.ts").read_text(encoding="utf-8")
+    informal = re.compile(r"\b(tu|toi|ton|tes|ta|manettes?)\b", re.IGNORECASE)
+    found = [t for t in re.findall(r"<translation>(.*?)</translation>", text, re.DOTALL) if informal.search(t)]
+    assert found == []

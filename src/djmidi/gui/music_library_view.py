@@ -1411,6 +1411,9 @@ class MusicLibraryView(QWidget):
         self.proxy = LibraryFilterProxy(self)
         self.proxy.setSourceModel(self.table_model)
         self.table = QTableView()
+        # A few rows always show: in a short window the page scrolls instead of squeezing the tracks to a
+        # sliver under the folders box and the preview bar (small-window audit, 2026-12-24).
+        self.table.setMinimumHeight(180)
         self.table.setModel(self.proxy)
         self.table.setSortingEnabled(True)
         self.table.sortByColumn(_COLUMN_INDEX["artist"], Qt.SortOrder.AscendingOrder)
