@@ -216,6 +216,11 @@ def iter_refresh_metadata(db: LibraryDB) -> Generator[int, None, int]:
     return count
 
 
+def read_track_tags(record: TrackRecord) -> TrackMetadata:
+    """A track's tags, or empty ones when the file can't be read: safe to call from a background thread."""
+    return _safe_read(record)
+
+
 def _safe_read(record: TrackRecord) -> TrackMetadata:
     try:
         return read_metadata(record.path) or TrackMetadata()

@@ -46,7 +46,8 @@ and stays responsive while it works.
 ## Scan your music
 
 1. `Add folder…` and pick one or more music folders.
-2. Click `Scan & read tags`. A progress bar runs; the window stays usable.
+2. Click `Scan & read tags`. A progress bar runs; the tags are read in the background, so the
+   window stays usable even on a slow drive.
 
 Until the first tracks are in, the tab shows only what works: `Add folder…`
 and the **History** panel (it reads your DJ software's history). The

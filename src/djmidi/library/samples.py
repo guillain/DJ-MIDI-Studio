@@ -13,7 +13,9 @@ indexes a folder a slice at a time (like `scanner.iter_scan_root`).
 
 from __future__ import annotations
 
+import queue
 import re
+import threading
 import unicodedata
 from collections.abc import Callable, Generator, Iterable
 from dataclasses import dataclass, field
@@ -475,6 +477,75 @@ def _read_facts(path: Path, root: Path) -> dict[str, object]:
         "pack": pack_of(path, root),
         "loop_beats": loop_beats_for(duration, bpm) if shape == LOOP_SHAPE else None,
     }
+
+
+@dataclass(frozen=True)
+class ReadSample:
+    """One audio file the reader went through: `facts` is None when it hasn't changed since the last scan."""
+
+    path: str
+    size: int
+    mtime: float
+    facts: dict[str, object] | None
+
+
+class SampleFolderReader:
+    """Reads a samples folder on a background thread, so a slow disk (an external drive, iCloud files not
+    downloaded yet) never freezes the window. It only touches files, never the database: the window takes
+    each `ReadSample` from `results` and stores it. `total` is None while the files are still being counted
+    (`found` so far), then the number of audio files."""
+
+    def __init__(self, root_path: str | Path, known: dict[str, tuple[int, float]]) -> None:
+        self.root_path = Path(root_path)
+        self._known = dict(known)  # path -> (size, mtime) of the samples already indexed and present
+        self.results: queue.SimpleQueue[ReadSample] = queue.SimpleQueue()
+        self.found = 0
+        self.total: int | None = None
+        self.error: Exception | None = None
+        self._stop = threading.Event()
+        self._done = threading.Event()
+        self._thread = threading.Thread(target=self._run, name="sample-scan", daemon=True)
+
+    def start(self) -> None:
+        self._thread.start()
+
+    def stop(self) -> None:
+        self._stop.set()
+
+    @property
+    def stopped(self) -> bool:
+        return self._stop.is_set()
+
+    @property
+    def done(self) -> bool:
+        return self._done.is_set()
+
+    def wait(self, timeout: float | None = None) -> bool:
+        return self._done.wait(timeout)
+
+    def _run(self) -> None:
+        try:
+            files: list[Path] = []
+            for file_path in iter_audio_files(self.root_path):
+                if self._stop.is_set():
+                    return
+                files.append(file_path)
+                self.found = len(files)
+            self.total = len(files)
+            for file_path in files:
+                if self._stop.is_set():
+                    return
+                try:
+                    stat = file_path.stat()
+                except OSError:  # gone since it was counted
+                    continue
+                unchanged = self._known.get(str(file_path)) == (stat.st_size, stat.st_mtime)
+                facts = None if unchanged else _read_facts(file_path, self.root_path)
+                self.results.put(ReadSample(str(file_path), stat.st_size, stat.st_mtime, facts))
+        except Exception as error:  # noqa: BLE001 - reported by the window, never a crash on the scan thread
+            self.error = error
+        finally:
+            self._done.set()
 
 
 def scan_samples(
