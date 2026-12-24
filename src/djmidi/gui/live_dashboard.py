@@ -72,10 +72,13 @@ class LiveDashboard(QDialog):
         decks_for: Callable[[str], tuple[int | None, int | None] | None] = lambda _port: None,
         virtual_controllers: Callable[[], list] = list,
         settings=None,
+        open_clock: Callable[[], object] | None = None,
         parent=None,
     ) -> None:
         super().__init__(parent)
         self.setWindowTitle(self.tr("Live Dashboard"))
+        # No Clock route yet: the dashboard offers the fix (golden rule) instead of naming a menu.
+        self._open_clock = open_clock
         self.routing = routing
         self._now = now
         self._overview_tr = translator("LiveOverview")
@@ -420,6 +423,14 @@ class LiveDashboard(QDialog):
         if not routes:
             if not self.routes_grid.count():
                 self.routes_grid.addWidget(QLabel(self.tr("No Clock route yet: add one in MIDI Clock.")), 0, 0)
+                if self._open_clock is not None:
+                    self.open_clock_button = QPushButton(self.tr("Open MIDI Clock"))
+                    self.open_clock_button.setProperty("primary", True)
+                    self.open_clock_button.setToolTip(
+                        self.tr("Opens MIDI Clock: add a route there and the machines it drives show here")
+                    )
+                    self.open_clock_button.clicked.connect(lambda _checked=False: self._open_clock())
+                    self.routes_grid.addWidget(self.open_clock_button, 0, 1)
             return
         for route in routes:
             widgets = self._route_widgets.get(route.name)

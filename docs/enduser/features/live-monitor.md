@@ -44,7 +44,8 @@ skipped quietly.
 To choose ports yourself, open `Tools → Live Monitor`, then:
 
 1. `Refresh ports`, then tick the inputs to watch (or `Select all sources`).
-2. Click `Start monitoring`.
+2. Click `Start monitoring` (in the accent colour while it is the next step; in a
+   narrow window the ports sit above it).
 3. Press a button or pad on the controller.
 
 Your manual port choice is never overridden by the auto-start.

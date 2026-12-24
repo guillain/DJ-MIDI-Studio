@@ -147,7 +147,8 @@ while you play:
   **MIDI Clock** panel. It is imposed once: whoever changes the tempo afterwards (a pitch
   fader in Serato) wins. Controllers such as the XDJ-XZ have no tempo input:
   in Serato their decks follow Serato;
-- **Machines the app drives**: one line per Clock route with a light (sending,
+- **Machines the app drives**: with no Clock route yet, `Open MIDI Clock` takes
+  you where you add one; then one line per Clock route with a light (sending,
   starting on the next bar, stopped), the beat it sends and catch-up buttons
   for when a machine slips: `◀ Tick` / `Tick ▶` move that machine one clock
   tick (1/24 of a beat) later or earlier, and the app keeps those ticks for

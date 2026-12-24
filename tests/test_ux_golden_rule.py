@@ -451,3 +451,31 @@ def test_short_windows_scroll_instead_of_squeezing_the_designer_and_the_tracks()
     assert window.surface_designer.canvas_scroll.minimumHeight() >= 200
     assert window.music_library_view.table.minimumHeight() >= 180
     window.close()
+
+
+def test_the_live_dashboard_opens_midi_clock_when_no_route_drives_a_machine():
+    """Tool-window audit: "No Clock route yet: add one in MIDI Clock" came with no way to get there."""
+    from djmidi.gui.main_window import MainWindow
+
+    window = MainWindow()
+    dashboard = window.open_live_dashboard()
+    dashboard.refresh()
+    assert dashboard.open_clock_button.property("primary") is True
+    dashboard.open_clock_button.click()
+    assert window._tool_docks["clock"].isVisibleTo(window)
+    dashboard.close()
+    window.close()
+
+
+def test_the_live_monitor_fits_a_narrow_dock_and_starts_as_the_next_step():
+    """Tool-window audit: in a 480 px dock the Monitoring column was cut and the empty log overlapped."""
+    from djmidi.gui.live_monitor import LiveMonitorView
+
+    view = LiveMonitorView()
+    view.resize(480, 420)
+    view.show()
+    assert view.minimumSizeHint().width() <= 480
+    assert view._start_button.property("primary") is True
+    view._set_start_label(True)
+    assert view._start_button.property("primary") is False
+    view.close()
