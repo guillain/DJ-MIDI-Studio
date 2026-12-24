@@ -10,6 +10,7 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QComboBox,
     QFrame,
+    QGridLayout,
     QHBoxLayout,
     QLabel,
     QPushButton,
@@ -24,6 +25,7 @@ from djmidi.gui.help_button import help_button
 from djmidi.gui.translation import translator
 
 _GLYPHS = {hub.OK: "✓", hub.TODO: "●", hub.OPTIONAL: "○"}
+TWO_COLUMNS_MIN_WIDTH = 1000  # narrower: one card per row, nothing squeezed
 
 
 class ControllerHubView(QWidget):
@@ -50,9 +52,11 @@ class ControllerHubView(QWidget):
         top.addWidget(help_button(self, *help_texts.MY_CONTROLLERS), 0, Qt.AlignmentFlag.AlignTop)
         box.addLayout(top)
         self._body = QWidget()
-        self._body_layout = QVBoxLayout(self._body)
+        self._body_layout = QGridLayout(self._body)
         self._body_layout.setContentsMargins(0, 0, 0, 0)
         self._body_layout.setSpacing(10)
+        self._tiles: list[QWidget] = []
+        self.columns = 0
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.Shape.NoFrame)
@@ -90,6 +94,7 @@ class ControllerHubView(QWidget):
             if child is not None:
                 child.hide()
                 child.deleteLater()
+        self._tiles = []
         todo = sum(card.todo for card in cards)
         if not cards:
             self.headline.setText(self.tr("No controller yet: plug one in, or add one below."))
@@ -103,14 +108,36 @@ class ControllerHubView(QWidget):
         if not cards:
             hint = QLabel(self.tr("Plug a controller in and it shows up here."))
             hint.setWordWrap(True)
-            self._body_layout.addWidget(hint)
-        for card in cards:
-            self._body_layout.addWidget(self._card(card))
-        self._body_layout.addStretch(1)
+            self._tiles.append(hint)
+        self._tiles += [self._card(card) for card in cards]
+        self._place_tiles()
         listed = {card.controller for card in cards}
         self.more_combo.clear()
         self.more_combo.addItems([name for name in self._controllers() if name not in listed])
         self.more_button.setEnabled(self.more_combo.count() > 0)
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        if self._wanted_columns() != self.columns:
+            self._place_tiles()
+
+    def _wanted_columns(self) -> int:
+        return 2 if self.width() >= TWO_COLUMNS_MIN_WIDTH and len(self._tiles) > 1 else 1
+
+    def _place_tiles(self) -> None:
+        """Cards two by two on a wide window, one per row on a narrow one."""
+        grid = self._body_layout
+        for tile in self._tiles:
+            grid.removeWidget(tile)
+        for row in range(grid.rowCount()):
+            grid.setRowStretch(row, 0)
+        self.columns = self._wanted_columns()
+        for index, tile in enumerate(self._tiles):
+            grid.addWidget(tile, index // self.columns, index % self.columns)
+            tile.show()
+        grid.setColumnStretch(0, 1)
+        grid.setColumnStretch(1, 1 if self.columns == 2 else 0)
+        grid.setRowStretch((len(self._tiles) + self.columns - 1) // self.columns, 1)
 
     def card_controllers(self) -> list[str]:
         return [label.text() for label in self._body.findChildren(QLabel, "hubCardTitle") if label.isVisibleTo(self._body)]

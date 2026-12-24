@@ -25,6 +25,8 @@ With nothing plugged in and nothing picked yet, the tab lists no controller:
 plug yours in, or pick it in **Working on** or **Add it here**, and its card
 shows up. It stays listed the next time you open the app.
 
+On a wide window the cards sit two by two; on a narrow one, one per row.
+
 ## The four lines
 
 | Line | Says | Button |
