@@ -523,6 +523,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self.surface_designer.light_pad = self.pad_lighter.light
         self.surface_designer.try_press = self.try_pad_press
         self.surface_designer.sample_library = lambda: self.samples_view.library()
+        self.surface_designer.sample_at = lambda path: self.samples_view.sample_at(path)
         self.surface_designer.audition_sample = lambda sample: self.samples_view.play_sample(sample)
         self.surface_designer.stop_audition = lambda: self.samples_view.stop_audition()
         self.surface_designer.open_samples = lambda: self.left_tabs.setCurrentIndex(self._tab_indexes["samples"])

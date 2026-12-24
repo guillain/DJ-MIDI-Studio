@@ -16570,6 +16570,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Keine Sounddatei? Wählen Sie einen Kick, eine Sirene, einen Bass-Drop … das Pad spielt ihn sofort</translation>
     </message>
     <message>
+        <source>Update from the library</source>
+        <translation>Aus der Bibliothek aktualisieren</translation>
+    </message>
+    <message>
         <source>No sound</source>
         <translation>Kein Sound</translation>
     </message>
@@ -16792,6 +16796,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Sounds ({filters})</source>
         <translation>Sounds ({filters})</translation>
+    </message>
+    <message>
+        <source>The sample&apos;s mode, volume or trim in your library differ from this pad&apos;s: bring them over</source>
+        <translation>Modus, Lautstärke oder Beschnitt des Samples in Ihrer Bibliothek weichen von denen dieses Pads ab: übernehmen</translation>
     </message>
     <message>
         <source>Could not write the sound: {error}</source>

@@ -682,6 +682,10 @@ class SamplesView(QWidget):
         """Every sample of the library (the Designer's picker): read from the database, whether or not the page was shown."""
         return self.store.list()
 
+    def sample_at(self, path: str) -> sl.Sample | None:
+        """The library's sample for a file, if it is one (the Designer asks to keep a pad's settings in step)."""
+        return self.store.get_by_path(path)
+
     def play_sample(self, sample: sl.Sample) -> None:
         """Listen to a sample on the pads' output without selecting it here (the Designer's picker)."""
         if self._sampler_output is not None:
