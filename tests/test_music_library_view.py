@@ -2383,3 +2383,27 @@ def test_virtualdj_alone_makes_the_analyse_button_work_without_librosa(untagged_
     view.start_analysis()
     row = next(row for row in view.table_model.rows() if row.path == bare)
     assert (row.bpm_suggestion, row.key_suggestion) == (120.0, None)
+
+
+def test_tags_are_read_off_the_window_thread(tmp_path, monkeypatch):
+    """Reported 2026-12-24 (the app froze while scanning): a slow file never blocks the window, the tags
+    are read on a background thread and stored by the window."""
+    import threading
+
+    threads = []
+    real_read = workspace.read_track_tags
+
+    def recording_read(record):
+        threads.append(threading.current_thread())
+        return real_read(record)
+
+    monkeypatch.setattr(workspace, "read_track_tags", recording_read)
+    music = tmp_path / "music"
+    _mp3(music / "a.mp3", title="Alpha", artist="Zed", bpm="172", key="Am", genre="Techno")
+    view = MusicLibraryView(db_path=":memory:")
+    view.add_root(music)
+    view.start_scan()
+    view.run_pending_job()
+    assert threads and all(thread is not threading.main_thread() for thread in threads)
+    assert [row.title for row in view.table_model.rows()] == ["Alpha"]
+    view.close_db()

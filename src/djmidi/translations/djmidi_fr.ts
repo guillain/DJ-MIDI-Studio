@@ -13723,6 +13723,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Dossiers</translation>
     </message>
     <message>
+        <source>Stop the scan: what is read so far is kept, Scan goes on later.</source>
+        <translation>Arrête le scan : ce qui est déjà lu est gardé, Scanner reprend plus tard.</translation>
+    </message>
+    <message>
         <source>Search samples…</source>
         <translation>Chercher un sample…</translation>
     </message>
@@ -13887,6 +13891,22 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Écoutez-le sur la sortie choisie pour les pads (Préférences → Son).</translation>
     </message>
     <message>
+        <source>Looking for audio files in {folder}… {count} found</source>
+        <translation>Recherche des fichiers audio dans {folder}… {count} trouvés</translation>
+    </message>
+    <message>
+        <source>Scanning {folder}… {done} / {total} files</source>
+        <translation>Scan de {folder}… {done} / {total} fichiers</translation>
+    </message>
+    <message>
+        <source>The scan stopped: {error}</source>
+        <translation>Le scan s&apos;est arrêté : {error}</translation>
+    </message>
+    <message>
+        <source>Scan stopped: {count} files read and kept. Scan reads the rest.</source>
+        <translation>Scan arrêté : {count} fichiers lus et gardés. Scanner lit le reste.</translation>
+    </message>
+    <message>
         <source>Stop</source>
         <translation>Arrêter</translation>
     </message>
@@ -13931,10 +13951,6 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Scanning…</source>
         <translation>Scan en cours…</translation>
-    </message>
-    <message>
-        <source>Scanning… {count} files</source>
-        <translation>Scan en cours… {count} fichiers</translation>
     </message>
 </context>
 <context>
