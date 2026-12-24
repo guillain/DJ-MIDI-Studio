@@ -678,6 +678,15 @@ class SamplesView(QWidget):
         problem = output.press(AUDITION_KEY, sample.pad_sound())
         self.status_label.setText(problem or "")
 
+    def library(self) -> list[sl.Sample]:
+        """Every sample of the library (the Designer's picker): read from the database, whether or not the page was shown."""
+        return self.store.list()
+
+    def play_sample(self, sample: sl.Sample) -> None:
+        """Listen to a sample on the pads' output without selecting it here (the Designer's picker)."""
+        if self._sampler_output is not None:
+            self._sampler_output().press(AUDITION_KEY, sample.pad_sound())
+
     def stop_audition(self) -> None:
         if self._sampler_output is not None:
             self._sampler_output().sampler.stop(AUDITION_KEY)
