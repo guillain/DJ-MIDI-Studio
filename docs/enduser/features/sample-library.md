@@ -31,7 +31,9 @@ they never mix with your tracks (no set statistics, no track playlists).
 
 1. Open `Music` › `Samples`.
 2. `Add folder…` and pick a folder: a pack, or the folder that holds all your packs.
-   It is scanned straight away; the window stays usable.
+   It is scanned straight away, the files read in the background: a bar shows how far it is
+   (*Scanning Pack… 40 / 100 files*) and the window stays usable, even on a slow drive or
+   with iCloud files not downloaded yet. `Stop` keeps what is read; `Scan` reads the rest.
 3. `Scan` later reads the folders again: new files are added, changed ones refreshed.
    A file that disappears is greyed out as *missing* instead of being forgotten, with
    everything you noted on it.
