@@ -14,6 +14,7 @@ indexes a folder a slice at a time (like `scanner.iter_scan_root`).
 from __future__ import annotations
 
 import re
+import unicodedata
 from collections.abc import Callable, Generator, Iterable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -29,19 +30,24 @@ from djmidi.sampler import DEFAULT_VOLUME, LOOP, ONE_SHOT, PadSound
 
 # The sound families, with the words that name them in file and folder names.
 KINDS: dict[str, tuple[str, ...]] = {
-    "kick": ("kick", "kicks", "bd", "bassdrum", "bdrum"),
-    "snare": ("snare", "snares", "sd", "rimshot", "rim"),
-    "clap": ("clap", "claps", "snap"),
-    "hat": ("hat", "hats", "hihat", "hihats", "hh", "ohat", "chat", "openhat", "closedhat"),
-    "cymbal": ("cymbal", "crash", "ride", "splash"),
+    "kick": ("kick", "kicks", "bd", "bassdrum", "bdrum", "grosse", "fussmaschine"),
+    "snare": ("snare", "snares", "sd", "rimshot", "rim", "caisse", "schnarre"),
+    "clap": ("clap", "claps", "snap", "claque", "claques", "claquement", "klatschen"),
+    "hat": ("hat", "hats", "hihat", "hihats", "hh", "ohat", "chat", "openhat", "closedhat", "charley", "charleston"),
+    "cymbal": ("cymbal", "crash", "ride", "splash", "cymbale", "cymbales", "becken"),
     "tom": ("tom", "toms"),
-    "perc": ("perc", "percussion", "shaker", "conga", "bongo", "tambourine", "tamb", "cowbell", "clave", "block"),
-    "bass": ("bass", "sub", "808", "reese"),
-    "synth": ("synth", "pad", "lead", "chord", "chords", "stab", "pluck", "keys", "piano", "organ", "arp"),
-    "vocal": ("vocal", "vocals", "vox", "voice", "acapella", "acappella", "shout", "chant", "speech", "scratch"),
-    "drums": ("drum", "drums", "break", "breaks", "breakbeat", "beat", "beats", "kit"),
-    "ambience": ("ambient", "ambience", "atmos", "atmosphere", "texture", "nature", "field", "soundscape", "birds", "rain"),
-    "fx": ("fx", "effect", "effects", "riser", "sweep", "impact", "noise", "siren", "horn", "laser", "downlifter", "uplifter", "whoosh", "foley"),
+    "perc": ("perc", "percussion", "shaker", "conga", "bongo", "tambourine", "tamb", "cowbell", "clave", "block",
+             "percu", "percus", "percussions", "tambourin", "maracas", "cloche", "rassel"),
+    "bass": ("bass", "sub", "808", "reese", "basse", "basses"),
+    "synth": ("synth", "pad", "lead", "chord", "chords", "stab", "pluck", "keys", "piano", "organ", "arp",
+              "accord", "accords", "clavier", "claviers", "orgue", "akkord", "akkorde", "orgel", "klavier"),
+    "vocal": ("vocal", "vocals", "vox", "voice", "acapella", "acappella", "shout", "chant", "speech", "scratch",
+              "voix", "cri", "parole", "paroles", "gesang", "stimme", "gesprochen"),
+    "drums": ("drum", "drums", "break", "breaks", "breakbeat", "beat", "beats", "kit", "batterie", "schlagzeug"),
+    "ambience": ("ambient", "ambience", "atmos", "atmosphere", "texture", "nature", "field", "soundscape", "birds", "rain",
+                 "ambiance", "ambiances", "pluie", "oiseaux", "vent", "atmosphare", "umgebung", "regen"),
+    "fx": ("fx", "effect", "effects", "riser", "sweep", "impact", "noise", "siren", "horn", "laser", "downlifter", "uplifter", "whoosh", "foley",
+           "effet", "effets", "bruitage", "sirene", "klaxon", "effekt", "effekte", "sirenen"),
 }
 OTHER = "other"
 KIND_ORDER = (*KINDS, OTHER)
@@ -72,6 +78,7 @@ SHAPE_LABELS = {
     LOOP_SHAPE: QT_TRANSLATE_NOOP("Samples", "Loop"),
 }
 
+LOOP_WORDS = frozenset({"loop", "loops", "boucle", "boucles", "schleife", "schleifen"})
 LOOP_BEAT_CHOICES = (1, 2, 4, 8, 16)
 _LOOP_BEATS_TOLERANCE = 0.08  # a clip within 8 % of a whole number of beats is that long
 _MIN_LOOP_SECONDS = 1.5  # a clip with a tempo that is shorter than this is a hit, not a loop
@@ -83,7 +90,8 @@ _KEY_IN_NAME = re.compile(r"(?<![A-Za-z0-9#])([A-G][#b]?)[-_ ]?(minor|major|min|
 
 def _tokens(text: str) -> list[str]:
     """Lower-case words of a name: ``Kick_Heavy-01`` -> kick, heavy, 01 (digits kept apart from letters)."""
-    return [word.lower() for word in _WORD.findall(text)]
+    folded = unicodedata.normalize("NFKD", text)  # "Sirène" -> "Sirene": accents never split a word
+    return [word.lower() for word in _WORD.findall("".join(c for c in folded if not unicodedata.combining(c)))]
 
 
 def bpm_in_name(name: str) -> float | None:
@@ -118,9 +126,7 @@ def classify(name: str, folders: Iterable[str] = (), duration: float | None = No
             if kind != OTHER:
                 break
     folder_words = {word for folder in folders for word in _tokens(folder)}
-    is_loop = "loop" in name_words or "loops" in name_words or (
-        "loop" in folder_words or "loops" in folder_words
-    )
+    is_loop = any(word in LOOP_WORDS for word in (*name_words, *folder_words))
     if not is_loop and bpm and duration and duration >= _MIN_LOOP_SECONDS:
         is_loop = True
     return kind, LOOP_SHAPE if is_loop else ONE_SHOT_SHAPE

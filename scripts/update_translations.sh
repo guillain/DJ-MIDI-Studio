@@ -77,6 +77,7 @@ SOURCES=(
   src/djmidi/library/keep_copy.py
   src/djmidi/library/rename.py
   src/djmidi/library/samples.py
+  src/djmidi/gui/sample_picker.py
   src/djmidi/gui/duplicates_dialog.py
   src/djmidi/gui/trash_confirm_dialog.py
   src/djmidi/gui/merge_copies_dialog.py

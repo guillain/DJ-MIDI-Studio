@@ -247,3 +247,20 @@ def test_a_loop_length_the_dj_chose_is_kept_on_a_rescan(tmp_path):
 
     again = store.get(sample.id)
     assert again.loop_beats == 2 and again.start == 0.25
+
+
+@pytest.mark.parametrize(
+    ("name", "kind", "shape"),
+    [
+        ("Grosse Caisse 02", "kick", sl.ONE_SHOT_SHAPE),
+        ("Caisse claire", "snare", sl.ONE_SHOT_SHAPE),
+        ("Charleston ouvert", "hat", sl.ONE_SHOT_SHAPE),
+        ("Boucle de basse 90 bpm", "bass", sl.LOOP_SHAPE),
+        ("Sirène", "fx", sl.ONE_SHOT_SHAPE),
+        ("Ambiance forêt", "ambience", sl.ONE_SHOT_SHAPE),
+        ("Gesang Schleife", "vocal", sl.LOOP_SHAPE),
+        ("Klatschen 3", "clap", sl.ONE_SHOT_SHAPE),
+    ],
+)
+def test_french_and_german_names_are_understood(name, kind, shape):
+    assert sl.classify(name) == (kind, shape)
