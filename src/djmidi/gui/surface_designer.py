@@ -989,6 +989,11 @@ class SurfaceDesigner(QWidget):
         # Plays a press of a control as if it came from the controller (MainWindow: its pad sounds and lights):
         # (event type, channel, number, value, controller or None).
         self.try_press: Callable[[str, int, int, int, str | None], None] | None = None
+        # The sample library (MainWindow: the Samples page): its samples, listening to one, and going to its page.
+        self.sample_library: Callable[[], list] = list
+        self.audition_sample: Callable[[object], None] | None = None
+        self.stop_audition: Callable[[], None] | None = None
+        self.open_samples: Callable[[], None] | None = None
 
         # top bar: which surface, layer, deck
         self.surface_combo = QComboBox()
@@ -1363,6 +1368,10 @@ class SurfaceDesigner(QWidget):
         self.sound_label.setWordWrap(True)
         self.sound_choose = QPushButton(self.tr("Choose a sound…"))
         self.sound_choose.clicked.connect(self._choose_sound)
+        # a sample from the library (Music › Samples) keeps its mode, volume and trim
+        self.sample_choose = QPushButton(self.tr("Choose a sample…"))
+        self.sample_choose.setToolTip(self.tr("Pick one from your sample library: it plays the way you set it there"))
+        self.sample_choose.clicked.connect(self._choose_sample)
         # no sound file at hand: ready-made ones (sound_bank.py), written to the workspace when picked
         self.sound_bank_button = QPushButton(self.tr("Ready-made sound"))
         self.sound_bank_button.setToolTip(
@@ -1376,6 +1385,7 @@ class SurfaceDesigner(QWidget):
         sound_buttons.addWidget(self.sound_choose)
         sound_buttons.addWidget(self.sound_remove)
         sound_layout.addLayout(sound_buttons)
+        sound_layout.addWidget(self.sample_choose)
         sound_layout.addWidget(self.sound_bank_button)
         self.sound_mode = QComboBox()
         for mode in sampler.MODES:
@@ -2190,6 +2200,28 @@ class SurfaceDesigner(QWidget):
         path, _ = QFileDialog.getOpenFileName(self, self.tr("Choose a sound"), start, self.tr("Sounds ({filters})").format(filters=filters))
         if path:
             self.canvas.drop_sound(path, (control.panel, control.column, control.row))
+
+    def _choose_sample(self) -> None:
+        """A library sample on the selected pad(s), with its own mode, volume and trim."""
+        from djmidi.gui.sample_picker import SamplePicker
+
+        targets = [c for c in self._targets() if c.lit]
+        if not targets:
+            return
+        picker = SamplePicker(
+            self.sample_library(), self.audition_sample, self.stop_audition, self.open_samples, parent=self
+        )
+        picker.exec()
+        if picker.wants_library and self.open_samples is not None:
+            self.open_samples()
+            return
+        sample = picker.chosen
+        if sample is None:
+            return
+        for control in targets:
+            self.canvas.drop_sound(sample.path, (control.panel, control.column, control.row), given=sample.pad_sound())
+        if len(targets) > 1:
+            self.canvas.select_many(targets)
 
     def _sound_bank_menu(self) -> QMenu:
         menu = QMenu(self)

@@ -13509,6 +13509,73 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     </message>
 </context>
 <context>
+    <name>SamplePicker</name>
+    <message>
+        <source>Choose a sample</source>
+        <translation>Choisir un sample</translation>
+    </message>
+    <message>
+        <source>A sample from your library: it keeps the way you set it to play (mode, volume, trim).</source>
+        <translation>Un sample de votre bibliothèque : il garde la façon dont vous l&apos;avez réglé (mode, volume, découpe).</translation>
+    </message>
+    <message>
+        <source>Search samples…</source>
+        <translation>Chercher un sample…</translation>
+    </message>
+    <message>
+        <source>All types</source>
+        <translation>Tous les types</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Nom</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Type</translation>
+    </message>
+    <message>
+        <source>Shape</source>
+        <translation>Forme</translation>
+    </message>
+    <message>
+        <source>BPM</source>
+        <translation>BPM</translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation>Durée</translation>
+    </message>
+    <message>
+        <source>Pack</source>
+        <translation>Pack</translation>
+    </message>
+    <message>
+        <source>No samples yet</source>
+        <translation>Pas encore de samples</translation>
+    </message>
+    <message>
+        <source>Add a folder of samples in Music › Samples: they show up here.</source>
+        <translation>Ajoutez un dossier de samples dans Musique › Samples : ils apparaissent ici.</translation>
+    </message>
+    <message>
+        <source>Open Samples</source>
+        <translation>Ouvrir les samples</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Lire</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Arrêter</translation>
+    </message>
+    <message>
+        <source>Use on the pad</source>
+        <translation>Utiliser sur le pad</translation>
+    </message>
+</context>
+<context>
     <name>Sampler</name>
     <message>
         <source>Once</source>
@@ -16465,6 +16532,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Choose a sound…</source>
         <translation>Choisir un son…</translation>
+    </message>
+    <message>
+        <source>Choose a sample…</source>
+        <translation>Choisir un sample…</translation>
+    </message>
+    <message>
+        <source>Pick one from your sample library: it plays the way you set it there</source>
+        <translation>Choisissez-en un dans votre bibliothèque de samples : il se joue comme vous l&apos;y avez réglé</translation>
     </message>
     <message>
         <source>Ready-made sound</source>

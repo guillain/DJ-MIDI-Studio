@@ -13509,6 +13509,73 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     </message>
 </context>
 <context>
+    <name>SamplePicker</name>
+    <message>
+        <source>Choose a sample</source>
+        <translation>Sample auswählen</translation>
+    </message>
+    <message>
+        <source>A sample from your library: it keeps the way you set it to play (mode, volume, trim).</source>
+        <translation>Ein Sample aus Ihrer Bibliothek: Es behält die eingestellte Wiedergabe (Modus, Lautstärke, Beschnitt).</translation>
+    </message>
+    <message>
+        <source>Search samples…</source>
+        <translation>Samples suchen…</translation>
+    </message>
+    <message>
+        <source>All types</source>
+        <translation>Alle Typen</translation>
+    </message>
+    <message>
+        <source>Name</source>
+        <translation>Name</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>Typ</translation>
+    </message>
+    <message>
+        <source>Shape</source>
+        <translation>Form</translation>
+    </message>
+    <message>
+        <source>BPM</source>
+        <translation>BPM</translation>
+    </message>
+    <message>
+        <source>Length</source>
+        <translation>Länge</translation>
+    </message>
+    <message>
+        <source>Pack</source>
+        <translation>Pack</translation>
+    </message>
+    <message>
+        <source>No samples yet</source>
+        <translation>Noch keine Samples</translation>
+    </message>
+    <message>
+        <source>Add a folder of samples in Music › Samples: they show up here.</source>
+        <translation>Fügen Sie unter Musik › Samples einen Ordner hinzu: Die Samples erscheinen dann hier.</translation>
+    </message>
+    <message>
+        <source>Open Samples</source>
+        <translation>Samples öffnen</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Abspielen</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Stopp</translation>
+    </message>
+    <message>
+        <source>Use on the pad</source>
+        <translation>Auf dem Pad verwenden</translation>
+    </message>
+</context>
+<context>
     <name>Sampler</name>
     <message>
         <source>Once</source>
@@ -16465,6 +16532,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Choose a sound…</source>
         <translation>Sound wählen…</translation>
+    </message>
+    <message>
+        <source>Choose a sample…</source>
+        <translation>Sample auswählen…</translation>
+    </message>
+    <message>
+        <source>Pick one from your sample library: it plays the way you set it there</source>
+        <translation>Wählen Sie eines aus Ihrer Sample-Bibliothek: Es spielt so, wie Sie es dort eingestellt haben</translation>
     </message>
     <message>
         <source>Ready-made sound</source>

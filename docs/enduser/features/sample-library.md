@@ -46,7 +46,8 @@ and guesses, from the file name and its folders:
 
 - the **type**: kick, snare, clap, hat, cymbal, tom, percussion, drums, bass, synth, vocal,
   ambience, effect, or other. The first word of the name that names a type wins
-  (`Vocal Stab` is a vocal), then the folders (`Snares/Take 3`);
+  (`Vocal Stab` is a vocal), then the folders (`Snares/Take 3`). Common French and German names are
+  understood too (`Caisse claire`, `Basse`, `Gesang`, `Boucle`, `Schleife`), accents or not;
 - the **shape**: a **loop** when the name or folder says loop, or when the sample has a tempo
   and lasts more than a second and a half; otherwise a **one-shot**;
 - a **tempo** and a **key** written in the name with their unit: `Dub Loop 140 bpm`, `Pad Cm`.
@@ -91,7 +92,10 @@ the way a pad would play it; `Stop` stops it. Double-click a row to play it too.
 
 ## Use a sample on a pad
 
-Drag a row from the table onto a pad in the [Designer](surface-designer.md). The pad takes the sample as
+In the [Designer](surface-designer.md), select a pad (or several) and click `Choose a sample…`: a list of your
+library opens with a search box, a type filter and `Play` to listen first; `Use on the pad` (or a double-click)
+puts the sample on every selected pad. With an empty library, `Open Samples` takes you to the page that adds a
+folder. You can also drag a row from the table onto a pad. The pad takes the sample as
 you set it up here: **Plays as**, **Volume** and the part that plays. Several rows dropped on a matrix go one
 per pad, each with its own settings. Settings changed later in the library do not move pads already set: drop the
 sample again to renew them.

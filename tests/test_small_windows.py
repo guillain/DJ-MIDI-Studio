@@ -620,6 +620,20 @@ def _set_insights():
     return SetInsightsDialog(entry, plays, [{"kind": "port_gone", "port": "XDJ-XZ (2)"}], ins.no_facts)
 
 
+def _sample_picker():
+    from djmidi.gui.sample_picker import SamplePicker
+    from djmidi.library import samples as sl
+
+    kinds = list(sl.KINDS)
+    samples = [
+        sl.Sample(id=n, root_id=1, path=f"/s/Pack {n % 3}/A rather long sample name number {n}.wav", size=1, mtime=0.0,
+                  missing=False, kind=kinds[n % len(kinds)], shape=sl.ONE_SHOT_SHAPE, bpm=None, key=None, duration=0.5,
+                  pack=f"Pack number {n % 3}", tags="", favourite=False, mode="", volume=100)
+        for n in range(30)
+    ]
+    return SamplePicker(samples, lambda _s: None, lambda: None, lambda: None)
+
+
 def _track_index():
     from datetime import UTC, datetime
 
@@ -633,6 +647,7 @@ def _track_index():
 WINDOWS = {
     "set insights": _set_insights,
     "track index": _track_index,
+    "sample picker": _sample_picker,
     "set catalogue": _set_catalogue,
     "startup check": _startup_check,
     "set analysis": _set_analysis,
