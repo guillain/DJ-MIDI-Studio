@@ -13515,6 +13515,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Choisir un sample</translation>
     </message>
     <message>
+        <source>Choose the samples of this matrix</source>
+        <translation>Choisir les samples de cette matrice</translation>
+    </message>
+    <message>
+        <source>Samples from your library, one per pad, in the order shown (Shift or Ctrl-click to pick several, Ctrl-A for all). Each keeps the way you set it to play.</source>
+        <translation>Des samples de votre bibliothèque, un par pad, dans l&apos;ordre affiché (Maj ou Ctrl-clic pour en choisir plusieurs, Ctrl-A pour tous). Chacun garde la façon dont vous l&apos;avez réglé.</translation>
+    </message>
+    <message>
         <source>A sample from your library: it keeps the way you set it to play (mode, volume, trim).</source>
         <translation>Un sample de votre bibliothèque : il garde la façon dont vous l&apos;avez réglé (mode, volume, découpe).</translation>
     </message>
@@ -13573,6 +13581,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Use on the pad</source>
         <translation>Utiliser sur le pad</translation>
+    </message>
+    <message>
+        <source>Use on the pads</source>
+        <translation>Utiliser sur les pads</translation>
     </message>
 </context>
 <context>
@@ -16714,6 +16726,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Choisissez plusieurs fichiers son : un par pad, ligne après ligne (vous pouvez aussi les déposer sur la matrice)</translation>
     </message>
     <message>
+        <source>Put samples on its pads…</source>
+        <translation>Mettre des samples sur ses pads…</translation>
+    </message>
+    <message>
+        <source>Pick several samples from your library: one per pad, along the rows, each as you set it there</source>
+        <translation>Choisissez plusieurs samples de votre bibliothèque : un par pad, le long des rangées, chacun comme vous l&apos;y avez réglé</translation>
+    </message>
+    <message>
         <source>Draw your controller: add matrices of any size and place them, drag pads, buttons, knobs, faders, jog wheels and more onto them, then click a control to choose what it does on each deck and layer. Every change is saved.</source>
         <translation>Dessinez votre contrôleur : ajoutez des matrices de la taille voulue et placez-les, glissez-y pads, boutons, potards, faders, jogs et plus encore, puis cliquez sur un contrôle pour choisir ce qu&apos;il fait sur chaque platine et chaque couche. Chaque modification est enregistrée.</translation>
     </message>
@@ -16776,6 +16796,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Choose the sounds of this matrix</source>
         <translation>Choisir les sons de cette matrice</translation>
+    </message>
+    <message>
+        <source>{count} sample(s) put on the pads.</source>
+        <translation>{count} sample(s) mis sur les pads.</translation>
     </message>
     <message>
         <source>{count} sound(s) put on the pads.</source>

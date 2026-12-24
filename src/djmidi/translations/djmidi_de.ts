@@ -13515,6 +13515,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Sample auswählen</translation>
     </message>
     <message>
+        <source>Choose the samples of this matrix</source>
+        <translation>Samples dieser Matrix auswählen</translation>
+    </message>
+    <message>
+        <source>Samples from your library, one per pad, in the order shown (Shift or Ctrl-click to pick several, Ctrl-A for all). Each keeps the way you set it to play.</source>
+        <translation>Samples aus Ihrer Bibliothek, einer pro Pad, in der angezeigten Reihenfolge (Umschalt- oder Strg-Klick für mehrere, Strg-A für alle). Jedes behält die eingestellte Wiedergabe.</translation>
+    </message>
+    <message>
         <source>A sample from your library: it keeps the way you set it to play (mode, volume, trim).</source>
         <translation>Ein Sample aus Ihrer Bibliothek: Es behält die eingestellte Wiedergabe (Modus, Lautstärke, Beschnitt).</translation>
     </message>
@@ -13573,6 +13581,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Use on the pad</source>
         <translation>Auf dem Pad verwenden</translation>
+    </message>
+    <message>
+        <source>Use on the pads</source>
+        <translation>Auf den Pads verwenden</translation>
     </message>
 </context>
 <context>
@@ -16714,6 +16726,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Wählen Sie mehrere Sounddateien: eine pro Pad, Zeile für Zeile (Sie können sie auch auf die Matrix ziehen)</translation>
     </message>
     <message>
+        <source>Put samples on its pads…</source>
+        <translation>Samples auf die Pads legen…</translation>
+    </message>
+    <message>
+        <source>Pick several samples from your library: one per pad, along the rows, each as you set it there</source>
+        <translation>Wählen Sie mehrere Samples aus Ihrer Bibliothek: eines pro Pad, zeilenweise, jedes wie dort eingestellt</translation>
+    </message>
+    <message>
         <source>Draw your controller: add matrices of any size and place them, drag pads, buttons, knobs, faders, jog wheels and more onto them, then click a control to choose what it does on each deck and layer. Every change is saved.</source>
         <translation>Zeichnen Sie Ihren Controller: Fügen Sie Matrizen beliebiger Größe hinzu und platzieren Sie sie, ziehen Sie Pads, Tasten, Drehregler, Fader, Jogwheels und mehr darauf und klicken Sie dann auf ein Element, um seine Funktion pro Deck und Ebene zu wählen. Jede Änderung wird gespeichert.</translation>
     </message>
@@ -16776,6 +16796,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Choose the sounds of this matrix</source>
         <translation>Die Sounds dieser Matrix wählen</translation>
+    </message>
+    <message>
+        <source>{count} sample(s) put on the pads.</source>
+        <translation>{count} Sample(s) auf die Pads gelegt.</translation>
     </message>
     <message>
         <source>{count} sound(s) put on the pads.</source>
