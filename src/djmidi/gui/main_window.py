@@ -1472,6 +1472,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
                 decks_for=self._decks_for_port,
                 virtual_controllers=self._shared_controllers,
                 settings=self._layout_settings(),
+                open_clock=self.show_clock_tool,
                 parent=self,
             )
             dashboard.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
@@ -1480,6 +1481,12 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         dashboard.show()
         dashboard.raise_()
         return dashboard
+
+    def show_clock_tool(self) -> None:
+        """Tools → MIDI Clock, shown and brought forward (the Live Dashboard's Open MIDI Clock)."""
+        dock = self._tool_docks["clock"]
+        dock.show()
+        dock.raise_()
 
     def _shared_controllers(self) -> list:
         """Mix Together's shared controllers, for the Live Dashboard (none before the tab is first opened)."""

@@ -5360,7 +5360,15 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     </message>
     <message>
         <source>No Clock route yet: add one in MIDI Clock.</source>
-        <translation>Pas encore de route Clock : ajoutez-en une dans MIDI Clock.</translation>
+        <translation>Pas encore de route Clock : ajoutez-en une dans Horloge MIDI.</translation>
+    </message>
+    <message>
+        <source>Open MIDI Clock</source>
+        <translation>Ouvrir l&apos;horloge MIDI</translation>
+    </message>
+    <message>
+        <source>Opens MIDI Clock: add a route there and the machines it drives show here</source>
+        <translation>Ouvre l&apos;horloge MIDI : ajoutez-y une route et les machines qu&apos;elle pilote s&apos;affichent ici</translation>
     </message>
     <message>
         <source>Sending the clock</source>
@@ -5957,7 +5965,7 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     </message>
     <message>
         <source>No master: add a Clock route in MIDI Clock</source>
-        <translation>Pas de maître : ajoutez une route Clock dans MIDI Clock</translation>
+        <translation>Pas de maître : ajoutez une route Clock dans Horloge MIDI</translation>
     </message>
     <message>
         <source>Ready: start the clock (button, or your top départ control)</source>
