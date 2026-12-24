@@ -47,6 +47,7 @@ from PySide6.QtWidgets import (
     QDialogButtonBox,
     QFileDialog,
     QFormLayout,
+    QFrame,
     QGroupBox,
     QHBoxLayout,
     QLabel,
@@ -1570,7 +1571,18 @@ class SurfaceDesigner(QWidget):
         side.addStretch(1)
         body.addWidget(self.side)
 
-        layout = QVBoxLayout(self)
+        # A short window (a laptop with its Dock, ~600 px) scrolls the page instead of squeezing the board
+        # under its hints (small-window audit, 2026-12-24).
+        page = QWidget()
+        page_scroll = QScrollArea()
+        page_scroll.setWidgetResizable(True)
+        page_scroll.setFrameShape(QFrame.Shape.NoFrame)
+        page_scroll.setWidget(page)
+        self.page_scroll = page_scroll
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.addWidget(page_scroll)
+        layout = QVBoxLayout(page)
         intro = QLabel(
             self.tr(
                 "Draw your controller: add matrices of any size and place them, drag pads, buttons, knobs, faders, "

@@ -433,3 +433,21 @@ def test_the_top_bar_shrinks_to_its_buttons_in_simple_mode(monkeypatch):
     corner = window.menuBar().cornerWidget()
     assert corner.width() < expert_width
     assert corner.width() <= corner.sizeHint().width()  # no empty band between the buttons
+
+
+def test_short_windows_scroll_instead_of_squeezing_the_designer_and_the_tracks():
+    """Small-window audit: the Designer and Music pages asked for more than 600 px of height, so a short window
+    squeezed the board under its hints and the tracks to a sliver; both pages now scroll."""
+    from PySide6.QtWidgets import QApplication
+
+    from djmidi.gui.main_window import MainWindow
+
+    window = MainWindow()
+    window.show()
+    for key in ("designer", "library"):
+        window.left_tabs.setCurrentIndex(window._tab_indexes[key])
+        QApplication.processEvents()
+        assert window.minimumSizeHint().height() <= 600, key
+    assert window.surface_designer.canvas_scroll.minimumHeight() >= 200
+    assert window.music_library_view.table.minimumHeight() >= 180
+    window.close()

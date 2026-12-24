@@ -49,6 +49,7 @@ from PySide6.QtWidgets import (
 
 from djmidi.gui import help_texts
 from djmidi.gui.help_button import help_button
+from djmidi.gui.window_size import ResponsiveRow
 
 try:  # pragma: no cover - exercised by whether the platform ships QtMultimedia
     from PySide6.QtMultimedia import QAudioOutput, QMediaPlayer
@@ -242,8 +243,16 @@ class AudioPreviewBar(QWidget):
         self.waveform.setToolTip(self.tr("The track's amplitude over time; click or drag to seek."))
         self.waveform.seekFractionRequested.connect(self._on_waveform_seek)
         box.addWidget(self.waveform)
-        row = QHBoxLayout()
-        box.addLayout(row)
+        # Transport (what plays, play/stop, position) and options (volume, start, auto-advance) side by side,
+        # one under the other in a narrow window: nothing clipped (small-window audit, 2026-12-24).
+        transport = QWidget()
+        row = QHBoxLayout(transport)
+        row.setContentsMargins(0, 0, 0, 0)
+        options = QWidget()
+        options_row = QHBoxLayout(options)
+        options_row.setContentsMargins(0, 0, 0, 0)
+        self.controls_row = ResponsiveRow([(transport, 1), (options, 0)], spacing=8)
+        box.addWidget(self.controls_row)
         # Now playing: cover, title / artist, BPM and Camelot badges (UX review).
         self.now_cover = QLabel()
         self.now_cover.setFixedSize(40, 40)
@@ -252,6 +261,7 @@ class AudioPreviewBar(QWidget):
         self.now_title.setObjectName("nowTitle")
         self.now_title.setMinimumWidth(80)
         self.now_title.setMaximumWidth(260)
+        self.now_title.setWordWrap(True)  # a long title wraps rather than being cut
         self.now_bpm = QLabel()
         self.now_bpm.setObjectName("nowBadge")
         self.now_camelot = QLabel()
@@ -286,11 +296,12 @@ class AudioPreviewBar(QWidget):
         row.addWidget(self.stop_button)
         row.addWidget(self.seek_slider, 1)
         row.addWidget(self.time_label)
-        row.addWidget(self.volume_label)
-        row.addWidget(self.volume_slider)
-        row.addWidget(self.offset_check)
-        row.addWidget(self.auto_advance_check)
-        row.addWidget(help_button(self, *help_texts.LIBRARY_PREVIEW))
+        options_row.addWidget(self.volume_label)
+        options_row.addWidget(self.volume_slider)
+        options_row.addWidget(self.offset_check)
+        options_row.addWidget(self.auto_advance_check)
+        options_row.addStretch(1)
+        options_row.addWidget(help_button(self, *help_texts.LIBRARY_PREVIEW))
         self._tooltips = {
             self.play_button: self.tr("Play or pause the selected track (Space in the table)."),
             self.stop_button: self.tr("Stop and rewind."),
