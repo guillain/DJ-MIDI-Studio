@@ -47,6 +47,7 @@ from djmidi.gui.port_list_utils import refresh_checked_port_list
 from djmidi.gui.scroll_utils import AutoSizeScrollArea
 from djmidi.gui.set_analysis_dialog import SetAnalysisDialog
 from djmidi.gui.translation import translator
+from djmidi.gui.window_size import ResponsiveRow
 from djmidi.live_dataset import LiveDataset
 from djmidi.live_filter import BEND, CC, NOTES, LogFilter
 from djmidi.midi_export import write_midi_file
@@ -181,6 +182,7 @@ class LiveMonitorView(QWidget):
         self._start_button.clicked.connect(self._toggle_running)
         self._start_button.setDefault(True)
         self._start_button.setObjectName("primaryAction")
+        self._start_button.setProperty("primary", True)
         self._status_label = QLabel(self.tr("Stopped"))
         self._conflict_label = QLabel()
         self._conflict_label.setWordWrap(True)
@@ -275,11 +277,11 @@ class LiveMonitorView(QWidget):
         controls_layout.addWidget(self._sync_button)
         controls_layout.addStretch(1)
 
-        top_row = QHBoxLayout()
-        top_row.addWidget(ports_box, 1)
-        top_row.addWidget(controls_box, 1)
+        # Side by side when wide, one under the other in a narrow dock: nothing cut (tool-window audit).
+        top_row = ResponsiveRow([(ports_box, 1), (controls_box, 1)])
 
         self._log = QTableWidget(0, 8)
+        self._log.setMinimumHeight(200)  # its empty state (title, text, button) stays readable
         self.log_empty_state = EmptyState(
             self._log,
             "",
@@ -324,7 +326,7 @@ class LiveMonitorView(QWidget):
         top_row_container = QWidget()
         top_column = QVBoxLayout(top_row_container)
         top_column.setContentsMargins(0, 0, 0, 0)
-        top_column.addLayout(top_row)
+        top_column.addWidget(top_row)
         # Issue #447: the log filters scroll with the rest of the top area.
         top_column.addWidget(self._build_filter_row())
         top_scroll = AutoSizeScrollArea()
@@ -401,11 +403,11 @@ class LiveMonitorView(QWidget):
         except Exception as exc:  # noqa: BLE001 - surface device-open failures without a partial monitor
             self._monitor.close_all()
             self._status_label.setText(self.tr("Stopped"))
-            self._start_button.setText(self.tr("Start monitoring"))
+            self._set_start_label(False)
             QMessageBox.warning(self, self.tr("Cannot start monitoring"), str(exc))
             return
         self._running = True
-        self._start_button.setText(self.tr("Stop monitoring"))
+        self._set_start_label(True)
         status = (
             self.tr("Running ({count} input(s), virtual monitor)")
             if self._virtual_checkbox.isChecked()
@@ -417,12 +419,19 @@ class LiveMonitorView(QWidget):
         )
         self._timer.start()
 
+    def _set_start_label(self, running: bool) -> None:
+        """Start is the next step (accent colour) while stopped; Stop is a plain button."""
+        self._start_button.setText(self.tr("Stop monitoring") if running else self.tr("Start monitoring"))
+        self._start_button.setProperty("primary", not running)
+        self._start_button.style().unpolish(self._start_button)
+        self._start_button.style().polish(self._start_button)
+
     def _stop(self) -> None:
         self.stop_recording()
         self._timer.stop()
         self._monitor.close_all()
         self._running = False
-        self._start_button.setText(self.tr("Start monitoring"))
+        self._set_start_label(False)
         self._status_label.setText(self.tr("Stopped"))
         _LOGGER.info("Live Monitor stopped")
 
@@ -1040,7 +1049,7 @@ class LiveMonitorView(QWidget):
         if not opened:
             return
         self._running = True
-        self._start_button.setText(self.tr("Stop monitoring"))
+        self._set_start_label(True)
         self._status_label.setText(self.tr("Running ({count} input(s), auto-started)").format(count=len(opened)))
         _LOGGER.info("Live Monitor auto-started on mapping load: inputs=%s", opened)
         self._timer.start()
