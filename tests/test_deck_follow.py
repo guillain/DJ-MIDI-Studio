@@ -72,6 +72,8 @@ def test_the_follower_service_reads_both_and_sends_through_its_virtual_port():
         open_output=lambda name: opened.setdefault(name, out),
         input_names=lambda: ["XDJ-XZ (1)", "DDJ-XP2", FOLLOW_PORT_NAME, "CMD LC-1"],
         threaded=False,
+        open_software_input=lambda name: _Input([]),
+        output_names=list,
     )
     decks = []
     follower.decksChanged.connect(decks.append)
@@ -133,6 +135,8 @@ def test_the_follower_reads_on_its_own_thread_so_a_busy_window_never_holds_a_pad
         open_input=lambda name: xp2,
         open_output=lambda name: out,
         input_names=lambda: ["DDJ-XP2"],
+        open_software_input=lambda name: _Input([]),
+        output_names=list,
     )
     follower.start()
     deadline = time.monotonic() + 2
@@ -140,3 +144,56 @@ def test_the_follower_reads_on_its_own_thread_so_a_busy_window_never_holds_a_pad
         time.sleep(0.005)
     follower.stop()
     assert out.sent == [[0x97, 0, 127]]  # deck 1 pad, the XZ still on decks 1/2
+
+
+def test_serato_lights_come_back_to_the_xp2_and_a_sync_presses_in_serato():
+    from djmidi.gui.deck_follower import DeckFollower
+
+    xz = _Input([mido.Message("control_change", channel=2, control=102, value=127)])  # left side on deck 3
+    serato = _Input([mido.Message("note_on", channel=11, note=64, velocity=127)])  # Serato lights deck 3's pad
+    to_serato, to_xp2 = _Output(), _Output()
+    follower = DeckFollower(
+        open_input=lambda name: xz,
+        open_output=lambda name: to_serato,
+        input_names=lambda: ["XDJ-XZ (1)"],
+        threaded=False,
+        open_software_input=lambda name: serato,
+        output_names=lambda: ["DDJ-XP2", FOLLOW_PORT_NAME],
+        open_controller_output=lambda name: to_xp2,
+    )
+    follower.start()
+    follower.poll()
+    assert to_xp2.sent == [[0x97, 64, 127]]  # on the XP2's own pad
+    assert follower.press_in_software([[0x97, 64, 127], [0x97, 65, 127]]) == 2  # 64 is lit: only 65, pressed
+    assert to_serato.sent == [[0x9B, 65, 127], [0x9B, 65, 0]]
+    follower.stop()
+    assert serato.closed and to_xp2.closed
+
+
+def test_a_sync_of_the_following_xp2_presses_in_serato_and_other_controllers_still_get_their_lights(monkeypatch):
+    from djmidi.controller_sync import ControllerSyncSet, SyncMessage
+    from djmidi.gui.main_window import MainWindow
+
+    window = MainWindow()
+    pressed = []
+
+    class _Follower:
+        follow = DeckFollow()
+
+        def press_in_software(self, messages):
+            pressed.extend(messages)
+            return len(messages)
+
+    window.deck_follower = _Follower()
+    lit = []
+    monkeypatch.setattr(
+        "djmidi.midi_io.open_midi_output",
+        lambda port: __import__("contextlib").nullcontext(lambda **kw: lit.append((port, kw["data1"]))),
+    )
+    xp2 = ControllerSyncSet("DDJ-XP2", "DDJ-XP2", (SyncMessage.create("Note On", 5, 112, 127),))
+    lc1 = ControllerSyncSet("CMD LC-1", "CMD LC-1", (SyncMessage.create("Note On", 8, 16, 1),))
+    window._run_sync([xp2, lc1], ["DDJ-XP2", "CMD LC-1"])
+    assert pressed == [[0x94, 112, 127]]  # to Serato, which turns EFFECT 1 on and lights it
+    assert lit == [("CMD LC-1", 16)]  # the LC-1 isn't relayed: its light as before
+    window.deck_follower = None
+    window.close()
