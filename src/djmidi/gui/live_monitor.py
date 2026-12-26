@@ -9,11 +9,14 @@ ControllerLayoutViews via MainWindow.highlight_live_event()."""
 from __future__ import annotations
 
 import csv
+import dataclasses
 import logging
+import queue
 import time
 from collections.abc import Callable
 from pathlib import Path
 
+import mido
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QProcess, Qt, QTimer, Signal
 from PySide6.QtGui import QBrush, QColor
 from PySide6.QtWidgets import (
@@ -34,7 +37,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from djmidi import catalog, live_dataset, system_usb_log, user_paths
+from djmidi import catalog, live_dataset, midi_io, system_usb_log, user_paths
 from djmidi.deck_follow import FOLLOW_PORT_NAME
 from djmidi.deck_layers import DeckLayers
 from djmidi.gui import help_texts, simple_mode
@@ -127,6 +130,8 @@ class LiveMonitorView(QWidget):
         # Unlimited recording of a live set, streamed to Logs/ (the log above
         # keeps the last _MAX_ROWS events only).
         self._recorder: SessionRecorder | None = None
+        self._sent: queue.SimpleQueue = queue.SimpleQueue()
+        self._unwatch_sent: Callable[[], None] = lambda: None
         # Tests → Machines Power-On: what each machine sends as it starts.
         self.power_on = None  # power_on.PowerOnSession while that window is open
         # "Record all": the DJ software's history, read while recording.
@@ -440,6 +445,7 @@ class LiveMonitorView(QWidget):
         self._timer.setInterval(FAST_POLL_MS if fast else POLL_MS)
 
     def _poll(self) -> None:
+        self._record_sent()
         events = self._monitor.poll()
         if not events:
             return
@@ -720,6 +726,8 @@ class LiveMonitorView(QWidget):
             return None
         self._recorder = recorder
         self._monitor.raw_sink = self._on_raw
+        self._sent = queue.SimpleQueue()
+        self._unwatch_sent = midi_io.watch_sent(lambda port, data, at: self._sent.put((port, data, at)))
         self._start_system_log(path)
         self._start_history_watch()
         self._ports_timer.start()
@@ -744,6 +752,25 @@ class LiveMonitorView(QWidget):
             if not process.waitForFinished(2000):
                 process.kill()
                 process.waitForFinished(1000)
+
+    def _record_sent(self) -> None:
+        """What the app itself sent (sync sets, macros, pad lights, the deck follow), as "app" rows: the recording
+        then shows what lit the controllers, not only what they sent."""
+        if self._recorder is None:
+            return
+        while True:
+            try:
+                port, data, at = self._sent.get_nowait()
+            except queue.Empty:
+                return
+            try:
+                event = midi_io.mido_message_to_event(mido.Message.from_bytes(data), "out", at, port)
+            except ValueError:
+                event = None
+            if event is None:
+                self._recorder.record_raw(port, "app", "raw", data, at)
+            else:
+                self._recorder.record(dataclasses.replace(event, direction="app"))
 
     def _on_raw(self, port: str, direction: str, kind: str, data: list[int], timestamp: float) -> None:
         if self._recorder is not None:
@@ -859,6 +886,9 @@ class LiveMonitorView(QWidget):
         if not self.is_recording:
             return None
         recorder = self._recorder
+        self._record_sent()
+        self._unwatch_sent()
+        self._unwatch_sent = lambda: None
         self._poll_history()  # the last track
         self._history_timer.stop()
         self._ports_timer.stop()

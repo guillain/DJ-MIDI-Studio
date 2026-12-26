@@ -187,6 +187,10 @@ straight to a file, with no limit: the count shows under the button. Click
 **Stop recording** at the end; stopping monitoring or quitting the app
 stops it too.
 
+The file also keeps what the app sent itself while you played (sync sets,
+macros, pad lights, the DDJ-XP2 following the XDJ-XZ), marked `app`: you see
+what lit a controller, not only what it sent.
+
 The file lands in `Documents/DJ MIDI Studio/Logs`, named after the start
 time (`live-20261116-183915.jsonl`), one event per line: its time, port,
 direction, channel, type and values. It's written as you play, so a crash

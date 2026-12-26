@@ -75,7 +75,7 @@ class PolledInput:
 def open_polled_input(name: str, virtual: bool = False) -> PolledInput:
     return PolledInput(name, virtual=virtual)
 
-Direction = Literal["in", "out"]
+Direction = Literal["in", "out", "app"]  # app: what this app sent itself (live set recording)
 _LOGGER = logging.getLogger(__name__)
 
 
@@ -270,6 +270,34 @@ def build_midi_message(
     return mido.Message(msg_type, **kwargs)
 
 
+# Who hears what the app itself sends (the live set recording): port, raw bytes, monotonic time. Called on the
+# sending thread, so an observer only queues.
+SentObserver = Callable[[str, list[int], float], None]
+_SENT_OBSERVERS: list[SentObserver] = []
+
+
+def watch_sent(observer: SentObserver) -> Callable[[], None]:
+    """Calls ``observer`` for every message the app sends; returns the call that stops it."""
+    _SENT_OBSERVERS.append(observer)
+
+    def unwatch() -> None:
+        if observer in _SENT_OBSERVERS:
+            _SENT_OBSERVERS.remove(observer)
+
+    return unwatch
+
+
+def notify_sent(port: str, data: list[int]) -> None:
+    if not _SENT_OBSERVERS:
+        return
+    now = time.monotonic()
+    for observer in _SENT_OBSERVERS:
+        try:
+            observer(port, list(data), now)
+        except Exception:
+            _LOGGER.debug("A sent-message observer failed", exc_info=True)
+
+
 def send_midi_message(
     *,
     output_port_name: str,
@@ -290,6 +318,7 @@ def send_midi_message(
     try:
         with mido.open_output(output_port_name) as output_port:
             output_port.send(message)
+        notify_sent(output_port_name, message.bytes())
     except Exception:
         _LOGGER.exception("Failed to send MIDI message to %r", output_port_name)
         raise
@@ -313,6 +342,7 @@ def open_midi_output(output_port_name: str) -> Iterator[Callable[..., None]]:
             )
             _LOGGER.debug("Sending MIDI %s to %r", message, output_port_name)
             output_port.send(message)
+            notify_sent(output_port_name, message.bytes())
 
         yield send
 
