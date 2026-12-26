@@ -727,7 +727,9 @@ class LiveMonitorView(QWidget):
         self._recorder = recorder
         self._monitor.raw_sink = self._on_raw
         self._sent = queue.SimpleQueue()
-        self._unwatch_sent = midi_io.watch_sent(lambda port, data, at: self._sent.put((port, data, at)))
+        self._unwatch_sent = midi_io.watch_sent(
+            lambda port, data, at, direction="app": self._sent.put((port, data, at, direction))
+        )
         self._start_system_log(path)
         self._start_history_watch()
         self._ports_timer.start()
@@ -754,13 +756,14 @@ class LiveMonitorView(QWidget):
                 process.waitForFinished(1000)
 
     def _record_sent(self) -> None:
-        """What the app itself sent (sync sets, macros, pad lights, the deck follow), as "app" rows: the recording
-        then shows what lit the controllers, not only what they sent."""
+        """What the app itself sent (sync sets, macros, pad lights, the deck follow), as "app" rows, and what the
+        DJ software sent through a relay, as "software" rows: the recording then shows what lit the controllers,
+        not only what they sent."""
         if self._recorder is None:
             return
         while True:
             try:
-                port, data, at = self._sent.get_nowait()
+                port, data, at, direction = self._sent.get_nowait()
             except queue.Empty:
                 return
             try:
@@ -768,9 +771,9 @@ class LiveMonitorView(QWidget):
             except ValueError:
                 event = None
             if event is None:
-                self._recorder.record_raw(port, "app", "raw", data, at)
+                self._recorder.record_raw(port, direction, "raw", data, at)
             else:
-                self._recorder.record(dataclasses.replace(event, direction="app"))
+                self._recorder.record(dataclasses.replace(event, direction=direction))
 
     def _on_raw(self, port: str, direction: str, kind: str, data: list[int], timestamp: float) -> None:
         if self._recorder is not None:

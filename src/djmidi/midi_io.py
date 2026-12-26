@@ -75,7 +75,7 @@ class PolledInput:
 def open_polled_input(name: str, virtual: bool = False) -> PolledInput:
     return PolledInput(name, virtual=virtual)
 
-Direction = Literal["in", "out", "app"]  # app: what this app sent itself (live set recording)
+Direction = Literal["in", "out", "app", "software"]  # app / software: sent by this app / by the DJ software through a relay (live set recording)
 _LOGGER = logging.getLogger(__name__)
 
 
@@ -272,7 +272,7 @@ def build_midi_message(
 
 # Who hears what the app itself sends (the live set recording): port, raw bytes, monotonic time. Called on the
 # sending thread, so an observer only queues.
-SentObserver = Callable[[str, list[int], float], None]
+SentObserver = Callable[..., None]  # (port, data, at, direction="app")
 _SENT_OBSERVERS: list[SentObserver] = []
 
 
@@ -287,13 +287,14 @@ def watch_sent(observer: SentObserver) -> Callable[[], None]:
     return unwatch
 
 
-def notify_sent(port: str, data: list[int]) -> None:
+def notify_sent(port: str, data: list[int], direction: str = "app") -> None:
+    """``direction``: "app" for what the app sent, "software" for what the DJ software sent through a relay."""
     if not _SENT_OBSERVERS:
         return
     now = time.monotonic()
     for observer in _SENT_OBSERVERS:
         try:
-            observer(port, list(data), now)
+            observer(port, list(data), now, direction)
         except Exception:
             _LOGGER.debug("A sent-message observer failed", exc_info=True)
 

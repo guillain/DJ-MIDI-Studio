@@ -11633,10 +11633,6 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Der DDJ-XP2 folgt den Decks des XDJ-XZ (1↔3, 2↔4)</translation>
     </message>
     <message>
-        <source>Switch decks on the XDJ-XZ only: the DDJ-XP2&apos;s pads then play the same deck. In Serato DJ Pro → Setup → MIDI, untick the DDJ-XP2 and tick “{port}” with your XP2 preset. The XP2&apos;s lights stay on its own deck.</source>
-        <translation>Wechseln Sie die Decks nur am XDJ-XZ: Die Pads des DDJ-XP2 spielen dann dasselbe Deck. In Serato DJ Pro → Setup → MIDI den DDJ-XP2 abwählen und „{port}“ mit Ihrem XP2-Preset wählen. Die Lichter des XP2 bleiben auf seinem eigenen Deck.</translation>
-    </message>
-    <message>
         <source>Pad sounds</source>
         <translation>Pad-Sounds</translation>
     </message>
@@ -11703,6 +11699,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Controller sync</source>
         <translation>Controller-Sync</translation>
+    </message>
+    <message>
+        <source>Switch decks on the XDJ-XZ only: the DDJ-XP2&apos;s pads then play the same deck. In Serato DJ Pro → Setup → MIDI, untick the DDJ-XP2 and tick “{port}” with your XP2 preset. Serato&apos;s lights come back to the XP2 for the deck it plays, and a sync presses in Serato.</source>
+        <translation>Wechseln Sie die Decks nur am XDJ-XZ: Die Pads des DDJ-XP2 spielen dann dasselbe Deck. Entfernen Sie in Serato DJ Pro → Setup → MIDI das Häkchen beim DDJ-XP2 und setzen Sie es bei „{port}“ mit Ihrem XP2-Preset. Die Lichter von Serato kommen für das gespielte Deck zum XP2 zurück, und eine Synchronisierung drückt in Serato.</translation>
     </message>
     <message>
         <source>Show advanced settings</source>

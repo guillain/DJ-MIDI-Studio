@@ -2373,7 +2373,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             )
             return []
         ports = list_output_ports()
-        results = run_sync(self._aim_sync_sets(sync_sets, ports), ports)
+        results = self._run_sync(self._aim_sync_sets(sync_sets, ports), ports)
         message = summarize_results(results, _sync_translate)
         warning = self._lights_driven_by_software(results)
         self.statusBar().showMessage(f"{message} · {warning}" if warning else message, 20_000 if warning else 10_000)
@@ -2407,7 +2407,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         sync_sets = self.preferences.active_sync_sets()
         if not sync_sets:
             return []
-        results = run_sync(self._aim_sync_sets(sync_sets, ports), ports)
+        results = self._run_sync(self._aim_sync_sets(sync_sets, ports), ports)
         self.statusBar().showMessage(summarize_results(results, _sync_translate), 10_000)
         return results
 
@@ -2451,7 +2451,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         due = []
         if self.preferences.auto_sync_on_plug_in:
             due = self._plug_in_tracker.due(self._aim_sync_sets(self.preferences.active_sync_sets(), ports), ports)
-        results = run_sync(due, ports) if due else []
+        results = self._run_sync(due, ports) if due else []
         if appeared:  # after its sync set: a pad with a sound keeps its light
             self.light_sound_pads({sync_set.controller for sync_set in appeared})
         if not due:
@@ -2789,6 +2789,39 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         exact = [match for match in matches if match.score >= 100]
         return exact[0].controller.name if exact else ""
 
+    def _run_sync(self, sync_sets, ports):
+        """run_sync, through the DJ software for a controller the app relays (see _sync_port_opener)."""
+        if self.deck_follower is None:
+            return run_sync(sync_sets, ports)
+        return run_sync(sync_sets, ports, port_opener=self._sync_port_opener)
+
+    def _sync_port_opener(self, port: str):
+        """Where a sync set's messages go: to the controller (its lights), or, for a controller the app relays to the
+        DJ software (the DDJ-XP2 following the XDJ-XZ), to the software as presses, so the software really turns the
+        effect, the sync, the pad mode on and lights the controller itself (live test 2026-12-26)."""
+        from contextlib import contextmanager
+
+        from djmidi.deck_follow import FOLLOW_PORT_NAME
+        from djmidi.midi_io import build_midi_message, open_midi_output
+
+        follower = self.deck_follower
+        if follower is None or port == FOLLOW_PORT_NAME or not follower.follow.is_follower(port):
+            return open_midi_output(port)
+
+        @contextmanager
+        def to_software():
+            messages: list[list[int]] = []
+
+            def send(*, event_type: str, channel_1_based: int, data1: int, data2: int) -> None:
+                messages.append(build_midi_message(
+                    event_type=event_type, channel_1_based=channel_1_based, data1=data1, data2=data2
+                ).bytes())
+
+            yield send
+            follower.press_in_software(messages)
+
+        return to_software()
+
     def _aim_sync_sets(self, sync_sets: list[ControllerSyncSet], ports: list[str]) -> list[ControllerSyncSet]:
         """The sets to send, each one its names can't place among ``ports``
         aimed at the single connected output detected as its catalog
@@ -2884,7 +2917,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         if sync_set is None:
             return []
         ports = list_output_ports()
-        results = run_sync(self._aim_sync_sets([sync_set], ports), ports)
+        results = self._run_sync(self._aim_sync_sets([sync_set], ports), ports)
         self.statusBar().showMessage(summarize_results(results, _sync_translate), 10_000)
         return results
 
@@ -2894,7 +2927,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         if not sets:
             return []
         ports = list_output_ports()
-        results = run_sync(self._aim_sync_sets(sets, ports), ports)
+        results = self._run_sync(self._aim_sync_sets(sets, ports), ports)
         self.statusBar().showMessage(summarize_results(results, _sync_translate), 10_000)
         return results
 
@@ -2978,7 +3011,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             sync_sets = self.preferences.active_sync_sets()
             if sync_sets:
                 ports = list_output_ports()
-                results = run_sync(self._aim_sync_sets(sync_sets, ports), ports)
+                results = self._run_sync(self._aim_sync_sets(sync_sets, ports), ports)
                 message += f" -- {summarize_results(results, _sync_translate)}"
         self.statusBar().showMessage(message, 10_000 if results else 5_000)
         return results

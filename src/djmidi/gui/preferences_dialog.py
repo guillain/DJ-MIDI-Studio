@@ -289,8 +289,8 @@ class PreferencesDialog(QDialog):
         self._xp2_follows_xz.setChecked(preferences.xp2_follows_xz)
         self._xp2_follows_xz.setToolTip(
             self.tr("Switch decks on the XDJ-XZ only: the DDJ-XP2's pads then play the same deck. In Serato DJ Pro → "
-                    "Setup → MIDI, untick the DDJ-XP2 and tick “{port}” with your XP2 preset. The XP2's lights "
-                    "stay on its own deck.").format(port=deck_follow.FOLLOW_PORT_NAME)
+                    "Setup → MIDI, untick the DDJ-XP2 and tick “{port}” with your XP2 preset. Serato's lights "
+                    "come back to the XP2 for the deck it plays, and a sync presses in Serato.").format(port=deck_follow.FOLLOW_PORT_NAME)
         )
         sync_layout.addRow(self._xp2_follows_xz)
 

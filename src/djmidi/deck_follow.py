@@ -4,7 +4,7 @@ Neither controller can be switched from outside (tests of 2026-11-28 and 2026-12
 messages sent back changed nothing). So the follower stays on its own layer and the app rewrites the channel of
 what it sends to the leader's deck on that side, then passes it on through a virtual port the DJ software
 listens to instead of the follower. Prototype played hot cues on decks 3 and 4 in Serato DJ Pro (2026-11-30).
-Lights are not followed: the software keeps lighting the follower's own layer.
+Lights come back through the same port, moved to the follower's own layer (`controller_relay`).
 
 The DDJ-XP2's deck channels, from the maintainer's real 4-deck Serato file (`data/xdj_xz-ddj_xp2-4decks.xml`)
 and the prototype: deck n buttons on channel n, its pads on 8/10/12/14 (deck 1-4) and the SHIFT pads one higher.
