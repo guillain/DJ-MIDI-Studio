@@ -4,9 +4,11 @@ leader's decks, out of a virtual port (macOS/Linux) the DJ software listens to i
 from __future__ import annotations
 
 import logging
+import threading
+import time
 from collections.abc import Callable
 
-from PySide6.QtCore import QObject, Qt, QTimer, Signal
+from PySide6.QtCore import QObject, Signal
 
 from djmidi.deck_follow import FOLLOW_PORT_NAME, DeckFollow
 
@@ -24,7 +26,10 @@ class DeckFollower(QObject):
         open_output: Callable[[str], object] | None = None,
         input_names: Callable[[], list[str]] | None = None,
         parent: QObject | None = None,
+        threaded: bool = True,
     ) -> None:
+        """`threaded`: read on a thread of its own, so a busy window (a slow MIDI port list, a big file)
+        never holds a pad press back; tests call `poll()` themselves."""
         super().__init__(parent)
         from djmidi.midi_io import list_input_ports, open_polled_input
 
@@ -35,10 +40,10 @@ class DeckFollower(QObject):
         self._inputs: list[tuple[str, object]] = []
         self._output = None
         self.forwarded = 0
-        self._timer = QTimer(self)
-        self._timer.setInterval(POLL_MS)
-        self._timer.setTimerType(Qt.TimerType.PreciseTimer)
-        self._timer.timeout.connect(self.poll)
+        self._threaded = threaded
+        self._lock = threading.RLock()
+        self._thread: threading.Thread | None = None
+        self._stopping = threading.Event()
 
     @property
     def running(self) -> bool:
@@ -50,22 +55,39 @@ class DeckFollower(QObject):
             self._output = self._open_output(FOLLOW_PORT_NAME)
             _LOGGER.info("Deck follow: %s follows %s through %r", self.follow.follower, self.follow.leader, FOLLOW_PORT_NAME)
         self.open_plugged()
-        self._timer.start()
+        if self._threaded and self._thread is None:
+            self._stopping.clear()
+            self._thread = threading.Thread(target=self._run, name="deck-follow", daemon=True)
+            self._thread.start()
+
+    def _run(self) -> None:
+        while not self._stopping.is_set():
+            try:
+                self.poll()
+            except Exception:  # one bad message never stops the follow
+                _LOGGER.exception("Deck follow: a message could not be passed on")
+            time.sleep(POLL_MS / 1000)
 
     def open_plugged(self) -> None:
         """Opens the leader's and follower's inputs not opened yet (a controller plugged in later)."""
-        opened = {name for name, _port in self._inputs}
+        with self._lock:
+            opened = {name for name, _port in self._inputs}
         for name in self._input_names():
             if name in opened or name == FOLLOW_PORT_NAME:
                 continue
             if self.follow.is_leader(name) or self.follow.is_follower(name):
                 try:
-                    self._inputs.append((name, self._open_input(name)))
+                    port = self._open_input(name)
+                    with self._lock:
+                        self._inputs.append((name, port))
                 except Exception:  # noqa: BLE001 - retried on the next plug-in
                     _LOGGER.warning("Deck follow: input %r not opened", name)
 
     def stop(self) -> None:
-        self._timer.stop()
+        self._stopping.set()
+        if self._thread is not None:
+            self._thread.join(1)
+            self._thread = None
         for _name, port in self._inputs:
             try:
                 port.close()
@@ -82,12 +104,15 @@ class DeckFollower(QObject):
     def poll(self) -> None:
         import mido
 
-        for name, port in list(self._inputs):
+        with self._lock:
+            inputs = list(self._inputs)
+        for name, port in inputs:
             try:
                 messages = list(port.iter_pending())
             except Exception:  # noqa: BLE001 - unplugged: dropped, opened again when it comes back
                 _LOGGER.warning("Deck follow: input %r lost", name)
-                self._inputs.remove((name, port))
+                with self._lock:
+                    self._inputs.remove((name, port))
                 continue
             for message in messages:
                 if message.type == "clock":

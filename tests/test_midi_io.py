@@ -78,3 +78,24 @@ def test_port_lists_name_each_port_once(monkeypatch):
     monkeypatch.setattr(mido, "get_output_names", lambda: ["DDJ-XP2", "DDJ-XP2"])
     assert midi_io.list_input_ports() == ["DDJ-XP2", "XDJ-XZ (1)"]
     assert midi_io.list_output_ports() == ["DDJ-XP2"]
+
+
+def test_a_port_list_that_hangs_answers_the_last_list_without_freezing_the_window(monkeypatch):
+    import threading
+    import time
+
+    from djmidi import midi_io
+
+    lister = midi_io._PortLister("input", lambda: ["XDJ-XZ (1)", "DDJ-XP2"])
+    assert lister.ports() == ["XDJ-XZ (1)", "DDJ-XP2"]
+    release = threading.Event()
+    lister._read = lambda: (release.wait(5), ["DDJ-XP2"])[1]  # CoreMIDI stuck on a flapping port
+    started = time.monotonic()
+    assert lister.ports() == ["XDJ-XZ (1)", "DDJ-XP2"]  # the last list, at once
+    assert lister.ports() == ["XDJ-XZ (1)", "DDJ-XP2"]  # still one listing running, not a second one
+    assert time.monotonic() - started < 3 * midi_io.PORT_LIST_WAIT_S
+    release.set()
+    deadline = time.monotonic() + 2
+    while lister.ports() != ["DDJ-XP2"] and time.monotonic() < deadline:
+        time.sleep(0.01)
+    assert lister.ports() == ["DDJ-XP2"]
