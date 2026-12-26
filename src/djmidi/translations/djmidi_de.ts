@@ -15765,6 +15765,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
 <context>
     <name>StartupCheck</name>
     <message>
+        <source>A MIDI interface ({count} ports: {ports}), left aside: nothing to check on it. A controller plugged into one of its MIDI sockets can be taught its controls.</source>
+        <translation>Ein MIDI-Interface ({count} Ports: {ports}), beiseitegelegt: daran ist nichts zu prüfen. Einem an eine seiner MIDI-Buchsen angeschlossenen Controller können Sie seine Bedienelemente beibringen.</translation>
+    </message>
+    <message>
         <source>The app doesn&apos;t know this device yet: teach it the controls in a few presses.</source>
         <translation>Die App kennt dieses Gerät noch nicht: Bringen Sie ihr die Bedienelemente mit ein paar Tastendrücken bei.</translation>
     </message>

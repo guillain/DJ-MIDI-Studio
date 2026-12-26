@@ -49,6 +49,7 @@ knows, not yours.
 | Line | Button |
 |---|---|
 | A device the app doesn't know | **Teach it**: Controller Setup, to learn its controls by pressing them |
+| A MIDI interface (numbered ports such as *MIDI4x4 Midi In 1* … *4*) | One ✓ line that names its ports, left aside: no card per port. **Teach it** stays there for a controller plugged into its MIDI sockets |
 | A controller never checked on your unit | **Check it**: the guided check of every button (for a controller nobody on the project owns, it asks you to send the report at the end) |
 | Its lights were never probed | **Probe its lights**: Check a Controller on its Lights tab, which lights each LED and tries the usual values for you ([guide](profile-check.md)) |
 | No light scene for it | **Create a scene**: the Atelier's scene designer |
