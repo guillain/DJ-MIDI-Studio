@@ -384,3 +384,20 @@ def test_a_controller_nobody_on_the_project_has_asks_its_dj_to_send_the_check():
     assert ours.text_key == theirs.text_key == "never_checked"  # the same journey step
     assert "send the report" not in ours.text()
     assert "send the report to the project" in theirs.text()
+
+
+def test_a_midi_interface_is_one_line_left_aside_not_four_unknown_controllers():
+    ports = [f"MIDI4x4 Midi In {n}" for n in range(1, 5)] + ["DDJ-XP2", "Port 1"]
+    report = sc.check_startup(ports, [])
+    box = [item for item in report.items if item.device == "MIDI4x4"]
+    assert [(item.id, item.status, item.text_key) for item in box] == [
+        ("interface:MIDI4x4", sc.OK, "midi_interface")
+    ]
+    assert "MIDI4x4 Midi In 4" in box[0].text()  # said, not hidden
+    assert not any(item.id.startswith("unknown:MIDI4x4") for item in report.items)
+    assert "unknown:Port 1" in {item.id for item in report.items}  # one numbered port alone stays unknown
+    assert box[0] not in report.needing_attention()  # the window doesn't open for it
+    assert "MIDI4x4" not in [journey.device for journey in sc.journeys(report)]
+    assert sc.midi_interfaces(["DJControl Inpulse 200 MK2", "loopMIDI Port 1", "loopMIDI Port 2"]) == {
+        "loopMIDI": ["loopMIDI Port 1", "loopMIDI Port 2"]
+    }

@@ -40,8 +40,15 @@ MOVE_TRIGGER = "move_trigger"  # params: macro, channel, note, port, pad
 # The app's own virtual ports and loopback buses are not devices to check.
 _OWN_OR_LOOPBACK = re.compile(r"^(DJMidiStudio|DJ MIDI Studio|IAC\b)", re.IGNORECASE)
 _IAC = re.compile(r"^IAC\b", re.IGNORECASE)
+# "MIDI4x4 Midi In 3": one numbered socket of a MIDI interface (the name before is the box).
+_NUMBERED_PORT = re.compile(r"^(?P<box>.+?)(?:\s+midi)?(?:\s+(?:in|input|port))?\s+(?P<n>\d+)$", re.IGNORECASE)
 
 _TEXTS = {
+    "midi_interface": QT_TRANSLATE_NOOP(
+        "StartupCheck",
+        "A MIDI interface ({count} ports: {ports}), left aside: nothing to check on it. A controller "
+        "plugged into one of its MIDI sockets can be taught its controls.",
+    ),
     "unknown": QT_TRANSLATE_NOOP(
         "StartupCheck",
         "The app doesn't know this device yet: teach it the controls in a few presses.",
@@ -160,10 +167,25 @@ class Journey:
         return self.done == self.total
 
 
+def midi_interfaces(unknown_ports: Sequence[str]) -> dict[str, list[str]]:
+    """Unknown ports that are numbered sockets of one box ("MIDI4x4 Midi In 1" … "4"): a MIDI
+    interface, not a controller. Two numbered ports or more under one name make a box."""
+    boxes: dict[str, list[str]] = {}
+    for port in unknown_ports:
+        match = _NUMBERED_PORT.match(port.strip())
+        if match and match["box"].strip():
+            boxes.setdefault(match["box"].strip(), []).append(port)
+    return {box: ports for box, ports in boxes.items() if len(ports) >= 2}
+
+
 def journeys(report: StartupReport) -> list[Journey]:
-    """Each plugged-in device's progress: known, checked, lights found, light scene designed."""
+    """Each plugged-in device's progress: known, checked, lights found, light scene designed.
+    A MIDI interface has no journey: it is no controller."""
     found = []
+    boxes = {item.device for item in report.items if item.text_key == "midi_interface"}
     for device in report.devices:
+        if device in boxes:
+            continue
         items = [item for item in report.items if item.device == device and item.status != OK]
         left = [item for item in items if item.text_key in ("unknown", *JOURNEY_STEPS[1:])]
         if any(item.text_key == "unknown" for item in left):
@@ -238,6 +260,21 @@ def check_startup(
             continue
         controller = controller_of_port(port)
         seen.setdefault(controller or f"\x00{port}", []).append(port)
+    interfaces = midi_interfaces([key[1:] for key in seen if key.startswith("\x00")])
+    for box, ports in interfaces.items():
+        for port in ports:
+            del seen[f"\x00{port}"]
+        report.devices.append(box)
+        report.items.append(
+            StartupItem(
+                f"interface:{box}",
+                box,
+                OK,
+                "midi_interface",
+                LEARN,
+                params=(("count", str(len(ports))), ("ports", ", ".join(ports))),
+            )
+        )
     for key in seen:
         if key.startswith("\x00"):
             port = key[1:]

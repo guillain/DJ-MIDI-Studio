@@ -15765,6 +15765,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
 <context>
     <name>StartupCheck</name>
     <message>
+        <source>A MIDI interface ({count} ports: {ports}), left aside: nothing to check on it. A controller plugged into one of its MIDI sockets can be taught its controls.</source>
+        <translation>Une interface MIDI ({count} ports : {ports}), mise de côté : rien à vérifier dessus. Vous pouvez apprendre ses commandes à un contrôleur branché sur une de ses prises MIDI.</translation>
+    </message>
+    <message>
         <source>The app doesn&apos;t know this device yet: teach it the controls in a few presses.</source>
         <translation>L&apos;app ne connaît pas encore cet appareil : apprenez-lui ses contrôles en quelques appuis.</translation>
     </message>
