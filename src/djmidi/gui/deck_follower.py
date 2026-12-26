@@ -11,6 +11,7 @@ from collections.abc import Callable
 from PySide6.QtCore import QObject, Signal
 
 from djmidi.deck_follow import FOLLOW_PORT_NAME, DeckFollow
+from djmidi.midi_io import notify_sent
 
 _LOGGER = logging.getLogger(__name__)
 POLL_MS = 2  # a pad press waits at most this long here
@@ -123,5 +124,7 @@ class DeckFollower(QObject):
                     ):
                         self.decksChanged.emit(dict(self.follow.decks))
                 elif self._output is not None:
-                    self._output.send(mido.Message.from_bytes(self.follow.rewrite(message.bytes())))
+                    sent = mido.Message.from_bytes(self.follow.rewrite(message.bytes()))
+                    self._output.send(sent)
+                    notify_sent(FOLLOW_PORT_NAME, sent.bytes())
                     self.forwarded += 1

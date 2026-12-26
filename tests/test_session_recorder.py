@@ -208,3 +208,20 @@ def test_the_software_output_preference_is_on_by_default_and_saved():
     assert preferences.record_software_output is True
     preferences.record_software_output = False
     assert PluginPreferences.from_json(preferences.to_json()).record_software_output is False
+
+
+def test_the_recording_keeps_what_the_app_sent_itself_sync_sets_macros_and_the_follow(monkeypatch):
+    from djmidi import midi_io
+
+    view = _monitor(monkeypatch, [])
+    path = view.start_recording()
+    midi_io.notify_sent("DDJ-XP2", [0x95, 112, 127])  # a sync set lights EFFECT 1
+    midi_io.notify_sent("DJ MIDI Studio Follow", [0xF0, 0x00, 0xF7])  # anything else stays raw bytes
+    view._poll()
+    view.stop_recording()
+    midi_io.notify_sent("DDJ-XP2", [0x95, 112, 0])  # after the stop: not recorded
+    rows = [row for row in read_recording(path) if row["dir"] == "app"]
+    assert [(row["port"], row.get("type"), row.get("ch"), row.get("d1"), row.get("d2")) for row in rows] == [
+        ("DDJ-XP2", "Note On", 6, 112, 127),
+        ("DJ MIDI Studio Follow", "raw", None, None, None),
+    ]
