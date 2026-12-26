@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import logging
 import os
+import threading
 import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
@@ -134,34 +135,69 @@ def mido_message_to_event(
     )
 
 
+# A port list that takes longer than this (a MIDI interface whose port keeps vanishing and coming back made
+# CoreMIDI take 10 s, 2026-12-26) answers with the last list: the window never waits on CoreMIDI.
+PORT_LIST_WAIT_S = 0.5
+
+
+class _PortLister:
+    """Lists one kind of port on its own thread, one listing at a time; a caller waits PORT_LIST_WAIT_S at most."""
+
+    def __init__(self, kind: str, read: Callable[[], list[str]]) -> None:
+        self.kind = kind
+        self._read = read
+        self._lock = threading.Lock()
+        self._running: threading.Thread | None = None
+        self._result: list[str] | None = None
+        self._error: Exception | None = None
+        self.last: list[str] = []
+
+    def _run(self) -> None:
+        try:
+            # CoreMIDI can list every port twice for a while (seen 2026-11-30
+            # after re-plugging a USB hub): one entry per name.
+            result, error = list(dict.fromkeys(self._read())), None
+        except Exception as exc:  # noqa: BLE001 - MIDI availability is optional
+            result, error = None, exc
+        with self._lock:
+            self._result, self._error, self._running = result, error, None
+
+    def ports(self) -> list[str]:
+        with self._lock:
+            thread = self._running
+            if thread is None:
+                self._result = self._error = None
+                thread = self._running = threading.Thread(target=self._run, name=f"midi-{self.kind}-ports", daemon=True)
+                thread.start()
+        thread.join(PORT_LIST_WAIT_S)
+        with self._lock:
+            if thread.is_alive():
+                _LOGGER.warning("MIDI %s port list is slow: the last one is used meanwhile", self.kind)
+                return list(self.last)
+            if self._error is not None:
+                _LOGGER.warning("Unable to enumerate MIDI %s ports: %s", self.kind, self._error)
+                return []
+            self.last = list(self._result or [])
+        _LOGGER.debug("Found %d MIDI %s port(s): %s", len(self.last), self.kind, self.last)
+        return list(self.last)
+
+
+_INPUT_PORTS = _PortLister("input", lambda: mido.get_input_names())
+_OUTPUT_PORTS = _PortLister("output", lambda: mido.get_output_names())
+
+
 def list_input_ports() -> list[str]:
     if _midi_disabled():
         _LOGGER.debug("MIDI probing disabled (DJMIDI_DISABLE_MIDI=1); returning no input ports")
         return []
-    try:
-        # CoreMIDI can list every port twice for a while (seen 2026-11-30
-        # after re-plugging a USB hub): one entry per name.
-        ports = list(dict.fromkeys(mido.get_input_names()))
-    except Exception as exc:  # noqa: BLE001 - MIDI availability is optional at startup
-        _LOGGER.warning("Unable to enumerate MIDI input ports: %s", exc)
-        return []
-    _LOGGER.debug("Found %d MIDI input port(s): %s", len(ports), ports)
-    return ports
+    return _INPUT_PORTS.ports()
 
 
 def list_output_ports() -> list[str]:
     if _midi_disabled():
         _LOGGER.debug("MIDI probing disabled (DJMIDI_DISABLE_MIDI=1); returning no output ports")
         return []
-    try:
-        # CoreMIDI can list every port twice for a while (seen 2026-11-30
-        # after re-plugging a USB hub): one entry per name.
-        ports = list(dict.fromkeys(mido.get_output_names()))
-    except Exception as exc:  # noqa: BLE001 - MIDI availability is optional at startup
-        _LOGGER.warning("Unable to enumerate MIDI output ports: %s", exc)
-        return []
-    _LOGGER.debug("Found %d MIDI output port(s): %s", len(ports), ports)
-    return ports
+    return _OUTPUT_PORTS.ports()
 
 
 def list_port_info() -> list[MidiPortInfo]:

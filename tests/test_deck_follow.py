@@ -71,6 +71,7 @@ def test_the_follower_service_reads_both_and_sends_through_its_virtual_port():
         open_input=lambda name: opened.setdefault(name, {"XDJ-XZ (1)": xz, "DDJ-XP2": xp2}[name]),
         open_output=lambda name: opened.setdefault(name, out),
         input_names=lambda: ["XDJ-XZ (1)", "DDJ-XP2", FOLLOW_PORT_NAME, "CMD LC-1"],
+        threaded=False,
     )
     decks = []
     follower.decksChanged.connect(decks.append)
@@ -119,3 +120,23 @@ def test_the_deck_alert_offers_to_let_the_xp2_follow_and_one_yes_turns_it_on(mon
     view.follow_button.click()
     assert window.preferences.xp2_follows_xz and applied
     assert not view.deck_alert and view.follow_button.isHidden()
+
+
+def test_the_follower_reads_on_its_own_thread_so_a_busy_window_never_holds_a_pad_back():
+    import time
+
+    from djmidi.gui.deck_follower import DeckFollower
+
+    xp2 = _Input([mido.Message("note_on", channel=7, note=0, velocity=127)])
+    out = _Output()
+    follower = DeckFollower(
+        open_input=lambda name: xp2,
+        open_output=lambda name: out,
+        input_names=lambda: ["DDJ-XP2"],
+    )
+    follower.start()
+    deadline = time.monotonic() + 2
+    while not out.sent and time.monotonic() < deadline:  # the window's loop never runs here
+        time.sleep(0.005)
+    follower.stop()
+    assert out.sent == [[0x97, 0, 127]]  # deck 1 pad, the XZ still on decks 1/2
