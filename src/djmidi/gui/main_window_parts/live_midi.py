@@ -64,6 +64,8 @@ class LiveMidiMixin:
         """Light the real pads that carry a sound (and put out the ones whose sound was removed), so
         a controller used without DJ software still shows which pads play. ``controllers`` limits it
         to those just plugged in. Returns how many pads were lit."""
+        if self.automations_paused:
+            return 0  # clean test mode
         from djmidi.gui.colour_names import light_colour
 
         lights = [
@@ -133,6 +135,8 @@ class LiveMidiMixin:
 
         if event.direction != "in" or not event.channel or event.event_type not in ("Note On", "Note Off", "Control Change"):
             return
+        if self.automations_paused:
+            return  # clean test mode
         if not self._pad_sound_map_now():
             return
         try:
