@@ -294,3 +294,29 @@ def test_a_bench_opens_the_lights_of_its_controller(monkeypatch):
     dialog = window._profile_check_dialog
     assert dialog.controller == "Korg nanoPAD2" and dialog.tabs.currentIndex() == 1
     dialog.close()
+
+
+def test_a_check_with_expected_messages_says_what_is_missing_and_passes_by_itself(tmp_path):
+    from djmidi.gui.hardware_session_dialog import HardwareSessionDialog
+    from djmidi.hardware_session import CHECKS, PASS, verdict
+    from djmidi.midi_io import MidiEvent
+
+    check = next(item for item in CHECKS if item.id == "xp2-follow-deck-switch")
+    assert check.clean and len(check.expect) == 2
+    paused = []
+    dialog = HardwareSessionDialog(
+        tmp_path / "session.json", paused=lambda: bool(paused), on_pause=lambda value: paused.append(value)
+    )
+    dialog.select_check(check.id)
+    assert dialog.clean_button.isVisibleTo(dialog)  # nothing paused yet: the offer shows
+    dialog.clean_button.click()
+    assert paused == [True] and not dialog.clean_button.isVisibleTo(dialog)
+    dialog._ensure_listening = None
+    assert dialog.toggle_capture()
+    dialog.feed_event(MidiEvent("in", "3", "Control Change", "102", "127", 0.0, "XDJ-XZ (1)"))
+    assert "DDJ-XP2 left side on deck 3" in dialog.verdict.text()
+    assert dialog.session.result(check.id).status != PASS
+    dialog.feed_event(MidiEvent("in", "8", "Note On", "64", "127", 0.0, "DDJ-XP2"))  # a pad: not the switch
+    dialog.feed_event(MidiEvent("in", "3", "Note On", "60", "127", 0.0, "DDJ-XP2"))
+    assert dialog.session.result(check.id).status == PASS
+    assert verdict(check, dialog.session.result(check.id)) == "✓ Everything expected was seen."
