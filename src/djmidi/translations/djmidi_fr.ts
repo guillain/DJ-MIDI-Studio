@@ -15817,6 +15817,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>{trigger} lance la macro {macro}, mais votre mapping Serato {file} l&apos;utilise aussi, et aucun pad de ce mode n&apos;est libre : choisissez un autre déclencheur.</translation>
     </message>
     <message>
+        <source>Serato sends no lights to your MIDI mapping ({preset}): the pads you play through it stay dark. In Serato, open Setup, MIDI, select the device and tick Enable Output Lighting.</source>
+        <translation>Serato n’envoie aucune lumière à votre mapping MIDI ({preset}) : les pads joués à travers lui restent éteints. Dans Serato, ouvrez Setup, MIDI, sélectionnez l’appareil et cochez Enable Output Lighting.</translation>
+    </message>
+    <message>
         <source>No controller is plugged in. Plug one in, then check again.</source>
         <translation>Aucun contrôleur n&apos;est branché. Branchez-en un, puis vérifiez à nouveau.</translation>
     </message>

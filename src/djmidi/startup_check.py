@@ -13,6 +13,7 @@ Each item has a stable ``id`` so the DJ can hide it for good.
 from __future__ import annotations
 
 import logging
+import plistlib
 import re
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
@@ -98,6 +99,11 @@ _TEXTS = {
         "StartupCheck",
         "{trigger} fires the macro {macro}, but your Serato mapping {file} uses it too, "
         "and no pad of that mode is free: pick another trigger.",
+    ),
+    "serato_lighting": QT_TRANSLATE_NOOP(
+        "StartupCheck",
+        "Serato sends no lights to your MIDI mapping ({preset}): the pads you play through it stay dark. "
+        "In Serato, open Setup, MIDI, select the device and tick Enable Output Lighting.",
     ),
     "nothing_plugged": QT_TRANSLATE_NOOP(
         "StartupCheck", "No controller is plugged in. Plug one in, then check again."
@@ -244,13 +250,15 @@ def check_startup(
     without_software: bool = False,
     has_pads: Callable[[str], bool] = lambda _controller: True,
     has_sounds: Callable[[str], bool] = lambda _controller: False,
+    serato_lighting: tuple[bool, str] | None = None,
 ) -> StartupReport:
     """`without_software`: no DJ program is running, so a controller's pads can play the DJ's own
     sounds (`has_pads`: the controller has pads; `has_sounds`: some already carry one).
     `macros` are `midi_macros.MidiMacro`s (`name`, `output_port` and
     `triggers` are read); `sync_controllers` the controllers with a stored
     sync set; `serato_files` the DJ's Serato MIDI mapping files (only those
-    whose name names a trigger's controller are read)."""
+    whose name names a trigger's controller are read); `serato_lighting` what
+    `serato_output_lighting` read (None: no Serato, or no MIDI mapping loaded)."""
     macros = list(macros)
     report = StartupReport()
     with_scene = set(sync_controllers)
@@ -373,9 +381,35 @@ def check_startup(
             )
     if serato_files:
         report.items.extend(_trigger_conflicts(macros, serato_files))
+    if serato_lighting is not None and not serato_lighting[0]:
+        report.items.append(
+            StartupItem(
+                "serato-lighting", "Serato DJ Pro", TODO, "serato_lighting", params=(("preset", serato_lighting[1]),)
+            )
+        )
     order = {BLOCKING: 0, TODO: 1, OK: 2}
     report.items.sort(key=lambda item: order[item.status])
     return report
+
+
+SERATO_PREFERENCES = Path.home() / "Library" / "Preferences" / "com.serato.seratodj.plist"
+
+
+def serato_output_lighting(path: Path = SERATO_PREFERENCES) -> tuple[bool, str] | None:
+    """Whether Serato DJ Pro sends its lights to the MIDI mapping it has loaded (Setup, MIDI, Enable Output
+    Lighting: `midi_output_lighting_enabled` in its preferences, seen switch from 0 to 1 when ticked on
+    2026-12-27), with that mapping's name. None when there is no Serato, no mapping loaded or the file can't
+    be read. Read-only."""
+    try:
+        with path.open("rb") as file:
+            preferences = plistlib.load(file)
+    except (OSError, plistlib.InvalidFileException, ValueError):
+        return None
+    preset = str(preferences.get("midi_preset_loaded_id") or "")
+    lighting = preferences.get("midi_output_lighting_enabled")
+    if not preset or lighting is None:
+        return None
+    return bool(int(lighting)), preset
 
 
 def serato_bound_notes(files: Iterable[Path]) -> dict[tuple[int, int], str]:
