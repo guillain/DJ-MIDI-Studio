@@ -13,6 +13,7 @@
 - [Play a scene to the DJ software](#play-a-scene-to-the-dj-software)
 - [Several controllers in one scene](#several-controllers-in-one-scene)
 - [What is kept](#what-is-kept)
+- [What a control does](#what-a-control-does)
 - [LED addresses](#led-addresses)
 - [Remap a control](#remap-a-control)
 - [Build a macro on the photo](#build-a-macro-on-the-photo)
@@ -122,6 +123,20 @@ switch, another device's message). The Atelier keeps them, in place, and
 lists them as *kept as is*. When a set lights the same LED twice, the scene
 keeps the state the controller ends up in (the last value), at the first
 message's place.
+
+## What a control does
+
+Click a control (or press it on your controller): the **Feature** card says what it
+does, from three sources:
+
+| Row | Where it comes from |
+|---|---|
+| **The controller does** | What the unit does with it whatever the software: its SHIFT button holds the SHIFT layer, its deck switch (when the catalog knows it) |
+| **Your DJ software does** | The functions your Serato DJ Pro mapping binds to its message: the preset Serato has loaded, else a file named after the controller. Read only. A function in a SHIFT layer says so (`with modifier_1 = on`). The tooltip names the file |
+| **This app does** | The macros its press fires |
+
+A control nothing uses says **Free**: give it a macro, a pad sound or a function in
+your DJ software.
 
 ## LED addresses
 
