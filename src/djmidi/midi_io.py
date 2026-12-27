@@ -189,6 +189,31 @@ class _PortLister:
         return list(self.last)
 
 
+# macOS tells an app about MIDI ports plugged in or gone only through the run loop of the thread its first MIDI
+# client was made on. Since the port lists moved to short-lived threads (2026-12-26), that first client could be made
+# on one of them: the app then never saw a machine switched on after launch (2026-12-27, the XDJ-XZ, DDJ-XP2,
+# CMD LC-1 and MIDI4x4 plugged in after the window opened never reached the recording). The GUI makes one on its main
+# thread first (`watch_port_changes`), kept for the app's life.
+_PORT_WATCH: list[object] = []
+
+
+def watch_port_changes() -> bool:
+    """Makes the app's first MIDI client on the calling thread (the GUI's, whose run loop always turns) so the port
+    lists see machines plugged in later. True when it was made here (once per process)."""
+    if _PORT_WATCH or _midi_disabled():
+        return False
+    try:
+        import rtmidi
+
+        client = rtmidi.MidiIn()
+        client.get_port_count()  # the client is made on the first call
+    except Exception:  # no MIDI system: the lists stay as they are
+        _LOGGER.warning("MIDI port watch not started", exc_info=True)
+        return False
+    _PORT_WATCH.append(client)
+    return True
+
+
 _INPUT_PORTS = _PortLister("input", lambda: mido.get_input_names())
 _OUTPUT_PORTS = _PortLister("output", lambda: mido.get_output_names())
 

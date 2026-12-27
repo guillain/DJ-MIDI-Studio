@@ -154,6 +154,10 @@ def run(argv: list[str] | None = None) -> int:
 
     qt_messages.install()
     app = QApplication(sys.argv if argv is None else [sys.argv[0], *argv])
+    # Before any port is listed on a worker thread: machines plugged in later are seen (midi_io.watch_port_changes).
+    from djmidi.midi_io import watch_port_changes
+
+    watch_port_changes()
     app.setOrganizationName("DJ MIDI Studio")
     app.setApplicationName("DJ MIDI Studio")
     apply_theme(app, preferences.theme)
