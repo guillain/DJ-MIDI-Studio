@@ -2403,6 +2403,14 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>→ passez {lagging} sur le deck {deck}</translation>
     </message>
     <message>
+        <source>⚠ {follower} plays deck {played} · its lights show deck {lit}</source>
+        <translation>⚠ {follower} joue le deck {played} · ses lumières montrent le deck {lit}</translation>
+    </message>
+    <message>
+        <source>⚠ {side} side: {follower}&apos;s pads play deck {played}, but its lights (hot cue colours, pad modes) show deck {lit}: switch {follower} to deck {played} too.</source>
+        <translation>⚠ Côté {side} : les pads de {follower} jouent le deck {played}, mais ses lumières (couleurs des hot cues, modes des pads) montrent le deck {lit} : passez aussi {follower} sur le deck {played}.</translation>
+    </message>
+    <message>
         <source>⚠ {side} side: {first} is on deck {a}, {second} on deck {b}: switch one so both play the same deck.</source>
         <translation>⚠ Côté {side} : {first} est sur le deck {a}, {second} sur le deck {b} : changez l&apos;un des deux pour qu&apos;ils jouent le même deck.</translation>
     </message>

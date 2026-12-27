@@ -9,6 +9,11 @@ Studio Follow" for the DDJ-XP2, the port the deck follow already used). Both way
   to the controller's own layer; lights of a deck the controller doesn't show are kept, and shown again when it
   switches to that deck. Every light the software sent is known, so a sync can press only what is off.
 
+Only lights the controller has go on: an address (kind, channel, number) its catalog profile knows as one of its
+controls. Anything else the software sends to the port (echoes of the app's own triggers on channel 16, another
+preset's outputs, noise) is dropped, never stored and never replayed: a new kind of echo can't light the
+controller wrong (2026-12-27: Serato's channel 3 CC 99 and channel 16 SYNC echoes reached the DDJ-XP2).
+
 macOS never lets an app hear what another app sends to a device: this is the only way to record the software's
 side, and it is why a sync used to light a button without the software doing anything (it lit the controller,
 the software never heard the press).
@@ -16,7 +21,9 @@ the software never heard the press).
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
+from functools import cache
 
 from djmidi.deck_follow import DECK_CHANNELS, FOLLOW_PORT_NAME, DeckFollow
 from djmidi.deck_layers import side_of
@@ -47,11 +54,25 @@ def _key(data: list[int]) -> Key | None:
     return kind, (data[0] & 0x0F) + 1, data[1]
 
 
+@cache
+def catalog_knows(controller: str, key: Key) -> bool:
+    """Whether ``controller``'s catalog profile has a control at this address (its light answers there)."""
+    from djmidi import catalog
+
+    kind, channel, number = key
+    event_type = "Note On" if kind == 0x90 else "Control Change" if kind == 0xB0 else ""
+    if not event_type:
+        return False
+    return any(hit.controller == controller for hit in catalog.lookup(str(channel), event_type, str(number)))
+
+
 @dataclass
 class ControllerRelay:
     controller: str
     follow: DeckFollow | None = None  # set when this controller plays its leader's decks
     lights: dict[Key, int] = field(default_factory=dict)  # the software's last value per address
+    knows: Callable[[str, Key], bool] = catalog_knows  # tests pass their own
+    dropped: dict[Key, int] = field(default_factory=dict)  # addresses the controller hasn't: how often
 
     # -- the controller's side -----------------------------------------------------------------------------------
 
@@ -82,14 +103,24 @@ class ControllerRelay:
         a deck the controller doesn't show now."""
         key = _key(data)
         if key is None:
-            return list(data)  # SysEx and the like: on as they are
-        if key[1] == SOFTWARE_ONLY_CHANNEL:
-            return None  # the app's own triggers in Serato (SYNC of the XDJ-XZ): no light of this controller
+            return None  # SysEx, clock: a preset's outputs are notes and controls only
+        if key[1] == SOFTWARE_ONLY_CHANNEL or not self.knows(self.controller, self._own_key(key)):
+            self.dropped[key] = self.dropped.get(key, 0) + 1  # an echo, another preset's output, noise
+            return None
         self.lights[key] = data[2] if (data[0] & 0xF0) != 0x80 else 0
         own = self._own_channel(key[1])
         if own is None:
             return None
         return [(data[0] & 0xF0) | (own - 1), *data[1:]]
+
+    def _own_key(self, key: Key) -> Key:
+        """The address on the controller's own layer (a deck 3 light answers on the deck 1 pad's channel)."""
+        decks = DECK_CHANNELS.get(self.controller, {})
+        for deck, channels in decks.items():
+            if key[1] in channels:
+                own = 1 if side_of(deck) == side_of(1) else 2
+                return key[0], decks[own][channels.index(key[1])], key[2]
+        return key
 
     def shown_again(self) -> list[list[int]]:
         """After a deck switch: the lights the software last sent for every deck now shown, on the controller's own
