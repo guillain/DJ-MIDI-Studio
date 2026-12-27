@@ -40,7 +40,12 @@ from PySide6.QtWidgets import (
 from djmidi import catalog
 from djmidi.atelier.actions import LED_OFF, LED_ON, LED_VALUE, FeatureAction
 from djmidi.atelier.describe import controller_for_port, describe_action
-from djmidi.atelier.features import Feature, feature_by_id, feature_for_message
+from djmidi.atelier.features import (
+    Feature,
+    feature_by_id,
+    feature_for_message,
+    features_for,
+)
 from djmidi.atelier.led_data import LedRecord, ring_label, rings, save_led_record
 from djmidi.atelier.remap import describe_remap, remap_rule, with_remap, without_remap
 from djmidi.atelier.scene import Scene, scene_coverage
@@ -240,6 +245,11 @@ class AtelierView(QWidget):
         software_row.addWidget(self.software_send_button)
         self.status_label = QLabel()
         self.status_label.setWordWrap(True)
+        # The real controller, live (#805): its decks and SHIFT, from the controller twin.
+        self.live_label = QLabel()
+        self.live_label.setObjectName("studioLive")
+        self.live_label.setWordWrap(True)
+        self.live_label.hide()
 
         side = QWidget()
         side_layout = QVBoxLayout(side)
@@ -309,6 +319,7 @@ class AtelierView(QWidget):
         scene_actions_layout.addLayout(buttons)
         scene_actions_layout.addLayout(software_row)
         layout.addWidget(self.scene_actions)
+        layout.addWidget(self.live_label)
         layout.addWidget(self.status_label)
         self.refresh_software_ports()
         self.refresh_controllers()
@@ -699,6 +710,42 @@ class AtelierView(QWidget):
                         self._picker.mark_picked(key)  # framed on the photo, as a click would
                     break
         return used
+
+    def follow_twin(self, twin, others=()) -> bool:
+        """The live state of a controller (`controller_twin.ControllerTwin`): when it is the one on screen, the
+        photo follows its SHIFT and a line says its decks, with a warning when another controller (`others`)
+        plays another deck on the same side. True when shown."""
+        if twin is None or twin.controller != self.controller or not self.isVisible():
+            return False
+        parts = []
+        for side, label in (("left", self.tr("left")), ("right", self.tr("right"))):
+            if side in twin.decks:
+                parts.append(self.tr("{side}: deck {deck}").format(side=label, deck=twin.decks[side]))
+                for other in others:
+                    deck = other.decks.get(side)
+                    if other is not twin and other.controller and deck is not None and deck != twin.decks[side]:
+                        parts.append(self.tr("⚠ {other} on deck {deck}").format(other=other.controller, deck=deck))
+        if twin.shift:
+            parts.append(self.tr("SHIFT held"))
+        self.live_label.setText(self.tr("● Live · {state}").format(state=" · ".join(parts)) if parts else "")
+        self.live_label.setVisible(bool(parts))
+        key = self._shift_key()
+        if key is not None and self._picker is not None:
+            self._picker.follow_shift(key, twin.shift)
+        return True
+
+    def _shift_key(self):
+        """The photo cell of the controller's SHIFT button, None when the photo has none."""
+        if self.photo is None or not self.controller:
+            return None
+        for feature in features_for(self.controller):
+            if feature.name.strip().upper() != "SHIFT":
+                continue
+            event_type = "Note On" if feature.input.kind == "NOTE" else "Control Change"
+            for hit in catalog.lookup(str(feature.input.channel), event_type, str(feature.input.number)):
+                if hit.controller == self.controller:
+                    return layout_mod.presentation_key_for_hit(dataclasses.replace(hit, channels=(str(feature.input.channel),)))
+        return None
 
     def press_feature(self, feature: Feature) -> bool:
         """`feature` pressed on the real controller: same outcome as clicking it on the photo."""

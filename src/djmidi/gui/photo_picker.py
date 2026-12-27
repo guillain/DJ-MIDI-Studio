@@ -85,6 +85,11 @@ class PhotoPicker:
         self.photo.set_active(key, self.shift_held)
         return Pick(SHIFT, key, shift_held=self.shift_held)
 
+    def follow_shift(self, key: CellKey, held: bool) -> None:
+        """The real controller's SHIFT is held or released (#805): the photo shows its SHIFT layer too."""
+        if held != self.shift_held:
+            self._toggle_shift(key)
+
     def _set_pad_mode(self, key: CellKey, token: str) -> Pick:
         side = pad_mode_mod.grid_side(key[2])
         previous = self._pad_mode_key.get(side)

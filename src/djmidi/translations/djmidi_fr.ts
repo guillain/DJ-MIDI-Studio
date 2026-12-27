@@ -291,6 +291,30 @@
         <translation>Mode de pad ou SHIFT choisi : cliquez maintenant sur le contrôle cible.</translation>
     </message>
     <message>
+        <source>left</source>
+        <translation>gauche</translation>
+    </message>
+    <message>
+        <source>right</source>
+        <translation>droit</translation>
+    </message>
+    <message>
+        <source>{side}: deck {deck}</source>
+        <translation>{side} : deck {deck}</translation>
+    </message>
+    <message>
+        <source>⚠ {other} on deck {deck}</source>
+        <translation>⚠ {other} sur le deck {deck}</translation>
+    </message>
+    <message>
+        <source>SHIFT held</source>
+        <translation>SHIFT tenu</translation>
+    </message>
+    <message>
+        <source>● Live · {state}</source>
+        <translation>● En direct · {state}</translation>
+    </message>
+    <message>
         <source>Step added from your controller: {control}.</source>
         <translation>Étape ajoutée depuis votre contrôleur : {control}.</translation>
     </message>
