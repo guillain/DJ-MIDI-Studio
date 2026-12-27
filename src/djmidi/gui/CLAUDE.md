@@ -72,6 +72,7 @@ overrides.
   held state, knob values → consumers in priority (● Rec, profile check, hardware session capture, remap Learn,
   macro editor Learn, edit-panel Learn, else macro triggers). Output-direction events (`direction == "out"`, from
   the virtual monitor port Serato must be told to send to) drive latched LED state only.
+- **MIDI outputs**: open every one with `midi_io.open_output` (`LockedOutput`: open, send and close hold `MIDI_LOCK`; the deck follow sends from its own thread). `tests/test_midi_lock.py` fails on a `mido.open_output` elsewhere.
 - **Bursts**: views redraw through `gui/deferred_rebuild.DeferredRebuild` — batch per poll
   (`begin_batch`/`end_batch`), hidden views redraw on show, one shared flash-expiry timer. Never redraw a whole
   scene per event. `gui/freeze_watchdog.py` logs the GUI thread's stack after 5 s without response;
