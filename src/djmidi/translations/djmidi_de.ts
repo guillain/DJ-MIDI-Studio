@@ -1245,6 +1245,10 @@ Seitdem erneut geänderte Dateien bleiben unberührt. Das Zurücknehmen wird hie
         <translation>Noch keine Lichtszene.</translation>
     </message>
     <message>
+        <source>{checked} of its {total} lights checked: {left} still to try.</source>
+        <translation>{checked} von {total} Lichtern geprüft: {left} noch auszuprobieren.</translation>
+    </message>
+    <message>
         <source>Lit by the scene {scene}.</source>
         <translation>Beleuchtet von der Szene {scene}.</translation>
     </message>
@@ -1283,6 +1287,10 @@ Seitdem erneut geänderte Dateien bleiben unberührt. Das Zurücknehmen wird hie
     <message>
         <source>Find its lights</source>
         <translation>Lichter finden</translation>
+    </message>
+    <message>
+        <source>Try the lights left</source>
+        <translation>Die restlichen Lichter ausprobieren</translation>
     </message>
     <message>
         <source>Create a scene</source>
