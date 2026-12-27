@@ -36,7 +36,8 @@ _TEXTS = {
     MACROS_OFF: QT_TRANSLATE_NOOP("Automations", "All macros are off (Macros → Turn Off All Macros)"),
     NOISY_PORT: QT_TRANSLATE_NOOP(
         "Automations",
-        "“{port}” keeps sending {rate} messages a second: unplug it, or untick it in your DJ software if you don't use it",
+        "“{port}” keeps sending {rate} messages a second. A machine playing (a sequencer, a drum machine) does; "
+        "anything else, unplug it or untick it in your DJ software",
     ),
     SERATO_LIGHTING: QT_TRANSLATE_NOOP(
         "Automations", "Serato DJ Pro lights your controllers from the mapping “{preset}” (Enable Output Lighting)"
@@ -48,6 +49,7 @@ _TEXTS = {
 class Automation:
     kind: str
     text: str
+    port: str = ""  # for a noisy input: the port, so the DJ can say it's an instrument
 
     @property
     def pausable(self) -> bool:
@@ -87,7 +89,7 @@ def automations(
     if serato is not None and serato[0]:
         found.append(Automation(SERATO_LIGHTING, translate(_TEXTS[SERATO_LIGHTING]).format(preset=serato[1])))
     for port, rate in noisy_ports:
-        found.append(Automation(NOISY_PORT, translate(_TEXTS[NOISY_PORT]).format(port=port, rate=rate)))
+        found.append(Automation(NOISY_PORT, translate(_TEXTS[NOISY_PORT]).format(port=port, rate=rate), port))
     return found
 
 
