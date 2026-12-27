@@ -22,6 +22,7 @@ from djmidi.deck_follow import DECK_CHANNELS, FOLLOW_PORT_NAME, DeckFollow
 from djmidi.deck_layers import side_of
 
 RELAY_PREFIX = "DJ MIDI Studio"
+SOFTWARE_ONLY_CHANNEL = 16  # `serato_sync_presses.CHANNEL`: Serato echoes their SYNC state there (2026-12-27)
 
 
 def relay_port_name(controller: str) -> str:
@@ -82,6 +83,8 @@ class ControllerRelay:
         key = _key(data)
         if key is None:
             return list(data)  # SysEx and the like: on as they are
+        if key[1] == SOFTWARE_ONLY_CHANNEL:
+            return None  # the app's own triggers in Serato (SYNC of the XDJ-XZ): no light of this controller
         self.lights[key] = data[2] if (data[0] & 0xF0) != 0x80 else 0
         own = self._own_channel(key[1])
         if own is None:
