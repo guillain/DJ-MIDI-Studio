@@ -32,3 +32,10 @@ def test_the_copy_adds_sync_for_four_decks_once_and_keeps_the_djs_mapping_as_it_
         assert f'<sync deck_set="Default" deck_id="{deck - 1}" slot_id="0">' in text
     assert 'behaviour="explicit"' in text  # a press sets SYNC on, never toggles it off
     assert presses.has_presses(text) and presses.with_presses(text) == text
+
+
+def test_a_sync_set_named_after_a_port_or_unknown_never_crashes():
+    from djmidi.serato_sync_presses import serato_presses
+
+    assert serato_presses("Nothing We Know", [("Note On", 1, 1, 127)]) == []
+    assert serato_presses("XDJ-XZ (2)", [("Note On", 1, 1, 127)]) == serato_presses("XDJ-XZ", [("Note On", 1, 1, 127)])
