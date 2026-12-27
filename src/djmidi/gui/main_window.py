@@ -54,7 +54,9 @@ from PySide6.QtWidgets import (
 
 from djmidi import (
     catalog,
+    controller_twin,
     first_run,
+    midi_io,
     midi_macros,
     pad_colours,
     software,
@@ -1351,6 +1353,12 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         # Inputs the Live Monitor already holds while recording: their events
         # come from its stream (_on_live_midi_event), never a second open.
         self._record_shared_ports: frozenset[str] = frozenset()
+        # The controller twin (#802): every port's live state, fed by the live chain and by what the app sends.
+        self.twins = controller_twin.Twins()
+        self._unwatch_twins = midi_io.watch_sent(
+            lambda port, data, now, direction: self.twins.feed_bytes(port, direction, data, now)
+        )
+        self.destroyed.connect(lambda *_: self._unwatch_twins())
         # Sync-on-plug-in (issue #183): started by _start_controller_sync in
         # the real app only; _poll_plugged_controllers stays callable by tests.
         self._plug_in_tracker = PlugInSyncTracker()
