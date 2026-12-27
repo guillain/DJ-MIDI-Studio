@@ -64,6 +64,7 @@ from djmidi import (
     sync_store,
     user_paths,
 )
+from djmidi.atelier import light_atlas
 from djmidi.atelier.actions import lights_left_on
 from djmidi.atelier.captures import captures_file
 from djmidi.atelier.features import features_for
@@ -919,6 +920,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             scene_of=lambda controller: scene if controller in with_scene else None,
             surface_of=lambda controller: surfaces.get(controller, controller_hub.SurfaceInfo()),
             mapping_files=lambda controller: startup_check.serato_files_for(controller, files),
+            light_coverage=lambda controller: light_atlas.coverage(controller, controllers_dir),
         )
 
     def _on_hub_action(self, controller: str, action: str) -> None:
@@ -2246,6 +2248,9 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         elif item.action == startup_check.LEDS:
             # The guided light check, values tried for the DJ (what found every light of the CMD LC-1).
             tool = self.open_profile_check(item.controller)
+            known = light_atlas.coverage(item.controller, user_paths.controllers_dir()) if item.controller else None
+            if known is not None and known.checked and known.untried:
+                tool.unanswered_box.setChecked(True)  # straight to the lights still to try
             tool.show_lights()
         elif item.action == startup_check.SCENE:
             if item.controller:

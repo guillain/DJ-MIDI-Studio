@@ -1245,6 +1245,10 @@ Les fichiers modifiés depuis ne sont pas touchés. L&apos;annulation est elle-m
         <translation>Pas encore de scène de lumière.</translation>
     </message>
     <message>
+        <source>{checked} of its {total} lights checked: {left} still to try.</source>
+        <translation>{checked} de ses {total} lumières vérifiées : {left} encore à essayer.</translation>
+    </message>
+    <message>
         <source>Lit by the scene {scene}.</source>
         <translation>Éclairée par la scène {scene}.</translation>
     </message>
@@ -1283,6 +1287,10 @@ Les fichiers modifiés depuis ne sont pas touchés. L&apos;annulation est elle-m
     <message>
         <source>Find its lights</source>
         <translation>Trouver ses lumières</translation>
+    </message>
+    <message>
+        <source>Try the lights left</source>
+        <translation>Essayer les lumières restantes</translation>
     </message>
     <message>
         <source>Create a scene</source>
