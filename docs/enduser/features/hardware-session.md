@@ -10,6 +10,7 @@
 ## Table of Contents
 
 - [The Tests menu](#the-tests-menu)
+- [Clean test](#clean-test)
 - [Why](#why)
 - [Open it](#open-it)
 - [Run a check](#run-a-check)
@@ -22,6 +23,7 @@
 ## The Tests menu
 
 **Start with `Tests → Test Center…`** (Ctrl+Shift+T, ⌘⇧T on a Mac). On top,
+*Clean test* lists what the app does by itself ([below](#clean-test)). Then
 *Next for your rig* lists what your plugged-in gear still needs (a controller
 never checked, lights never probed…), each with the button that fixes it
 (**Probe its lights**, **Check it**…, or **Check again** once you've plugged it in). Below, every test as a
@@ -38,6 +40,22 @@ submenu away in `All Tests and Tools`.
 | **Record a Live Set** | Starts the [Live Monitor](live-monitor.md)'s set recording |
 | **Analyse a Set…** | Which controls a recorded set used, how often, in which order |
 | **MIDI Latency Test…** | [Round-trip latency](midi-latency.md) through a port that echoes |
+
+## Clean test
+
+A test only tells the truth when nothing else acts at the same time. The
+*Clean test* box of the Test Center lists everything the app does by itself:
+the macros a controller press fires, the sync sets sent when a controller is
+plugged in or at launch, the pads that play a sound, the DDJ-XP2 following the
+XDJ-XZ, MIDI Clock at launch.
+
+**Pause what acts by itself** before a test: macros fired by presses, syncs
+on plug-in and pad sounds wait (⏸ in the list). A **⏸ Test mode · Resume**
+lamp stays next to the menus (and in Stage Mode) while it's on: click it, or
+**Resume what acts by itself**, when you're done. Nothing is changed in your
+files, and quitting the app resumes everything. The deck follow and the
+launch-time sends are listed but not paused: turn them off in
+**⚙ Preferences** if a test needs it.
 
 ## Why
 
