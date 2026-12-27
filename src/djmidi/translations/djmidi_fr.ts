@@ -493,6 +493,33 @@
     </message>
 </context>
 <context>
+    <name>Automations</name>
+    <message>
+        <source>Macro “{name}” plays when you press {trigger}</source>
+        <translation>La macro « {name} » se lance quand vous appuyez sur {trigger}</translation>
+    </message>
+    <message>
+        <source>A controller plugged in gets its sync set ({count} recorded)</source>
+        <translation>Un contrôleur branché reçoit sa synchro ({count} enregistrées)</translation>
+    </message>
+    <message>
+        <source>Pads with a sound play it and stay lit on {controllers}</source>
+        <translation>Les pads qui ont un son le jouent et restent allumés sur {controllers}</translation>
+    </message>
+    <message>
+        <source>The DDJ-XP2 plays the XDJ-XZ&apos;s decks through “DJ MIDI Studio Follow”</source>
+        <translation>Le DDJ-XP2 joue les decks du XDJ-XZ via « DJ MIDI Studio Follow »</translation>
+    </message>
+    <message>
+        <source>At launch, every controller gets its sync set</source>
+        <translation>Au lancement, chaque contrôleur reçoit sa synchro</translation>
+    </message>
+    <message>
+        <source>At launch, MIDI Clock goes to your machines</source>
+        <translation>Au lancement, la MIDI Clock part vers vos machines</translation>
+    </message>
+</context>
+<context>
     <name>BulkTagDialog</name>
     <message>
         <source>Write tags to selection</source>
@@ -2401,6 +2428,14 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
     <message>
         <source>→ switch {lagging} to deck {deck}</source>
         <translation>→ passez {lagging} sur le deck {deck}</translation>
+    </message>
+    <message>
+        <source>⚠ {follower} plays deck {played} · its lights show deck {lit}</source>
+        <translation>⚠ {follower} joue le deck {played} · ses lumières montrent le deck {lit}</translation>
+    </message>
+    <message>
+        <source>⚠ {side} side: {follower}&apos;s pads play deck {played}, but its lights (hot cue colours, pad modes) show deck {lit}: switch {follower} to deck {played} too.</source>
+        <translation>⚠ Côté {side} : les pads de {follower} jouent le deck {played}, mais ses lumières (couleurs des hot cues, modes des pads) montrent le deck {lit} : passez aussi {follower} sur le deck {played}.</translation>
     </message>
     <message>
         <source>⚠ {side} side: {first} is on deck {a}, {second} on deck {b}: switch one so both play the same deck.</source>
@@ -6954,6 +6989,14 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Mode scène ({shortcut}) : plein écran, grand contrôleur et Live Monitor compact ; Échap pour sortir</translation>
     </message>
     <message>
+        <source>Clean test mode: what acts by itself waits until you resume it.</source>
+        <translation>Mode test propre : ce qui agit tout seul attend que vous le repreniez.</translation>
+    </message>
+    <message>
+        <source>Macros, syncs on plug-in and pad sounds are back.</source>
+        <translation>Les macros, les synchros au branchement et les sons des pads sont de retour.</translation>
+    </message>
+    <message>
         <source>My DJ software</source>
         <translation>Mon logiciel DJ</translation>
     </message>
@@ -7312,6 +7355,14 @@ Dans Serato, ouvrez Setup, MIDI, sélectionnez DJ MIDI Studio Follow, choisissez
     <message>
         <source>Mix Together is recording the mix. Click to see it.</source>
         <translation>Mix Together enregistre le mix. Cliquez pour le voir.</translation>
+    </message>
+    <message>
+        <source>⏸ Test mode · Resume</source>
+        <translation>⏸ Mode test · Reprendre</translation>
+    </message>
+    <message>
+        <source>Clean test mode: macros, syncs on plug-in and pad sounds wait. Click to resume them.</source>
+        <translation>Mode test propre : les macros, les synchros au branchement et les sons des pads attendent. Cliquez pour les reprendre.</translation>
     </message>
     <message>
         <source>♪ {count} · Stop</source>
@@ -17629,8 +17680,40 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Tout pour vérifier votre matériel, votre logiciel DJ et votre live. Commencez par la première carte.</translation>
     </message>
     <message>
+        <source>Clean test</source>
+        <translation>Test propre</translation>
+    </message>
+    <message>
         <source>Next for your rig</source>
         <translation>Prochaine étape pour votre installation</translation>
+    </message>
+    <message>
+        <source>⏸ Paused: the marked lines wait until you resume them.</source>
+        <translation>⏸ En pause : les lignes marquées attendent que vous les repreniez.</translation>
+    </message>
+    <message>
+        <source>Resume what acts by itself</source>
+        <translation>Reprendre ce qui agit tout seul</translation>
+    </message>
+    <message>
+        <source>Macros fired by presses, syncs on plug-in and pad sounds work again.</source>
+        <translation>Les macros lancées par un appui, les synchros au branchement et les sons des pads fonctionnent à nouveau.</translation>
+    </message>
+    <message>
+        <source>Before a test, pause what acts by itself: a macro or a sync firing on its own blurs the result.</source>
+        <translation>Avant un test, mettez en pause ce qui agit tout seul : une macro ou une synchro qui part toute seule brouille le résultat.</translation>
+    </message>
+    <message>
+        <source>✓ Nothing acts by itself: your tests show only what you do.</source>
+        <translation>✓ Rien n&apos;agit tout seul : vos tests ne montrent que ce que vous faites.</translation>
+    </message>
+    <message>
+        <source>Pause what acts by itself</source>
+        <translation>Mettre en pause ce qui agit tout seul</translation>
+    </message>
+    <message>
+        <source>Clean test mode: macros fired by presses, syncs on plug-in and pad sounds wait. Nothing is changed in your files.</source>
+        <translation>Mode test propre : les macros lancées par un appui, les synchros au branchement et les sons des pads attendent. Rien n&apos;est modifié dans vos fichiers.</translation>
     </message>
     <message>
         <source>✓ Nothing waiting: your plugged-in gear is checked.</source>

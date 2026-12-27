@@ -101,6 +101,8 @@ overrides.
   DDJ-XP2 Note 60, value 127 on the new deck's channel) → the Live Monitor's `decks_label` (where each side is, ⚠ when
   two controllers differ). Sends nothing. `DeckLayers.alert` → `LiveMonitorView.deckAlertChanged` →
   `MainWindow._on_deck_alert`: `StageWindow.set_deck_alert` + a `SignalToast` over every app until they agree.
+  A following controller (`set_following`) is never compared; its own switches go to `lights` (the deck Serato's
+  native support lights it for) and `lights_elsewhere` warns while they differ from the leader's deck.
 - Live Monitor log filters (#447, Qt-free `live_filter.LogFilter`): port / direction / kind / hide jogs, applied
   with `setRowHidden` (the event is stored on each row's first item); display only, nothing else is filtered.
 - MIDI Learn (`midi_learn.py`): opens no port, rides the Live Monitor via `_ensure_learn_listening`.
@@ -128,3 +130,4 @@ overrides.
 ### My controllers (`controller_hub.py`, `gui/controller_hub_view.py`)
 
 First page of the Controller group. Qt-free `controller_hub.build_cards` (callables for captures, LED data, active scene per controller, `SurfaceInfo` from the Designer's surfaces, Serato mapping files named after it) → `Card`s of four `Facet`s (buttons / lights / pads and sounds / DJ software; state ok / todo / optional; one action each). Cards: plugged first, then controllers with anything done, the worked-on one and the ones added with "Add it here". `MainWindow._hub_cards` feeds it, `_on_hub_action` selects the controller (`by_user`) and reuses `_on_startup_action` for check / lights / scene / sounds (mapping opens By Controller). One scene for the app: the Studio's own scene picker is hidden and `_refresh_sync_scene_combo` points it at the active scene (the top bar's).
+- Clean test mode (Qt-free `automations.automations`, `PAUSABLE`): `MainWindow.current_automations` / `set_automations_paused` (session only) gate `_play_triggered_macros`, `_poll_plugged_controllers`, `light_sound_pads`, `_play_pad_sounds`; the Test Center's *Clean test* box and the `test_mode` on-air lamp.
