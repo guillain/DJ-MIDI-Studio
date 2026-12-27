@@ -17,6 +17,7 @@ from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from djmidi.atelier.light_atlas import LightCoverage
 from djmidi.i18n import QT_TRANSLATE_NOOP, Translate, untranslated
 
 OK, TODO, OPTIONAL = "ok", "todo", "optional"
@@ -37,6 +38,7 @@ _TEXTS = {
     "not_checked": QT_TRANSLATE_NOOP("ControllerHub", "Not checked on your unit yet."),
     "no_lights": QT_TRANSLATE_NOOP("ControllerHub", "Its lights are not found yet."),
     "no_scene": QT_TRANSLATE_NOOP("ControllerHub", "No light scene yet."),
+    "lights_left": QT_TRANSLATE_NOOP("ControllerHub", "{checked} of its {total} lights checked: {left} still to try."),
     "scene": QT_TRANSLATE_NOOP("ControllerHub", "Lit by the scene {scene}."),
     "no_surface": QT_TRANSLATE_NOOP("ControllerHub", "No sounds on its pads yet."),
     "no_sound": QT_TRANSLATE_NOOP("ControllerHub", "A surface is drawn, no sound on its pads yet."),
@@ -49,6 +51,7 @@ _TEXTS = {
 ACTION_LABELS = {
     "check": QT_TRANSLATE_NOOP("ControllerHub", "Check it"),
     "find_lights": QT_TRANSLATE_NOOP("ControllerHub", "Find its lights"),
+    "check_lights_left": QT_TRANSLATE_NOOP("ControllerHub", "Try the lights left"),
     "create_scene": QT_TRANSLATE_NOOP("ControllerHub", "Create a scene"),
     "open_lights": QT_TRANSLATE_NOOP("ControllerHub", "Open its lights"),
     "put_sounds": QT_TRANSLATE_NOOP("ControllerHub", "Put sounds on its pads"),
@@ -107,6 +110,7 @@ def build_cards(
     scene_of: Callable[[str], str | None] = lambda _c: None,
     surface_of: Callable[[str], SurfaceInfo] = lambda _c: SurfaceInfo(),
     mapping_files: Callable[[str], Sequence[Path]] = lambda _c: (),
+    light_coverage: Callable[[str], LightCoverage | None] = lambda _c: None,
 ) -> list[Card]:
     """The DJ's controllers: those plugged in (first), the ones asked for (`shown`) and any that already
     has something done for it. `scene_of` = the active scene's name when it lights the controller."""
@@ -120,12 +124,12 @@ def build_cards(
         started = has_captures(controller) or has_leds(controller) or scene or surface.surfaces or files
         if controller not in plugged_set and controller not in wanted and not started:
             continue
-        cards.append(Card(controller, controller in plugged_set, tuple(_facets(controller, has_captures, has_leds, scene, surface, files))))
+        cards.append(Card(controller, controller in plugged_set, tuple(_facets(controller, has_captures, has_leds, scene, surface, files, light_coverage(controller)))))
     cards.sort(key=lambda card: (not card.plugged, controllers.index(card.controller)))
     return cards
 
 
-def _facets(controller, has_captures, has_leds, scene, surface, files) -> list[Facet]:
+def _facets(controller, has_captures, has_leds, scene, surface, files, lights_known=None) -> list[Facet]:
     buttons = (
         Facet(BUTTONS, OK, "checked", CHECK, "check")
         if has_captures(controller)
@@ -133,6 +137,15 @@ def _facets(controller, has_captures, has_leds, scene, surface, files) -> list[F
     )
     if not has_leds(controller):
         lights = Facet(LIGHTS, TODO, "no_lights", FIND_LIGHTS, "find_lights")
+    elif lights_known is not None and lights_known.untried:
+        lights = Facet(
+            LIGHTS,
+            TODO,
+            "lights_left",
+            FIND_LIGHTS,
+            "check_lights_left",
+            (("checked", str(lights_known.checked)), ("total", str(lights_known.total)), ("left", str(lights_known.untried))),
+        )
     elif scene is None:
         lights = Facet(LIGHTS, TODO, "no_scene", SCENE, "create_scene")
     else:

@@ -142,3 +142,30 @@ def test_the_cards_sit_two_by_two_on_a_wide_window_and_one_per_row_on_a_narrow_o
     assert view.columns == 1
     assert [place(name) for name in view.card_controllers()] == [(0, 0), (1, 0), (2, 0)]
     view.deleteLater()
+
+
+def test_a_card_tells_how_many_lights_are_left_to_try(tmp_path):
+    """#803: the light atlas on the card — 53 of 79 checked on the maintainer's XDJ-XZ on 2026-12-27."""
+    from djmidi.atelier import light_atlas
+    from djmidi.atelier.features import features_for
+    from djmidi.atelier.led_data import LedRecord, save_led_record
+
+    controller = "XDJ-XZ"
+    candidates = light_atlas.light_candidates(list(features_for(controller)))
+    first, second = candidates[0], candidates[1]
+    save_led_record(controller, LedRecord(first.id, first.led.channel, first.led.note), tmp_path)
+    save_led_record(controller, LedRecord(second.id, second.led.channel, second.led.note, dark=True), tmp_path)
+    known = light_atlas.coverage(controller, tmp_path)
+    assert (known.total, known.lit, known.none, known.untried) == (len(candidates), 1, 1, len(candidates) - 2)
+    assert light_atlas.coverage("Not a controller", tmp_path) is None
+
+    [card] = hub.build_cards(
+        [controller], [controller], has_leds=lambda _c: True, light_coverage=lambda _c: known
+    )
+    lights = next(facet for facet in card.facets if facet.key == hub.LIGHTS)
+    assert lights.state == hub.TODO and lights.action == hub.FIND_LIGHTS
+    assert lights.text() == f"2 of its {len(candidates)} lights checked: {len(candidates) - 2} still to try."
+    assert lights.label() == "Try the lights left"
+    done = light_atlas.LightCoverage(4, 3, 1, 0)
+    [card] = hub.build_cards([controller], [controller], has_leds=lambda _c: True, light_coverage=lambda _c: done)
+    assert next(f for f in card.facets if f.key == hub.LIGHTS).text_key == "no_scene"
