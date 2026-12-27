@@ -11,6 +11,7 @@
 - [Why macros](#why-macros)
 - [Create a macro](#create-a-macro)
 - [Play a macro](#play-a-macro)
+- [Turn every macro off](#turn-every-macro-off)
 - [Play a macro from a controller button](#play-a-macro-from-a-controller-button)
 - [Toggles, scenes and waits](#toggles-scenes-and-waits)
 - [Where the messages go](#where-the-messages-go)
@@ -74,6 +75,15 @@ nothing was sent (no port chosen, port not connected).
 Delays never freeze the app: the screen keeps reacting while a macro waits,
 and you can start another macro meanwhile. A send that fails stops that
 macro, since the next steps may depend on it.
+
+## Turn every macro off
+
+**`Macros → Turn Off All Macros`** stops every macro at once: none plays from
+the menu, its shortcut or a controller press, and one playing stops. The app
+remembers it until you untick it, so a set or a test is never surprised by a
+macro made long ago. To keep your macros but only for a test, use the [Test
+Center's clean test](hardware-session.md#clean-test) instead: it lasts until you
+resume or quit.
 
 ## Play a macro from a controller button
 

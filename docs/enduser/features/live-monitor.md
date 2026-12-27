@@ -164,9 +164,12 @@ Follow`**. In Serato DJ Pro → Setup → MIDI, untick the DDJ-XP2 and tick
 your preset maps (your PAD MODE 5 pads, for example) on the XZ's deck.
 
 The lights come back too: what Serato lights through `DJ MIDI Studio Follow`
-(your preset's outputs) goes on to the DDJ-XP2, on its own pads, for the deck
-it plays now; the lights of the other deck are kept and shown again when you
-switch back. A sync of the DDJ-XP2 (● Sync, a scene) then *presses* in Serato
+(your preset's outputs) goes on to the DDJ-XP2, on the deck layer it shows (it
+knows when you switch it with SHIFT + INT), for the deck it plays now; the lights
+of the other deck are kept and shown again when you switch back. Only lights the
+DDJ-XP2 really has go on to it: anything else Serato sends to that port (an echo,
+another preset's outputs) is left out, so it never lights the XP2 wrong. A sync
+of the DDJ-XP2 (● Sync, a scene) then *presses* in Serato
 instead of only lighting the XP2: Serato really turns the effect or the pad
 mode on and lights it itself, and a control Serato already shows lit is left
 alone, so a sync never turns an effect off. One limit stays: what Serato maps
