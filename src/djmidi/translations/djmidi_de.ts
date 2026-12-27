@@ -527,8 +527,8 @@
         <translation>„{port}“ sendet ständig {rate} Nachrichten pro Sekunde. Ein spielendes Gerät (ein Sequenzer, ein Drumcomputer) tut das; alles andere trennen Sie oder deaktivieren es in Ihrer DJ-Software</translation>
     </message>
     <message>
-        <source>Serato DJ Pro lights your controllers from the mapping “{preset}” (Enable Output Lighting)</source>
-        <translation>Serato DJ Pro beleuchtet Ihre Controller über das Mapping „{preset}“ (Enable Output Lighting)</translation>
+        <source>Serato DJ Pro lights your controllers from the mapping “{preset}” (Enable Output Lighting): untick it in Setup, MIDI, tests and MIDI Learn go wrong with it on</source>
+        <translation>Serato DJ Pro beleuchtet Ihre Controller aus dem Mapping „{preset}“ (Enable Output Lighting): Deaktivieren Sie es unter Setup, MIDI, Tests und MIDI Learn gehen sonst schief</translation>
     </message>
 </context>
 <context>
@@ -16000,8 +16000,8 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>{trigger} startet das Makro {macro}, aber Ihr Serato-Mapping {file} nutzt es auch, und kein Pad dieses Modus ist frei: Wählen Sie einen anderen Auslöser.</translation>
     </message>
     <message>
-        <source>Serato sends no lights to your MIDI mapping ({preset}): the pads you play through it stay dark. In Serato, open Setup, MIDI, select the device and tick Enable Output Lighting.</source>
-        <translation>Serato sendet keine Lichter an Ihr MIDI-Mapping ({preset}): Die darüber gespielten Pads bleiben dunkel. Öffnen Sie in Serato Setup, MIDI, wählen Sie das Gerät und aktivieren Sie Enable Output Lighting.</translation>
+        <source>Enable Output Lighting is on in Serato ({preset}): with it, Serato sends its mapping&apos;s lights to every MIDI device and your controllers stop behaving (lights coming back as presses, a controller jammed). In Serato, open Setup, MIDI and untick Enable Output Lighting.</source>
+        <translation>Enable Output Lighting ist in Serato aktiv ({preset}): Serato sendet dann die Lichter seines Mappings an jedes MIDI-Gerät und Ihre Controller geraten durcheinander (Lichter kommen als Tastendrücke zurück, ein Controller blockiert). Öffnen Sie in Serato Setup, MIDI und deaktivieren Sie Enable Output Lighting.</translation>
     </message>
     <message>
         <source>Serato sends its lights to the IAC bus and listens to it too: the lights come back as presses and can jam your controllers. The app has its own port that sends nothing back: in Audio MIDI Setup, open the IAC Driver and untick Device is online (if no other software needs it).</source>
