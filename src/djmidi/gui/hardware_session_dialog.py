@@ -44,6 +44,7 @@ from djmidi.hardware_session import (
     TODO,
     TOOLS,
     HardwareSession,
+    all_seen,
     captured_from_event,
     check_title,
     grouped_checks,
@@ -67,11 +68,15 @@ class HardwareSessionDialog(QDialog):
         session_path: str | Path,
         parent=None,
         ensure_listening: Callable[[], bool] | None = None,
+        paused: Callable[[], bool] | None = None,
+        on_pause: Callable[[bool], None] | None = None,
     ) -> None:
         super().__init__(parent)
         self.setWindowTitle(self.tr("Hardware session"))
         self._path = Path(session_path)
         self._ensure_listening = ensure_listening
+        self._paused = paused
+        self._on_pause = on_pause
         self.session: HardwareSession = load_session(self._path)
         self.capturing = False
 
@@ -107,6 +112,20 @@ class HardwareSessionDialog(QDialog):
         tool_row.addWidget(self.tool_button)
         tool_row.addStretch(1)
 
+        # A check that needs nothing else acting (Check.clean): the clean test mode, one click away.
+        self.clean_label = QLabel(
+            self.tr("Macros, syncs on plug-in or pad sounds may act during this test and blur it.")
+        )
+        self.clean_label.setWordWrap(True)
+        self.clean_button = QPushButton(self.tr("Pause what acts by itself"))
+        self.clean_button.setToolTip(
+            self.tr("Clean test mode: macros fired by presses, syncs on plug-in and pad sounds wait. Nothing is changed in your files.")
+        )
+        self.clean_button.setAutoDefault(False)
+        self.clean_button.clicked.connect(self.pause_automations)
+        clean_row = QHBoxLayout()
+        clean_row.addWidget(self.clean_label, 1)
+        clean_row.addWidget(self.clean_button, 0, Qt.AlignmentFlag.AlignTop)
         self.capture_button = QPushButton(self.tr("Start capture"))
         self.capture_button.clicked.connect(self.toggle_capture)
         self.clear_button = QPushButton(self.tr("Clear capture"))
@@ -155,6 +174,7 @@ class HardwareSessionDialog(QDialog):
         detail_layout.addWidget(self.title)
         detail_layout.addWidget(self.steps)
         detail_layout.addLayout(tool_row)
+        detail_layout.addLayout(clean_row)
         detail_layout.addLayout(capture_row)
         detail_layout.addWidget(self.captured, 1)
         detail_layout.addWidget(self.verdict)
@@ -288,6 +308,14 @@ class HardwareSessionDialog(QDialog):
             self.tr("Result: {status}").format(status=_translate(STATUS_LABELS[result.status]))
         )
         self.reset_button.setEnabled(result.status != TODO)
+        needs_clean = check.clean and self._paused is not None and not self._paused()
+        self.clean_label.setVisible(needs_clean)
+        self.clean_button.setVisible(needs_clean)
+
+    def pause_automations(self) -> None:
+        if self._on_pause is not None:
+            self._on_pause(True)
+        self._refresh_detail()
 
     def open_tool(self) -> None:
         check = self.current_check
@@ -343,8 +371,11 @@ class HardwareSessionDialog(QDialog):
         self._save()
         self.captured.addItem(message.text())
         self.captured.scrollToBottom()
-        self.verdict.setText(verdict(check, self.session.result(check.id), _translate))
+        result = self.session.result(check.id)
+        self.verdict.setText(verdict(check, result, _translate))
         self.clear_button.setEnabled(True)
+        if result.status == TODO and all_seen(check, result):
+            self.mark(PASS)  # every expected message seen: the capture proves it
         return True
 
     # --- results ----------------------------------------------------------------

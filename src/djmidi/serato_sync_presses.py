@@ -71,13 +71,26 @@ def write_copy(folder: Path, preset: str) -> Path:
     return target
 
 
+def _features(controller: str) -> list:
+    """The controller's features; a sync set named after a port ("XDJ-XZ (2)", seen 2026-12-27) is matched to
+    its catalog controller, and one no profile knows has none (it never crashes the startup check)."""
+    from djmidi import catalog
+
+    for name in (controller, *(match.controller.name for match in catalog.detect_controller(controller))):
+        try:
+            return list(features_for(name))
+        except ValueError:
+            continue
+    return []
+
+
 def serato_presses(controller: str, messages: Iterable[tuple[str, int, int, int]]) -> list[tuple[int, int, int]]:
     """The presses of a sync set (event type, channel 1-16, data1, data2) that Serato must make itself, as
     (channel, note, velocity) to send on the virtual port: a press (velocity > 0) of a control named in
     `FUNCTIONS` on a deck. Releases and every other message are left to the controller."""
     by_input = {
         (feature.input.channel, feature.input.number): feature
-        for feature in features_for(controller)
+        for feature in _features(controller)
         if feature.input is not None and feature.input.kind == "NOTE" and not feature.shift and feature.deck
     }
     presses = []
