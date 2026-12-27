@@ -110,8 +110,9 @@ _TEXTS = {
     ),
     "serato_lighting": QT_TRANSLATE_NOOP(
         "StartupCheck",
-        "Serato sends no lights to your MIDI mapping ({preset}): the pads you play through it stay dark. "
-        "In Serato, open Setup, MIDI, select the device and tick Enable Output Lighting.",
+        "Enable Output Lighting is on in Serato ({preset}): with it, Serato sends its mapping's lights to every "
+        "MIDI device and your controllers stop behaving (lights coming back as presses, a controller jammed). "
+        "In Serato, open Setup, MIDI and untick Enable Output Lighting.",
     ),
     "serato_iac_loop": QT_TRANSLATE_NOOP(
         "StartupCheck",
@@ -425,13 +426,14 @@ def check_startup(
             )
     if serato_files:
         report.items.extend(_trigger_conflicts(macros, serato_files))
-    if serato_lighting is not None and not serato_lighting[0]:
+    # The maintainer's rule (2026-12-27): Enable Output Lighting stays off; with it on nothing works right.
+    if serato_lighting is not None and serato_lighting[0]:
         report.items.append(
             StartupItem(
-                "serato-lighting", "Serato DJ Pro", TODO, "serato_lighting", params=(("preset", serato_lighting[1]),)
+                "serato-lighting", "Serato DJ Pro", BLOCKING, "serato_lighting", params=(("preset", serato_lighting[1]),)
             )
         )
-    if serato_iac_loop:
+    if serato_iac_loop and not (serato_lighting and serato_lighting[0]):  # unticking the lighting ends the loop too
         report.items.append(StartupItem("serato-iac-loop", "Serato DJ Pro", BLOCKING, "serato_iac_loop"))
     if serato_presses_missing:
         report.items.append(

@@ -403,23 +403,26 @@ def test_a_midi_interface_is_one_line_left_aside_not_four_unknown_controllers():
     }
 
 
-def test_serato_lights_off_for_the_mapping_is_a_line_that_says_where_to_tick(tmp_path):
+def test_serato_lighting_on_is_blocking_and_says_where_to_untick(tmp_path):
+    """The maintainer's rule (2026-12-27): with Enable Output Lighting on, nothing works right."""
     import plistlib
 
     preferences = tmp_path / "com.serato.seratodj.plist"
     preferences.write_bytes(
-        plistlib.dumps({"midi_output_lighting_enabled": 0, "midi_preset_loaded_id": "xdj-xz ddj-xp2 - 4 decks"})
+        plistlib.dumps({"midi_output_lighting_enabled": 1, "midi_preset_loaded_id": "xdj-xz ddj-xp2 - 4 decks"})
     )
-    lighting = sc.serato_output_lighting(preferences)
-    assert lighting == (False, "xdj-xz ddj-xp2 - 4 decks")
-    item = next(item for item in sc.check_startup([], [], serato_lighting=lighting).items if item.id == "serato-lighting")
-    assert item.status == sc.TODO
-    assert "Enable Output Lighting" in item.text() and "xdj-xz ddj-xp2 - 4 decks" in item.text()
-
-    preferences.write_bytes(plistlib.dumps({"midi_output_lighting_enabled": 1, "midi_preset_loaded_id": "mine"}))
     on = sc.serato_output_lighting(preferences)
-    assert on == (True, "mine")
-    assert "serato-lighting" not in {item.id for item in sc.check_startup([], [], serato_lighting=on).items}
+    assert on == (True, "xdj-xz ddj-xp2 - 4 decks")
+    report = sc.check_startup([], [], serato_lighting=on, serato_iac_loop=True)
+    item = next(item for item in report.items if item.id == "serato-lighting")
+    assert item.status == sc.BLOCKING
+    assert "untick Enable Output Lighting" in item.text() and "xdj-xz ddj-xp2 - 4 decks" in item.text()
+    assert "serato-iac-loop" not in {item.id for item in report.items}  # the same fix ends the loop
+
+    preferences.write_bytes(plistlib.dumps({"midi_output_lighting_enabled": 0, "midi_preset_loaded_id": "mine"}))
+    off = sc.serato_output_lighting(preferences)
+    assert off == (False, "mine")
+    assert "serato-lighting" not in {item.id for item in sc.check_startup([], [], serato_lighting=off).items}
     preferences.write_bytes(plistlib.dumps({"midi_output_lighting_enabled": 0}))  # no mapping loaded
     assert sc.serato_output_lighting(preferences) is None
     assert sc.serato_output_lighting(tmp_path / "missing.plist") is None
