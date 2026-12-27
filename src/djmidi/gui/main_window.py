@@ -207,7 +207,13 @@ from djmidi.logging_config import (
     default_log_path,
     enable_crash_log,
 )
-from djmidi.midi_io import MidiEvent, MidiMonitor, list_input_ports, list_output_ports
+from djmidi.midi_io import (
+    MidiEvent,
+    MidiMonitor,
+    list_input_ports,
+    list_output_ports,
+    software_port_supported,
+)
 from djmidi.model import MidiConfig
 from djmidi.plugins import PluginPreferences, default_preferences_path
 from djmidi.problem_report import ReportContext, collect_context
@@ -1941,9 +1947,31 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             has_sounds=self._controller_has_pad_sounds,
             serato_lighting=lighting,
             serato_presses_missing=self._serato_presses_missing(lighting),
+            app_port=software_port_supported(),
             serato_iac_loop=lighting is not None
             and serato_iac_loop(lighting, list_input_ports(), serato_virtual_ports_on()),
         )
+
+    def move_macros_to_app_port(self, port: str) -> int:
+        """Every macro sending to ``port`` (an IAC bus) now sends to the app's own port, which echoes nothing back
+        (#802); Serato knows the same notes from there. Returns how many moved."""
+        from djmidi.midi_io import SOFTWARE_PORT
+
+        moved = 0
+        for index, macro in enumerate(self.macros):
+            if (macro.output_port or "").strip() == port:
+                self.macros[index] = dataclasses.replace(macro, output_port=SOFTWARE_PORT)
+                moved += 1
+        if moved:
+            midi_macros.save_macros(user_paths.macros_dir(), self.macros)
+            self._rebuild_macro_menu()
+            self.statusBar().showMessage(
+                self.tr("{count} macro(s) now reach your DJ software through the app's own port.").format(count=moved),
+                8000,
+            )
+        if self._startup_check_dialog is not None:
+            self._startup_check_dialog.set_report(self.run_startup_check())
+        return moved
 
     def _serato_presses_missing(self, lighting: tuple[bool, str] | None) -> str | None:
         """The Serato mapping loaded, when a stored sync set presses a control Serato must hear (SYNC of the
@@ -2225,6 +2253,9 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             self.move_macro_trigger(item)
             if self._startup_check_dialog is not None:
                 self._startup_check_dialog.set_report(self.run_startup_check())
+            return
+        elif item.action == startup_check.TO_APP_PORT:
+            self.move_macros_to_app_port(dict(item.params)["port"])
             return
         elif item.action == startup_check.SERATO_PRESSES:
             self.add_serato_presses(dict(item.params)["preset"])

@@ -7165,6 +7165,10 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Ouvrir un mapping…</translation>
     </message>
     <message>
+        <source>{count} macro(s) now reach your DJ software through the app&apos;s own port.</source>
+        <translation>{count} macro(s) atteignent maintenant votre logiciel DJ par le port de l&apos;app.</translation>
+    </message>
+    <message>
         <source>Plug in your controller to start</source>
         <translation>Branchez votre contrôleur pour commencer</translation>
     </message>
@@ -14386,6 +14390,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Envoi impossible vers {port} : {error}</translation>
     </message>
     <message>
+        <source>Sent to your DJ software ✓ — Serato learned it if it was in MIDI mode.</source>
+        <translation>Envoyé à votre logiciel DJ ✓ — Serato l’a appris s’il était en mode MIDI.</translation>
+    </message>
+    <message>
         <source>Sent: channel {channel}, note {note}. Listening for it on the bus…</source>
         <translation>Envoyée : canal {channel}, note {note}. Attente de son retour sur le bus…</translation>
     </message>
@@ -15968,6 +15976,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Prêt : vérifié, lumières sondées et une scène enregistrée.</translation>
     </message>
     <message>
+        <source>{count} macro(s) reach your DJ software through {port}, which sends back everything it gets: with Serato&apos;s lights on, they come back as presses and can jam your controllers. Move them to the app&apos;s own port, which sends nothing back: Serato already knows their notes ({macros}).</source>
+        <translation>{count} macro(s) atteignent votre logiciel DJ par {port}, qui renvoie tout ce qu&apos;il reçoit : avec les lumières de Serato, elles reviennent comme des appuis et peuvent bloquer vos contrôleurs. Déplacez-les vers le port de l&apos;app, qui ne renvoie rien : Serato connaît déjà leurs notes ({macros}).</translation>
+    </message>
+    <message>
         <source>{port} is offline, so {count} macro(s) can&apos;t reach your DJ software: {macros}.</source>
         <translation>{port} est hors ligne, donc {count} macro(s) ne peuvent pas joindre votre logiciel DJ : {macros}.</translation>
     </message>
@@ -15992,8 +16004,8 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Serato n’envoie aucune lumière à votre mapping MIDI ({preset}) : les pads joués à travers lui restent éteints. Dans Serato, ouvrez Setup, MIDI, sélectionnez l’appareil et cochez Enable Output Lighting.</translation>
     </message>
     <message>
-        <source>Serato sends its lights to the IAC bus and listens to it too: the lights come back as presses and can jam your controllers. In Serato, open Setup, MIDI, select IAC Driver Bus 1 and untick Enable MIDI Device (Serato turns every virtual MIDI port off with it).</source>
-        <translation>Serato envoie ses lumières vers le bus IAC et l&apos;écoute aussi : les lumières reviennent comme des appuis et peuvent bloquer vos contrôleurs. Dans Serato, ouvrez Setup, MIDI, sélectionnez IAC Driver Bus 1 et décochez Enable MIDI Device (Serato coupe avec lui tous les ports MIDI virtuels).</translation>
+        <source>Serato sends its lights to the IAC bus and listens to it too: the lights come back as presses and can jam your controllers. The app has its own port that sends nothing back: in Audio MIDI Setup, open the IAC Driver and untick Device is online (if no other software needs it).</source>
+        <translation>Serato envoie ses lumières vers le bus IAC et l&apos;écoute aussi : les lumières reviennent comme des appuis et peuvent bloquer vos contrôleurs. L&apos;app a son propre port, qui ne renvoie rien : dans Configuration audio et MIDI, ouvrez le Gestionnaire IAC et décochez Le périphérique est en ligne (si aucun autre logiciel n&apos;en a besoin).</translation>
     </message>
     <message>
         <source>Your sync sets press SYNC, but Serato never hears it: the button lights up and nothing syncs. The app can press it in Serato itself, through a copy of your Serato mapping ({preset}) with SYNC added; you load that copy in Serato&apos;s Setup, MIDI. It needs the deck follow on (Preferences).</source>
@@ -16057,6 +16069,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Let the app press SYNC in Serato</source>
         <translation>Laisser l’app appuyer sur SYNC dans Serato</translation>
+    </message>
+    <message>
+        <source>Move them to the app&apos;s port</source>
+        <translation>Les déplacer vers le port de l&apos;app</translation>
     </message>
     <message>
         <source>Show at startup when something needs you</source>

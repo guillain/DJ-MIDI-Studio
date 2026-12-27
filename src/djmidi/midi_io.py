@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import logging
 import os
+import sys
 import threading
 import time
 from collections.abc import Callable, Iterator
@@ -116,8 +117,59 @@ class LockedOutput:
         return getattr(self._port, name)
 
 
-def open_output(name: str, virtual: bool = False) -> LockedOutput:
-    """The app's one way to open a MIDI output."""
+# The app's own port to the DJ software (#802). Same name as the Live Monitor's virtual input, so the DJ software
+# shows one device that both hears the app and sends it its lights. Unlike the IAC bus it echoes nothing back:
+# Serato DJ Pro turns every virtual port on together and sends its lights to all of them, so through an IAC bus its
+# lights came back as presses and jammed a DDJ-XP2 (2026-12-27). A preset doesn't name its devices: the notes
+# learned over the IAC bus work the same from here.
+SOFTWARE_PORT = "DJMidiStudio Monitor"
+_SOFTWARE_OUTPUT: list[LockedOutput] = []
+
+
+def software_port_supported() -> bool:
+    """Virtual ports exist on macOS and Linux (Windows needs a loopMIDI cable, chosen by the DJ)."""
+    return sys.platform != "win32" and not _midi_disabled()
+
+
+class _SharedOutput:
+    """The app's software port for one sender: sends go through, closing leaves it open for the next one."""
+
+    def __init__(self, port: LockedOutput) -> None:
+        self._port = port
+        self.name = SOFTWARE_PORT
+
+    def send(self, message: mido.Message) -> None:
+        self._port.send(message)
+
+    def close(self) -> None:
+        pass
+
+    @property
+    def closed(self) -> bool:
+        return False
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        pass
+
+    def __getattr__(self, name: str) -> object:
+        return getattr(self._port, name)
+
+
+def open_software_port() -> LockedOutput:
+    """The app's port to the DJ software, made once and kept for the app's life."""
+    if not _SOFTWARE_OUTPUT:
+        _LOGGER.info("Opening the app's virtual port to the DJ software %r", SOFTWARE_PORT)
+        _SOFTWARE_OUTPUT.append(LockedOutput(SOFTWARE_PORT, virtual=True))
+    return _SOFTWARE_OUTPUT[0]
+
+
+def open_output(name: str, virtual: bool = False):
+    """The app's one way to open a MIDI output (the software port by its name is the app's own, kept open)."""
+    if name == SOFTWARE_PORT and not virtual and software_port_supported():
+        return _SharedOutput(open_software_port())
     return LockedOutput(name, virtual=virtual)
 
 Direction = Literal["in", "out", "app", "software"]  # app / software: sent by this app / by the DJ software through a relay (live set recording)
@@ -260,14 +312,18 @@ def list_input_ports() -> list[str]:
     if _midi_disabled():
         _LOGGER.debug("MIDI probing disabled (DJMIDI_DISABLE_MIDI=1); returning no input ports")
         return []
-    return _INPUT_PORTS.ports()
+    ports = _INPUT_PORTS.ports()
+    # The app's own port to the DJ software is an input too: never listened to, the app would hear itself.
+    return [name for name in ports if name != SOFTWARE_PORT] if _SOFTWARE_OUTPUT else ports
 
 
 def list_output_ports() -> list[str]:
+    """The outputs, the app's own port to the DJ software first where virtual ports exist."""
     if _midi_disabled():
         _LOGGER.debug("MIDI probing disabled (DJMIDI_DISABLE_MIDI=1); returning no output ports")
         return []
-    return _OUTPUT_PORTS.ports()
+    ports = [name for name in _OUTPUT_PORTS.ports() if name != SOFTWARE_PORT]
+    return [SOFTWARE_PORT, *ports] if software_port_supported() else ports
 
 
 def list_port_info() -> list[MidiPortInfo]:

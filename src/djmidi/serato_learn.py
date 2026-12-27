@@ -55,7 +55,11 @@ STEPS: tuple[LearnStep, ...] = (
 
 
 def default_port(outputs: list[str]) -> str:
-    """The virtual bus to teach Serato on: an IAC bus first, else ""."""
+    """The port to teach Serato on: the app's own (#802, nothing echoes back), else an IAC bus, else ""."""
+    from djmidi.midi_io import SOFTWARE_PORT
+
+    if SOFTWARE_PORT in outputs:
+        return SOFTWARE_PORT
     for name in outputs:
         if "iac" in name.casefold():
             return name
