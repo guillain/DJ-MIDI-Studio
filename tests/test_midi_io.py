@@ -77,7 +77,8 @@ def test_port_lists_name_each_port_once(monkeypatch):
     monkeypatch.setattr(mido, "get_input_names", lambda: ["DDJ-XP2", "XDJ-XZ (1)", "DDJ-XP2", "XDJ-XZ (1)"])
     monkeypatch.setattr(mido, "get_output_names", lambda: ["DDJ-XP2", "DDJ-XP2"])
     assert midi_io.list_input_ports() == ["DDJ-XP2", "XDJ-XZ (1)"]
-    assert midi_io.list_output_ports() == ["DDJ-XP2"]
+    own = [midi_io.SOFTWARE_PORT] if midi_io.software_port_supported() else []
+    assert midi_io.list_output_ports() == [*own, "DDJ-XP2"]
 
 
 def test_a_port_list_that_hangs_answers_the_last_list_without_freezing_the_window(monkeypatch):
@@ -99,3 +100,50 @@ def test_a_port_list_that_hangs_answers_the_last_list_without_freezing_the_windo
     while lister.ports() != ["DDJ-XP2"] and time.monotonic() < deadline:
         time.sleep(0.01)
     assert lister.ports() == ["DDJ-XP2"]
+
+
+def test_the_apps_own_port_to_the_dj_software_stays_open_and_is_never_listened_to(monkeypatch):
+    """#802: the app's port echoes nothing (an IAC bus echoed Serato's lights back as presses)."""
+    import mido
+
+    from djmidi import midi_io
+
+    opened = []
+
+    class _Port:
+        closed = False
+
+        def __init__(self, name, virtual):
+            self.name, self.virtual, self.sent = name, virtual, []
+            opened.append(self)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            self.closed = True
+
+        def send(self, message):
+            self.sent.append(message)
+
+    monkeypatch.delenv("DJMIDI_DISABLE_MIDI", raising=False)
+    monkeypatch.setattr(midi_io.sys, "platform", "darwin")
+    monkeypatch.setattr(midi_io, "_SOFTWARE_OUTPUT", [])
+    monkeypatch.setattr(mido, "open_output", lambda name, virtual=False: _Port(name, virtual))
+    monkeypatch.setattr(mido, "get_input_names", lambda: [midi_io.SOFTWARE_PORT, "DDJ-XP2"])
+    assert midi_io.list_input_ports() == [midi_io.SOFTWARE_PORT, "DDJ-XP2"]  # not made yet: someone else's
+    for note in (1, 2):
+        midi_io.send_midi_message(
+            output_port_name=midi_io.SOFTWARE_PORT, event_type="Note On", channel_1_based=1, data1=note, data2=127
+        )
+    [port] = opened  # made once, virtual, kept open between messages
+    assert port.virtual and not port.closed and [m.note for m in port.sent] == [1, 2]
+    assert midi_io._INPUT_PORTS.ports() and midi_io.list_input_ports() == ["DDJ-XP2"]
+
+
+def test_serato_learn_prefers_the_apps_own_port():
+    from djmidi import midi_io
+    from djmidi.serato_learn import default_port
+
+    assert default_port(["IAC Driver Bus 1", midi_io.SOFTWARE_PORT]) == midi_io.SOFTWARE_PORT
+    assert default_port(["DDJ-XP2", "IAC Driver Bus 1"]) == "IAC Driver Bus 1"

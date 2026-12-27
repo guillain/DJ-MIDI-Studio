@@ -460,4 +460,37 @@ def test_serato_lighting_the_iac_bus_it_listens_to_is_a_loop(tmp_path):
     assert not serato_iac_loop((True, "x"), ["DDJ-XP2"], True)  # no IAC bus
     report = check_startup([], [], [], set(), serato_iac_loop=True)
     [item] = [item for item in report.items if item.id == "serato-iac-loop"]
-    assert item.status == BLOCKING and "untick Enable MIDI Device" in item.text()
+    assert item.status == BLOCKING and "untick Device is online" in item.text()
+
+
+def test_macros_on_an_iac_bus_are_offered_the_apps_own_port():
+    """#802: an IAC bus echoes Serato's lights back as presses; the app's own port echoes nothing."""
+    from types import SimpleNamespace
+
+    from djmidi.startup_check import BLOCKING, TO_APP_PORT, TODO, check_startup
+
+    macros = [SimpleNamespace(name=name, output_port="IAC Driver Bus 1", triggers=()) for name in ("Drop", "Siren")]
+    online = check_startup([], ["IAC Driver Bus 1"], macros, set(), app_port=True)
+    [item] = [item for item in online.items if item.action == TO_APP_PORT]
+    assert item.status == TODO and dict(item.params)["macros"] == "Drop, Siren"
+    offline = check_startup([], [], macros, set(), app_port=True)
+    [item] = [item for item in offline.items if item.id.startswith("iac")]
+    assert item.status == BLOCKING and item.action == TO_APP_PORT  # not also "offline"
+    without = check_startup([], ["IAC Driver Bus 1"], macros, set(), app_port=False)  # Windows: the bus stays
+    assert not [item for item in without.items if item.action == TO_APP_PORT]
+
+
+def test_moving_iac_macros_to_the_apps_port_saves_them(monkeypatch):
+    from djmidi import midi_io, midi_macros
+    from djmidi.gui.main_window import MainWindow
+
+    window = MainWindow()
+    window.macros = [
+        midi_macros.MidiMacro(name="Drop", output_port="IAC Driver Bus 1"),
+        midi_macros.MidiMacro(name="Pad", output_port="DDJ-XP2"),
+    ]
+    saved = []
+    monkeypatch.setattr(midi_macros, "save_macros", lambda _folder, macros: saved.append(list(macros)))
+    assert window.move_macros_to_app_port("IAC Driver Bus 1") == 1
+    assert [macro.output_port for macro in window.macros] == [midi_io.SOFTWARE_PORT, "DDJ-XP2"]
+    assert saved and saved[-1][0].output_port == midi_io.SOFTWARE_PORT

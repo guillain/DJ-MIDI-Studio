@@ -30,6 +30,7 @@ from djmidi.gui.window_size import (
     keep_wrapped_text_visible,
     usable_minimum,
 )
+from djmidi.midi_io import SOFTWARE_PORT
 from djmidi.serato_learn import (
     COUNTDOWN_S,
     NOTE_LENGTH_MS,
@@ -225,9 +226,12 @@ class SeratoLearnDialog(QDialog):
             self.send_button.setEnabled(True)
             return False
         self.sent.add(self.index)
+        QTimer.singleShot(NOTE_LENGTH_MS, lambda s=step, p=port: self._note_off(s, p))
+        if port == SOFTWARE_PORT:  # the app's own port echoes nothing: sent is delivered
+            self._heard(self.tr("Sent to your DJ software ✓ — Serato learned it if it was in MIDI mode."))
+            return True
         self.waiting_echo = True
         self._echo_timer.start(ECHO_WAIT_MS)
-        QTimer.singleShot(NOTE_LENGTH_MS, lambda s=step, p=port: self._note_off(s, p))
         self.status.setText(self.tr("Sent: channel {channel}, note {note}. Listening for it on the bus…").format(
             channel=step.channel, note=step.note))
         self._refresh_marks()
@@ -245,12 +249,15 @@ class SeratoLearnDialog(QDialog):
         note just sent, coming back through the bus."""
         if not self.waiting_echo or not is_echo(self.step, event, self.port_combo.currentText()):
             return False
+        self._heard(self.tr("Received on the bus ✓ — Serato got it too if it was in MIDI mode."))
+        return True
+
+    def _heard(self, message: str) -> None:
         self._echo_timer.stop()
         self.waiting_echo = False
         self.heard.add(self.index)
         self._refresh_marks()
         done = self.index == len(STEPS) - 1
-        message = self.tr("Received on the bus ✓ — Serato got it too if it was in MIDI mode.")
         if done:
             message += " " + self.tr("All steps sent: save the MIDI preset in Serato.")
             self.send_button.setEnabled(True)
@@ -258,7 +265,6 @@ class SeratoLearnDialog(QDialog):
         else:
             self.select(self.index + 1)
             self.status.setText(message)
-        return True
 
     def _echo_missed(self) -> None:
         self.waiting_echo = False

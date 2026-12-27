@@ -38,6 +38,7 @@ LEARN, CHECK, LEDS, SCENE, MACROS, IAC, SOUNDS = (
 )
 MOVE_TRIGGER = "move_trigger"  # params: macro, channel, note, port, pad
 SERATO_PRESSES = "serato_presses"  # params: preset
+TO_APP_PORT = "to_app_port"  # params: port — its macros move to the app's own port (midi_io.SOFTWARE_PORT, #802)
 
 # The app's own virtual ports and loopback buses are not devices to check.
 _OWN_OR_LOOPBACK = re.compile(r"^(DJMidiStudio|DJ MIDI Studio|IAC\b)", re.IGNORECASE)
@@ -80,6 +81,12 @@ _TEXTS = {
     "ready": QT_TRANSLATE_NOOP(
         "StartupCheck", "Ready: checked, lights probed and a scene saved."
     ),
+    "iac_macros": QT_TRANSLATE_NOOP(
+        "StartupCheck",
+        "{count} macro(s) reach your DJ software through {port}, which sends back everything it gets: with Serato's "
+        "lights on, they come back as presses and can jam your controllers. Move them to the app's own port, "
+        "which sends nothing back: Serato already knows their notes ({macros}).",
+    ),
     "iac_offline": QT_TRANSLATE_NOOP(
         "StartupCheck",
         "{port} is offline, so {count} macro(s) can't reach your DJ software: {macros}.",
@@ -109,8 +116,8 @@ _TEXTS = {
     "serato_iac_loop": QT_TRANSLATE_NOOP(
         "StartupCheck",
         "Serato sends its lights to the IAC bus and listens to it too: the lights come back as presses and can jam "
-        "your controllers. In Serato, open Setup, MIDI, select IAC Driver Bus 1 and untick Enable MIDI Device "
-        "(Serato turns every virtual MIDI port off with it).",
+        "your controllers. The app has its own port that sends nothing back: in Audio MIDI Setup, open the IAC "
+        "Driver and untick Device is online (if no other software needs it).",
     ),
     "serato_presses": QT_TRANSLATE_NOOP(
         "StartupCheck",
@@ -266,6 +273,7 @@ def check_startup(
     serato_lighting: tuple[bool, str] | None = None,
     serato_presses_missing: str | None = None,
     serato_iac_loop: bool = False,
+    app_port: bool = False,
 ) -> StartupReport:
     """`without_software`: no DJ program is running, so a controller's pads can play the DJ's own
     sounds (`has_pads`: the controller has pads; `has_sounds`: some already carry one).
@@ -275,7 +283,9 @@ def check_startup(
     whose name names a trigger's controller are read); `serato_lighting` what
     `serato_output_lighting` read (None: no Serato, or no MIDI mapping loaded); `serato_presses_missing` the
     Serato mapping a sync set would need the app's presses in (`serato_sync_presses`), None when not needed;
-    `serato_iac_loop`: Serato lights its mapping and listens to the IAC bus it sends them to (`serato_iac_loop`)."""
+    `serato_iac_loop`: Serato lights its mapping and listens to the IAC bus it sends them to (`serato_iac_loop`);
+    `app_port`: the app has its own port to the DJ software (`midi_io.software_port_supported`): macros still on an
+    IAC bus are offered to move there."""
     macros = list(macros)
     report = StartupReport()
     with_scene = set(sync_controllers)
@@ -360,6 +370,23 @@ def check_startup(
         port = (getattr(macro, "output_port", "") or "").strip()
         if port and not _port_connected(port, output_ports):
             missing.setdefault(port, []).append(macro.name)
+    on_iac: dict[str, list[str]] = {}
+    for macro in macros:
+        port = (getattr(macro, "output_port", "") or "").strip()
+        if app_port and _IAC.match(port):
+            on_iac.setdefault(port, []).append(macro.name)
+    for port, names in on_iac.items():
+        report.items.append(
+            StartupItem(
+                f"iac-macros:{port}",
+                port,
+                BLOCKING if port in missing else TODO,
+                "iac_macros",
+                TO_APP_PORT,
+                params=(("port", port), ("count", str(len(names))), ("macros", ", ".join(names))),
+            )
+        )
+        missing.pop(port, None)
     for port, names in missing.items():
         params = (
             ("port", port),

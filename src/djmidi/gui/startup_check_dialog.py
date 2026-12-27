@@ -34,6 +34,7 @@ from djmidi.startup_check import (
     SCENE,
     SERATO_PRESSES,
     SOUNDS,
+    TO_APP_PORT,
     TODO,
     StartupItem,
     StartupReport,
@@ -55,6 +56,7 @@ def action_label(item: StartupItem) -> str:
         SOUNDS: QCoreApplication.translate("StartupCheckDialog", "Put sounds on its pads"),
         IAC: QCoreApplication.translate("StartupCheckDialog", "Open Audio MIDI Setup"),
         SERATO_PRESSES: QCoreApplication.translate("StartupCheckDialog", "Let the app press SYNC in Serato"),
+        TO_APP_PORT: QCoreApplication.translate("StartupCheckDialog", "Move them to the app's port"),
     }[item.action]
 
 
@@ -84,6 +86,7 @@ class StartupCheckDialog(QDialog):
             SOUNDS: self.tr("Put sounds on its pads"),
             IAC: self.tr("Open Audio MIDI Setup"),
             SERATO_PRESSES: self.tr("Let the app press SYNC in Serato"),
+            TO_APP_PORT: self.tr("Move them to the app's port"),
         }
         box = QVBoxLayout(self)
         header = QHBoxLayout()
