@@ -523,8 +523,8 @@
         <translation>Alle Makros sind aus (Makros → Alle Makros ausschalten)</translation>
     </message>
     <message>
-        <source>“{port}” keeps sending {rate} messages a second: unplug it, or untick it in your DJ software if you don&apos;t use it</source>
-        <translation>„{port}“ sendet ständig {rate} Nachrichten pro Sekunde: Trennen Sie es oder deaktivieren Sie es in Ihrer DJ-Software, wenn Sie es nicht nutzen</translation>
+        <source>“{port}” keeps sending {rate} messages a second. A machine playing (a sequencer, a drum machine) does; anything else, unplug it or untick it in your DJ software</source>
+        <translation>„{port}“ sendet ständig {rate} Nachrichten pro Sekunde. Ein spielendes Gerät (ein Sequenzer, ein Drumcomputer) tut das; alles andere trennen Sie oder deaktivieren es in Ihrer DJ-Software</translation>
     </message>
     <message>
         <source>Serato DJ Pro lights your controllers from the mapping “{preset}” (Enable Output Lighting)</source>
@@ -17742,6 +17742,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Clean test mode: macros fired by presses, syncs on plug-in and pad sounds wait. Nothing is changed in your files.</source>
         <translation>Sauberer Testmodus: Durch Drücken ausgelöste Makros, Syncs beim Anschließen und Pad-Sounds warten. An Ihren Dateien wird nichts geändert.</translation>
+    </message>
+    <message>
+        <source>“{port}” is an instrument</source>
+        <translation>„{port}“ ist ein Instrument</translation>
+    </message>
+    <message>
+        <source>It plays on purpose (a sequencer, a drum machine): never listed here again.</source>
+        <translation>Es spielt absichtlich (ein Sequenzer, ein Drumcomputer): wird hier nie wieder aufgeführt.</translation>
     </message>
     <message>
         <source>✓ Nothing waiting: your plugged-in gear is checked.</source>

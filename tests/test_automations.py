@@ -125,3 +125,20 @@ def test_turn_off_all_macros_stops_every_way_a_macro_plays_and_is_remembered(mon
     assert window.preferences.macros_enabled and window._macro_actions[0].isEnabled()
     window._play_macro("Test")
     assert played
+
+
+def test_an_input_the_dj_calls_an_instrument_is_never_listed_as_noisy_again(monkeypatch):
+    from djmidi.gui.main_window import MainWindow
+    from djmidi.plugins.preferences import PluginPreferences
+
+    window = MainWindow()
+    monkeypatch.setattr(window.live_monitor_view.noise, "noisy", lambda _now: [("MIDI4x4 Midi In 1", 120)])
+    window.open_test_center()
+    center = window._test_center
+    assert "A machine playing (a sequencer, a drum machine) does" in center.clean_list.text()
+    [button] = center.instrument_buttons
+    assert button.text() == "“MIDI4x4 Midi In 1” is an instrument"
+    button.click()
+    assert window.preferences.instrument_ports == ["MIDI4x4 Midi In 1"]
+    assert "MIDI4x4" not in center.clean_list.text() and not center.instrument_buttons
+    assert PluginPreferences.from_json(window.preferences.to_json()).instrument_ports == ["MIDI4x4 Midi In 1"]

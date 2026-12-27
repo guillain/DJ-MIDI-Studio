@@ -1517,7 +1517,11 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             sound_controllers=self.sound_pad_controllers(),
             deck_follow=self.deck_follower is not None,
             clock_at_launch=self.preferences.clock_at_launch,
-            noisy_ports=self.live_monitor_view.noise.noisy(time.monotonic()),
+            noisy_ports=[
+                (port, rate)
+                for port, rate in self.live_monitor_view.noise.noisy(time.monotonic())
+                if port not in self.preferences.instrument_ports
+            ],
             serato=self._serato_lighting_now(),
             translate=translator("Automations"),
         )
@@ -1529,6 +1533,12 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         from djmidi.startup_check import serato_output_lighting
 
         return serato_output_lighting()
+
+    def mark_instrument_port(self, port: str) -> None:
+        """The DJ says an input plays on purpose (a sequencer): it is never listed as noisy again."""
+        if port and port not in self.preferences.instrument_ports:
+            self.preferences.instrument_ports.append(port)
+            self._save_preferences()
 
     def set_automations_paused(self, paused: bool) -> None:
         """Clean test mode on or off: macros fired by presses, syncs on plug-in and pad sounds wait while it is on.
@@ -1575,6 +1585,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
                 automations=self.current_automations,
                 paused=lambda: self.automations_paused,
                 on_pause=self.set_automations_paused,
+                on_instrument=self.mark_instrument_port,
                 parent=self,
             )
             self._test_center = center

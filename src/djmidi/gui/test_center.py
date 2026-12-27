@@ -48,6 +48,7 @@ class TestCenter(QDialog):
         automations: Callable[[], list] | None = None,
         paused: Callable[[], bool] = lambda: False,
         on_pause: Callable[[bool], None] = lambda _paused: None,
+        on_instrument: Callable[[str], None] = lambda _port: None,
         parent=None,
     ) -> None:
         super().__init__(parent)
@@ -57,6 +58,7 @@ class TestCenter(QDialog):
         self._automations = automations
         self._paused = paused
         self._on_pause = on_pause
+        self._on_instrument = on_instrument
         intro = QLabel(
             self.tr("Everything to check your gear, your DJ software and your live set. Start with the first card.")
         )
@@ -73,6 +75,10 @@ class TestCenter(QDialog):
         self.pause_button.clicked.connect(lambda: (self._on_pause(not self._paused()), self.refresh()))
         clean_layout.addWidget(self.clean_state)
         clean_layout.addWidget(self.clean_list)
+        # One button per noisy input: a sequencer playing isn't noise, the DJ says so once.
+        self.instrument_row = QHBoxLayout()
+        self.instrument_buttons: list[QPushButton] = []
+        clean_layout.addLayout(self.instrument_row)
         clean_layout.addWidget(self.pause_button, 0, Qt.AlignmentFlag.AlignLeft)
         self.clean_box.setVisible(automations is not None)
         self.next_box = QGroupBox(self.tr("Next for your rig"))
@@ -142,6 +148,20 @@ class TestCenter(QDialog):
         mark = "⏸ " if paused else "• "
         self.clean_list.setText("\n".join((mark if item.pausable else "• ") + item.text for item in found))
         self.clean_list.setVisible(bool(found))
+        for button in self.instrument_buttons:
+            button.hide()
+            button.deleteLater()
+        self.instrument_buttons = []
+        for item in found:
+            if not item.port:
+                continue
+            button = QPushButton(self.tr("“{port}” is an instrument").format(port=item.port))
+            button.setProperty("chip", True)
+            button.setToolTip(self.tr("It plays on purpose (a sequencer, a drum machine): never listed here again."))
+            button.clicked.connect(lambda _c=False, port=item.port: (self._on_instrument(port), self.refresh()))
+            self.instrument_row.addWidget(button)
+            self.instrument_buttons.append(button)
+        self.instrument_row.addStretch(0)
 
     def refresh(self) -> None:
         """Re-reads what the rig still needs (the startup check), on top."""
