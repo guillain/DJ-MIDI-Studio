@@ -3632,6 +3632,22 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>Die DJ-Software schließen. Im Designer, auf der Oberfläche des CMD LC-1 mit einem Sound auf einem Pad, Encoder 1 auswählen, Regelt auf Filter stellen und Ring in Ruhe auf Wo sein Sound steht lassen. Den Regler drehen: sein Ring muss ihm folgen. Ring in Ruhe auf Aus, dann auf eine LED stellen: der Ring muss das in Ruhe zeigen.</translation>
     </message>
     <message>
+        <source>DDJ-XP2 following the XDJ-XZ: switch both to deck 3</source>
+        <translation>DDJ-XP2 folgt dem XDJ-XZ: beide auf Deck 3 schalten</translation>
+    </message>
+    <message>
+        <source>Turn on The DDJ-XP2 follows the XDJ-XZ&apos;s decks in Preferences and load a track with hot cues on deck 3. Start the capture. Switch the XDJ-XZ&apos;s left side to deck 3, then press SHIFT + INT on the DDJ-XP2 so it shows deck 3 too: the deck warning goes away, the XP2&apos;s pads show deck 3&apos;s hot cue colours and play deck 3.</source>
+        <translation>Schalten Sie Der DDJ-XP2 folgt den Decks des XDJ-XZ in den Einstellungen ein und laden Sie einen Track mit Hot Cues auf Deck 3. Starten Sie die Aufnahme. Schalten Sie die linke Seite des XDJ-XZ auf Deck 3 und drücken Sie dann SHIFT + INT am DDJ-XP2, damit er ebenfalls Deck 3 zeigt: Die Deck-Warnung verschwindet, die Pads des XP2 zeigen die Hot-Cue-Farben von Deck 3 und spielen Deck 3.</translation>
+    </message>
+    <message>
+        <source>XDJ-XZ left side on deck 3</source>
+        <translation>linke Seite des XDJ-XZ auf Deck 3</translation>
+    </message>
+    <message>
+        <source>DDJ-XP2 left side on deck 3 (SHIFT + INT)</source>
+        <translation>linke Seite des DDJ-XP2 auf Deck 3 (SHIFT + INT)</translation>
+    </message>
+    <message>
         <source>Record a set and analyse it</source>
         <translation>Ein Set aufnehmen und analysieren</translation>
     </message>
@@ -3650,6 +3666,14 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
     <message>
         <source>{controller}: find every light</source>
         <translation>{controller}: jedes Licht finden</translation>
+    </message>
+    <message>
+        <source>✓ Everything expected was seen.</source>
+        <translation>✓ Alles Erwartete wurde gesehen.</translation>
+    </message>
+    <message>
+        <source>Still to see: {missing}.</source>
+        <translation>Noch zu sehen: {missing}.</translation>
     </message>
     <message>
         <source>Traktor: import a playlist exported by this app</source>
@@ -3745,6 +3769,18 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
     <message>
         <source>Opens the app&apos;s tool this check is done in</source>
         <translation>Öffnet das Werkzeug der App für diese Prüfung</translation>
+    </message>
+    <message>
+        <source>Macros, syncs on plug-in or pad sounds may act during this test and blur it.</source>
+        <translation>Makros, Syncs beim Anschließen oder Pad-Sounds können während dieses Tests auslösen und ihn verfälschen.</translation>
+    </message>
+    <message>
+        <source>Pause what acts by itself</source>
+        <translation>Pausieren, was von selbst handelt</translation>
+    </message>
+    <message>
+        <source>Clean test mode: macros fired by presses, syncs on plug-in and pad sounds wait. Nothing is changed in your files.</source>
+        <translation>Sauberer Testmodus: Durch Drücken ausgelöste Makros, Syncs beim Anschließen und Pad-Sounds warten. An Ihren Dateien wird nichts geändert.</translation>
     </message>
     <message>
         <source>Start capture</source>

@@ -3632,6 +3632,22 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>Fermez le logiciel DJ. Dans le Designer, sur la surface de la CMD LC-1 avec un son sur un pad, sélectionnez l&apos;encodeur 1, réglez Règle sur Filtre et laissez Anneau au repos sur Là où en est son son. Tournez le potard : son anneau doit le suivre. Réglez Anneau au repos sur Éteinte, puis sur une LED : l&apos;anneau doit l&apos;afficher au repos.</translation>
     </message>
     <message>
+        <source>DDJ-XP2 following the XDJ-XZ: switch both to deck 3</source>
+        <translation>DDJ-XP2 qui suit l&apos;XDJ-XZ : passer les deux sur le deck 3</translation>
+    </message>
+    <message>
+        <source>Turn on The DDJ-XP2 follows the XDJ-XZ&apos;s decks in Preferences and load a track with hot cues on deck 3. Start the capture. Switch the XDJ-XZ&apos;s left side to deck 3, then press SHIFT + INT on the DDJ-XP2 so it shows deck 3 too: the deck warning goes away, the XP2&apos;s pads show deck 3&apos;s hot cue colours and play deck 3.</source>
+        <translation>Activez La DDJ-XP2 suit les platines de l&apos;XDJ-XZ dans les Préférences et chargez un morceau avec des hot cues sur le deck 3. Démarrez la capture. Passez le côté gauche de l&apos;XDJ-XZ sur le deck 3, puis appuyez sur SHIFT + INT sur la DDJ-XP2 pour qu&apos;elle montre aussi le deck 3 : l&apos;avertissement de deck disparaît, les pads de la XP2 montrent les couleurs des hot cues du deck 3 et jouent le deck 3.</translation>
+    </message>
+    <message>
+        <source>XDJ-XZ left side on deck 3</source>
+        <translation>côté gauche de l&apos;XDJ-XZ sur le deck 3</translation>
+    </message>
+    <message>
+        <source>DDJ-XP2 left side on deck 3 (SHIFT + INT)</source>
+        <translation>côté gauche de la DDJ-XP2 sur le deck 3 (SHIFT + INT)</translation>
+    </message>
+    <message>
         <source>Record a set and analyse it</source>
         <translation>Enregistrer un set et l&apos;analyser</translation>
     </message>
@@ -3650,6 +3666,14 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
     <message>
         <source>{controller}: find every light</source>
         <translation>{controller} : trouver chaque lumière</translation>
+    </message>
+    <message>
+        <source>✓ Everything expected was seen.</source>
+        <translation>✓ Tout ce qui était attendu a été vu.</translation>
+    </message>
+    <message>
+        <source>Still to see: {missing}.</source>
+        <translation>Reste à voir : {missing}.</translation>
     </message>
     <message>
         <source>Traktor: import a playlist exported by this app</source>
@@ -3745,6 +3769,18 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
     <message>
         <source>Opens the app&apos;s tool this check is done in</source>
         <translation>Ouvre l&apos;outil de l&apos;app où ce test se fait</translation>
+    </message>
+    <message>
+        <source>Macros, syncs on plug-in or pad sounds may act during this test and blur it.</source>
+        <translation>Des macros, des synchros au branchement ou des sons de pads peuvent agir pendant ce test et le brouiller.</translation>
+    </message>
+    <message>
+        <source>Pause what acts by itself</source>
+        <translation>Mettre en pause ce qui agit tout seul</translation>
+    </message>
+    <message>
+        <source>Clean test mode: macros fired by presses, syncs on plug-in and pad sounds wait. Nothing is changed in your files.</source>
+        <translation>Mode test propre : les macros lancées par un appui, les synchros au branchement et les sons des pads attendent. Rien n&apos;est modifié dans vos fichiers.</translation>
     </message>
     <message>
         <source>Start capture</source>

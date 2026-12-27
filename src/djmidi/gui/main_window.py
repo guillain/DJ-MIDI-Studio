@@ -3483,6 +3483,8 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             user_paths.subfolder(user_paths.EXPORTS) / SESSION_FILE_NAME,
             self,
             ensure_listening=self._ensure_learn_listening,
+            paused=lambda: self.automations_paused,
+            on_pause=self.set_automations_paused,
         )
         dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         dialog.finished.connect(self._on_hardware_session_closed)
