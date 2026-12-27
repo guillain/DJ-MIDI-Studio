@@ -58,3 +58,24 @@ def test_the_main_window_keeps_the_twins(monkeypatch):
     window = MainWindow()
     midi_io.notify_sent("CMD LC-1", [0x97, 20, 1])
     assert window.twins.by_port["CMD LC-1"].lit() == {ct.ControlKey(ct.NOTE, 8, 20): 1}
+
+
+def test_the_studio_follows_the_real_controllers_shift_and_decks():
+    """#805: SHIFT held on the DDJ-XP2 shows the photo's SHIFT layer; its deck switch is said live."""
+    from djmidi.gui.main_window import MainWindow
+
+    window = MainWindow()
+    window.left_tabs.setCurrentIndex(window._tab_indexes["atelier"])
+    window.atelier_view.controller_combo.setCurrentText("DDJ-XP2")
+    window.show()
+    studio = window.atelier_view
+    assert studio.photo is not None and studio.controller == "DDJ-XP2"
+    twins = window.twins
+    twins.feed("DDJ-XP2", "in", "Note On", 3, 60, 127, 1.0)  # the XP2's own deck switch (capture of 2026-12-27)
+    twins.feed("DDJ-XP2", "in", "Note On", 7, 64, 127, 1.1)  # its SHIFT, held
+    assert studio.follow_twin(twins.by_port["DDJ-XP2"])
+    assert studio.live_label.text() == "● Live · left: deck 3 · SHIFT held" and studio._picker.shift_held
+    twins.feed("DDJ-XP2", "in", "Note On", 7, 64, 0, 1.2)
+    studio.follow_twin(twins.by_port["DDJ-XP2"])
+    assert not studio._picker.shift_held and studio.live_label.text() == "● Live · left: deck 3"
+    assert not studio.follow_twin(twins.twin("XDJ-XZ (1)"))  # another controller than the one on screen

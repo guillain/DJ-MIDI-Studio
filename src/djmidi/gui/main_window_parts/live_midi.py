@@ -236,6 +236,7 @@ class LiveMidiMixin:
 
     def _on_live_midi_event(self, event: MidiEvent) -> None:
         self.twins.feed_event(event, time.monotonic())  # the controller twin (#802, never consumed)
+        self.atelier_view.follow_twin(self.twins.by_port.get(event.port))  # the Studio follows it live (#805)
         if event.direction == "in" and event.port in self._record_shared_ports:
             self._record_events.append(event)
         if (dashboard := getattr(self, "_live_dashboard", None)) is not None:
