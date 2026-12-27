@@ -71,7 +71,7 @@ class ControllerRelay:
         for deck, channels in decks.items():
             if channel in channels:
                 side = side_of(deck)
-                own = 1 if side_of(1) == side else 2  # the controller stays on decks 1/2
+                own = self.follow.own.get(side, 1 if side_of(1) == side else 2)  # the layer the controller shows
                 if self.follow.decks.get(side, own) != deck:
                     return None
                 return decks[own][channels.index(channel)]

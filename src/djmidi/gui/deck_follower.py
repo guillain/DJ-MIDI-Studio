@@ -164,6 +164,11 @@ class DeckFollower(QObject):
                         for data in self.relay.shown_again():  # the lights the software sent for the decks now shown
                             self._to_controller(data)
                 elif self._output is not None:
+                    if message.type == "note_on" and self.follow.feed_follower(
+                        "Note On", message.channel + 1, message.note, message.velocity
+                    ):
+                        for data in self.relay.shown_again():  # its own layer changed: the lights go there now
+                            self._to_controller(data)
                     self._to_software(self.relay.to_software(message.bytes()))
                     self.forwarded += 1
         software = self._software_input

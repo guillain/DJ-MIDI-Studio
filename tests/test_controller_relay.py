@@ -51,3 +51,17 @@ def test_serato_echoing_the_apps_own_sync_triggers_never_lights_the_xp2():
     relay = ControllerRelay("DDJ-XP2")
     assert relay.from_software([0x9F, 96, 127]) is None  # live 2026-12-27: it reached the XP2 on a deck switch
     assert relay.shown_again() == []
+
+
+def test_the_lights_go_to_the_layer_the_xp2_really_shows():
+    follow = DeckFollow()
+    relay = ControllerRelay("DDJ-XP2", follow)
+    follow.feed_leader("Control Change", 3, 102, 127)  # XZ left on deck 3
+    assert relay.from_software([0x9B, 64, 127]) == [0x97, 64, 127]  # XP2 still on deck 1: on its deck 1 layer
+    # SHIFT + INT on the XP2 (captured 2026-12-27): it shows deck 3 itself now
+    assert follow.feed_follower("Note On", 3, 60, 127) and follow.in_step("left")
+    assert relay.shown_again() == [[0x9B, 64, 127]]  # deck 3's light, on the deck 3 layer it shows
+    assert relay.from_software([0x9B, 65, 127]) == [0x9B, 65, 127]  # nothing moved any more
+    assert follow.rewrite([0x9B, 0, 127]) == [0x9B, 0, 127]  # its deck 3 pads play deck 3
+    assert not follow.feed_follower("Note On", 3, 60, 127)  # already there
+    assert not follow.feed_follower("Note On", 8, 64, 127)  # a pad, not a switch
