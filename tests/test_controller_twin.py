@@ -58,3 +58,12 @@ def test_the_main_window_keeps_the_twins(monkeypatch):
     window = MainWindow()
     midi_io.notify_sent("CMD LC-1", [0x97, 20, 1])
     assert window.twins.by_port["CMD LC-1"].lit() == {ct.ControlKey(ct.NOTE, 8, 20): 1}
+
+
+def test_a_pad_played_in_its_shift_layer_is_not_the_shift_button():
+    twins = ct.Twins()
+    twins.feed("DDJ-XP2", "in", "Note On", 8, 64 + 128 - 128, 127, 1.0)  # a pad
+    pad_names = [twins.by_port["DDJ-XP2"].name(key) for key in twins.by_port["DDJ-XP2"].controls]
+    assert not twins.by_port["DDJ-XP2"].shift, pad_names
+    assert ct._control_part("PAD · Deck 1 Pad 1 (PAD MODE 1) +SHIFT · ch 8") != "SHIFT"
+    assert ct._control_part("OTHER · SHIFT · ch 7") == "SHIFT"
