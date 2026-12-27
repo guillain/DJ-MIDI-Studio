@@ -93,3 +93,10 @@ def test_the_studio_warns_when_another_controller_plays_another_deck_on_the_same
     twins.feed("XDJ-XZ (1)", "in", "Control Change", 1, 102, 127, 1.1)  # XZ left on deck 1
     window.atelier_view.follow_twin(twins.by_port["DDJ-XP2"], list(twins.by_port.values()))
     assert window.atelier_view.live_label.text() == "● Live · left: deck 3 · ⚠ XDJ-XZ on deck 1"
+def test_a_pad_played_in_its_shift_layer_is_not_the_shift_button():
+    twins = ct.Twins()
+    twins.feed("DDJ-XP2", "in", "Note On", 8, 64 + 128 - 128, 127, 1.0)  # a pad
+    pad_names = [twins.by_port["DDJ-XP2"].name(key) for key in twins.by_port["DDJ-XP2"].controls]
+    assert not twins.by_port["DDJ-XP2"].shift, pad_names
+    assert ct._control_part("PAD · Deck 1 Pad 1 (PAD MODE 1) +SHIFT · ch 8") != "SHIFT"
+    assert ct._control_part("OTHER · SHIFT · ch 7") == "SHIFT"

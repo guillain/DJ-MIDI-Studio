@@ -81,7 +81,7 @@ class ControllerTwin:
                 return key  # a deck switch is the controller's state, not a press
             if key.kind == NOTE:
                 state.pressed = event_type == "Note On" and value > 0
-                if "SHIFT" in self.name(key).upper():
+                if _control_part(self.name(key)) == "SHIFT":  # the SHIFT button, not a pad's SHIFT layer
                     self.shift = state.pressed
         else:
             if key.kind == NOTE and event_type == "Note Off":
@@ -99,6 +99,12 @@ class ControllerTwin:
         if value == 127:
             self.decks[side_of(channel)] = channel
         return True
+
+
+def _control_part(name: str) -> str:
+    """The control of a "SECTION · NAME · ch n" name, upper case."""
+    parts = name.split(" · ")
+    return (parts[1] if len(parts) > 2 else parts[0]).strip().upper()
 
 
 def _key(event_type: str, channel: int, number: int) -> ControlKey | None:

@@ -55,3 +55,5 @@ pad bank, decks 1-2). LED data only counts as verified once seen lit. Nothing li
 `MainWindow._on_controller_library_changed` refresh the Atelier (`refresh_library`, draft kept), emulator cards
 and the audit. `catalog/profile.py` skips these sidecar
 files (`is_sidecar_file`). Nothing here edits a profile.
+
+**Function map** (#804, Studio phase 2): Qt-free `atelier/function_map.roles(feature, mapping=, macros=, ports=)` → `FunctionRoles` (controller: SHIFT, deck switch from `deck_layers.SWITCH_MESSAGES`; software: click bindings of the DJ's Serato XML for the control's message, cases described, parse cached by mtime, read-only; app: macros whose trigger matches, port-checked; `free`). `loaded_mapping` = Serato's `midi_preset_loaded_id` file, else `serato_files_for`. Shown in `FeatureCard` (three rows + Free) through `roles_provider` = `MainWindow.function_roles`.

@@ -2982,6 +2982,18 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>Am Gerät</translation>
     </message>
     <message>
+        <source>The controller does</source>
+        <translation>Der Controller macht</translation>
+    </message>
+    <message>
+        <source>Your DJ software does</source>
+        <translation>Ihre DJ-Software macht</translation>
+    </message>
+    <message>
+        <source>This app does</source>
+        <translation>Diese App macht</translation>
+    </message>
+    <message>
         <source>{control}: no feature (no raw MIDI trigger known for it).</source>
         <translation>{control}: keine Funktion (kein MIDI-Auslöser dafür bekannt).</translation>
     </message>
@@ -3028,6 +3040,18 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
     <message>
         <source>Colours: {colours}</source>
         <translation>Farben: {colours}</translation>
+    </message>
+    <message>
+        <source>nothing known</source>
+        <translation>nichts bekannt</translation>
+    </message>
+    <message>
+        <source>From your Serato mapping {file} (read only).</source>
+        <translation>Aus Ihrem Serato-Mapping {file} (nur gelesen).</translation>
+    </message>
+    <message>
+        <source>Free: nothing uses it yet. Give it a macro, a pad sound or a function in your DJ software.</source>
+        <translation>Frei: Noch nichts nutzt es. Geben Sie ihm ein Makro, einen Pad-Sound oder eine Funktion in Ihrer DJ-Software.</translation>
     </message>
 </context>
 <context>
@@ -3212,6 +3236,29 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
     <message>
         <source>Other</source>
         <translation>Sonstiges</translation>
+    </message>
+</context>
+<context>
+    <name>FunctionMap</name>
+    <message>
+        <source>Switches this side to deck {deck}</source>
+        <translation>Schaltet diese Seite auf Deck {deck}</translation>
+    </message>
+    <message>
+        <source>Held: the other controls send their SHIFT layer</source>
+        <translation>Gehalten: Die anderen Bedienelemente senden ihre SHIFT-Ebene</translation>
+    </message>
+    <message>
+        <source>{function} · deck {deck}</source>
+        <translation>{function} · Deck {deck}</translation>
+    </message>
+    <message>
+        <source>{function} (with {layer})</source>
+        <translation>{function} (mit {layer})</translation>
+    </message>
+    <message>
+        <source>Fires the macro {macro}</source>
+        <translation>Startet das Makro {macro}</translation>
     </message>
 </context>
 <context>

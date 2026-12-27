@@ -14,6 +14,7 @@
 - [Several controllers in one scene](#several-controllers-in-one-scene)
 - [What is kept](#what-is-kept)
 - [Your controller, live](#your-controller-live)
+- [What a control does](#what-a-control-does)
 - [LED addresses](#led-addresses)
 - [Remap a control](#remap-a-control)
 - [Build a macro on the photo](#build-a-macro-on-the-photo)
@@ -130,6 +131,20 @@ While the Studio shows a controller that is plugged in, it follows it: hold **SH
 the unit and the photo shows its SHIFT layer, release it and the plain layer comes back.
 A **● Live** line above the status says the deck each side is on once the unit switched
 (`● Live · left: deck 3 · SHIFT held`), and warns when another controller plays another deck on the same side (`⚠ XDJ-XZ on deck 1`).
+
+## What a control does
+
+Click a control (or press it on your controller): the **Feature** card says what it
+does, from three sources:
+
+| Row | Where it comes from |
+|---|---|
+| **The controller does** | What the unit does with it whatever the software: its SHIFT button holds the SHIFT layer, its deck switch (when the catalog knows it) |
+| **Your DJ software does** | The functions your Serato DJ Pro mapping binds to its message: the preset Serato has loaded, else a file named after the controller. Read only. A function in a SHIFT layer says so (`with modifier_1 = on`). The tooltip names the file |
+| **This app does** | The macros its press fires |
+
+A control nothing uses says **Free**: give it a macro, a pad sound or a function in
+your DJ software.
 
 ## LED addresses
 

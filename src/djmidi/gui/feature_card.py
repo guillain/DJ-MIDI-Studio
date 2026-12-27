@@ -6,12 +6,15 @@ underneath. Read-only.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from PySide6.QtCore import QT_TRANSLATE_NOOP, Qt
 from PySide6.QtWidgets import QFormLayout, QGroupBox, QLabel, QVBoxLayout, QWidget
 
 from djmidi.atelier import library
 from djmidi.atelier.actions import VERB_LABELS, verbs_for
 from djmidi.atelier.features import NOTE, Feature, feature_by_id
+from djmidi.atelier.function_map import FunctionRoles
 from djmidi.gui.translation import translator
 
 _KINDS = {
@@ -44,6 +47,12 @@ class FeatureCard(QGroupBox):
         self.led_label = self._value_label(selectable=True)
         self.actions_label = self._value_label()
         self.checked_label = self._value_label()
+        # What the control does (#804): on the unit itself, in the DJ software, in this app.
+        self.roles_provider: Callable[[Feature], FunctionRoles | None] | None = None
+        self.unit_role_label = self._value_label()
+        self.software_role_label = self._value_label(selectable=True)
+        self.app_role_label = self._value_label()
+        self.free_label = self._value_label()
         form.addRow(self.tr("Id"), self.id_label)
         form.addRow(self.tr("Control"), self.control_label)
         form.addRow(self.tr("Kind"), self.kind_label)
@@ -52,6 +61,15 @@ class FeatureCard(QGroupBox):
         form.addRow(self.tr("LED"), self.led_label)
         form.addRow(self.tr("Actions"), self.actions_label)
         form.addRow(self.tr("On the unit"), self.checked_label)
+        self._role_rows = (
+            (self.tr("The controller does"), self.unit_role_label),
+            (self.tr("Your DJ software does"), self.software_role_label),
+            (self.tr("This app does"), self.app_role_label),
+        )
+        for title, label in self._role_rows:
+            form.addRow(title, label)
+        form.addRow(self.free_label)
+        self._form = form
         layout = QVBoxLayout(self)
         layout.addWidget(self._prompt)
         layout.addWidget(self._fields)
@@ -127,6 +145,25 @@ class FeatureCard(QGroupBox):
         )
         # What the guided check saw this control send (the controller library).
         self.checked_label.setText(library.describe_knowledge(library.knowledge_of(feature), _library_translate))
+        self._show_roles(feature)
+
+    def _show_roles(self, feature: Feature) -> None:
+        roles = self.roles_provider(feature) if self.roles_provider is not None else None
+        for (_title, label), lines in zip(
+            self._role_rows,
+            (roles.controller, roles.software, roles.app) if roles is not None else ((), (), ()),
+            strict=True,
+        ):
+            label.setText("\n".join(lines) if lines else self.tr("nothing known"))
+            self._form.setRowVisible(label, roles is not None)
+        if roles is not None and roles.software_file:
+            self.software_role_label.setToolTip(self.tr("From your Serato mapping {file} (read only).").format(
+                file=roles.software_file))
+        self.free_label.setText(
+            self.tr("Free: nothing uses it yet. Give it a macro, a pad sound or a function in your DJ software.")
+            if roles is not None and roles.free else ""
+        )
+        self.free_label.setVisible(roles is not None and roles.free)
 
 
 __all__ = ["FeatureCard"]
