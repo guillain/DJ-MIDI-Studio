@@ -303,6 +303,10 @@
         <translation>{side}: Deck {deck}</translation>
     </message>
     <message>
+        <source>⚠ {other} on deck {deck}</source>
+        <translation>⚠ {other} auf Deck {deck}</translation>
+    </message>
+    <message>
         <source>SHIFT held</source>
         <translation>SHIFT gehalten</translation>
     </message>

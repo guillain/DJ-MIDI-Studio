@@ -711,15 +711,20 @@ class AtelierView(QWidget):
                     break
         return used
 
-    def follow_twin(self, twin) -> bool:
+    def follow_twin(self, twin, others=()) -> bool:
         """The live state of a controller (`controller_twin.ControllerTwin`): when it is the one on screen, the
-        photo follows its SHIFT and a line says its decks. True when shown."""
+        photo follows its SHIFT and a line says its decks, with a warning when another controller (`others`)
+        plays another deck on the same side. True when shown."""
         if twin is None or twin.controller != self.controller or not self.isVisible():
             return False
         parts = []
         for side, label in (("left", self.tr("left")), ("right", self.tr("right"))):
             if side in twin.decks:
                 parts.append(self.tr("{side}: deck {deck}").format(side=label, deck=twin.decks[side]))
+                for other in others:
+                    deck = other.decks.get(side)
+                    if other is not twin and other.controller and deck is not None and deck != twin.decks[side]:
+                        parts.append(self.tr("⚠ {other} on deck {deck}").format(other=other.controller, deck=deck))
         if twin.shift:
             parts.append(self.tr("SHIFT held"))
         self.live_label.setText(self.tr("● Live · {state}").format(state=" · ".join(parts)) if parts else "")

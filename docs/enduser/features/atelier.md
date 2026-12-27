@@ -129,7 +129,7 @@ message's place.
 While the Studio shows a controller that is plugged in, it follows it: hold **SHIFT** on
 the unit and the photo shows its SHIFT layer, release it and the plain layer comes back.
 A **● Live** line above the status says the deck each side is on once the unit switched
-(`● Live · left: deck 3 · SHIFT held`).
+(`● Live · left: deck 3 · SHIFT held`), and warns when another controller plays another deck on the same side (`⚠ XDJ-XZ on deck 1`).
 
 ## LED addresses
 
