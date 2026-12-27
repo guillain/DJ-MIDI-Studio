@@ -493,6 +493,45 @@
     </message>
 </context>
 <context>
+    <name>Automations</name>
+    <message>
+        <source>Macro “{name}” plays when you press {trigger}</source>
+        <translation>Makro „{name}“ startet, wenn Sie {trigger} drücken</translation>
+    </message>
+    <message>
+        <source>A controller plugged in gets its sync set ({count} recorded)</source>
+        <translation>Ein angeschlossener Controller erhält seinen Sync-Satz ({count} aufgenommen)</translation>
+    </message>
+    <message>
+        <source>Pads with a sound play it and stay lit on {controllers}</source>
+        <translation>Pads mit einem Sound spielen ihn und bleiben auf {controllers} beleuchtet</translation>
+    </message>
+    <message>
+        <source>The DDJ-XP2 plays the XDJ-XZ&apos;s decks through “DJ MIDI Studio Follow”</source>
+        <translation>Der DDJ-XP2 spielt die Decks des XDJ-XZ über „DJ MIDI Studio Follow“</translation>
+    </message>
+    <message>
+        <source>At launch, every controller gets its sync set</source>
+        <translation>Beim Start erhält jeder Controller seinen Sync-Satz</translation>
+    </message>
+    <message>
+        <source>At launch, MIDI Clock goes to your machines</source>
+        <translation>Beim Start geht MIDI Clock an Ihre Geräte</translation>
+    </message>
+    <message>
+        <source>All macros are off (Macros → Turn Off All Macros)</source>
+        <translation>Alle Makros sind aus (Makros → Alle Makros ausschalten)</translation>
+    </message>
+    <message>
+        <source>“{port}” keeps sending {rate} messages a second: unplug it, or untick it in your DJ software if you don&apos;t use it</source>
+        <translation>„{port}“ sendet ständig {rate} Nachrichten pro Sekunde: Trennen Sie es oder deaktivieren Sie es in Ihrer DJ-Software, wenn Sie es nicht nutzen</translation>
+    </message>
+    <message>
+        <source>Serato DJ Pro lights your controllers from the mapping “{preset}” (Enable Output Lighting)</source>
+        <translation>Serato DJ Pro beleuchtet Ihre Controller über das Mapping „{preset}“ (Enable Output Lighting)</translation>
+    </message>
+</context>
+<context>
     <name>BulkTagDialog</name>
     <message>
         <source>Write tags to selection</source>
@@ -3593,6 +3632,22 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>Die DJ-Software schließen. Im Designer, auf der Oberfläche des CMD LC-1 mit einem Sound auf einem Pad, Encoder 1 auswählen, Regelt auf Filter stellen und Ring in Ruhe auf Wo sein Sound steht lassen. Den Regler drehen: sein Ring muss ihm folgen. Ring in Ruhe auf Aus, dann auf eine LED stellen: der Ring muss das in Ruhe zeigen.</translation>
     </message>
     <message>
+        <source>DDJ-XP2 following the XDJ-XZ: switch both to deck 3</source>
+        <translation>DDJ-XP2 folgt dem XDJ-XZ: beide auf Deck 3 schalten</translation>
+    </message>
+    <message>
+        <source>Turn on The DDJ-XP2 follows the XDJ-XZ&apos;s decks in Preferences and load a track with hot cues on deck 3. Start the capture. Switch the XDJ-XZ&apos;s left side to deck 3, then press SHIFT + INT on the DDJ-XP2 so it shows deck 3 too: the deck warning goes away, the XP2&apos;s pads show deck 3&apos;s hot cue colours and play deck 3.</source>
+        <translation>Schalten Sie Der DDJ-XP2 folgt den Decks des XDJ-XZ in den Einstellungen ein und laden Sie einen Track mit Hot Cues auf Deck 3. Starten Sie die Aufnahme. Schalten Sie die linke Seite des XDJ-XZ auf Deck 3 und drücken Sie dann SHIFT + INT am DDJ-XP2, damit er ebenfalls Deck 3 zeigt: Die Deck-Warnung verschwindet, die Pads des XP2 zeigen die Hot-Cue-Farben von Deck 3 und spielen Deck 3.</translation>
+    </message>
+    <message>
+        <source>XDJ-XZ left side on deck 3</source>
+        <translation>linke Seite des XDJ-XZ auf Deck 3</translation>
+    </message>
+    <message>
+        <source>DDJ-XP2 left side on deck 3 (SHIFT + INT)</source>
+        <translation>linke Seite des DDJ-XP2 auf Deck 3 (SHIFT + INT)</translation>
+    </message>
+    <message>
         <source>Record a set and analyse it</source>
         <translation>Ein Set aufnehmen und analysieren</translation>
     </message>
@@ -3611,6 +3666,14 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
     <message>
         <source>{controller}: find every light</source>
         <translation>{controller}: jedes Licht finden</translation>
+    </message>
+    <message>
+        <source>✓ Everything expected was seen.</source>
+        <translation>✓ Alles Erwartete wurde gesehen.</translation>
+    </message>
+    <message>
+        <source>Still to see: {missing}.</source>
+        <translation>Noch zu sehen: {missing}.</translation>
     </message>
     <message>
         <source>Traktor: import a playlist exported by this app</source>
@@ -3706,6 +3769,18 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
     <message>
         <source>Opens the app&apos;s tool this check is done in</source>
         <translation>Öffnet das Werkzeug der App für diese Prüfung</translation>
+    </message>
+    <message>
+        <source>Macros, syncs on plug-in or pad sounds may act during this test and blur it.</source>
+        <translation>Makros, Syncs beim Anschließen oder Pad-Sounds können während dieses Tests auslösen und ihn verfälschen.</translation>
+    </message>
+    <message>
+        <source>Pause what acts by itself</source>
+        <translation>Pausieren, was von selbst handelt</translation>
+    </message>
+    <message>
+        <source>Clean test mode: macros fired by presses, syncs on plug-in and pad sounds wait. Nothing is changed in your files.</source>
+        <translation>Sauberer Testmodus: Durch Drücken ausgelöste Makros, Syncs beim Anschließen und Pad-Sounds warten. An Ihren Dateien wird nichts geändert.</translation>
     </message>
     <message>
         <source>Start capture</source>
@@ -6944,6 +7019,14 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Ein weiteres Fenster Controller-Emulator öffnen -- mehrere können gleichzeitig offen sein, jedes an seinen eigenen Controller gebunden</translation>
     </message>
     <message>
+        <source>Clean test mode: what acts by itself waits until you resume it.</source>
+        <translation>Sauberer Testmodus: Was von selbst handelt, wartet, bis Sie es fortsetzen.</translation>
+    </message>
+    <message>
+        <source>Macros, syncs on plug-in and pad sounds are back.</source>
+        <translation>Makros, Syncs beim Anschließen und Pad-Sounds sind zurück.</translation>
+    </message>
+    <message>
         <source>My &amp;Sets…</source>
         <translation>Meine &amp;Sets…</translation>
     </message>
@@ -7010,6 +7093,14 @@ In Serato, open Setup, MIDI, select DJ MIDI Studio Follow, pick {name} under MID
         <translation>Geschrieben: {name}. Ihr eigenes Mapping bleibt unverändert.
 
 Öffnen Sie in Serato Setup, MIDI, wählen Sie DJ MIDI Studio Follow, wählen Sie {name} unter MIDI Presets und klicken Sie auf Load. Ein Sync drückt dann SYNC in Serato selbst.</translation>
+    </message>
+    <message>
+        <source>⏸ Test mode · Resume</source>
+        <translation>⏸ Testmodus · Fortsetzen</translation>
+    </message>
+    <message>
+        <source>Clean test mode: macros, syncs on plug-in and pad sounds wait. Click to resume them.</source>
+        <translation>Sauberer Testmodus: Makros, Syncs beim Anschließen und Pad-Sounds warten. Klicken Sie, um sie fortzusetzen.</translation>
     </message>
     <message>
         <source>♪ {count} · Stop</source>
@@ -7880,6 +7971,14 @@ Quit now?</source>
 Jetzt beenden?</translation>
     </message>
     <message>
+        <source>Turn Off All Macros</source>
+        <translation>Alle Makros ausschalten</translation>
+    </message>
+    <message>
+        <source>No macro plays, from the menu, a shortcut or a controller press, until you untick this.</source>
+        <translation>Kein Makro startet, weder aus dem Menü noch per Tastenkürzel oder Controller-Druck, bis Sie dies abwählen.</translation>
+    </message>
+    <message>
         <source>{count} message(s) to {port}</source>
         <translation>{count} Nachricht(en) an {port}</translation>
     </message>
@@ -7898,6 +7997,14 @@ Jetzt beenden?</translation>
     <message>
         <source>Show Macros Folder</source>
         <translation>Makro-Ordner zeigen</translation>
+    </message>
+    <message>
+        <source>Macros are on again.</source>
+        <translation>Makros sind wieder an.</translation>
+    </message>
+    <message>
+        <source>All macros are off: none plays until you turn them on in the Macros menu.</source>
+        <translation>Alle Makros sind aus: Keines startet, bis Sie sie im Menü Makros wieder einschalten.</translation>
     </message>
     <message>
         <source>{count} macro(s) saved</source>
@@ -17641,8 +17748,40 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Alles, um Ihre Geräte, Ihre DJ-Software und Ihr Live-Set zu prüfen. Beginnen Sie mit der ersten Karte.</translation>
     </message>
     <message>
+        <source>Clean test</source>
+        <translation>Sauberer Test</translation>
+    </message>
+    <message>
         <source>Next for your rig</source>
         <translation>Als Nächstes für Ihr Setup</translation>
+    </message>
+    <message>
+        <source>⏸ Paused: the marked lines wait until you resume them.</source>
+        <translation>⏸ Pausiert: Die markierten Zeilen warten, bis Sie sie fortsetzen.</translation>
+    </message>
+    <message>
+        <source>Resume what acts by itself</source>
+        <translation>Fortsetzen, was von selbst handelt</translation>
+    </message>
+    <message>
+        <source>Macros fired by presses, syncs on plug-in and pad sounds work again.</source>
+        <translation>Durch Drücken ausgelöste Makros, Syncs beim Anschließen und Pad-Sounds funktionieren wieder.</translation>
+    </message>
+    <message>
+        <source>Before a test, pause what acts by itself: a macro or a sync firing on its own blurs the result.</source>
+        <translation>Pausieren Sie vor einem Test, was von selbst handelt: Ein Makro oder Sync, das von selbst auslöst, verfälscht das Ergebnis.</translation>
+    </message>
+    <message>
+        <source>✓ Nothing acts by itself: your tests show only what you do.</source>
+        <translation>✓ Nichts handelt von selbst: Ihre Tests zeigen nur, was Sie tun.</translation>
+    </message>
+    <message>
+        <source>Pause what acts by itself</source>
+        <translation>Pausieren, was von selbst handelt</translation>
+    </message>
+    <message>
+        <source>Clean test mode: macros fired by presses, syncs on plug-in and pad sounds wait. Nothing is changed in your files.</source>
+        <translation>Sauberer Testmodus: Durch Drücken ausgelöste Makros, Syncs beim Anschließen und Pad-Sounds warten. An Ihren Dateien wird nichts geändert.</translation>
     </message>
     <message>
         <source>✓ Nothing waiting: your plugged-in gear is checked.</source>

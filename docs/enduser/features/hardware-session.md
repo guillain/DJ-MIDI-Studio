@@ -10,6 +10,7 @@
 ## Table of Contents
 
 - [The Tests menu](#the-tests-menu)
+- [Clean test](#clean-test)
 - [Why](#why)
 - [Open it](#open-it)
 - [Run a check](#run-a-check)
@@ -22,6 +23,7 @@
 ## The Tests menu
 
 **Start with `Tests → Test Center…`** (Ctrl+Shift+T, ⌘⇧T on a Mac). On top,
+*Clean test* lists what the app does by itself ([below](#clean-test)). Then
 *Next for your rig* lists what your plugged-in gear still needs (a controller
 never checked, lights never probed…), each with the button that fixes it
 (**Probe its lights**, **Check it**…, or **Check again** once you've plugged it in). Below, every test as a
@@ -38,6 +40,31 @@ submenu away in `All Tests and Tools`.
 | **Record a Live Set** | Starts the [Live Monitor](live-monitor.md)'s set recording |
 | **Analyse a Set…** | Which controls a recorded set used, how often, in which order |
 | **MIDI Latency Test…** | [Round-trip latency](midi-latency.md) through a port that echoes |
+
+## Clean test
+
+A test only tells the truth when nothing else acts at the same time. The
+*Clean test* box of the Test Center lists everything the app does by itself:
+the macros a controller press fires, the sync sets sent when a controller is
+plugged in or at launch, the pads that play a sound, the DDJ-XP2 following the
+XDJ-XZ, MIDI Clock at launch. It also names what can blur a test from outside:
+an input that keeps sending dozens of messages a second by itself (a MIDI
+interface with nothing played, for example: unplug it, or untick it in your DJ
+software), and the mapping Serato DJ Pro lights your controllers from when
+*Enable Output Lighting* is on (read only, nothing is changed in Serato).
+
+**Pause what acts by itself** before a test: macros fired by presses, syncs
+on plug-in and pad sounds wait (⏸ in the list). A **⏸ Test mode · Resume**
+lamp stays next to the menus (and in Stage Mode) while it's on: click it, or
+**Resume what acts by itself**, when you're done. Nothing is changed in your
+files, and quitting the app resumes everything. The deck follow and the
+launch-time sends are listed but not paused: turn them off in
+**⚙ Preferences** if a test needs it.
+
+Some checks know what they must see. Their capture lists what is **still to
+see** (each move named as you do it) and the check is marked passed by itself
+once everything is there. A check that needs nothing else acting offers
+**Pause what acts by itself** (the [clean test](#clean-test)) before you start.
 
 ## Why
 
@@ -91,6 +118,7 @@ value from 0 to 16383 (8192 is the centre).
 | Serato: MIDI-learn the CUE button | Serato's name for Cue (Play, Sync and hot cues are known) | #194 |
 | Traktor: import a playlist | Whether Traktor accepts this app's `.nml` | #356 |
 | Traktor: learn Sync and Hotcue 1 | Traktor's command numbers for the `.tsi` writer | #233 |
+| DDJ-XP2 following the XDJ-XZ: switch both to deck 3 | The follow and the XP2's own lights agree on deck 3 | #550 |
 | DDJ-XP2: pad lights with Serato | What a pad's light does when a hot cue is set, pressed, deleted, and with Serato closed | #451 |
 | DDJ-XP2: what Serato sends to the lights | Serato's LED messages, spied with MIDI Monitor | #451 |
 | DDJ-XP2: the app lights each pad | The pad LEDs, from the Lights tab with Serato closed | #451 |

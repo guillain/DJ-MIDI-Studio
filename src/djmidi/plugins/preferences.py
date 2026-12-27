@@ -68,6 +68,8 @@ class PluginPreferences:
     sampler_first_channel: int = 0
     # The DDJ-XP2 plays the deck the XDJ-XZ is on (deck_follow.py), through a virtual port the DJ software listens to.
     xp2_follows_xz: bool = False
+    # Macros → Turn Off All Macros: no macro plays (menu, shortcut, controller press) until turned on again.
+    macros_enabled: bool = True
     # Look for a newer GitHub release at launch, at most once a day (issue #193).
     check_for_updates: bool = True
     # Session JSON or Serato XML Controller Setup loads when first shown ("" = none).
@@ -140,6 +142,7 @@ class PluginPreferences:
                 "sampler_output": self.sampler_output,
                 "sampler_first_channel": self.sampler_first_channel,
                 "xp2_follows_xz": self.xp2_follows_xz,
+                "macros_enabled": self.macros_enabled,
                 "check_for_updates": self.check_for_updates,
                 "controller_setup_default_file": self.controller_setup_default_file,
                 "controller_sync_sets": [sync_set.to_dict() for sync_set in self.controller_sync_sets],
@@ -209,6 +212,7 @@ class PluginPreferences:
             sampler_output=str(raw.get("sampler_output", "")),
             sampler_first_channel=_first_channel(raw.get("sampler_first_channel", 0)),
             xp2_follows_xz=bool(raw.get("xp2_follows_xz", False)),
+            macros_enabled=bool(raw.get("macros_enabled", True)),
             check_for_updates=bool(raw.get("check_for_updates", True)),
             controller_setup_default_file=str(raw.get("controller_setup_default_file", "")),
             controller_sync_sets=list(sync_sets.values()),

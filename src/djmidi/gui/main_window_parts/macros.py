@@ -29,6 +29,18 @@ class MacrosMixin:
         menu = self._macro_menu
         menu.clear()
         self._macro_actions = []
+        enabled = self.preferences.macros_enabled
+        off = menu.addAction(QCoreApplication.translate("MainWindow", "Turn Off All Macros"))
+        off.setCheckable(True)
+        off.setChecked(not enabled)
+        off.setToolTip(
+            QCoreApplication.translate(
+                "MainWindow", "No macro plays, from the menu, a shortcut or a controller press, until you untick this."
+            )
+        )
+        off.toggled.connect(lambda checked: self.set_macros_enabled(not checked))
+        self._macros_off_action = off
+        menu.addSeparator()
         for macro in self.macros:
             action = QAction(macro.name, self)
             if macro.shortcut:
@@ -43,6 +55,7 @@ class MacrosMixin:
                 )
             )
             action.triggered.connect(lambda _checked=False, name=macro.name: self._play_macro(name))
+            action.setEnabled(enabled)  # off: its shortcut does nothing either
             menu.addAction(action)
             self._macro_actions.append(action)
         if not self.macros:
@@ -53,6 +66,27 @@ class MacrosMixin:
         manage.triggered.connect(lambda: self._on_manage_macros())
         reveal = menu.addAction(QCoreApplication.translate("MainWindow", "Show Macros Folder"))
         reveal.triggered.connect(self._on_reveal_macros)
+
+    def set_macros_enabled(self, enabled: bool) -> None:
+        """Macros → Turn Off All Macros (kept in the preferences): no macro plays while it is ticked."""
+        if enabled == self.preferences.macros_enabled:
+            return
+        self.preferences.macros_enabled = enabled
+        self._save_preferences()
+        self._macro_matcher.reset()
+        if not enabled:
+            self._macro_player.stop_all()  # one playing now stops too
+        self._rebuild_macro_menu()
+        self.statusBar().showMessage(
+            QCoreApplication.translate("MainWindow", "Macros are on again.")
+            if enabled
+            else QCoreApplication.translate("MainWindow", "All macros are off: none plays until you turn them on in the Macros menu."),
+            8000,
+        )
+        self.live_monitor_view.note_event("macros_enabled", enabled=enabled)
+        center = getattr(self, "_test_center", None)
+        if center is not None:
+            center.refresh()
 
     def _reserved_shortcuts(self) -> list[str]:
         """The shortcuts of every menu action that isn't a macro."""
