@@ -212,7 +212,12 @@ from djmidi.model import MidiConfig
 from djmidi.plugins import PluginPreferences, default_preferences_path
 from djmidi.problem_report import ReportContext, collect_context
 from djmidi.stage import suggest_next_tracks
-from djmidi.startup_check import StartupItem, StartupReport, check_startup
+from djmidi.startup_check import (
+    StartupItem,
+    StartupReport,
+    check_startup,
+    serato_output_lighting,
+)
 from djmidi.update_check import ReleaseInfo, current_version, is_check_due, is_newer
 
 _LOGGER = logging.getLogger("djmidi.gui.main_window")
@@ -1866,6 +1871,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             and not any(program.running for program in self._find_dj_software()),
             has_pads=lambda controller: any(f.kind == "pad" and f.led for f in features_for(controller)),
             has_sounds=self._controller_has_pad_sounds,
+            serato_lighting=None if self._layout_settings() is None else serato_output_lighting(),
         )
 
     def _controller_has_pad_sounds(self, controller: str) -> bool:

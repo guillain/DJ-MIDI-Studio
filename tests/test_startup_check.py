@@ -401,3 +401,25 @@ def test_a_midi_interface_is_one_line_left_aside_not_four_unknown_controllers():
     assert sc.midi_interfaces(["DJControl Inpulse 200 MK2", "loopMIDI Port 1", "loopMIDI Port 2"]) == {
         "loopMIDI": ["loopMIDI Port 1", "loopMIDI Port 2"]
     }
+
+
+def test_serato_lights_off_for_the_mapping_is_a_line_that_says_where_to_tick(tmp_path):
+    import plistlib
+
+    preferences = tmp_path / "com.serato.seratodj.plist"
+    preferences.write_bytes(
+        plistlib.dumps({"midi_output_lighting_enabled": 0, "midi_preset_loaded_id": "xdj-xz ddj-xp2 - 4 decks"})
+    )
+    lighting = sc.serato_output_lighting(preferences)
+    assert lighting == (False, "xdj-xz ddj-xp2 - 4 decks")
+    item = next(item for item in sc.check_startup([], [], serato_lighting=lighting).items if item.id == "serato-lighting")
+    assert item.status == sc.TODO
+    assert "Enable Output Lighting" in item.text() and "xdj-xz ddj-xp2 - 4 decks" in item.text()
+
+    preferences.write_bytes(plistlib.dumps({"midi_output_lighting_enabled": 1, "midi_preset_loaded_id": "mine"}))
+    on = sc.serato_output_lighting(preferences)
+    assert on == (True, "mine")
+    assert "serato-lighting" not in {item.id for item in sc.check_startup([], [], serato_lighting=on).items}
+    preferences.write_bytes(plistlib.dumps({"midi_output_lighting_enabled": 0}))  # no mapping loaded
+    assert sc.serato_output_lighting(preferences) is None
+    assert sc.serato_output_lighting(tmp_path / "missing.plist") is None
