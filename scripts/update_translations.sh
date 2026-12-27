@@ -23,6 +23,7 @@ cd "$ROOT_DIR"
 
 SOURCES=(
   src/djmidi/deck_layers.py
+  src/djmidi/automations.py
   src/djmidi/sampler.py
   src/djmidi/sound_bank.py
   src/djmidi/gui/sampler_output.py

@@ -1,6 +1,7 @@
 """Tests → Test Center: every test and tool of the Tests menu in one place.
 
-On top, **Next for your rig**: what the startup check says is still missing on
+On top, **Clean test**: what the app does by itself (macros fired by presses, syncs on plug-in, pad sounds, the
+deck follow) and one button to pause it while you test (`automations`). Then **Next for your rig**: what the startup check says is still missing on
 the machines plugged in (a controller never checked, lights never probed…), one
 button each. Below, the tools grouped by what the DJ wants to know: *My
 controllers*, *My DJ software*, *My live*. Each card is an existing menu action
@@ -44,21 +45,42 @@ class TestCenter(QDialog):
         *,
         report: Callable[[], object] | None = None,
         on_item: Callable[[object], None] = lambda _item: None,
+        automations: Callable[[], list] | None = None,
+        paused: Callable[[], bool] = lambda: False,
+        on_pause: Callable[[bool], None] = lambda _paused: None,
         parent=None,
     ) -> None:
         super().__init__(parent)
         self.setWindowTitle(self.tr("Test Center"))
         self._report = report
         self._on_item = on_item
+        self._automations = automations
+        self._paused = paused
+        self._on_pause = on_pause
         intro = QLabel(
             self.tr("Everything to check your gear, your DJ software and your live set. Start with the first card.")
         )
         intro.setWordWrap(True)
+        self.clean_box = QGroupBox(self.tr("Clean test"))
+        clean_layout = QVBoxLayout(self.clean_box)
+        self.clean_state = QLabel()
+        self.clean_state.setWordWrap(True)
+        self.clean_list = QLabel()
+        self.clean_list.setWordWrap(True)
+        self.clean_list.setTextFormat(Qt.TextFormat.PlainText)
+        self.pause_button = QPushButton(self.tr("Pause what acts by itself"))
+        self.pause_button.setProperty("chip", True)
+        self.pause_button.clicked.connect(lambda: (self._on_pause(not self._paused()), self.refresh()))
+        clean_layout.addWidget(self.clean_state)
+        clean_layout.addWidget(self.clean_list)
+        clean_layout.addWidget(self.pause_button, 0, Qt.AlignmentFlag.AlignLeft)
+        self.clean_box.setVisible(automations is not None)
         self.next_box = QGroupBox(self.tr("Next for your rig"))
         self.next_layout = QVBoxLayout(self.next_box)
         page = QWidget()
         column = QVBoxLayout(page)
         column.addWidget(intro)
+        column.addWidget(self.clean_box)
         column.addWidget(self.next_box)
         self.cards: dict[str, QPushButton] = {}
         for title, actions in groups:
@@ -97,8 +119,33 @@ class TestCenter(QDialog):
         self.cards[plain(action.text())] = button
         return card
 
+    def refresh_clean(self) -> None:
+        """What acts by itself, and the button that pauses or resumes it."""
+        if self._automations is None:
+            return
+        found = self._automations()
+        paused = self._paused()
+        if paused:
+            self.clean_state.setText(self.tr("⏸ Paused: the marked lines wait until you resume them."))
+            self.pause_button.setText(self.tr("Resume what acts by itself"))
+            self.pause_button.setToolTip(self.tr("Macros fired by presses, syncs on plug-in and pad sounds work again."))
+        else:
+            self.clean_state.setText(
+                self.tr("Before a test, pause what acts by itself: a macro or a sync firing on its own blurs the result.")
+                if found else self.tr("✓ Nothing acts by itself: your tests show only what you do.")
+            )
+            self.pause_button.setText(self.tr("Pause what acts by itself"))
+            self.pause_button.setToolTip(
+                self.tr("Clean test mode: macros fired by presses, syncs on plug-in and pad sounds wait. Nothing is changed in your files.")
+            )
+        self.pause_button.setVisible(bool(found) or paused)
+        mark = "⏸ " if paused else "• "
+        self.clean_list.setText("\n".join((mark if item.pausable else "• ") + item.text for item in found))
+        self.clean_list.setVisible(bool(found))
+
     def refresh(self) -> None:
         """Re-reads what the rig still needs (the startup check), on top."""
+        self.refresh_clean()
         while self.next_layout.count():
             widget = self.next_layout.takeAt(0).widget()
             if widget is not None:
