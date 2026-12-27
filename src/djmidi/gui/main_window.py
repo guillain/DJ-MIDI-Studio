@@ -488,6 +488,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             scene_names_provider=lambda: scene_names(self.preferences.controller_sync_sets),
             active_scene_provider=lambda: self.preferences.active_sync_scene,
         )
+        self.atelier_view.feature_card.roles_provider = self.function_roles
         self.atelier_view.saveRequested.connect(self._on_atelier_save_requested)
         self.atelier_view.ensure_listening = self._ensure_learn_listening
         self.atelier_view.sendRequested.connect(self._on_atelier_send_requested)
@@ -2005,6 +2006,25 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
 
     def _controller_has_pad_sounds(self, controller: str) -> bool:
         return controller in self.sound_pad_controllers()
+
+    def function_roles(self, feature):
+        """What `feature` does on the unit, in the DJ's Serato mapping (the preset Serato has loaded, read-only)
+        and in this app (#804)."""
+        from djmidi.atelier import function_map
+        from djmidi.atelier.describe import controller_for_port
+        from djmidi.gui.translation import translator
+
+        mapping = None
+        if self._layout_settings() is not None:
+            loaded = serato_output_lighting()
+            mapping = function_map.loaded_mapping(
+                software_mapping_dirs("serato")[0], loaded[1] if loaded else None, feature.controller,
+                self._serato_mapping_files(),
+            )
+        ports = [port for port in list_input_ports() if controller_for_port(port) == feature.controller]
+        return function_map.roles(
+            feature, mapping=mapping, macros=self.macros, ports=ports, translate=translator("FunctionMap")
+        )
 
     def _serato_mapping_files(self) -> list[Path]:
         """The DJ's Serato MIDI mapping files (read-only); none in tests,

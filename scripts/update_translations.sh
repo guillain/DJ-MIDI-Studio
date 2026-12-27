@@ -168,6 +168,7 @@ SOURCES=(
   src/djmidi/validator.py
   src/djmidi/integration_detection.py
   src/djmidi/function_names.py
+  src/djmidi/atelier/function_map.py
   src/djmidi/function_categories.py
   src/djmidi/session_player.py
   src/djmidi/gui/macro_editor.py
