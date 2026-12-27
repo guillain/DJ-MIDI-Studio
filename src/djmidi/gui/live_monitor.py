@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import csv
 import dataclasses
+import json
 import logging
 import queue
 import time
@@ -952,6 +953,23 @@ class LiveMonitorView(QWidget):
             scene=scene,
         )
 
+    # Where the DJ software's recordings are looked for; None: Serato's own folders (tests point elsewhere).
+    audio_folders: list[Path] | None = None
+
+    def _audio_of(self, path: Path, analysis):
+        """The DJ software's audio recording of this set, measured (None: none overlaps it, or no clock)."""
+        from djmidi import set_audio
+        from djmidi.session_recorder import MANIFEST_SUFFIX, companion
+
+        if not analysis.events:
+            return None
+        try:
+            offset = float(json.loads(companion(path, MANIFEST_SUFFIX).read_text(encoding="utf-8"))["wall_offset"])
+        except (OSError, ValueError, KeyError, TypeError):
+            return None
+        start = analysis.start_t + offset
+        return set_audio.cross(start, start + analysis.duration_s, self.audio_folders)
+
     def analyse_set(self, path: Path) -> SetAnalysisDialog | None:
         """Opens the analysis of the recording at ``path`` (non-modal)."""
         try:
@@ -959,6 +977,7 @@ class LiveMonitorView(QWidget):
             analysis = analyse(load_set(path), tracks=tracks)
             analysis.tracks_source = source
             dataset = live_dataset.read_dataset(path)
+            audio = self._audio_of(path, analysis)
         except OSError as exc:
             self._show_recording_text(self.tr("Couldn't read {file}: {error}").format(file=path.name, error=exc))
             return None
@@ -966,7 +985,7 @@ class LiveMonitorView(QWidget):
             self._show_recording_text(self.tr("{file} holds no MIDI event to analyse.").format(file=path.name))
             return None
         dialog = SetAnalysisDialog(
-            analysis, path, parent=self, dataset=dataset,
+            analysis, path, parent=self, dataset=dataset, audio=audio,
             save_dataset=lambda: self.save_dataset(path, analysis, dataset),
         )
         dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)

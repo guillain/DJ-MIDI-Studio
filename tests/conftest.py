@@ -67,6 +67,15 @@ def _never_join_the_real_link_session(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _never_read_the_real_dj_recordings(monkeypatch, tmp_path):
+    """A set analysis looks for the DJ software's audio recording; tests never scan the DJ's real Serato folder."""
+    from djmidi import set_audio
+
+    monkeypatch.setattr(set_audio, "SERATO_PREFERENCES", tmp_path / "no-serato.plist")
+    monkeypatch.setattr(set_audio, "SERATO_DEFAULT", tmp_path / "no-recordings")
+
+
+@pytest.fixture(autouse=True)
 def _simple_mode_back_to_default():
     """Every test starts in simple mode with nothing registered (a test
     that turns Expert mode on must not leak it)."""

@@ -5653,14 +5653,6 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>{start}–{end} Min. {kind}</translation>
     </message>
     <message>
-        <source>DJ and machines together</source>
-        <translation>DJ und Geräte zusammen</translation>
-    </message>
-    <message>
-        <source>machines alone</source>
-        <translation>Geräte allein</translation>
-    </message>
-    <message>
         <source>DJ alone</source>
         <translation>DJ allein</translation>
     </message>
@@ -5743,6 +5735,14 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     <message>
         <source>To</source>
         <translation>Bis</translation>
+    </message>
+    <message>
+        <source>DJ, with machines running</source>
+        <translation>DJ, mit laufenden Geräten</translation>
+    </message>
+    <message>
+        <source>machines running alone</source>
+        <translation>Geräte laufen allein</translation>
     </message>
     <message>
         <source>Tempo (BPM)</source>
@@ -14428,6 +14428,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Ports: {ports}</translation>
     </message>
     <message>
+        <source>The DJ software&apos;s recording, every {seconds} s: its level, its loudest sample, the last track loaded (in a transition, the other deck may be the one heard). A drop is {db} dB below the set&apos;s usual level: a gap in a transition, or a wanted cut.</source>
+        <translation>Die Aufnahme der DJ-Software, alle {seconds} s: ihr Pegel, ihr lautestes Sample, der zuletzt geladene Track (in einem Übergang ist vielleicht das andere Deck zu hören). Ein Einbruch liegt {db} dB unter dem üblichen Pegel des Sets: eine Lücke in einem Übergang oder ein gewollter Schnitt.</translation>
+    </message>
+    <message>
         <source>Control</source>
         <translation>Bedienelement</translation>
     </message>
@@ -14500,6 +14504,26 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Clocks</translation>
     </message>
     <message>
+        <source>Level (dB)</source>
+        <translation>Pegel (dB)</translation>
+    </message>
+    <message>
+        <source>Peak (dB)</source>
+        <translation>Spitze (dB)</translation>
+    </message>
+    <message>
+        <source>drop</source>
+        <translation>Einbruch</translation>
+    </message>
+    <message>
+        <source>clipped</source>
+        <translation>übersteuert</translation>
+    </message>
+    <message>
+        <source>Audio</source>
+        <translation>Audio</translation>
+    </message>
+    <message>
         <source>Decks</source>
         <translation>Decks</translation>
     </message>
@@ -14550,6 +14574,22 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Copies the recording, your sync scenes and this analysis, written out, into one folder of Datasets in your workspace.</source>
         <translation>Kopiert die Aufnahme, Ihre Sync-Szenen und diese Analyse, ausgeschrieben, in einen Ordner von Datasets in Ihrem Arbeitsbereich.</translation>
+    </message>
+    <message>
+        <source>Audio: {file}, from {start} to {end} min · level {level} dB, peaks {peak} dB</source>
+        <translation>Audio: {file}, von {start} bis {end} min · Pegel {level} dB, Spitzen {peak} dB</translation>
+    </message>
+    <message>
+        <source>{count} clipped sample(s)</source>
+        <translation>{count} übersteuerte(s) Sample(s)</translation>
+    </message>
+    <message>
+        <source>no clipping</source>
+        <translation>keine Übersteuerung</translation>
+    </message>
+    <message>
+        <source>drop(s) at {minutes} min</source>
+        <translation>Einbruch/Einbrüche bei {minutes} min</translation>
     </message>
     <message>
         <source>Couldn&apos;t save the dataset: {error}</source>

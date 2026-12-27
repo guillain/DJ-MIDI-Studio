@@ -5653,14 +5653,6 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>{start}–{end} min {kind}</translation>
     </message>
     <message>
-        <source>DJ and machines together</source>
-        <translation>DJ et machines ensemble</translation>
-    </message>
-    <message>
-        <source>machines alone</source>
-        <translation>machines seules</translation>
-    </message>
-    <message>
         <source>DJ alone</source>
         <translation>DJ seul</translation>
     </message>
@@ -5743,6 +5735,14 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     <message>
         <source>To</source>
         <translation>À</translation>
+    </message>
+    <message>
+        <source>DJ, with machines running</source>
+        <translation>DJ, avec les machines qui tournent</translation>
+    </message>
+    <message>
+        <source>machines running alone</source>
+        <translation>machines qui tournent seules</translation>
     </message>
     <message>
         <source>Tempo (BPM)</source>
@@ -14428,6 +14428,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Ports : {ports}</translation>
     </message>
     <message>
+        <source>The DJ software&apos;s recording, every {seconds} s: its level, its loudest sample, the last track loaded (in a transition, the other deck may be the one heard). A drop is {db} dB below the set&apos;s usual level: a gap in a transition, or a wanted cut.</source>
+        <translation>L&apos;enregistrement du logiciel DJ, toutes les {seconds} s : son niveau, son échantillon le plus fort, le dernier morceau chargé (pendant une transition, c&apos;est peut-être l&apos;autre deck qu&apos;on entend). Un creux est {db} dB sous le niveau habituel du set : un trou dans une transition, ou une coupure voulue.</translation>
+    </message>
+    <message>
         <source>Control</source>
         <translation>Contrôle</translation>
     </message>
@@ -14500,6 +14504,26 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Horloges</translation>
     </message>
     <message>
+        <source>Level (dB)</source>
+        <translation>Niveau (dB)</translation>
+    </message>
+    <message>
+        <source>Peak (dB)</source>
+        <translation>Crête (dB)</translation>
+    </message>
+    <message>
+        <source>drop</source>
+        <translation>creux</translation>
+    </message>
+    <message>
+        <source>clipped</source>
+        <translation>saturé</translation>
+    </message>
+    <message>
+        <source>Audio</source>
+        <translation>Audio</translation>
+    </message>
+    <message>
         <source>Decks</source>
         <translation>Platines</translation>
     </message>
@@ -14550,6 +14574,22 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Copies the recording, your sync scenes and this analysis, written out, into one folder of Datasets in your workspace.</source>
         <translation>Copie l&apos;enregistrement, vos scènes de synchronisation et cette analyse, rédigée, dans un dossier de Datasets de votre espace de travail.</translation>
+    </message>
+    <message>
+        <source>Audio: {file}, from {start} to {end} min · level {level} dB, peaks {peak} dB</source>
+        <translation>Audio : {file}, de {start} à {end} min · niveau {level} dB, crêtes {peak} dB</translation>
+    </message>
+    <message>
+        <source>{count} clipped sample(s)</source>
+        <translation>{count} échantillon(s) saturé(s)</translation>
+    </message>
+    <message>
+        <source>no clipping</source>
+        <translation>aucune saturation</translation>
+    </message>
+    <message>
+        <source>drop(s) at {minutes} min</source>
+        <translation>creux à {minutes} min</translation>
     </message>
     <message>
         <source>Couldn&apos;t save the dataset: {error}</source>

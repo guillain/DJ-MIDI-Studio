@@ -52,6 +52,7 @@ from djmidi.set_analysis import (
     TRACKS_FROM_HISTORY,
     SetAnalysis,
 )
+from djmidi.set_audio import DROP_DB, SLICE_S, AudioCrossing
 
 _BAR_WIDTH = 40
 
@@ -87,6 +88,7 @@ class SetAnalysisDialog(QDialog):
         parent: QWidget | None = None,
         dataset: LiveDataset | None = None,
         save_dataset: Callable[[], Path] | None = None,
+        audio: AudioCrossing | None = None,
     ) -> None:
         super().__init__(parent)
         self.setWindowTitle(self.tr("Set analysis"))
@@ -115,6 +117,9 @@ class SetAnalysisDialog(QDialog):
             summary += "<br>" + self.tr("Notes played by instruments, not counted as presses: {inputs}").format(
                 inputs=", ".join(f"{port} ({count})" for port, count in analysis.instruments.most_common())
             )
+        self.audio = audio
+        if audio is not None:
+            summary += "<br>" + html.escape(self._audio_line(audio))
         ports = ", ".join(f"{port} ({count})" for port, count in analysis.ports.most_common())
         self.summary_label = QLabel(
             (f"<b>{path.name}</b><br>" if path is not None else "")
@@ -138,6 +143,7 @@ class SetAnalysisDialog(QDialog):
         self.tabs = QTabWidget()
         keep_tab_titles_whole(self.tabs, scroll=False)
         self.tracks_table = None
+        self.audio_table = None
         if analysis.tracks:
             self.tracks_table = _table(
                 [self.tr("At (min)"), self.tr("Deck"), self.tr("Track"), self.tr("Presses")],
@@ -178,6 +184,29 @@ class SetAnalysisDialog(QDialog):
                 self.tr("Each MIDI Clock heard, from when to when, and its tempo counted over the whole run.")
             )
             self.tabs.addTab(self.clocks_table, self.tr("Clocks"))
+        if audio is not None and audio.slices:
+            drops = set(audio.drops())
+            self.audio_table = _table(
+                [self.tr("At (min)"), self.tr("Level (dB)"), self.tr("Peak (dB)"), self.tr("Track"), ""],
+                [
+                    [
+                        f"{part.start / 60:.1f}",
+                        f"{part.rms_db:.1f}",
+                        f"{part.peak_db:.1f}",
+                        self._track_at(part.start),
+                        ("▼ " + self.tr("drop") if part in drops else "")
+                        + (" " + self.tr("clipped") if part.clipped else ""),
+                    ]
+                    for part in audio.slices
+                ],
+            )
+            self.audio_table.setToolTip(
+                self.tr("The DJ software's recording, every {seconds} s: its level, its loudest sample, the last "
+                        "track loaded (in a transition, the other deck may be the one heard). A drop is {db} dB below "
+                        "the set's usual level: a gap in a transition, or a wanted cut.")
+                .format(seconds=f"{SLICE_S:.0f}", db=f"{DROP_DB:.0f}")
+            )
+            self.tabs.addTab(self.audio_table, self.tr("Audio"))
         self.decks_table = None
         if dataset is not None and dataset.decks_apart:
             self.decks_table = _table(
@@ -235,6 +264,33 @@ class SetAnalysisDialog(QDialog):
             buttons.addButton(self.dataset_button, QDialogButtonBox.ButtonRole.ActionRole)
         box.addWidget(buttons)
         keep_wrapped_text_visible(self)
+
+    def _track_at(self, at: float) -> str:
+        """The newest track loaded at ``at`` seconds from the set's start."""
+        current = ""
+        for play, _presses in self.analysis.tracks:
+            if play.t - self.analysis.start_t > at:
+                break
+            current = f"{play.artist} – {play.title}" if play.artist else play.title
+        return current
+
+    def _audio_line(self, audio: AudioCrossing) -> str:
+        line = self.tr("Audio: {file}, from {start} to {end} min · level {level} dB, peaks {peak} dB").format(
+            file=audio.path.name,
+            start=f"{max(audio.start, 0) / 60:.0f}",
+            end=f"{(audio.start + audio.duration_s) / 60:.0f}",
+            level=f"{audio.level_db:.0f}",
+            peak=f"{audio.peak_db:.0f}",
+        )
+        line += " · " + (
+            self.tr("{count} clipped sample(s)").format(count=audio.clipped) if audio.clipped else self.tr("no clipping")
+        )
+        drops = audio.drops()
+        if drops:
+            line += " · " + self.tr("drop(s) at {minutes} min").format(
+                minutes=", ".join(f"{part.start / 60:.0f}" for part in drops)
+            )
+        return line
 
     def save(self) -> Path | None:
         if self._save_dataset is None:
