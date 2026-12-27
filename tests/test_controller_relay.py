@@ -41,3 +41,13 @@ def test_a_sync_presses_in_serato_only_what_is_off_so_an_effect_on_stays_on():
     recorded = [[0x95, 112, 127], [0x95, 112, 0], [0x90, 27, 127], [0x90, 27, 0], [0xB5, 87, 64]]
     assert relay.presses_for(recorded) == [[0x90, 27, 127], [0x90, 27, 0], [0xB5, 87, 64]]
     assert relay.presses_for([[0x96, 112, 127]]) == [[0x96, 112, 127], [0x96, 112, 0]]  # kept lit only: released
+
+
+def test_serato_echoing_the_apps_own_sync_triggers_never_lights_the_xp2():
+    from djmidi import serato_sync_presses
+    from djmidi.controller_relay import SOFTWARE_ONLY_CHANNEL, ControllerRelay
+
+    assert SOFTWARE_ONLY_CHANNEL == serato_sync_presses.CHANNEL
+    relay = ControllerRelay("DDJ-XP2")
+    assert relay.from_software([0x9F, 96, 127]) is None  # live 2026-12-27: it reached the XP2 on a deck switch
+    assert relay.shown_again() == []
