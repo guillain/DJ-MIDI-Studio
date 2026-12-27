@@ -15845,6 +15845,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Serato sendet keine Lichter an Ihr MIDI-Mapping ({preset}): Die darüber gespielten Pads bleiben dunkel. Öffnen Sie in Serato Setup, MIDI, wählen Sie das Gerät und aktivieren Sie Enable Output Lighting.</translation>
     </message>
     <message>
+        <source>Serato sends its lights to the IAC bus and listens to it too: the lights come back as presses and can jam your controllers. In Serato, open Setup, MIDI, select IAC Driver Bus 1 and untick Enable MIDI Device (Serato turns every virtual MIDI port off with it).</source>
+        <translation>Serato sendet seine Lichter an den IAC-Bus und hört ihm auch zu: Die Lichter kommen als Tastendrücke zurück und können Ihre Controller blockieren. Öffnen Sie in Serato Setup, MIDI, wählen Sie IAC Driver Bus 1 und deaktivieren Sie Enable MIDI Device (Serato schaltet damit alle virtuellen MIDI-Ports aus).</translation>
+    </message>
+    <message>
         <source>Your sync sets press SYNC, but Serato never hears it: the button lights up and nothing syncs. The app can press it in Serato itself, through a copy of your Serato mapping ({preset}) with SYNC added; you load that copy in Serato&apos;s Setup, MIDI. It needs the deck follow on (Preferences).</source>
         <translation>Ihre Sync-Sets drücken SYNC, aber Serato hört es nie: Die Taste leuchtet und nichts wird synchronisiert. Die App kann es in Serato selbst drücken, über eine Kopie Ihres Serato-Mappings ({preset}) mit hinzugefügtem SYNC; Sie laden diese Kopie in Seratos Setup, MIDI. Dafür muss das Deck-Folgen aktiv sein (Einstellungen).</translation>
     </message>

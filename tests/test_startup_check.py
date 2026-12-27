@@ -434,3 +434,30 @@ def test_a_sync_set_serato_cannot_hear_offers_to_let_the_app_press_sync():
     assert (item.status, item.action) == (sc.TODO, sc.SERATO_PRESSES)
     assert "mine" in item.text()
     assert "serato-presses" not in {item.id for item in sc.check_startup([], []).items}
+
+
+def test_serato_lighting_the_iac_bus_it_listens_to_is_a_loop(tmp_path):
+    import plistlib
+
+    from djmidi.startup_check import (
+        BLOCKING,
+        check_startup,
+        serato_iac_loop,
+        serato_virtual_ports_on,
+    )
+
+    path = tmp_path / "com.serato.seratodj.plist"
+    path.write_bytes(plistlib.dumps({"midi_device_disabled": "v1accp1a0b", "midi_output_lighting_enabled": 1}))
+    assert serato_virtual_ports_on(path) is True
+    path.write_bytes(plistlib.dumps({"midi_device_disabled": "v1accp1a0bv0000p0000"}))  # 2026-12-27, IAC unticked
+    assert serato_virtual_ports_on(path) is False
+    assert serato_virtual_ports_on(tmp_path / "missing.plist") is None
+
+    ports = ["IAC Driver Bus 1", "DDJ-XP2"]
+    assert serato_iac_loop((True, "xdj-xz ddj-xp2 - 4 decks"), ports, True)
+    assert not serato_iac_loop((False, "x"), ports, True)  # no lights sent
+    assert not serato_iac_loop((True, "x"), ports, False)  # Serato doesn't listen to it
+    assert not serato_iac_loop((True, "x"), ["DDJ-XP2"], True)  # no IAC bus
+    report = check_startup([], [], [], set(), serato_iac_loop=True)
+    [item] = [item for item in report.items if item.id == "serato-iac-loop"]
+    assert item.status == BLOCKING and "untick Enable MIDI Device" in item.text()
