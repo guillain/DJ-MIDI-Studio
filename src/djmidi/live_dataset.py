@@ -298,8 +298,9 @@ INSTRUMENT_NOTES = QT_TRANSLATE_NOOP("LiveDataset", "Notes played by instruments
 PARTS = QT_TRANSLATE_NOOP("LiveDataset", "Parts of the set: {parts}")
 PART = QT_TRANSLATE_NOOP("LiveDataset", "{start}–{end} min {kind}")
 PART_KINDS = {
-    PART_TOGETHER: QT_TRANSLATE_NOOP("LiveDataset", "DJ and machines together"),
-    PART_MACHINES: QT_TRANSLATE_NOOP("LiveDataset", "machines alone"),
+    # A machine sending notes may only be running its pattern beside the mix (2026-12-27): "running", not "playing".
+    PART_TOGETHER: QT_TRANSLATE_NOOP("LiveDataset", "DJ, with machines running"),
+    PART_MACHINES: QT_TRANSLATE_NOOP("LiveDataset", "machines running alone"),
     PART_DJ: QT_TRANSLATE_NOOP("LiveDataset", "DJ alone"),
 }
 SCENE_LINE = QT_TRANSLATE_NOOP("LiveDataset", "Sync scene: {scene}")

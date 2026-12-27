@@ -202,9 +202,9 @@ def test_a_set_with_controllers_and_machines_is_told_in_parts():
     events += [SetEvent(float(t), "XDJ-XZ (1)", CC, 1, 33, 65) for t in range(300, 600, 5)]
     result = analyse(events)
     assert result.parts == [SetPart(0, 300, PART_MACHINES), SetPart(300, 600, PART_TOGETHER)]
-    assert parts_line(result.parts) == "Parts of the set: 0–5 min machines alone · 5–10 min DJ and machines together"
+    assert parts_line(result.parts) == "Parts of the set: 0–5 min machines running alone · 5–10 min DJ, with machines running"
     dialog = SetAnalysisDialog(result, None)
-    assert "Parts of the set: 0–5 min machines alone" in dialog.summary_label.text()
+    assert "Parts of the set: 0–5 min machines running alone" in dialog.summary_label.text()
     dialog.close()
     # Controllers only (or machines only): nothing to tell apart.
     assert analyse([event for event in events if event.port == "XDJ-XZ (1)"]).parts == []
