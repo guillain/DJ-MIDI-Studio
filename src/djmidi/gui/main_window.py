@@ -216,7 +216,9 @@ from djmidi.startup_check import (
     StartupItem,
     StartupReport,
     check_startup,
+    serato_iac_loop,
     serato_output_lighting,
+    serato_virtual_ports_on,
 )
 from djmidi.update_check import ReleaseInfo, current_version, is_check_due, is_newer
 
@@ -1928,6 +1930,8 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             has_sounds=self._controller_has_pad_sounds,
             serato_lighting=lighting,
             serato_presses_missing=self._serato_presses_missing(lighting),
+            serato_iac_loop=lighting is not None
+            and serato_iac_loop(lighting, list_input_ports(), serato_virtual_ports_on()),
         )
 
     def _serato_presses_missing(self, lighting: tuple[bool, str] | None) -> str | None:
