@@ -72,6 +72,7 @@ overrides.
   held state, knob values → consumers in priority (● Rec, profile check, hardware session capture, remap Learn,
   macro editor Learn, edit-panel Learn, else macro triggers). Output-direction events (`direction == "out"`, from
   the virtual monitor port Serato must be told to send to) drive latched LED state only.
+- **MIDI outputs**: open every one with `midi_io.open_output` (`LockedOutput`: open, send and close hold `MIDI_LOCK`; the deck follow sends from its own thread). `tests/test_midi_lock.py` fails on a `mido.open_output` elsewhere.
 - **Bursts**: views redraw through `gui/deferred_rebuild.DeferredRebuild` — batch per poll
   (`begin_batch`/`end_batch`), hidden views redraw on show, one shared flash-expiry timer. Never redraw a whole
   scene per event. `gui/freeze_watchdog.py` logs the GUI thread's stack after 5 s without response;
@@ -100,6 +101,8 @@ overrides.
   DDJ-XP2 Note 60, value 127 on the new deck's channel) → the Live Monitor's `decks_label` (where each side is, ⚠ when
   two controllers differ). Sends nothing. `DeckLayers.alert` → `LiveMonitorView.deckAlertChanged` →
   `MainWindow._on_deck_alert`: `StageWindow.set_deck_alert` + a `SignalToast` over every app until they agree.
+  A following controller (`set_following`) is never compared; its own switches go to `lights` (the deck Serato's
+  native support lights it for) and `lights_elsewhere` warns while they differ from the leader's deck.
 - Live Monitor log filters (#447, Qt-free `live_filter.LogFilter`): port / direction / kind / hide jogs, applied
   with `setRowHidden` (the event is stored on each row's first item); display only, nothing else is filtered.
 - MIDI Learn (`midi_learn.py`): opens no port, rides the Live Monitor via `_ensure_learn_listening`.
