@@ -37,6 +37,7 @@ LEARN, CHECK, LEDS, SCENE, MACROS, IAC, SOUNDS = (
     "sounds",
 )
 MOVE_TRIGGER = "move_trigger"  # params: macro, channel, note, port, pad
+SERATO_PRESSES = "serato_presses"  # params: preset
 
 # The app's own virtual ports and loopback buses are not devices to check.
 _OWN_OR_LOOPBACK = re.compile(r"^(DJMidiStudio|DJ MIDI Studio|IAC\b)", re.IGNORECASE)
@@ -104,6 +105,12 @@ _TEXTS = {
         "StartupCheck",
         "Serato sends no lights to your MIDI mapping ({preset}): the pads you play through it stay dark. "
         "In Serato, open Setup, MIDI, select the device and tick Enable Output Lighting.",
+    ),
+    "serato_presses": QT_TRANSLATE_NOOP(
+        "StartupCheck",
+        "Your sync sets press SYNC, but Serato never hears it: the button lights up and nothing syncs. The app "
+        "can press it in Serato itself, through a copy of your Serato mapping ({preset}) with SYNC added; you "
+        "load that copy in Serato's Setup, MIDI. It needs the deck follow on (Preferences).",
     ),
     "nothing_plugged": QT_TRANSLATE_NOOP(
         "StartupCheck", "No controller is plugged in. Plug one in, then check again."
@@ -251,6 +258,7 @@ def check_startup(
     has_pads: Callable[[str], bool] = lambda _controller: True,
     has_sounds: Callable[[str], bool] = lambda _controller: False,
     serato_lighting: tuple[bool, str] | None = None,
+    serato_presses_missing: str | None = None,
 ) -> StartupReport:
     """`without_software`: no DJ program is running, so a controller's pads can play the DJ's own
     sounds (`has_pads`: the controller has pads; `has_sounds`: some already carry one).
@@ -258,7 +266,8 @@ def check_startup(
     `triggers` are read); `sync_controllers` the controllers with a stored
     sync set; `serato_files` the DJ's Serato MIDI mapping files (only those
     whose name names a trigger's controller are read); `serato_lighting` what
-    `serato_output_lighting` read (None: no Serato, or no MIDI mapping loaded)."""
+    `serato_output_lighting` read (None: no Serato, or no MIDI mapping loaded); `serato_presses_missing` the
+    Serato mapping a sync set would need the app's presses in (`serato_sync_presses`), None when not needed."""
     macros = list(macros)
     report = StartupReport()
     with_scene = set(sync_controllers)
@@ -385,6 +394,17 @@ def check_startup(
         report.items.append(
             StartupItem(
                 "serato-lighting", "Serato DJ Pro", TODO, "serato_lighting", params=(("preset", serato_lighting[1]),)
+            )
+        )
+    if serato_presses_missing:
+        report.items.append(
+            StartupItem(
+                "serato-presses",
+                "Serato DJ Pro",
+                TODO,
+                "serato_presses",
+                SERATO_PRESSES,
+                params=(("preset", serato_presses_missing),),
             )
         )
     order = {BLOCKING: 0, TODO: 1, OK: 2}

@@ -6988,6 +6988,22 @@ Jetzt einschalten?</translation>
         <translation>Der DDJ-XP2 spielt jetzt die Decks des XDJ-XZ.</translation>
     </message>
     <message>
+        <source>Serato mapping</source>
+        <translation>Serato-Mapping</translation>
+    </message>
+    <message>
+        <source>Not written: {error}</source>
+        <translation>Nicht geschrieben: {error}</translation>
+    </message>
+    <message>
+        <source>Written: {name}. Your own mapping is unchanged.
+
+In Serato, open Setup, MIDI, select DJ MIDI Studio Follow, pick {name} under MIDI Presets and click Load. A sync then presses SYNC in Serato itself.</source>
+        <translation>Geschrieben: {name}. Ihr eigenes Mapping bleibt unverändert.
+
+Öffnen Sie in Serato Setup, MIDI, wählen Sie DJ MIDI Studio Follow, wählen Sie {name} unter MIDI Presets und klicken Sie auf Load. Ein Sync drückt dann SYNC in Serato selbst.</translation>
+    </message>
+    <message>
         <source>♪ {count} · Stop</source>
         <translation>♪ {count} · Stopp</translation>
     </message>
@@ -15821,6 +15837,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Serato sendet keine Lichter an Ihr MIDI-Mapping ({preset}): Die darüber gespielten Pads bleiben dunkel. Öffnen Sie in Serato Setup, MIDI, wählen Sie das Gerät und aktivieren Sie Enable Output Lighting.</translation>
     </message>
     <message>
+        <source>Your sync sets press SYNC, but Serato never hears it: the button lights up and nothing syncs. The app can press it in Serato itself, through a copy of your Serato mapping ({preset}) with SYNC added; you load that copy in Serato&apos;s Setup, MIDI. It needs the deck follow on (Preferences).</source>
+        <translation>Ihre Sync-Sets drücken SYNC, aber Serato hört es nie: Die Taste leuchtet und nichts wird synchronisiert. Die App kann es in Serato selbst drücken, über eine Kopie Ihres Serato-Mappings ({preset}) mit hinzugefügtem SYNC; Sie laden diese Kopie in Seratos Setup, MIDI. Dafür muss das Deck-Folgen aktiv sein (Einstellungen).</translation>
+    </message>
+    <message>
         <source>No controller is plugged in. Plug one in, then check again.</source>
         <translation>Kein Controller angeschlossen. Schließen Sie einen an und prüfen Sie erneut.</translation>
     </message>
@@ -15874,6 +15894,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Open Audio MIDI Setup</source>
         <translation>Audio-MIDI-Setup öffnen</translation>
+    </message>
+    <message>
+        <source>Let the app press SYNC in Serato</source>
+        <translation>Die App SYNC in Serato drücken lassen</translation>
     </message>
     <message>
         <source>Show at startup when something needs you</source>

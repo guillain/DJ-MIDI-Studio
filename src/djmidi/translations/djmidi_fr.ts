@@ -7234,6 +7234,22 @@ L&apos;activer maintenant ?</translation>
         <translation> (non reconnus, ignorés : {ports})</translation>
     </message>
     <message>
+        <source>Serato mapping</source>
+        <translation>Mapping Serato</translation>
+    </message>
+    <message>
+        <source>Not written: {error}</source>
+        <translation>Non écrit : {error}</translation>
+    </message>
+    <message>
+        <source>Written: {name}. Your own mapping is unchanged.
+
+In Serato, open Setup, MIDI, select DJ MIDI Studio Follow, pick {name} under MIDI Presets and click Load. A sync then presses SYNC in Serato itself.</source>
+        <translation>Écrit : {name}. Votre propre mapping est inchangé.
+
+Dans Serato, ouvrez Setup, MIDI, sélectionnez DJ MIDI Studio Follow, choisissez {name} sous MIDI Presets et cliquez sur Load. Une sync appuie alors sur SYNC dans Serato lui-même.</translation>
+    </message>
+    <message>
         <source>Replace sync set</source>
         <translation>Remplacer le jeu de synchronisation</translation>
     </message>
@@ -15821,6 +15837,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Serato n’envoie aucune lumière à votre mapping MIDI ({preset}) : les pads joués à travers lui restent éteints. Dans Serato, ouvrez Setup, MIDI, sélectionnez l’appareil et cochez Enable Output Lighting.</translation>
     </message>
     <message>
+        <source>Your sync sets press SYNC, but Serato never hears it: the button lights up and nothing syncs. The app can press it in Serato itself, through a copy of your Serato mapping ({preset}) with SYNC added; you load that copy in Serato&apos;s Setup, MIDI. It needs the deck follow on (Preferences).</source>
+        <translation>Vos sync sets appuient sur SYNC, mais Serato ne l’entend jamais : le bouton s’allume et rien ne se synchronise. L’app peut appuyer dans Serato lui-même, via une copie de votre mapping Serato ({preset}) avec SYNC en plus ; vous chargez cette copie dans Setup, MIDI de Serato. Le suivi de deck doit être activé (Préférences).</translation>
+    </message>
+    <message>
         <source>No controller is plugged in. Plug one in, then check again.</source>
         <translation>Aucun contrôleur n&apos;est branché. Branchez-en un, puis vérifiez à nouveau.</translation>
     </message>
@@ -15874,6 +15894,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Open Audio MIDI Setup</source>
         <translation>Ouvrir Configuration audio et MIDI</translation>
+    </message>
+    <message>
+        <source>Let the app press SYNC in Serato</source>
+        <translation>Laisser l’app appuyer sur SYNC dans Serato</translation>
     </message>
     <message>
         <source>Show at startup when something needs you</source>
