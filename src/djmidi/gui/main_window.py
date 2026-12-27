@@ -286,6 +286,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self._macro_toggles: dict[str, bool] = {}
         # Remembers recent presses so a trigger sequence can complete.
         self._macro_matcher = midi_macros.MacroTriggerMatcher()
+        self.automations_paused = False  # clean test mode: what acts by itself waits (`automations`)
         # Where Stage Mode's set panel stood when it last closed (issue #366).
         self._stage_set_index = 0
         self._snapshots_dialog: SnapshotsDialog | None = None
@@ -1499,6 +1500,56 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         dialog = getattr(self, "_remote_mix_dialog", None)
         return dialog.virtual_controllers() if dialog is not None else []
 
+    def current_automations(self) -> list:
+        """What acts by itself right now (Test Center, clean test mode)."""
+        import time
+
+        from djmidi.automations import automations
+        from djmidi.gui.translation import translator
+
+        return automations(
+            macros=[(m.name, m.trigger_label(_macro_translate)) for m in self.macros if m.triggers]
+            if self.preferences.macros_enabled else [],
+            macros_off=not self.preferences.macros_enabled and bool(self.macros),
+            sync_sets=len(self.preferences.active_sync_sets()),
+            sync_at_launch=self.preferences.auto_sync_on_startup,
+            sync_on_plug_in=self.preferences.auto_sync_on_plug_in,
+            sound_controllers=self.sound_pad_controllers(),
+            deck_follow=self.deck_follower is not None,
+            clock_at_launch=self.preferences.clock_at_launch,
+            noisy_ports=self.live_monitor_view.noise.noisy(time.monotonic()),
+            serato=self._serato_lighting_now(),
+            translate=translator("Automations"),
+        )
+
+    def _serato_lighting_now(self) -> tuple[bool, str] | None:
+        """Serato DJ Pro's Enable Output Lighting and loaded mapping, read-only (real app only)."""
+        if self._layout_settings() is None:
+            return None
+        from djmidi.startup_check import serato_output_lighting
+
+        return serato_output_lighting()
+
+    def set_automations_paused(self, paused: bool) -> None:
+        """Clean test mode on or off: macros fired by presses, syncs on plug-in and pad sounds wait while it is on.
+        Nothing is changed in the files; quitting the app ends it."""
+        if paused == self.automations_paused:
+            return
+        self.automations_paused = paused
+        self._macro_matcher.reset()
+        if paused:
+            self.stop_pad_sounds()
+            self.statusBar().showMessage(self.tr("Clean test mode: what acts by itself waits until you resume it."), 8000)
+        else:
+            if self._layout_settings() is not None:  # real app only: tests never send MIDI
+                self.light_sound_pads()
+            self.statusBar().showMessage(self.tr("Macros, syncs on plug-in and pad sounds are back."), 8000)
+        self.live_monitor_view.note_event("test_mode", paused=paused)
+        self.refresh_on_air()
+        center = getattr(self, "_test_center", None)
+        if center is not None:
+            center.refresh()
+
     def open_test_center(self):
         """Tests → Test Center: the tools grouped by goal, and what the rig still needs on top."""
         from djmidi.gui.test_center import TestCenter
@@ -1521,6 +1572,9 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
                 [(title, [getattr(self, name) for name in names if hasattr(self, name)]) for title, names in groups],
                 report=self.run_startup_check,
                 on_item=self._on_startup_action,
+                automations=self.current_automations,
+                paused=lambda: self.automations_paused,
+                on_pause=self.set_automations_paused,
                 parent=self,
             )
             self._test_center = center
@@ -2478,6 +2532,8 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
 
     def _poll_plugged_controllers(self) -> list[SyncResult]:
         """Sends a sync set once to each controller whose port just appeared."""
+        if self.automations_paused:
+            return []  # clean test mode: a controller plugged in meanwhile gets its sync set on resume
         ports = list_output_ports()
         sound_controllers = self.sound_pad_controllers()
         appeared = self._pad_light_tracker.due([ControllerSyncSet(name) for name in sorted(sound_controllers)], ports)
@@ -3173,7 +3229,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
                 suggestion_provider=self._stage_suggestions,
             )
             window.closed.connect(self._on_stage_window_closed)
-            window.on_air.lampClicked.connect(lambda key: key == "sounds" and self.stop_pad_sounds())
+            window.on_air.lampClicked.connect(lambda key: key in ("sounds", "test_mode") and self._on_air_lamp_clicked(key))
             self._stage_window = window
             view = self.live_monitor_view
             window.set_deck_alert("\n".join(alert for alert in (view.deck_alert, view.machine_alert) if alert))
@@ -3695,6 +3751,11 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         dialog = getattr(self, "_remote_mix_dialog", None)
         if dialog is not None and getattr(dialog.sound_panel, "recorder", None) is not None:
             lamps.append(Lamp("mix", self.tr("REC mix"), self.tr("Mix Together is recording the mix. Click to see it.")))
+        if self.automations_paused:
+            lamps.append(
+                Lamp("test_mode", self.tr("⏸ Test mode · Resume"),
+                     self.tr("Clean test mode: macros, syncs on plug-in and pad sounds wait. Click to resume them."))
+            )
         if count := len(self.sampler_output.sampler.playing_keys()):
             lamps.append(
                 Lamp("sounds", self.tr("♪ {count} · Stop").format(count=count),
@@ -3715,6 +3776,8 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
     def _on_air_lamp_clicked(self, key: str) -> None:
         if key == "sounds":
             self.stop_pad_sounds()
+        elif key == "test_mode":
+            self.set_automations_paused(False)
         elif key == "live_set":
             self._show_tool_dock("monitor")
         elif key == "mix":
@@ -3734,7 +3797,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
 
     def _play_macro(self, name: str) -> midi_macros.MacroResult | None:
         macro = next((macro for macro in self.macros if macro.name == name), None)
-        if macro is None:
+        if macro is None or not self.preferences.macros_enabled:
             return None
         self.live_monitor_view.note_event("macro", name=name)
         return self._macro_player.play(self._macro_to_play(macro), list_output_ports())
@@ -3746,6 +3809,8 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         playing macro's wait step was waiting for resumes it instead."""
         if self._macro_player.feed_event(event):
             return []
+        if self.automations_paused or not self.preferences.macros_enabled:
+            return []  # clean test mode, or Macros → Turn Off All Macros
         scene = self.preferences.active_sync_scene
         fired = self._macro_matcher.feed([m for m in self.macros if m.plays_in_scene(scene)], event)
         if fired:
