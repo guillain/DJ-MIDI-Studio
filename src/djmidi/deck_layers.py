@@ -18,6 +18,11 @@ The messages, never guessed:
 
 Nothing is sent: neither controller switched when sent its own messages back
 (test of 2026-11-28, #550), so the app warns instead (:meth:`DeckLayers.alert`).
+
+A controller the app makes follow another (`deck_follow`) plays the leader's deck, but Serato DJ Pro still
+lights it (hot cue colours, pad modes, deck 3/4 LEDs) for the deck it switched to itself: those switches are
+kept apart (``lights``) and the app warns while its lights show another deck than its pads play
+(2026-12-27, DDJ-XP2 SHIFT + INT captured with the XDJ-XZ on deck 3).
 """
 
 from __future__ import annotations
@@ -47,6 +52,11 @@ _UNSEEN = QT_TRANSLATE_NOOP(
 _ALERT = QT_TRANSLATE_NOOP("DeckLayers", "⚠ {first} on deck {a} · {second} on deck {b}")
 _ALERT_UNSEEN = QT_TRANSLATE_NOOP("DeckLayers", "⚠ {first} on deck {a} · {second} too?")
 _FIX = QT_TRANSLATE_NOOP("DeckLayers", "→ switch {lagging} to deck {deck}")
+_ALERT_LIGHTS = QT_TRANSLATE_NOOP("DeckLayers", "⚠ {follower} plays deck {played} · its lights show deck {lit}")
+_LIGHTS = QT_TRANSLATE_NOOP(
+    "DeckLayers",
+    "⚠ {side} side: {follower}'s pads play deck {played}, but its lights (hot cue colours, pad modes) show deck {lit}: switch {follower} to deck {played} too.",
+)
 _DIFFER = QT_TRANSLATE_NOOP(
     "DeckLayers", "⚠ {side} side: {first} is on deck {a}, {second} on deck {b}: switch one so both play the same deck."
 )
@@ -72,31 +82,50 @@ class DeckLayers:
     last_switched: str = ""
     # controllers the app makes play the other's decks (deck_follow): never compared, never warned about
     following: set[str] = field(default_factory=set)
+    # following controller -> side -> the deck it switched to itself: the deck its lights show
+    lights: dict[str, dict[str, int]] = field(default_factory=dict)
 
     def set_following(self, controllers: set[str]) -> None:
         self.following = set(controllers)
         for name in self.following:
-            self.decks.pop(name, None)
+            if name in self.decks:
+                self.lights[name] = self.decks.pop(name)
             self.present.discard(name)
+        for name in list(self.lights):
+            if name not in self.following:
+                self.decks[name] = self.lights.pop(name)
+                self.present.add(name)
 
     def feed(self, port: str, direction: str, event_type: str, channel: str, data1: str, data2: str) -> bool:
         """Reads one live event; True when a deck layer changed."""
         controller = controller_for_port(port)
-        if not controller or direction != "in" or controller in self.following:
+        if not controller or direction != "in":
             return False
-        if controller not in self.present:
+        following = controller in self.following
+        if not following and controller not in self.present:
             self.present.add(controller)
         if (event_type, _int(data1)) != SWITCH_MESSAGES[controller] or _int(data2) != 127:
             return False
         deck = _int(channel)
         if deck not in (1, 2, 3, 4):
             return False
-        sides = self.decks.setdefault(controller, {})
+        sides = (self.lights if following else self.decks).setdefault(controller, {})
         if sides.get(side_of(deck)) == deck:
             return False
         sides[side_of(deck)] = deck
-        self.last_switched = controller
+        if not following:
+            self.last_switched = controller
         return True
+
+    def lights_elsewhere(self) -> list[tuple[str, str, int, int]]:
+        """(side, following controller, deck its lights show, deck its pads play) where they differ."""
+        found = []
+        for name in sorted(self.lights):
+            for side, lit in sorted(self.lights[name].items()):
+                played = next((self.decks[other][side] for other in sorted(self.decks) if side in self.decks[other]), None)
+                if played is not None and played != lit:
+                    found.append((side, name, lit, played))
+        return found
 
     def differences(self) -> list[tuple[str, str, int, str, int]]:
         """(side, controller, deck, other controller, its deck) where two
@@ -134,11 +163,14 @@ class DeckLayers:
         for _side, first, deck, second in self.unseen():
             line = translate(_ALERT_UNSEEN).format(first=first, a=deck, second=second)
             return f"{line}\n{translate(_FIX).format(lagging=second, deck=deck)}"
+        for _side, name, lit, played in self.lights_elsewhere():
+            line = translate(_ALERT_LIGHTS).format(follower=name, lit=lit, played=played)
+            return f"{line}\n{translate(_FIX).format(lagging=name, deck=played)}"
         return ""
 
     def summary(self, translate: Translate = untranslated) -> str:
         """One line per state: "" until a controller switched."""
-        if not self.decks:
+        if not self.decks and not self.lights:
             return ""
         parts = []
         for name in sorted(self.decks):
@@ -151,6 +183,10 @@ class DeckLayers:
             )
         for side, first, deck, second in self.unseen():
             lines.append(translate(_UNSEEN).format(side=translate(_SIDE_NAMES[side]), first=first, deck=deck, second=second))
+        for side, name, lit, played in self.lights_elsewhere():
+            lines.append(
+                translate(_LIGHTS).format(side=translate(_SIDE_NAMES[side]), follower=name, lit=lit, played=played)
+            )
         return "\n".join(lines)
 
 
