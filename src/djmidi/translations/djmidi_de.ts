@@ -2403,6 +2403,14 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>→ schalten Sie {lagging} auf Deck {deck}</translation>
     </message>
     <message>
+        <source>⚠ {follower} plays deck {played} · its lights show deck {lit}</source>
+        <translation>⚠ {follower} spielt Deck {played} · seine Lichter zeigen Deck {lit}</translation>
+    </message>
+    <message>
+        <source>⚠ {side} side: {follower}&apos;s pads play deck {played}, but its lights (hot cue colours, pad modes) show deck {lit}: switch {follower} to deck {played} too.</source>
+        <translation>⚠ Seite {side}: Die Pads von {follower} spielen Deck {played}, seine Lichter (Hot-Cue-Farben, Pad-Modi) zeigen aber Deck {lit}: Schalten Sie {follower} auch auf Deck {played}.</translation>
+    </message>
+    <message>
         <source>⚠ {side} side: {first} is on deck {a}, {second} on deck {b}: switch one so both play the same deck.</source>
         <translation>⚠ Seite {side}: {first} ist auf Deck {a}, {second} auf Deck {b}: Wechseln Sie bei einem, damit beide dasselbe Deck spielen.</translation>
     </message>

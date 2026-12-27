@@ -100,6 +100,8 @@ overrides.
   DDJ-XP2 Note 60, value 127 on the new deck's channel) → the Live Monitor's `decks_label` (where each side is, ⚠ when
   two controllers differ). Sends nothing. `DeckLayers.alert` → `LiveMonitorView.deckAlertChanged` →
   `MainWindow._on_deck_alert`: `StageWindow.set_deck_alert` + a `SignalToast` over every app until they agree.
+  A following controller (`set_following`) is never compared; its own switches go to `lights` (the deck Serato's
+  native support lights it for) and `lights_elsewhere` warns while they differ from the leader's deck.
 - Live Monitor log filters (#447, Qt-free `live_filter.LogFilter`): port / direction / kind / hide jogs, applied
   with `setRowHidden` (the event is stored on each row's first item); display only, nothing else is filtered.
 - MIDI Learn (`midi_learn.py`): opens no port, rides the Live Monitor via `_ensure_learn_listening`.
