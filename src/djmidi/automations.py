@@ -40,7 +40,9 @@ _TEXTS = {
         "anything else, unplug it or untick it in your DJ software",
     ),
     SERATO_LIGHTING: QT_TRANSLATE_NOOP(
-        "Automations", "Serato DJ Pro lights your controllers from the mapping “{preset}” (Enable Output Lighting)"
+        "Automations",
+        "Serato DJ Pro lights your controllers from the mapping “{preset}” (Enable Output Lighting): untick it in "
+        "Setup, MIDI, tests and MIDI Learn go wrong with it on"
     ),
 }
 

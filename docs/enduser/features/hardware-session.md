@@ -50,8 +50,8 @@ plugged in or at launch, the pads that play a sound, the DDJ-XP2 following the
 XDJ-XZ, MIDI Clock at launch. It also names what can blur a test from outside:
 an input that keeps sending dozens of messages a second (a machine playing, a
 sequencer or a drum machine, does: click **“…” is an instrument** and it is never
-listed again; anything else, unplug it or untick it in your DJ software), and the mapping Serato DJ Pro lights your controllers from when
-*Enable Output Lighting* is on (read only, nothing is changed in Serato).
+listed again; anything else, unplug it or untick it in your DJ software), and *Enable Output Lighting* when it is on in Serato DJ Pro (read only, nothing is
+changed in Serato): untick it before a test or a Serato MIDI Learn, they go wrong with it on.
 
 **Pause what acts by itself** before a test: macros fired by presses, syncs
 on plug-in and pad sounds wait (⏸ in the list). A **⏸ Test mode · Resume**
