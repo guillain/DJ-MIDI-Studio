@@ -20,6 +20,9 @@ PAD_SOUNDS = "pad_sounds"
 DECK_FOLLOW = "deck_follow"
 SYNC_AT_LAUNCH = "sync_at_launch"
 CLOCK_AT_LAUNCH = "clock_at_launch"
+NOISY_PORT = "noisy_port"
+SERATO_LIGHTING = "serato_lighting"
+MACROS_OFF = "macros_off"
 
 PAUSABLE = frozenset({MACRO, SYNC_PLUG_IN, PAD_SOUNDS})
 
@@ -30,6 +33,14 @@ _TEXTS = {
     DECK_FOLLOW: QT_TRANSLATE_NOOP("Automations", "The DDJ-XP2 plays the XDJ-XZ's decks through “DJ MIDI Studio Follow”"),
     SYNC_AT_LAUNCH: QT_TRANSLATE_NOOP("Automations", "At launch, every controller gets its sync set"),
     CLOCK_AT_LAUNCH: QT_TRANSLATE_NOOP("Automations", "At launch, MIDI Clock goes to your machines"),
+    MACROS_OFF: QT_TRANSLATE_NOOP("Automations", "All macros are off (Macros → Turn Off All Macros)"),
+    NOISY_PORT: QT_TRANSLATE_NOOP(
+        "Automations",
+        "“{port}” keeps sending {rate} messages a second: unplug it, or untick it in your DJ software if you don't use it",
+    ),
+    SERATO_LIGHTING: QT_TRANSLATE_NOOP(
+        "Automations", "Serato DJ Pro lights your controllers from the mapping “{preset}” (Enable Output Lighting)"
+    ),
 }
 
 
@@ -52,11 +63,17 @@ def automations(
     sound_controllers: Iterable[str] = (),
     deck_follow: bool = False,
     clock_at_launch: bool = False,
+    macros_off: bool = False,
+    noisy_ports: Iterable[tuple[str, int]] = (),
+    serato: tuple[bool, str] | None = None,
     translate: Translate = untranslated,
 ) -> list[Automation]:
     """Everything that acts by itself, the pausable ones first. ``macros``: (name, trigger label) of the macros
-    a controller press fires."""
+    a controller press fires; ``noisy_ports``: (port, messages a second) from `noisy_ports.NoiseMeter`;
+    ``serato``: Serato DJ Pro's Enable Output Lighting and loaded mapping (`startup_check.serato_output_lighting`)."""
     found = [Automation(MACRO, translate(_TEXTS[MACRO]).format(name=name, trigger=trigger)) for name, trigger in macros]
+    if macros_off:
+        found.append(Automation(MACROS_OFF, translate(_TEXTS[MACROS_OFF])))
     if sync_on_plug_in and sync_sets:
         found.append(Automation(SYNC_PLUG_IN, translate(_TEXTS[SYNC_PLUG_IN]).format(count=sync_sets)))
     if controllers := sorted(set(sound_controllers)):
@@ -67,6 +84,10 @@ def automations(
         found.append(Automation(SYNC_AT_LAUNCH, translate(_TEXTS[SYNC_AT_LAUNCH])))
     if clock_at_launch:
         found.append(Automation(CLOCK_AT_LAUNCH, translate(_TEXTS[CLOCK_AT_LAUNCH])))
+    if serato is not None and serato[0]:
+        found.append(Automation(SERATO_LIGHTING, translate(_TEXTS[SERATO_LIGHTING]).format(preset=serato[1])))
+    for port, rate in noisy_ports:
+        found.append(Automation(NOISY_PORT, translate(_TEXTS[NOISY_PORT]).format(port=port, rate=rate)))
     return found
 
 

@@ -518,6 +518,18 @@
         <source>At launch, MIDI Clock goes to your machines</source>
         <translation>Beim Start geht MIDI Clock an Ihre Geräte</translation>
     </message>
+    <message>
+        <source>All macros are off (Macros → Turn Off All Macros)</source>
+        <translation>Alle Makros sind aus (Makros → Alle Makros ausschalten)</translation>
+    </message>
+    <message>
+        <source>“{port}” keeps sending {rate} messages a second: unplug it, or untick it in your DJ software if you don&apos;t use it</source>
+        <translation>„{port}“ sendet ständig {rate} Nachrichten pro Sekunde: Trennen Sie es oder deaktivieren Sie es in Ihrer DJ-Software, wenn Sie es nicht nutzen</translation>
+    </message>
+    <message>
+        <source>Serato DJ Pro lights your controllers from the mapping “{preset}” (Enable Output Lighting)</source>
+        <translation>Serato DJ Pro beleuchtet Ihre Controller über das Mapping „{preset}“ (Enable Output Lighting)</translation>
+    </message>
 </context>
 <context>
     <name>BulkTagDialog</name>
@@ -7923,6 +7935,14 @@ Quit now?</source>
 Jetzt beenden?</translation>
     </message>
     <message>
+        <source>Turn Off All Macros</source>
+        <translation>Alle Makros ausschalten</translation>
+    </message>
+    <message>
+        <source>No macro plays, from the menu, a shortcut or a controller press, until you untick this.</source>
+        <translation>Kein Makro startet, weder aus dem Menü noch per Tastenkürzel oder Controller-Druck, bis Sie dies abwählen.</translation>
+    </message>
+    <message>
         <source>{count} message(s) to {port}</source>
         <translation>{count} Nachricht(en) an {port}</translation>
     </message>
@@ -7941,6 +7961,14 @@ Jetzt beenden?</translation>
     <message>
         <source>Show Macros Folder</source>
         <translation>Makro-Ordner zeigen</translation>
+    </message>
+    <message>
+        <source>Macros are on again.</source>
+        <translation>Makros sind wieder an.</translation>
+    </message>
+    <message>
+        <source>All macros are off: none plays until you turn them on in the Macros menu.</source>
+        <translation>Alle Makros sind aus: Keines startet, bis Sie sie im Menü Makros wieder einschalten.</translation>
     </message>
     <message>
         <source>{count} macro(s) saved</source>

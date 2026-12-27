@@ -518,6 +518,18 @@
         <source>At launch, MIDI Clock goes to your machines</source>
         <translation>Au lancement, la MIDI Clock part vers vos machines</translation>
     </message>
+    <message>
+        <source>All macros are off (Macros → Turn Off All Macros)</source>
+        <translation>Toutes les macros sont coupées (Macros → Couper toutes les macros)</translation>
+    </message>
+    <message>
+        <source>“{port}” keeps sending {rate} messages a second: unplug it, or untick it in your DJ software if you don&apos;t use it</source>
+        <translation>« {port} » envoie sans arrêt {rate} messages par seconde : débranchez-le, ou décochez-le dans votre logiciel DJ si vous ne vous en servez pas</translation>
+    </message>
+    <message>
+        <source>Serato DJ Pro lights your controllers from the mapping “{preset}” (Enable Output Lighting)</source>
+        <translation>Serato DJ Pro allume vos contrôleurs depuis le mapping « {preset} » (Enable Output Lighting)</translation>
+    </message>
 </context>
 <context>
     <name>BulkTagDialog</name>
@@ -7437,6 +7449,14 @@ Les installer ? (Fichier → Profil de contrôleur → Installer depuis la bibli
         <translation>Fichiers de mapping pris en charge (*.xml *.nml *.tsi *.csv *.bak);;Tous les fichiers (*)</translation>
     </message>
     <message>
+        <source>Turn Off All Macros</source>
+        <translation>Couper toutes les macros</translation>
+    </message>
+    <message>
+        <source>No macro plays, from the menu, a shortcut or a controller press, until you untick this.</source>
+        <translation>Aucune macro ne se lance, ni depuis le menu, ni par un raccourci, ni par un appui sur un contrôleur, tant que ceci est coché.</translation>
+    </message>
+    <message>
         <source>No macro yet</source>
         <translation>Aucune macro pour l&apos;instant</translation>
     </message>
@@ -7447,6 +7467,14 @@ Les installer ? (Fichier → Profil de contrôleur → Installer depuis la bibli
     <message>
         <source>Show Macros Folder</source>
         <translation>Afficher le dossier des macros</translation>
+    </message>
+    <message>
+        <source>Macros are on again.</source>
+        <translation>Les macros sont de nouveau actives.</translation>
+    </message>
+    <message>
+        <source>All macros are off: none plays until you turn them on in the Macros menu.</source>
+        <translation>Toutes les macros sont coupées : aucune ne se lance tant que vous ne les réactivez pas dans le menu Macros.</translation>
     </message>
     <message>
         <source>Web pages (*.html)</source>
