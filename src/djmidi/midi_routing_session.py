@@ -9,6 +9,7 @@ from typing import Any
 
 import mido
 
+from djmidi import midi_io
 from djmidi.ableton_link import LinkClockFollower
 from djmidi.midi_api import MidiMessage
 from djmidi.midi_clock import MidiClockMirror
@@ -39,7 +40,7 @@ class MidiRoutingSession:
         router: MidiRouter,
         *,
         input_opener: InputOpener = mido.open_input,
-        output_opener: OutputOpener = mido.open_output,
+        output_opener: OutputOpener = midi_io.open_output,
         clock_mirror: MidiClockMirror | None = None,
         clock_mirrors: Iterable[MidiClockMirror] | None = None,
         virtual_input_ids: Iterable[str] = (),
@@ -57,7 +58,7 @@ class MidiRoutingSession:
         self._virtual_input_ids = frozenset(virtual_input_ids)
         # Outputs this app creates (the remapper's port the DJ software reads, issue #368).
         self._virtual_output_opener = virtual_output_opener or (
-            lambda name: mido.open_output(name, virtual=True)
+            lambda name: midi_io.open_output(name, virtual=True)
         )
         self._virtual_output_ids = frozenset(virtual_output_ids)
         if clock_mirror is not None and clock_mirrors is not None:

@@ -106,6 +106,12 @@ _TEXTS = {
         "Serato sends no lights to your MIDI mapping ({preset}): the pads you play through it stay dark. "
         "In Serato, open Setup, MIDI, select the device and tick Enable Output Lighting.",
     ),
+    "serato_iac_loop": QT_TRANSLATE_NOOP(
+        "StartupCheck",
+        "Serato sends its lights to the IAC bus and listens to it too: the lights come back as presses and can jam "
+        "your controllers. In Serato, open Setup, MIDI, select IAC Driver Bus 1 and untick Enable MIDI Device "
+        "(Serato turns every virtual MIDI port off with it).",
+    ),
     "serato_presses": QT_TRANSLATE_NOOP(
         "StartupCheck",
         "Your sync sets press SYNC, but Serato never hears it: the button lights up and nothing syncs. The app "
@@ -259,6 +265,7 @@ def check_startup(
     has_sounds: Callable[[str], bool] = lambda _controller: False,
     serato_lighting: tuple[bool, str] | None = None,
     serato_presses_missing: str | None = None,
+    serato_iac_loop: bool = False,
 ) -> StartupReport:
     """`without_software`: no DJ program is running, so a controller's pads can play the DJ's own
     sounds (`has_pads`: the controller has pads; `has_sounds`: some already carry one).
@@ -267,7 +274,8 @@ def check_startup(
     sync set; `serato_files` the DJ's Serato MIDI mapping files (only those
     whose name names a trigger's controller are read); `serato_lighting` what
     `serato_output_lighting` read (None: no Serato, or no MIDI mapping loaded); `serato_presses_missing` the
-    Serato mapping a sync set would need the app's presses in (`serato_sync_presses`), None when not needed."""
+    Serato mapping a sync set would need the app's presses in (`serato_sync_presses`), None when not needed;
+    `serato_iac_loop`: Serato lights its mapping and listens to the IAC bus it sends them to (`serato_iac_loop`)."""
     macros = list(macros)
     report = StartupReport()
     with_scene = set(sync_controllers)
@@ -396,6 +404,8 @@ def check_startup(
                 "serato-lighting", "Serato DJ Pro", TODO, "serato_lighting", params=(("preset", serato_lighting[1]),)
             )
         )
+    if serato_iac_loop:
+        report.items.append(StartupItem("serato-iac-loop", "Serato DJ Pro", BLOCKING, "serato_iac_loop"))
     if serato_presses_missing:
         report.items.append(
             StartupItem(
@@ -430,6 +440,31 @@ def serato_output_lighting(path: Path = SERATO_PREFERENCES) -> tuple[bool, str] 
     if not preset or lighting is None:
         return None
     return bool(int(lighting)), preset
+
+
+# Serato DJ Pro turns MIDI devices on and off by USB vendor/product in its preferences
+# (`midi_device_enabled` / `midi_device_disabled`, ids run together); every virtual port (IAC buses, this
+# app's own ports) shares this one, so they go off together (seen 2026-12-27: unticking the IAC bus closed
+# IAC Driver Bus 1, IAC Driver Bus 2 and DJMidiStudio Monitor at the same instant).
+SERATO_VIRTUAL_DEVICE = "v0000p0000"
+
+
+def serato_virtual_ports_on(path: Path = SERATO_PREFERENCES) -> bool | None:
+    """Whether Serato DJ Pro listens to virtual MIDI ports (the IAC bus); None when its preferences can't be
+    read. Read-only."""
+    try:
+        with path.open("rb") as file:
+            preferences = plistlib.load(file)
+    except (OSError, plistlib.InvalidFileException, ValueError):
+        return None
+    return SERATO_VIRTUAL_DEVICE not in str(preferences.get("midi_device_disabled") or "")
+
+
+def serato_iac_loop(lighting: tuple[bool, str] | None, input_ports: Iterable[str], virtual_on: bool | None) -> bool:
+    """Serato lights its mapping (Enable Output Lighting), listens to virtual ports and an IAC bus exists: what
+    Serato sends to the IAC bus comes straight back as presses (2026-12-27: the DDJ-XP2's pad lights, channel 8
+    notes 64-67, looped back and jammed it)."""
+    return bool(lighting and lighting[0] and virtual_on and any(port.startswith("IAC") for port in input_ports))
 
 
 def serato_bound_notes(files: Iterable[Path]) -> dict[tuple[int, int], str]:

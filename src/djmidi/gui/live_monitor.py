@@ -57,6 +57,7 @@ from djmidi.live_filter import BEND, CC, NOTES, LogFilter
 from djmidi.midi_export import write_midi_file
 from djmidi.midi_io import MidiEvent, MidiMonitor, list_input_ports
 from djmidi.model import MidiConfig
+from djmidi.noisy_ports import NoiseMeter
 from djmidi.pad_latency import FAST_POLL_MS, POLL_MS
 from djmidi.session_recorder import SessionRecorder, companion
 from djmidi.set_analysis import analyse, load_set, load_tracks
@@ -224,6 +225,7 @@ class LiveMonitorView(QWidget):
         self.analyse_last_button.hide()  # shown once a recording stopped
         # Which deck each controller side is on, and when two differ (golden rule).
         self.deck_layers = DeckLayers()
+        self.noise = NoiseMeter()  # inputs that keep sending by themselves (Test Center)
         self.deck_alert = ""  # the short warning while two controllers differ
         self.lost_inputs: dict[str, float] = {}  # recorded inputs gone during the set → when (Unix)
         self.machine_alert = ""
@@ -460,6 +462,8 @@ class LiveMonitorView(QWidget):
                 self._events.append(event)
                 if self._recorder is not None:
                     self._recorder.record(event)
+                if event.direction == "in" and event.port:
+                    self.noise.feed(event.port, time.monotonic())
                 if self.power_on is not None and event.direction == "in":
                     self.power_on.feed(event.port, event.event_type, None, time.monotonic())
                 while len(self._events) > _MAX_ROWS:

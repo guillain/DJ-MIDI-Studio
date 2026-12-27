@@ -518,6 +518,18 @@
         <source>At launch, MIDI Clock goes to your machines</source>
         <translation>Beim Start geht MIDI Clock an Ihre Geräte</translation>
     </message>
+    <message>
+        <source>All macros are off (Macros → Turn Off All Macros)</source>
+        <translation>Alle Makros sind aus (Makros → Alle Makros ausschalten)</translation>
+    </message>
+    <message>
+        <source>“{port}” keeps sending {rate} messages a second. A machine playing (a sequencer, a drum machine) does; anything else, unplug it or untick it in your DJ software</source>
+        <translation>„{port}“ sendet ständig {rate} Nachrichten pro Sekunde. Ein spielendes Gerät (ein Sequenzer, ein Drumcomputer) tut das; alles andere trennen Sie oder deaktivieren es in Ihrer DJ-Software</translation>
+    </message>
+    <message>
+        <source>Serato DJ Pro lights your controllers from the mapping “{preset}” (Enable Output Lighting)</source>
+        <translation>Serato DJ Pro beleuchtet Ihre Controller über das Mapping „{preset}“ (Enable Output Lighting)</translation>
+    </message>
 </context>
 <context>
     <name>BulkTagDialog</name>
@@ -3620,6 +3632,22 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>Die DJ-Software schließen. Im Designer, auf der Oberfläche des CMD LC-1 mit einem Sound auf einem Pad, Encoder 1 auswählen, Regelt auf Filter stellen und Ring in Ruhe auf Wo sein Sound steht lassen. Den Regler drehen: sein Ring muss ihm folgen. Ring in Ruhe auf Aus, dann auf eine LED stellen: der Ring muss das in Ruhe zeigen.</translation>
     </message>
     <message>
+        <source>DDJ-XP2 following the XDJ-XZ: switch both to deck 3</source>
+        <translation>DDJ-XP2 folgt dem XDJ-XZ: beide auf Deck 3 schalten</translation>
+    </message>
+    <message>
+        <source>Turn on The DDJ-XP2 follows the XDJ-XZ&apos;s decks in Preferences and load a track with hot cues on deck 3. Start the capture. Switch the XDJ-XZ&apos;s left side to deck 3, then press SHIFT + INT on the DDJ-XP2 so it shows deck 3 too: the deck warning goes away, the XP2&apos;s pads show deck 3&apos;s hot cue colours and play deck 3.</source>
+        <translation>Schalten Sie Der DDJ-XP2 folgt den Decks des XDJ-XZ in den Einstellungen ein und laden Sie einen Track mit Hot Cues auf Deck 3. Starten Sie die Aufnahme. Schalten Sie die linke Seite des XDJ-XZ auf Deck 3 und drücken Sie dann SHIFT + INT am DDJ-XP2, damit er ebenfalls Deck 3 zeigt: Die Deck-Warnung verschwindet, die Pads des XP2 zeigen die Hot-Cue-Farben von Deck 3 und spielen Deck 3.</translation>
+    </message>
+    <message>
+        <source>XDJ-XZ left side on deck 3</source>
+        <translation>linke Seite des XDJ-XZ auf Deck 3</translation>
+    </message>
+    <message>
+        <source>DDJ-XP2 left side on deck 3 (SHIFT + INT)</source>
+        <translation>linke Seite des DDJ-XP2 auf Deck 3 (SHIFT + INT)</translation>
+    </message>
+    <message>
         <source>Record a set and analyse it</source>
         <translation>Ein Set aufnehmen und analysieren</translation>
     </message>
@@ -3638,6 +3666,14 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
     <message>
         <source>{controller}: find every light</source>
         <translation>{controller}: jedes Licht finden</translation>
+    </message>
+    <message>
+        <source>✓ Everything expected was seen.</source>
+        <translation>✓ Alles Erwartete wurde gesehen.</translation>
+    </message>
+    <message>
+        <source>Still to see: {missing}.</source>
+        <translation>Noch zu sehen: {missing}.</translation>
     </message>
     <message>
         <source>Traktor: import a playlist exported by this app</source>
@@ -3733,6 +3769,18 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
     <message>
         <source>Opens the app&apos;s tool this check is done in</source>
         <translation>Öffnet das Werkzeug der App für diese Prüfung</translation>
+    </message>
+    <message>
+        <source>Macros, syncs on plug-in or pad sounds may act during this test and blur it.</source>
+        <translation>Makros, Syncs beim Anschließen oder Pad-Sounds können während dieses Tests auslösen und ihn verfälschen.</translation>
+    </message>
+    <message>
+        <source>Pause what acts by itself</source>
+        <translation>Pausieren, was von selbst handelt</translation>
+    </message>
+    <message>
+        <source>Clean test mode: macros fired by presses, syncs on plug-in and pad sounds wait. Nothing is changed in your files.</source>
+        <translation>Sauberer Testmodus: Durch Drücken ausgelöste Makros, Syncs beim Anschließen und Pad-Sounds warten. An Ihren Dateien wird nichts geändert.</translation>
     </message>
     <message>
         <source>Start capture</source>
@@ -7923,6 +7971,14 @@ Quit now?</source>
 Jetzt beenden?</translation>
     </message>
     <message>
+        <source>Turn Off All Macros</source>
+        <translation>Alle Makros ausschalten</translation>
+    </message>
+    <message>
+        <source>No macro plays, from the menu, a shortcut or a controller press, until you untick this.</source>
+        <translation>Kein Makro startet, weder aus dem Menü noch per Tastenkürzel oder Controller-Druck, bis Sie dies abwählen.</translation>
+    </message>
+    <message>
         <source>{count} message(s) to {port}</source>
         <translation>{count} Nachricht(en) an {port}</translation>
     </message>
@@ -7941,6 +7997,14 @@ Jetzt beenden?</translation>
     <message>
         <source>Show Macros Folder</source>
         <translation>Makro-Ordner zeigen</translation>
+    </message>
+    <message>
+        <source>Macros are on again.</source>
+        <translation>Makros sind wieder an.</translation>
+    </message>
+    <message>
+        <source>All macros are off: none plays until you turn them on in the Macros menu.</source>
+        <translation>Alle Makros sind aus: Keines startet, bis Sie sie im Menü Makros wieder einschalten.</translation>
     </message>
     <message>
         <source>{count} macro(s) saved</source>
@@ -15928,6 +15992,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Serato sendet keine Lichter an Ihr MIDI-Mapping ({preset}): Die darüber gespielten Pads bleiben dunkel. Öffnen Sie in Serato Setup, MIDI, wählen Sie das Gerät und aktivieren Sie Enable Output Lighting.</translation>
     </message>
     <message>
+        <source>Serato sends its lights to the IAC bus and listens to it too: the lights come back as presses and can jam your controllers. In Serato, open Setup, MIDI, select IAC Driver Bus 1 and untick Enable MIDI Device (Serato turns every virtual MIDI port off with it).</source>
+        <translation>Serato sendet seine Lichter an den IAC-Bus und hört ihm auch zu: Die Lichter kommen als Tastendrücke zurück und können Ihre Controller blockieren. Öffnen Sie in Serato Setup, MIDI, wählen Sie IAC Driver Bus 1 und deaktivieren Sie Enable MIDI Device (Serato schaltet damit alle virtuellen MIDI-Ports aus).</translation>
+    </message>
+    <message>
         <source>Your sync sets press SYNC, but Serato never hears it: the button lights up and nothing syncs. The app can press it in Serato itself, through a copy of your Serato mapping ({preset}) with SYNC added; you load that copy in Serato&apos;s Setup, MIDI. It needs the deck follow on (Preferences).</source>
         <translation>Ihre Sync-Sets drücken SYNC, aber Serato hört es nie: Die Taste leuchtet und nichts wird synchronisiert. Die App kann es in Serato selbst drücken, über eine Kopie Ihres Serato-Mappings ({preset}) mit hinzugefügtem SYNC; Sie laden diese Kopie in Seratos Setup, MIDI. Dafür muss das Deck-Folgen aktiv sein (Einstellungen).</translation>
     </message>
@@ -17754,6 +17822,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Clean test mode: macros fired by presses, syncs on plug-in and pad sounds wait. Nothing is changed in your files.</source>
         <translation>Sauberer Testmodus: Durch Drücken ausgelöste Makros, Syncs beim Anschließen und Pad-Sounds warten. An Ihren Dateien wird nichts geändert.</translation>
+    </message>
+    <message>
+        <source>“{port}” is an instrument</source>
+        <translation>„{port}“ ist ein Instrument</translation>
+    </message>
+    <message>
+        <source>It plays on purpose (a sequencer, a drum machine): never listed here again.</source>
+        <translation>Es spielt absichtlich (ein Sequenzer, ein Drumcomputer): wird hier nie wieder aufgeführt.</translation>
     </message>
     <message>
         <source>✓ Nothing waiting: your plugged-in gear is checked.</source>

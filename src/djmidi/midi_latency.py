@@ -304,7 +304,9 @@ def open_port_pair(output_name: str, input_name: str) -> Iterator[tuple[SendFn, 
 
     inport = mido.open_input(input_name)
     try:
-        outport = mido.open_output(output_name)
+        from djmidi.midi_io import open_output
+
+        outport = open_output(output_name)
     except Exception:
         inport.close()
         raise

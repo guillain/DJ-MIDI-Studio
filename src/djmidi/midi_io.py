@@ -22,7 +22,7 @@ import time
 from collections.abc import Callable, Iterator
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
-from typing import Literal
+from typing import Literal, Self
 
 import mido
 
@@ -81,6 +81,44 @@ class PolledInput:
 
 def open_polled_input(name: str, virtual: bool = False) -> PolledInput:
     return PolledInput(name, virtual=virtual)
+
+
+class LockedOutput:
+    """A MIDI output whose open, sends and close hold `MIDI_LOCK`: every output of the app is one of these
+    (`open_output`; `tests/test_midi_lock.py` fails on a `mido.open_output` anywhere else), so no thread can
+    send into rtmidi while another opens, sends or closes."""
+
+    def __init__(self, name: str, virtual: bool = False) -> None:
+        with MIDI_LOCK:
+            self._opened = mido.open_output(name, virtual=virtual) if virtual else mido.open_output(name)
+            self._port = self._opened.__enter__()  # as `with mido.open_output(...)` (a mido port returns itself)
+        self.name = getattr(self._port, "name", name)
+
+    def send(self, message: mido.Message) -> None:
+        with MIDI_LOCK:
+            self._port.send(message)
+
+    def close(self) -> None:
+        with MIDI_LOCK:
+            self._opened.__exit__(None, None, None)
+
+    @property
+    def closed(self) -> bool:
+        return bool(getattr(self._port, "closed", False))
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(self, *_exc: object) -> None:
+        self.close()
+
+    def __getattr__(self, name: str) -> object:  # anything else mido's port has (reset, panic…)
+        return getattr(self._port, name)
+
+
+def open_output(name: str, virtual: bool = False) -> LockedOutput:
+    """The app's one way to open a MIDI output."""
+    return LockedOutput(name, virtual=virtual)
 
 Direction = Literal["in", "out", "app", "software"]  # app / software: sent by this app / by the DJ software through a relay (live set recording)
 _LOGGER = logging.getLogger(__name__)
@@ -187,6 +225,31 @@ class _PortLister:
             self.last = list(self._result or [])
         _LOGGER.debug("Found %d MIDI %s port(s): %s", len(self.last), self.kind, self.last)
         return list(self.last)
+
+
+# macOS tells an app about MIDI ports plugged in or gone only through the run loop of the thread its first MIDI
+# client was made on. Since the port lists moved to short-lived threads (2026-12-26), that first client could be made
+# on one of them: the app then never saw a machine switched on after launch (2026-12-27, the XDJ-XZ, DDJ-XP2,
+# CMD LC-1 and MIDI4x4 plugged in after the window opened never reached the recording). The GUI makes one on its main
+# thread first (`watch_port_changes`), kept for the app's life.
+_PORT_WATCH: list[object] = []
+
+
+def watch_port_changes() -> bool:
+    """Makes the app's first MIDI client on the calling thread (the GUI's, whose run loop always turns) so the port
+    lists see machines plugged in later. True when it was made here (once per process)."""
+    if _PORT_WATCH or _midi_disabled():
+        return False
+    try:
+        import rtmidi
+
+        client = rtmidi.MidiIn()
+        client.get_port_count()  # the client is made on the first call
+    except Exception:  # no MIDI system: the lists stay as they are
+        _LOGGER.warning("MIDI port watch not started", exc_info=True)
+        return False
+    _PORT_WATCH.append(client)
+    return True
 
 
 _INPUT_PORTS = _PortLister("input", lambda: mido.get_input_names())
@@ -324,7 +387,7 @@ def send_midi_message(
     )
     _LOGGER.info("Sending MIDI %s to %r", message, output_port_name)
     try:
-        with MIDI_LOCK, mido.open_output(output_port_name) as output_port:
+        with open_output(output_port_name) as output_port:
             output_port.send(message)
         notify_sent(output_port_name, message.bytes())
     except Exception:
@@ -343,8 +406,7 @@ def open_midi_output(output_port_name: str) -> Iterator[Callable[..., None]]:
     reopen (issue #297). Opening or sending errors propagate to the caller.
     """
     stack = ExitStack()
-    with MIDI_LOCK:
-        output_port = stack.enter_context(mido.open_output(output_port_name))
+    output_port = stack.enter_context(open_output(output_port_name))
     try:
 
         def send(*, event_type: str, channel_1_based: int, data1: int, data2: int) -> None:
@@ -352,14 +414,12 @@ def open_midi_output(output_port_name: str) -> Iterator[Callable[..., None]]:
                 event_type=event_type, channel_1_based=channel_1_based, data1=data1, data2=data2
             )
             _LOGGER.debug("Sending MIDI %s to %r", message, output_port_name)
-            with MIDI_LOCK:
-                output_port.send(message)
+            output_port.send(message)
             notify_sent(output_port_name, message.bytes())
 
         yield send
     finally:
-        with MIDI_LOCK:
-            stack.close()
+        stack.close()
 
 
 class MidiMonitor:

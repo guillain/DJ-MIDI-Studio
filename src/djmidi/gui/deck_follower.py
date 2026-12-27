@@ -15,6 +15,7 @@ from PySide6.QtCore import QObject, Signal
 from djmidi.controller_relay import ControllerRelay
 from djmidi.deck_follow import FOLLOW_PORT_NAME, DeckFollow
 from djmidi.midi_io import MIDI_LOCK, notify_sent
+from djmidi.midi_io import open_output as midi_open_output
 
 _LOGGER = logging.getLogger(__name__)
 POLL_MS = 2  # a pad press waits at most this long here
@@ -42,13 +43,13 @@ class DeckFollower(QObject):
 
         self.follow = follow or DeckFollow()
         self._open_input = open_input or open_polled_input
-        self._open_output = open_output or (lambda name: __import__("mido").open_output(name, virtual=True))
+        self._open_output = open_output or (lambda name: midi_open_output(name, virtual=True))
         self._input_names = input_names or list_input_ports
         from djmidi.midi_io import list_output_ports
 
         self._output_names = output_names or list_output_ports
         self._open_software_input = open_software_input or (lambda name: open_polled_input(name, virtual=True))
-        self._open_controller_output = open_controller_output or (lambda name: __import__("mido").open_output(name))
+        self._open_controller_output = open_controller_output or midi_open_output
         self.relay = ControllerRelay(self.follow.follower, self.follow)
         self._software_input = None  # what the DJ software sends to our port: its lights
         self._controller_output: tuple[str, object] | None = None  # the follower's own output, for those lights

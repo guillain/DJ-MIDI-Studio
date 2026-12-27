@@ -44,6 +44,28 @@ STATUS_LABELS = {
 
 
 @dataclass(frozen=True)
+class Expected:
+    """A message a check must see in its capture (from a real capture or an official document, never guessed)."""
+
+    port: str  # a part of the input port's name ("DDJ-XP2", "XDJ-XZ")
+    event_type: str
+    channel: int
+    number: int
+    value: int | None  # None: any value
+    label: str  # what the DJ did, marked HardwareSession
+
+    def seen_in(self, captured: Iterable[CapturedMessage]) -> bool:
+        return any(
+            self.port.casefold() in message.port.casefold()
+            and message.event_type == self.event_type
+            and message.channel == self.channel
+            and message.data1 == self.number
+            and (self.value is None or message.data2 == self.value)
+            for message in captured
+        )
+
+
+@dataclass(frozen=True)
 class Check:
     """One thing to try on the hardware.
 
@@ -62,6 +84,11 @@ class Check:
     # The app's tool this check is done in (one of TOOLS), "" for none: the
     # window offers a button that opens it.
     tool: str = ""
+    # Messages the capture must show: the window says which are still missing and marks the check passed
+    # once every one is seen (2026-12-27: tests without an observable result proved nothing).
+    expect: tuple[Expected, ...] = ()
+    # Only meaningful with nothing acting by itself (macros, syncs, pad sounds): the window offers to pause them.
+    clean: bool = False
 
 
 # Tools a check can open (MainWindow.open_test_tool), with their button text.
@@ -399,6 +426,26 @@ CHECKS: tuple[Check, ...] = (
         tool=TOOL_DESIGNER,
     ),
     Check(
+        "xp2-follow-deck-switch",
+        QT_TRANSLATE_NOOP("HardwareSession", "DDJ-XP2 following the XDJ-XZ: switch both to deck 3"),
+        QT_TRANSLATE_NOOP(
+            "HardwareSession",
+            "Turn on The DDJ-XP2 follows the XDJ-XZ's decks in Preferences and load a track with hot cues on deck 3. "
+            "Start the capture. Switch the XDJ-XZ's left side to deck 3, then press SHIFT + INT on the DDJ-XP2 so it "
+            "shows deck 3 too: the deck warning goes away, the XP2's pads show deck 3's hot cue colours and play deck 3.",
+        ),
+        "#550",
+        controller="DDJ-XP2",
+        capture=True,
+        clean=True,
+        expect=(
+            Expected("XDJ-XZ", "Control Change", 3, 102, 127,
+                     QT_TRANSLATE_NOOP("HardwareSession", "XDJ-XZ left side on deck 3")),
+            Expected("DDJ-XP2", "Note On", 3, 60, 127,
+                     QT_TRANSLATE_NOOP("HardwareSession", "DDJ-XP2 left side on deck 3 (SHIFT + INT)")),
+        ),
+    ),
+    Check(
         "record-and-analyse",
         QT_TRANSLATE_NOOP("HardwareSession", "Record a set and analyse it"),
         QT_TRANSLATE_NOOP(
@@ -661,6 +708,13 @@ _MATCHES_NONE = QT_TRANSLATE_NOOP(
     "HardwareSession", "Captured notes {numbers}: they match no known source."
 )
 _SUMMARY = QT_TRANSLATE_NOOP("HardwareSession", "{count} message(s) captured: {kinds}.")
+_ALL_SEEN = QT_TRANSLATE_NOOP("HardwareSession", "✓ Everything expected was seen.")
+_STILL_MISSING = QT_TRANSLATE_NOOP("HardwareSession", "Still to see: {missing}.")
+
+
+def all_seen(check: Check, result: CheckResult) -> bool:
+    """Whether a check with expected messages saw every one (False when it expects none)."""
+    return bool(check.expect) and all(item.seen_in(result.captured) for item in check.expect)
 
 
 def pressed_numbers(captured: Iterable[CapturedMessage]) -> tuple[int, ...]:
@@ -683,6 +737,11 @@ def verdict(
     if not check.capture:
         return ""
     captured = result.captured
+    if check.expect:
+        missing = [translate(item.label) for item in check.expect if not item.seen_in(captured)]
+        if not missing:
+            return translate(_ALL_SEEN)
+        return translate(_STILL_MISSING).format(missing=", ".join(missing))
     if not captured:
         return translate(_NO_CAPTURE)
     if check.compare:
