@@ -182,6 +182,12 @@ class DeckFollower(QObject):
                 if data is not None:
                     self._to_controller(data)
 
+    def send_to_software(self, messages: list[list[int]]) -> int:
+        """Messages for the DJ software itself (presses Serato must make, `serato_sync_presses`)."""
+        for data in messages:
+            self._to_software(list(data))
+        return len(messages)
+
     def _to_software(self, data: list[int]) -> None:
         import mido
 

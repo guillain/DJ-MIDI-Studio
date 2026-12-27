@@ -57,6 +57,7 @@ knows, not yours.
 | An IAC bus is offline while macros send to it | **Open Audio MIDI Setup**, to turn the bus on (Window → Show MIDI Studio, IAC Driver, *Device is online*) |
 | A macro's port isn't connected | **Edit the macros** |
 | A macro's controller is unplugged | Nothing to fix: plug it in |
+| A sync set presses SYNC on a controller Serato plays by itself (the XDJ-XZ): the button lights up but Serato never syncs | **Let the app press SYNC in Serato**: writes a copy of your loaded Serato mapping named *… + DJ MIDI Studio* (your own file stays as it is) with SYNC for decks 1–4 on channel 16, notes 96–99. Load that copy in Serato's **Setup** → **MIDI** for *DJ MIDI Studio Follow*; with the deck follow on, a sync then presses SYNC in Serato itself |
 | Serato sends no lights to the MIDI mapping it has loaded (*Enable Output Lighting* unticked in Serato's Setup → MIDI): pads played through the app, such as a DDJ-XP2 following the XDJ-XZ's decks, stay dark | Nothing to click in the app: in Serato, open **Setup** → **MIDI**, select the device and tick **Enable Output Lighting** |
 | A macro's trigger pad is also used by your Serato mapping for that controller (one press would do both) | **Move to …**: moves the trigger to the first free pad of the same mode, in one click |
 

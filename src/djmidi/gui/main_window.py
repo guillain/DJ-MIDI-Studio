@@ -1859,6 +1859,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
 
     def run_startup_check(self) -> StartupReport:
         controllers_dir = user_paths.controllers_dir()
+        lighting = None if self._layout_settings() is None else serato_output_lighting()
         return check_startup(
             list(dict.fromkeys(list_input_ports())),
             list(dict.fromkeys(list_output_ports())),
@@ -1871,8 +1872,31 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             and not any(program.running for program in self._find_dj_software()),
             has_pads=lambda controller: any(f.kind == "pad" and f.led for f in features_for(controller)),
             has_sounds=self._controller_has_pad_sounds,
-            serato_lighting=None if self._layout_settings() is None else serato_output_lighting(),
+            serato_lighting=lighting,
+            serato_presses_missing=self._serato_presses_missing(lighting),
         )
+
+    def _serato_presses_missing(self, lighting: tuple[bool, str] | None) -> str | None:
+        """The Serato mapping loaded, when a stored sync set presses a control Serato must hear (SYNC of the
+        XDJ-XZ) and that mapping lacks the app's triggers (read-only); else None."""
+        from djmidi import serato_check, serato_sync_presses
+
+        if lighting is None:
+            return None
+        if not any(
+            serato_sync_presses.serato_presses(
+                sync_set.controller,
+                [(m.event_type, m.channel, m.data1, m.data2) for m in sync_set.messages],
+            )
+            for sync_set in self.preferences.controller_sync_sets
+        ):
+            return None
+        preset = lighting[1]
+        try:
+            text = (serato_check.serato_midi_folder() / f"{preset}.xml").read_text(encoding="utf-8")
+        except OSError:
+            return None
+        return None if serato_sync_presses.has_presses(text) else preset
 
     def _controller_has_pad_sounds(self, controller: str) -> bool:
         return controller in self.sound_pad_controllers()
@@ -2132,6 +2156,9 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             self.move_macro_trigger(item)
             if self._startup_check_dialog is not None:
                 self._startup_check_dialog.set_report(self.run_startup_check())
+            return
+        elif item.action == startup_check.SERATO_PRESSES:
+            self.add_serato_presses(dict(item.params)["preset"])
             return
         elif item.action == startup_check.IAC:
             QDesktopServices.openUrl(QUrl.fromLocalFile("/System/Applications/Utilities/Audio MIDI Setup.app"))
@@ -2811,8 +2838,10 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         from djmidi.midi_io import build_midi_message, open_midi_output
 
         follower = self.deck_follower
-        if follower is None or port == FOLLOW_PORT_NAME or not follower.follow.is_follower(port):
+        if follower is None or port == FOLLOW_PORT_NAME:
             return open_midi_output(port)
+        if not follower.follow.is_follower(port):
+            return self._also_pressed_in_serato(port, open_midi_output(port), follower)
 
         @contextmanager
         def to_software():
@@ -2827,6 +2856,67 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             follower.press_in_software(messages)
 
         return to_software()
+
+    def add_serato_presses(self, preset: str, folder: Path | None = None) -> Path | None:
+        """On the DJ's click: writes "<preset> + DJ MIDI Studio" next to their Serato mapping (which stays as it
+        is), with the triggers the app sends to press SYNC in Serato, and says how to load it."""
+        from djmidi import serato_check, serato_sync_presses
+
+        folder = folder if folder is not None else serato_check.serato_midi_folder()
+        try:
+            path = serato_sync_presses.write_copy(folder, preset)
+        except OSError as error:
+            QMessageBox.warning(self, self.tr("Serato mapping"), self.tr("Not written: {error}").format(error=error))
+            return None
+        _LOGGER.info("Serato presses: wrote %s", path)
+        QMessageBox.information(
+            self,
+            self.tr("Serato mapping"),
+            self.tr(
+                "Written: {name}. Your own mapping is unchanged.\n\nIn Serato, open Setup, MIDI, select "
+                "DJ MIDI Studio Follow, pick {name} under MIDI Presets and click Load. A sync then presses SYNC in "
+                "Serato itself."
+            ).format(name=path.stem),
+        )
+        return path
+
+    @staticmethod
+    def _also_pressed_in_serato(port: str, output, follower):
+        """The controller's lights as before, and the presses Serato must make itself (SYNC of the XDJ-XZ, which
+        Serato plays over HID and never hears from a sync) sent to it on the follow port (live test 2026-12-27)."""
+        from contextlib import contextmanager
+
+        from djmidi import serato_sync_presses
+        from djmidi.midi_io import build_midi_message
+
+        controller = startup_check.controller_of_port(port)
+        if controller is None:
+            return output
+
+        @contextmanager
+        def both():
+            sent: list[tuple[str, int, int, int]] = []
+            with output as send_to_controller:
+
+                def send(*, event_type: str, channel_1_based: int, data1: int, data2: int) -> None:
+                    send_to_controller(
+                        event_type=event_type, channel_1_based=channel_1_based, data1=data1, data2=data2
+                    )
+                    sent.append((event_type, channel_1_based, data1, data2))
+
+                yield send
+            presses = serato_sync_presses.serato_presses(controller, sent)
+            if presses:
+                follower.send_to_software(
+                    [
+                        build_midi_message(
+                            event_type="Note On", channel_1_based=channel, data1=note, data2=velocity
+                        ).bytes()
+                        for channel, note, velocity in presses
+                    ]
+                )
+
+        return both()
 
     def _aim_sync_sets(self, sync_sets: list[ControllerSyncSet], ports: list[str]) -> list[ControllerSyncSet]:
         """The sets to send, each one its names can't place among ``ports``

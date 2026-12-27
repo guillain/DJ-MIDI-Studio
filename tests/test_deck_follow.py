@@ -197,3 +197,40 @@ def test_a_sync_of_the_following_xp2_presses_in_serato_and_other_controllers_sti
     assert lit == [("CMD LC-1", 16)]  # the LC-1 isn't relayed: its light as before
     window.deck_follower = None
     window.close()
+
+
+def test_a_sync_of_the_xz_lights_it_and_presses_sync_in_serato_too(monkeypatch, tmp_path):
+    from djmidi.controller_sync import ControllerSyncSet, SyncMessage
+    from djmidi.gui.main_window import MainWindow
+
+    window = MainWindow()
+    to_serato = []
+
+    class _Follower:
+        follow = DeckFollow()
+
+        def send_to_software(self, messages):
+            to_serato.extend(messages)
+            return len(messages)
+
+    window.deck_follower = _Follower()
+    lit = []
+    monkeypatch.setattr(
+        "djmidi.midi_io.open_midi_output",
+        lambda port: __import__("contextlib").nullcontext(lambda **kw: lit.append((port, kw["data1"], kw["data2"]))),
+    )
+    xz = ControllerSyncSet(
+        "XDJ-XZ",
+        "XDJ-XZ (1)",
+        (SyncMessage.create("Note On", 1, 31, 127), SyncMessage.create("Note On", 1, 31, 0)),
+    )
+    window._run_sync([xz], ["XDJ-XZ (1)"])
+    assert lit == [("XDJ-XZ (1)", 31, 127), ("XDJ-XZ (1)", 31, 0)]
+    assert to_serato == [[0x9F, 96, 127]]  # SYNC deck 1 on, in Serato
+
+    (tmp_path / "mine.xml").write_text('<midi app=" 5.1.0.25">\n</midi>\n', encoding="utf-8")
+    monkeypatch.setattr("djmidi.gui.main_window.QMessageBox.information", lambda *args: None)
+    path = window.add_serato_presses("mine", tmp_path)
+    assert path is not None and path.name == "mine + DJ MIDI Studio.xml"
+    window.deck_follower = None
+    window.close()

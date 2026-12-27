@@ -423,3 +423,14 @@ def test_serato_lights_off_for_the_mapping_is_a_line_that_says_where_to_tick(tmp
     preferences.write_bytes(plistlib.dumps({"midi_output_lighting_enabled": 0}))  # no mapping loaded
     assert sc.serato_output_lighting(preferences) is None
     assert sc.serato_output_lighting(tmp_path / "missing.plist") is None
+
+
+def test_a_sync_set_serato_cannot_hear_offers_to_let_the_app_press_sync():
+    item = next(
+        item
+        for item in sc.check_startup([], [], serato_presses_missing="mine").items
+        if item.id == "serato-presses"
+    )
+    assert (item.status, item.action) == (sc.TODO, sc.SERATO_PRESSES)
+    assert "mine" in item.text()
+    assert "serato-presses" not in {item.id for item in sc.check_startup([], []).items}
