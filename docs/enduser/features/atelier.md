@@ -13,6 +13,7 @@
 - [Play a scene to the DJ software](#play-a-scene-to-the-dj-software)
 - [Several controllers in one scene](#several-controllers-in-one-scene)
 - [What is kept](#what-is-kept)
+- [Your controller, live](#your-controller-live)
 - [LED addresses](#led-addresses)
 - [Remap a control](#remap-a-control)
 - [Build a macro on the photo](#build-a-macro-on-the-photo)
@@ -122,6 +123,13 @@ switch, another device's message). The Atelier keeps them, in place, and
 lists them as *kept as is*. When a set lights the same LED twice, the scene
 keeps the state the controller ends up in (the last value), at the first
 message's place.
+
+## Your controller, live
+
+While the Studio shows a controller that is plugged in, it follows it: hold **SHIFT** on
+the unit and the photo shows its SHIFT layer, release it and the plain layer comes back.
+A **● Live** line above the status says the deck each side is on once the unit switched
+(`● Live · left: deck 3 · SHIFT held`).
 
 ## LED addresses
 
