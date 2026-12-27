@@ -166,13 +166,22 @@ your preset maps (your PAD MODE 5 pads, for example) on the XZ's deck.
 The lights come back too: what Serato lights through `DJ MIDI Studio Follow`
 (your preset's outputs) goes on to the DDJ-XP2, on its own pads, for the deck
 it plays now; the lights of the other deck are kept and shown again when you
-switch back. A sync of the DDJ-XP2 (● Sync, a scene) then *presses* in Serato
+switch back. Only lights the DDJ-XP2 really has go on to it: anything else Serato
+sends to that port (an echo, another preset's outputs) is left out, so it never lights
+the XP2 wrong. A sync of the DDJ-XP2 (● Sync, a scene) then *presses* in Serato
 instead of only lighting the XP2: Serato really turns the effect or the pad
 mode on and lights it itself, and a control Serato already shows lit is left
 alone, so a sync never turns an effect off. One limit stays: what Serato maps
 natively for the XP2 without a preset (its other pad modes) no longer reaches
-Serato; map it in your preset. The deck
-warning stops for the DDJ-XP2 while it follows.
+Serato; map it in your preset.
+
+Serato DJ Pro supports the DDJ-XP2 natively and keeps lighting it for the deck
+the XP2 itself is on (hot cue colours, pad modes, the deck 3/4 lights): Setup →
+MIDI can't untick it. So while the XP2 follows, the deck warning changes: it
+says **⚠ DDJ-XP2 plays deck 3 · its lights show deck 1** as long as the XP2's
+own deck differs from the XZ's. Switch the XP2 to the same deck (SHIFT + the
+deck 3/4 button on the XP2) and the warning goes away: pads and lights then show
+the same deck.
 
 ## See what Serato sends back (LED feedback)
 

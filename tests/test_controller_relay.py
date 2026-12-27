@@ -51,3 +51,21 @@ def test_serato_echoing_the_apps_own_sync_triggers_never_lights_the_xp2():
     relay = ControllerRelay("DDJ-XP2")
     assert relay.from_software([0x9F, 96, 127]) is None  # live 2026-12-27: it reached the XP2 on a deck switch
     assert relay.shown_again() == []
+
+
+def test_only_lights_the_controller_has_reach_it_everything_else_is_dropped_and_counted():
+    relay = ControllerRelay("DDJ-XP2", DeckFollow())
+    assert relay.from_software([0xB2, 99, 0]) is None  # Serato's channel 3 CC 99 (2026-12-27): no XP2 control
+    assert relay.from_software([0xF0, 0, 0x20, 0x7F, 0xF7]) is None  # SysEx: a preset never outputs it
+    assert relay.from_software([0x97, 64, 127]) == [0x97, 64, 127]  # deck 1 pad 1 (PAD MODE 5): its light
+    assert relay.from_software([0x94, 112, 127]) == [0x94, 112, 127]  # EFFECT 1
+    assert relay.dropped == {(0xB0, 3, 99): 1}
+    assert (0xB0, 3, 99) not in relay.lights and [0x97, 64, 127] in relay.shown_again()
+
+
+def test_a_deck_3_light_is_known_through_the_xp2s_own_deck_1_pad():
+    follow = DeckFollow()
+    relay = ControllerRelay("DDJ-XP2", follow, knows=lambda _c, key: key == (0x90, 8, 64))
+    assert relay.from_software([0x9B, 64, 127]) is None  # deck 3 not shown, but kept
+    assert (0x90, 12, 64) in relay.lights
+    assert relay.from_software([0x9B, 65, 127]) is None and (0x90, 12, 65) not in relay.lights

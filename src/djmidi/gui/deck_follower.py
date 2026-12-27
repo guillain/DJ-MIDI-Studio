@@ -178,9 +178,12 @@ class DeckFollower(QObject):
                 if message.type == "clock":
                     continue
                 notify_sent(FOLLOW_PORT_NAME, message.bytes(), "software")
+                known = len(self.relay.dropped)
                 data = self.relay.from_software(message.bytes())
                 if data is not None:
                     self._to_controller(data)
+                elif len(self.relay.dropped) > known:  # once per address: what Serato sends that isn't a light
+                    _LOGGER.info("Deck follow: not a %s light, dropped: %s", self.relay.controller, message)
 
     def send_to_software(self, messages: list[list[int]]) -> int:
         """Messages for the DJ software itself (presses Serato must make, `serato_sync_presses`)."""

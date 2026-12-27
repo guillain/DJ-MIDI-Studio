@@ -24,15 +24,29 @@ def test_the_xp2_pads_play_the_deck_the_xz_is_on_side_by_side():
     assert follow.rewrite([0x9B, 0, 127]) == [0x97, 0, 127]  # even the XP2's own deck 3 goes to the XZ's deck 1
 
 
-def test_a_followed_controller_no_longer_warns_about_its_decks():
+def test_a_followed_controller_warns_only_while_its_lights_show_another_deck():
     layers = DeckLayers()
     layers.feed("XDJ-XZ (1)", "in", "Control Change", "3", "102", "127")
     layers.feed("DDJ-XP2", "in", "Note On", "1", "60", "127")
-    assert layers.alert()
     layers.set_following({"DDJ-XP2"})
+    assert "DDJ-XP2" not in layers.decks and not layers.differences()
+    # Serato still lights the XP2 for its own deck 1 while its pads play the XZ's deck 3
+    assert layers.lights_elsewhere() == [("left", "DDJ-XP2", 1, 3)]
+    assert layers.alert() == "⚠ DDJ-XP2 plays deck 3 · its lights show deck 1\n→ switch DDJ-XP2 to deck 3"
+    assert "lights (hot cue colours, pad modes) show deck 1" in layers.summary()
+    # SHIFT + INT on the XP2 (captured 2026-12-27): Note 60 = 127 on the new deck's channel
+    assert layers.feed("DDJ-XP2", "in", "Note On", "3", "60", "127")
+    assert not layers.alert() and not layers.lights_elsewhere()
+    layers.set_following(set())  # follow off: its own deck counts again
+    assert layers.decks["DDJ-XP2"] == {"left": 3} and "DDJ-XP2" in layers.present
+
+
+def test_a_follower_never_heard_switching_gives_no_lights_warning():
+    layers = DeckLayers()
+    layers.set_following({"DDJ-XP2"})
+    layers.feed("XDJ-XZ (1)", "in", "Control Change", "3", "102", "127")
+    layers.feed("DDJ-XP2", "in", "Note On", "8", "0", "127")  # a pad: no switch
     assert not layers.alert()
-    layers.feed("DDJ-XP2", "in", "Note On", "1", "60", "127")
-    assert "DDJ-XP2" not in layers.decks
 
 
 class _Input:
@@ -121,7 +135,8 @@ def test_the_deck_alert_offers_to_let_the_xp2_follow_and_one_yes_turns_it_on(mon
     monkeypatch.setattr(window, "apply_deck_follow", lambda: applied.append(True) or view.set_following({"DDJ-XP2"}))
     view.follow_button.click()
     assert window.preferences.xp2_follows_xz and applied
-    assert not view.deck_alert and view.follow_button.isHidden()
+    assert view.follow_button.isHidden()
+    assert view.deck_alert.startswith("⚠ DDJ-XP2 plays deck 3 · its lights show deck 1")  # what's left to do
 
 
 def test_the_follower_reads_on_its_own_thread_so_a_busy_window_never_holds_a_pad_back():
