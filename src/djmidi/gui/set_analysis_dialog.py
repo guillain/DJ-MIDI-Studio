@@ -201,8 +201,9 @@ class SetAnalysisDialog(QDialog):
                 ],
             )
             self.audio_table.setToolTip(
-                self.tr("The DJ software's recording, every {seconds} s: its level, its loudest sample, the track "
-                        "playing. A drop is {db} dB below the set's usual level: a gap in a transition, or a wanted cut.")
+                self.tr("The DJ software's recording, every {seconds} s: its level, its loudest sample, the last "
+                        "track loaded (in a transition, the other deck may be the one heard). A drop is {db} dB below "
+                        "the set's usual level: a gap in a transition, or a wanted cut.")
                 .format(seconds=f"{SLICE_S:.0f}", db=f"{DROP_DB:.0f}")
             )
             self.tabs.addTab(self.audio_table, self.tr("Audio"))

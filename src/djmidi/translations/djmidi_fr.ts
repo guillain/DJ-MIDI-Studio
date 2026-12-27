@@ -14364,6 +14364,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Ports : {ports}</translation>
     </message>
     <message>
+        <source>The DJ software&apos;s recording, every {seconds} s: its level, its loudest sample, the last track loaded (in a transition, the other deck may be the one heard). A drop is {db} dB below the set&apos;s usual level: a gap in a transition, or a wanted cut.</source>
+        <translation>L&apos;enregistrement du logiciel DJ, toutes les {seconds} s : son niveau, son échantillon le plus fort, le dernier morceau chargé (pendant une transition, c&apos;est peut-être l&apos;autre deck qu&apos;on entend). Un creux est {db} dB sous le niveau habituel du set : un trou dans une transition, ou une coupure voulue.</translation>
+    </message>
+    <message>
         <source>Control</source>
         <translation>Contrôle</translation>
     </message>
@@ -14450,10 +14454,6 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>clipped</source>
         <translation>saturé</translation>
-    </message>
-    <message>
-        <source>The DJ software&apos;s recording, every {seconds} s: its level, its loudest sample, the track playing. A drop is {db} dB below the set&apos;s usual level: a gap in a transition, or a wanted cut.</source>
-        <translation>L&apos;enregistrement du logiciel DJ, toutes les {seconds} s : son niveau, son échantillon le plus fort, le morceau qui joue. Un creux est {db} dB sous le niveau habituel du set : un trou dans une transition, ou une coupure voulue.</translation>
     </message>
     <message>
         <source>Audio</source>

@@ -14364,6 +14364,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Ports: {ports}</translation>
     </message>
     <message>
+        <source>The DJ software&apos;s recording, every {seconds} s: its level, its loudest sample, the last track loaded (in a transition, the other deck may be the one heard). A drop is {db} dB below the set&apos;s usual level: a gap in a transition, or a wanted cut.</source>
+        <translation>Die Aufnahme der DJ-Software, alle {seconds} s: ihr Pegel, ihr lautestes Sample, der zuletzt geladene Track (in einem Übergang ist vielleicht das andere Deck zu hören). Ein Einbruch liegt {db} dB unter dem üblichen Pegel des Sets: eine Lücke in einem Übergang oder ein gewollter Schnitt.</translation>
+    </message>
+    <message>
         <source>Control</source>
         <translation>Bedienelement</translation>
     </message>
@@ -14450,10 +14454,6 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>clipped</source>
         <translation>übersteuert</translation>
-    </message>
-    <message>
-        <source>The DJ software&apos;s recording, every {seconds} s: its level, its loudest sample, the track playing. A drop is {db} dB below the set&apos;s usual level: a gap in a transition, or a wanted cut.</source>
-        <translation>Die Aufnahme der DJ-Software, alle {seconds} s: ihr Pegel, ihr lautestes Sample, der laufende Track. Ein Einbruch liegt {db} dB unter dem üblichen Pegel des Sets: eine Lücke in einem Übergang oder ein gewollter Schnitt.</translation>
     </message>
     <message>
         <source>Audio</source>
