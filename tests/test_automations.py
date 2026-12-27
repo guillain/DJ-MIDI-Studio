@@ -62,3 +62,66 @@ def test_the_test_center_shows_the_automations_and_pauses_them():
     assert window.automations_paused and center.pause_button.text() == "Resume what acts by itself"
     center.pause_button.click()
     assert not window.automations_paused
+
+
+def test_a_port_that_keeps_sending_is_named_after_the_whole_window():
+    from djmidi.noisy_ports import NoiseMeter
+
+    meter = NoiseMeter(window=30, threshold=20)
+    for tick in range(29 * 50):  # 50 a second for 29 s: not long enough to say
+        meter.feed("MIDI4x4 Midi In 1", 1000 + tick / 50)
+    meter.feed("DDJ-XP2", 1000.0)
+    assert meter.noisy(1029.0) == []
+    for tick in range(2 * 50):
+        meter.feed("MIDI4x4 Midi In 1", 1029 + tick / 50)
+    for tick in range(40):  # a DJ's burst: 40 presses in 2 s, then nothing
+        meter.feed("DDJ-XP2", 1029 + tick / 20)
+    [(port, rate)] = meter.noisy(1031.0)  # the burst of the XP2 is not noise
+    assert port == "MIDI4x4 Midi In 1" and 45 <= rate <= 50
+
+
+def test_noisy_ports_and_serato_lighting_are_listed_never_paused():
+    from djmidi.automations import NOISY_PORT, SERATO_LIGHTING
+
+    found = automations(noisy_ports=[("MIDI4x4 Midi In 1", 50)], serato=(True, "xdj-xz ddj-xp2 - 4 decks"))
+    assert [item.kind for item in found] == [SERATO_LIGHTING, NOISY_PORT]
+    assert not any(item.pausable for item in found)
+    assert "50 messages a second" in found[1].text and "“xdj-xz ddj-xp2 - 4 decks”" in found[0].text
+    assert automations(serato=(False, "x")) == []  # lighting off: Serato lights nothing (the startup check says so)
+
+
+def test_turn_off_all_macros_stops_every_way_a_macro_plays_and_is_remembered(monkeypatch):
+    from djmidi import midi_macros
+    from djmidi.automations import MACROS_OFF
+    from djmidi.gui.main_window import MainWindow
+    from djmidi.midi_io import MidiEvent
+
+    window = MainWindow()
+    window.macros = [
+        midi_macros.MidiMacro.from_dict(
+            {
+                "version": 1, "name": "Test", "output_port": "IAC Driver Bus 1", "steps": [], "shortcut": "Ctrl+Alt+M",
+                "trigger": {"event_type": "Note On", "channel": 8, "data1": 80, "port": "DDJ-XP2"},
+            }
+        )
+    ]
+    window._rebuild_macro_menu()
+    played = []
+    monkeypatch.setattr(window._macro_player, "play", lambda *args: played.append(args))
+    assert window._macros_off_action.text() == "Turn Off All Macros" and not window._macros_off_action.isChecked()
+
+    window._macros_off_action.trigger()
+    assert not window.preferences.macros_enabled
+    assert window._play_macro("Test") is None
+    assert window._play_triggered_macros(MidiEvent("in", "8", "Note On", "80", "127", 0.0, "DDJ-XP2")) == []
+    assert not played and not window._macro_actions[0].isEnabled()  # its shortcut does nothing either
+    assert [item.kind for item in window.current_automations() if item.kind.startswith("macro")] == [MACROS_OFF]
+
+    from djmidi.plugins.preferences import PluginPreferences
+
+    assert PluginPreferences.from_json(window.preferences.to_json()).macros_enabled is False  # kept
+
+    window._macros_off_action.trigger()
+    assert window.preferences.macros_enabled and window._macro_actions[0].isEnabled()
+    window._play_macro("Test")
+    assert played

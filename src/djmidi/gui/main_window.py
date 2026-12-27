@@ -1502,19 +1502,33 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
 
     def current_automations(self) -> list:
         """What acts by itself right now (Test Center, clean test mode)."""
+        import time
+
         from djmidi.automations import automations
         from djmidi.gui.translation import translator
 
         return automations(
-            macros=[(m.name, m.trigger_label(_macro_translate)) for m in self.macros if m.triggers],
+            macros=[(m.name, m.trigger_label(_macro_translate)) for m in self.macros if m.triggers]
+            if self.preferences.macros_enabled else [],
+            macros_off=not self.preferences.macros_enabled and bool(self.macros),
             sync_sets=len(self.preferences.active_sync_sets()),
             sync_at_launch=self.preferences.auto_sync_on_startup,
             sync_on_plug_in=self.preferences.auto_sync_on_plug_in,
             sound_controllers=self.sound_pad_controllers(),
             deck_follow=self.deck_follower is not None,
             clock_at_launch=self.preferences.clock_at_launch,
+            noisy_ports=self.live_monitor_view.noise.noisy(time.monotonic()),
+            serato=self._serato_lighting_now(),
             translate=translator("Automations"),
         )
+
+    def _serato_lighting_now(self) -> tuple[bool, str] | None:
+        """Serato DJ Pro's Enable Output Lighting and loaded mapping, read-only (real app only)."""
+        if self._layout_settings() is None:
+            return None
+        from djmidi.startup_check import serato_output_lighting
+
+        return serato_output_lighting()
 
     def set_automations_paused(self, paused: bool) -> None:
         """Clean test mode on or off: macros fired by presses, syncs on plug-in and pad sounds wait while it is on.
@@ -3785,7 +3799,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
 
     def _play_macro(self, name: str) -> midi_macros.MacroResult | None:
         macro = next((macro for macro in self.macros if macro.name == name), None)
-        if macro is None:
+        if macro is None or not self.preferences.macros_enabled:
             return None
         self.live_monitor_view.note_event("macro", name=name)
         return self._macro_player.play(self._macro_to_play(macro), list_output_ports())
@@ -3797,8 +3811,8 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         playing macro's wait step was waiting for resumes it instead."""
         if self._macro_player.feed_event(event):
             return []
-        if self.automations_paused:
-            return []  # clean test mode
+        if self.automations_paused or not self.preferences.macros_enabled:
+            return []  # clean test mode, or Macros → Turn Off All Macros
         scene = self.preferences.active_sync_scene
         fired = self._macro_matcher.feed([m for m in self.macros if m.plays_in_scene(scene)], event)
         if fired:

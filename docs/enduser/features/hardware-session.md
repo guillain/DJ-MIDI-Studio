@@ -47,7 +47,11 @@ A test only tells the truth when nothing else acts at the same time. The
 *Clean test* box of the Test Center lists everything the app does by itself:
 the macros a controller press fires, the sync sets sent when a controller is
 plugged in or at launch, the pads that play a sound, the DDJ-XP2 following the
-XDJ-XZ, MIDI Clock at launch.
+XDJ-XZ, MIDI Clock at launch. It also names what can blur a test from outside:
+an input that keeps sending dozens of messages a second by itself (a MIDI
+interface with nothing played, for example: unplug it, or untick it in your DJ
+software), and the mapping Serato DJ Pro lights your controllers from when
+*Enable Output Lighting* is on (read only, nothing is changed in Serato).
 
 **Pause what acts by itself** before a test: macros fired by presses, syncs
 on plug-in and pad sounds wait (⏸ in the list). A **⏸ Test mode · Resume**
