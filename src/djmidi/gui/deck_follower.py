@@ -14,7 +14,7 @@ from PySide6.QtCore import QObject, Signal
 
 from djmidi.controller_relay import ControllerRelay
 from djmidi.deck_follow import FOLLOW_PORT_NAME, DeckFollow
-from djmidi.midi_io import notify_sent
+from djmidi.midi_io import MIDI_LOCK, notify_sent
 
 _LOGGER = logging.getLogger(__name__)
 POLL_MS = 2  # a pad press waits at most this long here
@@ -52,7 +52,7 @@ class DeckFollower(QObject):
         self.relay = ControllerRelay(self.follow.follower, self.follow)
         self._software_input = None  # what the DJ software sends to our port: its lights
         self._controller_output: tuple[str, object] | None = None  # the follower's own output, for those lights
-        self._send_lock = threading.Lock()
+        self._send_lock = MIDI_LOCK  # one MIDI open/send/close at a time in the whole app
         self._inputs: list[tuple[str, object]] = []
         self._output = None
         self.forwarded = 0
@@ -68,7 +68,8 @@ class DeckFollower(QObject):
     def start(self) -> None:
         """Opens the virtual port, and the leader's and follower's inputs that are plugged in (again later)."""
         if self._output is None:
-            self._output = self._open_output(FOLLOW_PORT_NAME)
+            with MIDI_LOCK:
+                self._output = self._open_output(FOLLOW_PORT_NAME)
             _LOGGER.info("Deck follow: %s follows %s through %r", self.follow.follower, self.follow.leader, FOLLOW_PORT_NAME)
         if self._software_input is None:
             try:
@@ -95,7 +96,8 @@ class DeckFollower(QObject):
             for name in self._output_names():
                 if name != FOLLOW_PORT_NAME and self.follow.is_follower(name):
                     try:
-                        self._controller_output = (name, self._open_controller_output(name))
+                        with MIDI_LOCK:
+                            self._controller_output = (name, self._open_controller_output(name))
                     except Exception:  # noqa: BLE001 - tried again on the next plug-in
                         _LOGGER.warning("Deck follow: output %r not opened", name)
                     break
@@ -117,26 +119,27 @@ class DeckFollower(QObject):
         if self._thread is not None:
             self._thread.join(1)
             self._thread = None
-        for _name, port in self._inputs:
-            try:
-                port.close()
-            except Exception:
-                _LOGGER.debug("Deck follow: closing %r failed", _name, exc_info=True)
-        self._inputs.clear()
-        for port in (self._software_input, self._controller_output[1] if self._controller_output else None):
-            if port is not None:
+        with MIDI_LOCK:
+            for _name, port in self._inputs:
                 try:
                     port.close()
                 except Exception:
-                    _LOGGER.debug("Deck follow: closing a relay port failed", exc_info=True)
-        self._software_input = None
-        self._controller_output = None
-        if self._output is not None:
-            try:
-                self._output.close()
-            except Exception:
-                _LOGGER.debug("Deck follow: closing the virtual port failed", exc_info=True)
-            self._output = None
+                    _LOGGER.debug("Deck follow: closing %r failed", _name, exc_info=True)
+            self._inputs.clear()
+            for port in (self._software_input, self._controller_output[1] if self._controller_output else None):
+                if port is not None:
+                    try:
+                        port.close()
+                    except Exception:
+                        _LOGGER.debug("Deck follow: closing a relay port failed", exc_info=True)
+            self._software_input = None
+            self._controller_output = None
+            if self._output is not None:
+                try:
+                    self._output.close()
+                except Exception:
+                    _LOGGER.debug("Deck follow: closing the virtual port failed", exc_info=True)
+                self._output = None
 
     def poll(self) -> None:
 

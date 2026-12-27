@@ -20,7 +20,7 @@ import os
 import threading
 import time
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from typing import Literal
 
@@ -30,6 +30,11 @@ from djmidi.midi_api import MidiPortInfo
 
 # rtmidi's own queue for a port read without a callback (python-rtmidi's default is 1024).
 POLLED_QUEUE_SIZE = 8192
+
+# One MIDI port opened, sent to or closed at a time, whatever the thread: the deck follow sends from its own thread
+# while macros and syncs send from the window's, and the app crashed inside rtmidi's send when both did within a few
+# milliseconds (2026-12-27, a macro to the IAC bus as the DDJ-XP2's pad went to DJ MIDI Studio Follow).
+MIDI_LOCK = threading.RLock()
 
 
 class PolledInput:
@@ -48,7 +53,8 @@ class PolledInput:
 
         self._rt = rtmidi.MidiIn(queue_size_limit=POLLED_QUEUE_SIZE)
         try:
-            self.name = _open_port(self._rt, name, virtual=virtual)
+            with MIDI_LOCK:
+                self.name = _open_port(self._rt, name, virtual=virtual)
         except Exception:
             self._rt.delete()
             raise
@@ -68,7 +74,8 @@ class PolledInput:
     def close(self) -> None:
         if not self.closed:
             self.closed = True
-            self._rt.close_port()
+            with MIDI_LOCK:
+                self._rt.close_port()
             self._rt.delete()
 
 
@@ -317,7 +324,7 @@ def send_midi_message(
     )
     _LOGGER.info("Sending MIDI %s to %r", message, output_port_name)
     try:
-        with mido.open_output(output_port_name) as output_port:
+        with MIDI_LOCK, mido.open_output(output_port_name) as output_port:
             output_port.send(message)
         notify_sent(output_port_name, message.bytes())
     except Exception:
@@ -335,17 +342,24 @@ def open_midi_output(output_port_name: str) -> Iterator[Callable[..., None]]:
     than reopening it per message -- slow, and some drivers drop messages on
     reopen (issue #297). Opening or sending errors propagate to the caller.
     """
-    with mido.open_output(output_port_name) as output_port:
+    stack = ExitStack()
+    with MIDI_LOCK:
+        output_port = stack.enter_context(mido.open_output(output_port_name))
+    try:
 
         def send(*, event_type: str, channel_1_based: int, data1: int, data2: int) -> None:
             message = build_midi_message(
                 event_type=event_type, channel_1_based=channel_1_based, data1=data1, data2=data2
             )
             _LOGGER.debug("Sending MIDI %s to %r", message, output_port_name)
-            output_port.send(message)
+            with MIDI_LOCK:
+                output_port.send(message)
             notify_sent(output_port_name, message.bytes())
 
         yield send
+    finally:
+        with MIDI_LOCK:
+            stack.close()
 
 
 class MidiMonitor:
