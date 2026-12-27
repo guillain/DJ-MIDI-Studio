@@ -226,6 +226,14 @@ class _Namer:
         return not self(key).startswith(("Note ", "CC "))
 
 
+_NAMER = _Namer()
+
+
+def control_name(port: str, kind: str, channel: int, number: int) -> str:
+    """The name the catalog gives a control on this port (section · name · ch), else its raw label."""
+    return _NAMER(ControlKey(port, kind, channel, number))
+
+
 def _tracks_from_history(path: Path, history_dirs: dict | None) -> list[TrackPlay]:
     from djmidi.library import history, serato_master
 

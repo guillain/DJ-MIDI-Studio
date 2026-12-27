@@ -5,6 +5,8 @@ A mixin of `djmidi.gui.main_window.MainWindow` (issue #429); its strings keep th
 
 from __future__ import annotations
 
+import time
+
 from PySide6.QtCore import QCoreApplication, QTimer
 
 from djmidi import (
@@ -233,6 +235,7 @@ class LiveMidiMixin:
             QTimer.singleShot(change.back_after_ms, back)
 
     def _on_live_midi_event(self, event: MidiEvent) -> None:
+        self.twins.feed_event(event, time.monotonic())  # the controller twin (#802, never consumed)
         if event.direction == "in" and event.port in self._record_shared_ports:
             self._record_events.append(event)
         if (dashboard := getattr(self, "_live_dashboard", None)) is not None:
