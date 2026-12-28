@@ -100,3 +100,22 @@ def test_a_pad_played_in_its_shift_layer_is_not_the_shift_button():
     assert not twins.by_port["DDJ-XP2"].shift, pad_names
     assert ct._control_part("PAD · Deck 1 Pad 1 (PAD MODE 1) +SHIFT · ch 8") != "SHIFT"
     assert ct._control_part("OTHER · SHIFT · ch 7") == "SHIFT"
+
+
+def test_the_studio_goes_full_screen_with_its_live_line_and_comes_back():
+    """#805: on stage, the photo and the Live line alone on the screen; Esc brings them back."""
+    from djmidi.gui.main_window import MainWindow
+
+    window = MainWindow()
+    window.left_tabs.setCurrentIndex(window._tab_indexes["atelier"])
+    window.atelier_view.controller_combo.setCurrentText("DDJ-XP2")
+    window.show()
+    studio = window.atelier_view
+    studio.full_screen_button.click()
+    assert studio.full_screen and studio._photo_scroll.window() is studio._full_screen_window
+    assert studio.live_label.window() is studio._full_screen_window
+    window.twins.feed("DDJ-XP2", "in", "Note On", 3, 60, 127, 1.0)
+    assert studio.follow_twin(window.twins.by_port["DDJ-XP2"])  # still follows the controller in full screen
+    studio.set_full_screen(False)
+    assert not studio.full_screen and studio._photo_scroll.window() is window
+    assert studio.full_screen_button.text() == "Full screen" and not studio.full_screen_button.isChecked()

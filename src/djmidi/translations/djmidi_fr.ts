@@ -95,6 +95,14 @@
         <translation>Scène</translation>
     </message>
     <message>
+        <source>Full screen</source>
+        <translation>Plein écran</translation>
+    </message>
+    <message>
+        <source>The controller&apos;s photo alone on the screen, following your controller live. Esc to come back.</source>
+        <translation>La photo du contrôleur seule à l&apos;écran, qui suit votre contrôleur en direct. Échap pour revenir.</translation>
+    </message>
+    <message>
         <source>LED in this scene</source>
         <translation>LED dans cette scène</translation>
     </message>
@@ -289,6 +297,14 @@
     <message>
         <source>Pad mode or SHIFT set: now click the target control.</source>
         <translation>Mode de pad ou SHIFT choisi : cliquez maintenant sur le contrôle cible.</translation>
+    </message>
+    <message>
+        <source>Studio: {controller}</source>
+        <translation>Studio : {controller}</translation>
+    </message>
+    <message>
+        <source>Leave full screen</source>
+        <translation>Quitter le plein écran</translation>
     </message>
     <message>
         <source>left</source>

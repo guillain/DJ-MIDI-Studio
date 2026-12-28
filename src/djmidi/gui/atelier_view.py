@@ -52,7 +52,7 @@ from djmidi.atelier.scene import Scene, scene_coverage
 from djmidi.controller_sync import DEFAULT_SCENE, ControllerSyncSet
 from djmidi.gui import help_texts, simple_mode
 from djmidi.gui import layout as layout_mod
-from djmidi.gui.action_groups import FlowLayout
+from djmidi.gui.action_groups import FlowLayout, chip
 from djmidi.gui.atelier_macro_panel import AtelierMacroPanel
 from djmidi.gui.colour_names import colour_swatch, light_colour
 from djmidi.gui.controller_emulator import EmulatorLayoutView
@@ -134,6 +134,15 @@ class AtelierView(QWidget):
         self._scene_label = QLabel(self.tr("Scene"))
         top.addWidget(self._scene_label)
         top.addWidget(self.scene_combo, 1)
+        # On stage (#805): the photo and the Live line alone on the whole screen, following the controller.
+        self.full_screen_button = chip(QPushButton(self.tr("Full screen")), "image")
+        self.full_screen_button.setCheckable(True)
+        self.full_screen_button.setToolTip(
+            self.tr("The controller's photo alone on the screen, following your controller live. Esc to come back.")
+        )
+        self.full_screen_button.toggled.connect(self.set_full_screen)
+        self._full_screen_window = None
+        top.addWidget(self.full_screen_button)
         top.addWidget(help_button(self, *help_texts.ATELIER))
         self.coverage_label = QLabel()
         self.coverage_label.setWordWrap(True)
@@ -302,12 +311,14 @@ class AtelierView(QWidget):
         side_scroll.setMinimumWidth(max(300, side.minimumSizeHint().width() + scrollbar))
 
         splitter = QSplitter(Qt.Orientation.Horizontal)
+        self._splitter = splitter
         splitter.addWidget(self._photo_scroll)
         splitter.addWidget(side_scroll)
         splitter.setStretchFactor(0, 3)
         splitter.setStretchFactor(1, 2)
 
         layout = QVBoxLayout(self)
+        self._main_layout = layout
         layout.addLayout(top)
         layout.addLayout(self._build_mode_bar())
         layout.addWidget(self.coverage_label)
@@ -710,6 +721,39 @@ class AtelierView(QWidget):
                         self._picker.mark_picked(key)  # framed on the photo, as a click would
                     break
         return used
+
+    @property
+    def full_screen(self) -> bool:
+        return self._full_screen_window is not None
+
+    def set_full_screen(self, on: bool) -> None:
+        """The photo and the Live line alone on the whole screen (Esc leaves); back in the page when off."""
+        from djmidi.gui.surface_designer import FullScreenBoard
+
+        if on == self.full_screen:
+            return
+        if on:
+            window = FullScreenBoard(
+                self.tr("Studio: {controller}").format(controller=self.controller or ""),
+                lambda: self.set_full_screen(False),
+            )
+            window.layout().addWidget(self.live_label)
+            window.layout().addWidget(self._photo_scroll, 1)
+            self.live_label.setStyleSheet("font-size: 22pt; font-weight: bold;")
+            self._full_screen_window = window
+            self.full_screen_button.setText(self.tr("Leave full screen"))
+            window.showFullScreen()
+        else:
+            window, self._full_screen_window = self._full_screen_window, None
+            self._splitter.insertWidget(0, self._photo_scroll)
+            self._main_layout.insertWidget(self._main_layout.indexOf(self.status_label), self.live_label)
+            self.live_label.setStyleSheet("")
+            self.full_screen_button.setText(self.tr("Full screen"))
+            window.leaving = True
+            window.close()
+            window.deleteLater()
+        if self.full_screen_button.isChecked() != on:
+            self.full_screen_button.setChecked(on)
 
     def follow_twin(self, twin, others=()) -> bool:
         """The live state of a controller (`controller_twin.ControllerTwin`): when it is the one on screen, the
