@@ -3260,6 +3260,10 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <source>Fires the macro {macro}</source>
         <translation>Lance la macro {macro}</translation>
     </message>
+    <message>
+        <source>Not in your mapping file; Serato&apos;s own support for the {controller} may still use it (not readable).</source>
+        <translation>Absent de votre fichier de mapping ; le support intégré de Serato pour le {controller} peut quand même s’en servir (illisible).</translation>
+    </message>
 </context>
 <context>
     <name>FunctionNames</name>

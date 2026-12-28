@@ -27,6 +27,9 @@ SHIFT = QT_TRANSLATE_NOOP("FunctionMap", "Held: the other controls send their SH
 ON_DECK = QT_TRANSLATE_NOOP("FunctionMap", "{function} · deck {deck}")
 IN_LAYER = QT_TRANSLATE_NOOP("FunctionMap", "{function} (with {layer})")
 MACRO = QT_TRANSLATE_NOOP("FunctionMap", "Fires the macro {macro}")
+BUILT_IN = QT_TRANSLATE_NOOP(
+    "FunctionMap", "Not in your mapping file; Serato's own support for the {controller} may still use it (not readable)."
+)
 
 _PARSED: dict[Path, tuple[float, object]] = {}  # a 16,000-line mapping is read once per change
 
@@ -37,11 +40,14 @@ class FunctionRoles:
     software: list[str] = field(default_factory=list)
     software_file: str = ""  # the mapping the software lines come from
     app: list[str] = field(default_factory=list)
+    # The DJ software drives this controller with its own built-in mapping, which no file shows (Serato DJ Pro
+    # and the XDJ-XZ: CUE and PLAY work without a line in the XML): a control can't be called free.
+    built_in: bool = False
 
     @property
     def free(self) -> bool:
         """Nothing does anything with the control: free for a macro, a sound or a function."""
-        return not (self.controller or self.software or self.app)
+        return not (self.controller or self.software or self.app or self.built_in)
 
 
 def _event_type(feature: Feature) -> str:
@@ -120,12 +126,26 @@ def roles(
     ports: Sequence[str] = (),
     translate: Translate = untranslated,
 ) -> FunctionRoles:
+    software = software_roles(feature, mapping, translate)
+    built_in = "serato" in _supported_software(feature.controller)
+    if built_in and not software:
+        software = [translate(BUILT_IN).format(controller=feature.controller)]
     return FunctionRoles(
         controller_roles(feature, translate),
-        software_roles(feature, mapping, translate),
+        software,
         mapping.stem if mapping is not None else "",
         app_roles(feature, macros, ports, translate),
+        built_in,
     )
+
+
+def _supported_software(controller: str) -> tuple[str, ...]:
+    from djmidi.catalog import get_definition
+
+    try:
+        return tuple(get_definition(controller).supported_software)
+    except (KeyError, ValueError):
+        return ()
 
 
 def loaded_mapping(folder: Path, preset: str | None, controller: str, files: Sequence[Path] = ()) -> Path | None:

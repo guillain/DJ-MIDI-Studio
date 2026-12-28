@@ -144,7 +144,9 @@ does, from three sources:
 | **This app does** | The macros its press fires |
 
 A control nothing uses says **Free**: give it a macro, a pad sound or a function in
-your DJ software.
+your DJ software. A controller Serato DJ Pro drives with its own built-in support (the XDJ-XZ, the DDJ-XP2) is never called
+free: that support isn't in any file, so the row says the control isn't in your mapping file and Serato may
+still use it.
 
 ## LED addresses
 
