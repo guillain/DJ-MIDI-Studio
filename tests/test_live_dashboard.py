@@ -413,3 +413,10 @@ def test_the_dashboard_moves_the_listened_machine_by_itself_when_ticked():
     assert abs(follower.beat_offset - 3 / 24) < 1e-9
     assert "moved +3 tick(s)" in dashboard.auto_label.text()
     dashboard.close()
+
+
+def test_no_beat_to_follow_is_said_before_anything_else():
+    master = Master("Waiting for a beat", 120.0, 0.0, ready=False)
+    route = RouteLine("ER-1", sending=False, started=True, waiting=True, beat=None, offset_ticks=0, corrections=0)
+    state, reason = live_overview.status(Overview(master, routes=[route]))
+    assert state == sync_check.OFF and reason.startswith("No beat to follow: turn Link on in Serato")

@@ -119,6 +119,10 @@ these sources instead, then follow the same steps:
 The ticks follow the source's beat: when the sound or the taps move, the clock
 moves back onto them (beyond 2 % of a beat), so your gear stays on the beat.
 
+If your machines are still off when the app starts (the MIDI interface plugged in later), the clock
+starts by itself as soon as their outputs appear. With no beat to follow (no Link app in the session,
+no sound, no taps), the Live Dashboard says so on top: turn Link on in Serato.
+
 `Send the clock while stopped` (ticked by default) keeps the ticks going before
 the Start and after a Stop, as MIDI allows: your machines already know the
 tempo when the Start comes, so their first beat is in time. Untick it only for

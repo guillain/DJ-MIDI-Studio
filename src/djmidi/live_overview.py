@@ -28,6 +28,9 @@ ACTIVE_S = 3.0  # a controller heard within this is "playing"
 
 ALL_SYNC = QT_TRANSLATE_NOOP("LiveOverview", "Everything follows the master")
 NO_MASTER = QT_TRANSLATE_NOOP("LiveOverview", "No master: add a Clock route in MIDI Clock")
+NO_BEAT = QT_TRANSLATE_NOOP(
+    "LiveOverview", "No beat to follow: turn Link on in Serato, play music to the sound listened to, or tap the tempo"
+)
 NOT_STARTED = QT_TRANSLATE_NOOP("LiveOverview", "Ready: start the clock (button, or your top départ control)")
 ROUTE_SILENT = QT_TRANSLATE_NOOP("LiveOverview", "{name} gets no clock")
 SECOND_MASTER = QT_TRANSLATE_NOOP("LiveOverview", "{name} keeps its own time at {tempo:.1f} BPM")
@@ -47,6 +50,7 @@ class Master:
     tempo: float
     beat: float
     peers: int | None = None  # Link apps in the session, when the master is Link
+    ready: bool = True  # False: no source gives a beat (no Link app, no sound, no taps), the clock can't start
 
     @property
     def beat_in_bar(self) -> int:
@@ -195,6 +199,8 @@ def status(view: Overview, translate=lambda text: text) -> tuple[str, str]:
     """(sync_check verdict, reason) for the whole rig: the worst thing first."""
     if view.master is None:
         return sync_check.NONE, translate(NO_MASTER)
+    if not view.master.ready and view.routes:
+        return sync_check.OFF, translate(NO_BEAT)
     for clock in view.clocks:
         if clock.state == sync_check.OFF:
             return sync_check.OFF, translate(SECOND_MASTER).format(name=clock.port, tempo=clock.tempo)

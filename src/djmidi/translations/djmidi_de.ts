@@ -6206,6 +6206,10 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Kein Master: Fügen Sie eine Clock-Route in MIDI-Clock hinzu</translation>
     </message>
     <message>
+        <source>No beat to follow: turn Link on in Serato, play music to the sound listened to, or tap the tempo</source>
+        <translation>Kein Schlag zum Folgen: Link in Serato einschalten, Musik auf den gehörten Klang spielen oder das Tempo tippen</translation>
+    </message>
+    <message>
         <source>Ready: start the clock (button, or your top départ control)</source>
         <translation>Bereit: Starten Sie die Clock (Taste oder Ihr Top-départ-Bedienelement)</translation>
     </message>
