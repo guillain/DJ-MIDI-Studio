@@ -66,6 +66,7 @@ from djmidi.tempo_source import (
 from djmidi.top_depart import TopDepart
 
 _LOGGER = logging.getLogger(__name__)
+CLOCK_PORT_POLL_MS = 2000  # how often a clock waiting for its machines looks at the outputs
 
 
 def _load_json_list(raw: object) -> list:
@@ -170,6 +171,7 @@ class MidiRoutingView(QWidget):
         self._ramp_to_link = False
         self._ramp_timer: QTimer | None = None
         self._auto_source: AutoSource | None = None
+        self._clock_port_timer: QTimer | None = None
         # The click (click_track): heard on an audio output, on the beat of the clock's source.
         self._click_track: ClickTrack | None = None
         self._click_output = None
@@ -538,9 +540,32 @@ class MidiRoutingView(QWidget):
             self._start_routing_session()
         except Exception:
             _LOGGER.exception("Cannot start the MIDI Clock at launch")
+            self._wait_for_clock_ports()
             return False
         _LOGGER.info("MIDI Clock routes started at launch")
         return True
+
+    def _clock_destinations(self) -> set[str]:
+        ports = {port for follower in self._link_followers for port in follower.destination_port_ids}
+        return ports | {port for clock in self._clocks for port in getattr(clock, "destination_port_ids", ())}
+
+    def _wait_for_clock_ports(self) -> None:
+        """The machines were off at launch (the MIDI interface not plugged yet): the clock starts by itself as
+        soon as every output its routes send to is there."""
+        if self._clock_port_timer is None:
+            self._clock_port_timer = QTimer(self, interval=CLOCK_PORT_POLL_MS, timeout=self._retry_clock_start)
+        self._clock_port_timer.start()
+
+    def _retry_clock_start(self) -> None:
+        if self._routing_session.running or not self._routing_enabled:
+            self._clock_port_timer.stop()
+            return
+        missing = self._clock_destinations() - set(list_output_ports())
+        if missing:
+            return
+        self._clock_port_timer.stop()
+        if self.start_clock_at_launch():
+            _LOGGER.info("MIDI Clock started: its machines' outputs appeared")
 
     def _start_routing_session(self) -> None:
         self._routing_session.set_virtual_output_ids({REMAP_PORT_NAME} if VIRTUAL_OUTPUTS_SUPPORTED else set())
@@ -757,14 +782,16 @@ class MidiRoutingView(QWidget):
             return None
         inner = provider.provider if isinstance(provider, SharedProvider) else provider
         peers = None
+        ready = True
         if isinstance(inner, AutoSource):  # its description already says Link and its apps
             name = inner.describe(now, lambda text: QCoreApplication.translate("TempoSource", text))
+            ready = inner.ready(now)
         elif self._shared_link is not None:
             try:
                 peers = self._shared_link.num_peers()
             except Exception:  # noqa: BLE001
                 peers = None
-        return Master(name, state.tempo, state.beat, peers)
+        return Master(name, state.tempo, state.beat, peers, ready)
 
     def start_or_stop_clock(self) -> None:
         """The Live dashboard's big button: same as Start the clock on the next bar / Stop the clock."""

@@ -899,3 +899,31 @@ def test_the_ticks_a_machine_was_moved_by_are_kept_across_launches_and_routes(tm
     third.restore_state(settings)
     third._link_followers[0].resync()
     assert third.clock_offsets() == {}
+
+
+def test_a_clock_whose_machines_were_off_at_launch_starts_when_they_appear(monkeypatch):
+    """Seen live on 2026-12-28: the app launched before the MIDI4x4, the clock failed and never came back."""
+    from djmidi.gui import midi_routing_view as module
+
+    view = MidiRoutingView()
+    view._clocks.append(MidiClockMirror("clock-in", ["MIDI4x4 Midi Out 2"]))
+    view.set_routing_enabled(True)
+    started = []
+
+    def start():
+        if "MIDI4x4 Midi Out 2" not in outputs:
+            raise RuntimeError("Unknown port 'MIDI4x4 Midi Out 2'")
+        started.append(True)
+
+    outputs: list[str] = []
+    monkeypatch.setattr(view._routing_session, "start", start)
+    monkeypatch.setattr(view._routing_session, "set_virtual_output_ids", lambda ids: None)
+    monkeypatch.setattr(module, "list_output_ports", lambda: list(outputs))
+    assert view.start_clock_at_launch() is False
+    assert view._clock_port_timer.isActive()
+    view._retry_clock_start()
+    assert started == []  # still off
+    outputs.append("MIDI4x4 Midi Out 2")
+    view._retry_clock_start()
+    assert started == [True] and not view._clock_port_timer.isActive()
+    view._routing_timer.stop()

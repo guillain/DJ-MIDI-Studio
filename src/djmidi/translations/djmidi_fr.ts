@@ -6206,6 +6206,10 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Pas de maître : ajoutez une route Clock dans Horloge MIDI</translation>
     </message>
     <message>
+        <source>No beat to follow: turn Link on in Serato, play music to the sound listened to, or tap the tempo</source>
+        <translation>Aucun temps à suivre : activez Link dans Serato, faites jouer de la musique sur le son écouté, ou tapez le tempo</translation>
+    </message>
+    <message>
         <source>Ready: start the clock (button, or your top départ control)</source>
         <translation>Prêt : démarrez l&apos;horloge (bouton, ou votre commande top départ)</translation>
     </message>
