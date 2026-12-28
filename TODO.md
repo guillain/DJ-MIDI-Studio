@@ -57,7 +57,7 @@ transport, and to expose no Clock/MIDI-output configuration of its own — so
 Serato alone can never drive this path; some other genuinely Start-Stop-Sync-
 capable Link peer (Ableton Live here) is required.
 
-The current release is `v0.48.197` on `main`; each change since `v0.46.0` is
+The current release is `v0.50.167` on `main`; each change since `v0.46.0` is
 one milestone tag (`v0.4x.N-<slug>`) recorded in [Recent evolution
 chapters](#recent-evolution-chapters). Those chapters are software-validated;
 anything that still needs real hardware, a real DJ-software export or a
@@ -138,6 +138,21 @@ Implemented contract, runtime, test, and documentation work:
 ## Delivered
 
 ### Recent evolution chapters
+
+- [x] **Studio epic #807, phases 0-3** (2026-12-27/28, v0.50.156-167) — asked after a live where Serato's MIDI went
+  wrong: the Studio should support every light, every function and render live both ways.
+  - Phase 0 (#802): ports plugged after launch seen (`watch_port_changes` on the GUI thread, #798); the startup check
+    flags Serato's virtual MIDI loop on an IAC bus (#799) and blocks while **Enable Output Lighting** is ticked (#809:
+    with it on nothing works, every test/learn done with it must be redone); a noisy input is marked as an instrument
+    (#800); the app's own port to the DJ software instead of an IAC bus (#808); the controller twin (#810).
+  - Set analysis crossed with Serato's own audio recording (#801, `set_audio.py`).
+  - Phase 1 (#803): lights still to try per controller, **Try the lights left** (#811, `light_atlas`).
+  - Phase 2 (#804): the Feature card says what a control does on the controller, in the Serato mapping and in the app,
+    or Free (#812); never Free on a controller Serato drives natively (#814).
+  - Phase 3 (#805): the Studio follows SHIFT and decks live, warns of a deck mismatch (#813), Full screen on stage (#815).
+  - Not done: mirroring Serato's lights (macOS can't read another app's output and Output Lighting stays off), a
+    latency figure (no arrival time), phase 4 (#806: set replay, tablet, habit suggestions — maintainer's choices),
+    the XZ (26) / XP2 (8) lights and Pioneer colours (hardware session).
 
 - [x] **Set insights, My tracks** (`feat/set-insights`) — the rest of the dataset ideas (2026-12-23). Qt-free `set_insights.py`
   reads each set's `.tracks.jsonl` / `.events.jsonl` (tried loads under 30 s dropped) and the library index read-only
@@ -3908,6 +3923,16 @@ close what can't be unblocked here.
       Serato drives it (16 / 17 without, PR #452); its LEDs mostly don't answer the button's own note.
       Left in #451: Serato's startup messages recorded as the controller's init sync set; LOAD DECK 3/4
       on the DDJ-XP2 and the whole XDJ-XZ still to capture.
+16. **Studio epic #807**, agreed 2026-12-27 (one PR each):
+   1. Phase 0, reliable base (#802) — **done** (#798-#800, #808-#810).
+   2. Phase 1, every light (#803) — card coverage **done** (#811); left: XZ/XP2 lights and Pioneer colours on
+      hardware, Output Lighting off. Mirroring Serato's lights: blocked on macOS.
+   3. Phase 2, every function (#804) — **done** (#812, #814); left: a layer editor in the Studio.
+   4. Phase 3, live rendering (#805) — **done** (#813, #815); a latency figure needs arrival times first.
+   5. Phase 4, the Studio as an instrument (#806) — waits on the maintainer: set replay UI, tablet access,
+      habit suggestions checked against the function map.
+   Also to redo without Output Lighting: Serato MIDI Learn (Play/Cue/Sync, hot cues), Check a Serato Export,
+   the Designer export test, the XZ SYNC presses (#788) and the Serato hardware scenarios.
 
 ## Tracking rules
 
