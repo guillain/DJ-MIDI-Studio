@@ -3276,6 +3276,10 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <source>Fires the macro {macro}</source>
         <translation>Startet das Makro {macro}</translation>
     </message>
+    <message>
+        <source>Not in your mapping file; Serato&apos;s own support for the {controller} may still use it (not readable).</source>
+        <translation>Nicht in Ihrer Mapping-Datei; Seratos eigene Unterstützung für den {controller} kann es trotzdem nutzen (nicht lesbar).</translation>
+    </message>
 </context>
 <context>
     <name>FunctionNames</name>

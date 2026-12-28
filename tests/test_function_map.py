@@ -34,7 +34,7 @@ def _feature(controller, channel, number):
     return next(f for f in features_for(controller) if (f.input.channel, f.input.number) == (channel, number) and f.input.kind == "NOTE")
 
 
-def test_a_pad_gets_its_serato_functions_and_its_macro(tmp_path):
+def test_a_pad_gets_its_serato_functions_and_its_macro(tmp_path, monkeypatch):
     mapping = tmp_path / "xdj-xz ddj-xp2 - 4 decks.xml"
     mapping.write_text(MAPPING)
     pad = _feature("DDJ-XP2", 8, 64)
@@ -44,7 +44,10 @@ def test_a_pad_gets_its_serato_functions_and_its_macro(tmp_path):
     assert roles.software == ["Codfather ST · slot 0", "Hot cue 3 · deck 1 (with modifier_1 = on)"]
     assert roles.software_file == "xdj-xz ddj-xp2 - 4 decks"
     assert roles.app == ["Fires the macro Siren"] and not roles.free
-    assert fm.roles(_feature("DDJ-XP2", 8, 65), mapping=mapping).free
+    other = fm.roles(_feature("DDJ-XP2", 8, 65), mapping=mapping)
+    # Serato drives the DDJ-XP2 with its own support too: never called free, and said so.
+    assert not other.free and other.built_in
+    assert other.software == ["Not in your mapping file; Serato's own support for the DDJ-XP2 may still use it (not readable)."]
 
 
 def test_the_shift_button_says_what_it_does_on_the_unit():
@@ -72,4 +75,11 @@ def test_the_studio_card_shows_the_three_roles(tmp_path):
     assert card.software_role_label.text().startswith("Codfather ST · slot 0")
     assert card.app_role_label.text() == "nothing known" and card.free_label.isHidden()
     card.set_feature(_feature("DDJ-XP2", 8, 65))
-    assert not card.free_label.isHidden() and card.free_label.text().startswith("Free:")
+    assert card.free_label.isHidden() and "Serato's own support" in card.software_role_label.text()
+
+
+def test_a_control_of_a_controller_serato_doesnt_drive_itself_can_be_free(tmp_path, monkeypatch):
+    mapping = tmp_path / "set.xml"
+    mapping.write_text(MAPPING)
+    monkeypatch.setattr(fm, "_supported_software", lambda _controller: ())
+    assert fm.roles(_feature("DDJ-XP2", 8, 65), mapping=mapping).free
