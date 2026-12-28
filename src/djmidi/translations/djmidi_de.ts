@@ -5549,8 +5549,32 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Diese Maschine einen Tick später (sie spielt vor dem Beat); bleibt beim nächsten Start erhalten</translation>
     </message>
     <message>
+        <source>↻ All back on the 1</source>
+        <translation>↻ Alle zurück auf die 1</translation>
+    </message>
+    <message>
+        <source>Stop every machine and start them all together on the master&apos;s next bar</source>
+        <translation>Stoppt alle Maschinen und startet sie gemeinsam auf dem nächsten Takt des Masters</translation>
+    </message>
+    <message>
         <source>This machine one clock tick earlier (it plays behind the beat); kept for the next launch</source>
         <translation>Diese Maschine einen Tick früher (sie spielt hinter dem Beat); bleibt beim nächsten Start erhalten</translation>
+    </message>
+    <message>
+        <source>◀ Beat</source>
+        <translation>◀ Schlag</translation>
+    </message>
+    <message>
+        <source>This machine one whole beat later (it plays a beat ahead); kept for the next launch</source>
+        <translation>Diese Maschine einen ganzen Schlag später (sie spielt einen Schlag voraus); für den nächsten Start gemerkt</translation>
+    </message>
+    <message>
+        <source>Beat ▶</source>
+        <translation>Schlag ▶</translation>
+    </message>
+    <message>
+        <source>This machine one whole beat earlier (it plays a beat behind); kept for the next launch</source>
+        <translation>Diese Maschine einen ganzen Schlag früher (sie spielt einen Schlag hinterher); für den nächsten Start gemerkt</translation>
     </message>
     <message>
         <source>↻ Back on the 1</source>

@@ -776,7 +776,7 @@ def test_top_depart_a_learned_cue_starts_every_clock_route_on_the_next_bar(tmp_p
             self.started_here = False
             self.waiting_for_bar = False
 
-        def start_on_next_bar(self):
+        def start_on_next_bar(self, **_kwargs):
             self.waiting_for_bar = True
             started.append(self.destination_port_ids[0])
 
