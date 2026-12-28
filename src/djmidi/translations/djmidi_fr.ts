@@ -1501,6 +1501,22 @@ Mappé sur : {functions}</translation>
 <context>
     <name>ControllerLibrary</name>
     <message>
+        <source>Has a light (seen)</source>
+        <translation>A une lumière (vue)</translation>
+    </message>
+    <message>
+        <source>Has a light, not found</source>
+        <translation>A une lumière, non trouvée</translation>
+    </message>
+    <message>
+        <source>No light</source>
+        <translation>Pas de lumière</translation>
+    </message>
+    <message>
+        <source>Not checked</source>
+        <translation>Non vérifié</translation>
+    </message>
+    <message>
         <source>verified</source>
         <translation>vérifié</translation>
     </message>
@@ -12373,8 +12389,16 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>État</translation>
     </message>
     <message>
+        <source>Light</source>
+        <translation>Clair</translation>
+    </message>
+    <message>
         <source>Captured with</source>
         <translation>Capturé avec</translation>
+    </message>
+    <message>
+        <source>Correct a line by hand: choose its Status or whether it has a Light. A control set to No light is never lit by the app; set it back to Has a light when it does light.</source>
+        <translation>Corrigez une ligne à la main : choisissez son État ou si elle a une Lumière. Un contrôle réglé sur Pas de lumière n&apos;est jamais allumé par l&apos;app ; remettez A une lumière s&apos;il s&apos;allume.</translation>
     </message>
     <message>
         <source>Copy audit</source>
@@ -12499,6 +12523,22 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source> · {count} rings of LEDs</source>
         <translation> · {count} anneaux de LED</translation>
+    </message>
+    <message>
+        <source>Set by hand, for {software}</source>
+        <translation>Réglé à la main, pour {software}</translation>
+    </message>
+    <message>
+        <source>Does this control have a light? Set it by hand.</source>
+        <translation>Ce contrôle a-t-il une lumière ? Réglez-le à la main.</translation>
+    </message>
+    <message>
+        <source>Status set by hand.</source>
+        <translation>État réglé à la main.</translation>
+    </message>
+    <message>
+        <source>Light set by hand.</source>
+        <translation>Lumière réglée à la main.</translation>
     </message>
     <message>
         <source>Audit copied to the clipboard.</source>

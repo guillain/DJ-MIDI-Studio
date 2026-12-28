@@ -410,13 +410,29 @@ class ProfileCheckDialog(QDialog):
         self.audit_summary = QLabel("")
         self.audit_summary.setWordWrap(True)
         self.audit_summary.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        self.audit_table = QTableWidget(0, 5)
+        # Status and Light are set by hand too (2026-12-28): a light check that took a pad for dark, a verdict to
+        # correct. Each is a combo box in its cell.
+        self.audit_table = QTableWidget(0, 6)
         self.audit_table.setHorizontalHeaderLabels(
-            [self.tr("Control"), self.tr("Category"), self.tr("Status"), self.tr("Captured with"), self.tr("LEDs verified")]
+            [
+                self.tr("Control"),
+                self.tr("Category"),
+                self.tr("Status"),
+                self.tr("Light"),
+                self.tr("LEDs verified"),
+                self.tr("Captured with"),
+            ]
         )
         header = self.audit_table.horizontalHeader()
         header.setSectionResizeMode(QHeaderView.ResizeMode.ResizeToContents)
-        header.setSectionResizeMode(3, QHeaderView.ResizeMode.Stretch)
+        header.setSectionResizeMode(5, QHeaderView.ResizeMode.Stretch)
+        self.audit_hint = QLabel(
+            self.tr(
+                "Correct a line by hand: choose its Status or whether it has a Light. A control set to No light "
+                "is never lit by the app; set it back to Has a light when it does light."
+            )
+        )
+        self.audit_hint.setWordWrap(True)
         self.audit_table.verticalHeader().setVisible(False)
         self.audit_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
         usable_minimum(self.audit_table, 300, 120)
@@ -430,6 +446,7 @@ class ProfileCheckDialog(QDialog):
         row.addStretch(1)
         layout = QVBoxLayout(page)
         layout.addWidget(self.audit_summary)
+        layout.addWidget(self.audit_hint)
         layout.addWidget(self.audit_table, 1)
         layout.addLayout(row)
         return page
@@ -1132,13 +1149,52 @@ class ProfileCheckDialog(QDialog):
                 for software, verdict in row.per_software
             )
             light = f"{row.leds_verified}/{row.leds}" if row.leds else self.tr("none (checked)") if row.dark else "–"
-            values = (row.title, row.section, status, captured, light)
+            values = (row.title, row.section, status, _translate_library(library_mod.LIGHT_LABELS[row.light]), light, captured)
             for column, value in enumerate(values):
                 cell = QTableWidgetItem(value)
                 if column == 2 and row.status in colours:
                     cell.setForeground(QColor(colours[row.status]))
                 self.audit_table.setItem(index, column, cell)
+            self.audit_table.setCellWidget(index, 2, self._status_box(row, status))
+            self.audit_table.setCellWidget(index, 3, self._light_box(row))
         return rows
+
+    def _status_box(self, row, shown: str) -> QComboBox:
+        """The row's status, set by hand: saved for the DJ software chosen on the Check tab."""
+        box = QComboBox()
+        for status in library_mod.HAND_STATUSES:
+            box.addItem(_translate_library(library_mod.STATUS_LABELS[status]), status)
+        if row.status not in library_mod.HAND_STATUSES:  # control verified on another deck, kept as it is
+            box.insertItem(0, shown, row.status)
+        else:
+            box.setItemText(box.findData(row.status), shown)
+        box.setCurrentIndex(box.findData(row.status))
+        box.setToolTip(self.tr("Set by hand, for {software}").format(software=self.software_combo.currentText()))
+        box.currentIndexChanged.connect(lambda _index, item=row.item, box=box: self.set_status_by_hand(item, box.currentData()))
+        return box
+
+    def _light_box(self, row) -> QComboBox:
+        box = QComboBox()
+        for state in library_mod.LIGHT_STATES:
+            box.addItem(_translate_library(library_mod.LIGHT_LABELS[state]), state)
+        box.setCurrentIndex(box.findData(row.light))
+        box.setToolTip(self.tr("Does this control have a light? Set it by hand."))
+        box.currentIndexChanged.connect(lambda _index, item=row.item, box=box: self.set_light_by_hand(item, box.currentData()))
+        return box
+
+    def set_status_by_hand(self, item: str, status: str) -> None:
+        if status not in library_mod.HAND_STATUSES:
+            return
+        library_mod.set_status_by_hand(self.controller, item, status, self.software)
+        self.status.setText(self.tr("Status set by hand."))
+        self.libraryChanged.emit(self.controller)
+        QTimer.singleShot(0, self.refresh_audit)
+
+    def set_light_by_hand(self, item: str, state: str) -> None:
+        library_mod.set_light_by_hand(self.controller, item, state)
+        self.status.setText(self.tr("Light set by hand."))
+        self.libraryChanged.emit(self.controller)
+        QTimer.singleShot(0, self.refresh_audit)
 
     def audit(self) -> str:
         if self.controller not in catalog.CONTROLLER_NAMES:

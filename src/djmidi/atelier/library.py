@@ -37,6 +37,18 @@ CAPTURE_STATUSES = (VERIFIED, CONTROL_VERIFIED, MISMATCH, SKIPPED, ODD, UNTESTED
 
 LED_VERIFIED, LED_ASSUMED, LED_NONE = "verified", "assumed", "none"
 
+# Does a control have a light, as the DJ answered (light check, or set by hand in the audit).
+LIGHT_SEEN, LIGHT_UNFOUND, LIGHT_NONE, LIGHT_UNKNOWN = "seen", "unfound", "none", "unknown"
+LIGHT_STATES = (LIGHT_SEEN, LIGHT_UNFOUND, LIGHT_NONE, LIGHT_UNKNOWN)
+LIGHT_LABELS = {
+    LIGHT_SEEN: QT_TRANSLATE_NOOP("ControllerLibrary", "Has a light (seen)"),
+    LIGHT_UNFOUND: QT_TRANSLATE_NOOP("ControllerLibrary", "Has a light, not found"),
+    LIGHT_NONE: QT_TRANSLATE_NOOP("ControllerLibrary", "No light"),
+    LIGHT_UNKNOWN: QT_TRANSLATE_NOOP("ControllerLibrary", "Not checked"),
+}
+# The statuses a DJ can set by hand in the audit.
+HAND_STATUSES = (VERIFIED, MISMATCH, ODD, SKIPPED, UNTESTED)
+
 STATUS_LABELS = {
     VERIFIED: QT_TRANSLATE_NOOP("ControllerLibrary", "verified"),
     CONTROL_VERIFIED: QT_TRANSLATE_NOOP("ControllerLibrary", "control verified (other deck or mode)"),
@@ -210,6 +222,18 @@ class ControlAudit:
     leds_verified: int = 0
     leds: int = 0
     dark: bool = False  # checked on the unit: no light
+    unfound: bool = False  # has a light nobody found yet
+
+    @property
+    def light(self) -> str:
+        """`LIGHT_STATES`: seen once lit wins, then no light, then not found."""
+        if self.leds_verified:
+            return LIGHT_SEEN
+        if self.dark:
+            return LIGHT_NONE
+        if self.unfound:
+            return LIGHT_UNFOUND
+        return LIGHT_UNKNOWN
 
 
 _ITEM_STATUS = {
@@ -232,8 +256,11 @@ def audit_controls(controller: str, store: captures_mod.CaptureStore | None = No
 
     features = features_for(controller)
     leds = {_trigger_of(feature): feature.led for feature in features}
-    dark_ids = {record.feature_id for record in load_led_data(controller).values() if record.dark}
+    led_records = load_led_data(controller).values()
+    dark_ids = {record.feature_id for record in led_records if record.dark}
+    unfound_ids = {record.feature_id for record in led_records if record.unfound}
     dark = {_trigger_of(feature) for feature in features if feature.id in dark_ids}
+    unfound = {_trigger_of(feature) for feature in features if feature.id in unfound_ids}
     rows = []
     for item in check_items(controller):
         records = by_item.get(item.key, {})
@@ -252,9 +279,78 @@ def audit_controls(controller: str, store: captures_mod.CaptureStore | None = No
                 leds_verified=sum(led.verified for led in item_leds),
                 leds=len(item_leds),
                 dark=any(trigger in dark for trigger in item.triggers),
+                unfound=any(trigger in unfound for trigger in item.triggers),
             )
         )
     return rows
+
+
+def set_light_by_hand(controller: str, item_key: str, state: str, folder=None, day: str | None = None) -> int:
+    """The DJ says whether a control has a light (audit, #3 of 2026-12-28): writes the LED data of every feature
+    behind the check item. ``LIGHT_SEEN`` keeps the address already known (recorded, else assumed = the button's
+    own), ``LIGHT_UNKNOWN`` forgets the records. Returns how many features changed."""
+    from djmidi.atelier.led_data import (
+        LedRecord,
+        forget_led_records,
+        load_led_data,
+        save_led_record,
+    )
+    from djmidi.gui.profile_check import check_items
+
+    if state not in LIGHT_STATES:
+        raise ValueError(f"Unknown light state: {state!r}")
+    item = next((entry for entry in check_items(controller) if entry.key == item_key), None)
+    if item is None:
+        return 0
+    features = [feature for feature in features_for(controller) if _trigger_of(feature) in item.triggers]
+    if state == LIGHT_UNKNOWN:
+        forget_led_records(controller, {feature.id for feature in features}, folder)
+        return len(features)
+    records = load_led_data(controller, folder)
+    source = f"set by hand {day or captures_mod.today()}"
+    for feature in features:
+        old = records.get(feature.id)
+        if old is not None:
+            channel, note, on, off, colours = old.channel, old.note, old.on_value, old.off_value, old.colours
+        elif feature.led is not None:
+            channel, note, on, off, colours = feature.led.channel, feature.led.note, feature.led.on_value, feature.led.off_value, {}
+        else:
+            channel, note, on, off, colours = feature.input.channel, feature.input.number, 127, 0, {}
+        save_led_record(
+            controller,
+            LedRecord(
+                feature.id, channel, note, on, off, colours=dict(colours), source=source,
+                dark=state == LIGHT_NONE, unfound=state == LIGHT_UNFOUND,
+            ),
+            folder,
+        )
+    return len(features)
+
+
+_HAND_TO_CAPTURE = {
+    VERIFIED: captures_mod.OK,
+    MISMATCH: captures_mod.MISMATCH,
+    ODD: captures_mod.ODD,
+    SKIPPED: captures_mod.SKIPPED,
+}
+
+
+def set_status_by_hand(controller: str, item_key: str, status: str, software: str, folder=None) -> None:
+    """The DJ corrects a control's check verdict in the audit: saved as a capture under ``software`` (noted as
+    set by hand); ``UNTESTED`` forgets the control's verdicts so the check asks it again."""
+    if status not in HAND_STATUSES:
+        raise ValueError(f"Not a status set by hand: {status!r}")
+    if status == UNTESTED:
+        captures_mod.forget_captures(controller, {item_key}, folder)
+        return
+    captures_mod.record_capture(
+        controller,
+        captures_mod.CaptureRecord(
+            item=item_key, status=_HAND_TO_CAPTURE[status], software=software, day=captures_mod.today(),
+            note="set by hand",
+        ),
+        folder,
+    )
 
 
 def audit_counts(rows) -> dict[str, int]:
@@ -319,10 +415,17 @@ def audit_text(
 __all__ = [
     "CAPTURE_STATUSES",
     "CONTROL_VERIFIED",
+    "HAND_STATUSES",
     "LED_ASSUMED",
     "LED_LABELS",
     "LED_NONE",
     "LED_VERIFIED",
+    "LIGHT_LABELS",
+    "LIGHT_NONE",
+    "LIGHT_SEEN",
+    "LIGHT_STATES",
+    "LIGHT_UNFOUND",
+    "LIGHT_UNKNOWN",
     "MISMATCH",
     "ODD",
     "SKIPPED",
@@ -338,4 +441,6 @@ __all__ = [
     "knowledge_for",
     "knowledge_index",
     "knowledge_of",
+    "set_light_by_hand",
+    "set_status_by_hand",
 ]
