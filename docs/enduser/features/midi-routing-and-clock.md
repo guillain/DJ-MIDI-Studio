@@ -119,6 +119,11 @@ these sources instead, then follow the same steps:
 The ticks follow the source's beat: when the sound or the taps move, the clock
 moves back onto them (beyond 2 % of a beat), so your gear stays on the beat.
 
+`Send the clock while stopped` (ticked by default) keeps the ticks going before
+the Start and after a Stop, as MIDI allows: your machines already know the
+tempo when the Start comes, so their first beat is in time. Untick it only for
+a machine that starts playing on the clock alone.
+
 ### Top départ
 
 Tick `Start the clock when I press a learned control`, click `Learn a start
