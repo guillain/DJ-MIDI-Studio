@@ -132,6 +132,9 @@ the unit and the photo shows its SHIFT layer, release it and the plain layer com
 A **● Live** line above the status says the deck each side is on once the unit switched
 (`● Live · left: deck 3 · SHIFT held`), and warns when another controller plays another deck on the same side (`⚠ XDJ-XZ on deck 1`).
 
+On stage, **Full screen** puts the photo and the **● Live** line (in large type) alone on the
+screen, still following the controller; **Esc** or **Leave full screen** brings them back.
+
 ## What a control does
 
 Click a control (or press it on your controller): the **Feature** card says what it
