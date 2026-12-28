@@ -1513,6 +1513,10 @@ Belegt mit: {functions}</translation>
         <translation>Kein Licht</translation>
     </message>
     <message>
+        <source>Shows on the DJ software (no light)</source>
+        <translation>Wird in der DJ-Software angezeigt (kein Licht)</translation>
+    </message>
+    <message>
         <source>Not checked</source>
         <translation>Nicht geprüft</translation>
     </message>
@@ -12381,6 +12385,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Dieses Bedienelement hat ein Licht, aber kein Wert hat es eingeschaltet: für später aufheben</translation>
     </message>
     <message>
+        <source>It shows on the DJ software</source>
+        <translation>Es wird in der DJ-Software angezeigt</translation>
+    </message>
+    <message>
+        <source>No light on the controller: what it does shows on the DJ software&apos;s screen (Serato) instead</source>
+        <translation>Kein Licht am Controller: seine Wirkung erscheint stattdessen auf dem Bildschirm der DJ-Software (Serato)</translation>
+    </message>
+    <message>
         <source>Control</source>
         <translation>Bedienelement</translation>
     </message>
@@ -12499,6 +12511,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Many lights stay dark on 127 and answer 0 or 1. {count} more values to try, one click each.</source>
         <translation>Viele Lichter bleiben bei 127 dunkel und reagieren auf 0 oder 1. Noch {count} Werte zu probieren, je ein Klick.</translation>
+    </message>
+    <message>
+        <source>Saved: {name} shows on the DJ software, it has no light.</source>
+        <translation>Gespeichert: {name} wird in der DJ-Software angezeigt, ohne Licht.</translation>
     </message>
     <message>
         <source>Saved: {name} has a light that wasn&apos;t found. It will be asked again.</source>

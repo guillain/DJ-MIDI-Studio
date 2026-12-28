@@ -352,6 +352,11 @@ class ProfileCheckDialog(QDialog):
         )
         self.unfound_button.clicked.connect(self.unfound)
         self.unfound_button.hide()
+        self.display_button = QPushButton(self.tr("It shows on the DJ software"))
+        self.display_button.setToolTip(
+            self.tr("No light on the controller: what it does shows on the DJ software's screen (Serato) instead")
+        )
+        self.display_button.clicked.connect(self.shows_on_software)
         self.lit_other_combo = QComboBox()
         self.lit_other_combo.setToolTip(self.tr("The control that lit instead"))
         self.lit_other_button = QPushButton(self.tr("Another one lit"))
@@ -364,7 +369,7 @@ class ProfileCheckDialog(QDialog):
         answer_row = QHBoxLayout()
         for widget in (
             self.light_previous_button, self.light_next_button, self.lit_here_button, self.nothing_lit_button,
-            self.no_light_button, self.unfound_button, self.probe_light_button,
+            self.no_light_button, self.unfound_button, self.display_button, self.probe_light_button,
         ):
             answer_row.addWidget(widget)
         answer_row.addStretch(1)
@@ -703,6 +708,7 @@ class ProfileCheckDialog(QDialog):
         for widget in (
             self.lit_here_button,
             self.nothing_lit_button,
+            self.display_button,
             self.lit_other_button,
             self.lit_other_combo,
             self.probe_light_button,
@@ -996,6 +1002,26 @@ class ProfileCheckDialog(QDialog):
             self.light_photo.recolour(BAD)
             self.status.setText(
                 self.tr("Saved: {name} has no light. The light show leaves it out.").format(name=feature.label)
+            )
+            self.light_next()
+
+    def shows_on_software(self) -> None:
+        """No light on the unit, its effect shows on the DJ software's screen: saved as no light (never lit, left out
+        of the light show), noted as a display."""
+        if self._light_index >= 0:
+            feature = self._light_features[self._light_index]
+            led = feature.led
+            save_led_record(
+                self.controller,
+                LedRecord(
+                    feature.id, led.channel, led.note, led.on_value, led.off_value,
+                    source=f"light check {captures_mod.today()}", dark=True, display=True,
+                ),
+            )
+            self.libraryChanged.emit(self.controller)
+            self.light_photo.recolour(BAD)
+            self.status.setText(
+                self.tr("Saved: {name} shows on the DJ software, it has no light.").format(name=feature.label)
             )
             self.light_next()
 

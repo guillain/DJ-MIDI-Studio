@@ -1513,6 +1513,10 @@ Mappé sur : {functions}</translation>
         <translation>Pas de lumière</translation>
     </message>
     <message>
+        <source>Shows on the DJ software (no light)</source>
+        <translation>S&apos;affiche dans le logiciel DJ (pas de lumière)</translation>
+    </message>
+    <message>
         <source>Not checked</source>
         <translation>Non vérifié</translation>
     </message>
@@ -12381,6 +12385,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Ce contrôle a une lumière mais aucune valeur ne l&apos;a allumée : le garder pour la rechercher plus tard</translation>
     </message>
     <message>
+        <source>It shows on the DJ software</source>
+        <translation>Ça s&apos;affiche dans le logiciel DJ</translation>
+    </message>
+    <message>
+        <source>No light on the controller: what it does shows on the DJ software&apos;s screen (Serato) instead</source>
+        <translation>Pas de lumière sur le contrôleur : son effet s&apos;affiche à l&apos;écran du logiciel DJ (Serato)</translation>
+    </message>
+    <message>
         <source>Control</source>
         <translation>Commande</translation>
     </message>
@@ -12499,6 +12511,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Many lights stay dark on 127 and answer 0 or 1. {count} more values to try, one click each.</source>
         <translation>Beaucoup de lumières restent éteintes sur 127 et répondent à 0 ou 1. Encore {count} valeurs à essayer, un clic chacune.</translation>
+    </message>
+    <message>
+        <source>Saved: {name} shows on the DJ software, it has no light.</source>
+        <translation>Enregistré : {name} s&apos;affiche dans le logiciel DJ, sans lumière.</translation>
     </message>
     <message>
         <source>Saved: {name} has a light that wasn&apos;t found. It will be asked again.</source>
