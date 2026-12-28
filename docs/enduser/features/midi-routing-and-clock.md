@@ -131,6 +131,10 @@ them. `Forget the start controls` clears the list.
 
 ### Live Dashboard
 
+The tempo it shows is also on every tab, at the top right of the window right of **Sync**
+(`♩ 124.0 BPM`, a dash with no master yet); click it to open the **MIDI Clock** panel, where you
+choose where the tempo comes from.
+
 The **Live Dashboard** button at the top right of the window, or **Tests → Live Dashboard…** (Ctrl+Shift+L, ⌘⇧L on a Mac) shows your whole rig
 while you play:
 
