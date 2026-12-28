@@ -1331,7 +1331,8 @@ def _capture_atelier(app: QApplication, window: MainWindow) -> None:
     view.load()
     view.pick_key(("XDJ-XZ", "PAD", "Pad 1"))
     view.set_led_choice(3, 42)
-    app.processEvents()
+    for _ in range(10):  # the Feature card's wrapped rows settle over several layout passes
+        app.processEvents()
     _save(window, "atelier.png")
 
     view.select_feature("deck.sync@1")
@@ -1364,6 +1365,19 @@ def _capture_atelier(app: QApplication, window: MainWindow) -> None:
     _save(probe, "atelier-led-probe.png")
     probe.close()
     probe.deleteLater()
+    # Issue #805: on stage, the Studio alone on the screen following the DDJ-XP2 (SHIFT held, left on deck 3).
+    view.controller_combo.setCurrentText("DDJ-XP2")
+    view.set_full_screen(True)
+    window.twins.feed("DDJ-XP2", "in", "Note On", 3, 60, 127, 1.0)
+    window.twins.feed("DDJ-XP2", "in", "Note On", 7, 64, 127, 1.1)
+    view.follow_twin(window.twins.by_port["DDJ-XP2"])
+    view._full_screen_window.resize(1100, 820)
+    app.processEvents()
+    _save(view._full_screen_window, "studio-full-screen.png")
+    window.twins.feed("DDJ-XP2", "in", "Note On", 7, 64, 0, 1.2)
+    view.follow_twin(window.twins.by_port["DDJ-XP2"])
+    view.set_full_screen(False)
+    view.controller_combo.setCurrentText("XDJ-XZ")
     # Leave the window as other captures expect it.
     router.remove_route(router.routes[-1])
     window.midi_routing_view._refresh_routes_table()

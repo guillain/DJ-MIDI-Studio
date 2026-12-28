@@ -135,6 +135,8 @@ A **● Live** line above the status says the deck each side is on once the unit
 On stage, **Full screen** puts the photo and the **● Live** line (in large type) alone on the
 screen, still following the controller; **Esc** or **Leave full screen** brings them back.
 
+![The Studio in full screen, following the DDJ-XP2 with SHIFT held](../../images/layout/studio-full-screen.png)
+
 ## What a control does
 
 Click a control (or press it on your controller): the **Feature** card says what it

@@ -455,8 +455,10 @@ class SamplesView(QWidget):
     # ---- data --------------------------------------------------------------
     @property
     def store(self) -> sl.SampleStore:
-        if self._store is None:
-            self._store = sl.SampleStore(self._db())
+        db = self._db()
+        # The library may have been closed and opened again (a backup restored): never keep the closed one.
+        if self._store is None or self._store._db is not db:
+            self._store = sl.SampleStore(db)
         return self._store
 
     def reload(self) -> None:
