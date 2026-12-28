@@ -127,6 +127,8 @@ button sends, so the app never takes a light for granted:
    When other values were tried and nothing lit, two buttons appear: **`No light at all`** (this control has no
    light) and **`It has a light, not found`** (it has one, but none of the values lit it). The second is kept apart:
    the control is never counted as lit or as having none, the light show leaves it out, and it is asked again.
+   A button with no light whose effect shows on Serato's screen instead: **`It shows on the DJ software`**
+   (kept as no light, noted as a display).
    Tick **`Only the lights without an answer`** to be asked only what was never answered, plus what was left as
    not found, instead of every light again.
 4. **`Colour chart…`** (next to **`Colours`**, or straight from **Tests →
@@ -174,7 +176,9 @@ captured with (per DJ software) and whether its LED is verified.
 
 - **Status**: verified, mismatch, flagged as odd, not on the unit or never tested (asked again by the
   next check). It is saved for the DJ software chosen on the **Check** tab.
-- **Light**: **Has a light (seen)**, **Has a light, not found**, **No light** or **Not checked**. A
+- **Light**: **Has a light (seen)**, **Has a light, not found**, **No light**, **Shows on the DJ
+  software (no light)** — the button has no light, what it does shows on Serato's screen — or
+  **Not checked**. A
   control set to **No light** is never lit by the app (Studio, pad colours, light show): if a light
   check took a pad for dark, set it back to **Has a light (seen)** and the app lights it again.
 
