@@ -20,3 +20,11 @@ data/*.log*
 # Claude Code: personal files (shared ones are committed)
 .claude/settings.local.json
 .claude/worktrees/
+
+# The maintainer's own files next to the project: never published (the repository is public)
+/Music - Assets*.xlsx
+/Synoptique de la sono.pdf
+/research_notes/
+/reports/
+# Traktor test exports made by hand (the zipped references above stay tracked)
+/data/traktor/traktor-*.tsi
