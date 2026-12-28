@@ -253,7 +253,8 @@ class _PortLister:
         try:
             # CoreMIDI can list every port twice for a while (seen 2026-11-30
             # after re-plugging a USB hub): one entry per name.
-            result, error = list(dict.fromkeys(self._read())), None
+            # and a port being plugged or unplugged can come back without a name (None, 2026-12-28): left out.
+            result, error = list(dict.fromkeys(name for name in self._read() if isinstance(name, str) and name)), None
         except Exception as exc:  # noqa: BLE001 - MIDI availability is optional
             result, error = None, exc
         with self._lock:

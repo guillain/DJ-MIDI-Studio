@@ -147,3 +147,11 @@ def test_serato_learn_prefers_the_apps_own_port():
 
     assert default_port(["IAC Driver Bus 1", midi_io.SOFTWARE_PORT]) == midi_io.SOFTWARE_PORT
     assert default_port(["DDJ-XP2", "IAC Driver Bus 1"]) == "IAC Driver Bus 1"
+
+
+def test_a_port_without_a_name_is_left_out_of_the_list():
+    """2026-12-28: a port being plugged came back as None and the startup check crashed on it."""
+    from djmidi import midi_io
+
+    lister = midi_io._PortLister("input", lambda: ["XDJ-XZ (1)", None, "", "DDJ-XP2", "XDJ-XZ (1)"])
+    assert lister.ports() == ["XDJ-XZ (1)", "DDJ-XP2"]
