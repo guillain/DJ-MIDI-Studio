@@ -37,7 +37,7 @@ def test_catch_up_moves_one_route_by_a_tick_and_resync_restarts_it_on_the_one():
 
 
 def test_the_rig_status_says_the_worst_first():
-    master = Master("Ableton Link", 120.0, 4.5, peers=2)
+    master = Master("Ableton Link", 124.0, 4.5, peers=2)
     assert master.beat_in_bar == 1
     assert live_overview.status(Overview(None))[0] == sync_check.NONE
     idle = RouteLine("Electribe", sending=False, started=False, waiting=False, beat=None, offset_ticks=0, corrections=0)
@@ -420,3 +420,12 @@ def test_no_beat_to_follow_is_said_before_anything_else():
     route = RouteLine("ER-1", sending=False, started=True, waiting=True, beat=None, offset_ticks=0, corrections=0)
     state, reason = live_overview.status(Overview(master, routes=[route]))
     assert state == sync_check.OFF and reason.startswith("No beat to follow: turn Link on in Serato")
+
+
+def test_link_still_at_its_opening_tempo_is_pointed_out():
+    """The 2026-12-28 set: Serato joined Link but the session stayed at 120 BPM for 1 h 50."""
+    route = RouteLine("ER-1", sending=True, started=True, waiting=False, beat=8.0, offset_ticks=0, corrections=0)
+    state, reason = live_overview.status(Overview(Master("Ableton Link", 120.0, 8.0, peers=1), routes=[route]))
+    assert state == sync_check.CHECK and reason.startswith("Link is still at 120 BPM")
+    for master in (Master("Ableton Link", 124.0, 8.0, peers=1), Master("Ableton Link", 120.0, 8.0, peers=0)):
+        assert live_overview.status(Overview(master, routes=[route]))[0] == sync_check.OK

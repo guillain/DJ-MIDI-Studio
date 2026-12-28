@@ -6218,6 +6218,10 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Kein Schlag zum Folgen: Link in Serato einschalten, Musik auf den gehörten Klang spielen oder das Tempo tippen</translation>
     </message>
     <message>
+        <source>Link is still at 120 BPM, the tempo this app opened it with: if your track isn&apos;t at 120, check that your DJ software shares its tempo through Link</source>
+        <translation>Link steht noch auf 120 BPM, dem Tempo, mit dem die App es geöffnet hat: Ist Ihr Track nicht bei 120, prüfen Sie, ob Ihre DJ-Software ihr Tempo über Link teilt</translation>
+    </message>
+    <message>
         <source>Ready: start the clock (button, or your top départ control)</source>
         <translation>Bereit: Starten Sie die Clock (Taste oder Ihr Top-départ-Bedienelement)</translation>
     </message>
