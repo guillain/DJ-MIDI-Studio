@@ -5800,6 +5800,14 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Von Instrumenten gespielte Noten, nicht als Tastendrücke gezählt: {inputs}</translation>
     </message>
     <message>
+        <source>MIDI Clock sent by the machines (stops when a machine follows another clock): {clocks}</source>
+        <translation>Von den Geräten gesendete MIDI-Clock (endet, wenn ein Gerät einer anderen Clock folgt): {clocks}</translation>
+    </message>
+    <message>
+        <source>{port} at {bpm} BPM from {start} to {end} min</source>
+        <translation>{port} mit {bpm} BPM von {start} bis {end} min</translation>
+    </message>
+    <message>
         <source>Parts of the set: {parts}</source>
         <translation>Teile des Sets: {parts}</translation>
     </message>

@@ -295,6 +295,10 @@ BUTTONS_TITLE = QT_TRANSLATE_NOOP("LiveDataset", "Most pressed buttons")
 SEQUENCES_TITLE = QT_TRANSLATE_NOOP("LiveDataset", "Sequences")
 SUMMARY = QT_TRANSLATE_NOOP("LiveDataset", "{minutes} min · {events} MIDI event(s) · {presses} button press(es)")
 INSTRUMENT_NOTES = QT_TRANSLATE_NOOP("LiveDataset", "Notes played by instruments, not counted as presses: {inputs}")
+CLOCKS = QT_TRANSLATE_NOOP(
+    "LiveDataset", "MIDI Clock sent by the machines (stops when a machine follows another clock): {clocks}"
+)
+CLOCK_RUN = QT_TRANSLATE_NOOP("LiveDataset", "{port} at {bpm} BPM from {start} to {end} min")
 PARTS = QT_TRANSLATE_NOOP("LiveDataset", "Parts of the set: {parts}")
 PART = QT_TRANSLATE_NOOP("LiveDataset", "{start}–{end} min {kind}")
 PART_KINDS = {
@@ -511,6 +515,9 @@ def report(
         if analysis.parts:
             lines.append("")
             lines.append(parts_line(analysis.parts, translate))
+        if analysis.clocks:
+            lines.append("")
+            lines.append(clocks_line(analysis.clocks, translate))
         if analysis.instruments:
             lines.append("")
             lines.append(translate(INSTRUMENT_NOTES).format(
@@ -611,3 +618,14 @@ __all__ = [
     "report",
     "usb_row",
 ]
+
+
+def clocks_line(clocks: list[tuple[str, float, float, int]], translate: Translate = lambda text: text) -> str:
+    """Each machine's own clock: its tempo and when it sent it."""
+    runs = "; ".join(
+        translate(CLOCK_RUN).format(
+            port=port, bpm=bpm, start=f"{start / 60:.0f}", end=f"{(start + duration) / 60:.0f}"
+        )
+        for port, start, duration, bpm in clocks
+    )
+    return translate(CLOCKS).format(clocks=runs)

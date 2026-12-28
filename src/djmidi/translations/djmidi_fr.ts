@@ -5800,6 +5800,14 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Notes jouées par les instruments, non comptées comme appuis : {inputs}</translation>
     </message>
     <message>
+        <source>MIDI Clock sent by the machines (stops when a machine follows another clock): {clocks}</source>
+        <translation>Horloge MIDI envoyée par les machines (s&apos;arrête quand une machine suit une autre horloge) : {clocks}</translation>
+    </message>
+    <message>
+        <source>{port} at {bpm} BPM from {start} to {end} min</source>
+        <translation>{port} à {bpm} BPM de {start} à {end} min</translation>
+    </message>
+    <message>
         <source>Parts of the set: {parts}</source>
         <translation>Parties du set : {parts}</translation>
     </message>
