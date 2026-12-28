@@ -1501,6 +1501,22 @@ Belegt mit: {functions}</translation>
 <context>
     <name>ControllerLibrary</name>
     <message>
+        <source>Has a light (seen)</source>
+        <translation>Hat ein Licht (gesehen)</translation>
+    </message>
+    <message>
+        <source>Has a light, not found</source>
+        <translation>Hat ein Licht, nicht gefunden</translation>
+    </message>
+    <message>
+        <source>No light</source>
+        <translation>Kein Licht</translation>
+    </message>
+    <message>
+        <source>Not checked</source>
+        <translation>Nicht geprüft</translation>
+    </message>
+    <message>
         <source>verified</source>
         <translation>geprüft</translation>
     </message>
@@ -12365,8 +12381,16 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Status</translation>
     </message>
     <message>
+        <source>Light</source>
+        <translation>Hell</translation>
+    </message>
+    <message>
         <source>Captured with</source>
         <translation>Aufgenommen mit</translation>
+    </message>
+    <message>
+        <source>Correct a line by hand: choose its Status or whether it has a Light. A control set to No light is never lit by the app; set it back to Has a light when it does light.</source>
+        <translation>Korrigieren Sie eine Zeile von Hand: wählen Sie ihren Status oder ob sie ein Licht hat. Ein Bedienelement auf Kein Licht wird von der App nie beleuchtet; stellen Sie es auf Hat ein Licht zurück, wenn es leuchtet.</translation>
     </message>
     <message>
         <source>Copy audit</source>
@@ -12491,6 +12515,22 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source> · {count} rings of LEDs</source>
         <translation> · {count} LED-Ringe</translation>
+    </message>
+    <message>
+        <source>Set by hand, for {software}</source>
+        <translation>Von Hand gesetzt, für {software}</translation>
+    </message>
+    <message>
+        <source>Does this control have a light? Set it by hand.</source>
+        <translation>Hat dieses Bedienelement ein Licht? Von Hand setzen.</translation>
+    </message>
+    <message>
+        <source>Status set by hand.</source>
+        <translation>Status von Hand gesetzt.</translation>
+    </message>
+    <message>
+        <source>Light set by hand.</source>
+        <translation>Licht von Hand gesetzt.</translation>
     </message>
     <message>
         <source>Audit copied to the clipboard.</source>
