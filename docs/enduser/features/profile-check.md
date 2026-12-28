@@ -170,6 +170,14 @@ mismatch, flagged as odd, not on the unit, never tested — what it was
 captured with (per DJ software) and whether its LED is verified.
 **`Copy audit`** and **`Save audit…`** give it as a Markdown table.
 
+**Correct a line by hand.** The **Status** and **Light** columns are lists you can change:
+
+- **Status**: verified, mismatch, flagged as odd, not on the unit or never tested (asked again by the
+  next check). It is saved for the DJ software chosen on the **Check** tab.
+- **Light**: **Has a light (seen)**, **Has a light, not found**, **No light** or **Not checked**. A
+  control set to **No light** is never lit by the app (Studio, pad colours, light show): if a light
+  check took a pad for dark, set it back to **Has a light (seen)** and the app lights it again.
+
 A mismatch with no DJ software running doesn't count against a control
 verified while a DJ software drives it: profiles describe the controller as
 you use it.
