@@ -158,7 +158,11 @@ while you play:
   tick (1/24 of a beat) later or earlier, and the app keeps those ticks for
   that machine: at the next launch, or when you remove its route and make it
   again, it starts where you left it. `↻ Back on the 1` stops it, clears its
-  ticks and starts it again on the master's next bar. These buttons never change the master's
+  ticks and starts it again on the master's next bar. A machine a whole beat
+  off: `◀ Beat` / `Beat ▶` move it one beat at once (24 ticks, kept the same
+  way). `↻ All back on the 1`, next to the big start button, stops every
+  machine and starts them all together on the master's next bar. Every start
+  (the big button, Top départ) aims all the machines at one same bar. These buttons never change the master's
   tempo (only `Force this tempo everywhere` does);
 - `🎧` on a machine's line listens to its sound (pick the audio input it is
   plugged into; the app remembers it, even after a restart): its offset from the master's beat shows
