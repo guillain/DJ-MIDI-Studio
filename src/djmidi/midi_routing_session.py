@@ -13,9 +13,11 @@ from djmidi import midi_io
 from djmidi.ableton_link import LinkClockFollower
 from djmidi.midi_api import MidiMessage
 from djmidi.midi_clock import MidiClockMirror
+from djmidi.midi_io import notify_sent
 from djmidi.midi_router import MidiRouter
 
 _LOGGER = logging.getLogger(__name__)
+CLOCK_TICK = 0xF8
 
 InputOpener = Callable[[str], Any]
 OutputOpener = Callable[[str], Any]
@@ -229,7 +231,11 @@ class MidiRoutingSession:
         return port.iter_pending()
 
     def _send(self, destination_id: str, message: MidiMessage) -> None:
-        self._outputs[destination_id].send(mido.Message.from_bytes(list(message.data)))
+        data = list(message.data)
+        self._outputs[destination_id].send(mido.Message.from_bytes(data))
+        if data and data[0] != CLOCK_TICK:
+            # Start / Stop / Continue and routed messages join a live set recording; ticks (24 a beat per machine) don't
+            notify_sent(destination_id, data)
 
     def _validate_topology(self, routes: tuple) -> None:
         """Reject cycles formed by regular routes and Clock routes together.

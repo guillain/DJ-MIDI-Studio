@@ -291,3 +291,25 @@ def test_serato_clock_does_not_bridge_without_link_followers():
     session.start()
     # No Link followers configured: forwarding must succeed without error.
     assert session.poll() == 1
+
+
+def test_a_live_set_recording_hears_start_and_stop_but_not_every_tick():
+    from djmidi import midi_io
+
+    heard = []
+    unwatch = midi_io.watch_sent(lambda port, data, _at, direction="app": heard.append((port, data, direction)))
+    input_port = _FakePort([mido.Message("start"), mido.Message("clock"), mido.Message("stop")])
+    session = MidiRoutingSession(
+        MidiRouter(),
+        input_opener=lambda name: input_port,
+        output_opener=lambda name: _FakePort(),
+        clock_mirror=MidiClockMirror("clock-in", ["clock-out"]),
+    )
+    try:
+        session.start()
+        while session.poll():
+            pass
+        session.stop()
+    finally:
+        unwatch()
+    assert heard == [("clock-out", [0xFA], "app"), ("clock-out", [0xFC], "app")]
