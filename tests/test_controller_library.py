@@ -738,3 +738,55 @@ def test_the_light_check_fills_a_bar_and_cheers_with_the_tally():
     assert dialog.light_progress.value() == total
     assert dialog.light_prompt.text().startswith(f"🎉 Done! {total - 1} light(s) found, 1 with no light")
     dialog.close()
+
+
+def test_the_dj_sets_by_hand_whether_a_control_has_a_light_and_its_verdict():
+    """2026-12-28: the audit shows whether each control has a light and lets the DJ correct it and the status."""
+    from djmidi.atelier.features import feature_by_id
+
+    _register()
+    rows = {row.item: row for row in lib.audit_controls(NAME)}
+    assert rows["Deck/Sync/plain"].light == lib.LIGHT_UNKNOWN
+    # A light check that took it for dark switched the light off everywhere; the DJ says it has one after all.
+    assert lib.set_light_by_hand(NAME, "Deck/Sync/plain", lib.LIGHT_NONE, day="2026-12-28") == 2
+    assert feature_by_id(NAME, "deck.sync@1").led is None
+    assert {row.item: row for row in lib.audit_controls(NAME)}["Deck/Sync/plain"].light == lib.LIGHT_NONE
+    lib.set_light_by_hand(NAME, "Deck/Sync/plain", lib.LIGHT_SEEN, day="2026-12-28")
+    led = feature_by_id(NAME, "deck.sync@1").led
+    assert led is not None and led.verified and (led.channel, led.note) == (1, 88)  # the address it had
+    assert {row.item: row for row in lib.audit_controls(NAME)}["Deck/Sync/plain"].light == lib.LIGHT_SEEN
+    lib.set_light_by_hand(NAME, "Deck/Sync/plain", lib.LIGHT_UNFOUND)
+    assert {row.item: row for row in lib.audit_controls(NAME)}["Deck/Sync/plain"].light == lib.LIGHT_UNFOUND
+    lib.set_light_by_hand(NAME, "Deck/Sync/plain", lib.LIGHT_UNKNOWN)
+    assert {row.item: row for row in lib.audit_controls(NAME)}["Deck/Sync/plain"].light == lib.LIGHT_UNKNOWN
+
+    lib.set_status_by_hand(NAME, "Deck/Cue/plain", lib.VERIFIED, "serato")
+    row = {row.item: row for row in lib.audit_controls(NAME)}["Deck/Cue/plain"]
+    assert row.status == lib.VERIFIED and dict(row.per_software) == {"serato": lib.VERIFIED}
+    assert cap.load_captures(NAME).records["Deck/Cue/plain|serato"].note == "set by hand"
+    lib.set_status_by_hand(NAME, "Deck/Cue/plain", lib.UNTESTED, "serato")
+    assert {row.item: row for row in lib.audit_controls(NAME)}["Deck/Cue/plain"].status == lib.UNTESTED
+
+
+def test_the_audit_tab_sets_a_light_and_a_status_by_hand():
+    from djmidi.gui.profile_check_dialog import ProfileCheckDialog
+
+    _register()
+    dialog = ProfileCheckDialog([NAME], ["TEST"], ensure_listening=lambda: True, initial=NAME)
+    dialog.software_combo.setCurrentIndex(dialog.software_combo.findData("serato"))
+    changed = []
+    dialog.libraryChanged.connect(changed.append)
+    rows = dialog.refresh_audit()
+    index = next(i for i, row in enumerate(rows) if row.item == "Deck/Sync/plain")
+    assert dialog.audit_table.horizontalHeaderItem(3).text() == "Light"
+    light = dialog.audit_table.cellWidget(index, 3)
+    assert light.currentData() == lib.LIGHT_UNKNOWN
+    light.setCurrentIndex(light.findData(lib.LIGHT_NONE))
+    assert changed == [NAME]
+    assert {row.item: row for row in lib.audit_controls(NAME)}["Deck/Sync/plain"].light == lib.LIGHT_NONE
+    status = dialog.audit_table.cellWidget(index, 2)
+    status.setCurrentIndex(status.findData(lib.VERIFIED))
+    row = {row.item: row for row in lib.audit_controls(NAME)}["Deck/Sync/plain"]
+    assert row.status == lib.VERIFIED and dict(row.per_software) == {"serato": lib.VERIFIED}
+    dialog.refresh_audit()
+    assert dialog.audit_table.cellWidget(index, 3).currentData() == lib.LIGHT_NONE

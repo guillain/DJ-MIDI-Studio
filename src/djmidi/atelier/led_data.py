@@ -149,11 +149,30 @@ def save_led_record(controller: str, record: LedRecord, folder: Path | None = No
     return path
 
 
+def forget_led_records(controller: str, feature_ids: set[str], folder: Path | None = None) -> Path | None:
+    """Drops the records of ``feature_ids`` (back to "not checked": the assumed address is used again)."""
+    records = load_led_data(controller, folder)
+    kept = {key: record for key, record in records.items() if key not in feature_ids}
+    if len(kept) == len(records):
+        return None
+    path = led_file(controller, folder)
+    document = {
+        "format": FORMAT,
+        "controller": controller,
+        "leds": [item.to_dict() for item in sorted(kept.values(), key=lambda item: item.feature_id)],
+    }
+    part = path.with_name(path.name + ".part")
+    part.write_text(json.dumps(document, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    part.replace(path)
+    return path
+
+
 __all__ = [
     "FORMAT",
     "NOTE_LED",
     "RING_LED",
     "LedRecord",
+    "forget_led_records",
     "led_file",
     "load_led_data",
     "probe_source",
