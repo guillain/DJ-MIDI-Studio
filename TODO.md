@@ -139,6 +139,15 @@ Implemented contract, runtime, test, and documentation work:
 
 ### Recent evolution chapters
 
+- [x] **Electribes in sync** (2026-12-28, v0.50.180-185, #823-#825) — live: after *start on the next bar* none of
+  the four Electribes (MIDI4x4) was in sync, then the ER-1 played a beat late. The log showed each Clock route
+  reading Link's beat on its own while Start was published in between (Link's count moved a bar): the routes
+  aimed at bars 4 beats apart. Now one bar is read per source for every route (start, Top départ, resync);
+  the Live Dashboard has ◀ Beat / Beat ▶ (24 ticks, kept) and ↻ All back on the 1 (#823); the clock ticks
+  while stopped, so a machine knows the tempo before the Start (#824, ticked by default); the machine listened
+  to with 🎧 can be put back on the beat by itself (#825, `AutoCatchUp`). **Waiting on hardware**: does the
+  ER-1 still start a beat late with the clock while stopped? Song Position Pointer only with the Electribes'
+  official MIDI charts.
 - [x] **Studio epic #807, phases 0-3** (2026-12-27/28, v0.50.156-167) — asked after a live where Serato's MIDI went
   wrong: the Studio should support every light, every function and render live both ways.
   - Phase 0 (#802): ports plugged after launch seen (`watch_port_changes` on the GUI thread, #798); the startup check
