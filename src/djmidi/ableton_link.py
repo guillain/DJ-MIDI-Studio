@@ -248,6 +248,10 @@ class LinkClockFollower:
         # Catch-up (Live dashboard): beats added to the source's for this route only, when the gear it
         # drives sits off the beat; `nudge` moves it a tick at a time.
         self.beat_offset = 0.0
+        # Ticks while stopped (MIDI allows Clock without Start): the machine measures the tempo before the
+        # Start, so it plays its first beat in time instead of settling on the tempo after it.
+        self.clock_while_stopped = False
+        self._idle_tick: int | None = None  # the last source tick sent while stopped
 
     @property
     def started_here(self) -> bool:
@@ -371,7 +375,10 @@ class LinkClockFollower:
             self._origin_beat = None
         self._last_playing = state.playing
         if not state.playing:
+            if self.clock_while_stopped:
+                count += self._tick_while_stopped(state, now, send)
             return count
+        self._idle_tick = None
 
         interval = 60.0 / state.tempo / PPQN
         if self._next_tick is None:
@@ -386,6 +393,20 @@ class LinkClockFollower:
         while self._next_tick <= now:
             count += self._emit(0xF8, self._next_tick, send)
             self._next_tick += interval
+        return count
+
+    def _tick_while_stopped(self, state: LinkState, now: float, send) -> int:
+        """Clock ticks on the source's tick grid, no Start: each tick of the source passed since the last
+        poll (at most four: after a pause the count starts again rather than sending a burst)."""
+        tick = floor(state.beat * PPQN + 1e-9)
+        if self._idle_tick is None or not 0 <= tick - self._idle_tick <= 4:
+            self._idle_tick = tick - 1 if self._idle_tick is None else tick
+            if self._idle_tick == tick:
+                return 0
+        count = 0
+        while self._idle_tick < tick:
+            self._idle_tick += 1
+            count += self._emit(0xF8, now, send)
         return count
 
     def _follow_phase(self, state: LinkState, now: float) -> None:

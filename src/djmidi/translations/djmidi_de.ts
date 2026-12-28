@@ -9258,6 +9258,14 @@ Ausgewählte Zeilen in der Controller-Einrichtung: {selected}</translation>
         <translation>Routing stoppen</translation>
     </message>
     <message>
+        <source>Your machines get the tempo before the Start, so their first beat is in time. Untick it for a machine that starts playing on the clock alone.</source>
+        <translation>Ihre Maschinen erhalten das Tempo vor dem Start, so sitzt ihr erster Schlag. Deaktivieren Sie es für eine Maschine, die allein mit der Clock zu spielen beginnt.</translation>
+    </message>
+    <message>
+        <source>Send the clock while stopped</source>
+        <translation>Clock auch im Stopp senden</translation>
+    </message>
+    <message>
         <source>Stop the clock</source>
         <translation>Clock stoppen</translation>
     </message>
