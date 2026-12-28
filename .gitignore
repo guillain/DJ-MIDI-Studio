@@ -21,10 +21,5 @@ data/*.log*
 .claude/settings.local.json
 .claude/worktrees/
 
-# The maintainer's own files next to the project: never published (the repository is public)
-/Music - Assets*.xlsx
-/Synoptique de la sono.pdf
-/research_notes/
-/reports/
-# Traktor test exports made by hand (the zipped references above stay tracked)
-/data/traktor/traktor-*.tsi
+# The maintainer's own files (spreadsheets, notes, reports, hand-made exports): kept in temp/, never published
+/temp/
