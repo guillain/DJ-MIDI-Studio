@@ -9258,6 +9258,14 @@ Lignes sélectionnées dans Configuration du contrôleur : {selected}</translati
         <translation>Arrêter le routage</translation>
     </message>
     <message>
+        <source>Your machines get the tempo before the Start, so their first beat is in time. Untick it for a machine that starts playing on the clock alone.</source>
+        <translation>Vos machines reçoivent le tempo avant le Start : leur premier temps tombe juste. Décochez-la pour une machine qui démarre seule dès qu&apos;elle reçoit l&apos;horloge.</translation>
+    </message>
+    <message>
+        <source>Send the clock while stopped</source>
+        <translation>Envoyer l&apos;horloge même à l&apos;arrêt</translation>
+    </message>
+    <message>
         <source>Stop the clock</source>
         <translation>Arrêter l&apos;horloge</translation>
     </message>

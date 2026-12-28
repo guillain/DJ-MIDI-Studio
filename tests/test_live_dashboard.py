@@ -346,3 +346,27 @@ def test_a_route_a_whole_beat_off_moves_by_a_beat():
     follower = LinkClockFollower(["ER-1"], _Link())
     assert follower.nudge_beats(1) == 1.0
     assert follower.nudge_beats(-2) == -1.0
+
+
+def test_the_clock_ticks_while_stopped_then_starts_on_the_bar():
+    follower = LinkClockFollower(["ER-1"], _Link())  # beat = 2 × seconds, 120 BPM
+    follower.clock_while_stopped = True
+    sent = []
+    for step in range(100):  # one second stopped: 2 beats
+        follower.poll(lambda _d, m: sent.append(m.data), now=step * 0.01)
+    assert b"\xfa" not in sent and 40 <= sent.count(b"\xf8") <= 49  # ticks, no Start
+    follower.start_on_next_bar(now=1.0)
+    sent.clear()
+    for step in range(100, 300):
+        follower.poll(lambda _d, m: sent.append(m.data), now=step * 0.01)
+    start = sent.index(b"\xfa")
+    assert sent[start + 1] == b"\xf8"  # the tick on the bar comes right after Start
+    assert 40 <= sent[:start].count(b"\xf8") <= 48  # ticking until then
+
+
+def test_without_the_box_a_stopped_clock_stays_silent():
+    follower = LinkClockFollower(["ER-1"], _Link())
+    sent = []
+    for step in range(100):
+        follower.poll(lambda _d, m: sent.append(m.data), now=step * 0.01)
+    assert sent == []

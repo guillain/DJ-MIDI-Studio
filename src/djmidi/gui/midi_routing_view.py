@@ -373,6 +373,19 @@ class MidiRoutingView(QWidget):
         )
         clock_controls.addWidget(_flow_row(self.top_learn_button, self.top_clear_button), 16, 0, 1, 2)
         clock_controls.addWidget(self.top_label, 17, 0, 1, 2)
+        # The clock keeps ticking while stopped: the machines measure the tempo before the Start.
+        self.clock_while_stopped_box = QCheckBox()
+        self.clock_while_stopped_box.setChecked(True)
+        self.clock_while_stopped_box.setToolTip(
+            self.tr(
+                "Your machines get the tempo before the Start, so their first beat is in time. "
+                "Untick it for a machine that starts playing on the clock alone."
+            )
+        )
+        self.clock_while_stopped_box.toggled.connect(self._apply_clock_while_stopped)
+        clock_controls.addWidget(
+            check_row(self.clock_while_stopped_box, self.tr("Send the clock while stopped")), 18, 0, 1, 2
+        )
         self._clock_source.currentTextChanged.connect(lambda _text: self._refresh_beat_controls())
         clock_controls.setColumnStretch(1, 1)
         for combo in (
@@ -1050,8 +1063,14 @@ class MidiRoutingView(QWidget):
     def clock_mirror(self) -> MidiClockMirror | None:
         return self._clock
 
+    def _apply_clock_while_stopped(self, on: bool) -> None:
+        for follower in self._link_followers:
+            follower.clock_while_stopped = on
+
     def _remembered_offset(self, follower: LinkClockFollower) -> LinkClockFollower:
-        """Gives `follower` the ticks its machine was last moved by; returns it."""
+        """Gives `follower` the ticks its machine was last moved by (and the clock while stopped); returns it."""
+        box = getattr(self, "clock_while_stopped_box", None)
+        follower.clock_while_stopped = box.isChecked() if box is not None else False
         for destination in follower.destination_port_ids:
             if destination in self._clock_offsets:
                 follower.beat_offset = self._clock_offsets[destination]
@@ -1085,6 +1104,7 @@ class MidiRoutingView(QWidget):
             settings.setValue("topDepart", json.dumps(self.top_depart.to_json()))
             settings.setValue("clockOffsets", json.dumps(self.clock_offsets()))
             settings.setValue("topDepartOn", self.top_depart_box.isChecked())
+            settings.setValue("clockWhileStopped", self.clock_while_stopped_box.isChecked())
             settings.setValue("setTempo", self.tempo_spin.value())
             settings.setValue(
                 "clocks",
@@ -1190,6 +1210,8 @@ class MidiRoutingView(QWidget):
             self._clock_enabled.setChecked(bool(settings.value("clockEnabled", False, type=bool)))
             self.top_depart = TopDepart.from_json(_load_json_list(settings.value("topDepart", "")))
             self.top_depart_box.setChecked(bool(settings.value("topDepartOn", False, type=bool)))
+            self.clock_while_stopped_box.setChecked(bool(settings.value("clockWhileStopped", True, type=bool)))
+            self._apply_clock_while_stopped(self.clock_while_stopped_box.isChecked())
             self._refresh_top_depart()
             try:
                 self.set_tempo(float(settings.value("setTempo", self._set_tempo_source.tempo)))
