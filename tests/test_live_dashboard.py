@@ -370,3 +370,46 @@ def test_without_the_box_a_stopped_clock_stays_silent():
     for step in range(100):
         follower.poll(lambda _d, m: sent.append(m.data), now=step * 0.01)
     assert sent == []
+
+
+def test_auto_catch_up_waits_for_steady_readings_then_moves_by_the_ticks_heard():
+    auto = live_overview.AutoCatchUp()
+    tick_ms = 60_000 / 120 / 24  # ~20.8 ms
+    assert auto.feed(0.0, 3 * tick_ms, 120.0) == 0  # one reading is not enough
+    assert auto.feed(1.0, 3 * tick_ms, 120.0) == 0
+    assert auto.feed(2.0, 3 * tick_ms, 120.0) == 3  # late: 3 ticks earlier
+    assert auto.feed(3.0, 3 * tick_ms, 120.0) == 0  # quiet while the listener hears the change
+    for t in (5.5, 6.5):
+        assert auto.feed(t, -40 * tick_ms, 120.0) == 0
+    assert auto.feed(7.5, -40 * tick_ms, 120.0) == -auto.MAX_TICKS  # capped: a beat off stays for the buttons
+    auto.reset()
+    for t in (0.0, 1.0, 2.0):
+        assert auto.feed(t, 1.0, 120.0) == 0  # on the beat: nothing to do
+
+
+def test_the_dashboard_moves_the_listened_machine_by_itself_when_ticked():
+    from djmidi.gui.live_dashboard import LiveDashboard
+
+    clock = {"t": 0.0}
+    follower = LinkClockFollower(["ER-1"], _Link(), clock_fn=lambda: clock["t"])
+    follower.start_on_next_bar(now=0.0)
+    for step in range(300):
+        follower.poll(lambda _d, _m: None, now=step * 0.01)
+    clock["t"] = 3.0
+    routing = SimpleNamespace(
+        master=lambda now: Master("Ableton Link", 120.0, now * 2.0, 1), clock_routes=[follower],
+        start_or_stop_clock=lambda: None, tap=lambda: None,
+    )
+    port = SimpleNamespace(pending=[], close=lambda: None)
+    port.iter_pending = lambda: iter([])
+    dashboard = LiveDashboard(routing, inputs=list, open_input=lambda _n: port, now=lambda: clock["t"])
+    dashboard.listening_to = "ER-1"
+    dashboard._heard_ms = lambda _now, _master: 62.5  # 3 ticks late
+    dashboard.auto_box.setChecked(True)
+    for t in (3.0, 4.0, 5.0):
+        clock["t"] = t
+        follower.poll(lambda _d, _m: None, now=t)
+        dashboard.refresh()
+    assert abs(follower.beat_offset - 3 / 24) < 1e-9
+    assert "moved +3 tick(s)" in dashboard.auto_label.text()
+    dashboard.close()

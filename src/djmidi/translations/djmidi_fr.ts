@@ -5557,6 +5557,18 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Arrête toutes les machines et les relance ensemble sur la prochaine mesure du maître</translation>
     </message>
     <message>
+        <source>Put the machine I listen to (🎧) back on the beat by itself</source>
+        <translation>Remettre tout seul sur le temps la machine que j&apos;écoute (🎧)</translation>
+    </message>
+    <message>
+        <source>Every few seconds, moves it by the ticks its sound is off; a whole beat off stays for ◀ Beat / Beat ▶</source>
+        <translation>Toutes les quelques secondes, la décale des ticks dont son son est décalé ; un temps entier reste pour ◀ Temps / Temps ▶</translation>
+    </message>
+    <message>
+        <source>{name} moved {ticks:+d} tick(s) by itself</source>
+        <translation>{name} décalée de {ticks:+d} tick(s) toute seule</translation>
+    </message>
+    <message>
         <source>This machine one clock tick earlier (it plays behind the beat); kept for the next launch</source>
         <translation>Cette machine un tick plus tôt (elle joue en retard sur le temps) ; gardé au prochain lancement</translation>
     </message>

@@ -22,6 +22,7 @@ from collections.abc import Callable
 
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import (
+    QCheckBox,
     QDialog,
     QFrame,
     QGridLayout,
@@ -58,6 +59,7 @@ def beat_dots(beat_in_bar: int | None) -> str:
 
 # Which audio input each machine's sound is plugged into (route -> input name), as JSON.
 LISTEN_INPUTS_KEY = "live_dashboard/listen_inputs"
+AUTO_CATCH_UP_KEY = "live_dashboard/auto_catch_up"
 
 
 class LiveDashboard(QDialog):
@@ -149,6 +151,16 @@ class LiveDashboard(QDialog):
 
         self.routes_box = QGroupBox(self.tr("Machines the app drives"))
         self.routes_grid = QGridLayout(self.routes_box)
+        self.auto_box = QCheckBox(self.tr("Put the machine I listen to (🎧) back on the beat by itself"))
+        self.auto_box.setToolTip(
+            self.tr("Every few seconds, moves it by the ticks its sound is off; a whole beat off stays for ◀ Beat / Beat ▶")
+        )
+        if self._settings is not None:
+            self.auto_box.setChecked(str(self._settings.value(AUTO_CATCH_UP_KEY, False)).lower() == "true")
+        self.auto_box.toggled.connect(self._auto_toggled)
+        self._auto = live_overview.AutoCatchUp()
+        self.auto_label = QLabel()
+        self.auto_label.setWordWrap(True)
         self.clocks_box = QGroupBox(self.tr("Clocks heard (machines keeping their own time)"))
         self.clocks_grid = QGridLayout(self.clocks_box)
         self.clocks_box.hide()  # shown only when a machine keeps its own time
@@ -168,6 +180,8 @@ class LiveDashboard(QDialog):
         column.addWidget(self.status_label)
         column.addWidget(master_box)
         column.addWidget(self.routes_box)
+        column.addWidget(self.auto_box)
+        column.addWidget(self.auto_label)
         column.addWidget(self.clocks_box)
         column.addWidget(self.controllers_box)
         column.addWidget(self.virtual_box)
@@ -293,6 +307,7 @@ class LiveDashboard(QDialog):
         return {str(k): str(v) for k, v in saved.items()}
 
     def stop_listening(self) -> None:
+        self._auto.reset()
         if self._audio_input is not None:
             try:
                 self._audio_input.close()
@@ -341,6 +356,30 @@ class LiveDashboard(QDialog):
             view.virtual = []
         return view
 
+    def _auto_toggled(self, on: bool) -> None:
+        self._auto.reset()
+        self.auto_label.clear()
+        if self._settings is not None:
+            self._settings.setValue(AUTO_CATCH_UP_KEY, on)
+
+    def _catch_up_by_itself(self, view) -> None:
+        """While the box is ticked: the machine listened to is moved by the ticks its sound is off."""
+        if not self.auto_box.isChecked() or self.listening_to is None or view.master is None:
+            return
+        route = next((r for r in view.routes if r.name == self.listening_to), None)
+        follower = next(
+            (f for f in self.routing.clock_routes if ", ".join(f.destination_port_ids) == self.listening_to), None
+        )
+        if route is None or follower is None or not route.sending:
+            return
+        ticks = self._auto.feed(self._now(), route.heard_ms, view.master.tempo)
+        if ticks:
+            follower.nudge(ticks)
+            _LOGGER.info("Auto catch-up: %s moved %+d tick(s) (heard %+.0f ms)", route.name, ticks, route.heard_ms or 0)
+            self.auto_label.setText(
+                self.tr("{name} moved {ticks:+d} tick(s) by itself").format(name=route.name, ticks=ticks)
+            )
+
     def _resync_all(self) -> bool:
         resync = getattr(self.routing, "resync_all", None)
         return bool(resync()) if resync is not None else False
@@ -386,6 +425,7 @@ class LiveDashboard(QDialog):
         self.start_button.setEnabled(bool(view.routes))
         self.resync_all_button.setEnabled(started)
         self._show_routes(view.routes)
+        self._catch_up_by_itself(view)
         self._show_clocks(view.clocks)
         self._show_controllers(view.controllers)
         self._show_virtual(view.virtual)
