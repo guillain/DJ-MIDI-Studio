@@ -312,3 +312,37 @@ def test_the_midi_clock_panel_forces_the_tempo_too(monkeypatch):
     assert proposed[-1] == 126.0
     assert not hasattr(window, "_force_tempo_action")  # the Dashboard and the Clock panel have it
     window.close()
+
+
+class _ShiftingLink(_Link):
+    """Publishing Start moves the session's beat count back a bar, as seen live on 2026-12-28 (the first
+    route read beat 125.5, the three others 121.5 at the same moment)."""
+
+    def __init__(self):
+        self.shift = 0.0
+
+    def state_at(self, now):
+        return LinkState(120.0, now * 2.0 + self.shift, False)
+
+    def publish_transport(self, playing):
+        if playing:
+            self.shift -= 4.0
+
+
+def test_every_route_of_one_source_starts_on_the_same_bar():
+    from djmidi.gui.midi_routing_view import MidiRoutingView
+    from djmidi.tempo_source import SharedProvider
+
+    link = _ShiftingLink()
+    followers = [LinkClockFollower([f"MIDI4x4 Midi Out {n}"], SharedProvider(link)) for n in (1, 2, 3)]
+    view = SimpleNamespace(_link_followers=followers)
+    bars = MidiRoutingView._common_bars(view, 61.0)
+    for follower in followers:
+        follower.start_on_next_bar(now=61.0, at_beat=MidiRoutingView._bar_for(view, follower, bars))
+    assert {follower._start_at_beat for follower in followers} == {124.0}
+
+
+def test_a_route_a_whole_beat_off_moves_by_a_beat():
+    follower = LinkClockFollower(["ER-1"], _Link())
+    assert follower.nudge_beats(1) == 1.0
+    assert follower.nudge_beats(-2) == -1.0

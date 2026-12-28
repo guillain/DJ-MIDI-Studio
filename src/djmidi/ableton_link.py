@@ -201,6 +201,11 @@ class AalinkStateProvider:
             thread.join(timeout=2.0)
 
 
+def next_bar_of(beat: float) -> float:
+    """The first bar line (a multiple of `BEATS_PER_BAR`) after `beat`."""
+    return (floor(beat / BEATS_PER_BAR + 1e-9) + 1) * BEATS_PER_BAR
+
+
 class LinkClockFollower:
     """Follows Link tempo/phase and emits standard MIDI Clock at 24 PPQN.
 
@@ -253,14 +258,18 @@ class LinkClockFollower:
         """Started here, Start not sent yet: waiting for the next downbeat."""
         return self._start_at_beat is not None
 
-    def start_on_next_bar(self, *, now: float | None = None) -> None:
+    def start_on_next_bar(self, *, now: float | None = None, at_beat: float | None = None) -> None:
         """Start the clock ourselves, on the session's next bar line, so the
-        gear we drive counts its bar 1 on the DJ software's downbeat."""
+        gear we drive counts its bar 1 on the DJ software's downbeat. `at_beat` = a bar line read once
+        for every route (`next_bar_of`): each route reading the beat on its own made them aim at
+        different bars (publishing Start moves Link's beat count by a bar)."""
         now = self.clock_fn() if now is None else now
-        state = self.provider.state_at(now)
         self._started_here = True
-        self._start_at_beat = (floor(state.beat / BEATS_PER_BAR + 1e-9) + 1) * BEATS_PER_BAR
-        _LOGGER.info("Clock started here: Start on beat %.0f (now %.3f)", self._start_at_beat, state.beat)
+        if at_beat is None:
+            at_beat = next_bar_of(self.provider.state_at(now).beat)
+        state_beat = self.provider.state_at(now).beat
+        self._start_at_beat = at_beat
+        _LOGGER.info("Clock started here: Start on beat %.0f (now %.3f)", self._start_at_beat, state_beat)
         self._publish_quietly(True)
 
     def stop_here(self) -> None:
@@ -284,7 +293,11 @@ class LinkClockFollower:
         _LOGGER.info("Clock to %s nudged %+d tick(s): offset %.3f beat", self.destination_port_ids, ticks, self.beat_offset)
         return self.beat_offset
 
-    def resync(self, *, now: float | None = None) -> None:
+    def nudge_beats(self, beats: int = 1) -> float:
+        """Move this route by whole beats (+ = the gear plays earlier): a machine a beat late or early."""
+        return self.nudge(beats * PPQN)
+
+    def resync(self, *, now: float | None = None, at_beat: float | None = None) -> None:
         """Start again on the source's next bar, offset cleared: Stop now, Start on the 1."""
         self.beat_offset = 0.0
         self._last_playing = False
@@ -292,7 +305,7 @@ class LinkClockFollower:
         self._origin_beat = None
         self.running = False
         self._resync_stop = True
-        self.start_on_next_bar(now=now)
+        self.start_on_next_bar(now=now, at_beat=at_beat)
 
     _resync_stop = False
 
@@ -490,6 +503,7 @@ __all__ = [
     "LinkClockFollower",
     "LinkState",
     "LinkStateProvider",
+    "next_bar_of",
     "open_app_session",
     "reset_app_session",
 ]

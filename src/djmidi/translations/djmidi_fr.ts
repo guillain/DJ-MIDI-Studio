@@ -5549,8 +5549,32 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Cette machine un tick plus tard (elle joue en avance sur le temps) ; gardé au prochain lancement</translation>
     </message>
     <message>
+        <source>↻ All back on the 1</source>
+        <translation>↻ Tous sur le 1</translation>
+    </message>
+    <message>
+        <source>Stop every machine and start them all together on the master&apos;s next bar</source>
+        <translation>Arrête toutes les machines et les relance ensemble sur la prochaine mesure du maître</translation>
+    </message>
+    <message>
         <source>This machine one clock tick earlier (it plays behind the beat); kept for the next launch</source>
         <translation>Cette machine un tick plus tôt (elle joue en retard sur le temps) ; gardé au prochain lancement</translation>
+    </message>
+    <message>
+        <source>◀ Beat</source>
+        <translation>◀ Temps</translation>
+    </message>
+    <message>
+        <source>This machine one whole beat later (it plays a beat ahead); kept for the next launch</source>
+        <translation>Cette machine un temps entier plus tard (elle joue un temps en avance) ; gardé pour le prochain lancement</translation>
+    </message>
+    <message>
+        <source>Beat ▶</source>
+        <translation>Temps ▶</translation>
+    </message>
+    <message>
+        <source>This machine one whole beat earlier (it plays a beat behind); kept for the next launch</source>
+        <translation>Cette machine un temps entier plus tôt (elle joue un temps en retard) ; gardé pour le prochain lancement</translation>
     </message>
     <message>
         <source>↻ Back on the 1</source>

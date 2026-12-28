@@ -120,6 +120,11 @@ class LiveDashboard(QDialog):
         self.start_button = QPushButton()
         self.start_button.setToolTip(self.tr("Start every machine on the master's next bar, or stop them"))
         self.start_button.clicked.connect(lambda: (self.routing.start_or_stop_clock(), self.refresh()))
+        self.resync_all_button = QPushButton(self.tr("↻ All back on the 1"))
+        self.resync_all_button.setToolTip(
+            self.tr("Stop every machine and start them all together on the master's next bar")
+        )
+        self.resync_all_button.clicked.connect(lambda: (self._resync_all(), self.refresh()))
         self.tap_button = QPushButton(self.tr("Tap"))
         self.tap_button.setToolTip(self.tr("Tap the tempo when no Link and no sound give it"))
         self.tap_button.clicked.connect(self.routing.tap)
@@ -137,6 +142,7 @@ class LiveDashboard(QDialog):
         master_layout.addWidget(self.master_beat, 1, 1)
         buttons = QHBoxLayout()
         buttons.addWidget(self.start_button)
+        buttons.addWidget(self.resync_all_button)
         buttons.addWidget(self.tap_button)
         master_layout.addLayout(buttons, 1, 2)
         master_layout.addWidget(self.force_row, 2, 0, 1, 3)
@@ -335,6 +341,10 @@ class LiveDashboard(QDialog):
             view.virtual = []
         return view
 
+    def _resync_all(self) -> bool:
+        resync = getattr(self.routing, "resync_all", None)
+        return bool(resync()) if resync is not None else False
+
     def force_tempo(self) -> list[str]:
         """Force this tempo everywhere: once, the last one to change the tempo afterwards wins."""
         return self.force_row.force()
@@ -374,6 +384,7 @@ class LiveDashboard(QDialog):
         started = any(route.started or route.waiting for route in view.routes)
         self.start_button.setText(self.tr("■ Stop the clock") if started else self.tr("▶ Start on the next bar"))
         self.start_button.setEnabled(bool(view.routes))
+        self.resync_all_button.setEnabled(started)
         self._show_routes(view.routes)
         self._show_clocks(view.clocks)
         self._show_controllers(view.controllers)
@@ -408,13 +419,23 @@ class LiveDashboard(QDialog):
                 later = QPushButton(self.tr("Tick ▶"))
                 later.setToolTip(self.tr("This machine one clock tick earlier (it plays behind the beat); kept for the next launch"))
                 later.clicked.connect(lambda _c=False, f=follower: (f.nudge(1), self.refresh()))
+                beat_earlier = QPushButton(self.tr("◀ Beat"))
+                beat_earlier.setToolTip(
+                    self.tr("This machine one whole beat later (it plays a beat ahead); kept for the next launch")
+                )
+                beat_earlier.clicked.connect(lambda _c=False, f=follower: (f.nudge_beats(-1), self.refresh()))
+                beat_later = QPushButton(self.tr("Beat ▶"))
+                beat_later.setToolTip(
+                    self.tr("This machine one whole beat earlier (it plays a beat behind); kept for the next launch")
+                )
+                beat_later.clicked.connect(lambda _c=False, f=follower: (f.nudge_beats(1), self.refresh()))
                 again = QPushButton(self.tr("↻ Back on the 1"))
                 again.setToolTip(self.tr("Stop this machine and start it again on the master's next bar"))
                 again.clicked.connect(lambda _c=False, f=follower: (f.resync(), self.refresh()))
                 for column, widget in enumerate(
                     (
                         widgets["light"], widgets["name"], widgets["beat"], widgets["offset"], widgets["ear"],
-                        widgets["heard"], earlier, later, again,
+                        widgets["heard"], beat_earlier, earlier, later, beat_later, again,
                     )
                 ):
                     self.routes_grid.addWidget(widget, row, column)

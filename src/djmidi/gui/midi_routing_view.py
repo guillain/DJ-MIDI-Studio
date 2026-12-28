@@ -33,6 +33,7 @@ from djmidi.ableton_link import (
     AalinkStateProvider,
     LinkBackendUnavailable,
     LinkClockFollower,
+    next_bar_of,
     open_app_session,
 )
 from djmidi.click_track import CLICK, PULSE, ClickTrack
@@ -563,12 +564,53 @@ class MidiRoutingView(QWidget):
             for follower in self._link_followers:
                 follower.stop_here()
         else:
-            for follower in self._link_followers:
-                try:
-                    follower.start_on_next_bar()
-                except Exception:
-                    _LOGGER.exception("Cannot start the clock on %s", follower.destination_port_ids)
+            self._start_all_on_next_bar()
         self._refresh_clock_status()
+
+    def _common_bars(self, now: float) -> dict[int, float]:
+        """The next bar line of each beat the routes follow, read once: every route of one source starts on
+        the same bar (each reading it on its own made them aim at different bars)."""
+        bars: dict[int, float] = {}
+        for follower in self._link_followers:
+            provider = getattr(follower, "provider", None)
+            inner = provider.provider if isinstance(provider, SharedProvider) else provider
+            if inner is None or id(inner) in bars:
+                continue
+            try:
+                bars[id(inner)] = next_bar_of(provider.state_at(now).beat)
+            except Exception:
+                _LOGGER.debug("Cannot read the beat of %s", follower.destination_port_ids, exc_info=True)
+        return bars
+
+    def _bar_for(self, follower, bars: dict[int, float]) -> float | None:
+        provider = getattr(follower, "provider", None)
+        inner = provider.provider if isinstance(provider, SharedProvider) else provider
+        return bars.get(id(inner))
+
+    def _start_all_on_next_bar(self) -> None:
+        now = time.monotonic()
+        bars = self._common_bars(now)
+        for follower in self._link_followers:
+            try:
+                follower.start_on_next_bar(now=now, at_beat=self._bar_for(follower, bars))
+            except Exception:
+                _LOGGER.exception("Cannot start the clock on %s", follower.destination_port_ids)
+
+    def resync_all(self) -> bool:
+        """Every machine back on the 1: Stop, then Start together on the master's next bar (catch-up offsets
+        cleared). False without a running Clock route."""
+        if not self._link_followers or not self._routing_session.running:
+            return False
+        now = time.monotonic()
+        bars = self._common_bars(now)
+        for follower in self._link_followers:
+            try:
+                follower.resync(now=now, at_beat=self._bar_for(follower, bars))
+            except Exception:
+                _LOGGER.exception("Cannot start the clock again on %s", follower.destination_port_ids)
+        _LOGGER.info("Every Clock route back on the 1 (%d route(s))", len(self._link_followers))
+        self._refresh_clock_status()
+        return True
 
     def _refresh_clock_start_button(self) -> None:
         usable = bool(self._link_followers) and self._routing_session.running
@@ -674,11 +716,7 @@ class MidiRoutingView(QWidget):
             self._toggle_routing()
             if not self._routing_session.running:
                 return False
-        for follower in self._link_followers:
-            try:
-                follower.start_on_next_bar()
-            except Exception:
-                _LOGGER.exception("Top départ: cannot start the clock on %s", follower.destination_port_ids)
+        self._start_all_on_next_bar()
         _LOGGER.info("Top départ: %d Clock route(s) start on the next bar", len(self._link_followers))
         self.top_label.setText(self.tr("Top départ! Your gear starts on the next bar."))
         self._refresh_clock_status()
