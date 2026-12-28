@@ -173,7 +173,11 @@ while you play:
   plugged into; the app remembers it, even after a restart): its offset from the master's beat shows
   next to it (+ = late), and the line on top says which button to press and how
   many times, for example *sounds 31 ms late: press Tick ▶ 2 time(s)*. One
-  machine is listened to at a time; click `🎧` again to stop;
+  machine is listened to at a time; click `🎧` again to stop. Tick `Put the
+  machine I listen to (🎧) back on the beat by itself` (remembered) and the app
+  does the ticks for you: every few seconds it moves that machine by what its
+  sound is off (at most 6 ticks at once; a whole beat off stays for `◀ Beat` /
+  `Beat ▶`, the sound can't tell it from the next beat);
 - **Clocks heard** (only when there is one): a machine sending its own MIDI
   Clock is a second master (for example an Electribe left on its internal clock);
 - **Controllers**: each controller you touched, playing or idle, with under its

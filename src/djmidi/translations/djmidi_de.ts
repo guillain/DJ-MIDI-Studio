@@ -5557,6 +5557,18 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Stoppt alle Maschinen und startet sie gemeinsam auf dem nächsten Takt des Masters</translation>
     </message>
     <message>
+        <source>Put the machine I listen to (🎧) back on the beat by itself</source>
+        <translation>Die Maschine, die ich höre (🎧), von selbst zurück auf den Schlag bringen</translation>
+    </message>
+    <message>
+        <source>Every few seconds, moves it by the ticks its sound is off; a whole beat off stays for ◀ Beat / Beat ▶</source>
+        <translation>Verschiebt sie alle paar Sekunden um die Ticks, um die ihr Klang daneben liegt; ein ganzer Schlag bleibt für ◀ Schlag / Schlag ▶</translation>
+    </message>
+    <message>
+        <source>{name} moved {ticks:+d} tick(s) by itself</source>
+        <translation>{name} von selbst um {ticks:+d} Tick(s) verschoben</translation>
+    </message>
+    <message>
         <source>This machine one clock tick earlier (it plays behind the beat); kept for the next launch</source>
         <translation>Diese Maschine einen Tick früher (sie spielt hinter dem Beat); bleibt beim nächsten Start erhalten</translation>
     </message>

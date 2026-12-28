@@ -132,6 +132,41 @@ def ticks_to_fix(offset_ms: float, tempo: float) -> int:
     return max(1, round(abs(offset_ms) / tick_ms))
 
 
+class AutoCatchUp:
+    """Corrects the machine listened to by itself: after `SETTLE_S` of readings (none in the `COOLDOWN_S`
+    after a correction, while the listener hears the change), the median offset beyond the ok verdict gives
+    the ticks to move it by. At most `MAX_TICKS` at once: more is a whole beat off, which the sound can't
+    tell from the next beat (◀ Beat / Beat ▶)."""
+
+    SETTLE_S = 2.0
+    COOLDOWN_S = 3.0
+    MAX_TICKS = 6
+
+    def __init__(self) -> None:
+        self._readings: list[tuple[float, float]] = []
+        self._quiet_until = 0.0
+
+    def reset(self) -> None:
+        self._readings.clear()
+        self._quiet_until = 0.0
+
+    def feed(self, now: float, heard_ms: float | None, tempo: float | None) -> int:
+        """Ticks to nudge the route by now (+ = earlier, for a late machine), 0 for none."""
+        if heard_ms is None or not tempo or now < self._quiet_until:
+            return 0
+        self._readings.append((now, heard_ms))
+        if now - self._readings[0][0] < self.SETTLE_S:
+            return 0
+        values = sorted(ms for _t, ms in self._readings)
+        median = values[len(values) // 2]
+        self._readings.clear()
+        if sync_check.verdict(offset_ms=median) == sync_check.OK:
+            return 0
+        ticks = min(self.MAX_TICKS, ticks_to_fix(median, tempo))
+        self._quiet_until = now + self.COOLDOWN_S
+        return ticks if median > 0 else -ticks
+
+
 def route_line(follower, now: float, heard_ms: float | None = None) -> RouteLine:
     position = follower.sent_position(now=now) if hasattr(follower, "sent_position") else None
     return RouteLine(
@@ -181,6 +216,7 @@ def status(view: Overview, translate=lambda text: text) -> tuple[str, str]:
 
 
 __all__ = [
+    "AutoCatchUp",
     "ControllerLine",
     "HeardClock",
     "Master",
