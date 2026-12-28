@@ -41,6 +41,8 @@ class LedRecord:
     dark: bool = False
     # the control has a light but none was found for it: asked again later, never claimed verified or dark
     unfound: bool = False
+    # no light on the unit, but what it does shows on the DJ software's screen (Serato's display); kept with dark
+    display: bool = False
     # RING_LED: `note` is the Control Change number, value N lights position N of `positions`, off_value clears it
     kind: str = NOTE_LED
     positions: int = 0
@@ -61,6 +63,8 @@ class LedRecord:
             raw["dark"] = True
         if self.unfound:
             raw["unfound"] = True
+        if self.display:
+            raw["display"] = True
         if self.kind != NOTE_LED:
             raw["kind"] = self.kind
             raw["positions"] = self.positions
@@ -82,7 +86,7 @@ class LedRecord:
             raise ValueError(f"LED kind or positions out of range: {raw!r}")
         return cls(
             str(raw["feature"]), *values, colours=colours, source=str(raw.get("source", "")),
-            dark=bool(raw.get("dark", False)), unfound=bool(raw.get("unfound", False)), kind=kind, positions=positions,
+            dark=bool(raw.get("dark", False)), unfound=bool(raw.get("unfound", False)), display=bool(raw.get("display", False)), kind=kind, positions=positions,
         )
 
 

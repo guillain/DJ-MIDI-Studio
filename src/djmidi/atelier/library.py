@@ -39,11 +39,13 @@ LED_VERIFIED, LED_ASSUMED, LED_NONE = "verified", "assumed", "none"
 
 # Does a control have a light, as the DJ answered (light check, or set by hand in the audit).
 LIGHT_SEEN, LIGHT_UNFOUND, LIGHT_NONE, LIGHT_UNKNOWN = "seen", "unfound", "none", "unknown"
-LIGHT_STATES = (LIGHT_SEEN, LIGHT_UNFOUND, LIGHT_NONE, LIGHT_UNKNOWN)
+LIGHT_DISPLAY = "display"  # no light on the unit: what it does shows on the DJ software's screen
+LIGHT_STATES = (LIGHT_SEEN, LIGHT_UNFOUND, LIGHT_NONE, LIGHT_DISPLAY, LIGHT_UNKNOWN)
 LIGHT_LABELS = {
     LIGHT_SEEN: QT_TRANSLATE_NOOP("ControllerLibrary", "Has a light (seen)"),
     LIGHT_UNFOUND: QT_TRANSLATE_NOOP("ControllerLibrary", "Has a light, not found"),
     LIGHT_NONE: QT_TRANSLATE_NOOP("ControllerLibrary", "No light"),
+    LIGHT_DISPLAY: QT_TRANSLATE_NOOP("ControllerLibrary", "Shows on the DJ software (no light)"),
     LIGHT_UNKNOWN: QT_TRANSLATE_NOOP("ControllerLibrary", "Not checked"),
 }
 # The statuses a DJ can set by hand in the audit.
@@ -223,12 +225,15 @@ class ControlAudit:
     leds: int = 0
     dark: bool = False  # checked on the unit: no light
     unfound: bool = False  # has a light nobody found yet
+    display: bool = False  # no light, shown on the DJ software's screen instead
 
     @property
     def light(self) -> str:
         """`LIGHT_STATES`: seen once lit wins, then no light, then not found."""
         if self.leds_verified:
             return LIGHT_SEEN
+        if self.display:
+            return LIGHT_DISPLAY
         if self.dark:
             return LIGHT_NONE
         if self.unfound:
@@ -259,6 +264,8 @@ def audit_controls(controller: str, store: captures_mod.CaptureStore | None = No
     led_records = load_led_data(controller).values()
     dark_ids = {record.feature_id for record in led_records if record.dark}
     unfound_ids = {record.feature_id for record in led_records if record.unfound}
+    display_ids = {record.feature_id for record in led_records if record.display}
+    display = {_trigger_of(feature) for feature in features if feature.id in display_ids}
     dark = {_trigger_of(feature) for feature in features if feature.id in dark_ids}
     unfound = {_trigger_of(feature) for feature in features if feature.id in unfound_ids}
     rows = []
@@ -280,6 +287,7 @@ def audit_controls(controller: str, store: captures_mod.CaptureStore | None = No
                 leds=len(item_leds),
                 dark=any(trigger in dark for trigger in item.triggers),
                 unfound=any(trigger in unfound for trigger in item.triggers),
+                display=any(trigger in display for trigger in item.triggers),
             )
         )
     return rows
@@ -320,7 +328,8 @@ def set_light_by_hand(controller: str, item_key: str, state: str, folder=None, d
             controller,
             LedRecord(
                 feature.id, channel, note, on, off, colours=dict(colours), source=source,
-                dark=state == LIGHT_NONE, unfound=state == LIGHT_UNFOUND,
+                dark=state in (LIGHT_NONE, LIGHT_DISPLAY), unfound=state == LIGHT_UNFOUND,
+                display=state == LIGHT_DISPLAY,
             ),
             folder,
         )
@@ -420,6 +429,7 @@ __all__ = [
     "LED_LABELS",
     "LED_NONE",
     "LED_VERIFIED",
+    "LIGHT_DISPLAY",
     "LIGHT_LABELS",
     "LIGHT_NONE",
     "LIGHT_SEEN",

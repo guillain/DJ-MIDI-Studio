@@ -790,3 +790,25 @@ def test_the_audit_tab_sets_a_light_and_a_status_by_hand():
     assert row.status == lib.VERIFIED and dict(row.per_software) == {"serato": lib.VERIFIED}
     dialog.refresh_audit()
     assert dialog.audit_table.cellWidget(index, 3).currentData() == lib.LIGHT_NONE
+
+
+def test_a_control_that_shows_on_the_dj_software_is_kept_apart_from_a_light():
+    """2026-12-28: a button with no light whose effect shows on Serato's screen gets its own answer."""
+    from djmidi.atelier.features import feature_by_id
+    from djmidi.atelier.led_data import load_led_data
+    from djmidi.gui.profile_check_dialog import ProfileCheckDialog
+
+    _register()
+    dialog = ProfileCheckDialog([NAME], ["TEST"], initial=NAME, output_ports=["OUT"], sender=lambda **_message: None)
+    assert dialog.light_next() and dialog.display_button.isEnabled()
+    first = dialog._light_features[0]
+    dialog.shows_on_software()
+    record = load_led_data(NAME)[first.id]
+    assert record.dark and record.display and feature_by_id(NAME, first.id).led is None  # never lit
+    assert "shows on the DJ software" in dialog.status.text()
+    dialog.close()
+    lib.set_light_by_hand(NAME, "Browse/Load/plain", lib.LIGHT_DISPLAY)
+    row = {row.item: row for row in lib.audit_controls(NAME)}["Browse/Load/plain"]
+    assert row.light == lib.LIGHT_DISPLAY and row.dark
+    lib.set_light_by_hand(NAME, "Browse/Load/plain", lib.LIGHT_NONE)
+    assert {row.item: row for row in lib.audit_controls(NAME)}["Browse/Load/plain"].light == lib.LIGHT_NONE
