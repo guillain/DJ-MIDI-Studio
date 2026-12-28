@@ -239,11 +239,10 @@ def _supported_software(controller: str) -> tuple[str, ...]:
     """The DJ programs that drive ``controller`` natively ("XDJ-XZ (2)" = the XDJ-XZ's second port)."""
     from djmidi import catalog
 
+    known = {definition.name for definition in catalog.all_controller_definitions()}
     for name in dict.fromkeys((controller, re.sub(r"\s*\(\d+\)$", "", controller))):
-        try:
+        if name in known:  # asking for an unknown name would log a warning every poll
             return tuple(catalog.get_definition(name).supported_software)
-        except ValueError:
-            continue
     return ()
 
 class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFilesMixin, MacrosMixin, ToolsMixin, QMainWindow):

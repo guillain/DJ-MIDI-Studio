@@ -85,6 +85,8 @@ def _event_kind(event_type: str | None) -> NoteOrCC | None:
 
 _REGISTRY: dict[str, ControllerDefinition] = {}
 _ENABLED_PLUGIN_IDS: frozenset[str] | None = None
+# Names already reported as unknown: a port name asked every few seconds (e.g. "XDJ-XZ (2)") warns once, not 5,000 times a set
+_WARNED_UNKNOWN: set[str] = set()
 
 
 def register(definition: ControllerDefinition, *, replace: bool = False) -> None:
@@ -106,7 +108,11 @@ def get_definition(controller: str) -> ControllerDefinition:
     try:
         return _REGISTRY[controller]
     except KeyError:
-        _LOGGER.warning("Unknown controller requested: %r", controller)
+        if controller in _WARNED_UNKNOWN:
+            _LOGGER.debug("Unknown controller requested again: %r", controller)
+        else:
+            _WARNED_UNKNOWN.add(controller)
+            _LOGGER.warning("Unknown controller requested: %r (said once)", controller)
         raise ValueError(f"Unknown controller: {controller}") from None
 
 
