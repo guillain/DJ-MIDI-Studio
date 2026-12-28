@@ -9,7 +9,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from PySide6.QtCore import QT_TRANSLATE_NOOP, Qt
-from PySide6.QtWidgets import QFormLayout, QGroupBox, QLabel, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QGridLayout, QGroupBox, QLabel, QVBoxLayout, QWidget
 
 from djmidi.atelier import library
 from djmidi.atelier.actions import VERB_LABELS, verbs_for
@@ -37,8 +37,9 @@ class FeatureCard(QGroupBox):
         self._prompt = QLabel(self.tr("Click a control to see it as a feature."))
         self._prompt.setWordWrap(True)
         self._fields = QWidget()
-        form = QFormLayout(self._fields)
-        form.setContentsMargins(0, 0, 0, 0)
+        # A grid, not a QFormLayout: the form misjudged its wrapped rows' height at some widths and cut them
+        # to one line (seen at 1500 px wide, 2026-12-28).
+        form = _Rows(self._fields)
         self.id_label = self._value_label(selectable=True)
         self.control_label = self._value_label()
         self.kind_label = self._value_label()
@@ -69,6 +70,7 @@ class FeatureCard(QGroupBox):
         for title, label in self._role_rows:
             form.addRow(title, label)
         form.addRow(self.free_label)
+        form.finish()
         self._form = form
         layout = QVBoxLayout(self)
         layout.addWidget(self._prompt)
@@ -167,3 +169,32 @@ class FeatureCard(QGroupBox):
 
 
 __all__ = ["FeatureCard"]
+
+
+class _Rows:
+    """Title | value rows in a grid (titles right-aligned, values wrapping), with rows shown or hidden."""
+
+    def __init__(self, parent: QWidget) -> None:
+        self._grid = QGridLayout(parent)
+        self._grid.setContentsMargins(0, 0, 0, 0)
+        self._grid.setColumnStretch(1, 1)
+        self._titles: dict[QWidget, QLabel] = {}
+
+    def addRow(self, title, field: QWidget | None = None) -> None:
+        row = self._grid.rowCount()
+        if field is None:  # a field alone, across both columns
+            self._grid.addWidget(title, row, 0, 1, 2)
+            return
+        label = QLabel(title)
+        label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop)
+        self._grid.addWidget(label, row, 0)
+        self._grid.addWidget(field, row, 1)
+        self._titles[field] = label
+
+    def finish(self) -> None:
+        self._grid.setRowStretch(self._grid.rowCount(), 1)
+
+    def setRowVisible(self, field: QWidget, visible: bool) -> None:
+        field.setVisible(visible)
+        if field in self._titles:
+            self._titles[field].setVisible(visible)

@@ -323,3 +323,13 @@ def test_stop_keeps_what_was_read_and_scan_reads_the_rest(tmp_path, monkeypatch)
     view.finish_scan()
     assert len(_names(view)) == 3
     view.shutdown()
+
+
+def test_the_page_follows_the_library_opened_again_after_a_restore():
+    """A restored backup closes the library and opens it again: the page must not keep the closed one."""
+    dbs = [LibraryDB()]
+    view = SamplesView(lambda: dbs[-1])
+    first = view.store
+    dbs[-1].close()
+    dbs.append(LibraryDB())
+    assert view.store is not first and view.store.list() == []

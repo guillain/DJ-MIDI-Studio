@@ -30,6 +30,7 @@ from PySide6.QtWidgets import (
     QPushButton,
     QRadioButton,
     QScrollArea,
+    QSizePolicy,
     QSpinBox,
     QSplitter,
     QTabWidget,
@@ -137,11 +138,13 @@ class AtelierView(QWidget):
         # On stage (#805): the photo and the Live line alone on the whole screen, following the controller.
         self.full_screen_button = chip(QPushButton(self.tr("Full screen")), "image")
         self.full_screen_button.setCheckable(True)
+        self.full_screen_button.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Fixed)
         self.full_screen_button.setToolTip(
             self.tr("The controller's photo alone on the screen, following your controller live. Esc to come back.")
         )
         self.full_screen_button.toggled.connect(self.set_full_screen)
         self._full_screen_window = None
+        top.addStretch(0)
         top.addWidget(self.full_screen_button)
         top.addWidget(help_button(self, *help_texts.ATELIER))
         self.coverage_label = QLabel()
@@ -1193,3 +1196,4 @@ class AtelierView(QWidget):
 
 
 __all__ = ["AtelierView"]
+
