@@ -67,7 +67,7 @@ def test_an_instrument_s_notes_are_music_not_presses_and_get_no_controller_s_nam
     rows += [{"t": 2.0, "port": "XDJ-XZ (1)", "bytes": [0x90, 1, 127]}]
     rows.sort(key=lambda row: row["t"])
     events = load_set(_write(tmp_path / "set.jsonl", rows))
-    assert sum(event.kind == CLOCK for event in events) == 1  # the first tick is enough
+    assert sum(event.kind == CLOCK for event in events) == 1  # one run of ticks, one event
     result = analyse(events)
     assert result.presses == 1 and [name for _key, name, _count in result.buttons] == ["DECK · CUE · ch 1"]
     assert result.instruments == {"MIDI4x4 Midi In 2": 5}
@@ -231,3 +231,19 @@ def test_a_track_replaced_on_its_deck_within_30_s_was_tried_not_played():
     dialog = SetAnalysisDialog(result, None)
     assert "(+2 loaded and replaced within 30 s, left out)" in dialog.summary_label.text()
     dialog.close()
+
+
+def test_each_machine_s_own_clock_gives_its_tempo_and_when_it_stopped(tmp_path):
+    """The 2026-12-28 set: the ER-1 sent its clock at 160 BPM, then stopped once it followed the app's clock."""
+    from djmidi.live_dataset import clocks_line
+
+    tick = 60 / 160 / 24
+    rows = [{"t": 10 + n * tick, "port": "MIDI4x4 Midi In 1", "dir": "in", "type": "clock", "b": [248]} for n in range(24 * 160)]
+    rows += [{"t": 200 + n * 60 / 120 / 24, "port": "MIDI4x4 Midi In 1", "dir": "in", "type": "clock", "b": [248]} for n in range(24 * 8)]
+    rows += [{"t": 300.0, "port": "MIDI4x4 Midi In 1", "bytes": [0x90, 36, 100]}]
+    result = analyse(load_set(_write(tmp_path / "set.jsonl", rows)))
+    assert [(port, round(start), round(length), bpm) for port, start, length, bpm in result.clocks] == [
+        ("MIDI4x4 Midi In 1", 0, 60, 160),
+        ("MIDI4x4 Midi In 1", 190, 4, 120),
+    ]
+    assert clocks_line(result.clocks).endswith("MIDI4x4 Midi In 1 at 160 BPM from 0 to 1 min; MIDI4x4 Midi In 1 at 120 BPM from 3 to 3 min")

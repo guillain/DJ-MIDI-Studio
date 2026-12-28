@@ -50,7 +50,10 @@ class TrackPlay:
     artist: str = ""
     deck: int | None = None
 NOTE, CC, BEND = "note", "cc", "bend"
-CLOCK = "clock"  # MIDI Clock: only the first tick of each input is kept, to tell the instruments
+CLOCK = "clock"  # MIDI Clock: one event per run of ticks (number = seconds, value = BPM), to tell the instruments
+CLOCK_GAP_S = 1.0  # a pause this long ends a run of clock ticks (the machine stopped or now follows another clock)
+CLOCK_JOIN_S = 30.0  # a pause shorter than this at the same tempo is a hiccup, not a new run
+CLOCK_MIN_S = 2.0  # shorter runs are not reported
 
 
 @dataclass(frozen=True)
@@ -130,6 +133,8 @@ class SetAnalysis:
     # Inputs that sent MIDI Clock and are no known controller (a sequencer, a drum machine):
     # their notes are music played, not presses -- notes per input.
     instruments: Counter = field(default_factory=Counter)
+    # Each run of MIDI Clock an input sent: (port, seconds from the start, duration in seconds, BPM)
+    clocks: list[tuple[str, float, float, int]] = field(default_factory=list)
     # When DJ controllers and other machines (instruments, unknown inputs) played; empty when only one kind did.
     parts: list[SetPart] = field(default_factory=list)
 
@@ -165,16 +170,30 @@ def _event_from_row(row: dict) -> SetEvent | None:
 
 def load_set(path: str | Path) -> list[SetEvent]:
     events: list[SetEvent] = []
-    clocked: set[str] = set()
+    runs: dict[str, list[float]] = {}  # port -> [first tick, last tick, ticks]
+
+    def close(port: str) -> None:
+        first, last, ticks = runs.pop(port)
+        bpm = round((ticks - 1) / (last - first) * 60 / 24) if last > first else 0
+        events.append(SetEvent(first, port, CLOCK, 0, round(last - first), bpm))
+
     for row in read_recording(Path(path)):
         event = _event_from_row(row)
         if event is None:
             continue
-        if event.kind == CLOCK:
-            if event.port in clocked:
-                continue  # the first tick says it is an instrument; thousands more say nothing
-            clocked.add(event.port)
+        if event.kind == CLOCK:  # thousands of ticks say one thing: this input sent its clock, at this tempo
+            run = runs.get(event.port)
+            if run is not None and event.t - run[1] > CLOCK_GAP_S:
+                close(event.port)
+                run = None
+            if run is None:
+                runs[event.port] = [event.t, event.t, 1]
+            else:
+                run[1], run[2] = event.t, run[2] + 1
+            continue
         events.append(event)
+    for port in list(runs):
+        close(port)
     return events
 
 
@@ -314,6 +333,21 @@ def played(plays: list[TrackPlay]) -> list[TrackPlay]:
     return kept
 
 
+def _clock_runs(events: list[SetEvent], start: float) -> list[tuple[str, float, float, int]]:
+    """Runs of each input's clock, a short hiccup at the same tempo joined to its run, by input then time."""
+    runs: list[tuple[str, float, float, int]] = []
+    clocks = sorted((event for event in events if event.kind == CLOCK and event.value > 0), key=lambda e: (e.port, e.t))
+    for event in clocks:
+        begin = event.t - start
+        if runs and runs[-1][0] == event.port and abs(runs[-1][3] - event.value) <= 1:
+            port, first, length, bpm = runs[-1]
+            if begin - (first + length) <= CLOCK_JOIN_S:
+                runs[-1] = (port, first, begin + event.number - first, bpm)
+                continue
+        runs.append((event.port, begin, float(event.number), event.value))
+    return [run for run in runs if run[2] >= CLOCK_MIN_S]
+
+
 def analyse(events: Iterable[SetEvent], limit: int = 50, tracks: list[TrackPlay] | None = None) -> SetAnalysis:
     events = sorted(events, key=lambda event: event.t)
     result = SetAnalysis()
@@ -323,6 +357,7 @@ def analyse(events: Iterable[SetEvent], limit: int = 50, tracks: list[TrackPlay]
     start = events[0].t
     result.duration_s = events[-1].t - start
     instruments = {event.port for event in events if event.kind == CLOCK and _controller(event.port) is None}
+    result.clocks.extend(_clock_runs(events, start))
     events = [event for event in events if event.kind != CLOCK]
     result.events = len(events)
     buttons: Counter = Counter()

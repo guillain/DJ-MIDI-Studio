@@ -283,6 +283,13 @@ it says about how you play. Nothing is changed. Once you stop a recording,
 A sequencer or drum machine that sends MIDI Clock (an Electribe behind a
 MIDI interface) plays music, not buttons: its notes are counted apart, on
 their own line, and never named after a controller's buttons.
+Each machine's own clock gets a line too: its tempo and when it sent it
+("MIDI4x4 Midi In 1 at 160 BPM from 1 to 18 min"). A machine that stops
+sending its clock has switched to follow another one (set to EXT, following
+the app's clock).
+Everything the app sends to the machines besides the ticks (Start, Stop,
+Continue, routed notes) is recorded too (`dir` = `app`), so a recording shows
+the Start that started them.
 When a set mixes your DJ controllers with other machines, a **Parts of the
 set** line says, minute by minute, when the machines played alone and when you
 mixed over them (stray minutes join the longer stretch beside them).
