@@ -7134,6 +7134,10 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Ein weiteres Fenster Controller-Emulator öffnen -- mehrere können gleichzeitig offen sein, jedes an seinen eigenen Controller gebunden</translation>
     </message>
     <message>
+        <source>The tempo now, as the Live Dashboard shows it. Click to set where it comes from (MIDI Clock).</source>
+        <translation>Das aktuelle Tempo, wie es das Live Dashboard zeigt. Klicken Sie, um seine Quelle festzulegen (MIDI Clock).</translation>
+    </message>
+    <message>
         <source>Clean test mode: what acts by itself waits until you resume it.</source>
         <translation>Sauberer Testmodus: Was von selbst handelt, wartet, bis Sie es fortsetzen.</translation>
     </message>
@@ -7228,6 +7232,10 @@ In Serato, open Setup, MIDI, select DJ MIDI Studio Follow, pick {name} under MID
     <message>
         <source>Pad sounds playing (a loop goes on until its pad is pressed again). Click to stop them all.</source>
         <translation>Pad-Sounds laufen (eine Schleife läuft, bis ihr Pad erneut gedrückt wird). Klicken, um alle zu stoppen.</translation>
+    </message>
+    <message>
+        <source>♩ {tempo:.1f} BPM</source>
+        <translation>♩ {tempo:.1f} BPM</translation>
     </message>
     <message>
         <source>My controllers</source>

@@ -1414,6 +1414,16 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         corner_layout.addWidget(self._sync_scene_label)
         corner_layout.addWidget(self._sync_scene_combo)
         corner_layout.addWidget(self._sync_button)
+        # The tempo the Live Dashboard shows (its master), at a glance on every tab; a click opens where it is set.
+        self._tempo_button = QPushButton("♩ —")
+        self._tempo_button.setObjectName("topTempo")
+        self._tempo_button.setFixedHeight(28)
+        self._tempo_button.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Fixed)
+        self._tempo_button.setToolTip(
+            self.tr("The tempo now, as the Live Dashboard shows it. Click to set where it comes from (MIDI Clock).")
+        )
+        self._tempo_button.clicked.connect(lambda _checked=False: self.show_clock_tool())
+        corner_layout.addWidget(self._tempo_button)
         corner_layout.addWidget(self._preferences_button)
         # Recording and switching the controllers' light set-ups: expert tools.
         # The sets recorded still play at launch and on plug-in.
@@ -3844,7 +3854,22 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             )
         return lamps
 
+    def refresh_tempo_button(self) -> None:
+        """The top bar's tempo: the Live Dashboard's master (the one the MIDI Clock follows), else a dash."""
+        view = getattr(self, "midi_routing_view", None)
+        master = view.master() if view is not None else None
+        if master is None:
+            text = "♩ —"
+        else:
+            text = self.tr("♩ {tempo:.1f} BPM").format(tempo=master.tempo)
+        before = self._tempo_button.text()
+        if before != text:
+            self._tempo_button.setText(text)
+            if len(before) != len(text):  # the menu bar sizes its corner only when told (see _relayout_menu_corner)
+                self._relayout_menu_corner()
+
     def refresh_on_air(self) -> None:
+        self.refresh_tempo_button()
         before = bool(self.on_air.keys)
         lamps = self.on_air_lamps()
         self.on_air.update_lamps(lamps)

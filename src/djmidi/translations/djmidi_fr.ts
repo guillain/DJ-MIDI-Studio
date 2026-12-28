@@ -7152,6 +7152,10 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Mode scène ({shortcut}) : plein écran, grand contrôleur et Live Monitor compact ; Échap pour sortir</translation>
     </message>
     <message>
+        <source>The tempo now, as the Live Dashboard shows it. Click to set where it comes from (MIDI Clock).</source>
+        <translation>Le tempo actuel, comme l&apos;affiche le Live Dashboard. Cliquez pour choisir d&apos;où il vient (MIDI Clock).</translation>
+    </message>
+    <message>
         <source>Clean test mode: what acts by itself waits until you resume it.</source>
         <translation>Mode test propre : ce qui agit tout seul attend que vous le repreniez.</translation>
     </message>
@@ -7538,6 +7542,10 @@ Dans Serato, ouvrez Setup, MIDI, sélectionnez DJ MIDI Studio Follow, choisissez
     <message>
         <source>Pad sounds playing (a loop goes on until its pad is pressed again). Click to stop them all.</source>
         <translation>Sons de pads en cours (une boucle continue jusqu&apos;au prochain appui sur son pad). Cliquez pour tous les arrêter.</translation>
+    </message>
+    <message>
+        <source>♩ {tempo:.1f} BPM</source>
+        <translation>♩ {tempo:.1f} BPM</translation>
     </message>
     <message>
         <source>Supported mapping files (*.xml *.nml *.tsi *.csv);;All files (*)</source>
