@@ -169,3 +169,24 @@ def test_the_window_says_which_machine_to_turn_on_next_as_last_time():
     dialog.refresh()
     assert "start the DJ software" in dialog.next_step.text()
     dialog.close()
+
+
+def test_socket_notifiers_left_at_quit_are_turned_off_and_named():
+    """2026-12-29: Qt delivered a socket event to a destroyed notifier when the app was stopped (segfault)."""
+    from PySide6.QtCore import QProcess, QSocketNotifier
+    from PySide6.QtWidgets import QApplication, QWidget
+
+    from djmidi.gui import app as gui_app
+
+    window = QWidget()
+    process = QProcess(window)
+    process.start("/bin/sleep", ["5"])
+    assert process.waitForStarted()
+    try:
+        found = gui_app.quiet_socket_notifiers(QApplication.instance())
+        assert any(name.startswith("QProcess fd") for name in found)
+        assert not any(notifier.isEnabled() for notifier in window.findChildren(QSocketNotifier))
+    finally:
+        process.kill()
+        process.waitForFinished(1000)
+        window.deleteLater()

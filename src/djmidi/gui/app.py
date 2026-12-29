@@ -196,8 +196,10 @@ def run(argv: list[str] | None = None) -> int:
     click_trail = install_click_trail(app)
     filters = [*button_icons._INSTALLED, *message_box_fit._INSTALLED, click_trail]
     app.aboutToQuit.connect(lambda: logger.info("Qt is quitting: the last window closed or a quit was asked"))
-    app.aboutToQuit.connect(lambda: remove_app_filters(app, filters))
-    signal_wake = install_quit_on_signals(window, before_close=lambda: remove_app_filters(app, filters))  # noqa: F841
+    app.aboutToQuit.connect(lambda: (remove_app_filters(app, filters), quiet_socket_notifiers(app)))
+    signal_wake = install_quit_on_signals(  # noqa: F841
+        window, before_close=lambda: (remove_app_filters(app, filters), quiet_socket_notifiers(app))
+    )
     result = app.exec()
     watchdog.stop()
     logger.info("DJ MIDI Studio stopped with exit code %s; log file: %s", result, log_path)
@@ -213,6 +215,26 @@ def remove_app_filters(app, filters: list) -> None:
         except RuntimeError:  # already deleted
             pass
     filters.clear()
+
+
+def quiet_socket_notifiers(app) -> list[str]:
+    """Turn off every socket notifier left before the windows are torn down, and name them in the log.
+
+    The crashes on stop of 2026-12-29 were Qt delivering a socket event (CFSocket) to a notifier already destroyed:
+    a QProcess makes such notifiers (the recording's ``log stream``, a plain process since #833). Off, a notifier
+    gets no event any more, so one added later can't bring the crash back; the log line says which it was."""
+    from PySide6.QtCore import QSocketNotifier
+
+    found: list[str] = []
+    roots = [app, *QApplication.topLevelWidgets()]
+    for root in roots:
+        for notifier in root.findChildren(QSocketNotifier):
+            parent = notifier.parent()
+            found.append(f"{type(parent).__name__ if parent is not None else '-'} fd {notifier.socket()}")
+            notifier.setEnabled(False)
+    if found:
+        logging.getLogger("djmidi.gui.app").warning("Socket notifiers left at quit, turned off: %s", ", ".join(found))
+    return found
 
 
 def install_quit_on_signals(window, before_close: Callable[[], None] = lambda: None) -> QTimer:
