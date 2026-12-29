@@ -90,11 +90,29 @@ def test_a_kill_closes_the_window_as_a_click_would(monkeypatch):
     monkeypatch.setattr(signal, "signal", lambda signum, handler: handlers.setdefault(signum, handler))
     window = QWidget()
     window.show()
-    wake = gui_app.install_quit_on_signals(window)
+    order = []
+    window.closeEvent = lambda event: (order.append("close"), event.accept())
+    wake = gui_app.install_quit_on_signals(window, before_close=lambda: order.append("filters off"))
     assert set(handlers) == {signal.SIGTERM, signal.SIGINT} and wake.isActive()
     handlers[signal.SIGTERM](signal.SIGTERM, None)
     assert not window.isVisible()
+    assert order == ["filters off", "close"]  # app-wide filters off before any widget is torn down (2026-12-29 crash)
     wake.stop()
+
+
+def test_app_wide_filters_come_off_once():
+    from PySide6.QtCore import QObject
+    from PySide6.QtWidgets import QApplication
+
+    from djmidi.gui import app as gui_app
+
+    app = QApplication.instance()
+    event_filter = QObject()
+    app.installEventFilter(event_filter)
+    filters = [event_filter]
+    gui_app.remove_app_filters(app, filters)
+    assert filters == []
+    gui_app.remove_app_filters(app, filters)  # twice (signal, then aboutToQuit) is harmless
 
 
 # The maintainer's 2026-12-16 power-on, as the recording's events keep it (no power_on_end: the
