@@ -155,3 +155,35 @@ def test_a_port_without_a_name_is_left_out_of_the_list():
 
     lister = midi_io._PortLister("input", lambda: ["XDJ-XZ (1)", None, "", "DDJ-XP2", "XDJ-XZ (1)"])
     assert lister.ports() == ["XDJ-XZ (1)", "DDJ-XP2"]
+
+
+def test_the_gui_lists_ports_in_a_child_process_so_coremidi_never_holds_its_gil(monkeypatch):
+    """2026-12-29 09:28: the window froze 8.6 s starting a port-list thread while rtmidi held the GIL (hub off)."""
+    import json
+    import subprocess
+
+    from djmidi import midi_io
+
+    calls = []
+
+    def run(command, **kwargs):
+        calls.append(command)
+        return subprocess.CompletedProcess(command, 0, stdout=json.dumps(["XDJ-XZ (1)"]) + "\n", stderr="")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    monkeypatch.setattr(midi_io, "_PROBE_IN_CHILD", [])
+    assert midi_io._read_ports("input", lambda: ["in process"]) == ["in process"]  # tests and scripts
+    midi_io.list_ports_in_child_process()
+    assert midi_io._read_ports("input", lambda: ["in process"]) == ["XDJ-XZ (1)"]
+    assert calls[0][1:] == ["-m", "djmidi.midi_port_probe", "input"]
+    monkeypatch.setattr(midi_io.sys, "frozen", True, raising=False)
+    assert midi_io._read_ports("input", lambda: ["in process"]) == ["in process"]  # a built app
+
+
+def test_a_failed_listing_keeps_the_last_list_instead_of_every_machine_gone():
+    from djmidi import midi_io
+
+    lister = midi_io._PortLister("output", lambda: ["MIDI4x4 Midi Out 1"])
+    assert lister.ports() == ["MIDI4x4 Midi Out 1"]
+    lister._read = lambda: (_ for _ in ()).throw(RuntimeError("timed out"))
+    assert lister.ports() == ["MIDI4x4 Midi Out 1"]

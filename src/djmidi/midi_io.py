@@ -273,8 +273,8 @@ class _PortLister:
                 _LOGGER.warning("MIDI %s port list is slow: the last one is used meanwhile", self.kind)
                 return list(self.last)
             if self._error is not None:
-                _LOGGER.warning("Unable to enumerate MIDI %s ports: %s", self.kind, self._error)
-                return []
+                _LOGGER.warning("Unable to enumerate MIDI %s ports: %s (the last list is kept)", self.kind, self._error)
+                return list(self.last)  # a failed listing is not every machine gone
             self.last = list(self._result or [])
         _LOGGER.debug("Found %d MIDI %s port(s): %s", len(self.last), self.kind, self.last)
         return list(self.last)
@@ -305,8 +305,41 @@ def watch_port_changes() -> bool:
     return True
 
 
-_INPUT_PORTS = _PortLister("input", lambda: mido.get_input_names())
-_OUTPUT_PORTS = _PortLister("output", lambda: mido.get_output_names())
+PROBE_TIMEOUT_S = 20.0  # a child listing slower than this gives up (the last list stays)
+_PROBE_IN_CHILD: list[bool] = []  # set by the GUI (`list_ports_in_child_process`); tests list in process
+
+
+def list_ports_in_child_process() -> None:
+    """The port lists come from a child process from now on (the GUI calls this once): CoreMIDI slow while
+    devices vanish no longer holds the app's GIL, so the window never freezes on it (8.6 s, 2026-12-29)."""
+    if not _PROBE_IN_CHILD:
+        _PROBE_IN_CHILD.append(True)
+
+
+def _probe_command(kind: str) -> list[str] | None:
+    """None in a built app: its executable is the whole GUI (a Python of its own isn't there); it lists in process."""
+    if getattr(sys, "frozen", False):
+        return None
+    return [sys.executable, "-m", "djmidi.midi_port_probe", kind]
+
+
+def _read_ports(kind: str, in_process: Callable[[], list[str]]) -> list[str]:
+    command = _probe_command(kind) if _PROBE_IN_CHILD else None
+    if command is None:
+        return in_process()
+    import json
+    import subprocess
+
+    done = subprocess.run(
+        command, capture_output=True, text=True, timeout=PROBE_TIMEOUT_S, stdin=subprocess.DEVNULL, check=False
+    )
+    if done.returncode != 0:
+        raise RuntimeError(f"port listing failed ({done.returncode}): {done.stderr.strip()[-300:]}")
+    return json.loads(done.stdout.strip().splitlines()[-1])
+
+
+_INPUT_PORTS = _PortLister("input", lambda: _read_ports("input", mido.get_input_names))
+_OUTPUT_PORTS = _PortLister("output", lambda: _read_ports("output", mido.get_output_names))
 
 
 def list_input_ports() -> list[str]:

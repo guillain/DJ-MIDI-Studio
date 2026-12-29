@@ -159,6 +159,9 @@ def run(argv: list[str] | None = None) -> int:
     from djmidi.midi_io import watch_port_changes
 
     watch_port_changes()
+    from djmidi.midi_io import list_ports_in_child_process
+
+    list_ports_in_child_process()  # CoreMIDI slow while devices vanish holds the GIL: never on the app's own threads
     app.setOrganizationName("DJ MIDI Studio")
     app.setApplicationName("DJ MIDI Studio")
     apply_theme(app, preferences.theme)
