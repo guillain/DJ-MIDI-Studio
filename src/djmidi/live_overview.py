@@ -31,6 +31,12 @@ NO_MASTER = QT_TRANSLATE_NOOP("LiveOverview", "No master: add a Clock route in M
 NO_BEAT = QT_TRANSLATE_NOOP(
     "LiveOverview", "No beat to follow: turn Link on in Serato, play music to the sound listened to, or tap the tempo"
 )
+LINK_STILL_AT_START = QT_TRANSLATE_NOOP(
+    "LiveOverview",
+    "Link is still at 120 BPM, the tempo this app opened it with: if your track isn't at 120, "
+    "check that your DJ software shares its tempo through Link",
+)
+LINK_START_TEMPO = 120.0  # ableton_link opens its session at this tempo
 NOT_STARTED = QT_TRANSLATE_NOOP("LiveOverview", "Ready: start the clock (button, or your top départ control)")
 ROUTE_SILENT = QT_TRANSLATE_NOOP("LiveOverview", "{name} gets no clock")
 SECOND_MASTER = QT_TRANSLATE_NOOP("LiveOverview", "{name} keeps its own time at {tempo:.1f} BPM")
@@ -218,6 +224,9 @@ def status(view: Overview, translate=lambda text: text) -> tuple[str, str]:
     for clock in view.clocks:
         if clock.state == sync_check.CHECK:
             return sync_check.CHECK, translate(OFF_BEAT).format(name=clock.port, ms=clock.offset_ms)
+    master = view.master
+    if started and master.peers and abs(master.tempo - LINK_START_TEMPO) < 0.01:
+        return sync_check.CHECK, translate(LINK_STILL_AT_START)
     return sync_check.OK, translate(ALL_SYNC)
 
 

@@ -122,6 +122,9 @@ moves back onto them (beyond 2 % of a beat), so your gear stays on the beat.
 If your machines are still off when the app starts (the MIDI interface plugged in later), the clock
 starts by itself as soon as their outputs appear. With no beat to follow (no Link app in the session,
 no sound, no taps), the Live Dashboard says so on top: turn Link on in Serato.
+If Link is still at 120 BPM (the tempo the app opens it with) while another Link app is there, the
+dashboard asks you to check that your DJ software shares its tempo through Link: unless your track is
+at 120, your machines play at the wrong tempo.
 
 `Send the clock while stopped` (ticked by default) keeps the ticks going before
 the Start and after a Stop, as MIDI allows: your machines already know the
