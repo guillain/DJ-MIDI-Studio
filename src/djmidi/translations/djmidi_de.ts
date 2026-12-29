@@ -5549,6 +5549,14 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Diese Maschine einen Tick später (sie spielt vor dem Beat); bleibt beim nächsten Start erhalten</translation>
     </message>
     <message>
+        <source>Use the tempo you set</source>
+        <translation>Eingestelltes Tempo verwenden</translation>
+    </message>
+    <message>
+        <source>No beat to follow: the app becomes the clock master, at the tempo set in MIDI Clock</source>
+        <translation>Kein Beat zum Folgen: Die App wird zum Clock-Master, mit dem in MIDI Clock eingestellten Tempo</translation>
+    </message>
+    <message>
         <source>↻ All back on the 1</source>
         <translation>↻ Alle zurück auf die 1</translation>
     </message>
@@ -18010,6 +18018,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Following your taps: {tempo:.1f} BPM</source>
         <translation>Folgt Ihren Taps: {tempo:.1f} BPM</translation>
+    </message>
+    <message>
+        <source>No beat source left: keeping {tempo:.1f} BPM</source>
+        <translation>Keine Beat-Quelle mehr: Tempo bleibt bei {tempo:.1f} BPM</translation>
     </message>
     <message>
         <source>Waiting for a beat: play some music or tap the tempo</source>

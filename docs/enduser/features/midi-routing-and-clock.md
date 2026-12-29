@@ -121,7 +121,10 @@ moves back onto them (beyond 2 % of a beat), so your gear stays on the beat.
 
 If your machines are still off when the app starts (the MIDI interface plugged in later), the clock
 starts by itself as soon as their outputs appear. With no beat to follow (no Link app in the session,
-no sound, no taps), the Live Dashboard says so on top: turn Link on in Serato.
+no sound, no taps), the Live Dashboard says so on top: turn Link on in Serato, or click **Use the tempo
+you set** and the app becomes the clock master at the tempo set in MIDI Clock. If Link goes once the clock
+runs (turned off in Serato), the automatic source keeps the last tempo and the beat goes on: your machines
+don't fall back on their own clock. Link back, it leads again without a jump.
 If Link is still at 120 BPM (the tempo the app opens it with) while another Link app is there, the
 dashboard asks you to check that your DJ software shares its tempo through Link: unless your track is
 at 120, your machines play at the wrong tempo.

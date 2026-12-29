@@ -634,6 +634,29 @@ class MidiRoutingView(QWidget):
             except Exception:
                 _LOGGER.exception("Cannot start the clock on %s", follower.destination_port_ids)
 
+    def use_set_tempo(self) -> int:
+        """Every route waiting on the automatic source (no Link, no sound, no taps) follows the tempo set here
+        instead: the app becomes the clock master. Routes already started start again together on its next bar.
+        Returns how many routes moved."""
+        moved = [
+            follower
+            for follower in self._link_followers
+            if getattr(follower, "source_port_id", "") == AUTO_CLOCK_SOURCE_NAME
+        ]
+        if not moved:
+            return 0
+        restart = any(follower.started_here or follower.waiting_for_bar for follower in moved)
+        for follower in moved:
+            follower.provider = self._set_tempo_source
+            follower.source_port_id = SET_TEMPO_CLOCK_SOURCE_NAME
+        _LOGGER.info("%d Clock route(s) now follow the tempo set here (%.1f BPM)", len(moved), self._set_tempo_source.tempo)
+        if restart and self._routing_session.running:
+            self.resync_all()  # the beat count changed: Stop, then Start together on the new source's next bar
+        self._refresh_clock_table()
+        self._refresh_beat_controls()
+        self._refresh_clock_status()
+        return len(moved)
+
     def resync_all(self) -> bool:
         """Every machine back on the 1: Stop, then Start together on the master's next bar (catch-up offsets
         cleared). False without a running Clock route."""

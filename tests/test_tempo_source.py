@@ -113,3 +113,42 @@ def test_the_tempo_you_set_keeps_the_beat_when_it_changes():
     assert source.state_at(2.0).beat == 0.0
     source.set_tempo(999.0, now=2.0)
     assert source.tempo == 300.0
+
+
+def test_auto_keeps_the_last_tempo_when_link_goes():
+    """2026-12-29: Link turned off in Serato, the clock stopped and the Electribes fell back on their own tempo."""
+    from djmidi.ableton_link import LinkState
+
+    class _Link:
+        peers = 1
+
+        def num_peers(self):
+            return self.peers
+
+        def state_at(self, now):
+            return LinkState(124.0, now * 124 / 60, True)
+
+        def publish_transport(self, is_playing):
+            pass
+
+        def close(self):
+            pass
+
+    link = _Link()
+    auto = AutoSource([LinkSource(link), TapSource()])
+    assert not auto.ready(0.0) or link.peers  # Link is there
+    before = auto.state_at(10.0)
+    link.peers = 0  # Link turned off
+    assert auto.ready(11.0) and auto.holding is False  # not yet noticed until a state is asked
+    held = auto.state_at(11.0)
+    assert auto.holding and held.tempo == 124.0 and held.playing
+    assert abs(held.beat - (before.beat + 124 / 60)) < 1e-6  # the beat goes on at the same tempo
+    assert "keeping 124.0 BPM" in auto.describe(11.0)
+    link.peers = 1  # Link back: it leads again, the count goes on
+    back = auto.state_at(12.0)
+    assert not auto.holding and abs(back.beat - (held.beat + 124 / 60)) < 0.6
+
+
+def test_auto_without_any_beat_yet_still_waits():
+    auto = AutoSource([TapSource()])
+    assert not auto.ready(0.0) and not auto.holding and "Waiting" in auto.describe(0.0)

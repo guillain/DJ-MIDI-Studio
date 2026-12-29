@@ -44,6 +44,7 @@ MIN_TAP_BPM, MAX_TAP_BPM = 40.0, 250.0
 FOLLOWING_LINK = QT_TRANSLATE_NOOP("TempoSource", "Following Ableton Link ({peers} other app(s))")
 FOLLOWING_SOUND = QT_TRANSLATE_NOOP("TempoSource", "Following the sound: {tempo:.1f} BPM")
 FOLLOWING_TAPS = QT_TRANSLATE_NOOP("TempoSource", "Following your taps: {tempo:.1f} BPM")
+KEEPING = QT_TRANSLATE_NOOP("TempoSource", "No beat source left: keeping {tempo:.1f} BPM")
 WAITING = QT_TRANSLATE_NOOP("TempoSource", "Waiting for a beat: play some music or tap the tempo")
 
 
@@ -239,7 +240,8 @@ class SharedProvider:
 
 class AutoSource:
     """The first ready source in order (Link, the sound, the taps), kept while it stays ready. A switch
-    moves the beat count on so the clock goes on counting instead of jumping back."""
+    moves the beat count on so the clock goes on counting instead of jumping back. When every source
+    goes (Link turned off), the last tempo is kept: the machines go on instead of falling back on their own clock."""
 
     def __init__(self, sources: Sequence[TempoSource], names: Sequence[str] = ()) -> None:
         if not sources:
@@ -249,6 +251,12 @@ class AutoSource:
         self.current: int | None = None
         self._offset = 0.0
         self._last_beat: float | None = None
+        self._held: tuple[float, float, float, bool] | None = None  # (time, beat, tempo, playing) of the last real beat
+
+    @property
+    def holding(self) -> bool:
+        """True while no source is ready and the last tempo is kept."""
+        return self.current is None and self._held is not None
 
     def _pick(self, now: float) -> int | None:
         if self.current is not None and self.sources[self.current].ready(now):
@@ -258,22 +266,34 @@ class AutoSource:
         return next((i for i, s in enumerate(self.sources) if s.ready(now)), None)
 
     def ready(self, now: float) -> bool:
-        return self._pick(now) is not None
+        return self._pick(now) is not None or self._held is not None
 
     def state_at(self, now: float) -> LinkState:
         chosen = self._pick(now)
         if chosen is None:
-            return LinkState(IDLE_TEMPO, self._last_beat or 0.0, False)
+            if self._held is None:
+                return LinkState(IDLE_TEMPO, self._last_beat or 0.0, False)
+            if self.current is not None:
+                _LOGGER.info("Tempo source %s gone: keeping %.1f BPM", self.names[self.current], self._held[2])
+                self.current = None
+            held_at, held_beat, tempo, playing = self._held
+            beat = held_beat + (now - held_at) * tempo / 60.0
+            self._last_beat = beat
+            return LinkState(tempo, beat, playing)
         state = self.sources[chosen].state_at(now)
         if chosen != self.current:
             if self.current is not None or self._last_beat is not None:
                 # keep counting from where we were, on the new source's phase
                 last = self._last_beat or 0.0
+                if self.current is None and self._held is not None:  # back after a gap: where the kept beat is now
+                    held_at, held_beat, tempo, _playing = self._held
+                    last = held_beat + (now - held_at) * tempo / 60.0
                 self._offset = round(last - state.beat)
             _LOGGER.info("Tempo source: %s", self.names[chosen])
             self.current = chosen
         beat = state.beat + self._offset
         self._last_beat = beat
+        self._held = (now, beat, state.tempo, state.playing)
         return LinkState(state.tempo, beat, state.playing)
 
     def describe(self, now: float, translate: Callable[[str], str] = lambda text: text) -> str:
@@ -285,6 +305,8 @@ class AutoSource:
             return translate(FOLLOWING_SOUND).format(tempo=source.state_at(now).tempo)
         if isinstance(source, TapSource):
             return translate(FOLLOWING_TAPS).format(tempo=source.state_at(now).tempo)
+        if self._held is not None:
+            return translate(KEEPING).format(tempo=self._held[2])
         return translate(WAITING)
 
     def publish_transport(self, is_playing: bool) -> None:
