@@ -192,6 +192,10 @@ port **`DJMidiStudio Monitor`** as an *extra* MIDI output in Serato's MIDI
 settings. LED messages then appear as `out` events and latch the same amber
 highlight on screen until Serato switches the LED off.
 
+> ⚠️ Enabled in Serato, this port stopped a DDJ-XP2's custom pad mode (the
+> stems FX row) on the maintainer's rig. If a control stops working, untick
+> **Enable MIDI Device** for `DJMidiStudio Monitor` in Serato's MIDI setup.
+
 ## Record a whole live set
 
 The event log keeps the last 500 events, and **Save log…** saves those. A
@@ -247,10 +251,12 @@ soon as a controller is plugged in. Stopping it by hand keeps it stopped
 until the next launch. `djmidi --record-live-set` does the same once.
 
 A recording also opens the **virtual monitor** port (Preferences → **Also
-record what my DJ software sends**, on by default), so what Serato sends to
+record what my DJ software sends**, off by default), so what Serato sends to
 your controllers is recorded too (`dir` = `out`). Add that port once as an
 extra MIDI output in Serato's MIDI setup; without it nothing goes out to
-record, and the manifest says `software_output_monitor: false`.
+record, and the manifest says `software_output_monitor: false`. It was on by
+default until v0.50.203; it is off now and asked again, because the port
+enabled in Serato can stop a controller's pad mode (see the warning above).
 
 ## Record your machines' power-on
 

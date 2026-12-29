@@ -11803,10 +11803,6 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Auch aufzeichnen, was meine DJ-Software sendet</translation>
     </message>
     <message>
-        <source>A live set recording opens the virtual monitor port. Add that port as an extra MIDI output in your DJ software&apos;s MIDI setup (once) and its messages to the controllers are recorded too.</source>
-        <translation>Eine Live-Set-Aufnahme öffnet den virtuellen Monitor-Port. Fügen Sie diesen Port einmalig als zusätzlichen MIDI-Ausgang in den MIDI-Einstellungen Ihrer DJ-Software hinzu, dann werden auch deren Nachrichten an die Controller aufgezeichnet.</translation>
-    </message>
-    <message>
         <source>Send the MIDI Clock to my machines at launch</source>
         <translation>MIDI-Clock beim Start an meine Geräte senden</translation>
     </message>
@@ -12029,6 +12025,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Controller sync</source>
         <translation>Controller-Sync</translation>
+    </message>
+    <message>
+        <source>A live set recording opens the virtual monitor port. Add that port as an extra MIDI output in your DJ software&apos;s MIDI setup (once) and its messages to the controllers are recorded too. Careful: enabled in Serato, it stopped a DDJ-XP2 custom pad mode; if a control stops working, disable it there.</source>
+        <translation>Eine Live-Set-Aufnahme öffnet den virtuellen Monitor-Port. Fügen Sie diesen Port einmalig als zusätzlichen MIDI-Ausgang in den MIDI-Einstellungen Ihrer DJ-Software hinzu, dann werden auch deren Nachrichten an die Controller aufgezeichnet. Achtung: In Serato aktiviert, hat er einen eigenen Pad-Modus des DDJ-XP2 blockiert; reagiert ein Bedienelement nicht mehr, deaktivieren Sie ihn dort.</translation>
     </message>
     <message>
         <source>Switch decks on the XDJ-XZ only: the DDJ-XP2&apos;s pads then play the same deck. In Serato DJ Pro → Setup → MIDI, untick the DDJ-XP2 and tick “{port}” with your XP2 preset. Serato&apos;s lights come back to the XP2 for the deck it plays, and a sync presses in Serato.</source>
