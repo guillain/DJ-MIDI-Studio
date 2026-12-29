@@ -812,3 +812,27 @@ def test_simple_mode_keeps_only_preferences_in_the_menu_corner(tmp_path):
     assert window._preferences_button.isVisible()
     assert not any(w.isVisible() for w in (window._record_button, window._sync_scene_combo, window._sync_button))
     window.close()
+
+
+def test_record_keeps_the_replaced_set_and_says_sync_goes_to_the_controller(tmp_path, monkeypatch):
+    """2026-12-29: a Rec replaced the XZ/XP2 sets, and ⟳ Sync was expected to set pad modes in Serato."""
+    import json
+
+    from djmidi import user_paths
+
+    window = _window(tmp_path)
+    old = ControllerSyncSet("DDJ-XP2", "", (SyncMessage("Note On", 1, 1, 127),))
+    window.preferences.set_sync_set(old)
+    window._record_monitor = _FakeMonitor([_event("PIONEER DDJ-XP2", 11)])
+    monkeypatch.setattr(main_window_module, "list_input_ports", lambda: ["PIONEER DDJ-XP2"])
+    monkeypatch.setattr(QMessageBox, "question", lambda *args: QMessageBox.StandardButton.Yes)
+    told = []
+    monkeypatch.setattr(QMessageBox, "information", lambda *args: told.append(args[2]))
+    monkeypatch.setattr(window, "isVisible", lambda: True)
+
+    window._record_button.click()
+    window._record_button.click()
+
+    [kept] = list((user_paths.sync_dir() / "_replaced").glob("ddj-xp2.*.json"))
+    assert json.loads(kept.read_text())["messages"][0]["data1"] == 1  # the old set, not the new one
+    assert told and "DDJ-XP2 (Serato" in told[0] and "won't change anything" in told[0]

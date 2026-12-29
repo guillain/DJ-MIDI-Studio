@@ -73,6 +73,19 @@ def save_sync_sets(directory: str | Path, sync_sets: Iterable[ControllerSyncSet]
             path.unlink()
 
 
+REPLACED_FOLDER = "_replaced"  # inside the Sync folder: not read at launch (only *.json at the top is)
+
+
+def keep_replaced(directory: str | Path, sync_set: ControllerSyncSet, stamp: str) -> Path:
+    """Keep a copy of a sync set that ● Rec is about to replace, in ``Sync/_replaced`` (stamped), so a new
+    recording never loses the previous one (2026-12-29: a Rec replaced the maintainer's XZ and XP2 sets)."""
+    folder = Path(directory) / REPLACED_FOLDER
+    folder.mkdir(parents=True, exist_ok=True)
+    path = folder / f"{sync_file_name(sync_set.controller, sync_set.scene).removesuffix('.json')}.{stamp}.json"
+    path.write_text(json.dumps(sync_set.to_dict(), indent=2) + "\n", encoding="utf-8")
+    return path
+
+
 def adopt_sync_sets(directory: str | Path, from_preferences: list[ControllerSyncSet]) -> list[ControllerSyncSet]:
     """The sync sets the app should use at launch: the folder's when it has
     any; otherwise the ones still stored in preferences.json, moved into the
@@ -86,4 +99,4 @@ def adopt_sync_sets(directory: str | Path, from_preferences: list[ControllerSync
     return list(from_preferences)
 
 
-__all__ = ["adopt_sync_sets", "load_sync_sets", "save_sync_sets", "sync_file_name"]
+__all__ = ["REPLACED_FOLDER", "adopt_sync_sets", "keep_replaced", "load_sync_sets", "save_sync_sets", "sync_file_name"]

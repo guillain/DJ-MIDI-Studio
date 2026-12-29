@@ -1321,7 +1321,10 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self._sync_button = QPushButton(self.tr("⟳ Sync"))
         self._sync_button.setFixedHeight(28)
         self._sync_button.setToolTip(
-            self.tr("Sync controllers: send each connected controller its recorded initialization set")
+            self.tr(
+                "Sync controllers: send each connected controller its recorded set (its lights and start-up "
+                "messages). It goes to the controller, not to the DJ software"
+            )
         )
         self._sync_button.clicked.connect(self._on_sync_controllers)
         # Active sync scene (issue #188): which named set ⟳ Sync, launch and
@@ -1346,7 +1349,8 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self._record_button.setToolTip(
             self.tr(
                 "Record controller setup: press the controls to send at initialization, then click "
-                "again to save them as each controller's sync set (played by ⟳ Sync and at launch)"
+                "again to save them as each controller's sync set (played by ⟳ Sync and at launch, to the "
+                "controller itself; a replaced set is kept in Sync/_replaced)"
             )
         )
         self._record_button.toggled.connect(self._on_record_toggled)
@@ -2936,9 +2940,16 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
                         self.tr("Recording discarded: the stored sync set(s) were kept"), 10_000
                     )
                     return []
+        stamp = datetime.now().astimezone().strftime("%Y%m%d-%H%M%S")
         for sync_set in sync_sets:
+            if (previous := stored.get(sync_set.controller)) is not None:
+                try:  # the replaced set stays in Sync/_replaced: a new recording never loses the previous one
+                    sync_store.keep_replaced(user_paths.sync_dir(), previous, stamp)
+                except OSError:
+                    _LOGGER.warning("Cannot keep a copy of the replaced sync set %s", previous.label, exc_info=True)
             self.preferences.set_sync_set(sync_set)
         self._save_preferences()
+        self._say_sync_goes_to_the_controller(sync_sets)
         collapsed = sum(collapsed_by_port.get(sync_set.output_port, 0) for sync_set in sync_sets)
         self.statusBar().showMessage(
             self.tr("Sync set(s) saved: ")
@@ -2951,6 +2962,34 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             10_000,
         )
         return sync_sets
+
+    def _say_sync_goes_to_the_controller(self, sync_sets: list[ControllerSyncSet]) -> list[str]:
+        """A controller driven by the DJ software itself (the XDJ-XZ, the DDJ-XP2 in Serato) does nothing with
+        its own presses sent back to it: ⟳ Sync then only lights it. Said once per recording, plainly
+        (2026-12-29: the maintainer recorded deck and pad settings expecting ⟳ Sync to set them in Serato)."""
+        from djmidi.software import _registry as software_registry
+
+        names = {definition.plugin_id: definition.name for definition in software_registry.all_definitions()}
+        native = sorted(
+            {
+                f"{sync_set.label} ({', '.join(names.get(program, program) for program in software)})"
+                for sync_set in sync_sets
+                if (software := _supported_software(sync_set.controller))
+            }
+        )
+        if not native or not self.isVisible():
+            return native
+        QMessageBox.information(
+            self,
+            self.tr("Sync sends to the controller"),
+            self.tr(
+                "⟳ Sync sends what you recorded back to the controller itself (its lights and start-up messages). "
+                "These controllers are driven by your DJ software directly:\n{controllers}\n\n"
+                "Their recorded presses won't change anything in the DJ software (pad mode, deck, effects): "
+                "set those in the DJ software, or with a macro learnt there."
+            ).format(controllers="\n".join(native)),
+        )
+        return native
 
     @staticmethod
     def _controller_name_for_port(port: str) -> str:

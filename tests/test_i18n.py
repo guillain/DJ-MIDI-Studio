@@ -302,7 +302,13 @@ def test_compiled_catalogue_translates_the_issue_306_leftovers():
     translator = QTranslator()
     assert translator.load(str(i18n.translation_file("fr")))
     for context, source in [
-        ("MainWindow", "Sync controllers: send each connected controller its recorded initialization set"),
+        (
+            "MainWindow",
+            (
+                "Sync controllers: send each connected controller its recorded set (its lights and start-up "
+                "messages). It goes to the controller, not to the DJ software"
+            ),
+        ),
         ("MainWindow", "A controller sync recording is in progress. Save it before quitting?"),
         ("MainWindow", "Recording discarded: the stored sync set(s) were kept"),
         ("MidiLatencyDialog", ECHO_WARNING),
