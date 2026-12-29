@@ -20,11 +20,18 @@
 
 ## Why Sync
 
-After plugging controllers in, or after DJ software has reset them, you
-usually press the same buttons every time: pick a pad mode, light a bank,
-select a deck. Sync records those presses once per controller and replays
-them all with a single click, on every connected controller at the same
-time.
+After plugging controllers in, or after DJ software has reset them, a
+controller often needs the same start-up messages every time: its lights, a
+bank lit, a mode a standalone controller keeps itself. Sync records those
+presses once per controller and replays them all with a single click, on
+every connected controller at the same time.
+
+> ⚠️ **Sync sends to the controller, not to your DJ software.** A controller
+> driven by the DJ software itself (an XDJ-XZ or a DDJ-XP2 in Serato) does
+> nothing with its own presses sent back to it: the pad mode, the deck and
+> the effects don't change in Serato, at best a light comes on. Set those in
+> the DJ software, or with a macro learnt there
+> ([MIDI macros](midi-macros.md)). The app says so when you record such a controller.
 
 ## Record a sync set
 
@@ -43,6 +50,9 @@ The quickest way is the **`● Rec`** button at the top right of the menu bar:
    listed in the status bar too. Controllers the Live Monitor is already
    listening to are recorded through it, without opening them a second time
    (Windows lets only one program at a time open a MIDI input).
+   A set it replaces is never lost: the previous one is kept in the `Sync`
+   folder's `_replaced` subfolder, stamped with the date and time; copy it
+   back into `Sync` to use it again.
 
 While `● Rec` records, controller-bound [macros](midi-macros.md) don't play
 and a pending MIDI Learn doesn't take the press: every press goes to the

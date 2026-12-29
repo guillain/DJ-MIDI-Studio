@@ -7198,6 +7198,14 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Ein weiteres Fenster Controller-Emulator öffnen -- mehrere können gleichzeitig offen sein, jedes an seinen eigenen Controller gebunden</translation>
     </message>
     <message>
+        <source>Sync controllers: send each connected controller its recorded set (its lights and start-up messages). It goes to the controller, not to the DJ software</source>
+        <translation>Controller synchronisieren: sendet jedem angeschlossenen Controller sein aufgezeichnetes Set (seine Lichter und Startnachrichten). Es geht an den Controller, nicht an die DJ-Software</translation>
+    </message>
+    <message>
+        <source>Record controller setup: press the controls to send at initialization, then click again to save them as each controller&apos;s sync set (played by ⟳ Sync and at launch, to the controller itself; a replaced set is kept in Sync/_replaced)</source>
+        <translation>Controller-Setup aufnehmen: Drücken Sie die bei der Initialisierung zu sendenden Bedienelemente und klicken Sie erneut, um sie als Sync-Set jedes Controllers zu speichern (von ⟳ Sync und beim Start an den Controller selbst gesendet; ein ersetztes Set bleibt in Sync/_replaced erhalten)</translation>
+    </message>
+    <message>
         <source>The tempo now, as the Live Dashboard shows it. Click to set where it comes from (MIDI Clock).</source>
         <translation>Das aktuelle Tempo, wie es das Live Dashboard zeigt. Klicken Sie, um seine Quelle festzulegen (MIDI Clock).</translation>
     </message>
@@ -7264,6 +7272,20 @@ Jetzt einschalten?</translation>
     <message>
         <source>The DDJ-XP2 now plays the decks the XDJ-XZ is on.</source>
         <translation>Der DDJ-XP2 spielt jetzt die Decks des XDJ-XZ.</translation>
+    </message>
+    <message>
+        <source>Sync sends to the controller</source>
+        <translation>Sync sendet an den Controller</translation>
+    </message>
+    <message>
+        <source>⟳ Sync sends what you recorded back to the controller itself (its lights and start-up messages). These controllers are driven by your DJ software directly:
+{controllers}
+
+Their recorded presses won&apos;t change anything in the DJ software (pad mode, deck, effects): set those in the DJ software, or with a macro learnt there.</source>
+        <translation>⟳ Sync sendet Ihre Aufnahme an den Controller selbst zurück (seine Lichter und Startnachrichten). Diese Controller werden direkt von Ihrer DJ-Software gesteuert:
+{controllers}
+
+Ihre aufgezeichneten Tastendrücke ändern nichts in der DJ-Software (Pad-Modus, Deck, Effekte): Stellen Sie diese in der DJ-Software ein oder mit einem dort gelernten Makro.</translation>
     </message>
     <message>
         <source>Serato mapping</source>
@@ -7454,20 +7476,12 @@ In Serato, open Setup, MIDI, select DJ MIDI Studio Follow, pick {name} under MID
         <translation>⟳ Sync</translation>
     </message>
     <message>
-        <source>Sync controllers: send each connected controller its recorded initialization set</source>
-        <translation>Controller synchronisieren: jedem angeschlossenen Controller sein aufgezeichnetes Initialisierungs-Set senden</translation>
-    </message>
-    <message>
         <source>Sync scene: ⟳ Sync, launch and plug-in sync send each controller its set for this scene (or its Default set when it has none); ● Rec records into it</source>
         <translation>Sync-Szene: ⟳ Sync, der Sync beim Start und beim Anschließen senden jedem Controller sein Set für diese Szene (oder sein Default-Set, wenn er keines hat); ● Rec zeichnet hinein auf</translation>
     </message>
     <message>
         <source>● Rec</source>
         <translation>● Rec</translation>
-    </message>
-    <message>
-        <source>Record controller setup: press the controls to send at initialization, then click again to save them as each controller&apos;s sync set (played by ⟳ Sync and at launch)</source>
-        <translation>Controller-Einrichtung aufzeichnen: die bei der Initialisierung zu sendenden Bedienelemente drücken, dann erneut klicken, um sie als Sync-Set jedes Controllers zu speichern (gespielt von ⟳ Sync und beim Start)</translation>
     </message>
     <message>
         <source>Live Dashboard</source>

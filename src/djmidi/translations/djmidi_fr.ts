@@ -7088,20 +7088,12 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>⟳ Synchro</translation>
     </message>
     <message>
-        <source>Sync controllers: send each connected controller its recorded initialization set</source>
-        <translation>Synchroniser les contrôleurs : envoie à chaque contrôleur connecté son jeu d&apos;initialisation enregistré</translation>
-    </message>
-    <message>
         <source>Sync scene: ⟳ Sync, launch and plug-in sync send each controller its set for this scene (or its Default set when it has none); ● Rec records into it</source>
         <translation>Scène de synchro : ⟳ Synchro, la synchro au lancement et au branchement envoient à chaque contrôleur son jeu pour cette scène (ou son jeu Default s&apos;il n&apos;en a pas) ; ● Enr enregistre dans cette scène</translation>
     </message>
     <message>
         <source>● Rec</source>
         <translation>● Enr</translation>
-    </message>
-    <message>
-        <source>Record controller setup: press the controls to send at initialization, then click again to save them as each controller&apos;s sync set (played by ⟳ Sync and at launch)</source>
-        <translation>Enregistrer la configuration des contrôleurs : appuyez sur les commandes à envoyer à l&apos;initialisation, puis cliquez à nouveau pour les garder comme jeu de synchronisation de chaque contrôleur (joué par ⟳ Synchro et au lancement)</translation>
     </message>
     <message>
         <source>Scene:</source>
@@ -7202,6 +7194,14 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     <message>
         <source>Short sounds for your pads: find them by type, tag or key, listen, drag onto a pad.</source>
         <translation>Des sons courts pour vos pads : trouvez-les par type, tag ou tonalité, écoutez-les, glissez-les sur un pad.</translation>
+    </message>
+    <message>
+        <source>Sync controllers: send each connected controller its recorded set (its lights and start-up messages). It goes to the controller, not to the DJ software</source>
+        <translation>Synchroniser les contrôleurs : envoie à chaque contrôleur branché son set enregistré (ses lumières et ses messages de démarrage). L&apos;envoi va au contrôleur, pas au logiciel DJ</translation>
+    </message>
+    <message>
+        <source>Record controller setup: press the controls to send at initialization, then click again to save them as each controller&apos;s sync set (played by ⟳ Sync and at launch, to the controller itself; a replaced set is kept in Sync/_replaced)</source>
+        <translation>Enregistrer la configuration des contrôleurs : appuyez sur les commandes à envoyer à l&apos;initialisation, puis cliquez à nouveau pour les enregistrer comme set de synchronisation de chaque contrôleur (joué par ⟳ Sync et au lancement, vers le contrôleur lui-même ; un set remplacé est gardé dans Sync/_replaced)</translation>
     </message>
     <message>
         <source>Live Dashboard</source>
@@ -7510,6 +7510,20 @@ L&apos;activer maintenant ?</translation>
     <message>
         <source> (ignored unrecognized: {ports})</source>
         <translation> (non reconnus, ignorés : {ports})</translation>
+    </message>
+    <message>
+        <source>Sync sends to the controller</source>
+        <translation>Sync envoie au contrôleur</translation>
+    </message>
+    <message>
+        <source>⟳ Sync sends what you recorded back to the controller itself (its lights and start-up messages). These controllers are driven by your DJ software directly:
+{controllers}
+
+Their recorded presses won&apos;t change anything in the DJ software (pad mode, deck, effects): set those in the DJ software, or with a macro learnt there.</source>
+        <translation>⟳ Sync renvoie ce que vous avez enregistré au contrôleur lui-même (ses lumières et ses messages de démarrage). Ces contrôleurs sont pilotés directement par votre logiciel DJ :
+{controllers}
+
+Leurs appuis enregistrés ne changeront rien dans le logiciel DJ (mode des pads, deck, effets) : réglez-les dans le logiciel DJ, ou avec une macro apprise là-bas.</translation>
     </message>
     <message>
         <source>Serato mapping</source>
