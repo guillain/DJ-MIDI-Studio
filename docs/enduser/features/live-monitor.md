@@ -163,6 +163,13 @@ Follow`**. In Serato DJ Pro → Setup → MIDI, untick the DDJ-XP2 and tick
 `DJ MIDI Studio Follow` with your XP2 preset instead: Serato then plays what
 your preset maps (your PAD MODE 5 pads, for example) on the XZ's deck.
 
+> ⚠️ **Never both ticked.** With the DDJ-XP2 *and* `DJ MIDI Studio Follow`
+> enabled in Serato, every press reaches Serato twice: an on/off pad (a stems
+> FX pad) switches on and straight back off. And with the XP2 unticked,
+> Serato sees it as a plain MIDI device: only what your preset maps works,
+> not the XP2's own pad modes. If you need those, leave the follow off (the
+> default; ticking it asks first).
+
 The lights come back too: what Serato lights through `DJ MIDI Studio Follow`
 (your preset's outputs) goes on to the DDJ-XP2, on the deck layer it shows (it
 knows when you switch it with SHIFT + INT), for the deck it plays now; the lights

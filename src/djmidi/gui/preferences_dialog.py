@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QHeaderView,
     QLabel,
     QLineEdit,
+    QMessageBox,
     QPushButton,
     QScrollArea,
     QTableWidget,
@@ -47,6 +48,24 @@ class PreferencesDialog(QDialog):
     backupRequested = Signal()
     restoreRequested = Signal()
 
+
+    def _confirm_deck_follow(self, checked: bool) -> None:
+        """Ticking the follow costs the DDJ-XP2's own Serato features: said before it is kept."""
+        if not checked:
+            return
+        reply = QMessageBox.question(
+            self,
+            self.tr("The DDJ-XP2 follows the XDJ-XZ"),
+            self.tr(
+                "This sends every DDJ-XP2 press to Serato through “{port}”. In Serato → Setup → MIDI, untick "
+                "the DDJ-XP2 and tick “{port}”: the XP2's own pad modes (stems FX, custom modes) are then lost. "
+                "Keep both ticked and every press reaches Serato twice.\n\nTurn the follow on?"
+            ).format(port=deck_follow.FOLLOW_PORT_NAME),
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+        )
+        if reply != QMessageBox.StandardButton.Yes:
+            self._xp2_follows_xz.setChecked(False)
     def __init__(self, preferences: PluginPreferences, parent=None) -> None:
         super().__init__(parent)
         self.setWindowTitle(self.tr("DJ MIDI Studio Preferences"))
@@ -294,6 +313,18 @@ class PreferencesDialog(QDialog):
                     "come back to the XP2 for the deck it plays, and a sync presses in Serato.").format(port=deck_follow.FOLLOW_PORT_NAME)
         )
         sync_layout.addRow(self._xp2_follows_xz)
+        # Always visible, not only in the tooltip (2026-12-29: with both the DDJ-XP2 and the follow port
+        # enabled in Serato, every pad press reached Serato twice and the stems FX pads toggled back off).
+        follow_note = QLabel(
+            self.tr(
+                "Only with the DDJ-XP2 unticked in Serato's MIDI setup: Serato then sees it as a plain MIDI "
+                "device and its own pad modes are lost. With both ticked, every press reaches Serato twice "
+                "and on/off pads (stems FX) switch straight back off."
+            )
+        )
+        follow_note.setWordWrap(True)
+        sync_layout.addRow(follow_note)
+        self._xp2_follows_xz.clicked.connect(self._confirm_deck_follow)
 
         sound_box = QGroupBox(self.tr("Pad sounds"))
         sound_layout = QFormLayout(sound_box)

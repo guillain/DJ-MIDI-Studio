@@ -11981,6 +11981,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>La DDJ-XP2 suit les platines de l&apos;XDJ-XZ (1↔3, 2↔4)</translation>
     </message>
     <message>
+        <source>Only with the DDJ-XP2 unticked in Serato&apos;s MIDI setup: Serato then sees it as a plain MIDI device and its own pad modes are lost. With both ticked, every press reaches Serato twice and on/off pads (stems FX) switch straight back off.</source>
+        <translation>Uniquement avec la DDJ-XP2 décochée dans la configuration MIDI de Serato : Serato la voit alors comme un appareil MIDI simple et ses propres modes de pads sont perdus. Avec les deux cochés, chaque appui arrive deux fois dans Serato et les pads marche/arrêt (effets de stems) se coupent aussitôt.</translation>
+    </message>
+    <message>
         <source>Pad sounds</source>
         <translation>Sons des pads</translation>
     </message>
@@ -12047,6 +12051,18 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Controller sync</source>
         <translation>Synchro des contrôleurs</translation>
+    </message>
+    <message>
+        <source>The DDJ-XP2 follows the XDJ-XZ</source>
+        <translation>La DDJ-XP2 suit l&apos;XDJ-XZ</translation>
+    </message>
+    <message>
+        <source>This sends every DDJ-XP2 press to Serato through “{port}”. In Serato → Setup → MIDI, untick the DDJ-XP2 and tick “{port}”: the XP2&apos;s own pad modes (stems FX, custom modes) are then lost. Keep both ticked and every press reaches Serato twice.
+
+Turn the follow on?</source>
+        <translation>Chaque appui de la DDJ-XP2 est alors envoyé à Serato par « {port} ». Dans Serato → Setup → MIDI, décochez la DDJ-XP2 et cochez « {port} » : les modes de pads propres à la XP2 (effets de stems, modes personnalisés) sont alors perdus. Si vous gardez les deux cochés, chaque appui arrive deux fois dans Serato.
+
+Activer le suivi ?</translation>
     </message>
     <message>
         <source>A live set recording opens the virtual monitor port. Add that port as an extra MIDI output in your DJ software&apos;s MIDI setup (once) and its messages to the controllers are recorded too. Careful: enabled in Serato, it stopped a DDJ-XP2 custom pad mode; if a control stops working, disable it there.</source>

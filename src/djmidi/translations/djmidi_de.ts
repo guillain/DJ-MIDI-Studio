@@ -11981,6 +11981,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Der DDJ-XP2 folgt den Decks des XDJ-XZ (1↔3, 2↔4)</translation>
     </message>
     <message>
+        <source>Only with the DDJ-XP2 unticked in Serato&apos;s MIDI setup: Serato then sees it as a plain MIDI device and its own pad modes are lost. With both ticked, every press reaches Serato twice and on/off pads (stems FX) switch straight back off.</source>
+        <translation>Nur wenn der DDJ-XP2 in Seratos MIDI-Einstellungen abgewählt ist: Serato sieht ihn dann als einfaches MIDI-Gerät, und seine eigenen Pad-Modi gehen verloren. Sind beide gewählt, erreicht jeder Druck Serato zweimal, und Ein/Aus-Pads (Stems-FX) schalten sofort wieder aus.</translation>
+    </message>
+    <message>
         <source>Pad sounds</source>
         <translation>Pad-Sounds</translation>
     </message>
@@ -12047,6 +12051,18 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Controller sync</source>
         <translation>Controller-Sync</translation>
+    </message>
+    <message>
+        <source>The DDJ-XP2 follows the XDJ-XZ</source>
+        <translation>Der DDJ-XP2 folgt dem XDJ-XZ</translation>
+    </message>
+    <message>
+        <source>This sends every DDJ-XP2 press to Serato through “{port}”. In Serato → Setup → MIDI, untick the DDJ-XP2 and tick “{port}”: the XP2&apos;s own pad modes (stems FX, custom modes) are then lost. Keep both ticked and every press reaches Serato twice.
+
+Turn the follow on?</source>
+        <translation>Jeder Druck auf dem DDJ-XP2 wird dann über „{port}“ an Serato gesendet. Wählen Sie in Serato → Setup → MIDI den DDJ-XP2 ab und „{port}“ an: Die eigenen Pad-Modi des XP2 (Stems-FX, eigene Modi) gehen dann verloren. Bleiben beide gewählt, erreicht jeder Druck Serato zweimal.
+
+Folgen einschalten?</translation>
     </message>
     <message>
         <source>A live set recording opens the virtual monitor port. Add that port as an extra MIDI output in your DJ software&apos;s MIDI setup (once) and its messages to the controllers are recorded too. Careful: enabled in Serato, it stopped a DDJ-XP2 custom pad mode; if a control stops working, disable it there.</source>
