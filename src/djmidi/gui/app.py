@@ -4,6 +4,7 @@ import argparse
 import logging
 import os
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 from PySide6.QtCore import QTimer
@@ -192,16 +193,29 @@ def run(argv: list[str] | None = None) -> int:
     watchdog.start()
     # At DEBUG, names the list/tree a click lands on: the last such line
     # before a native crash says which widget it happened in.
-    click_trail = install_click_trail(app)  # noqa: F841 -- kept alive with run()
+    click_trail = install_click_trail(app)
+    filters = [*button_icons._INSTALLED, *message_box_fit._INSTALLED, click_trail]
     app.aboutToQuit.connect(lambda: logger.info("Qt is quitting: the last window closed or a quit was asked"))
-    signal_wake = install_quit_on_signals(window)  # noqa: F841 -- kept alive with run()
+    app.aboutToQuit.connect(lambda: remove_app_filters(app, filters))
+    signal_wake = install_quit_on_signals(window, before_close=lambda: remove_app_filters(app, filters))  # noqa: F841
     result = app.exec()
     watchdog.stop()
     logger.info("DJ MIDI Studio stopped with exit code %s; log file: %s", result, log_path)
     return result
 
 
-def install_quit_on_signals(window) -> QTimer:
+def remove_app_filters(app, filters: list) -> None:
+    """Take the app-wide Python event filters off before windows are torn down: a filter called on a widget
+    half destroyed crashed PySide (segfault in getWrapperForQObject when the app was stopped, 2026-12-29)."""
+    for event_filter in filters:
+        try:
+            app.removeEventFilter(event_filter)
+        except RuntimeError:  # already deleted
+            pass
+    filters.clear()
+
+
+def install_quit_on_signals(window, before_close: Callable[[], None] = lambda: None) -> QTimer:
     """SIGTERM / SIGINT (``kill``, Ctrl+C in a terminal) close the window as
     a click would, so a live set recording ends cleanly with its counts
     (a plain kill left the manifest unfinished, 2026-11-30). Qt runs no
@@ -210,6 +224,7 @@ def install_quit_on_signals(window) -> QTimer:
 
     def close(signum: int, _frame: object) -> None:
         logging.getLogger("djmidi.gui.app").info("Signal %s received: closing the window", signum)
+        before_close()
         window.close()
         QApplication.instance().quit()
 
