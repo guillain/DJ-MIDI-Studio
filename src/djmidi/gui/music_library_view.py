@@ -4171,6 +4171,9 @@ class MusicLibraryView(QWidget):
             note += " " + self.tr("A Serato crate is written on the drive too: {crate}.").format(
                 crate=drive_plan.crate_file.stem
             )
+        note += " " + self.tr("A plain M3U playlist too, for any other player: {file}.").format(
+            file=drive_plan.m3u_file.name
+        )
         if not confirm_list(
             parent,
             title,
@@ -4212,6 +4215,10 @@ class MusicLibraryView(QWidget):
             except OSError:
                 _LOGGER.warning("Could not write the rekordbox playlist on %s", drive, exc_info=True)
             try:
+                drive_export.write_m3u(drive_plan, paths)
+            except OSError:
+                _LOGGER.warning("Could not write the M3U playlist on %s", drive, exc_info=True)
+            try:
                 crate = drive_export.write_serato_crate(drive_plan)
             except OSError:
                 _LOGGER.warning("Could not write the Serato crate on %s", drive, exc_info=True)
@@ -4224,6 +4231,8 @@ class MusicLibraryView(QWidget):
             message += " " + self.tr("rekordbox: point its Imported Library at {file} (Bridge).").format(
                 file=drive_plan.rekordbox_file.name
             )
+        if paths and drive_plan.m3u_file.is_file():
+            message += " " + self.tr("Other players: open {file}.").format(file=drive_plan.m3u_file.name)
         if stopped:
             message += " " + self.tr("Stopped: copy again to finish, the files already there are skipped.")
         if failed:

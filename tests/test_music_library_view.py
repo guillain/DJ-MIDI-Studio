@@ -2184,6 +2184,7 @@ def test_export_a_playlist_to_a_drive_copies_the_music_and_a_traktor_playlist(li
     assert (folder / "a.mp3").read_bytes() == a.read_bytes() and a.is_file()  # copied, not moved
     statuses = [row[0][1] for row in lists[0][0][4]]
     assert statuses == ["to copy", "to copy", "missing, not copied"]
+    assert (folder / "Friday.m3u").read_text(encoding="utf-8").splitlines() == ["#EXTM3U", "a.mp3", "c.mp3"]
     keys = traktor_library.parse_playlists(folder / "Friday.nml")["Friday"]
     assert [k.rsplit("/:", 1)[-1] for k in keys] == ["a.mp3", "c.mp3"]
     # A rekordbox XML playlist of the same copies, next to it (Bridge / Imported Library).

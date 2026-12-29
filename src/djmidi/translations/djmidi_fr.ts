@@ -11224,6 +11224,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Une crate Serato est aussi écrite sur le disque : {crate}.</translation>
     </message>
     <message>
+        <source>A plain M3U playlist too, for any other player: {file}.</source>
+        <translation>Une playlist M3U simple aussi, pour tout autre lecteur : {file}.</translation>
+    </message>
+    <message>
         <source>Copy {name} to the drive?</source>
         <translation>Copier {name} sur le disque ?</translation>
     </message>
@@ -11246,6 +11250,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Serato: plug the drive in, the crate {crate} is waiting.</source>
         <translation>Serato : branchez le disque, la crate {crate} vous attend.</translation>
+    </message>
+    <message>
+        <source>Other players: open {file}.</source>
+        <translation>Autres lecteurs : ouvrez {file}.</translation>
     </message>
     <message>
         <source>Stopped: copy again to finish, the files already there are skipped.</source>

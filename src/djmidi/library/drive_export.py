@@ -20,6 +20,10 @@ is the DJ's real library, and never over another crate: a crate of that name
 listing other tracks leaves room for ``<playlist> (2).crate``. rekordbox's
 drive layout (a database) isn't written.
 
+A plain ``.m3u`` playlist sits next to them too (#454, the maintainer's choice on 2026-12-29): the
+``#EXTM3U`` header and one line per copy, relative to the playlist's folder, in UTF-8, so any
+player or DJ software that opens M3U finds the music wherever the drive is mounted.
+
 Real-world drive rules: names safe on FAT32/exFAT (no ``<>:"/\\|?*``, no
 trailing dot or space, at most 255 characters), two tracks with the same name
 get ``name (2).mp3``, a file already copied (same size) is skipped so an
@@ -88,6 +92,11 @@ class DrivePlan:
     def rekordbox_file(self) -> Path:
         """The rekordbox XML playlist, next to the Traktor one."""
         return self.playlist_file.with_suffix(".xml")
+
+    @property
+    def m3u_file(self) -> Path:
+        """The plain M3U playlist, next to the Traktor one."""
+        return self.playlist_file.with_suffix(".m3u")
 
     @property
     def to_copy(self) -> list[CopyItem]:
@@ -198,6 +207,20 @@ def copy(drive_plan: DrivePlan) -> Generator[CopyItem, None, list[tuple[str, str
     return failed
 
 
+def write_m3u(drive_plan: DrivePlan, paths: Iterable[str]) -> Path:
+    """The ``.m3u`` playlist of ``paths`` (copies in the playlist folder), each line relative to it."""
+    lines = ["#EXTM3U"]
+    for path in paths:
+        target = Path(path)
+        try:
+            lines.append(target.relative_to(drive_plan.folder).as_posix())
+        except ValueError:
+            lines.append(str(target))
+    drive_plan.m3u_file.parent.mkdir(parents=True, exist_ok=True)
+    drive_plan.m3u_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return drive_plan.m3u_file
+
+
 def copied_paths(drive_plan: DrivePlan) -> list[str]:
     """The copies on the drive, in playlist order (what the playlist lists)."""
     return [str(item.target) for item in drive_plan.items if item.target.is_file()]
@@ -212,5 +235,6 @@ __all__ = [
     "copy",
     "plan",
     "safe_name",
+    "write_m3u",
     "write_serato_crate",
 ]

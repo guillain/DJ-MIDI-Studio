@@ -11224,6 +11224,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Auch eine Serato-Crate wird auf das Laufwerk geschrieben: {crate}.</translation>
     </message>
     <message>
+        <source>A plain M3U playlist too, for any other player: {file}.</source>
+        <translation>Auch eine einfache M3U-Playlist für jeden anderen Player: {file}.</translation>
+    </message>
+    <message>
         <source>Copy {name} to the drive?</source>
         <translation>{name} auf das Laufwerk kopieren?</translation>
     </message>
@@ -11246,6 +11250,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Serato: plug the drive in, the crate {crate} is waiting.</source>
         <translation>Serato: Schließen Sie das Laufwerk an, die Crate {crate} wartet schon.</translation>
+    </message>
+    <message>
+        <source>Other players: open {file}.</source>
+        <translation>Andere Player: Öffnen Sie {file}.</translation>
     </message>
     <message>
         <source>Stopped: copy again to finish, the files already there are skipped.</source>

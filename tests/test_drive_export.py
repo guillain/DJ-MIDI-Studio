@@ -112,3 +112,20 @@ def test_no_crate_on_the_system_drive(tmp_path):
     one, _two, _three = _music(tmp_path)
     p = d.plan(tmp_path / "USB", "Friday", [str(one)], drive_root=tmp_path, system_root=tmp_path)
     assert p.crate_file is None and d.write_serato_crate(p) is None
+
+
+def test_a_plain_m3u_lists_the_copies_relative_to_its_folder(tmp_path):
+    one, two, three = _music(tmp_path)
+    drive = tmp_path / "USB"
+    drive.mkdir()
+    p = d.plan(drive, "Friday é", [str(one), str(two), str(three)], disk_usage=lambda _p: Usage(0, 0, 10**6))
+    list(d.copy(p))
+    m3u = d.write_m3u(p, d.copied_paths(p))
+    assert m3u == p.folder / "Friday é.m3u"
+    assert m3u.read_text(encoding="utf-8").splitlines() == [
+        "#EXTM3U",
+        "Intro_ part 1_.mp3",
+        "intro- part 1_.mp3",
+        "Outro.mp3",
+    ]
+    assert all((p.folder / line).is_file() for line in m3u.read_text(encoding="utf-8").splitlines()[1:])
