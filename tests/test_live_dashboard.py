@@ -429,3 +429,25 @@ def test_link_still_at_its_opening_tempo_is_pointed_out():
     assert state == sync_check.CHECK and reason.startswith("Link is still at 120 BPM")
     for master in (Master("Ableton Link", 124.0, 8.0, peers=1), Master("Ableton Link", 120.0, 8.0, peers=0)):
         assert live_overview.status(Overview(master, routes=[route]))[0] == sync_check.OK
+
+
+def test_no_beat_to_follow_offers_the_tempo_set_here():
+    from djmidi.gui.live_dashboard import LiveDashboard
+
+    used = []
+    follower = LinkClockFollower(["MIDI4x4 Midi Out 1"], _Link(), clock_fn=lambda: 0.0)
+    follower.start_on_next_bar(now=0.0)
+    routing = SimpleNamespace(
+        master=lambda now: Master("Waiting for a beat", 120.0, 0.0, ready=False),
+        clock_routes=[follower],
+        start_or_stop_clock=lambda: None,
+        tap=lambda: None,
+        use_set_tempo=lambda: used.append(True) or 1,
+    )
+    dashboard = LiveDashboard(routing, inputs=list, now=lambda: 0.0)
+    dashboard.refresh()
+    assert dashboard.status_label.text().startswith("No beat to follow")
+    assert not dashboard.use_set_tempo_button.isHidden()
+    dashboard.use_set_tempo_button.click()
+    assert used == [True]
+    dashboard.close()

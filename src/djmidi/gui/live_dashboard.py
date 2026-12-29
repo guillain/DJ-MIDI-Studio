@@ -20,7 +20,7 @@ import math
 import time
 from collections.abc import Callable
 
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
     QCheckBox,
     QDialog,
@@ -115,6 +115,13 @@ class LiveDashboard(QDialog):
 
         self.status_label = QLabel()
         self.status_label.setWordWrap(True)
+        # No Link, no sound, no taps: one click makes the app the clock master at the tempo set here
+        self.use_set_tempo_button = QPushButton(self.tr("Use the tempo you set"))
+        self.use_set_tempo_button.setToolTip(
+            self.tr("No beat to follow: the app becomes the clock master, at the tempo set in MIDI Clock")
+        )
+        self.use_set_tempo_button.clicked.connect(lambda: (self._use_set_tempo(), self.refresh()))
+        self.use_set_tempo_button.setVisible(False)
         self.master_name = QLabel()
         self.master_name.setWordWrap(True)
         self.master_tempo = QLabel()
@@ -178,6 +185,7 @@ class LiveDashboard(QDialog):
         page = QWidget()
         column = QVBoxLayout(page)
         column.addWidget(self.status_label)
+        column.addWidget(self.use_set_tempo_button, 0, Qt.AlignmentFlag.AlignLeft)
         column.addWidget(master_box)
         column.addWidget(self.routes_box)
         column.addWidget(self.auto_box)
@@ -380,6 +388,10 @@ class LiveDashboard(QDialog):
                 self.tr("{name} moved {ticks:+d} tick(s) by itself").format(name=route.name, ticks=ticks)
             )
 
+    def _use_set_tempo(self) -> int:
+        use = getattr(self.routing, "use_set_tempo", None)
+        return int(use()) if use is not None else 0
+
     def _resync_all(self) -> bool:
         resync = getattr(self.routing, "resync_all", None)
         return bool(resync()) if resync is not None else False
@@ -403,6 +415,9 @@ class LiveDashboard(QDialog):
         )
         master = view.master
         self._shown_master = master
+        self.use_set_tempo_button.setVisible(
+            master is not None and not master.ready and bool(view.routes) and hasattr(self.routing, "use_set_tempo")
+        )
         if master is None:
             self.master_name.setText(self.tr("No master yet"))
             self.master_tempo.setText("—")

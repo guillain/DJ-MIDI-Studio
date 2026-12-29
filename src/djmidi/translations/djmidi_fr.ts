@@ -5549,6 +5549,14 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Cette machine un tick plus tard (elle joue en avance sur le temps) ; gardé au prochain lancement</translation>
     </message>
     <message>
+        <source>Use the tempo you set</source>
+        <translation>Utiliser le tempo réglé</translation>
+    </message>
+    <message>
+        <source>No beat to follow: the app becomes the clock master, at the tempo set in MIDI Clock</source>
+        <translation>Aucun temps à suivre : l&apos;app devient le maître de l&apos;horloge, au tempo réglé dans MIDI Clock</translation>
+    </message>
+    <message>
         <source>↻ All back on the 1</source>
         <translation>↻ Tous sur le 1</translation>
     </message>
@@ -18010,6 +18018,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Following your taps: {tempo:.1f} BPM</source>
         <translation>Suit vos taps : {tempo:.1f} BPM</translation>
+    </message>
+    <message>
+        <source>No beat source left: keeping {tempo:.1f} BPM</source>
+        <translation>Plus aucune source de temps : le tempo reste à {tempo:.1f} BPM</translation>
     </message>
     <message>
         <source>Waiting for a beat: play some music or tap the tempo</source>

@@ -927,3 +927,16 @@ def test_a_clock_whose_machines_were_off_at_launch_starts_when_they_appear(monke
     view._retry_clock_start()
     assert started == [True] and not view._clock_port_timer.isActive()
     view._routing_timer.stop()
+
+
+def test_routes_waiting_on_no_beat_can_follow_the_tempo_set_here():
+    """2026-12-29: Link turned off before any beat was kept, the routes waited for ever on "Start on beat 3536"."""
+    from djmidi.ableton_link import LinkClockFollower
+    from djmidi.tempo_source import AUTO_CLOCK_SOURCE_NAME, SET_TEMPO_CLOCK_SOURCE_NAME
+
+    view = MidiRoutingView()
+    follower = LinkClockFollower(["MIDI4x4 Midi Out 1"], view._tempo_source(AUTO_CLOCK_SOURCE_NAME), source_port_id=AUTO_CLOCK_SOURCE_NAME)
+    view._link_followers.append(follower)
+    assert view.use_set_tempo() == 1
+    assert follower.source_port_id == SET_TEMPO_CLOCK_SOURCE_NAME and follower.provider is view._set_tempo_source
+    assert view.use_set_tempo() == 0  # nothing left to move
