@@ -201,13 +201,20 @@ def test_a_failing_virtual_monitor_never_blocks_the_recording(monkeypatch):
     view.stop_recording()
 
 
-def test_the_software_output_preference_is_on_by_default_and_saved():
+def test_the_software_output_preference_is_off_by_default_and_saved():
     from djmidi.plugins.preferences import PluginPreferences
 
     preferences = PluginPreferences()
-    assert preferences.record_software_output is True
-    preferences.record_software_output = False
-    assert PluginPreferences.from_json(preferences.to_json()).record_software_output is False
+    assert preferences.record_software_output is False  # off by default (it broke an XP2 pad mode in Serato)
+    preferences.record_software_output = True
+    assert PluginPreferences.from_json(preferences.to_json()).record_software_output is True
+    # the old key, on for everyone before 2026-12-29, is not read: the DJ is asked again
+    import json
+
+    saved = json.loads(PluginPreferences().to_json())
+    saved.pop("record_software_output_2")
+    saved["record_software_output"] = True
+    assert PluginPreferences.from_json(json.dumps(saved)).record_software_output is False
 
 
 def test_the_recording_keeps_what_the_app_sent_itself_sync_sets_macros_and_the_follow(monkeypatch):

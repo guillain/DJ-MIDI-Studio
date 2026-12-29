@@ -91,7 +91,8 @@ class PreferencesDialog(QDialog):
         record_software_output.setToolTip(
             self.tr(
                 "A live set recording opens the virtual monitor port. Add that port as an extra MIDI output in your "
-                "DJ software's MIDI setup (once) and its messages to the controllers are recorded too."
+                "DJ software's MIDI setup (once) and its messages to the controllers are recorded too. Careful: "
+                "enabled in Serato, it stopped a DDJ-XP2 custom pad mode; if a control stops working, disable it there."
             )
         )
         self._record_software_output = record_software_output
