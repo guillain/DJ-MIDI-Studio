@@ -192,14 +192,28 @@ def test_the_system_log_says_when_macos_saw_each_usb_device(tmp_path):
 def test_the_system_log_is_captured_only_when_asked(tmp_path, monkeypatch):
     view = LiveMonitorView()
     started = []
-    monkeypatch.setattr("djmidi.gui.live_monitor.QProcess.start", lambda self, *args: started.append(args))
+
+    class _Process:  # a plain child process (no QProcess: it crashed Qt when the app was stopped)
+        def __init__(self, command, **_kwargs):
+            started.append(command)
+            self.stopped = False
+
+        def terminate(self):
+            self.stopped = True
+
+        def wait(self, _timeout):
+            return 0
+
+    monkeypatch.setattr("djmidi.gui.live_monitor.subprocess.Popen", _Process)
     view._start_system_log(tmp_path / "live-1.jsonl")
     assert started == [] and view._system_log is None  # tests and docs: off
     view.capture_system_log = True
     monkeypatch.setattr("djmidi.system_usb_log.available", lambda: True)
     view._start_system_log(tmp_path / "live-1.jsonl")
-    assert started and started[0][1][0] == "stream"
+    assert started and started[0][1] == "stream"
+    process = view._system_log
     view._stop_system_log()
+    assert process.stopped
     assert view._system_log is None
 
 

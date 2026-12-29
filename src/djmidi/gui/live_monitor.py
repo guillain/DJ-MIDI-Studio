@@ -13,12 +13,13 @@ import dataclasses
 import json
 import logging
 import queue
+import subprocess
 import time
 from collections.abc import Callable
 from pathlib import Path
 
 import mido
-from PySide6.QtCore import QT_TRANSLATE_NOOP, QProcess, Qt, QTimer, Signal
+from PySide6.QtCore import QT_TRANSLATE_NOOP, Qt, QTimer, Signal
 from PySide6.QtGui import QBrush, QColor
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -155,7 +156,7 @@ class LiveMonitorView(QWidget):
         self.capture_system_log = False
         # True when a recording should also open the virtual monitor (what the DJ software sends).
         self.output_monitor_provider: Callable[[], bool] | None = None
-        self._system_log: QProcess | None = None
+        self._system_log: subprocess.Popen | None = None
         # Set while the menu bar's ● Rec records (issue #307): Start/Stop and
         # the port choice are frozen, and an auto-start is deferred to unlock.
         self._lock_reason: str | None = None
@@ -746,19 +747,28 @@ class LiveMonitorView(QWidget):
         """macOS's log of USB devices arriving and leaving, and of its MIDI driver, while recording."""
         if not self.capture_system_log or not system_usb_log.available():
             return
-        process = QProcess(self)
-        process.setStandardOutputFile(str(companion(path, system_usb_log.SYSTEM_LOG_SUFFIX)))
-        process.setStandardErrorFile(QProcess.nullDevice())
-        process.start(str(system_usb_log.LOG_TOOL), system_usb_log.stream_arguments())
-        self._system_log = process
+        # A plain child process, not a QProcess: nothing of it reaches Qt's event loop, so its end can't
+        # land on a destroyed Qt object while the app quits (segfaults when the app was stopped, 2026-12-29).
+        try:
+            with open(companion(path, system_usb_log.SYSTEM_LOG_SUFFIX), "wb") as output:
+                self._system_log = subprocess.Popen(
+                    [str(system_usb_log.LOG_TOOL), *system_usb_log.stream_arguments()],
+                    stdout=output,
+                    stderr=subprocess.DEVNULL,
+                    stdin=subprocess.DEVNULL,
+                )
+        except OSError:
+            _LOGGER.warning("Cannot capture the system log while recording", exc_info=True)
 
     def _stop_system_log(self) -> None:
         process, self._system_log = self._system_log, None
         if process is not None:
             process.terminate()
-            if not process.waitForFinished(2000):
+            try:
+                process.wait(2)
+            except subprocess.TimeoutExpired:
                 process.kill()
-                process.waitForFinished(1000)
+                process.wait(1)
 
     def _record_sent(self) -> None:
         """What the app itself sent (sync sets, macros, pad lights, the deck follow), as "app" rows, and what the
