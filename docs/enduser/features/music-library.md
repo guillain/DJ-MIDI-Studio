@@ -754,6 +754,10 @@ the list, click `Copy`.
   format only holds full paths, so rekordbox finds the copies when the drive is
   plugged in under the same name (a Mac: `/Volumes/<drive name>`). rekordbox's
   own USB export (its database) isn't written.
+- A plain M3U playlist of the copies (`<playlist>.m3u`, UTF-8) sits next to
+  them too, each track named relative to that folder: VirtualDJ, a media
+  player or any software that opens M3U finds the music wherever the drive is
+  mounted.
 
 ## Repair Serato and Traktor playlists
 
