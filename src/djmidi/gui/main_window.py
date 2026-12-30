@@ -3395,6 +3395,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         away during a recorded set: a big line in Stage Mode and a small window over
         every app, Serato included, while it lasts (#550)."""
         view = self.live_monitor_view
+        self._update_deck_light_cue()
         text = "\n".join(alert for alert in (view.deck_alert, view.machine_alert) if alert)
         if self._stage_window is not None:
             self._stage_window.set_deck_alert(text)
@@ -3415,6 +3416,68 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self._deck_alert_lit = True
         self._deck_alert_toast.show_text(text, self._deck_alert_style())
         blink.start()
+
+    def _update_deck_light_cue(self) -> None:
+        """The DDJ-XP2's DECK 3/4 light blinks on each side where it isn't on the XDJ-XZ's deck, and shows its
+        real deck again once it is (`deck_layers.light_cues`, captured 2026-12-30). One output per controller is
+        kept open while it blinks: never opened per message (a CoreMIDI client each time, #834)."""
+        from djmidi.deck_layers import deck_light_messages
+
+        layers = self.live_monitor_view.deck_layers
+        cues = layers.light_cues() if self.preferences.deck_light_cue else {}
+        previous = getattr(self, "_deck_light_cues", {})
+        self._deck_light_cues = cues
+        for controller, side in set(previous) - set(cues):  # agrees again: the light shows its real deck
+            deck = layers.decks.get(controller, {}).get(side, 1 if side == "left" else 2)
+            self._send_deck_light(controller, deck_light_messages(controller, side, deck in (3, 4)))
+        timer = getattr(self, "_deck_light_timer", None)
+        if cues:
+            if timer is None:
+                timer = self._deck_light_timer = QTimer(self)
+                timer.setInterval(400)
+                timer.timeout.connect(self._blink_deck_light)
+            self._deck_light_phase = False
+            if not timer.isActive():
+                timer.start()
+            self._blink_deck_light()
+            return
+        if timer is not None:
+            timer.stop()
+        for output in getattr(self, "_deck_light_outputs", {}).values():
+            try:
+                output.close()
+            except Exception:
+                _LOGGER.debug("Closing a deck light output failed", exc_info=True)
+        self._deck_light_outputs = {}
+
+    def _blink_deck_light(self) -> None:
+        from djmidi.deck_layers import deck_light_messages
+
+        self._deck_light_phase = not getattr(self, "_deck_light_phase", False)
+        for controller, side in getattr(self, "_deck_light_cues", {}):
+            self._send_deck_light(controller, deck_light_messages(controller, side, self._deck_light_phase))
+
+    def _send_deck_light(self, controller: str, messages: list[tuple[str, int, int, int]]) -> None:
+        from djmidi import midi_io
+        from djmidi.deck_layers import controller_for_port
+
+        outputs = self.__dict__.setdefault("_deck_light_outputs", {})
+        output = outputs.get(controller)
+        try:
+            if output is None:
+                port = next((name for name in list_output_ports() if controller_for_port(name) == controller), None)
+                if port is None:
+                    return
+                output = outputs[controller] = midi_io.open_output(port)
+            for event_type, channel, number, value in messages:
+                message = midi_io.build_midi_message(
+                    event_type=event_type, channel_1_based=channel, data1=number, data2=value
+                )
+                output.send(message)
+                midi_io.notify_sent(output.name, list(message.bytes()))
+        except Exception:
+            _LOGGER.info("Deck light of %s not sent", controller, exc_info=True)
+            outputs.pop(controller, None)
 
     def _deck_alert_style(self) -> str:
         """Red, like the REC lamps: filled when lit, outlined when not."""

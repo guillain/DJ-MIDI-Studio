@@ -41,6 +41,14 @@ SWITCH_MESSAGES: dict[str, tuple[str, int]] = {
     "DDJ-XP2": ("Note On", 60),
 }
 
+# The light that shows a controller's deck 3/4 on a side: (event type, number), on channel 3 (left) or 4 (right),
+# 127 lit, 0 off. DDJ-XP2: its INT button, captured on the maintainer's unit on 2026-12-30 with the LED probe
+# (ch 3 / ch 4 note 114 lit DECK 3 / DECK 4; ch 1 / ch 3 note 60 lit nothing); Serato DJ Pro left it alone and
+# the XP2 kept playing its own deck (issue #356).
+DECK_LIGHTS: dict[str, tuple[str, int]] = {
+    "DDJ-XP2": ("Note On", 114),
+}
+
 _SIDE_NAMES = {
     LEFT: QT_TRANSLATE_NOOP("DeckLayers", "left"),
     RIGHT: QT_TRANSLATE_NOOP("DeckLayers", "right"),
@@ -153,6 +161,21 @@ class DeckLayers:
                         found.append((side, name, deck, other))
         return found
 
+    def light_cues(self) -> dict[tuple[str, str], tuple[int, int]]:
+        """(controller with a deck light, side) -> (deck it is on, deck it should be on), for each side where
+        that controller is not on the deck the other one switched to: its deck light then blinks
+        (`deck_light_messages`). A side it never switched counts as its deck 1 / 2."""
+        cues: dict[tuple[str, str], tuple[int, int]] = {}
+        for side, first, a, second, b in self.differences():
+            lagging, deck = (first, b) if second == self.last_switched else (second, a)
+            if lagging in DECK_LIGHTS:
+                own = self.decks[lagging][side]
+                cues[(lagging, side)] = (own, deck)
+        for side, _name, deck, other in self.unseen():
+            if other in DECK_LIGHTS:
+                cues.setdefault((other, side), (1 if side == LEFT else 2, deck))
+        return cues
+
     def alert(self, translate: Translate = untranslated) -> str:
         """One short line for a big warning (Stage Mode, over other apps):
         the first side where two controllers differ, "" when none does."""
@@ -197,4 +220,24 @@ def _int(text: object) -> int:
         return -1
 
 
-__all__ = ["LEFT", "RIGHT", "SWITCH_MESSAGES", "DeckLayers", "controller_for_port", "side_of"]
+
+
+def deck_light_messages(controller: str, side: str, lit: bool) -> list[tuple[str, int, int, int]]:
+    """(event type, channel, number, value) that light (or turn off) `controller`'s deck 3/4 light on `side`;
+    [] for a controller whose deck light isn't known."""
+    if controller not in DECK_LIGHTS:
+        return []
+    event_type, number = DECK_LIGHTS[controller]
+    return [(event_type, 3 if side == LEFT else 4, number, 127 if lit else 0)]
+
+
+__all__ = [
+    "DECK_LIGHTS",
+    "LEFT",
+    "RIGHT",
+    "SWITCH_MESSAGES",
+    "DeckLayers",
+    "controller_for_port",
+    "deck_light_messages",
+    "side_of",
+]

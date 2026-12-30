@@ -325,6 +325,13 @@ class PreferencesDialog(QDialog):
         follow_note.setWordWrap(True)
         sync_layout.addRow(follow_note)
         self._xp2_follows_xz.clicked.connect(self._confirm_deck_follow)
+        self._deck_light_cue = QCheckBox(self.tr("Blink the DDJ-XP2's DECK 3/4 light when it isn't on the XDJ-XZ's deck"))
+        self._deck_light_cue.setChecked(preferences.deck_light_cue)
+        self._deck_light_cue.setToolTip(
+            self.tr("Switch the XDJ-XZ to deck 3 and the XP2's INT light blinks until you switch the XP2 too "
+                    "(SHIFT + INT). Serato leaves that light alone.")
+        )
+        sync_layout.addRow(self._deck_light_cue)
 
         sound_box = QGroupBox(self.tr("Pad sounds"))
         sound_layout = QFormLayout(sound_box)
@@ -643,6 +650,7 @@ class PreferencesDialog(QDialog):
         self._preferences.auto_sync_on_plug_in = self._auto_sync_on_plug_in.isChecked()
         self._preferences.sync_on_scene_switch = self._sync_on_scene_switch.isChecked()
         self._preferences.xp2_follows_xz = self._xp2_follows_xz.isChecked()
+        self._preferences.deck_light_cue = self._deck_light_cue.isChecked()
         self._preferences.check_for_updates = self._check_for_updates.isChecked()
         self._preferences.expert_mode = self.expert_mode.isChecked()
         self._preferences.sampler_output, self._preferences.sampler_first_channel = self._chosen_sampler_output()
