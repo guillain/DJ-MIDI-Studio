@@ -11985,6 +11985,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Nur wenn der DDJ-XP2 in Seratos MIDI-Einstellungen abgewählt ist: Serato sieht ihn dann als einfaches MIDI-Gerät, und seine eigenen Pad-Modi gehen verloren. Sind beide gewählt, erreicht jeder Druck Serato zweimal, und Ein/Aus-Pads (Stems-FX) schalten sofort wieder aus.</translation>
     </message>
     <message>
+        <source>Blink the DDJ-XP2&apos;s DECK 3/4 light when it isn&apos;t on the XDJ-XZ&apos;s deck</source>
+        <translation>Die DECK-3/4-Leuchte des DDJ-XP2 blinken lassen, wenn er nicht auf dem Deck des XDJ-XZ ist</translation>
+    </message>
+    <message>
+        <source>Switch the XDJ-XZ to deck 3 and the XP2&apos;s INT light blinks until you switch the XP2 too (SHIFT + INT). Serato leaves that light alone.</source>
+        <translation>Schalten Sie den XDJ-XZ auf Deck 3: Die INT-Leuchte des XP2 blinkt, bis Sie auch den XP2 umschalten (SHIFT + INT). Serato lässt diese Leuchte in Ruhe.</translation>
+    </message>
+    <message>
         <source>Pad sounds</source>
         <translation>Pad-Sounds</translation>
     </message>

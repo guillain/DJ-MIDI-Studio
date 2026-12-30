@@ -11985,6 +11985,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Uniquement avec la DDJ-XP2 décochée dans la configuration MIDI de Serato : Serato la voit alors comme un appareil MIDI simple et ses propres modes de pads sont perdus. Avec les deux cochés, chaque appui arrive deux fois dans Serato et les pads marche/arrêt (effets de stems) se coupent aussitôt.</translation>
     </message>
     <message>
+        <source>Blink the DDJ-XP2&apos;s DECK 3/4 light when it isn&apos;t on the XDJ-XZ&apos;s deck</source>
+        <translation>Faire clignoter le voyant DECK 3/4 de la DDJ-XP2 quand elle n&apos;est pas sur le deck de l&apos;XDJ-XZ</translation>
+    </message>
+    <message>
+        <source>Switch the XDJ-XZ to deck 3 and the XP2&apos;s INT light blinks until you switch the XP2 too (SHIFT + INT). Serato leaves that light alone.</source>
+        <translation>Passez l&apos;XDJ-XZ sur le deck 3 : le voyant INT de la XP2 clignote jusqu&apos;à ce que vous passiez aussi la XP2 (SHIFT + INT). Serato ne touche pas à ce voyant.</translation>
+    </message>
+    <message>
         <source>Pad sounds</source>
         <translation>Sons des pads</translation>
     </message>

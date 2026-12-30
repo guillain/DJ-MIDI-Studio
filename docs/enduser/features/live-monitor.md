@@ -151,6 +151,17 @@ neither switched when sent its own messages back (test of 2026-11-28,
 issue #550; the XDJ-XZ's own CC 102 sent back on both its ports changed
 nothing either, 2026-12-21).
 
+### The DDJ-XP2's deck light blinks
+
+Switch the XDJ-XZ to deck 3 (or 4) and the DDJ-XP2's **DECK 3** (or **DECK
+4**) light — its INT button — blinks until you switch the XP2 too
+(**SHIFT + INT**); switch the XZ back and it blinks until the XP2 leaves deck
+3. Once they agree, the light shows the XP2's real deck again. Serato leaves
+that light alone and the XP2 keeps its own pad modes: nothing to change in
+Serato. Turn it off in **⚙ Preferences → Controller sync → Blink the DDJ-XP2's
+DECK 3/4 light…** (on by default). The light's message was captured on the
+maintainer's XP2 (channel 3/4, note 114).
+
 ### The DDJ-XP2 follows the XDJ-XZ
 
 So switch decks on the XDJ-XZ only and let the app carry the DDJ-XP2 along:

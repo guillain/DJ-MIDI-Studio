@@ -70,6 +70,8 @@ class PluginPreferences:
     sampler_first_channel: int = 0
     # The DDJ-XP2 plays the deck the XDJ-XZ is on (deck_follow.py), through a virtual port the DJ software listens to.
     xp2_follows_xz: bool = False
+    # The DDJ-XP2's DECK 3/4 light blinks while it isn't on the XDJ-XZ's deck (captured 2026-12-30, #356).
+    deck_light_cue: bool = True
     # Macros → Turn Off All Macros: no macro plays (menu, shortcut, controller press) until turned on again.
     macros_enabled: bool = True
     # Inputs that play on purpose (a sequencer behind a MIDI interface): never listed as noisy (Test Center).
@@ -146,6 +148,7 @@ class PluginPreferences:
                 "sampler_output": self.sampler_output,
                 "sampler_first_channel": self.sampler_first_channel,
                 "xp2_follows_xz": self.xp2_follows_xz,
+                "deck_light_cue": self.deck_light_cue,
                 "macros_enabled": self.macros_enabled,
                 "instrument_ports": list(self.instrument_ports),
                 "check_for_updates": self.check_for_updates,
@@ -217,6 +220,7 @@ class PluginPreferences:
             sampler_output=str(raw.get("sampler_output", "")),
             sampler_first_channel=_first_channel(raw.get("sampler_first_channel", 0)),
             xp2_follows_xz=bool(raw.get("xp2_follows_xz", False)),
+            deck_light_cue=bool(raw.get("deck_light_cue", True)),
             macros_enabled=bool(raw.get("macros_enabled", True)),
             instrument_ports=[str(port) for port in raw.get("instrument_ports", []) or [] if str(port)],
             check_for_updates=bool(raw.get("check_for_updates", True)),
