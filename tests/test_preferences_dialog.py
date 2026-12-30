@@ -206,3 +206,22 @@ def test_preferences_dialog_reflects_and_saves_check_for_updates():
     dialog._check_for_updates.setChecked(False)
     dialog._save()
     assert preferences.check_for_updates is False
+
+
+def test_ticking_the_deck_follow_asks_first_and_says_what_is_lost(monkeypatch):
+    """2026-12-29: with the XP2 and the follow port both enabled in Serato, stems FX pads toggled back off."""
+    from PySide6.QtWidgets import QMessageBox
+
+    from djmidi.plugins import PluginPreferences
+
+    dialog = PreferencesDialog(PluginPreferences())
+    asked = []
+    monkeypatch.setattr(QMessageBox, "question", lambda *args, **kwargs: asked.append(args[2]) or QMessageBox.StandardButton.No)
+    dialog._xp2_follows_xz.click()
+    assert not dialog._xp2_follows_xz.isChecked()  # No keeps it off
+    assert "untick the DDJ-XP2" in asked[0] and "twice" in asked[0]
+    monkeypatch.setattr(QMessageBox, "question", lambda *args, **kwargs: QMessageBox.StandardButton.Yes)
+    dialog._xp2_follows_xz.click()
+    assert dialog._xp2_follows_xz.isChecked()
+    dialog._xp2_follows_xz.click()  # unticking asks nothing
+    assert not dialog._xp2_follows_xz.isChecked()
