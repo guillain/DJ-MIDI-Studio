@@ -1821,7 +1821,9 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         """My Sets → My tracks…: every track played across the sets, and what usually follows it."""
         from djmidi import set_insights
 
-        dialog = TrackIndexDialog(set_insights.sets_with_plays([e for e in entries if e.is_set]), parent=self)
+        sets = set_insights.sets_with_plays([e for e in entries if e.is_set])
+        facts = self._facts_loader()([play for one in sets for play in one.plays])
+        dialog = TrackIndexDialog(sets, facts, parent=self)
         dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         dialog.show()
         self._track_index_dialog = dialog

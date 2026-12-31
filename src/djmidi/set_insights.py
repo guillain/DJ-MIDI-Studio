@@ -414,6 +414,58 @@ def followed_by(
     return sorted(rows, key=lambda row: (-row[1], row[0].casefold()))[:limit]
 
 
+FITS_TOLERANCE_PCT = 6.0  # the BPM gap a mix may bridge, as the set preparation's style blend uses
+
+
+@dataclass(frozen=True)
+class Fit:
+    """A track of the past sets that would mix after the selected one."""
+
+    key: str
+    label: str
+    bpm: float
+    camelot: str | None
+    ratio: float  # 1.0 same tempo, 2.0 double, 0.5 half
+    key_ok: bool | None  # None when a key is unknown
+
+
+def also_fits(
+    key: str, stats: Sequence[TrackStat], facts: Facts, exclude: Iterable[str] = (), limit: int = 8
+) -> list[Fit]:
+    """The tracks of the past sets that fit after ``key`` by BPM (same, double or half tempo, within
+    ``FITS_TOLERANCE_PCT``) and by key (never a key clash; unknown keys after the matching ones), closest first.
+    ``exclude`` (what already followed it) is left out. Empty when the track's BPM is unknown."""
+    from djmidi.library.analysis import to_camelot
+    from djmidi.library.style_blend import SWITCH_RATIOS, BlendTrack, link, link_cost
+
+    def blend_track(stat: TrackStat) -> BlendTrack | None:
+        known = facts(stat.path) if stat.path else None
+        if known is None or not known.bpm or known.bpm <= 0:
+            return None
+        return BlendTrack(stat.key, float(known.bpm), "", to_camelot(known.key))
+
+    by_key = {stat.key: stat for stat in stats}
+    seed = by_key.get(key)
+    before = blend_track(seed) if seed is not None else None
+    if before is None:
+        return []
+    skipped = {key, *exclude}
+    found: list[tuple[float, Fit]] = []
+    for stat in stats:
+        if stat.key in skipped:
+            continue
+        after = blend_track(stat)
+        if after is None:
+            continue
+        joined = link(before, after, FITS_TOLERANCE_PCT, SWITCH_RATIOS)
+        if joined is None or joined.key_ok is False:
+            continue
+        fit = Fit(stat.key, stat.label, after.bpm, after.camelot_key, joined.ratio, joined.key_ok)
+        found.append((link_cost(joined, FITS_TOLERANCE_PCT), fit))
+    found.sort(key=lambda pair: (pair[0], pair[1].label.casefold()))
+    return [fit for _, fit in found[:limit]]
+
+
 # --- alerts after a live --------------------------------------------------------------------
 
 
@@ -589,8 +641,10 @@ def report_markdown(
 
 __all__ = [
     "AUDIO_FOLDER_NAME",
+    "FITS_TOLERANCE_PCT",
     "AudioMatch",
     "Comparison",
+    "Fit",
     "Gap",
     "Play",
     "Segment",
@@ -600,6 +654,7 @@ __all__ = [
     "TrackFacts",
     "TrackStat",
     "alerts",
+    "also_fits",
     "audio_for",
     "compare",
     "facts_loader",

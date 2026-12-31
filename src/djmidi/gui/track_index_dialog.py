@@ -1,5 +1,6 @@
 """My tracks: every track played across the recorded sets (`set_insights.track_index`), how often and
-when last, and what usually came after the selected one. Read-only."""
+when last, what usually came after the selected one, and the other tracks of those sets that fit after it by
+BPM and key (`set_insights.also_fits`, from the library index). Read-only."""
 
 from __future__ import annotations
 
@@ -11,13 +12,13 @@ from PySide6.QtWidgets import (
     QCheckBox,
     QDialog,
     QDialogButtonBox,
-    QGroupBox,
     QHBoxLayout,
     QHeaderView,
     QLabel,
     QLineEdit,
     QTableWidget,
     QTableWidgetItem,
+    QTabWidget,
     QVBoxLayout,
     QWidget,
 )
@@ -28,16 +29,18 @@ from djmidi.gui.empty_state import EmptyState
 from djmidi.gui.help_button import help_button
 from djmidi.gui.window_size import (
     fit_to_screen,
+    keep_tab_titles_whole,
     keep_wrapped_text_visible,
     usable_minimum,
 )
 from djmidi.search_text import normalize, tokenize
-from djmidi.set_insights import SetPlays, TrackStat
+from djmidi.set_insights import Facts, SetPlays, TrackStat, no_facts
 
 
 class TrackIndexDialog(QDialog):
-    def __init__(self, sets: Sequence[SetPlays], parent: QWidget | None = None) -> None:
+    def __init__(self, sets: Sequence[SetPlays], facts: Facts = no_facts, parent: QWidget | None = None) -> None:
         super().__init__(parent)
+        self._facts = facts
         self.setWindowTitle(self.tr("My tracks"))
         fit_to_screen(self, 900, 620)
         self._sets_total = len(sets)
@@ -86,7 +89,8 @@ class TrackIndexDialog(QDialog):
         )
         box.addWidget(self.table, 1)
 
-        self.followed_box = QGroupBox(self.tr("Often played after the selected track"))
+        self.next_tabs = QTabWidget()
+        self.followed_box = QWidget()
         inner = QVBoxLayout(self.followed_box)
         self.followed_table = QTableWidget(0, 2)
         self.followed_table.setHorizontalHeaderLabels([self.tr("Track"), self.tr("Times")])
@@ -100,7 +104,26 @@ class TrackIndexDialog(QDialog):
         self.followed_label.setWordWrap(True)
         inner.addWidget(self.followed_label)
         inner.addWidget(self.followed_table)
-        box.addWidget(self.followed_box)
+        self.next_tabs.addTab(self.followed_box, self.tr("Often played after the selected track"))
+
+        self.fits_box = QWidget()
+        fits_inner = QVBoxLayout(self.fits_box)
+        self.fits_table = QTableWidget(0, 3)
+        self.fits_table.setHorizontalHeaderLabels([self.tr("Track"), self.tr("BPM"), self.tr("Key")])
+        self.fits_table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        self.fits_table.verticalHeader().setVisible(False)
+        fits_header = self.fits_table.horizontalHeader()
+        fits_header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+        for column in (1, 2):
+            fits_header.setSectionResizeMode(column, QHeaderView.ResizeMode.ResizeToContents)
+        usable_minimum(self.fits_table, 360, 110)
+        self.fits_label = QLabel()
+        self.fits_label.setWordWrap(True)
+        fits_inner.addWidget(self.fits_label)
+        fits_inner.addWidget(self.fits_table)
+        self.next_tabs.addTab(self.fits_box, self.tr("Would also fit after it (BPM and key)"))
+        keep_tab_titles_whole(self.next_tabs, scroll=False)
+        box.addWidget(self.next_tabs)
 
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         buttons.rejected.connect(self.reject)
@@ -162,12 +185,50 @@ class TrackIndexDialog(QDialog):
             times = QTableWidgetItem(str(count))
             times.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
             self.followed_table.setItem(row, 1, times)
+        self._show_fits(stat, {key for key, _count in self._followed_keys(stat)})
         if stat is None:
             self.followed_label.setText(self.tr("Select a track."))
         elif not rows:
             self.followed_label.setText(self.tr("Nothing was ever played after this one (it ended a set, or was played once, last)."))
         else:
             self.followed_label.setText(self.tr("In your past sets, after {track}:").format(track=stat.label))
+
+    def _followed_keys(self, stat: TrackStat | None) -> list[tuple[str, int]]:
+        if stat is None:
+            return []
+        return [(after, count) for (before, after), count in self._pairs.items() if before == stat.key]
+
+    def _bpm_known(self, stat: TrackStat) -> bool:
+        known = self._facts(stat.path) if stat.path else None
+        return known is not None and bool(known.bpm)
+
+    def _show_fits(self, stat: TrackStat | None, followed: set[str]) -> None:
+        fits = set_insights.also_fits(stat.key, self._stats, self._facts, followed) if stat is not None else []
+        self.fits_table.setRowCount(len(fits))
+        for row, fit in enumerate(fits):
+            tempo = f"{fit.bpm:.0f}"
+            if fit.ratio == 2.0:
+                tempo = self.tr("{bpm} (double time)").format(bpm=tempo)
+            elif fit.ratio == 0.5:
+                tempo = self.tr("{bpm} (half time)").format(bpm=tempo)
+            values = [fit.label, tempo, fit.camelot or "—"]
+            for column, value in enumerate(values):
+                item = QTableWidgetItem(value)
+                if column == 1:
+                    item.setTextAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+                self.fits_table.setItem(row, column, item)
+        if stat is None:
+            self.fits_label.setText(self.tr("Select a track."))
+        elif not self._bpm_known(stat):
+            self.fits_label.setText(
+                self.tr("This track's BPM isn't known: scan its folder in Music to compare it with the others.")
+            )
+        elif not fits:
+            self.fits_label.setText(self.tr("No other track of your sets is close enough in BPM and key."))
+        else:
+            self.fits_label.setText(
+                self.tr("Tracks from your sets that mix after {track}, closest first:").format(track=stat.label)
+            )
 
 
 __all__ = ["TrackIndexDialog"]

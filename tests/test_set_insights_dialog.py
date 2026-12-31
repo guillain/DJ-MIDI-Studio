@@ -101,6 +101,18 @@ def test_the_track_index_filters_and_shows_what_followed():
     assert dialog.table.rowCount() == 1
 
 
+def test_the_track_index_offers_tracks_that_fit_by_bpm_and_key():
+    d1 = datetime(2026, 12, 1, tzinfo=UTC)
+    plays = [ins.Play(0, None, "Alpha", path="/a"), ins.Play(1, None, "Beta", path="/b"), ins.Play(2, None, "Gamma", path="/c")]
+    facts = {"/a": ins.TrackFacts(bpm=174.0, key="8A"), "/c": ins.TrackFacts(bpm=87.0, key="8B")}
+    dialog = TrackIndexDialog([ins.SetPlays("s1", d1, plays), ins.SetPlays("s2", d1, plays[2:] + plays[:1])], facts.get)
+    dialog.search.setText("alpha")
+    assert dialog.fits_table.rowCount() == 1 and dialog.fits_table.item(0, 0).text() == "Gamma"
+    assert "half time" in dialog.fits_table.item(0, 1).text() and dialog.fits_table.item(0, 2).text() == "8B"
+    dialog.search.setText("beta")
+    assert dialog.fits_table.rowCount() == 0 and "BPM isn't known" in dialog.fits_label.text()
+
+
 def test_an_empty_track_index_says_so():
     dialog = TrackIndexDialog([])
     assert dialog.table.rowCount() == 0 and "0 track(s) played in 0 set(s)" in dialog.summary_label.text()
