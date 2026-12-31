@@ -171,7 +171,8 @@ Implemented contract, runtime, test, and documentation work:
   no tracks, only IAC buses, device missing since the previous set, port lost, gaps ≥2 min), `audio_for` (Serato
   `Recording/*.wav` overlapping the set, from the file mtime minus the WAV length), `report_markdown`.
   `gui/set_insights_dialog.py` (Overview / Timeline / Tracks / Compare, Export the report) and `gui/track_index_dialog.py`,
-  opened from My Sets. Not done: compare controls used (needs the full analysis of both sets). Since `feat/also-fits`,
+  opened from My Sets. Compare controls used: `feat/compare-controls` (`set_insights.compare_controls`, both recordings
+  analysed in full on a `BackgroundReads` thread, known controllers only, ~18 s for two 400 MB sets). Since `feat/also-fits`,
   My tracks also recommends from BPM/key: `set_insights.also_fits` (the other tracks of the sets within 6 %, same /
   double / half time, no key clash, unknown keys last; through `style_blend.link`), tab **Would also fit after it**;
   checked on the maintainer's 41 sets (413 tracks, 278 with a BPM in the library).
