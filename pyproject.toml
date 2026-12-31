@@ -1,6 +1,6 @@
 [project]
 name = "djmidi"
-version = "0.50.219"
+version = "0.50.220"
 description = "DJ MIDI mapping visualizer, editor, and controller toolkit"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
