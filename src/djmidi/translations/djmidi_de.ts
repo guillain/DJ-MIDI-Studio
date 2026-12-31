@@ -6071,6 +6071,10 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Läuft ({count} Eingang/Eingänge)</translation>
     </message>
     <message>
+        <source>Monitoring: press a button on a ticked controller and it shows here, named.</source>
+        <translation>Überwachung läuft: Drücken Sie eine Taste eines aktivierten Controllers, sie erscheint hier mit Namen.</translation>
+    </message>
+    <message>
         <source>Show</source>
         <translation>Anzeigen</translation>
     </message>

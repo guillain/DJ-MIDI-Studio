@@ -47,6 +47,7 @@ class EmptyState(QWidget):
             label.setWordWrap(True)
             box.addWidget(label)
         self.title_label = self.findChild(QLabel, "emptyTitle")
+        self.hint_label = self.findChild(QLabel, "emptyHint")
         self.button: QPushButton | None = None
         if action is not None:
             self.button = QPushButton(action[0])
@@ -59,6 +60,11 @@ class EmptyState(QWidget):
             for signal in (model.rowsInserted, model.rowsRemoved, model.modelReset, model.layoutChanged):
                 signal.connect(self.refresh)
         self.refresh()
+
+    def set_hint(self, text: str) -> None:
+        """What to do now changed (for example: the monitoring already runs)."""
+        if self.hint_label is not None:
+            self.hint_label.setText(text)
 
     def eventFilter(self, watched: QObject, event: QEvent) -> bool:
         if event.type() == QEvent.Type.Resize:

@@ -209,3 +209,22 @@ def test_simple_mode_log_names_presses_without_raw_midi():
         assert view.filter_kinds[NOTES].isChecked()  # no hidden filter hides rows
     finally:
         simple_mode.apply(False)
+
+
+def test_the_monitor_is_compact_and_its_log_height_can_be_dragged(monkeypatch):
+    import djmidi.gui.live_monitor as lm
+
+    monkeypatch.setattr(lm, "list_input_ports", lambda: ["XDJ-XZ (1)", "DDJ-XP2"])
+    view = lm.LiveMonitorView()
+    view.resize(630, 900)
+    view.show()
+    view.fit_controls_height()
+    top, log = view.splitter.sizes()
+    assert view.splitter.widget(1) is view._log and top < log  # the log gets most of the room
+    assert view._port_list.maximumHeight() < 200  # two ports: a short list, not ten rows high
+    view._set_start_label(True)  # running: the empty log no longer offers to start it
+    assert not view.log_empty_state.button.isVisibleTo(view.log_empty_state)
+    assert view.log_empty_state.hint_label.text().startswith("Monitoring:")
+    view._set_start_label(False)
+    assert view.log_empty_state.button.isVisibleTo(view.log_empty_state)
+    view.close()

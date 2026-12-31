@@ -13,8 +13,10 @@ from collections.abc import Callable
 from PySide6.QtCore import QSettings, Qt, QTimer
 from PySide6.QtWidgets import (
     QAbstractItemView,
+    QFormLayout,
     QFrame,
     QGroupBox,
+    QHBoxLayout,
     QLabel,
     QLineEdit,
     QListWidget,
@@ -27,7 +29,8 @@ from PySide6.QtWidgets import (
 
 from djmidi.catalog._registry import ControlInfo
 from djmidi.gui import help_texts
-from djmidi.gui.help_button import help_row
+from djmidi.gui.compact import button_flow, compact_box, fit_list_to_rows
+from djmidi.gui.help_button import help_button
 from djmidi.gui.port_list_utils import refresh_selectable_port_list
 from djmidi.gui.window_size import ResponsiveRow
 from djmidi.midi_io import list_output_ports
@@ -57,8 +60,9 @@ class MetronomeView(QWidget):
 
         source_box = QGroupBox(self.tr("Session source"))
         source_layout = QVBoxLayout(source_box)
+        compact_box(source_layout)
         source_layout.addWidget(self._session_summary)
-        source_layout.addWidget(refresh_summary_button)
+        source_layout.addWidget(button_flow([refresh_summary_button]))
 
         self._output_port_list = QListWidget()
         self._output_port_list.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
@@ -67,8 +71,9 @@ class MetronomeView(QWidget):
 
         output_box = QGroupBox(self.tr("Output"))
         output_layout = QVBoxLayout(output_box)
+        compact_box(output_layout)
         output_layout.addWidget(self._output_port_list)
-        output_layout.addWidget(refresh_output_button)
+        output_layout.addWidget(button_flow([refresh_output_button]))
 
         self._value_edit = QLineEdit("127")
         self._hz_edit = QLineEdit("2.0")
@@ -88,16 +93,18 @@ class MetronomeView(QWidget):
 
         transport_box = QGroupBox(self.tr("Transport"))
         transport_layout = QVBoxLayout(transport_box)
-        transport_layout.addLayout(help_row(self, *help_texts.METRONOME))
-        transport_layout.addWidget(QLabel(self.tr("Value / velocity (0-127)")))
-        transport_layout.addWidget(self._value_edit)
-        transport_layout.addWidget(QLabel(self.tr("Loop frequency (Hz)")))
-        transport_layout.addWidget(self._hz_edit)
-        transport_layout.addWidget(play_selected_button)
-        transport_layout.addWidget(play_all_button)
-        transport_layout.addWidget(start_selected_button)
-        transport_layout.addWidget(start_all_button)
-        transport_layout.addWidget(stop_button)
+        compact_box(transport_layout)
+        # label and field on one line each, the help button on the first one
+        fields = QFormLayout()
+        fields.setContentsMargins(0, 0, 0, 0)
+        value_row = QHBoxLayout()
+        value_row.addWidget(self._value_edit, 1)
+        value_row.addWidget(help_button(self, *help_texts.METRONOME))
+        fields.addRow(self.tr("Value / velocity (0-127)"), value_row)
+        fields.addRow(self.tr("Loop frequency (Hz)"), self._hz_edit)
+        transport_layout.addLayout(fields)
+        transport_layout.addWidget(button_flow([play_selected_button, play_all_button]))
+        transport_layout.addWidget(button_flow([start_selected_button, start_all_button, stop_button]))
         transport_layout.addWidget(self._status)
         transport_layout.addStretch(1)
 
@@ -119,9 +126,9 @@ class MetronomeView(QWidget):
         content_layout = QVBoxLayout(content)
         content_layout.setContentsMargins(0, 0, 0, 0)
         content_layout.addWidget(top_row)
-        # No trailing addStretch: the QScrollArea (widgetResizable) already
-        # stretches `content` to fill the viewport when it's taller than the
-        # content, and a stretch here would only inflate the scrolled height.
+        # The boxes keep their own height; the room left goes under them (a stretch has no minimum
+        # height, so it never inflates the scrolled height).
+        content_layout.addStretch(1)
 
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
@@ -158,6 +165,7 @@ class MetronomeView(QWidget):
 
     def _refresh_output_ports(self) -> None:
         refresh_selectable_port_list(self._output_port_list, list_output_ports)
+        fit_list_to_rows(self._output_port_list)
 
     def _selected_output_port(self) -> str:
         item = self._output_port_list.currentItem()
