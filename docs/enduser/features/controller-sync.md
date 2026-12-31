@@ -136,6 +136,12 @@ once and the status bar says so (`Plugged in -- Synced …`).
   controllers apart, on every system.
 - Controllers already connected when the app starts are handled by
   [Sync at launch](#sync-at-launch), never twice.
+- **Serato opened after your controllers**: when Serato DJ Pro starts, it
+  sets up the controllers it supports itself (the XDJ-XZ, the DDJ-XP2), over
+  what your scene had set. With this box ticked, the app sees Serato start
+  and sends the scene again to every connected controller 15 s and 45 s later.
+  The status bar says so (`Serato started -- scene sent again: …`). Serato
+  already open when the app starts doesn't count as a start.
 
 Untick it if you prefer to click `⟳ Sync` yourself after plugging in.
 
