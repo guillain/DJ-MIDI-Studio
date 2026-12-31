@@ -6071,6 +6071,10 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>En cours ({count} entrée(s))</translation>
     </message>
     <message>
+        <source>Monitoring: press a button on a ticked controller and it shows here, named.</source>
+        <translation>Surveillance en cours : appuyez sur un bouton d&apos;un contrôleur coché, il s&apos;affiche ici, nommé.</translation>
+    </message>
+    <message>
         <source>Show</source>
         <translation>Afficher</translation>
     </message>
