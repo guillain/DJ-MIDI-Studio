@@ -7278,6 +7278,10 @@ Jetzt einschalten?</translation>
         <translation>Der DDJ-XP2 spielt jetzt die Decks des XDJ-XZ.</translation>
     </message>
     <message>
+        <source>Serato started -- scene sent again: </source>
+        <translation>Serato gestartet -- Szene erneut gesendet: </translation>
+    </message>
+    <message>
         <source>Sync sends to the controller</source>
         <translation>Sync sendet an den Controller</translation>
     </message>
