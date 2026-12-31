@@ -2095,6 +2095,12 @@ def _reverse_index(controller: str) -> dict[str, str]:
 
 _SHIFT_PRESS_SUFFIX = " (+SHIFT press)"
 
+# Catalog controls with no marker of their own that sit on another control's: the jog touch is the jog
+# (the light check framed nothing for it, 2026-12-31). Matched on the name without its "(+SHIFT)" suffix.
+_SAME_PLACE: dict[str, dict[str, str]] = {
+    "XDJ-XZ": {"Jog dial touch": "Jog wheel"},
+}
+
 
 def resolve_geometry_label(controller: str, hit_name: str, right: bool = False) -> str | None:
     """`resolve_label` on the side the hit came from: with `right` (a deck 2/4 hit, per
@@ -2133,6 +2139,9 @@ def resolve_label(controller: str, hit_name: str) -> str | None:
     base = _base_name(hit_name)
     if base in index:
         return index[base]
+    shared = _SAME_PLACE.get(controller, {}).get(base) or _SAME_PLACE.get(controller, {}).get(hit_name)
+    if shared is not None and shared in index:
+        return index[shared]
     # An encoder push whose plain entry keeps "(press)" in its name (the
     # Inpulse 500's "AUTOLOOP (press)" / "BROWSE (press)", issue #347): its
     # "(+SHIFT press)" variant strips to the bare name, so retry with it.
