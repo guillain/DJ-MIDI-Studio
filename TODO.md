@@ -139,6 +139,13 @@ Implemented contract, runtime, test, and documentation work:
 
 ### Recent evolution chapters
 
+- [x] **Pad grid sampler** (2026-12-31) — asked: "chenillard + pad grid + samples = sampler", use a pad grid
+  (the CMD LC-1's) as a sample matrix and play it like a sampler. A Designer matrix ticked *Play it as a sampler*:
+  lanes × steps (steps along the longer side: the LC-1's 4 × 8 = 4 sounds, 8 steps), a lane's sound = its first
+  pad's sample, a pad press switches its step (heard once while stopped, saved, undoable), a light runs along in
+  time (MIDI Clock master, else its own tempo) and the real pads show steps and light (only changed LEDs, one port
+  held open). Start/stop from a controller button. **Waiting on hardware**: try it on the CMD LC-1 (lights, timing
+  by ear); a lookahead for the output's ~30 ms queue if steps sound late against the DJ software.
 - [x] **Electribes in sync** (2026-12-28, v0.50.180-185, #823-#825) — live: after *start on the next bar* none of
   the four Electribes (MIDI4x4) was in sync, then the ER-1 played a beat late. The log showed each Clock route
   reading Link's beat on its own while Start was published in between (Link's count moved a bar): the routes
