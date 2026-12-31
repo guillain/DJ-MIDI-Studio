@@ -57,6 +57,9 @@ loaded meanwhile starts the monitor right after `■ Stop`.
 
 ## Read the event log
 
+The log takes all the room the buttons don't need. Drag the line between the buttons and the log to give
+either more height, and drag a column's edge in the header to widen it.
+
 | Column | Meaning |
 | --- | --- |
 | Time | When the message arrived |
