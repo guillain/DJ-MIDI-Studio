@@ -72,8 +72,8 @@ def test_the_dashboard_window_shows_the_rig_and_its_buttons_act():
     dashboard.feed_event(SimpleNamespace(direction="in", port="XDJ-XZ (1)"))
     dashboard.refresh()
     assert dashboard.controllers_grid.count() == 3  # light, name, state
-    buttons = [dashboard.routes_grid.itemAt(i).widget() for i in range(dashboard.routes_grid.count())]
-    [later] = [b for b in buttons if getattr(b, "text", lambda: "")() == "Tick ▶"]
+    later = next(iter(dashboard._route_widgets.values()))["moves"]["▶"]
+    assert later.text() == "▶" and "One clock tick earlier" in later.toolTip()
     later.click()
     assert abs(follower.beat_offset - 1 / 24) < 1e-9
     dashboard.close()
@@ -83,9 +83,9 @@ def test_a_machine_heard_late_gets_the_button_to_press():
     master = Master("Ableton Link", 125.0, 8.0)  # a tick = 20 ms at 125 BPM
     late = RouteLine("MIDI4x4 Midi Out 2", True, True, False, 8.0, 0, 0, heard_ms=40.0)
     state, reason = live_overview.status(Overview(master, routes=[late]))
-    assert state == sync_check.OFF and reason == "MIDI4x4 Midi Out 2 sounds 40 ms late: press Tick ▶ 2 time(s)"
+    assert state == sync_check.OFF and reason == "MIDI4x4 Midi Out 2 sounds 40 ms late: press ▶ (one tick) 2 time(s)"
     early = RouteLine("MIDI4x4 Midi Out 2", True, True, False, 8.0, 0, 0, heard_ms=-8.0)
-    assert "early: press ◀ Tick 1 time(s)" in live_overview.status(Overview(master, routes=[early]))[1]
+    assert "early: press ◀ (one tick) 1 time(s)" in live_overview.status(Overview(master, routes=[early]))[1]
     fine = RouteLine("MIDI4x4 Midi Out 2", True, True, False, 8.0, 0, 0, heard_ms=2.0)
     assert live_overview.status(Overview(master, routes=[fine]))[0] == sync_check.OK
 
@@ -451,3 +451,26 @@ def test_no_beat_to_follow_offers_the_tempo_set_here():
     dashboard.use_set_tempo_button.click()
     assert used == [True]
     dashboard.close()
+
+
+def test_the_dashboard_attaches_to_the_app_and_detaches_into_its_own_window():
+    from PySide6.QtWidgets import QApplication
+
+    from djmidi.gui.main_window import MainWindow
+
+    window = MainWindow()
+    dashboard = window.open_live_dashboard()
+    assert dashboard.isWindow() and dashboard.attach_button.text() == "Attach to the app"
+    dashboard.attach_button.click()
+    dock = window._live_dashboard_dock
+    assert dock.widget() is dashboard and not dashboard.isWindow() and dock.isVisibleTo(window)
+    assert dashboard.attach_button.text() == "Own window"
+    assert window.open_live_dashboard() is dashboard  # brought forward where it is
+    dashboard.attach_button.click()
+    assert dashboard.isWindow() and not dock.isVisibleTo(window) and dashboard.attach_button.text() == "Attach to the app"
+    dashboard.attach_button.click()
+    dock.close()  # closing the panel closes the dashboard
+    for _ in range(3):
+        QApplication.processEvents()
+    assert window._live_dashboard is None
+    window.close()
