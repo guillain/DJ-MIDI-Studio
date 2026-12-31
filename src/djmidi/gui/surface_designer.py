@@ -2920,6 +2920,12 @@ class SurfaceDesigner(QWidget):
         self.sampler_play = chip(QPushButton(self.tr("Play")), "play")
         self.sampler_play.setToolTip(self.tr("Starts or stops the light running along the steps"))
         self.sampler_play.clicked.connect(self.toggle_sampler)
+        self.sampler_rec = chip(QPushButton(self.tr("● Rec")))
+        self.sampler_rec.setCheckable(True)
+        self.sampler_rec.setToolTip(
+            self.tr("While it plays, the pads you play sound at once and go on the nearest step: each pass adds to the loop")
+        )
+        self.sampler_rec.toggled.connect(self._set_recording)
         self.sampler_clear = chip(QPushButton(self.tr("Clear the steps")), "delete")
         self.sampler_clear.setToolTip(self.tr("Switches every step of this matrix off"))
         self.sampler_clear.clicked.connect(self.clear_steps)
@@ -2927,6 +2933,7 @@ class SurfaceDesigner(QWidget):
         line = QHBoxLayout(buttons)
         line.setContentsMargins(0, 0, 0, 0)
         line.addWidget(self.sampler_play)
+        line.addWidget(self.sampler_rec)
         line.addWidget(self.sampler_clear)
         line.addStretch(1)
         rows.addRow(buttons)
@@ -3012,6 +3019,9 @@ class SurfaceDesigner(QWidget):
             self.sampler_play.setText(self.tr("Stop") if running else self.tr("Play"))
             self.sampler_play.setIcon(line_icon("stop" if running else "play", theme_colors()["icon"]))
             self.sampler_play.setEnabled(bool(self.surface.name) and self.step_sampler is not None)
+            recording = self.step_sampler is not None and self.step_sampler.recording(self.surface.name, panel.id)
+            self.sampler_rec.setChecked(recording)
+            self.sampler_rec.setEnabled(self.sampler_play.isEnabled())
             lanes = step_sampler.lanes(self.surface, panel)
             silent = sum(1 for lane in lanes if lane.sound is None)
             bars = step_sampler.bars(panel)
@@ -3076,6 +3086,29 @@ class SurfaceDesigner(QWidget):
             return False
         model.save(self.surface, self.directory())
         return self.step_sampler.toggle(self.surface, panel.id)
+
+    def _set_recording(self, on: bool) -> None:
+        panel = self.canvas.selected_panel
+        if self._loading or panel is None or panel.sampler is None or self.step_sampler is None:
+            return
+        self.step_sampler.set_recording(self.surface.name, panel.id, on)
+        if on and not self.step_sampler.running(self.surface.name, panel.id):
+            self.toggle_sampler()  # Rec starts it: the loop is made while it plays
+
+    def set_step(self, surface_name: str, panel_id: str, column: int, row: int) -> None:
+        """A hit recorded live (● Rec): its step is switched on (saved, undoable when open here)."""
+        surface = self.surface_named(surface_name)
+        if surface is None or not any(p.id == panel_id and p.sampler is not None for p in surface.panels):
+            return
+        grid = surface.panel(panel_id).sampler
+        if (column, row) in grid.on:
+            return
+        grid.on.add((column, row))
+        if surface is self.surface:
+            self._on_changed()
+        else:
+            model.save(surface, self.directory())
+            self.surfaceChanged.emit()
 
     def clear_steps(self) -> None:
         panel = self.canvas.selected_panel

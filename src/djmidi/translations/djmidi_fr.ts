@@ -17482,6 +17482,14 @@ Activer le suivi ?</translation>
         <translation>Lance ou arrête la lumière qui parcourt les pas</translation>
     </message>
     <message>
+        <source>● Rec</source>
+        <translation>● Enr</translation>
+    </message>
+    <message>
+        <source>While it plays, the pads you play sound at once and go on the nearest step: each pass adds to the loop</source>
+        <translation>Pendant la lecture, les pads que vous jouez sonnent tout de suite et vont sur le pas le plus proche : chaque tour s&apos;ajoute à la boucle</translation>
+    </message>
+    <message>
         <source>Clear the steps</source>
         <translation>Effacer les pas</translation>
     </message>

@@ -121,6 +121,10 @@ class LiveMidiMixin:
                 if surface is not None:
                     self.step_sampler.toggle(surface, press.panel)
                 continue
+            target = self.step_sampler.record(press.surface, press.panel, *press.cell)
+            if target is not None:  # ● Rec: played live, on the nearest step
+                self.surface_designer.set_step(press.surface, press.panel, *target)
+                continue
             self.surface_designer.toggle_step(press.surface, press.panel, *press.cell)
         return True
 

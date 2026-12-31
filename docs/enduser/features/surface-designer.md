@@ -298,6 +298,16 @@ sounds and 4 steps (turn the steps to get 4 sounds and 8 steps).
 - The steps are saved with the surface, and **Undo** takes back a step you
   switched by mistake.
 
+### Make a loop live
+
+Click **● Rec** next to **Play**: the sampler starts, and now you play the
+pads in time instead of switching them. Each hit sounds at once and goes on
+the step nearest to the beat; any pad of a row or column plays its sound, so
+you can play a whole lane from one pad. Every pass adds to the loop, and a
+hit just before a step is not played a second time when the light gets
+there. Click **● Rec** again to go back to switching steps on and off;
+**Undo** takes back the last hits one by one.
+
 ## Zoom and full screen
 
 Above the board: **−** and **+** zoom out and in (or Ctrl + mouse wheel, a

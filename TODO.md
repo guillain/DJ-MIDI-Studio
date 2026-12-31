@@ -146,6 +146,9 @@ Implemented contract, runtime, test, and documentation work:
   time (MIDI Clock master, else its own tempo) and the real pads show steps and light (only changed LEDs, one port
   held open). Start/stop from a controller button. **Waiting on hardware**: try it on the CMD LC-1 (lights, timing
   by ear); a lookahead for the output's ~30 ms queue if steps sound late against the DJ software.
+  **Live loops** (● Rec, asked the same night): one sample per row, added while it plays: each hit sounds at once
+  and goes on the nearest step, any pad of a row plays that row, each pass adds (the sampler loops); a hit just
+  before its step isn't played twice.
 - [x] **Electribes in sync** (2026-12-28, v0.50.180-185, #823-#825) — live: after *start on the next bar* none of
   the four Electribes (MIDI4x4) was in sync, then the ER-1 played a beat late. The log showed each Clock route
   reading Link's beat on its own while Start was published in between (Link's count moved a bar): the routes
