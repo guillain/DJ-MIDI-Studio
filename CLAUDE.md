@@ -102,6 +102,16 @@ fixed file path; use `tmp_path`.
 - **Verify in the app**, not only in tests, for anything visual: render the real `MainWindow`/dialog offscreen to
   a PNG and look at it.
 
+## Several agents at once: one worktree each
+
+The maintainer's main checkout (the folder their IDE opens) is **never** an agent's workspace: no `git checkout`,
+no new branch, no commit, no `uv run` there, because another session or the IDE uses it. Every agent works in its own
+worktree off `origin/main`: `git worktree add ../djmidi-<slug> -b feat/<slug> origin/main` (then
+`uv sync --group dev` there), or Claude Code's worktree isolation. Reading the main checkout is fine. Before
+merging, merge `origin/main`, keep main's `pyproject.toml` / `uv.lock` / `.qm`, bump above main's version and
+re-run `scripts/update_translations.sh`, because parallel sessions race on versions and catalogues. Remove the
+worktree once its PR is merged.
+
 ## Working with Claude Code (token budget)
 
 Sessions are set up by `tools/claude/` (see its README: `install.py` for any OS, status line, plugins, habits).
