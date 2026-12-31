@@ -33,6 +33,7 @@ from PySide6.QtWidgets import (
     QListWidget,
     QMessageBox,
     QPushButton,
+    QSplitter,
     QTableWidget,
     QTableWidgetItem,
     QVBoxLayout,
@@ -44,8 +45,9 @@ from djmidi.deck_follow import FOLLOW_PORT_NAME
 from djmidi.deck_layers import DeckLayers
 from djmidi.gui import help_texts, simple_mode
 from djmidi.gui.action_groups import CheckBoxLabel
+from djmidi.gui.compact import button_flow, compact_box, fit_list_to_rows
 from djmidi.gui.empty_state import EmptyState
-from djmidi.gui.help_button import help_row
+from djmidi.gui.help_button import help_button
 from djmidi.gui.jog import jog_cell_keys_for_event
 from djmidi.gui.mapping_group import build_mapping_groups
 from djmidi.gui.port_list_utils import refresh_checked_port_list
@@ -173,9 +175,10 @@ class LiveMonitorView(QWidget):
         select_all_button.clicked.connect(self._select_all_sources)
         self._ports_box = ports_box = QGroupBox(self.tr("Input sources (check to monitor)"))
         ports_layout = QVBoxLayout(ports_box)
+        compact_box(ports_layout)
         ports_layout.addWidget(self._port_list)
-        ports_layout.addWidget(refresh_button)
-        ports_layout.addWidget(select_all_button)
+        ports_layout.addWidget(button_flow([refresh_button, select_all_button]))
+        ports_layout.addStretch(1)
 
         self._virtual_checkbox = QCheckBox()
         self._virtual_label = CheckBoxLabel(
@@ -265,32 +268,34 @@ class LiveMonitorView(QWidget):
 
         controls_box = QGroupBox(self.tr("Monitor"))
         controls_layout = QVBoxLayout(controls_box)
-        controls_layout.addLayout(help_row(self, *help_texts.LIVE_MONITOR))
+        compact_box(controls_layout)
+        # the help button shares the status line instead of a row of its own
+        status_row = QHBoxLayout()
+        status_row.setContentsMargins(0, 0, 0, 0)
+        status_row.addWidget(self._status_label, 1)
+        status_row.addWidget(help_button(self, *help_texts.LIVE_MONITOR), 0, Qt.AlignmentFlag.AlignTop)
+        controls_layout.addLayout(status_row)
         controls_layout.addLayout(virtual_row)
         # Golden rule: the CoreMIDI explanation is reference, not a step --
         # it moves to the tooltip of the option it explains.
         virtual_help.hide()
         self._virtual_checkbox.setToolTip(virtual_help.text())
         self._virtual_label.setToolTip(virtual_help.text())
-        controls_layout.addWidget(self._start_button)
-        controls_layout.addWidget(self._status_label)
         controls_layout.addWidget(self._conflict_label)
-        controls_layout.addWidget(clear_button)
-        controls_layout.addWidget(save_button)
-        controls_layout.addWidget(self._record_button)
+        # buttons side by side, wrapping in a narrow dock (not one full-width row each)
+        controls_layout.addWidget(button_flow([self._start_button, self._record_button, clear_button, save_button]))
         controls_layout.addWidget(self._recording_label)
         controls_layout.addWidget(self.analyse_last_button)
         controls_layout.addWidget(self.decks_label)
         controls_layout.addWidget(self.follow_button)
-        controls_layout.addWidget(self._analyse_button)
-        controls_layout.addWidget(self._sync_button)
+        controls_layout.addWidget(button_flow([self._analyse_button, self._sync_button]))
         controls_layout.addStretch(1)
 
         # Side by side when wide, one under the other in a narrow dock: nothing cut (tool-window audit).
         top_row = ResponsiveRow([(ports_box, 1), (controls_box, 1)])
 
         self._log = QTableWidget(0, 8)
-        self._log.setMinimumHeight(200)  # its empty state (title, text, button) stays readable
+        self._log.setMinimumHeight(140)  # its empty state (title, text, button) stays readable
         self.log_empty_state = EmptyState(
             self._log,
             "",
@@ -343,9 +348,18 @@ class LiveMonitorView(QWidget):
         top_scroll.setFrameShape(QFrame.Shape.NoFrame)
         top_scroll.setWidget(top_row_container)
 
+        # The DJ drags the line between the controls and the log to give either the room
+        self.splitter = QSplitter(Qt.Orientation.Vertical)
+        self.splitter.setChildrenCollapsible(False)
+        self.splitter.setHandleWidth(8)
+        self.splitter.addWidget(top_scroll)
+        self.splitter.addWidget(self._log)
+        self.splitter.setStretchFactor(0, 0)
+        self.splitter.setStretchFactor(1, 1)
         layout = QVBoxLayout(self)
-        layout.addWidget(top_scroll, 0)
-        layout.addWidget(self._log, 1)
+        layout.setContentsMargins(4, 4, 4, 4)
+        layout.addWidget(self.splitter)
+        self._top_fitted = False
 
         # Simple mode (golden rule): the log names what was pressed; the raw
         # MIDI columns, the virtual port and the fine filters are Expert tools.
@@ -361,6 +375,25 @@ class LiveMonitorView(QWidget):
         self._timer.timeout.connect(self._poll)
 
         self._refresh_ports()
+
+    def showEvent(self, event) -> None:
+        super().showEvent(event)
+        if not self._top_fitted:
+            self._top_fitted = True
+            QTimer.singleShot(0, self.fit_controls_height)
+
+    def fit_controls_height(self) -> None:
+        """The controls start at the height they need at this width; the log gets the rest (the DJ can then drag
+        the line between them)."""
+        top = self.splitter.widget(0)
+        content = top.widget()
+        width = top.viewport().width() or self.width()
+        needed = content.heightForWidth(width) if content.hasHeightForWidth() else -1
+        if needed <= 0:
+            needed = content.minimumSizeHint().height()
+        total = sum(self.splitter.sizes())
+        top_height = min(needed + 4, max(total - self._log.minimumHeight(), 0))
+        self.splitter.setSizes([top_height, max(total - top_height, 0)])
 
     def set_config(self, config: MidiConfig | None) -> None:
         self._config = config
@@ -378,6 +411,7 @@ class LiveMonitorView(QWidget):
 
     def _refresh_ports(self) -> None:
         refresh_checked_port_list(self._port_list, list_input_ports)
+        fit_list_to_rows(self._port_list)
         self.portNamesChanged.emit(self.input_port_names())
 
     def input_port_names(self) -> list[str]:
@@ -432,6 +466,14 @@ class LiveMonitorView(QWidget):
         """Start is the next step (accent colour) while stopped; Stop is a plain button."""
         self._start_button.setText(self.tr("Stop monitoring") if running else self.tr("Start monitoring"))
         self._start_button.setProperty("primary", not running)
+        # the empty log never offers to start what already runs
+        if self.log_empty_state.button is not None:
+            self.log_empty_state.button.setVisible(not running)
+        self.log_empty_state.set_hint(
+            self.tr("Monitoring: press a button on a ticked controller and it shows here, named.")
+            if running
+            else self.tr("Start monitoring, then press a button on a ticked controller: every message shows here, named.")
+        )
         self._start_button.style().unpolish(self._start_button)
         self._start_button.style().polish(self._start_button)
 
