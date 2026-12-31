@@ -4333,10 +4333,6 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>Analyses du set</translation>
     </message>
     <message>
-        <source>What the tracks of one recorded set say. Read-only; nothing is written but the report you export.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Overview&lt;/b&gt;: the styles that fill the set (from each file&apos;s genre tag, else its folder), what to check after the live (output not recorded, a device missing since the last set or lost during it, long gaps) and the matching audio recording of your DJ software.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Timeline&lt;/b&gt;: one lane per deck, one colour per style, the gaps shaded and the tempo as a line when your library knows it. Point at a track to see it.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Tracks&lt;/b&gt;: every track with its minute, deck, tempo, key and style.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Compare&lt;/b&gt;: this set next to another one: length, tracks, time per track, tempo, gaps, styles and the tracks they share.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Export the report…&lt;/b&gt; writes the set on one page as a Markdown file.&lt;/li&gt;&lt;/ul&gt;</source>
-        <translation>Ce que disent les morceaux d&apos;un set enregistré. Lecture seule ; rien n&apos;est écrit sauf le rapport que vous exportez.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Vue d&apos;ensemble&lt;/b&gt; : les styles qui remplissent le set (d&apos;après le genre de chaque fichier, sinon son dossier), ce qu&apos;il faut vérifier après le live (sortie non enregistrée, un appareil absent depuis le dernier set ou perdu pendant celui-ci, longs trous) et l&apos;enregistrement audio correspondant de votre logiciel DJ.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Frise&lt;/b&gt; : une voie par deck, une couleur par style, les trous grisés et le tempo en courbe quand votre bibliothèque le connaît. Pointez un morceau pour le voir.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Morceaux&lt;/b&gt; : chaque morceau avec sa minute, son deck, son tempo, sa tonalité et son style.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Comparer&lt;/b&gt; : ce set à côté d&apos;un autre : durée, morceaux, temps par morceau, tempo, trous, styles et morceaux en commun.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Exporter le rapport…&lt;/b&gt; écrit le set sur une page dans un fichier Markdown.&lt;/li&gt;&lt;/ul&gt;</translation>
-    </message>
-    <message>
         <source>My tracks</source>
         <translation>Mes morceaux</translation>
     </message>
@@ -4427,6 +4423,10 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
     <message>
         <source>Short sounds for your pads (kicks, loops, vocal shots, effects), kept apart from your tracks.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Add folder…&lt;/b&gt;: pick a folder of samples, then it is scanned. No file is touched; each sub-folder is a pack.&lt;/li&gt;&lt;li&gt;The app guesses each sample&apos;s type (kick, snare, vocal, effect…) and shape (one-shot or loop) from its name and folders, and reads a tempo or key written in the name (&quot;140 bpm&quot;, &quot;Cm&quot;). Correct it in &lt;b&gt;Selected sample&lt;/b&gt;: your correction is kept when you scan again.&lt;/li&gt;&lt;li&gt;Find a sample with the search box and the filters: type, shape, pack, tag, favourites, and &lt;b&gt;Goes with key…&lt;/b&gt; for what mixes with the key you play in.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Plays as&lt;/b&gt; chooses how a pad plays it: once (punch), in a loop, or only while the pad is held; &lt;b&gt;Volume&lt;/b&gt; sets its level. &lt;b&gt;Play&lt;/b&gt; lets you listen on the output you chose for the pads.&lt;/li&gt;&lt;li&gt;Drag the two ends of the waveform, or type &lt;b&gt;Starts at&lt;/b&gt; and &lt;b&gt;Ends at&lt;/b&gt;, to play only part of the sample (the file is never cut). &lt;b&gt;Loop length&lt;/b&gt; cuts a loop to a whole number of beats at its tempo.&lt;/li&gt;&lt;li&gt;Drag a sample onto a pad in the Designer: it brings the way you set it to play, trim included.&lt;/li&gt;&lt;/ul&gt;</source>
         <translation>Des sons courts pour vos pads (grosses caisses, boucles, coups de voix, effets), à part de vos morceaux.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ajouter un dossier…&lt;/b&gt; : choisissez un dossier de samples, il est alors scanné. Aucun fichier n&apos;est touché ; chaque sous-dossier est un pack.&lt;/li&gt;&lt;li&gt;L&apos;app devine le type de chaque sample (grosse caisse, caisse claire, voix, effet…) et sa forme (coup unique ou boucle) d&apos;après son nom et ses dossiers, et lit un tempo ou une tonalité écrits dans le nom (« 140 bpm », « Cm »). Corrigez-les dans &lt;b&gt;Sample sélectionné&lt;/b&gt; : votre correction est gardée quand vous scannez de nouveau.&lt;/li&gt;&lt;li&gt;Trouvez un sample avec la recherche et les filtres : type, forme, pack, tag, favoris, et &lt;b&gt;Va avec la tonalité…&lt;/b&gt; pour ce qui se mélange avec la tonalité dans laquelle vous jouez.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Joué comme&lt;/b&gt; choisit comment un pad le joue : une fois (punch), en boucle, ou seulement tant que le pad est maintenu ; &lt;b&gt;Volume&lt;/b&gt; règle son niveau. &lt;b&gt;Lire&lt;/b&gt; vous laisse l&apos;écouter sur la sortie choisie pour les pads.&lt;/li&gt;&lt;li&gt;Glissez les deux extrémités de la forme d&apos;onde, ou tapez &lt;b&gt;Débute à&lt;/b&gt; et &lt;b&gt;Finit à&lt;/b&gt;, pour ne jouer qu&apos;une partie du sample (le fichier n&apos;est jamais coupé). &lt;b&gt;Longueur de boucle&lt;/b&gt; coupe une boucle à un nombre entier de temps à son tempo.&lt;/li&gt;&lt;li&gt;Glissez un sample sur un pad dans le Designer : il emporte la façon dont vous l&apos;avez réglé, découpe comprise.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>What the tracks of one recorded set say. Read-only; nothing is written but the report you export.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Overview&lt;/b&gt;: the styles that fill the set (from each file&apos;s genre tag, else its folder), what to check after the live (output not recorded, a device missing since the last set or lost during it, long gaps) and the matching audio recording of your DJ software.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Timeline&lt;/b&gt;: one lane per deck, one colour per style, the gaps shaded and the tempo as a line when your library knows it. Point at a track to see it.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Tracks&lt;/b&gt;: every track with its minute, deck, tempo, key and style.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Compare&lt;/b&gt;: this set next to another one: length, tracks, time per track, tempo, gaps, styles and the tracks they share. &lt;b&gt;Compare the controls used&lt;/b&gt; reads both recordings in full and lists each control of your DJ controllers with how often it was used in each set.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Export the report…&lt;/b&gt; writes the set on one page as a Markdown file.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Ce que disent les morceaux d&apos;un set enregistré. Lecture seule ; rien n&apos;est écrit sauf le rapport que vous exportez.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Vue d&apos;ensemble&lt;/b&gt; : les styles qui remplissent le set (d&apos;après le genre de chaque fichier, sinon son dossier), ce qu&apos;il faut vérifier après le live (sortie non enregistrée, un appareil absent depuis le dernier set ou perdu pendant celui-ci, longs trous) et l&apos;enregistrement audio correspondant de votre logiciel DJ.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Frise&lt;/b&gt; : une voie par deck, une couleur par style, les trous grisés et le tempo en courbe quand votre bibliothèque le connaît. Pointez un morceau pour le voir.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Morceaux&lt;/b&gt; : chaque morceau avec sa minute, son deck, son tempo, sa tonalité et son style.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Comparer&lt;/b&gt; : ce set à côté d&apos;un autre : durée, morceaux, temps par morceau, tempo, trous, styles et morceaux en commun. &lt;b&gt;Comparer les contrôles utilisés&lt;/b&gt; lit les deux enregistrements en entier et liste chaque contrôle de vos contrôleurs DJ avec le nombre d&apos;utilisations dans chaque set.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Exporter le rapport…&lt;/b&gt; écrit le set sur une page dans un fichier Markdown.&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
         <source>Every track played in your recorded sets, with how often, in how many sets, and when it was first and last played. Tick &lt;b&gt;Only the tracks played once&lt;/b&gt; to see what you never played a second time. Select a track to see what you played after it in your past sets, and below, the other tracks of your sets that would fit after it by BPM (same, double or half time) and key, from your Music library. A starting point for the next one. Read-only.</source>
@@ -15243,6 +15243,42 @@ Activer le suivi ?</translation>
     <message>
         <source>Plays in the other</source>
         <translation>Joué dans l&apos;autre</translation>
+    </message>
+    <message>
+        <source>Compare the controls used</source>
+        <translation>Comparer les contrôles utilisés</translation>
+    </message>
+    <message>
+        <source>Reads both recordings in full (a few seconds each) and lists each control with how often it was used.</source>
+        <translation>Lit les deux enregistrements en entier (quelques secondes chacun) et liste chaque contrôle avec son nombre d&apos;utilisations.</translation>
+    </message>
+    <message>
+        <source>Reading both recordings…</source>
+        <translation>Lecture des deux enregistrements…</translation>
+    </message>
+    <message>
+        <source>A recording couldn&apos;t be read.</source>
+        <translation>Un enregistrement n&apos;a pas pu être lu.</translation>
+    </message>
+    <message>
+        <source>No control was used in either set.</source>
+        <translation>Aucun contrôle n&apos;a été utilisé dans ces sets.</translation>
+    </message>
+    <message>
+        <source>{only_here} control(s) used only in this set, {only_there} only in the other.</source>
+        <translation>{only_here} contrôle(s) utilisé(s) seulement dans ce set, {only_there} seulement dans l&apos;autre.</translation>
+    </message>
+    <message>
+        <source>Control</source>
+        <translation>Contrôle</translation>
+    </message>
+    <message>
+        <source>Uses here</source>
+        <translation>Utilisations ici</translation>
+    </message>
+    <message>
+        <source>Uses in the other</source>
+        <translation>Utilisations dans l&apos;autre</translation>
     </message>
     <message>
         <source>Export the set report</source>

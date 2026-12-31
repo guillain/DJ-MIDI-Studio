@@ -67,7 +67,11 @@ its name, minutes, tempo and style.
   tried it, you didn't play it.
 - **Compare**: pick another set (the closest in time first). Length, tracks,
   time per track, average tempo, gaps and main styles side by side, then the
-  tracks both sets share.
+  tracks both sets share. **Compare the controls used** reads both
+  recordings in full (a few seconds each, the window stays usable) and lists
+  each control of your DJ controllers with how often it was used in each set,
+  most used first, and how many were used in only one of them. Instruments and
+  MIDI interfaces are left out: their notes are music, not presses.
 
 ## Export the report
 

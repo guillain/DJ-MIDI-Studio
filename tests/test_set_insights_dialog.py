@@ -78,6 +78,38 @@ def test_comparing_with_another_set():
     assert dialog.common_table.item(0, 0).text() == "A"
 
 
+def test_comparing_the_controls_used_reads_both_recordings_in_the_background():
+    import time
+
+    from PySide6.QtWidgets import QApplication
+
+    from djmidi.set_analysis import ControlKey, SetAnalysis
+
+    key = ControlKey("XDJ-XZ", "note", 1, 11)  # the catalog knows this port's name
+    analyses = {
+        "live-20261220-140637": SetAnalysis(buttons=[(key, "Deck 1 · PLAY · ch 1", 12), (key, "Deck 1 · CUE · ch 1", 3)]),
+        "live-20261216-130931": SetAnalysis(buttons=[(key, "Deck 1 · PLAY · ch 1", 5)], continuous=[(key, "Mixer · FILTER · ch 1", 40)]),
+    }
+    read = []
+
+    def analyse(path):
+        read.append(path.stem)
+        return analyses[path.stem]
+
+    dialog = _dialog(others=[_entry("live-20261216-130931")], analyse=analyse)
+    assert dialog.controls_table is None
+    dialog.controls_button.click()
+    deadline = time.monotonic() + 3
+    while dialog.controls_table is None and time.monotonic() < deadline:
+        QApplication.processEvents()
+        time.sleep(0.01)
+    rows = [[dialog.controls_table.item(r, c).text() for c in range(3)] for r in range(dialog.controls_table.rowCount())]
+    assert rows == [["XDJ-XZ · Mixer · FILTER · ch 1", "0", "40"], ["XDJ-XZ · Deck 1 · PLAY · ch 1", "12", "5"], ["XDJ-XZ · Deck 1 · CUE · ch 1", "3", "0"]]
+    assert "1 control(s) used only in this set, 1 only in the other" in dialog.controls_label.text()
+    dialog.controls_button.click()  # already read: shown at once, nothing read again
+    assert sorted(read) == ["live-20261216-130931", "live-20261220-140637"] and dialog.controls_table is not None
+
+
 def test_the_report_is_written_where_asked(tmp_path):
     dialog = _dialog()
     path = dialog.export_report(tmp_path / "out" / "report.md")

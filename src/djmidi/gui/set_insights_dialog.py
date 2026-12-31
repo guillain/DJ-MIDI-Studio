@@ -8,7 +8,7 @@ import html
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
-from PySide6.QtCore import QPoint, QRectF, QSize, Qt
+from PySide6.QtCore import QPoint, QRectF, QSize, Qt, QTimer
 from PySide6.QtGui import QColor, QFont, QMouseEvent, QPainter, QPaintEvent, QPen
 from PySide6.QtWidgets import (
     QAbstractItemView,
@@ -40,6 +40,8 @@ from djmidi.gui.window_size import (
     keep_wrapped_text_visible,
     usable_minimum,
 )
+from djmidi.library.background import BackgroundReads
+from djmidi.set_analysis import SetAnalysis
 from djmidi.set_catalogue import SetEntry
 from djmidi.set_insights import Facts, Play, Timeline
 
@@ -73,6 +75,13 @@ def _table(headers: list[str], rows: Sequence[Sequence[str]], right: Sequence[in
     header.setStretchLastSection(True)
     usable_minimum(table, 360, 140)
     return table
+
+
+def _full_analysis(path: Path) -> SetAnalysis:
+    """Every control of the recording counted (no top-N cut)."""
+    from djmidi import set_analysis
+
+    return set_analysis.analyse(set_analysis.load_set(path), limit=10_000)
 
 
 def style_colour(index: int) -> QColor:
@@ -207,6 +216,7 @@ class SetInsightsDialog(QDialog):
         others: Sequence[SetEntry] = (),
         facts_for: Callable[[Sequence[Play]], Facts] | None = None,
         parent: QWidget | None = None,
+        analyse: Callable[[Path], SetAnalysis] | None = None,
     ) -> None:
         super().__init__(parent)
         self.setWindowTitle(self.tr("Set insights"))
@@ -219,6 +229,13 @@ class SetInsightsDialog(QDialog):
             key=lambda o: abs((o.started.timestamp() if o.started else 0.0) - near),
         )
         self._facts_for = facts_for
+        self._analyse = analyse or _full_analysis
+        self._analyses: dict[Path, SetAnalysis] = {}  # each recording read once
+        self._controls_read: BackgroundReads[Path, SetAnalysis | None] | None = None
+        self._controls_timer = QTimer(self)
+        self._controls_timer.setInterval(200)
+        self._controls_timer.timeout.connect(self._take_controls)
+        self.finished.connect(self._stop_controls)
         self.alert_lines = set_insights.alerts(
             entry, previous, events, plays, facts, translator("SetInsights")
         )
@@ -437,6 +454,90 @@ class SetInsightsDialog(QDialog):
                 right=(1, 2),
             )
             self.compare_host.addWidget(self.common_table, 1)
+        controls_row = QHBoxLayout()
+        self.controls_button = QPushButton(self.tr("Compare the controls used"))
+        self.controls_button.setToolTip(
+            self.tr("Reads both recordings in full (a few seconds each) and lists each control with how often it was used.")
+        )
+        self.controls_button.clicked.connect(lambda: self.compare_controls(other))
+        self.controls_label = QLabel()
+        self.controls_label.setWordWrap(True)
+        controls_row.addWidget(self.controls_button)
+        controls_row.addWidget(self.controls_label, 1)
+        holder = QWidget()
+        holder.setLayout(controls_row)
+        self.compare_host.addWidget(holder)
+        self.controls_table: QTableWidget | None = None
+        if self.entry.path in self._analyses and other.path in self._analyses:
+            self.compare_controls(other)
+
+    # --- the controls used, from both recordings read in full --------------------------------------
+
+    def compare_controls(self, other: SetEntry) -> None:
+        """Reads what isn't read yet on a background thread, then shows the table."""
+        self._stop_controls()
+        self._controls_other = other
+        missing = [path for path in (self.entry.path, other.path) if path not in self._analyses]
+        if not missing:
+            self._show_controls()
+            return
+        self.controls_button.setEnabled(False)
+        self.controls_label.setText(self.tr("Reading both recordings…"))
+
+        def read(path: Path) -> SetAnalysis | None:
+            try:
+                return self._analyse(path)
+            except (OSError, ValueError):
+                return None
+
+        self._controls_read = BackgroundReads(missing, read).start()
+        self._controls_timer.start()
+
+    def _take_controls(self) -> None:
+        reads = self._controls_read
+        if reads is None:
+            return
+        while (found := reads.next_result(0)) is not None:
+            path, analysis = found
+            if analysis is not None:
+                self._analyses[path] = analysis
+        if reads.finished:
+            self._controls_timer.stop()
+            self._controls_read = None
+            self._show_controls()
+
+    def _stop_controls(self, *_ignored: object) -> None:
+        if self._controls_read is not None:
+            self._controls_read.stop()
+            self._controls_read = None
+        self._controls_timer.stop()
+
+    def _show_controls(self) -> None:
+        other = self._controls_other
+        here, there = self._analyses.get(self.entry.path), self._analyses.get(other.path)
+        self.controls_button.setEnabled(True)
+        if here is None or there is None:
+            self.controls_label.setText(self.tr("A recording couldn't be read."))
+            return
+        rows = set_insights.compare_controls(here, there)
+        if not rows:
+            self.controls_label.setText(self.tr("No control was used in either set."))
+            return
+        only_here = sum(1 for row in rows if not row.there)
+        only_there = sum(1 for row in rows if not row.here)
+        self.controls_label.setText(
+            self.tr("{only_here} control(s) used only in this set, {only_there} only in the other.").format(
+                only_here=only_here, only_there=only_there
+            )
+        )
+        if self.controls_table is not None:
+            self.controls_table.deleteLater()
+        self.controls_table = _table(
+            [self.tr("Control"), self.tr("Uses here"), self.tr("Uses in the other")],
+            [[row.name, str(row.here), str(row.there)] for row in rows],
+            right=(1, 2),
+        )
+        self.compare_host.addWidget(self.controls_table, 1)
 
     # --- the report ----------------------------------------------------------------
 
