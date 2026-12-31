@@ -152,3 +152,40 @@ def test_auto_keeps_the_last_tempo_when_link_goes():
 def test_auto_without_any_beat_yet_still_waits():
     auto = AutoSource([TapSource()])
     assert not auto.ready(0.0) and not auto.holding and "Waiting" in auto.describe(0.0)
+
+
+def test_started_with_no_other_link_app_the_clock_runs_on_its_own_tempo():
+    """2026-12-31: tempo forced to 180, Start pressed, no Link peer yet: the machines waited 13 s for Serato."""
+    from djmidi.ableton_link import LinkState
+
+    class _Link:
+        peers = 0
+
+        def num_peers(self):
+            return self.peers
+
+        def state_at(self, now):
+            return LinkState(180.0, now * 3.0, False)
+
+        def publish_transport(self, is_playing):
+            pass
+
+        def close(self):
+            pass
+
+    link = _Link()
+    auto = AutoSource([LinkSource(link), TapSource()])
+    assert not auto.ready(0.0) and "Waiting" in auto.describe(0.0)  # nothing pressed: still waits
+
+    follower = LinkClockFollower(["out"], auto)
+    follower.start_on_next_bar(now=1.0)  # Start: the app's own session gives the beat
+    assert auto.ready(1.0) and "180.0" in auto.describe(1.0)
+    assert auto.state_at(2.0).beat > auto.state_at(1.0).beat  # it counts: the bar comes
+    assert not follower.waiting_for_bar or follower._start_at_beat <= auto.state_at(3.0).beat
+    link.peers = 1  # Serato joins: Link, the count goes on
+    before = auto.state_at(3.0).beat
+    assert "Link" in auto.describe(3.0) and abs(auto.state_at(3.0).beat - before) < 0.01
+    follower.stop_here()
+    link.peers = 0
+    auto.current, auto._held, auto._last_beat = None, None, None
+    assert not auto.ready(4.0)  # stopped: waiting again

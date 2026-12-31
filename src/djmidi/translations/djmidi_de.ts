@@ -18229,6 +18229,10 @@ Folgen einschalten?</translation>
         <source>Waiting for a beat: play some music or tap the tempo</source>
         <translation>Warte auf einen Beat: Spielen Sie Musik oder tippen Sie das Tempo</translation>
     </message>
+    <message>
+        <source>Your own tempo: {tempo:.1f} BPM (no other Link app yet)</source>
+        <translation>Ihr eigenes Tempo: {tempo:.1f} BPM (noch keine andere Link-App)</translation>
+    </message>
 </context>
 <context>
     <name>TestCenter</name>
