@@ -46,6 +46,7 @@ FOLLOWING_SOUND = QT_TRANSLATE_NOOP("TempoSource", "Following the sound: {tempo:
 FOLLOWING_TAPS = QT_TRANSLATE_NOOP("TempoSource", "Following your taps: {tempo:.1f} BPM")
 KEEPING = QT_TRANSLATE_NOOP("TempoSource", "No beat source left: keeping {tempo:.1f} BPM")
 WAITING = QT_TRANSLATE_NOOP("TempoSource", "Waiting for a beat: play some music or tap the tempo")
+ALONE = QT_TRANSLATE_NOOP("TempoSource", "Your own tempo: {tempo:.1f} BPM (no other Link app yet)")
 
 
 RAMP_SECONDS = 2.0  # a forced tempo glides there, as a pitch fader would: a jump made Serato's decks lose their phase
@@ -252,6 +253,9 @@ class AutoSource:
         self._offset = 0.0
         self._last_beat: float | None = None
         self._held: tuple[float, float, float, bool] | None = None  # (time, beat, tempo, playing) of the last real beat
+        # Started here (Start pressed) with no source ready yet: the app's own Link session gives the beat, at the
+        # tempo forced or last shared, instead of the machines waiting for a Link peer (13 s at 180 BPM, 2026-12-31).
+        self._started = False
 
     @property
     def holding(self) -> bool:
@@ -265,13 +269,21 @@ class AutoSource:
             return ready[0] if ready and ready[0] < self.current else self.current
         return next((i for i, s in enumerate(self.sources) if s.ready(now)), None)
 
+    def _own_link(self) -> LinkSource | None:
+        return next((source for source in self.sources if isinstance(source, LinkSource)), None)
+
     def ready(self, now: float) -> bool:
-        return self._pick(now) is not None or self._held is not None
+        return self._pick(now) is not None or self._held is not None or (self._started and self._own_link() is not None)
 
     def state_at(self, now: float) -> LinkState:
         chosen = self._pick(now)
         if chosen is None:
             if self._held is None:
+                alone = self._own_link() if self._started else None
+                if alone is not None:
+                    state = alone.state_at(now)
+                    self._last_beat = state.beat
+                    return state
                 return LinkState(IDLE_TEMPO, self._last_beat or 0.0, False)
             if self.current is not None:
                 _LOGGER.info("Tempo source %s gone: keeping %.1f BPM", self.names[self.current], self._held[2])
@@ -307,9 +319,13 @@ class AutoSource:
             return translate(FOLLOWING_TAPS).format(tempo=source.state_at(now).tempo)
         if self._held is not None:
             return translate(KEEPING).format(tempo=self._held[2])
+        alone = self._own_link() if self._started else None
+        if alone is not None:
+            return translate(ALONE).format(tempo=alone.state_at(now).tempo)
         return translate(WAITING)
 
     def publish_transport(self, is_playing: bool) -> None:
+        self._started = is_playing
         for source in self.sources:
             source.publish_transport(is_playing)
 

@@ -18225,6 +18225,10 @@ Activer le suivi ?</translation>
         <source>Waiting for a beat: play some music or tap the tempo</source>
         <translation>En attente d&apos;un temps : lancez de la musique ou tapez le tempo</translation>
     </message>
+    <message>
+        <source>Your own tempo: {tempo:.1f} BPM (no other Link app yet)</source>
+        <translation>Votre propre tempo : {tempo:.1f} BPM (pas encore d’autre appli Link)</translation>
+    </message>
 </context>
 <context>
     <name>TestCenter</name>
