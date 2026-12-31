@@ -281,3 +281,67 @@ def test_designer_play_runs_the_light_and_the_board_shows_its_step(monkeypatch):
     window.stop_pad_sounds()  # the ♪ Stop lamp stops the samplers too
     assert not window.step_sampler.running() and designer.canvas.steps_now == {}
     window.close()
+
+
+# --- live loops: hits recorded on the nearest step ---------------------------------------------
+
+
+def test_a_hit_goes_on_the_nearest_step_and_never_sounds_twice():
+    assert [step_sampler.nearest_step(b, 8, 2) for b in (0.2, 0.3, 0.74, 0.76, 3.9)] == [0, 1, 1, 2, 0]
+    surface, panel = _grid()
+    player = step_sampler.StepPlayer(surface, panel)
+    player.advance(0.4)  # on step 0
+    target, hit = player.record(0.45, 1, 6)  # any pad of the snare's column, just before step 1
+    assert target == (1, 1) and hit.sound.path == "sound1.wav"
+    step_sampler.toggle(panel, *target)
+    assert player.advance(0.5) == []  # heard live already
+    player.advance(2.0)
+    assert [h.sound.path for h in player.advance(4.5)] == ["sound1.wav"]  # the next pass plays it
+    target, _hit = player.record(4.6, 0, 3)  # just after the step: on it, already passed
+    assert target == (0, 1)
+
+
+def test_the_runner_records_only_while_rec_is_on_and_running():
+    from djmidi.gui.step_sampler_runner import StepSamplerRunner
+
+    surface, panel = _grid()
+    output = _Output()
+    beat = [0.0]
+    runner = StepSamplerRunner(output, _Lighter(), load=lambda: [surface], tempo=lambda: (120.0, beat[0]))
+    assert runner.record("Lc1", panel.id, 2, 0) is None
+    runner.start(surface, panel.id)
+    assert runner.record("Lc1", panel.id, 2, 0) is None  # playing, not recording
+    runner.set_recording("Lc1", panel.id, True)
+    beat[0] = 1.05
+    assert runner.record("Lc1", panel.id, 2, 7) == (2, 2) and output.pressed == ["sound2.wav"]
+    runner.stop("Lc1", panel.id)
+    assert not runner.recording("Lc1", panel.id)
+    runner.close()
+
+
+def test_rec_in_the_designer_starts_it_and_live_hits_build_the_loop(monkeypatch):
+    from djmidi.gui import main_window as main_window_module
+
+    window = main_window_module.MainWindow()
+    designer = window.surface_designer
+    surface, panel = _grid()
+    model.save(surface, designer.directory())
+    designer.reload(select=surface.name)
+    designer.canvas.select_panel(designer.surface.panels[0])
+    played = []
+    monkeypatch.setattr(window.sampler_output, "press", lambda key, sound: played.append(sound.path) or None)
+    beat = [0.0]
+    window.step_sampler.tempo = lambda: (120.0, beat[0])
+    designer.sampler_rec.setChecked(True)
+    assert window.step_sampler.running(surface.name, panel.id) and window.step_sampler.recording(surface.name, panel.id)
+    beat[0] = 2.0  # step 4
+    pad = designer.surface.at(3, 0)
+    hit = MidiEvent("in", str(pad.channel), "Note On", str(pad.number), "127", 0.0, "")
+    window._on_live_midi_event(hit)
+    assert designer.surface.panels[0].sampler.on == {(3, 4)} and played == ["sound3.wav"]
+    window._on_live_midi_event(hit)  # again on the same step: stays on (a loop only grows while recording)
+    assert designer.surface.panels[0].sampler.on == {(3, 4)}
+    designer.sampler_rec.setChecked(False)
+    window._on_live_midi_event(hit)  # not recording: a press switches its own step again
+    assert designer.surface.panels[0].sampler.on == {(3, 4), (3, 0)}
+    window.close()

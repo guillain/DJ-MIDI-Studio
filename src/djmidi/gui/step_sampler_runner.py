@@ -52,6 +52,7 @@ class StepSamplerRunner(QObject):
         self.own = SetTempoSource(now=now)
         self.problem = ""  # why the last step was not heard ("" = fine)
         self._players: dict[Key, step_sampler.StepPlayer] = {}
+        self._recording: set[Key] = set()  # samplers whose pads record hits on the steps (live loops)
         self._boards: dict[str, step_sampler.LightBoard] = {}  # controller -> LEDs sent
         self._held = ExitStack()
         self._senders: dict[str, Callable[..., None] | None] = {}
@@ -95,7 +96,27 @@ class StepSamplerRunner(QObject):
         self._tick()
         return True
 
+    def recording(self, surface: str, panel_id: str) -> bool:
+        return (surface, panel_id) in self._recording
+
+    def set_recording(self, surface: str, panel_id: str, on: bool) -> None:
+        """● Rec: while it runs, a pad played sounds at once and goes on the nearest step (each pass adds)."""
+        (self._recording.add if on else self._recording.discard)((surface, panel_id))
+        self.runningChanged.emit()
+
+    def record(self, surface: str, panel_id: str, column: int, row: int) -> tuple[int, int] | None:
+        """A pad played while recording: its sound now; the cell to switch on, None when it isn't recording."""
+        player = self._players.get((surface, panel_id))
+        if player is None or (surface, panel_id) not in self._recording:
+            return None
+        _tempo, beat, _following = self.beat()
+        target, hit = player.record(beat, column, row)
+        if hit is not None:
+            self.problem = self.output.press(hit.key, hit.sound) or ""
+        return target
+
     def stop(self, surface: str, panel_id: str) -> None:
+        self._recording.discard((surface, panel_id))
         player = self._players.pop((surface, panel_id), None)
         if player is None:
             return
@@ -130,6 +151,7 @@ class StepSamplerRunner(QObject):
         for key in list(self._players):
             if key not in by_key:
                 self._players.pop(key)
+                self._recording.discard(key)
                 self.stepped.emit(key[0], key[1], -1)
         for key, player in self._players.items():
             player.rebind(*by_key[key])

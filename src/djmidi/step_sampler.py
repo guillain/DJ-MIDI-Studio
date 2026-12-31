@@ -64,6 +64,13 @@ def step_at(beat: float, steps: int, steps_per_beat: int) -> int:
     return math.floor(beat * steps_per_beat + 1e-9) % steps
 
 
+def nearest_step(beat: float, steps: int, steps_per_beat: int) -> int:
+    """The step closest to `beat`: where a hit played live goes (a hit just before a step belongs to it)."""
+    if steps <= 0:
+        return 0
+    return math.floor(beat * steps_per_beat + 0.5) % steps
+
+
 def bars(panel: model.Panel) -> float:
     """How many bars one run along the steps lasts."""
     return step_count(panel) / per_beat(panel) / BEATS_PER_BAR
@@ -116,6 +123,7 @@ class StepPlayer:
         self.panel = panel
         self.step: int | None = None
         self._lanes = lanes(surface, panel)
+        self._early: set[tuple[int, int]] = set()  # (lane, step) already heard: hit live just before that step
 
     def rebind(self, surface: model.Surface, panel: model.Panel) -> None:
         """The surface was edited (steps switched, sounds changed): go on from the same step with it."""
@@ -131,7 +139,20 @@ class StepPlayer:
         if step == self.step:
             return None
         self.step = step
-        return self.hits(step)
+        early = {lane for lane, at in self._early if at == step}
+        self._early = {(lane, at) for lane, at in self._early if at != step}
+        return [hit for hit in self.hits(step) if hit.lane not in early]
+
+    def record(self, beat: float, column: int, row: int) -> tuple[tuple[int, int], Hit | None]:
+        """A hit played live on a pad of a lane while it runs: the cell of the step nearest the beat (to switch
+        on) and the lane's sound to play now. A step not reached yet is marked heard, so it doesn't sound twice."""
+        lane = lane_and_step(self.panel, column, row)[0]
+        step = nearest_step(beat, step_count(self.panel), per_beat(self.panel))
+        if step != self.step:
+            self._early.add((lane, step))
+        sound = self._lanes[lane].sound if 0 <= lane < len(self._lanes) else None
+        hit = Hit(self._lanes[lane].key, as_hit(sound), lane) if sound is not None else None
+        return cell(self.panel, lane, step), hit
 
     def hits(self, step: int) -> list[Hit]:
         grid = self.panel.sampler
