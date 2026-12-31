@@ -12387,6 +12387,10 @@ Activer le suivi ?</translation>
         <translation>Catégorie</translation>
     </message>
     <message>
+        <source>Tools</source>
+        <translation>Outils</translation>
+    </message>
+    <message>
         <source>Click Light the next one.</source>
         <translation>Cliquez sur Allumer la suivante.</translation>
     </message>
@@ -12467,20 +12471,12 @@ Activer le suivi ?</translation>
         <translation>Allumer toute la catégorie d&apos;un coup, chaque lumière sur une autre valeur, et nommer les couleurs vues</translation>
     </message>
     <message>
-        <source>Colours</source>
-        <translation>Couleurs</translation>
-    </message>
-    <message>
         <source>Rings of LEDs…</source>
         <translation>Anneaux de LED…</translation>
     </message>
     <message>
         <source>Turn a knob with LEDs around it: the app finds its ring and saves it</source>
         <translation>Tournez un potard entouré de LED : l&apos;app trouve son anneau et l&apos;enregistre</translation>
-    </message>
-    <message>
-        <source>Knobs</source>
-        <translation>Potards</translation>
     </message>
     <message>
         <source>◀ Previous</source>
