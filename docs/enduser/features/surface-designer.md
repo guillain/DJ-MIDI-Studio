@@ -12,6 +12,7 @@
 - [Give each control a function](#give-each-control-a-function)
 - [MIDI messages and conflicts](#midi-messages-and-conflicts)
 - [Sounds on pads](#sounds-on-pads)
+- [Play a matrix as a sampler](#play-a-matrix-as-a-sampler)
 - [Zoom and full screen](#zoom-and-full-screen)
 - [Use your real controller](#use-your-real-controller)
 - [Start from my live set](#start-from-my-live-set)
@@ -261,6 +262,39 @@ knobs and wheels take no sound, but a knob or a fader can turn them:
 - Renaming a pad keeps the knobs that turn it. For the filter, a knob for one pad
   wins over one for every sound; the volumes combine (a pad
   at half under every sound at half plays at a quarter).
+
+## Play a matrix as a sampler
+
+A pad grid can become a sampler: a light runs along its pads in time, like a
+chaser, and every pad you switch on plays a sound when the light reaches it.
+On a Behringer CMD LC-1, its 4 × 8 grid gives 4 sounds and 8 steps.
+
+1. Click the matrix's title bar, then tick **Play it as a sampler**.
+2. Each row or column is one sound: drop a sample on its first pad (or use
+   **Put samples on its pads…**). The steps run along the longer side of the
+   grid; **Steps run** turns them the other way.
+3. Press pads on your controller: each press switches its step on or off. A
+   step switched on while the sampler is stopped plays its sound once, so you
+   hear what you add.
+4. Click **Play**. The light runs and the steps that are on play. **Stop**
+   (or the ♪ Stop lamp) stops it; **Clear the steps** switches them all off.
+
+- **Tempo**: when the MIDI Clock has a master (Ableton Link, the sound,
+  your taps or the tempo set in the MIDI Clock panel), the sampler follows it
+  and its first step falls on the bar's 1. Otherwise it plays at the
+  **Tempo** you set here, and **Play** is the 1.
+- **A step lasts**: automatic makes one run about a bar (8 steps = eighths,
+  16 = sixteenths); pick a beat, a half, a third (triplets) or a quarter.
+- **Start / stop with**: a button of your controller, outside the grid, that
+  starts and stops the sampler, so you can play it without the computer.
+- On the real pads, a step switched on shows the pad's colour at rest and the
+  light shows its colour when pressed. A step that would look the same goes
+  out while the light is on it, so you always see where the light is. Pads
+  light only when their colours were found in the Studio.
+- A step always plays its sound once from the start, whatever **On press**
+  says. The volume, trim, outputs and sound knobs of that first pad apply.
+- The steps are saved with the surface, and **Undo** takes back a step you
+  switched by mistake.
 
 ## Zoom and full screen
 

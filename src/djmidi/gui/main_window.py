@@ -559,6 +559,17 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self.deck_follower = None  # the DDJ-XP2 following the XDJ-XZ's decks (Preferences, real app only)
         QTimer.singleShot(0, self.apply_deck_follow)
         self._pad_sound_map = None  # read again from the surfaces when they change
+        self._step_press_map = None  # the samplers' pads (step_sampler), read again with it
+        from djmidi.gui.step_sampler_runner import StepSamplerRunner
+
+        self.step_sampler = StepSamplerRunner(
+            self.sampler_output,
+            self.pad_lighter,
+            load=self._sampler_surfaces,
+            tempo=self._sampler_tempo,
+            parent=self,
+        )
+        self.surface_designer.set_step_sampler(self.step_sampler)
         self._lit_sound_pads = {}  # feature id -> Feature of the pads lit for their sound
         self._pad_light_timer = QTimer(self)
         self._pad_light_timer.setSingleShot(True)
@@ -2592,8 +2603,28 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self.statusBar().showMessage(summarize_results(results, _sync_translate), 10_000)
         return results
 
+    def _sampler_surfaces(self) -> list:
+        """Every surface, with the sounds of the app's active scene (as the pads play them)."""
+        from djmidi.atelier import surface as surface_model
+        from djmidi.controller_sync import DEFAULT_SCENE
+
+        scene = self.preferences.active_sync_scene
+        surfaces = surface_model.load_all(self.surface_designer.directory())
+        for surface in surfaces:
+            surface.use_sound_scene("" if scene in ("", DEFAULT_SCENE) else scene)
+        return surfaces
+
+    def _sampler_tempo(self) -> tuple[float, float] | None:
+        """The beat the samplers follow: the MIDI Clock master's (Link, the sound, taps, the tempo set there)."""
+        master = self.midi_routing_view.master()
+        if master is None or not master.ready:
+            return None
+        return master.tempo, master.beat
+
     def _on_pad_sounds_changed(self) -> None:
         self._pad_sound_map = None
+        self._step_press_map = None
+        self.step_sampler.reload()
         if self._layout_settings() is not None:  # real app only: tests never send MIDI
             self._pad_light_timer.start()  # one relight once the edits settle
 
@@ -3823,6 +3854,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
 
     def closeEvent(self, event) -> None:
         _log_close_request(event)
+        self.step_sampler.close()
         self.sampler_output.close()
         if self._record_button.isChecked():
             reply = QMessageBox.question(

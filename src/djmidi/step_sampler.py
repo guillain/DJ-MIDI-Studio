@@ -1,0 +1,263 @@
+"""A pad matrix played as a sampler: a light runs along its steps in time (a "chenillard"), and every pad
+switched on plays the sound of its lane when the light reaches it. Qt-free.
+
+A matrix of the Designer (`atelier.surface.Panel`) becomes a sampler with a `surface.StepGrid`. Its
+cells are lanes × steps: the steps run along the longer side (a CMD LC-1's 4 × 8 grid: 4 sounds, 8 steps
+down), or the way the DJ chose. A lane's sound is the first pad of that lane that carries one (dropped
+there in the Designer as for any pad), so its volume, trim and outputs are the pad's.
+
+Time comes from a beat (`advance(beat)`), as the app's tempo sources give it (`tempo_source`, Ableton
+Link, the MIDI Clock master): step N starts at beat N / per_beat, so the first step falls on the bar's 1.
+Nothing here opens a port or a sound card: `StepPlayer` says what to play, `step_lights` what the real
+pads should show, `LightBoard` keeps only the changes to send.
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Callable, Iterable
+from dataclasses import dataclass, replace
+
+from djmidi.atelier import surface as model
+from djmidi.atelier.features import Feature
+from djmidi.pad_sounds import LightChange
+from djmidi.sampler import ONE_SHOT, PadSound
+
+BEATS_PER_BAR = 4
+
+
+def direction(panel: model.Panel) -> str:
+    """Which way the steps run: the DJ's choice, else along the longer side (across when square)."""
+    grid = panel.sampler
+    if grid is not None and grid.direction:
+        return grid.direction
+    return model.DOWN if panel.rows > panel.columns else model.ACROSS
+
+
+def step_count(panel: model.Panel) -> int:
+    return panel.rows if direction(panel) == model.DOWN else panel.columns
+
+
+def lane_count(panel: model.Panel) -> int:
+    return panel.columns if direction(panel) == model.DOWN else panel.rows
+
+
+def per_beat(panel: model.Panel) -> int:
+    """Steps in one beat: the DJ's choice, else so that the steps make about a bar (16 → sixteenths, 8 → eighths)."""
+    grid = panel.sampler
+    if grid is not None and grid.per_beat:
+        return grid.per_beat
+    return max(1, min(4, step_count(panel) // BEATS_PER_BAR))
+
+
+def cell(panel: model.Panel, lane: int, step: int) -> tuple[int, int]:
+    """(column, row) of a lane's step."""
+    return (lane, step) if direction(panel) == model.DOWN else (step, lane)
+
+
+def lane_and_step(panel: model.Panel, column: int, row: int) -> tuple[int, int]:
+    return (column, row) if direction(panel) == model.DOWN else (row, column)
+
+
+def step_at(beat: float, steps: int, steps_per_beat: int) -> int:
+    """The step the light is on at `beat` (the bar's 1 = step 0)."""
+    if steps <= 0:
+        return 0
+    return math.floor(beat * steps_per_beat + 1e-9) % steps
+
+
+def bars(panel: model.Panel) -> float:
+    """How many bars one run along the steps lasts."""
+    return step_count(panel) / per_beat(panel) / BEATS_PER_BAR
+
+
+@dataclass(frozen=True)
+class Lane:
+    index: int
+    control: model.SurfaceControl | None  # the pad whose sound the lane plays (None: no sound yet)
+    sound: PadSound | None
+    key: tuple[str, str, str] = ("", "", "")  # the sampler voice key, as a press of that pad (`PadEntry.key`)
+
+
+def lanes(surface: model.Surface, panel: model.Panel) -> list[Lane]:
+    """Each lane with the sound of its first pad that has one."""
+    found = []
+    for index in range(lane_count(panel)):
+        source = None
+        for step in range(step_count(panel)):
+            control = surface.at(*cell(panel, index, step), panel.id)
+            if control is not None and control.sound is not None:
+                source = control
+                break
+        sound = source.sound if source is not None else None
+        if source is None or sound is None:
+            found.append(Lane(index, None, None))
+        else:
+            found.append(Lane(index, source, sound, (surface.name, source.name, sound.path)))
+    return found
+
+
+@dataclass(frozen=True)
+class Hit:
+    """A lane's sound to play now (always played once, from the start: a step is a hit)."""
+
+    key: tuple[str, str, str]
+    sound: PadSound
+    lane: int
+
+
+def as_hit(sound: PadSound) -> PadSound:
+    return sound if sound.mode == ONE_SHOT else replace(sound, mode=ONE_SHOT)
+
+
+class StepPlayer:
+    """One running sampler: `advance(beat)` gives the hits of a step the light just reached."""
+
+    def __init__(self, surface: model.Surface, panel: model.Panel) -> None:
+        self.surface = surface
+        self.panel = panel
+        self.step: int | None = None
+        self._lanes = lanes(surface, panel)
+
+    def rebind(self, surface: model.Surface, panel: model.Panel) -> None:
+        """The surface was edited (steps switched, sounds changed): go on from the same step with it."""
+        self.surface, self.panel = surface, panel
+        self._lanes = lanes(surface, panel)
+        if self.step is not None and self.step >= step_count(panel):
+            self.step = None
+
+    def advance(self, beat: float) -> list[Hit] | None:
+        """None while the light stays on its step, else the hits of the step it reached (a jump plays only
+        the step it lands on: never a burst of late steps)."""
+        step = step_at(beat, step_count(self.panel), per_beat(self.panel))
+        if step == self.step:
+            return None
+        self.step = step
+        return self.hits(step)
+
+    def hits(self, step: int) -> list[Hit]:
+        grid = self.panel.sampler
+        if grid is None:
+            return []
+        found = []
+        for lane in self._lanes:
+            if lane.sound is not None and cell(self.panel, lane.index, step) in grid.on:
+                found.append(Hit(lane.key, as_hit(lane.sound), lane.index))
+        return found
+
+    def lane_hit(self, column: int, row: int) -> Hit | None:
+        """The sound of the lane holding this cell, to hear what a step switched on will play."""
+        lane = lane_and_step(self.panel, column, row)[0]
+        sound = self._lanes[lane].sound if 0 <= lane < len(self._lanes) else None
+        return Hit(self._lanes[lane].key, as_hit(sound), lane) if sound is not None else None
+
+
+def toggle(panel: model.Panel, column: int, row: int) -> bool:
+    """Switch one step on or off; True when it is on now."""
+    grid = panel.sampler
+    if grid is None or not (0 <= column < panel.columns and 0 <= row < panel.rows):
+        return False
+    if (column, row) in grid.on:
+        grid.on.discard((column, row))
+        return False
+    grid.on.add((column, row))
+    return True
+
+
+def step_lights(
+    surface: model.Surface,
+    panel: model.Panel,
+    step: int | None,
+    feature_of: Callable[[model.SurfaceControl], Feature | None],
+) -> list[LightChange]:
+    """What each pad of the sampler shows: a step on = its colour (the Designer's, else lit), a step off =
+    out, the light's step = its colour when pressed (else lit; a step on that would look the same goes out
+    for that step, so the light is always seen). Pads without recorded LED data are left out."""
+    grid = panel.sampler
+    if grid is None:
+        return []
+    found = []
+    for control in surface.controls_of(panel.id):
+        if not control.lit:
+            continue
+        feature = feature_of(control)
+        if feature is None or feature.led is None:
+            continue
+        led = feature.led
+        on = (control.column, control.row) in grid.on
+        rest_value = control.light if control.light is not None else led.on_value
+        here = step is not None and lane_and_step(panel, control.column, control.row)[1] == step
+        if here:
+            value = control.pressed_light if control.pressed_light is not None else led.on_value
+            colour = control.pressed_colour
+            if on and value == rest_value:
+                value, colour = led.off_value, ""
+        elif on:
+            value, colour = rest_value, control.colour
+        else:
+            value, colour = led.off_value, ""
+        found.append(LightChange(feature, value, colour))
+    return found
+
+
+class LightBoard:
+    """The last value sent to each LED, so a step sends only what changed (two lanes of pads, not the grid)."""
+
+    def __init__(self) -> None:
+        self._sent: dict[str, int] = {}
+
+    def changes(self, lights: Iterable[LightChange]) -> list[LightChange]:
+        out = []
+        for light in lights:
+            if self._sent.get(light.feature.id) != light.value:
+                self._sent[light.feature.id] = light.value
+                out.append(light)
+        return out
+
+    def forget(self) -> None:
+        self._sent.clear()
+
+
+def sampler_panels(surfaces: Iterable[model.Surface]) -> list[tuple[model.Surface, model.Panel]]:
+    return [(surface, panel) for surface in surfaces for panel in surface.panels if panel.sampler is not None]
+
+
+@dataclass(frozen=True)
+class StepPress:
+    """A live press on a sampler: a step to switch (`cell`), or its start/stop button (`cell` None)."""
+
+    surface: str
+    panel: str
+    controller: str
+    cell: tuple[int, int] | None
+
+
+class StepPressMap:
+    """Live messages → presses on the samplers' pads and on their start/stop buttons."""
+
+    def __init__(self, surfaces: Iterable[model.Surface]) -> None:
+        self._found: dict[tuple[str, int, int], list[StepPress]] = {}
+        for surface, panel in sampler_panels(surfaces):
+            grid = panel.sampler
+            assert grid is not None
+            for control in surface.controls_of(panel.id):
+                if control.event_type == model.NOTE:
+                    press = StepPress(surface.name, panel.id, surface.controller, (control.column, control.row))
+                    self._found.setdefault(control.message(), []).append(press)
+            starter = None if not grid.start_stop else next((c for c in surface.controls if c.name == grid.start_stop), None)
+            if starter is not None and starter.panel != panel.id:
+                press = StepPress(surface.name, panel.id, surface.controller, None)
+                self._found.setdefault(starter.message(), []).append(press)
+
+    def __bool__(self) -> bool:
+        return bool(self._found)
+
+    def match(self, event_type: str, channel: int, number: int, port_controller: str | None = None) -> list[StepPress]:
+        kind = model.NOTE if event_type in ("Note On", "Note Off", model.NOTE) else model.CC if event_type == model.CC else None
+        if kind is None:
+            return []
+        return [
+            press
+            for press in self._found.get((kind, channel, number), [])
+            if not press.controller or port_controller is None or press.controller == port_controller
+        ]

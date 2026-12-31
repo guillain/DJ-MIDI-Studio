@@ -45,6 +45,7 @@ from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
     QDialogButtonBox,
+    QDoubleSpinBox,
     QFileDialog,
     QFormLayout,
     QFrame,
@@ -73,6 +74,7 @@ from djmidi import (
     parser,
     sampler,
     sound_bank,
+    step_sampler,
     user_paths,
 )
 from djmidi.atelier import (
@@ -90,12 +92,14 @@ from djmidi.gui import help_texts, simple_mode
 from djmidi.gui.action_groups import FlowLayout, chip
 from djmidi.gui.colour_names import LIT, colour_swatch, light_colour
 from djmidi.gui.help_button import help_button
+from djmidi.gui.icons import line_icon
 from djmidi.gui.list_dialog import show_list
 from djmidi.gui.pad_light import no_light
 from djmidi.gui.theme import colors as theme_colors
 from djmidi.gui.theme import signals as theme_signals
 from djmidi.gui.translation import translator
 from djmidi.i18n import QT_TRANSLATE_NOOP
+from djmidi.tempo_source import IDLE_TEMPO, MAX_SET_BPM, MIN_SET_BPM
 
 KIND_MIME = "application/x-djmidi-surface-kind"
 MOVE_MIME = "application/x-djmidi-surface-move"
@@ -375,6 +379,7 @@ class SurfaceCanvas(QWidget):
         # Play mode (Mix Together): a click presses a button, a drag turns a knob; nothing is edited.
         self.playing = False
         self.values: dict[int, int] = {}  # id(control) -> its last value, in play mode
+        self.steps_now: dict[str, int] = {}  # matrix id -> the step a running sampler's light is on
         self._held: model.SurfaceControl | None = None
         self._turning: tuple[model.SurfaceControl, QPoint, int] | None = None
         self.setAcceptDrops(True)
@@ -390,6 +395,7 @@ class SurfaceCanvas(QWidget):
 
     def set_surface(self, surface: model.Surface) -> None:
         self.surface = surface
+        self.steps_now = {}
         self.select(None)
         self.refit()
 
@@ -691,6 +697,7 @@ class SurfaceCanvas(QWidget):
                 painter.setPen(QPen(QColor(c["accent"]), 2.5))
                 painter.setBrush(Qt.BrushStyle.NoBrush)
                 painter.drawPath(path)
+        self._paint_samplers(painter)
         if self._band is not None:  # a rectangle being drawn to select several controls
             band = QColor(c["accent"])
             painter.setPen(QPen(band, 1.5, Qt.PenStyle.DashLine))
@@ -698,6 +705,33 @@ class SurfaceCanvas(QWidget):
             painter.setBrush(band)
             painter.drawRect(QRectF(*self._band).normalized())
         painter.end()
+
+    def _paint_samplers(self, painter: QPainter) -> None:
+        """A sampler's steps switched on (a dot and a frame) and the step its light is on (a band)."""
+        for panel in self.surface.panels:
+            grid = panel.sampler
+            if grid is None:
+                continue
+            step = self.steps_now.get(panel.id)
+            if step is not None:
+                band = QColor("#ffffff")
+                band.setAlpha(55)
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.setBrush(band)
+                for lane in range(step_sampler.lane_count(panel)):
+                    painter.drawRoundedRect(self.cell_rect(*step_sampler.cell(panel, lane, step), panel.id), 8, 8)
+            for column, row in grid.on:
+                if column >= panel.columns or row >= panel.rows:
+                    continue
+                rect = self.cell_rect(column, row, panel.id)
+                control = self.surface.at(column, row, panel.id)
+                colour = QColor(control.colour) if control is not None and control.colour else QColor("#3ddc84")
+                painter.setPen(QPen(colour, 3))
+                painter.setBrush(Qt.BrushStyle.NoBrush)
+                painter.drawRoundedRect(rect.adjusted(3, 3, -3, -3), 7, 7)
+                painter.setPen(Qt.PenStyle.NoPen)
+                painter.setBrush(colour)
+                painter.drawEllipse(QRectF(rect.left() + 8, rect.top() + 8, 9, 9))
 
     # mouse
     def mousePressEvent(self, event: QMouseEvent) -> None:
@@ -995,6 +1029,7 @@ class SurfaceDesigner(QWidget):
         self.stop_audition: Callable[[], None] | None = None
         self.open_samples: Callable[[], None] | None = None
         self.sample_at: Callable[[str], object | None] = lambda _path: None  # the library's sample for a file
+        self.step_sampler = None  # plays the matrices set as samplers (MainWindow: gui/step_sampler_runner)
 
         # top bar: which surface, layer, deck
         self.surface_combo = QComboBox()
@@ -1568,6 +1603,7 @@ class SurfaceDesigner(QWidget):
         )
         self.panel_samples.clicked.connect(self._choose_matrix_samples)
         panel_form.addRow(self.panel_samples)
+        self._build_sampler_rows(panel_form)
         panel_form.addRow(self.panel_duplicate)
         panel_form.addRow(self.panel_next_deck)
         panel_form.addRow(self.panel_remove)
@@ -2855,8 +2891,224 @@ class SurfaceDesigner(QWidget):
             self.panel_remove.setToolTip(
                 self.tr("A surface keeps at least one matrix") if last else self.tr("Removes this matrix and its controls")
             )
+            self._show_sampler(panel)
         finally:
             self._loading = False
+
+    # sampler (a matrix whose pads switch steps a light runs along: djmidi.step_sampler)
+    _DIRECTIONS = (
+        ("", QT_TRANSLATE_NOOP("SurfaceDesigner", "Along the longer side")),
+        (model.ACROSS, QT_TRANSLATE_NOOP("SurfaceDesigner", "Left to right: each row is a sound")),
+        (model.DOWN, QT_TRANSLATE_NOOP("SurfaceDesigner", "Top to bottom: each column is a sound")),
+    )
+    _STEP_LENGTHS = (
+        (0, QT_TRANSLATE_NOOP("SurfaceDesigner", "Automatic: one run = about a bar")),
+        (1, QT_TRANSLATE_NOOP("SurfaceDesigner", "A beat")),
+        (2, QT_TRANSLATE_NOOP("SurfaceDesigner", "Half a beat")),
+        (3, QT_TRANSLATE_NOOP("SurfaceDesigner", "A third of a beat (triplets)")),
+        (4, QT_TRANSLATE_NOOP("SurfaceDesigner", "A quarter of a beat")),
+    )
+
+    def _build_sampler_rows(self, form: QFormLayout) -> None:
+        self.sampler_check = QCheckBox(self.tr("Play it as a sampler"))
+        self.sampler_check.setToolTip(
+            self.tr("A light runs along its pads in time; each pad you switch on plays the sound of its row or column")
+        )
+        self.sampler_check.toggled.connect(self._set_sampler)
+        form.addRow(self.sampler_check)
+        rows = form  # its rows, shown only for a sampler (`_sampler_fields`)
+        self._sampler_form = form
+        self.sampler_play = chip(QPushButton(self.tr("Play")), "play")
+        self.sampler_play.setToolTip(self.tr("Starts or stops the light running along the steps"))
+        self.sampler_play.clicked.connect(self.toggle_sampler)
+        self.sampler_clear = chip(QPushButton(self.tr("Clear the steps")), "delete")
+        self.sampler_clear.setToolTip(self.tr("Switches every step of this matrix off"))
+        self.sampler_clear.clicked.connect(self.clear_steps)
+        buttons = QWidget()
+        line = QHBoxLayout(buttons)
+        line.setContentsMargins(0, 0, 0, 0)
+        line.addWidget(self.sampler_play)
+        line.addWidget(self.sampler_clear)
+        line.addStretch(1)
+        rows.addRow(buttons)
+        self.sampler_direction = QComboBox()
+        for key, text in self._DIRECTIONS:
+            self.sampler_direction.addItem(self.tr(text), key)
+        self.sampler_direction.currentIndexChanged.connect(lambda _i: self._set_sampler_options())
+        rows.addRow(self.tr("Steps run"), self.sampler_direction)
+        self.sampler_length = QComboBox()
+        for value, text in self._STEP_LENGTHS:
+            self.sampler_length.addItem(self.tr(text), value)
+        self.sampler_length.currentIndexChanged.connect(lambda _i: self._set_sampler_options())
+        rows.addRow(self.tr("A step lasts"), self.sampler_length)
+        self.sampler_tempo = QDoubleSpinBox()
+        self.sampler_tempo.setRange(MIN_SET_BPM, MAX_SET_BPM)
+        self.sampler_tempo.setDecimals(1)
+        self.sampler_tempo.setSuffix(" BPM")
+        self.sampler_tempo.setValue(IDLE_TEMPO)
+        self.sampler_tempo.setToolTip(self.tr("The tempo of the samplers when the MIDI Clock has no master"))
+        self.sampler_tempo.valueChanged.connect(self._set_sampler_tempo)
+        rows.addRow(self.tr("Tempo"), self.sampler_tempo)
+        self.sampler_start_with = QComboBox()
+        self.sampler_start_with.setToolTip(
+            self.tr("A button of your controller that starts and stops this sampler (outside the matrix)")
+        )
+        self.sampler_start_with.activated.connect(lambda _i: self._set_sampler_options())
+        rows.addRow(self.tr("Start / stop with"), self.sampler_start_with)
+        self.sampler_hint = QLabel()
+        self.sampler_hint.setWordWrap(True)
+        self.sampler_hint.setProperty("hint", True)
+        rows.addRow(self.sampler_hint)
+        self._sampler_fields = [
+            buttons, self.sampler_direction, self.sampler_length, self.sampler_tempo, self.sampler_start_with, self.sampler_hint
+        ]
+        self._show_sampler_rows(False)
+        self._sampler_tempo_timer = QTimer(self, interval=500, timeout=self._show_sampler_tempo)
+
+    def _show_sampler_rows(self, on: bool) -> None:
+        for field in self._sampler_fields:
+            self._sampler_form.setRowVisible(field, on)
+
+    @property
+    def sampler_shown(self) -> bool:
+        return self.sampler_hint.isVisibleTo(self)
+
+    def set_step_sampler(self, runner) -> None:
+        """MainWindow's `StepSamplerRunner`: Play here starts it, its steps show on the board."""
+        self.step_sampler = runner
+        runner.stepped.connect(self._on_step)
+        runner.runningChanged.connect(lambda: self._show_sampler(self.canvas.selected_panel))
+        self.sampler_tempo.setValue(runner.own.tempo)
+
+    def _on_step(self, surface: str, panel: str, step: int) -> None:
+        if surface != self.surface.name:
+            return
+        if step < 0:
+            self.canvas.steps_now.pop(panel, None)
+        else:
+            self.canvas.steps_now[panel] = step
+        self.canvas.update()
+
+    def _show_sampler(self, panel: model.Panel | None) -> None:
+        if panel is None or not hasattr(self, "sampler_check"):
+            self._sampler_tempo_timer.stop() if hasattr(self, "_sampler_tempo_timer") else None
+            return
+        grid = panel.sampler
+        loading, self._loading = self._loading, True
+        try:
+            self.sampler_check.setChecked(grid is not None)
+            self._show_sampler_rows(grid is not None)
+            if grid is None:
+                self._sampler_tempo_timer.stop()
+                return
+            self.sampler_direction.setCurrentIndex(max(0, self.sampler_direction.findData(grid.direction)))
+            self.sampler_length.setCurrentIndex(max(0, self.sampler_length.findData(grid.per_beat)))
+            self.sampler_start_with.clear()
+            self.sampler_start_with.addItem(self.tr("Only from here"), "")
+            for control in self.surface.controls:
+                if control.panel != panel.id and control.event_type == model.NOTE:
+                    self.sampler_start_with.addItem(control.name, control.name)
+            self.sampler_start_with.setCurrentIndex(max(0, self.sampler_start_with.findData(grid.start_stop)))
+            running = self.step_sampler is not None and self.step_sampler.running(self.surface.name, panel.id)
+            self.sampler_play.setText(self.tr("Stop") if running else self.tr("Play"))
+            self.sampler_play.setIcon(line_icon("stop" if running else "play", theme_colors()["icon"]))
+            self.sampler_play.setEnabled(bool(self.surface.name) and self.step_sampler is not None)
+            lanes = step_sampler.lanes(self.surface, panel)
+            silent = sum(1 for lane in lanes if lane.sound is None)
+            bars = step_sampler.bars(panel)
+            hint = self.tr("{lanes} sounds × {steps} steps, one run = {bars} bar(s). A pad you press switches its step.").format(
+                lanes=len(lanes), steps=step_sampler.step_count(panel), bars=f"{bars:g}"
+            )
+            if silent:
+                first = self.tr("the first pad of each row") if step_sampler.direction(panel) == model.ACROSS else self.tr(
+                    "the first pad of each column"
+                )
+                hint += " " + self.tr("{count} without a sound yet: drop a sample on {first}.").format(count=silent, first=first)
+            self.sampler_hint.setText(hint)
+            self._show_sampler_tempo()
+            self._sampler_tempo_timer.start()
+        finally:
+            self._loading = loading
+
+    def _show_sampler_tempo(self) -> None:
+        """The tempo box: the samplers' own tempo, or greyed with the MIDI Clock's when it leads."""
+        if self.step_sampler is None or not self.sampler_hint.isVisible():
+            self._sampler_tempo_timer.stop()
+            return
+        tempo, _beat, following = self.step_sampler.beat()
+        self.sampler_tempo.setEnabled(not following)
+        if following:
+            self.sampler_tempo.setToolTip(self.tr("Follows the MIDI Clock's master: {tempo:.1f} BPM").format(tempo=tempo))
+            blocked = self.sampler_tempo.blockSignals(True)
+            self.sampler_tempo.setValue(tempo)
+            self.sampler_tempo.blockSignals(blocked)
+        else:
+            self.sampler_tempo.setToolTip(self.tr("The tempo of the samplers when the MIDI Clock has no master"))
+
+    def _set_sampler_tempo(self, tempo: float) -> None:
+        if self.step_sampler is not None and self.sampler_tempo.isEnabled():
+            self.step_sampler.set_tempo(tempo)
+
+    def _set_sampler(self, on: bool) -> None:
+        panel = self.canvas.selected_panel
+        if self._loading or panel is None or (panel.sampler is not None) == on:
+            return
+        if not on and self.step_sampler is not None:
+            self.step_sampler.stop(self.surface.name, panel.id)
+        panel.sampler = model.StepGrid() if on else None
+        self._on_changed()
+        self._show_sampler(panel)
+
+    def _set_sampler_options(self) -> None:
+        panel = self.canvas.selected_panel
+        if self._loading or panel is None or panel.sampler is None:
+            return
+        grid = panel.sampler
+        grid.direction = self.sampler_direction.currentData() or ""
+        grid.per_beat = int(self.sampler_length.currentData() or 0)
+        grid.start_stop = self.sampler_start_with.currentData() or ""
+        self._on_changed()
+        self._show_sampler(panel)
+
+    def toggle_sampler(self) -> bool:
+        """▶ Play / ■ Stop of the selected matrix; True when it runs now."""
+        panel = self.canvas.selected_panel
+        if panel is None or panel.sampler is None or self.step_sampler is None or not self.surface.name:
+            return False
+        model.save(self.surface, self.directory())
+        return self.step_sampler.toggle(self.surface, panel.id)
+
+    def clear_steps(self) -> None:
+        panel = self.canvas.selected_panel
+        if panel is not None and panel.sampler is not None and panel.sampler.on:
+            panel.sampler.on.clear()
+            self._on_changed()
+
+    def surface_named(self, name: str) -> model.Surface | None:
+        """The surface called `name`: the one open here, else read from its file."""
+        if name == self.surface.name:
+            return self.surface
+        found = next((s for s in model.load_all(self.directory()) if s.name == name), None)
+        if found is not None:
+            found.use_sound_scene(self.sound_scene)
+        return found
+
+    def toggle_step(self, surface_name: str, panel_id: str, column: int, row: int) -> bool | None:
+        """A sampler's pad pressed on the controller: its step switches (saved, undoable when open here).
+        A step switched on while its sampler is stopped plays its sound once. None when there is no such sampler."""
+        surface = self.surface_named(surface_name)
+        if surface is None or not any(p.id == panel_id and p.sampler is not None for p in surface.panels):
+            return None
+        panel = surface.panel(panel_id)
+        on = step_sampler.toggle(panel, column, row)
+        if surface is self.surface:
+            self._on_changed()
+        else:
+            model.save(surface, self.directory())
+            self.surfaceChanged.emit()
+        if on and self.step_sampler is not None and not self.step_sampler.running(surface.name, panel_id):
+            self.step_sampler.audition(surface, panel, column, row)
+        return on
 
     def play_together(self) -> None:
         """Ask for Mix Together with this surface picked for sharing."""

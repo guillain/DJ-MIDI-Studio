@@ -127,10 +127,56 @@ class Function:
         return [self.tag, self.slot]
 
 
+ACROSS = "across"  # a sampler's steps run left to right, each row is a sound
+DOWN = "down"  # its steps run top to bottom, each column is a sound
+STEPS_PER_BEAT = (1, 2, 3, 4)  # a step lasts a beat, a half, a third (triplets) or a quarter
+
+
+@dataclass
+class StepGrid:
+    """A matrix played as a sampler (`djmidi.step_sampler`): a light runs along its steps in time and the
+    pads switched on play the sound of their lane. `on` = the cells switched on, (column, row); `per_beat`
+    = steps in a beat, 0 = from the size (16 steps = a bar of sixteenths); `direction` = ACROSS or DOWN,
+    "" = along the longer side; `start_stop` = the control of the surface that starts and stops it."""
+
+    on: set[tuple[int, int]] = field(default_factory=set)
+    per_beat: int = 0
+    direction: str = ""
+    start_stop: str = ""
+
+    def to_json(self) -> dict[str, object]:
+        data: dict[str, object] = {"on": sorted([column, row] for column, row in self.on)}
+        if self.per_beat:
+            data["per_beat"] = self.per_beat
+        if self.direction:
+            data["direction"] = self.direction
+        if self.start_stop:
+            data["start_stop"] = self.start_stop
+        return data
+
+    @classmethod
+    def from_json(cls, data: object) -> StepGrid | None:
+        if not isinstance(data, dict):
+            return None
+        on = set()
+        for cell in data.get("on", []) if isinstance(data.get("on"), list) else []:
+            if isinstance(cell, list) and len(cell) == 2 and all(isinstance(v, int) and not isinstance(v, bool) for v in cell):
+                on.add((cell[0], cell[1]))
+        per_beat = data.get("per_beat", 0)
+        direction = data.get("direction", "")
+        start_stop = data.get("start_stop", "")
+        return cls(
+            on,
+            per_beat if per_beat in STEPS_PER_BEAT else 0,
+            direction if direction in (ACROSS, DOWN) else "",
+            start_stop if isinstance(start_stop, str) else "",
+        )
+
+
 @dataclass
 class Panel:
     """A matrix of cells, placed on the board at (`x`, `y`) units; `colour` = its background in the app
-    ("" = the usual one)."""
+    ("" = the usual one); `sampler` = played as a sampler (None: its pads play as usual)."""
 
     id: str
     name: str = ""
@@ -139,6 +185,7 @@ class Panel:
     x: int = 0
     y: int = 0
     colour: str = ""
+    sampler: StepGrid | None = None
 
     @property
     def width(self) -> int:
@@ -161,6 +208,8 @@ class Panel:
         data: dict[str, object] = {"id": self.id, "name": self.name, "size": [self.columns, self.rows], "pos": [self.x, self.y]}
         if self.colour:
             data["colour"] = self.colour
+        if self.sampler is not None:
+            data["sampler"] = self.sampler.to_json()
         return data
 
     @classmethod
@@ -171,7 +220,14 @@ class Panel:
         else:  # an older file: half cells
             x, y = (int(v) * OLD_STEP_UNITS for v in data.get("at", [0, 0]))
         return cls(
-            str(data["id"]), str(data.get("name", "")), int(columns), int(rows), int(x), int(y), str(data.get("colour", ""))
+            str(data["id"]),
+            str(data.get("name", "")),
+            int(columns),
+            int(rows),
+            int(x),
+            int(y),
+            str(data.get("colour", "")),
+            StepGrid.from_json(data.get("sampler")),
         )
 
 
@@ -551,6 +607,8 @@ class Surface:
             return False
         target = self.panel(panel_id)
         target.columns, target.rows = columns, rows
+        if target.sampler is not None:  # steps of cells cut away go
+            target.sampler.on = {(c, r) for c, r in target.sampler.on if c < columns and r < rows}
         return True
 
     def remove_panel(self, panel_id: str, with_controls: bool = False) -> bool:
@@ -586,6 +644,9 @@ class Surface:
         name = _next_number_in(source.name, deck_shift or 1) if source.name else ""
         copy = self.add_panel(source.columns, source.rows, name)
         copy.colour = source.colour
+        if source.sampler is not None:
+            grid = source.sampler
+            copy.sampler = StepGrid(set(grid.on), grid.per_beat, grid.direction)  # its start button stays the original's
         for control in self.controls_of(source.id):
             self.copy_control(control, copy.id, deck_shift)
         return copy

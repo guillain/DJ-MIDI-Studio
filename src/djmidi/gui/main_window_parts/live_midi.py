@@ -84,7 +84,45 @@ class LiveMidiMixin:
                 del self._lit_sound_pads[feature_id]
         self._lit_sound_pads.update({light.feature.id: light.feature for light in lights})
         self._light_rings(controllers)
+        self.step_sampler.reload(relight_all=True)  # the samplers' pads show their steps (the lines above may have put them out)
         return len(lights)
+
+    def _step_presses_now(self):
+        """The pads of the matrices played as samplers, and their start/stop buttons."""
+        from djmidi import step_sampler
+        from djmidi.atelier import surface as surface_model
+
+        if self._step_press_map is None:
+            self._step_press_map = step_sampler.StepPressMap(surface_model.load_all(self.surface_designer.directory()))
+        return self._step_press_map
+
+    def _press_samplers(self, event: MidiEvent, controller: str | None) -> bool:
+        """A press on a sampler's pad switches its step (heard once when the sampler is stopped); a press on
+        its start/stop button starts or stops it. True when the event was a sampler's."""
+        from djmidi import pad_sounds
+
+        presses = self._step_presses_now()
+        if not presses:
+            return False
+        try:
+            channel, number, value = int(event.channel), int(event.data1), int(event.data2)
+        except ValueError:
+            return False
+        from djmidi.atelier.describe import controller_for_port
+
+        found = presses.match(event.event_type, channel, number, controller or controller_for_port(event.port))
+        if not found:
+            return False
+        if pad_sounds.gesture(event.event_type, value) != pad_sounds.PRESS:
+            return True  # its release does nothing
+        for press in found:
+            if press.cell is None:
+                surface = self.surface_designer.surface_named(press.surface)
+                if surface is not None:
+                    self.step_sampler.toggle(surface, press.panel)
+                continue
+            self.surface_designer.toggle_step(press.surface, press.panel, *press.cell)
+        return True
 
     def _ring_records(self, controller: str) -> list:
         """The rings of LEDs recorded for `controller` (Rings of LEDs…), read once per lighting."""
@@ -139,6 +177,8 @@ class LiveMidiMixin:
             return
         if self.automations_paused:
             return  # clean test mode
+        if self._press_samplers(event, controller):
+            return
         if not self._pad_sound_map_now():
             return
         try:
@@ -177,7 +217,9 @@ class LiveMidiMixin:
             self._light_pressed_pad(entry, what)
 
     def stop_pad_sounds(self) -> None:
-        """Every pad sound stops (the On air lamp's ♪ Stop); pads lit by a loop go back to their colour at rest."""
+        """Every pad sound stops (the On air lamp's ♪ Stop), the samplers too; pads lit by a loop go back to
+        their colour at rest."""
+        self.step_sampler.stop_all()
         self.sampler_output.stop_all()
         lights = getattr(self, "_press_lights", None)
         if lights is not None and self._pad_sound_map is not None:

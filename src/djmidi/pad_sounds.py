@@ -110,6 +110,7 @@ class PadSoundMap:
         # knobs of a catalog controller whose ring of LEDs the app lights: (controller, control, its sound knob)
         self._ring_knobs: list[tuple[str, model.SurfaceControl, KnobEntry | None]] = []
         for surface in surfaces:
+            samplers = {panel.id for panel in surface.panels if panel.sampler is not None}
             for control in surface.controls:
                 knob = None
                 if control.sound_knob is not None and control.turns_sounds:
@@ -128,6 +129,8 @@ class PadSoundMap:
                     self._ring_knobs.append((surface.controller, control, knob))
                 if (control.sound is None and not control.pressed_colour) or not control.lit:
                     continue
+                if control.panel in samplers:
+                    continue  # a sampler's pad switches its step (`step_sampler`), it doesn't play on a press
                 event_type, channel, number = control.message()
                 entry = PadEntry(surface.name, surface.controller, control.name, control.sound, control)
                 self._entries.setdefault((event_type, channel, number), []).append((entry, control))

@@ -1,0 +1,274 @@
+"""A pad matrix played as a sampler: steps switched by the pads, a light running along them in time."""
+from __future__ import annotations
+
+from types import SimpleNamespace
+
+from djmidi import pad_sounds, sampler, step_sampler
+from djmidi.atelier import surface as model
+from djmidi.midi_io import MidiEvent
+from djmidi.sampler import PadSound
+
+
+def _grid(columns=4, rows=8, controller=""):
+    """A CMD LC-1-like grid: 4 pads across, 8 down; the first pad of each column carries a sound."""
+    surface = model.Surface("Lc1")
+    surface.controller = controller
+    panel = surface.panels[0]
+    panel.columns, panel.rows = columns, rows
+    for row in range(rows):
+        for column in range(columns):
+            surface.add("pad", column, row)
+    for column in range(columns):
+        surface.at(column, 0).sound = PadSound(f"sound{column}.wav", sampler.LOOP)
+    panel.sampler = model.StepGrid()
+    return surface, panel
+
+
+def test_steps_run_along_the_longer_side_or_the_way_chosen():
+    _surface, panel = _grid()
+    assert step_sampler.direction(panel) == model.DOWN
+    assert (step_sampler.lane_count(panel), step_sampler.step_count(panel)) == (4, 8)
+    assert step_sampler.per_beat(panel) == 2 and step_sampler.bars(panel) == 1  # 8 eighths = a bar
+    assert step_sampler.cell(panel, 1, 5) == (1, 5)
+    panel.sampler.direction = model.ACROSS
+    assert (step_sampler.lane_count(panel), step_sampler.step_count(panel)) == (8, 4)
+    assert step_sampler.cell(panel, 1, 3) == (3, 1) and step_sampler.lane_and_step(panel, 3, 1) == (1, 3)
+    panel.sampler.per_beat = 4
+    assert step_sampler.per_beat(panel) == 4
+
+
+def test_the_step_follows_the_beat_from_the_bar_s_one():
+    assert [step_sampler.step_at(b, 8, 2) for b in (0, 0.49, 0.5, 3.99, 4.0, 5.2)] == [0, 0, 1, 7, 0, 2]
+
+
+def test_a_step_plays_the_sounds_of_the_lanes_switched_on_once_each():
+    surface, panel = _grid()
+    assert step_sampler.toggle(panel, 0, 0) and step_sampler.toggle(panel, 2, 0) and step_sampler.toggle(panel, 1, 1)
+    assert not step_sampler.toggle(panel, 2, 0)  # pressed again: off
+    player = step_sampler.StepPlayer(surface, panel)
+    hits = player.advance(0.0)
+    assert [(h.sound.path, h.sound.mode) for h in hits] == [("sound0.wav", sampler.ONE_SHOT)]  # a hit, not a loop
+    assert hits[0].key == ("Lc1", surface.at(0, 0).name, "sound0.wav")  # the pad's knobs turn it
+    assert player.advance(0.2) is None  # still on that step
+    assert [h.sound.path for h in player.advance(0.5)] == ["sound1.wav"]
+    assert player.advance(1.0) == []  # a step with nothing on
+    assert player.advance(3.6) == [] and player.step == 7  # a jump plays the step it lands on only
+
+
+def test_a_lane_without_a_sound_stays_silent_and_a_cell_outside_never_switches():
+    surface, panel = _grid()
+    surface.at(3, 0).sound = None
+    step_sampler.toggle(panel, 3, 0)
+    assert step_sampler.StepPlayer(surface, panel).hits(0) == []
+    assert not step_sampler.toggle(panel, 9, 0)
+    assert step_sampler.StepPlayer(surface, panel).lane_hit(3, 4) is None
+    assert step_sampler.StepPlayer(surface, panel).lane_hit(0, 4).sound.path == "sound0.wav"
+
+
+def test_the_grid_is_saved_with_the_surface_and_shrinks_with_its_matrix(tmp_path):
+    surface, panel = _grid()
+    panel.sampler.on = {(0, 0), (3, 7)}
+    panel.sampler.per_beat, panel.sampler.start_stop = 3, "Shift"
+    model.save(surface, tmp_path)
+    loaded = model.load_all(tmp_path)[0].panels[0]
+    assert loaded.sampler == model.StepGrid({(0, 0), (3, 7)}, 3, "", "Shift")
+    assert model.Panel.from_json({"id": "m", "sampler": {"on": [[1, "x"]], "per_beat": 7, "direction": "sideways"}}).sampler == model.StepGrid()
+    assert model.Panel.from_json({"id": "m"}).sampler is None
+    for control in [c for c in surface.controls if c.row == 7]:
+        surface.remove(control)
+    assert surface.resize_panel(panel.id, 4, 7) and panel.sampler.on == {(0, 0)}
+    copy = surface.duplicate_panel(panel.id)
+    assert copy.sampler.on == {(0, 0)} and copy.sampler is not panel.sampler and copy.sampler.start_stop == ""
+
+
+def test_a_sampler_s_pads_switch_steps_instead_of_playing_their_sound():
+    surface, panel = _grid()
+    pad = surface.at(0, 0)
+    assert pad_sounds.PadSoundMap([surface]).match(*pad.message()) == []
+    presses = step_sampler.StepPressMap([surface])
+    assert presses.match(*pad.message()) == [step_sampler.StepPress("Lc1", panel.id, "", (0, 0))]
+    panel.sampler = None
+    assert pad_sounds.PadSoundMap([surface]).match(*pad.message())
+    assert not step_sampler.StepPressMap([surface])
+
+
+def test_a_button_outside_the_matrix_starts_and_stops_it():
+    surface, panel = _grid()
+    other = surface.add_panel(2, 1)
+    button = surface.add("button", 0, 0, panel=other.id)
+    panel.sampler.start_stop = button.name
+    found = step_sampler.StepPressMap([surface]).match(*button.message())
+    assert found == [step_sampler.StepPress("Lc1", panel.id, "", None)]
+    surface.controller = "Behringer CMD LC-1"
+    presses = step_sampler.StepPressMap([surface])
+    assert presses.match(*button.message(), port_controller="DDJ-XP2") == []
+
+
+def _led(feature_id, on=127, off=0):
+    return SimpleNamespace(id=feature_id, led=SimpleNamespace(on_value=on, off_value=off))
+
+
+def test_the_pads_show_steps_on_and_the_light_running_along():
+    surface, panel = _grid(columns=2, rows=4)
+    panel.sampler.on = {(0, 0), (1, 1)}
+    surface.at(0, 0).light, surface.at(0, 0).colour = 3, "#9147d9"  # violet on the LC-1
+    surface.at(1, 1).pressed_light = 1
+
+    def feature_of(control):
+        return _led(control.name, on=0, off=127)  # the LC-1 lights at 0, goes out at 127
+
+    def lights(step):
+        return {(c.feature.id): c.value for c in step_sampler.step_lights(surface, panel, step, feature_of)}
+
+    names = {(c.column, c.row): c.name for c in surface.controls}
+    at_rest = lights(None)
+    assert at_rest[names[0, 0]] == 3 and at_rest[names[1, 1]] == 0 and at_rest[names[0, 2]] == 127
+    running = lights(2)  # the light on the third row: both pads of that row lit
+    assert running[names[0, 2]] == 0 and running[names[1, 2]] == 0
+    on_its_step = lights(1)
+    assert on_its_step[names[1, 1]] == 1  # its colour when pressed
+    assert lights(0)[names[0, 0]] == 0  # violet step reached: lit as pressed (on value)
+    surface.at(1, 1).pressed_light = None
+    assert lights(1)[names[1, 1]] == 127  # would look the same: goes out for that step, so the light is seen
+
+
+def test_only_the_leds_that_changed_are_sent():
+    board = step_sampler.LightBoard()
+    a, b = _led("a"), _led("b")
+    first = [pad_sounds.LightChange(a, 1, ""), pad_sounds.LightChange(b, 0, "")]
+    assert len(board.changes(first)) == 2
+    assert [c.feature.id for c in board.changes([pad_sounds.LightChange(a, 1, ""), pad_sounds.LightChange(b, 5, "")])] == ["b"]
+    board.forget()
+    assert len(board.changes(first)) == 2
+
+
+# --- the runner (GUI side) ---------------------------------------------------------------------
+
+
+class _Output:
+    def __init__(self):
+        self.pressed = []
+
+    def press(self, key, sound):
+        self.pressed.append(sound.path)
+
+
+class _Lighter:
+    def __init__(self):
+        self.sent = []
+
+    def port_for(self, _controller):
+        return None
+
+    def light(self, feature, value, colour=None, send=None):
+        self.sent.append((feature.id, value))
+        return False
+
+
+def test_the_runner_plays_each_step_on_the_app_s_beat():
+    from djmidi.gui.step_sampler_runner import StepSamplerRunner
+
+    surface, panel = _grid()
+    panel.sampler.on = {(0, 0), (1, 1)}
+    beat = [0.0]
+    output = _Output()
+    runner = StepSamplerRunner(output, _Lighter(), load=lambda: [surface], tempo=lambda: (128.0, beat[0]))
+    steps = []
+    runner.stepped.connect(lambda s, p, step: steps.append(step))
+    assert runner.start(surface, panel.id) and runner.running("Lc1", panel.id)
+    assert output.pressed == ["sound0.wav"] and steps == [0]
+    beat[0] = 0.5
+    runner._tick()
+    assert output.pressed == ["sound0.wav", "sound1.wav"] and runner.step_of("Lc1", panel.id) == 1
+    assert runner.beat() == (128.0, 0.5, True)
+    runner.stop("Lc1", panel.id)
+    assert not runner.running() and steps[-1] == -1
+    runner.close()
+
+
+def test_the_runner_keeps_its_own_tempo_without_a_master_and_starts_on_the_one():
+    from djmidi.gui.step_sampler_runner import StepSamplerRunner
+
+    surface, panel = _grid()
+    panel.sampler.on = {(0, 0)}
+    clock = [100.0]
+    output = _Output()
+    runner = StepSamplerRunner(output, _Lighter(), load=lambda: [surface], now=lambda: clock[0])
+    runner.set_tempo(120.0)  # a beat = 0.5 s, a step (eighth) = 0.25 s
+    runner.start(surface, panel.id)
+    assert output.pressed == ["sound0.wav"]
+    clock[0] += 0.26
+    runner._tick()
+    assert runner.step_of("Lc1", panel.id) == 1 and runner.beat()[2] is False
+    clock[0] += 1.75  # back on the bar's 1
+    runner._tick()
+    assert output.pressed == ["sound0.wav", "sound0.wav"]
+    runner.close()
+
+
+def test_the_runner_stops_a_matrix_that_is_no_longer_a_sampler():
+    from djmidi.gui.step_sampler_runner import StepSamplerRunner
+
+    surface, panel = _grid()
+    surfaces = [surface]
+    runner = StepSamplerRunner(_Output(), _Lighter(), load=lambda: surfaces, tempo=lambda: (120.0, 0.0))
+    runner.start(surface, panel.id)
+    panel.sampler = None
+    runner.reload()
+    assert not runner.running()
+    runner.close()
+
+
+# --- in the app ------------------------------------------------------------------------------
+
+
+def test_designer_makes_a_matrix_a_sampler_and_a_live_press_switches_its_step(monkeypatch):
+    from djmidi.gui import main_window as main_window_module
+
+    window = main_window_module.MainWindow()
+    designer = window.surface_designer
+    surface, panel = _grid()
+    panel.sampler = None
+    model.save(surface, designer.directory())
+    designer.reload(select=surface.name)
+    panel = designer.surface.panels[0]
+    designer.canvas.select_panel(panel)
+    assert not designer.sampler_shown
+    designer.sampler_check.setChecked(True)
+    assert panel.sampler is not None and designer.sampler_shown
+    assert "4 sounds × 8 steps" in designer.sampler_hint.text()
+    played = []
+    monkeypatch.setattr(window.sampler_output, "press", lambda key, sound: played.append(sound.path) or None)
+    pad = designer.surface.at(2, 3)
+    press = MidiEvent("in", str(pad.channel), "Note On", str(pad.number), "127", 0.0, "")
+    window._on_live_midi_event(press)
+    assert designer.surface.panels[0].sampler.on == {(2, 3)}
+    assert played == ["sound2.wav"]  # switched on while stopped: heard once
+    assert model.load_all(designer.directory())[0].panels[0].sampler.on == {(2, 3)}  # saved
+    window._on_live_midi_event(MidiEvent("in", str(pad.channel), "Note On", str(pad.number), "0", 0.0, ""))
+    assert designer.surface.panels[0].sampler.on == {(2, 3)}  # the release does nothing
+    window._on_live_midi_event(press)
+    assert designer.surface.panels[0].sampler.on == set() and played == ["sound2.wav"]
+    assert designer.undo() and designer.surface.panels[0].sampler.on == {(2, 3)}
+    window.close()
+
+
+def test_designer_play_runs_the_light_and_the_board_shows_its_step(monkeypatch):
+    from djmidi.gui import main_window as main_window_module
+
+    window = main_window_module.MainWindow()
+    designer = window.surface_designer
+    surface, panel = _grid()
+    panel.sampler.on = {(0, 0)}
+    model.save(surface, designer.directory())
+    designer.reload(select=surface.name)
+    designer.canvas.select_panel(designer.surface.panels[0])
+    monkeypatch.setattr(window.sampler_output, "press", lambda key, sound: None)
+    window.step_sampler.tempo = lambda: (120.0, 0.0)
+    assert designer.toggle_sampler()
+    assert designer.sampler_play.text() == designer.tr("Stop")
+    assert designer.canvas.steps_now == {designer.surface.panels[0].id: 0}
+    designer.canvas.grab()  # paints the steps and the light
+    window.stop_pad_sounds()  # the ♪ Stop lamp stops the samplers too
+    assert not window.step_sampler.running() and designer.canvas.steps_now == {}
+    window.close()
