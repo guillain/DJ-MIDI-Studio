@@ -208,3 +208,16 @@ def test_also_fits_finds_tracks_close_in_bpm_and_key_including_half_time():
     assert [(f.label, f.ratio, f.key_ok) for f in fits] == [("C", 0.5, True), ("E", 1.0, None)]
     assert fits[0].camelot == "9A"
     assert ins.also_fits("/x", stats, known.get) == [] and ins.also_fits("/a", stats, ins.no_facts) == []
+
+
+def test_compare_controls_adds_buttons_and_knobs_by_name_most_used_first():
+    from djmidi.set_analysis import ControlKey, SetAnalysis
+
+    k, drums = ControlKey("XZ (1)", "note", 1, 1), ControlKey("MIDI4x4 In 1", "note", 1, 42)
+    named = {"XZ (1)": "XDJ-XZ"}.get
+    a = SetAnalysis(buttons=[(k, "PLAY", 4), (k, "PLAY", 1), (drums, "Note 42 · ch 1", 900)], continuous=[(k, "FILTER", 2)])
+    b = SetAnalysis(buttons=[(k, "PLAY", 2), (k, "SYNC", 7)])
+    assert ins.compare_controls(a, b, controller_of=named) == [
+        ins.ControlUse("XDJ-XZ · PLAY", 5, 2), ins.ControlUse("XDJ-XZ · SYNC", 0, 7), ins.ControlUse("XDJ-XZ · FILTER", 2, 0)
+    ]
+    assert ins.compare_controls(SetAnalysis(), SetAnalysis()) == []

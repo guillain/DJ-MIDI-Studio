@@ -649,7 +649,8 @@ SET_INSIGHTS: HelpEntry = (
         "when your library knows it. Point at a track to see it.</li>"
         "<li><b>Tracks</b>: every track with its minute, deck, tempo, key and style.</li>"
         "<li><b>Compare</b>: this set next to another one: length, tracks, time per track, tempo, gaps, styles "
-        "and the tracks they share.</li>"
+        "and the tracks they share. <b>Compare the controls used</b> reads both recordings in full and lists "
+        "each control of your DJ controllers with how often it was used in each set.</li>"
         "<li><b>Export the report…</b> writes the set on one page as a Markdown file.</li></ul>",
     ),
     "set-insights.md",

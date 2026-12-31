@@ -22,7 +22,7 @@ from pathlib import Path
 
 from djmidi.i18n import QT_TRANSLATE_NOOP, Translate
 from djmidi.session_recorder import EVENTS_SUFFIX, TRACKS_SUFFIX, companion
-from djmidi.set_analysis import TRIED_S
+from djmidi.set_analysis import TRIED_S, SetAnalysis
 from djmidi.set_catalogue import SetEntry
 from djmidi.taxonomy import resolve_category
 
@@ -466,6 +466,38 @@ def also_fits(
     return [fit for _, fit in found[:limit]]
 
 
+@dataclass(frozen=True)
+class ControlUse:
+    """One control and how often it was used in two sets (presses, or moves for a knob or fader)."""
+
+    name: str
+    here: int
+    there: int
+
+
+def compare_controls(
+    a: SetAnalysis, b: SetAnalysis, limit: int = 60, controller_of: Callable[[str], str | None] | None = None
+) -> list[ControlUse]:
+    """The DJ controllers' controls used in either set (from two full analyses, `set_analysis.analyse` with a
+    high limit), named ``controller · control``, most used in both first. Inputs no controller profile knows
+    (instruments playing, a MIDI interface) are left out: their notes are music, not presses."""
+    if controller_of is None:
+        from djmidi.set_analysis import controller_of
+
+    def counts(analysis: SetAnalysis) -> Counter[str]:
+        used: Counter[str] = Counter()
+        for key, name, count in (*analysis.buttons, *analysis.continuous):
+            controller = controller_of(key.port)
+            if controller is not None:
+                used[f"{controller} · {name}"] += count
+        return used
+
+    here, there = counts(a), counts(b)
+    rows = [ControlUse(name, here[name], there[name]) for name in here.keys() | there.keys()]
+    rows.sort(key=lambda row: (-(row.here + row.there), row.name.casefold()))
+    return rows[:limit]
+
+
 # --- alerts after a live --------------------------------------------------------------------
 
 
@@ -644,6 +676,7 @@ __all__ = [
     "FITS_TOLERANCE_PCT",
     "AudioMatch",
     "Comparison",
+    "ControlUse",
     "Fit",
     "Gap",
     "Play",
@@ -657,6 +690,7 @@ __all__ = [
     "also_fits",
     "audio_for",
     "compare",
+    "compare_controls",
     "facts_loader",
     "followed_by",
     "library_facts",
