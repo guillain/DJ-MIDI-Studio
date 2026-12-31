@@ -232,6 +232,8 @@ from djmidi.startup_check import (
 from djmidi.update_check import ReleaseInfo, current_version, is_check_due, is_newer
 
 _LOGGER = logging.getLogger("djmidi.gui.main_window")
+# The Live Dashboard attached to the app's window (a panel) rather than in a window of its own.
+LIVE_DASHBOARD_ATTACHED_KEY = "live_dashboard/attached"
 
 
 
@@ -1512,7 +1514,8 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         return None if sides is None else (sides.get(LEFT), sides.get(RIGHT))
 
     def open_live_dashboard(self):
-        """Live Dashboard (top-bar button, Tests menu) (non-modal; brought to the front when already open)."""
+        """Live Dashboard (top-bar button, Tests menu), non-modal, brought to the front when already open: in a
+        window of its own (beside Serato) or attached to the app's window as a panel, as the DJ last chose."""
         from djmidi.gui.live_dashboard import LiveDashboard
 
         dashboard = getattr(self, "_live_dashboard", None)
@@ -1523,14 +1526,75 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
                 virtual_controllers=self._shared_controllers,
                 settings=self._layout_settings(),
                 open_clock=self.show_clock_tool,
+                toggle_attached=lambda: self.attach_live_dashboard(not self._live_dashboard_attached()),
                 parent=self,
             )
             dashboard.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
-            dashboard.destroyed.connect(lambda _obj=None: setattr(self, "_live_dashboard", None))
+            dashboard.destroyed.connect(lambda _obj=None: self._live_dashboard_gone())
             self._live_dashboard = dashboard
-        dashboard.show()
-        dashboard.raise_()
+            settings = self._layout_settings()
+            attached = settings is not None and str(settings.value(LIVE_DASHBOARD_ATTACHED_KEY, False)).lower() == "true"
+            self.attach_live_dashboard(attached, remember=False)
+            return dashboard
+        if self._live_dashboard_attached():
+            self._live_dashboard_dock.show()
+            self._live_dashboard_dock.raise_()
+        else:
+            dashboard.show()
+            dashboard.raise_()
         return dashboard
+
+    def _live_dashboard_attached(self) -> bool:
+        dock = getattr(self, "_live_dashboard_dock", None)
+        dashboard = getattr(self, "_live_dashboard", None)
+        return dock is not None and dashboard is not None and dock.widget() is dashboard
+
+    def attach_live_dashboard(self, attached: bool, remember: bool = True) -> None:
+        """Moves the open dashboard into a panel of the app's window, or back into a window of its own."""
+        from djmidi.gui.live_dashboard import DashboardDock
+
+        dashboard = getattr(self, "_live_dashboard", None)
+        if dashboard is None:
+            return
+        if attached:
+            dock = getattr(self, "_live_dashboard_dock", None)
+            if dock is None:
+                dock = DashboardDock(self.tr("Live Dashboard"), self)
+                dock.setObjectName("liveDashboardDock")
+                dock.setFeatures(
+                    QDockWidget.DockWidgetFeature.DockWidgetMovable | QDockWidget.DockWidgetFeature.DockWidgetClosable
+                )
+                self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
+                dock.closed.connect(self._close_attached_dashboard)
+                self._live_dashboard_dock = dock
+            dashboard.setWindowFlags(Qt.WindowType.Widget)
+            dock.setWidget(dashboard)
+            dashboard.show()
+            dock.show()
+            dock.raise_()
+            # wide enough for a machine's row of buttons; the DJ can drag it narrower or wider
+            self.resizeDocks([dock], [640], Qt.Orientation.Horizontal)
+        else:
+            dock = getattr(self, "_live_dashboard_dock", None)
+            dashboard.setParent(self, Qt.WindowType.Dialog)  # leaves the panel
+            if dock is not None:
+                dock.hide()
+            dashboard.resize(dashboard.sizeHint().expandedTo(QSize(760, 480)))
+            dashboard.show()
+            dashboard.raise_()
+        dashboard.show_attached(attached)
+        settings = self._layout_settings()
+        if remember and settings is not None:
+            settings.setValue(LIVE_DASHBOARD_ATTACHED_KEY, attached)
+
+    def _close_attached_dashboard(self) -> None:
+        """The panel was closed: the dashboard stops listening (its ports, timers) and goes."""
+        dashboard = getattr(self, "_live_dashboard", None)
+        if dashboard is not None and self._live_dashboard_attached():
+            dashboard.close()
+
+    def _live_dashboard_gone(self) -> None:
+        self._live_dashboard = None
 
     def show_clock_tool(self) -> None:
         """Tools → MIDI Clock, shown and brought forward (the Live Dashboard's Open MIDI Clock)."""

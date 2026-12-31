@@ -51,6 +51,7 @@ class ForceTempoRow(QWidget):
         self.button.clicked.connect(self.force)
         self.result = QLabel()
         self.result.setWordWrap(True)
+        self.result.hide()  # no empty line until something was forced
         self.touched = False
         self.spin.valueChanged.connect(self._touch)
         self.spin.lineEdit().textEdited.connect(self._touch)
@@ -99,6 +100,7 @@ class ForceTempoRow(QWidget):
 
     def show_result(self, tempo: float, reached: list[str]) -> None:
         self.result.setText(describe_result(tempo, reached))
+        self.result.setVisible(bool(self.result.text()))
 
 
 def describe_result(tempo: float, reached: list[str]) -> str:
