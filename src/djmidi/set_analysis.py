@@ -205,6 +205,11 @@ def _controller(port: str) -> str | None:
     return matches[0].controller.name if matches and matches[0].score > 0 else None
 
 
+def controller_of(port: str) -> str | None:
+    """The catalog controller behind an input port, or None (an instrument, a MIDI interface, a bus)."""
+    return _controller(port)
+
+
 class _Namer:
     def __init__(self) -> None:
         self._controllers: dict[str, str | None] = {}
@@ -416,6 +421,7 @@ __all__ = [
     "SetPart",
     "TrackPlay",
     "analyse",
+    "controller_of",
     "load_set",
     "load_tracks",
     "played",
