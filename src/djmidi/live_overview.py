@@ -41,8 +41,8 @@ NOT_STARTED = QT_TRANSLATE_NOOP("LiveOverview", "Ready: start the clock (button,
 ROUTE_SILENT = QT_TRANSLATE_NOOP("LiveOverview", "{name} gets no clock")
 SECOND_MASTER = QT_TRANSLATE_NOOP("LiveOverview", "{name} keeps its own time at {tempo:.1f} BPM")
 OFF_BEAT = QT_TRANSLATE_NOOP("LiveOverview", "{name} is {ms:+.0f} ms off the beat")
-SOUNDS_LATE = QT_TRANSLATE_NOOP("LiveOverview", "{name} sounds {ms:.0f} ms late: press Tick ▶ {count} time(s)")
-SOUNDS_EARLY = QT_TRANSLATE_NOOP("LiveOverview", "{name} sounds {ms:.0f} ms early: press ◀ Tick {count} time(s)")
+SOUNDS_LATE = QT_TRANSLATE_NOOP("LiveOverview", "{name} sounds {ms:.0f} ms late: press ▶ (one tick) {count} time(s)")
+SOUNDS_EARLY = QT_TRANSLATE_NOOP("LiveOverview", "{name} sounds {ms:.0f} ms early: press ◀ (one tick) {count} time(s)")
 
 
 def bar_of(beat: float) -> int:
@@ -146,7 +146,7 @@ class AutoCatchUp:
     """Corrects the machine listened to by itself: after `SETTLE_S` of readings (none in the `COOLDOWN_S`
     after a correction, while the listener hears the change), the median offset beyond the ok verdict gives
     the ticks to move it by. At most `MAX_TICKS` at once: more is a whole beat off, which the sound can't
-    tell from the next beat (◀ Beat / Beat ▶)."""
+    tell from the next beat (◀◀ / ▶▶, one beat)."""
 
     SETTLE_S = 2.0
     COOLDOWN_S = 3.0
