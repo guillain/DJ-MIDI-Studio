@@ -698,6 +698,9 @@ SURFACE_DESIGNER: HelpEntry = (
         "<li>Drop a sound file (WAV, MP3, FLAC…) on a pad: the app plays it when you press that pad on your controller, "
         "on the sound card (and its outputs: a mixer channel) chosen in ⚙ Preferences → Sound. <b>Sound</b> shows the file; <b>On press</b> "
         "plays it once, until pressed again (in a loop) or while held.</li>"
+        "<li><b>Play it as a sampler</b> (click a matrix's title bar): its pads become steps and a light runs along them in "
+        "time. Each row or column is one sound (drop a sample on its first pad); press pads on your controller to switch "
+        "steps on, then <b>Play</b>. It follows the MIDI Clock's master (Link, your taps…), else the <b>Tempo</b> you set.</li>"
         "<li>The functions are the Serato functions found in real mapping files. A colour lights the real pad (and every open emulator of it) when the surface is a controller whose colours "
         "you named in the Studio: pick it by name, or click <b>Find its colours…</b> first.</li></ul>"
         "Every change is saved in the Controllers folder of your workspace.",

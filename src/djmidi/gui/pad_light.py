@@ -41,16 +41,24 @@ class PadLighter:
             return None
         return resolve_output_port(ControllerSyncSet(controller), ports)
 
-    def light(self, feature: Feature, value: int, colour: str | None = None) -> bool:
+    def light(self, feature: Feature, value: int, colour: str | None = None, send: Sender | None = None) -> bool:
         """Sends `value` to `feature`'s LED on the real controller and shows
         `colour` (None = unlit) on every virtual one. True when the real
-        controller got it."""
+        controller got it. `send`: a port already open to that controller
+        (`midi_io.open_midi_output`), for a burst such as the sampler's running light."""
         for view in self._views():
             show = getattr(view, "show_light", None)
             if show is not None:
                 show(feature, colour)
         if feature.led is None:
             return False
+        if send is not None:
+            try:
+                send(event_type="Note On", channel_1_based=feature.led.channel, data1=feature.led.note, data2=value)
+            except Exception:
+                log.info("could not light %s", feature.id, exc_info=True)
+                return False
+            return True
         port = self.port_for(feature.controller)
         if not port:
             return False

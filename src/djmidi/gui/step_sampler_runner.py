@@ -1,0 +1,213 @@
+"""Plays the pad matrices set as samplers (`djmidi.step_sampler`): keeps time, plays each step's sounds on
+the pad sounds' output and runs the light along the real pads.
+
+Time: the app's tempo when it has one (`tempo()`: the MIDI Clock master — Ableton Link, the sound, taps or
+the tempo set in the MIDI Clock panel), else its own tempo (`own`, set in the Designer), started on the
+1 when Play is pressed. A 5 ms timer reads the beat; a step plays when the beat reaches it.
+
+Lights: only the LEDs that changed are sent, through one port held open per controller while a sampler
+runs (opening a port per message was too slow for a light that runs).
+"""
+
+from __future__ import annotations
+
+import logging
+import time
+from collections.abc import Callable
+from contextlib import ExitStack
+
+from PySide6.QtCore import QObject, Qt, QTimer, Signal
+
+from djmidi import step_sampler
+from djmidi.atelier import surface as model
+from djmidi.atelier.features import Feature, feature_for_message
+from djmidi.tempo_source import SetTempoSource
+
+_LOGGER = logging.getLogger(__name__)
+
+TICK_MS = 5
+
+Key = tuple[str, str]  # (surface name, matrix id)
+
+
+class StepSamplerRunner(QObject):
+    stepped = Signal(str, str, int)  # surface, matrix, step (-1: stopped)
+    runningChanged = Signal()
+
+    def __init__(
+        self,
+        output,
+        lighter,
+        load: Callable[[], list[model.Surface]] = list,
+        tempo: Callable[[], tuple[float, float] | None] = lambda: None,
+        now: Callable[[], float] = time.monotonic,
+        parent: QObject | None = None,
+    ) -> None:
+        super().__init__(parent)
+        self.output = output  # gui.sampler_output.SamplerOutput
+        self.lighter = lighter  # gui.pad_light.PadLighter
+        self._load = load
+        self.tempo = tempo  # (tempo, beat) of the app's master, None without one
+        self._now = now
+        self.own = SetTempoSource(now=now)
+        self.problem = ""  # why the last step was not heard ("" = fine)
+        self._players: dict[Key, step_sampler.StepPlayer] = {}
+        self._boards: dict[str, step_sampler.LightBoard] = {}  # controller -> LEDs sent
+        self._held = ExitStack()
+        self._senders: dict[str, Callable[..., None] | None] = {}
+        self._timer = QTimer(self, interval=TICK_MS, timeout=self._tick)
+        self._timer.setTimerType(Qt.TimerType.PreciseTimer)
+
+    # -- time ------------------------------------------------------------------
+    def beat(self) -> tuple[float, float, bool]:
+        """(tempo, beat, following the app's master)."""
+        try:
+            master = self.tempo()
+        except Exception:  # noqa: BLE001 - a source gone away: our own tempo goes on
+            master = None
+        if master is not None and master[0] > 0:
+            return master[0], master[1], True
+        state = self.own.state_at(self._now())
+        return state.tempo, state.beat, False
+
+    def set_tempo(self, tempo: float) -> None:
+        self.own.set_tempo(tempo)
+
+    # -- running ---------------------------------------------------------------
+    def running(self, surface: str | None = None, panel: str | None = None) -> bool:
+        if surface is None:
+            return bool(self._players)
+        return (surface, panel or "") in self._players
+
+    def running_keys(self) -> list[Key]:
+        return list(self._players)
+
+    def start(self, surface: model.Surface, panel_id: str) -> bool:
+        panel = surface.panel(panel_id)
+        if panel.sampler is None or not surface.name:
+            return False
+        if not self._players:
+            if self.tempo() is None:
+                self.own.restart_bar()  # our own time: Play is the 1
+            self._timer.start()
+        self._players[(surface.name, panel_id)] = step_sampler.StepPlayer(surface, panel)
+        self.runningChanged.emit()
+        self._tick()
+        return True
+
+    def stop(self, surface: str, panel_id: str) -> None:
+        player = self._players.pop((surface, panel_id), None)
+        if player is None:
+            return
+        self.stepped.emit(surface, panel_id, -1)
+        self._light(player.surface, player.panel, None)
+        if not self._players:
+            self._timer.stop()
+            self._release_ports()
+        self.runningChanged.emit()
+
+    def toggle(self, surface: model.Surface, panel_id: str) -> bool:
+        """Start it, or stop it when it runs; True when it runs now."""
+        if self.running(surface.name, panel_id):
+            self.stop(surface.name, panel_id)
+            return False
+        return self.start(surface, panel_id)
+
+    def stop_all(self) -> None:
+        for surface, panel in list(self._players):
+            self.stop(surface, panel)
+
+    def step_of(self, surface: str, panel_id: str) -> int | None:
+        player = self._players.get((surface, panel_id))
+        return player.step if player is not None else None
+
+    def reload(self, relight_all: bool = False) -> None:
+        """The surfaces changed on disk (a step switched, a sound dropped): the running ones go on with them,
+        a matrix no longer a sampler stops; every sampler's pads show their steps (only the LEDs that changed,
+        unless `relight_all`: another lighting went over the pads)."""
+        surfaces = self._load()
+        by_key = {(s.name, p.id): (s, p) for s, p in step_sampler.sampler_panels(surfaces)}
+        for key in list(self._players):
+            if key not in by_key:
+                self._players.pop(key)
+                self.stepped.emit(key[0], key[1], -1)
+        for key, player in self._players.items():
+            player.rebind(*by_key[key])
+        if not self._players:
+            self._timer.stop()
+            self._release_ports()
+        self.runningChanged.emit()
+        if relight_all:
+            for board in self._boards.values():
+                board.forget()
+        for (surface, panel) in by_key.values():
+            player = self._players.get((surface.name, panel.id))
+            self._light(surface, panel, player.step if player is not None else None)
+
+    def _tick(self) -> None:
+        if not self._players:
+            self._timer.stop()
+            return
+        _tempo, beat, _following = self.beat()
+        for (surface_name, panel_id), player in list(self._players.items()):
+            hits = player.advance(beat)
+            if hits is None:
+                continue
+            for hit in hits:
+                problem = self.output.press(hit.key, hit.sound)
+                if problem:
+                    self.problem = problem
+            self._light(player.surface, player.panel, player.step)
+            self.stepped.emit(surface_name, panel_id, player.step if player.step is not None else -1)
+
+    # -- what a press does -----------------------------------------------------
+    def audition(self, surface: model.Surface, panel: model.Panel, column: int, row: int) -> None:
+        """A step switched on while its sampler is stopped: its sound plays once, so the DJ hears the lane."""
+        hit = step_sampler.StepPlayer(surface, panel).lane_hit(column, row)
+        if hit is not None:
+            self.problem = self.output.press(hit.key, hit.sound) or ""
+
+    # -- lights ----------------------------------------------------------------
+    def _feature(self, surface: model.Surface) -> Callable[[model.SurfaceControl], Feature | None]:
+        def find(control: model.SurfaceControl) -> Feature | None:
+            if not surface.controller:
+                return None
+            return feature_for_message(surface.controller, *control.message())
+
+        return find
+
+    def _sender(self, controller: str):
+        if controller not in self._senders:
+            sender = None
+            port = self.lighter.port_for(controller) if self._players else None
+            if port:
+                from djmidi import midi_io
+
+                try:
+                    sender = self._held.enter_context(midi_io.open_midi_output(port))
+                except Exception:
+                    _LOGGER.info("Sampler: cannot hold %r open", port, exc_info=True)
+            self._senders[controller] = sender
+        return self._senders[controller]
+
+    def _release_ports(self) -> None:
+        self._held.close()
+        self._held = ExitStack()
+        self._senders.clear()
+
+    def _light(self, surface: model.Surface, panel: model.Panel, step: int | None) -> None:
+        if not surface.controller:
+            return
+        from djmidi.gui.colour_names import LIT
+
+        board = self._boards.setdefault(surface.controller, step_sampler.LightBoard())
+        lights = step_sampler.step_lights(surface, panel, step, self._feature(surface))
+        sender = self._sender(surface.controller)
+        for light in board.changes(lights):
+            shown = light.colour or (LIT if light.value != light.feature.led.off_value else None)
+            self.lighter.light(light.feature, light.value, shown, send=sender)
+
+    def close(self) -> None:
+        self._timer.stop()
+        self._players.clear()
+        self._release_ports()
