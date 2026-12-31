@@ -17482,6 +17482,14 @@ Folgen einschalten?</translation>
         <translation>Startet oder stoppt das Lauflicht über die Schritte</translation>
     </message>
     <message>
+        <source>● Rec</source>
+        <translation>● Rec</translation>
+    </message>
+    <message>
+        <source>While it plays, the pads you play sound at once and go on the nearest step: each pass adds to the loop</source>
+        <translation>Während der Wiedergabe klingen die gespielten Pads sofort und landen auf dem nächsten Schritt: jeder Durchlauf ergänzt die Schleife</translation>
+    </message>
+    <message>
         <source>Clear the steps</source>
         <translation>Schritte löschen</translation>
     </message>
