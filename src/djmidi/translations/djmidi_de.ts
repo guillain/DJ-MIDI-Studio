@@ -17434,10 +17434,6 @@ Folgen einschalten?</translation>
         <translation>Entfernt diese Matrix und ihre Elemente</translation>
     </message>
     <message>
-        <source>Along the longer side</source>
-        <translation>Entlang der längeren Seite</translation>
-    </message>
-    <message>
         <source>Left to right: each row is a sound</source>
         <translation>Von links nach rechts: jede Reihe ist ein Sound</translation>
     </message>

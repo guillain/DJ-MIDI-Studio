@@ -267,12 +267,14 @@ knobs and wheels take no sound, but a knob or a fader can turn them:
 
 A pad grid can become a sampler: a light runs along its pads in time, like a
 chaser, and every pad you switch on plays a sound when the light reaches it.
-On a Behringer CMD LC-1, its 4 × 8 grid gives 4 sounds and 8 steps.
+Each row of the grid is one sample; the sampler loops, so what you add plays
+again on every pass. On a Behringer CMD LC-1, its 8 rows of 4 pads give 8
+sounds and 4 steps (turn the steps to get 4 sounds and 8 steps).
 
 1. Click the matrix's title bar, then tick **Play it as a sampler**.
-2. Each row or column is one sound: drop a sample on its first pad (or use
-   **Put samples on its pads…**). The steps run along the longer side of the
-   grid; **Steps run** turns them the other way.
+2. Each row is one sound: drop a sample on its first pad (or use **Put
+   samples on its pads…**). The steps run left to right; **Steps run** turns
+   them top to bottom, and then each column is a sound.
 3. Press pads on your controller: each press switches its step on or off. A
    step switched on while the sampler is stopped plays its sound once, so you
    hear what you add.

@@ -17434,10 +17434,6 @@ Activer le suivi ?</translation>
         <translation>Supprime cette matrice et ses contrôles</translation>
     </message>
     <message>
-        <source>Along the longer side</source>
-        <translation>Dans le sens le plus long</translation>
-    </message>
-    <message>
         <source>Left to right: each row is a sound</source>
         <translation>De gauche à droite : chaque rangée est un son</translation>
     </message>

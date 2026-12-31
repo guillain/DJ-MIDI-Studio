@@ -9,8 +9,9 @@ from djmidi.midi_io import MidiEvent
 from djmidi.sampler import PadSound
 
 
-def _grid(columns=4, rows=8, controller=""):
-    """A CMD LC-1-like grid: 4 pads across, 8 down; the first pad of each column carries a sound."""
+def _grid(columns=4, rows=8, controller="", direction=model.DOWN):
+    """A CMD LC-1-like grid: 4 pads across, 8 down, its steps turned to run down; the first pad of each
+    column carries a sound."""
     surface = model.Surface("Lc1")
     surface.controller = controller
     panel = surface.panels[0]
@@ -20,12 +21,16 @@ def _grid(columns=4, rows=8, controller=""):
             surface.add("pad", column, row)
     for column in range(columns):
         surface.at(column, 0).sound = PadSound(f"sound{column}.wav", sampler.LOOP)
-    panel.sampler = model.StepGrid()
+    panel.sampler = model.StepGrid(direction=direction)
     return surface, panel
 
 
-def test_steps_run_along_the_longer_side_or_the_way_chosen():
-    _surface, panel = _grid()
+def test_each_row_is_a_sound_unless_the_steps_are_turned():
+    _surface, panel = _grid(direction="")
+    assert step_sampler.direction(panel) == model.ACROSS  # one sample per row, steps left to right
+    assert (step_sampler.lane_count(panel), step_sampler.step_count(panel)) == (8, 4)
+    assert step_sampler.per_beat(panel) == 1  # 4 steps = a bar of beats
+    panel.sampler.direction = model.DOWN
     assert step_sampler.direction(panel) == model.DOWN
     assert (step_sampler.lane_count(panel), step_sampler.step_count(panel)) == (4, 8)
     assert step_sampler.per_beat(panel) == 2 and step_sampler.bars(panel) == 1  # 8 eighths = a bar
@@ -71,7 +76,7 @@ def test_the_grid_is_saved_with_the_surface_and_shrinks_with_its_matrix(tmp_path
     panel.sampler.per_beat, panel.sampler.start_stop = 3, "Shift"
     model.save(surface, tmp_path)
     loaded = model.load_all(tmp_path)[0].panels[0]
-    assert loaded.sampler == model.StepGrid({(0, 0), (3, 7)}, 3, "", "Shift")
+    assert loaded.sampler == model.StepGrid({(0, 0), (3, 7)}, 3, model.DOWN, "Shift")
     assert model.Panel.from_json({"id": "m", "sampler": {"on": [[1, "x"]], "per_beat": 7, "direction": "sideways"}}).sampler == model.StepGrid()
     assert model.Panel.from_json({"id": "m"}).sampler is None
     for control in [c for c in surface.controls if c.row == 7]:
@@ -79,6 +84,7 @@ def test_the_grid_is_saved_with_the_surface_and_shrinks_with_its_matrix(tmp_path
     assert surface.resize_panel(panel.id, 4, 7) and panel.sampler.on == {(0, 0)}
     copy = surface.duplicate_panel(panel.id)
     assert copy.sampler.on == {(0, 0)} and copy.sampler is not panel.sampler and copy.sampler.start_stop == ""
+    assert copy.sampler.direction == model.DOWN
 
 
 def test_a_sampler_s_pads_switch_steps_instead_of_playing_their_sound():
@@ -236,7 +242,10 @@ def test_designer_makes_a_matrix_a_sampler_and_a_live_press_switches_its_step(mo
     assert not designer.sampler_shown
     designer.sampler_check.setChecked(True)
     assert panel.sampler is not None and designer.sampler_shown
-    assert "4 sounds × 8 steps" in designer.sampler_hint.text()
+    assert "8 sounds × 4 steps" in designer.sampler_hint.text()  # one sample per row
+    assert "7 without a sound yet" in designer.sampler_hint.text()  # the sounds of this grid sit in row 1
+    designer.sampler_direction.setCurrentIndex(designer.sampler_direction.findData(model.DOWN))
+    assert panel.sampler.direction == model.DOWN and "4 sounds × 8 steps" in designer.sampler_hint.text()
     played = []
     monkeypatch.setattr(window.sampler_output, "press", lambda key, sound: played.append(sound.path) or None)
     pad = designer.surface.at(2, 3)

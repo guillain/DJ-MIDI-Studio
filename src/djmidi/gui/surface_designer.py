@@ -2897,7 +2897,6 @@ class SurfaceDesigner(QWidget):
 
     # sampler (a matrix whose pads switch steps a light runs along: djmidi.step_sampler)
     _DIRECTIONS = (
-        ("", QT_TRANSLATE_NOOP("SurfaceDesigner", "Along the longer side")),
         (model.ACROSS, QT_TRANSLATE_NOOP("SurfaceDesigner", "Left to right: each row is a sound")),
         (model.DOWN, QT_TRANSLATE_NOOP("SurfaceDesigner", "Top to bottom: each column is a sound")),
     )
@@ -3001,7 +3000,7 @@ class SurfaceDesigner(QWidget):
             if grid is None:
                 self._sampler_tempo_timer.stop()
                 return
-            self.sampler_direction.setCurrentIndex(max(0, self.sampler_direction.findData(grid.direction)))
+            self.sampler_direction.setCurrentIndex(max(0, self.sampler_direction.findData(step_sampler.direction(panel))))
             self.sampler_length.setCurrentIndex(max(0, self.sampler_length.findData(grid.per_beat)))
             self.sampler_start_with.clear()
             self.sampler_start_with.addItem(self.tr("Only from here"), "")

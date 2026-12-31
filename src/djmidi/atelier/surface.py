@@ -137,7 +137,7 @@ class StepGrid:
     """A matrix played as a sampler (`djmidi.step_sampler`): a light runs along its steps in time and the
     pads switched on play the sound of their lane. `on` = the cells switched on, (column, row); `per_beat`
     = steps in a beat, 0 = from the size (16 steps = a bar of sixteenths); `direction` = ACROSS or DOWN,
-    "" = along the longer side; `start_stop` = the control of the surface that starts and stops it."""
+    "" = ACROSS (each row is a sound); `start_stop` = the control of the surface that starts and stops it."""
 
     on: set[tuple[int, int]] = field(default_factory=set)
     per_beat: int = 0

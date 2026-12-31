@@ -2,8 +2,8 @@
 switched on plays the sound of its lane when the light reaches it. Qt-free.
 
 A matrix of the Designer (`atelier.surface.Panel`) becomes a sampler with a `surface.StepGrid`. Its
-cells are lanes × steps: the steps run along the longer side (a CMD LC-1's 4 × 8 grid: 4 sounds, 8 steps
-down), or the way the DJ chose. A lane's sound is the first pad of that lane that carries one (dropped
+cells are lanes × steps: each row is a sound and the steps run left to right (a CMD LC-1's 8 rows of 4
+pads: 8 sounds, 4 steps), or down when the DJ turns them (4 sounds, 8 steps). A lane's sound is the first pad of that lane that carries one (dropped
 there in the Designer as for any pad), so its volume, trim and outputs are the pad's.
 
 Time comes from a beat (`advance(beat)`), as the app's tempo sources give it (`tempo_source`, Ableton
@@ -27,11 +27,9 @@ BEATS_PER_BAR = 4
 
 
 def direction(panel: model.Panel) -> str:
-    """Which way the steps run: the DJ's choice, else along the longer side (across when square)."""
+    """Which way the steps run: left to right (each row is a sound), unless the DJ turned them."""
     grid = panel.sampler
-    if grid is not None and grid.direction:
-        return grid.direction
-    return model.DOWN if panel.rows > panel.columns else model.ACROSS
+    return grid.direction if grid is not None and grid.direction else model.ACROSS
 
 
 def step_count(panel: model.Panel) -> int:
