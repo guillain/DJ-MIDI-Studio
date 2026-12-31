@@ -171,8 +171,10 @@ Implemented contract, runtime, test, and documentation work:
   no tracks, only IAC buses, device missing since the previous set, port lost, gaps ≥2 min), `audio_for` (Serato
   `Recording/*.wav` overlapping the set, from the file mtime minus the WAV length), `report_markdown`.
   `gui/set_insights_dialog.py` (Overview / Timeline / Tracks / Compare, Export the report) and `gui/track_index_dialog.py`,
-  opened from My Sets. Not done: compare controls used (needs the full analysis of both sets), recommending a track from
-  BPM/key as well as from past transitions.
+  opened from My Sets. Not done: compare controls used (needs the full analysis of both sets). Since `feat/also-fits`,
+  My tracks also recommends from BPM/key: `set_insights.also_fits` (the other tracks of the sets within 6 %, same /
+  double / half time, no key clash, unknown keys last; through `style_blend.link`), tab **Would also fit after it**;
+  checked on the maintainer's 41 sets (413 tracks, 278 with a BPM in the library).
 - [x] **My sets, the catalogue of recorded sets** (`feat/set-catalogue`) — first step of the dataset management the
   maintainer asked for (record, catalogue, analyse, recommend; 2026-12-22). Qt-free `set_catalogue.py` lists the
   `Logs/live-*.jsonl` recordings from their small manifests only (date from the name, length, tracks, events, gear
