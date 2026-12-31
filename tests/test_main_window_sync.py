@@ -836,3 +836,27 @@ def test_record_keeps_the_replaced_set_and_says_sync_goes_to_the_controller(tmp_
     [kept] = list((user_paths.sync_dir() / "_replaced").glob("ddj-xp2.*.json"))
     assert json.loads(kept.read_text())["messages"][0]["data1"] == 1  # the old set, not the new one
     assert told and "DDJ-XP2 (Serato" in told[0] and "won't change anything" in told[0]
+
+
+def test_the_scene_goes_again_once_serato_has_started(tmp_path, monkeypatch):
+    """The 2026-12-31 set: controllers synced at 22:23, Serato opened at 22:54 and set them up over the scene."""
+    window = _window(tmp_path)
+    window.preferences.set_sync_set(ControllerSyncSet("DDJ-XP2", "", (SyncMessage("Note On", 1, 11, 127),)))
+    window.preferences.auto_sync_on_plug_in = True
+    sent, clock, serato = [], {"t": 1000.0}, {"on": False}
+    monkeypatch.setattr(main_window_module, "list_output_ports", lambda: ["PIONEER DDJ-XP2"])
+    monkeypatch.setattr(main_window_module.time, "monotonic", lambda: clock["t"])
+    monkeypatch.setattr(window, "_serato_running", lambda: serato["on"])
+    _patch_sync_sender(monkeypatch, lambda **kwargs: sent.append(kwargs))
+    window._update_plug_in_watch()  # the XP2 already connected: no plug-in sync
+    assert window._poll_plugged_controllers() == []  # Serato closed
+    serato["on"] = True
+    clock["t"] += 6
+    assert window._poll_plugged_controllers() == []  # just opened
+    clock["t"] += 16
+    assert [result.ok for result in window._poll_plugged_controllers()] == [True]
+    assert window.statusBar().currentMessage().startswith("Serato started")
+    clock["t"] += 30
+    assert [result.ok for result in window._poll_plugged_controllers()] == [True]  # once more, after its setup
+    clock["t"] += 60
+    assert window._poll_plugged_controllers() == [] and len(sent) == 2

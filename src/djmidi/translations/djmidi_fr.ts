@@ -7444,6 +7444,10 @@ L&apos;activer maintenant ?</translation>
         <translation>Branché -- </translation>
     </message>
     <message>
+        <source>Serato started -- scene sent again: </source>
+        <translation>Serato démarré -- scène renvoyée : </translation>
+    </message>
+    <message>
         <source>Cannot record</source>
         <translation>Enregistrement impossible</translation>
     </message>

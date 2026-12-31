@@ -4,6 +4,7 @@ import dataclasses
 import logging
 import re
 import sys
+import time
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -220,6 +221,7 @@ from djmidi.midi_io import (
 from djmidi.model import MidiConfig
 from djmidi.plugins import PluginPreferences, default_preferences_path
 from djmidi.problem_report import ReportContext, collect_context
+from djmidi.software_start import SoftwareStartWatch
 from djmidi.stage import suggest_next_tracks
 from djmidi.startup_check import (
     StartupItem,
@@ -1382,6 +1384,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         # the real app only; _poll_plugged_controllers stays callable by tests.
         self._plug_in_tracker = PlugInSyncTracker()
         self._pad_light_tracker = PlugInSyncTracker()  # a controller plugged in: its sound pads are lit again
+        self._software_start_watch = SoftwareStartWatch()  # the scene again once Serato has started
         self._plug_in_timer = QTimer(self)
         self._plug_in_timer.setInterval(_PLUG_IN_POLL_MS)
         self._plug_in_timer.timeout.connect(self._poll_plugged_controllers)
@@ -2733,8 +2736,34 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         if appeared:  # after its sync set: a pad with a sound keeps its light
             self.light_sound_pads({sync_set.controller for sync_set in appeared})
         if not due:
-            return []
+            return self._resend_after_software_start(ports)
         self.statusBar().showMessage(self.tr("Plugged in -- ") + summarize_results(results, _sync_translate), 10_000)
+        return results
+
+    @staticmethod
+    def _serato_running() -> bool:
+        from djmidi.library.dj_playlists import SERATO, is_running
+
+        return is_running(SERATO)
+
+    def _resend_after_software_start(self, ports: list[str]) -> list[SyncResult]:
+        """Serato sets up the controllers it supports itself when it starts, over what the scene had set: the
+        scene goes again a little after Serato opened (twice, see software_start)."""
+        if not self.preferences.auto_sync_on_plug_in:
+            return []
+        now = time.monotonic()
+        watch = self._software_start_watch
+        running = self._serato_running() if watch.check_due(now) else None
+        if not watch.feed(running, now):
+            return []
+        sync_sets = self._aim_sync_sets(self.preferences.active_sync_sets(), ports)
+        results = self._run_sync(sync_sets, ports) if sync_sets else []
+        self.light_sound_pads()
+        _LOGGER.info("Serato started: scene sent again (%d set(s))", len(sync_sets))
+        if results:
+            self.statusBar().showMessage(
+                self.tr("Serato started -- scene sent again: ") + summarize_results(results, _sync_translate), 10_000
+            )
         return results
 
     def _check_for_updates_at_startup(self) -> bool:
