@@ -151,7 +151,11 @@ The tempo it shows is also on every tab, at the top right of the window right of
 choose where the tempo comes from.
 
 The **Live Dashboard** button at the top right of the window, or **Tests → Live Dashboard…** (Ctrl+Shift+L, ⌘⇧L on a Mac) shows your whole rig
-while you play:
+while you play. It opens in a window of its own, to keep beside Serato. **Attach to the app**
+(top right of the dashboard) puts it inside the app's window as a panel on the right, which you can
+drag wider or to another side; **Own window** takes it out again. The app remembers your choice for
+the next time.
+
 
 - one line on top says if everything follows the master, and if not, what to
   fix first (a machine keeping its own time, a machine getting no clock, a
@@ -169,12 +173,13 @@ while you play:
 - **Machines the app drives**: with no Clock route yet, `Open MIDI Clock` takes
   you where you add one; then one line per Clock route with a light (sending,
   starting on the next bar, stopped), the beat it sends and catch-up buttons
-  for when a machine slips: `◀ Tick` / `Tick ▶` move that machine one clock
+  for when a machine slips (small arrow buttons, named over their column and in
+  their tooltips): `◀` / `▶` move that machine one clock
   tick (1/24 of a beat) later or earlier, and the app keeps those ticks for
   that machine: at the next launch, or when you remove its route and make it
-  again, it starts where you left it. `↻ Back on the 1` stops it, clears its
+  again, it starts where you left it. `↻ 1` (back on the 1) stops it, clears its
   ticks and starts it again on the master's next bar. A machine a whole beat
-  off: `◀ Beat` / `Beat ▶` move it one beat at once (24 ticks, kept the same
+  off: `◀◀` / `▶▶` move it one beat at once (24 ticks, kept the same
   way). `↻ All back on the 1`, next to the big start button, stops every
   machine and starts them all together on the master's next bar. Every start
   (the big button, Top départ) aims all the machines at one same bar. These buttons never change the master's
@@ -182,12 +187,12 @@ while you play:
 - `🎧` on a machine's line listens to its sound (pick the audio input it is
   plugged into; the app remembers it, even after a restart): its offset from the master's beat shows
   next to it (+ = late), and the line on top says which button to press and how
-  many times, for example *sounds 31 ms late: press Tick ▶ 2 time(s)*. One
+  many times, for example *sounds 31 ms late: press ▶ (one tick) 2 time(s)*. One
   machine is listened to at a time; click `🎧` again to stop. Tick `Put the
   machine I listen to (🎧) back on the beat by itself` (remembered) and the app
   does the ticks for you: every few seconds it moves that machine by what its
-  sound is off (at most 6 ticks at once; a whole beat off stays for `◀ Beat` /
-  `Beat ▶`, the sound can't tell it from the next beat);
+  sound is off (at most 6 ticks at once; a whole beat off stays for `◀◀` /
+  `▶▶`, the sound can't tell it from the next beat);
 - **Clocks heard** (only when there is one): a machine sending its own MIDI
   Clock is a second master (for example an Electribe left on its internal clock);
 - **Controllers**: each controller you touched, playing or idle, with under its

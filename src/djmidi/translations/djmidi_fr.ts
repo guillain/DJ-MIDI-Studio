@@ -5481,6 +5481,10 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Machines pilotées par l&apos;app</translation>
     </message>
     <message>
+        <source>Every few seconds, moves it by the ticks its sound is off; a whole beat off stays for ◀◀ / ▶▶</source>
+        <translation>Toutes les quelques secondes, la décale des ticks dont son son est décalé ; un temps entier reste pour ◀◀ / ▶▶</translation>
+    </message>
+    <message>
         <source>Clocks heard (machines keeping their own time)</source>
         <translation>Horloges entendues (machines qui gardent leur propre temps)</translation>
     </message>
@@ -5491,6 +5495,22 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     <message>
         <source>Mix Together: shared controllers</source>
         <translation>Mixer ensemble : contrôleurs partagés</translation>
+    </message>
+    <message>
+        <source>Own window</source>
+        <translation>Fenêtre à part</translation>
+    </message>
+    <message>
+        <source>Detach the dashboard into a window of its own (beside Serato)</source>
+        <translation>Détacher le tableau de bord dans sa propre fenêtre (à côté de Serato)</translation>
+    </message>
+    <message>
+        <source>Attach to the app</source>
+        <translation>Attacher à l&apos;app</translation>
+    </message>
+    <message>
+        <source>Put the dashboard inside the app&apos;s window, as a panel</source>
+        <translation>Mettre le tableau de bord dans la fenêtre de l&apos;app, en panneau</translation>
     </message>
     <message>
         <source>{kind} · ch {channel} · {number} · {value}</source>
@@ -5537,18 +5557,6 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Mesuré dans son son (+ = en retard)</translation>
     </message>
     <message>
-        <source>◀ Tick</source>
-        <translation>◀ Tick</translation>
-    </message>
-    <message>
-        <source>Tick ▶</source>
-        <translation>Tick ▶</translation>
-    </message>
-    <message>
-        <source>This machine one clock tick later (it plays ahead of the beat); kept for the next launch</source>
-        <translation>Cette machine un tick plus tard (elle joue en avance sur le temps) ; gardé au prochain lancement</translation>
-    </message>
-    <message>
         <source>Use the tempo you set</source>
         <translation>Utiliser le tempo réglé</translation>
     </message>
@@ -5569,40 +5577,32 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Remettre tout seul sur le temps la machine que j&apos;écoute (🎧)</translation>
     </message>
     <message>
-        <source>Every few seconds, moves it by the ticks its sound is off; a whole beat off stays for ◀ Beat / Beat ▶</source>
-        <translation>Toutes les quelques secondes, la décale des ticks dont son son est décalé ; un temps entier reste pour ◀ Temps / Temps ▶</translation>
-    </message>
-    <message>
         <source>{name} moved {ticks:+d} tick(s) by itself</source>
         <translation>{name} décalée de {ticks:+d} tick(s) toute seule</translation>
     </message>
     <message>
-        <source>This machine one clock tick earlier (it plays behind the beat); kept for the next launch</source>
-        <translation>Cette machine un tick plus tôt (elle joue en retard sur le temps) ; gardé au prochain lancement</translation>
+        <source>One clock tick later (it plays ahead of the beat); kept for the next launch</source>
+        <translation>Un tick d&apos;horloge plus tard (elle joue en avance) ; gardé pour le prochain lancement</translation>
     </message>
     <message>
-        <source>◀ Beat</source>
-        <translation>◀ Temps</translation>
+        <source>One clock tick earlier (it plays behind the beat); kept for the next launch</source>
+        <translation>Un tick d&apos;horloge plus tôt (elle joue en retard) ; gardé pour le prochain lancement</translation>
     </message>
     <message>
-        <source>This machine one whole beat later (it plays a beat ahead); kept for the next launch</source>
-        <translation>Cette machine un temps entier plus tard (elle joue un temps en avance) ; gardé pour le prochain lancement</translation>
+        <source>One whole beat later (it plays a beat ahead); kept for the next launch</source>
+        <translation>Un temps entier plus tard (elle joue un temps en avance) ; gardé pour le prochain lancement</translation>
     </message>
     <message>
-        <source>Beat ▶</source>
-        <translation>Temps ▶</translation>
-    </message>
-    <message>
-        <source>This machine one whole beat earlier (it plays a beat behind); kept for the next launch</source>
-        <translation>Cette machine un temps entier plus tôt (elle joue un temps en retard) ; gardé pour le prochain lancement</translation>
-    </message>
-    <message>
-        <source>↻ Back on the 1</source>
-        <translation>↻ Retour sur le 1</translation>
+        <source>One whole beat earlier (it plays a beat behind); kept for the next launch</source>
+        <translation>Un temps entier plus tôt (elle joue un temps en retard) ; gardé pour le prochain lancement</translation>
     </message>
     <message>
         <source>Stop this machine and start it again on the master&apos;s next bar</source>
         <translation>Arrête cette machine et la relance à la prochaine mesure du maître</translation>
+    </message>
+    <message>
+        <source>◀ ▶ one tick · ◀◀ ▶▶ one beat · ↻ 1 back on the 1</source>
+        <translation>◀ ▶ un tick · ◀◀ ▶▶ un temps · ↻ 1 retour sur le 1</translation>
     </message>
     <message>
         <source>No Clock route yet: add one in MIDI Clock.</source>
@@ -6250,12 +6250,12 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>{name} est à {ms:+.0f} ms du temps</translation>
     </message>
     <message>
-        <source>{name} sounds {ms:.0f} ms late: press Tick ▶ {count} time(s)</source>
-        <translation>{name} sonne {ms:.0f} ms en retard : appuyez {count} fois sur Tick ▶</translation>
+        <source>{name} sounds {ms:.0f} ms late: press ▶ (one tick) {count} time(s)</source>
+        <translation>{name} sonne {ms:.0f} ms en retard : appuyez {count} fois sur ▶ (un tick)</translation>
     </message>
     <message>
-        <source>{name} sounds {ms:.0f} ms early: press ◀ Tick {count} time(s)</source>
-        <translation>{name} sonne {ms:.0f} ms en avance : appuyez {count} fois sur ◀ Tick</translation>
+        <source>{name} sounds {ms:.0f} ms early: press ◀ (one tick) {count} time(s)</source>
+        <translation>{name} sonne {ms:.0f} ms en avance : appuyez {count} fois sur ◀ (un tick)</translation>
     </message>
 </context>
 <context>
