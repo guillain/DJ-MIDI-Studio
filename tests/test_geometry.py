@@ -1034,3 +1034,10 @@ def test_mixtrack_shift_pad_modes_sit_on_their_mode_button_in_a_template():
         assert by_key[("BEAT JUMP", channel)] == by_key[("HOT CUE", channel)] is not None
         assert by_key[("SAMPLE 2", channel)] == by_key[("SAMPLE", channel)] is not None
     assert by_key[("HOT CUE", 5)] != by_key[("HOT CUE", 6)]
+
+
+def test_the_xdj_xz_jog_touch_is_framed_on_its_jog():
+    """The light check framed nothing for "Jog dial touch" (2026-12-31): it has no marker of its own."""
+    assert resolve_geometry_label("XDJ-XZ", "Jog dial touch") == "Jog wheel"
+    assert resolve_geometry_label("XDJ-XZ", "Jog dial touch (+SHIFT)") == "Jog wheel"
+    assert resolve_geometry_label("XDJ-XZ", "Jog dial touch", right=True) == "Jog wheel (R)"

@@ -7444,6 +7444,10 @@ L&apos;activer maintenant ?</translation>
         <translation>Branché -- </translation>
     </message>
     <message>
+        <source>Serato started -- scene sent again: </source>
+        <translation>Serato démarré -- scène renvoyée : </translation>
+    </message>
+    <message>
         <source>Cannot record</source>
         <translation>Enregistrement impossible</translation>
     </message>
@@ -12597,6 +12601,10 @@ Activer le suivi ?</translation>
     <message>
         <source>{done}/{total} · Is the framed control lit: {name}?</source>
         <translation>{done}/{total} · La commande encadrée est-elle allumée : {name} ?</translation>
+    </message>
+    <message>
+        <source>{done}/{total} · Is {name} lit? (not marked on the photo: find it by its name)</source>
+        <translation>{done}/{total} · {name} est-elle allumée ? (pas repérée sur la photo : trouvez-la par son nom)</translation>
     </message>
     <message>
         <source>Value {value} sent first: the other {section} lights answered it.</source>

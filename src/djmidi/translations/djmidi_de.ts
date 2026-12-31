@@ -7278,6 +7278,10 @@ Jetzt einschalten?</translation>
         <translation>Der DDJ-XP2 spielt jetzt die Decks des XDJ-XZ.</translation>
     </message>
     <message>
+        <source>Serato started -- scene sent again: </source>
+        <translation>Serato gestartet -- Szene erneut gesendet: </translation>
+    </message>
+    <message>
         <source>Sync sends to the controller</source>
         <translation>Sync sendet an den Controller</translation>
     </message>
@@ -12597,6 +12601,10 @@ Folgen einschalten?</translation>
     <message>
         <source>{done}/{total} · Is the framed control lit: {name}?</source>
         <translation>{done}/{total} · Leuchtet das eingerahmte Bedienelement: {name}?</translation>
+    </message>
+    <message>
+        <source>{done}/{total} · Is {name} lit? (not marked on the photo: find it by its name)</source>
+        <translation>{done}/{total} · Leuchtet {name}? (nicht auf dem Foto markiert: suchen Sie es nach seinem Namen)</translation>
     </message>
     <message>
         <source>Value {value} sent first: the other {section} lights answered it.</source>
