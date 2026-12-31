@@ -12603,6 +12603,10 @@ Activer le suivi ?</translation>
         <translation>{done}/{total} · La commande encadrée est-elle allumée : {name} ?</translation>
     </message>
     <message>
+        <source>{done}/{total} · Is {name} lit? (not marked on the photo: find it by its name)</source>
+        <translation>{done}/{total} · {name} est-elle allumée ? (pas repérée sur la photo : trouvez-la par son nom)</translation>
+    </message>
+    <message>
         <source>Value {value} sent first: the other {section} lights answered it.</source>
         <translation>Valeur {value} envoyée d&apos;abord : les autres lumières {section} y ont répondu.</translation>
     </message>

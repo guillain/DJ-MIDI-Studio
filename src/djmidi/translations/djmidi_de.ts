@@ -12603,6 +12603,10 @@ Folgen einschalten?</translation>
         <translation>{done}/{total} · Leuchtet das eingerahmte Bedienelement: {name}?</translation>
     </message>
     <message>
+        <source>{done}/{total} · Is {name} lit? (not marked on the photo: find it by its name)</source>
+        <translation>{done}/{total} · Leuchtet {name}? (nicht auf dem Foto markiert: suchen Sie es nach seinem Namen)</translation>
+    </message>
+    <message>
         <source>Value {value} sent first: the other {section} lights answered it.</source>
         <translation>Wert {value} zuerst gesendet: die anderen {section}-Lichter haben darauf reagiert.</translation>
     </message>

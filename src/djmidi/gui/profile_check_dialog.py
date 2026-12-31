@@ -798,13 +798,16 @@ class ProfileCheckDialog(QDialog):
         if not self._send(feature.led.channel, feature.led.note, self._start()[0]):
             self._light_index -= 1
             return False
-        self.light_photo.frame(photo_names(feature, self.software), ASKED)
+        framed = self.light_photo.frame(photo_names(feature, self.software), ASKED)
         self.light_progress.setMaximum(max(1, len(self._light_features)))
         self.light_progress.setValue(self._light_index)
+        question = (
+            self.tr("{done}/{total} · Is the framed control lit: {name}?")
+            if framed
+            else self.tr("{done}/{total} · Is {name} lit? (not marked on the photo: find it by its name)")
+        )
         self.light_prompt.setText(
-            self.tr("{done}/{total} · Is the framed control lit: {name}?").format(
-                done=self._light_index + 1, total=len(self._light_features), name=feature.label
-            )
+            question.format(done=self._light_index + 1, total=len(self._light_features), name=feature.label)
         )
         if feature.section in self._learned:
             self.status.setText(
