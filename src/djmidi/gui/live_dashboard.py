@@ -20,10 +20,11 @@ import math
 import time
 from collections.abc import Callable
 
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import Qt, QTimer, Signal
 from PySide6.QtWidgets import (
     QCheckBox,
     QDialog,
+    QDockWidget,
     QFrame,
     QGridLayout,
     QGroupBox,
@@ -75,9 +76,11 @@ class LiveDashboard(QDialog):
         virtual_controllers: Callable[[], list] = list,
         settings=None,
         open_clock: Callable[[], object] | None = None,
+        toggle_attached: Callable[[], object] | None = None,
         parent=None,
     ) -> None:
         super().__init__(parent)
+        self._toggle_attached = toggle_attached
         self.setWindowTitle(self.tr("Live Dashboard"))
         # No Clock route yet: the dashboard offers the fix (golden rule) instead of naming a menu.
         self._open_clock = open_clock
@@ -146,21 +149,33 @@ class LiveDashboard(QDialog):
         )
         master_box = QGroupBox(self.tr("Master"))
         master_layout = QGridLayout(master_box)
-        master_layout.addWidget(self.master_name, 0, 0, 1, 3)
+        _tighten(master_layout)
+        from djmidi.gui.action_groups import FlowLayout
+
+        master_layout.addWidget(self.master_name, 0, 0, 1, 2)
         master_layout.addWidget(self.master_tempo, 1, 0)
         master_layout.addWidget(self.master_beat, 1, 1)
-        buttons = QHBoxLayout()
+        master_layout.setColumnStretch(1, 1)
+        # the buttons wrap under the tempo in a narrow panel
+        buttons_row = QWidget()
+        buttons = FlowLayout(buttons_row)
+        buttons.setContentsMargins(0, 0, 0, 0)
         buttons.addWidget(self.start_button)
         buttons.addWidget(self.resync_all_button)
         buttons.addWidget(self.tap_button)
-        master_layout.addLayout(buttons, 1, 2)
-        master_layout.addWidget(self.force_row, 2, 0, 1, 3)
+        master_layout.addWidget(buttons_row, 2, 0, 1, 2)
+        master_layout.addWidget(self.force_row, 3, 0, 1, 2)
 
         self.routes_box = QGroupBox(self.tr("Machines the app drives"))
-        self.routes_grid = QGridLayout(self.routes_box)
+        routes_column = QVBoxLayout(self.routes_box)
+        _tighten(routes_column)
+        self.routes_grid = QGridLayout()
+        self.routes_grid.setHorizontalSpacing(6)
+        self.routes_grid.setVerticalSpacing(2)
+        routes_column.addLayout(self.routes_grid)
         self.auto_box = QCheckBox(self.tr("Put the machine I listen to (🎧) back on the beat by itself"))
         self.auto_box.setToolTip(
-            self.tr("Every few seconds, moves it by the ticks its sound is off; a whole beat off stays for ◀ Beat / Beat ▶")
+            self.tr("Every few seconds, moves it by the ticks its sound is off; a whole beat off stays for ◀◀ / ▶▶")
         )
         if self._settings is not None:
             self.auto_box.setChecked(str(self._settings.value(AUTO_CATCH_UP_KEY, False)).lower() == "true")
@@ -168,13 +183,19 @@ class LiveDashboard(QDialog):
         self._auto = live_overview.AutoCatchUp()
         self.auto_label = QLabel()
         self.auto_label.setWordWrap(True)
+        routes_column.addWidget(self.auto_box)
+        routes_column.addWidget(self.auto_label)
+        self.auto_label.hide()  # shown once the machine was moved by itself
         self.clocks_box = QGroupBox(self.tr("Clocks heard (machines keeping their own time)"))
         self.clocks_grid = QGridLayout(self.clocks_box)
+        _tighten(self.clocks_grid)
         self.clocks_box.hide()  # shown only when a machine keeps its own time
         self.controllers_box = QGroupBox(self.tr("Controllers"))
         self.controllers_grid = QGridLayout(self.controllers_box)
+        _tighten(self.controllers_grid)
         self.virtual_box = QGroupBox(self.tr("Mix Together: shared controllers"))
         self.virtual_grid = QGridLayout(self.virtual_box)
+        _tighten(self.virtual_grid)
         self.virtual_box.hide()  # shown only while a controller is shared with other DJs
         self._route_widgets: dict[str, dict[str, QWidget]] = {}
         self._route_keys: list[str] = []
@@ -184,12 +205,21 @@ class LiveDashboard(QDialog):
 
         page = QWidget()
         column = QVBoxLayout(page)
-        column.addWidget(self.status_label)
+        column.setContentsMargins(6, 6, 6, 6)
+        column.setSpacing(6)
+        top = QHBoxLayout()
+        top.setSpacing(6)
+        top.addWidget(self.status_label, 1)
+        # In the app's window (a dock) or a window of its own, beside Serato: one click either way.
+        self.attach_button = QPushButton()
+        self.attach_button.clicked.connect(lambda _checked=False: self._toggle_attached and self._toggle_attached())
+        self.attach_button.setVisible(toggle_attached is not None)
+        top.addWidget(self.attach_button, 0, Qt.AlignmentFlag.AlignTop)
+        column.addLayout(top)
+        self.show_attached(False)
         column.addWidget(self.use_set_tempo_button, 0, Qt.AlignmentFlag.AlignLeft)
         column.addWidget(master_box)
         column.addWidget(self.routes_box)
-        column.addWidget(self.auto_box)
-        column.addWidget(self.auto_label)
         column.addWidget(self.clocks_box)
         column.addWidget(self.controllers_box)
         column.addWidget(self.virtual_box)
@@ -199,6 +229,7 @@ class LiveDashboard(QDialog):
         scroll.setFrameShape(QFrame.Shape.NoFrame)
         scroll.setWidget(page)
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(scroll)
         self._style()
         self._poll_timer = QTimer(self, interval=POLL_MS, timeout=self.poll)
@@ -209,16 +240,25 @@ class LiveDashboard(QDialog):
         fit_to_screen(self, 900, 700)
         self.refresh()
 
+    def show_attached(self, attached: bool) -> None:
+        """The button offers the other place: back into a window of its own, or into the app's window."""
+        if attached:
+            self.attach_button.setText(self.tr("Own window"))
+            self.attach_button.setToolTip(self.tr("Detach the dashboard into a window of its own (beside Serato)"))
+        else:
+            self.attach_button.setText(self.tr("Attach to the app"))
+            self.attach_button.setToolTip(self.tr("Put the dashboard inside the app's window, as a panel"))
+
     def _style(self) -> None:
         big = self.master_tempo.font()
-        big.setPointSize(big.pointSize() * 3)
+        big.setPointSize(int(big.pointSize() * 2.2))
         big.setBold(True)
         self.master_tempo.setFont(big)
         dots = self.master_beat.font()
-        dots.setPointSize(dots.pointSize() * 2)
+        dots.setPointSize(int(dots.pointSize() * 1.5))
         self.master_beat.setFont(dots)
         status = self.status_label.font()
-        status.setPointSize(int(status.pointSize() * 1.4))
+        status.setPointSize(int(status.pointSize() * 1.15))
         status.setBold(True)
         self.status_label.setFont(status)
 
@@ -367,6 +407,7 @@ class LiveDashboard(QDialog):
     def _auto_toggled(self, on: bool) -> None:
         self._auto.reset()
         self.auto_label.clear()
+        self.auto_label.hide()
         if self._settings is not None:
             self._settings.setValue(AUTO_CATCH_UP_KEY, on)
 
@@ -387,6 +428,7 @@ class LiveDashboard(QDialog):
             self.auto_label.setText(
                 self.tr("{name} moved {ticks:+d} tick(s) by itself").format(name=route.name, ticks=ticks)
             )
+            self.auto_label.show()
 
     def _use_set_tempo(self) -> int:
         use = getattr(self.routing, "use_set_tempo", None)
@@ -410,7 +452,7 @@ class LiveDashboard(QDialog):
         colour = STATE_COLOURS.get(state, theme_colors()["disabled_text"])
         self.status_label.setText(reason)
         self.status_label.setStyleSheet(
-            f"color: {theme_colors()['text']}; border-left: 10px solid {colour}; padding: 10px;"
+            f"color: {theme_colors()['text']}; border-left: 6px solid {colour}; padding: 4px 8px;"
             f" background: {theme_colors()['header_bg']};"
         )
         master = view.master
@@ -468,32 +510,45 @@ class LiveDashboard(QDialog):
                 ear.clicked.connect(lambda _c=False, name=route.name, button=ear: self._ear_clicked(name, button))
                 widgets["ear"] = ear
                 widgets["heard"].setToolTip(self.tr("Measured in its sound (+ = late)"))
-                earlier = QPushButton(self.tr("◀ Tick"))
-                earlier.setToolTip(self.tr("This machine one clock tick later (it plays ahead of the beat); kept for the next launch"))
+                earlier = _glyph_button(
+                    "◀", self.tr("One clock tick later (it plays ahead of the beat); kept for the next launch")
+                )
                 earlier.clicked.connect(lambda _c=False, f=follower: (f.nudge(-1), self.refresh()))
-                later = QPushButton(self.tr("Tick ▶"))
-                later.setToolTip(self.tr("This machine one clock tick earlier (it plays behind the beat); kept for the next launch"))
+                later = _glyph_button(
+                    "▶", self.tr("One clock tick earlier (it plays behind the beat); kept for the next launch")
+                )
                 later.clicked.connect(lambda _c=False, f=follower: (f.nudge(1), self.refresh()))
-                beat_earlier = QPushButton(self.tr("◀ Beat"))
-                beat_earlier.setToolTip(
-                    self.tr("This machine one whole beat later (it plays a beat ahead); kept for the next launch")
+                beat_earlier = _glyph_button(
+                    "◀◀", self.tr("One whole beat later (it plays a beat ahead); kept for the next launch")
                 )
                 beat_earlier.clicked.connect(lambda _c=False, f=follower: (f.nudge_beats(-1), self.refresh()))
-                beat_later = QPushButton(self.tr("Beat ▶"))
-                beat_later.setToolTip(
-                    self.tr("This machine one whole beat earlier (it plays a beat behind); kept for the next launch")
+                beat_later = _glyph_button(
+                    "▶▶", self.tr("One whole beat earlier (it plays a beat behind); kept for the next launch")
                 )
                 beat_later.clicked.connect(lambda _c=False, f=follower: (f.nudge_beats(1), self.refresh()))
-                again = QPushButton(self.tr("↻ Back on the 1"))
-                again.setToolTip(self.tr("Stop this machine and start it again on the master's next bar"))
+                again = _glyph_button("↻ 1", self.tr("Stop this machine and start it again on the master's next bar"))
                 again.clicked.connect(lambda _c=False, f=follower: (f.resync(), self.refresh()))
+                widgets["moves"] = {"◀◀": beat_earlier, "◀": earlier, "▶": later, "▶▶": beat_later, "↻": again}
+                moves = QWidget()
+                cluster = QHBoxLayout(moves)
+                cluster.setContentsMargins(0, 0, 0, 0)
+                cluster.setSpacing(2)
+                for button in (beat_earlier, earlier, later, beat_later):
+                    cluster.addWidget(button)
+                cluster.addSpacing(6)
+                cluster.addWidget(again)
                 for column, widget in enumerate(
                     (
                         widgets["light"], widgets["name"], widgets["beat"], widgets["offset"], widgets["ear"],
-                        widgets["heard"], beat_earlier, earlier, later, beat_later, again,
+                        widgets["heard"], moves,
                     )
                 ):
-                    self.routes_grid.addWidget(widget, row, column)
+                    self.routes_grid.addWidget(widget, row + 1, column)
+                if row == 0:
+                    # What the glyph buttons do, once above their column (each also has its tooltip)
+                    self.moves_hint = QLabel(self.tr("◀ ▶ one tick · ◀◀ ▶▶ one beat · ↻ 1 back on the 1"))
+                    self.moves_hint.setStyleSheet(f"color: {theme_colors()['disabled_text']}; font-size: small;")
+                    self.routes_grid.addWidget(self.moves_hint, 0, 6)
                 self.routes_grid.setColumnStretch(1, 1)
                 self._route_widgets[route.name] = widgets
         if not routes:
@@ -660,6 +715,34 @@ class LiveDashboard(QDialog):
         super().done(result)
 
 
+class DashboardDock(QDockWidget):
+    """The panel holding the dashboard inside the app's window; closing it asks the app to close the dashboard
+    (after the close event, never during it)."""
+
+    closed = Signal()
+
+    def closeEvent(self, event) -> None:
+        super().closeEvent(event)
+        QTimer.singleShot(0, self.closed.emit)
+
+
+def _glyph_button(glyph: str, tip: str) -> QToolButton:
+    """A small button showing only an arrow glyph; the tooltip says what it does (and names it)."""
+    button = QToolButton()
+    button.setText(glyph)
+    button.setToolTip(tip)
+    button.setAccessibleName(tip)
+    button.setAutoRaise(False)
+    button.setMinimumWidth(30)
+    return button
+
+
+def _tighten(layout) -> None:
+    """Less air in a dashboard box: it should fit a small window or a dock."""
+    layout.setContentsMargins(8, 4, 8, 6)
+    layout.setSpacing(4)
+
+
 def _two_lines(title: str, detail: str) -> str:
     """The name, and under it in small grey type what it is doing."""
     title, detail = html.escape(title), html.escape(detail)
@@ -678,4 +761,4 @@ def _clear(grid: QGridLayout) -> None:
             widget.deleteLater()
 
 
-__all__ = ["LiveDashboard", "beat_dots"]
+__all__ = ["DashboardDock", "LiveDashboard", "beat_dots"]
