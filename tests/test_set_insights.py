@@ -189,3 +189,22 @@ def test_the_report_holds_the_set_on_one_page(tmp_path):
     for expected in ("2 h 00", "2 track(s)", "XDJ-XZ, MIDI4x4", "## Styles", "- Dub: 50 %", "| 0 | 1 | Art – A \\| x | 140 | Dub |",
                      "| 15 | 2 | B | — | Tek |", "## Gaps in the mix", "10 min at minute 5", "- Check the cable.", "mix.wav, starts at minute 2"):
         assert expected in text, expected
+
+
+def test_also_fits_finds_tracks_close_in_bpm_and_key_including_half_time():
+    d = datetime(2026, 12, 1, tzinfo=UTC)
+    names = ["A", "B", "C", "D", "E", "F"]
+    one = ins.SetPlays("s1", d, [ins.Play(i, None, n, path=f"/{n.lower()}") for i, n in enumerate(names)])
+    known = {
+        "/a": ins.TrackFacts(bpm=140.0, key="Am"),  # 8A
+        "/b": ins.TrackFacts(bpm=141.0, key="Am"),  # followed A: excluded
+        "/c": ins.TrackFacts(bpm=70.0, key="Em"),  # half time, 9A: fits
+        "/d": ins.TrackFacts(bpm=139.0, key="F#m"),  # 11A: key clash
+        "/e": ins.TrackFacts(bpm=142.0),  # key unknown: after the matching ones
+        "/f": ins.TrackFacts(bpm=100.0, key="Am"),  # too far
+    }
+    stats = ins.track_index([one])
+    fits = ins.also_fits("/a", stats, known.get, exclude={"/b"})
+    assert [(f.label, f.ratio, f.key_ok) for f in fits] == [("C", 0.5, True), ("E", 1.0, None)]
+    assert fits[0].camelot == "9A"
+    assert ins.also_fits("/x", stats, known.get) == [] and ins.also_fits("/a", stats, ins.no_facts) == []

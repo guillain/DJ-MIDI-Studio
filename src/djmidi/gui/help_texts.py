@@ -661,8 +661,9 @@ TRACK_INDEX: HelpEntry = (
         "HelpTexts",
         "Every track played in your recorded sets, with how often, in how many sets, and when it was first and "
         "last played. Tick <b>Only the tracks played once</b> to see what you never played a second time. "
-        "Select a track to see what you played after it in your past sets: a starting point for the next "
-        "one. Read-only.",
+        "Select a track to see what you played after it in your past sets, and below, the other tracks of "
+        "your sets that would fit after it by BPM (same, double or half time) and key, from your Music "
+        "library. A starting point for the next one. Read-only.",
     ),
     "set-insights.md",
 )
