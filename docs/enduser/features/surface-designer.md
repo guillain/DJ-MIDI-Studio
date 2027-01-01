@@ -281,6 +281,9 @@ the file itself is never touched.
 - **Play it backwards**.
 - **Echo** (how loud the repeats are, and the time between them) and
   **Reverb** (from a small room to a big hall): they ring on after the sound.
+  The echo's time is in beats (¼, ½, ¾, 1 or 1½) by default: it follows the
+  app's tempo (the MIDI Clock's master, else the samplers' **Tempo**), so the
+  repeats land in time; in ms it stays fixed whatever the tempo.
 
 Hold **Listen** to hear it as set, **Flat** puts everything back. With
 several pads selected, **OK** gives them all the same shape, each keeping its

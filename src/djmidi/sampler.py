@@ -37,7 +37,7 @@ from scipy import signal
 
 from djmidi.audio_looper import EMPTY, Looper
 from djmidi.i18n import QT_TRANSLATE_NOOP
-from djmidi.sound_shape import Shape, eq_sections
+from djmidi.sound_shape import DEFAULT_TEMPO, Shape, eq_sections
 from djmidi.sound_shape import apply as apply_shape
 
 _LOGGER = logging.getLogger(__name__)
@@ -342,6 +342,7 @@ class Sampler:
         self._filters: dict[tuple, float] = {}  # scope -> filter amount a knob set
         self._bands: dict[str, dict[tuple, float]] = {}  # "low" / "mid" / "high" -> scope -> amount a knob set
         self.looper = Looper()  # records what plays and loops it (audio_looper.py)
+        self.tempo: Callable[[], float] = lambda: DEFAULT_TEMPO  # the app's tempo (an echo in beats); MainWindow sets it
 
     def set_level(self, scope: tuple, level: float) -> None:
         """A knob turned the volume of the sounds whose key starts with `scope` (0..1)."""
@@ -423,11 +424,18 @@ class Sampler:
         data = sound.cut(self.data_for(sound.path))
         if sound.shape.plain:
             return data
-        key = (sound.path, _stamp(sound.path), sound.start, sound.end, sound.shape)
+        tempo = 0.0
+        if sound.shape.follows_tempo:  # an echo in beats: worked again when the tempo moves (by half a BPM)
+            try:
+                tempo = round(float(self.tempo()) * 2) / 2
+            except Exception:  # noqa: BLE001 - a tempo source gone: the usual tempo
+                tempo = 0.0
+            tempo = tempo if tempo > 0 else DEFAULT_TEMPO
+        key = (sound.path, _stamp(sound.path), sound.start, sound.end, sound.shape, tempo)
         if key not in self._shaped:
             if len(self._shaped) >= MAX_SHAPED:
                 self._shaped.pop(next(iter(self._shaped)))
-            self._shaped[key] = apply_shape(data, sound.shape)
+            self._shaped[key] = apply_shape(data, sound.shape, tempo or DEFAULT_TEMPO)
         return self._shaped[key]
 
     def preload(self, sounds: list[PadSound]) -> list[str]:

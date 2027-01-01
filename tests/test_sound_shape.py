@@ -70,7 +70,7 @@ def test_the_sampler_plays_the_sound_shaped_and_shapes_it_once(monkeypatch):
     player = Sampler(loader=lambda path: _sine(440.0, 0.1))
     calls = []
     real = sampler.apply_shape
-    monkeypatch.setattr(sampler, "apply_shape", lambda data, shape: calls.append(shape) or real(data, shape))
+    monkeypatch.setattr(sampler, "apply_shape", lambda data, shape, *rest: calls.append(shape) or real(data, shape, *rest))
     sound = PadSound("a.wav", shape=Shape(reverse=True, pitch=12))
     player.press("pad", sound)
     player.press("pad", sound)
@@ -90,7 +90,7 @@ def test_the_dialog_gives_the_shape_set_and_flat_puts_it_back():
     dialog.pitch.setValue(3)
     dialog.echo.setValue(40)
     assert dialog.low_label.text() == "cut" and dialog.filter_label.text() == "Low-pass 50%"
-    assert dialog.shape() == Shape(low=-24.0, mid=-6.0, filter=-0.5, pitch=3, echo=0.4)
+    assert dialog.shape() == Shape(low=-24.0, mid=-6.0, filter=-0.5, pitch=3, echo=0.4, echo_beats=0.75)  # in time
     assert dialog.summary.text() == "Changed: EQ, filter, pitch +3, echo."
     dialog.listen_button.pressed.emit()
     dialog.listen_button.released.emit()
@@ -128,3 +128,48 @@ def test_designer_shapes_the_selected_pads_and_shows_it(monkeypatch):
     monkeypatch.setattr(designer, "_run_shape_dialog", lambda dialog: False)
     assert not designer.shape_sound()
     designer.close()
+
+
+def test_an_echo_in_beats_follows_the_app_s_tempo():
+    shape = Shape(echo=0.5, echo_beats=0.75)
+    assert shape.follows_tempo and not Shape(echo=0.5).follows_tempo and not Shape(echo_beats=0.75).follows_tempo
+    assert shape.echo_time_ms(120.0) == 375 and shape.echo_time_ms(90.0) == 500 and Shape(echo_ms=250).echo_time_ms(90.0) == 250
+    assert Shape.from_dict(shape.to_dict()) == shape and Shape.from_dict({"echo": 0.5, "echo_beats": 0.6}).echo_beats == 0.0
+    hit = np.zeros((4_800, 2), dtype=np.float32)
+    hit[:100] = 0.9
+    at_120 = sound_shape.apply(hit, shape, 120.0)
+    assert np.abs(at_120[18_000:18_100]).max() > 0.1  # the first repeat 375 ms later
+    assert np.abs(sound_shape.apply(hit, shape, 90.0)[24_000:24_100]).max() > 0.1  # 500 ms at 90 BPM
+
+
+def test_the_sampler_works_an_echo_in_beats_again_when_the_tempo_moves(monkeypatch):
+    player = Sampler(loader=lambda path: _sine(440.0, 0.1))
+    tempo = [120.0]
+    player.tempo = lambda: tempo[0]
+    calls = []
+    real = sampler.apply_shape
+    monkeypatch.setattr(sampler, "apply_shape", lambda data, shape, *rest: calls.append(rest) or real(data, shape, *rest))
+    sound = PadSound("a.wav", shape=Shape(echo=0.5, echo_beats=1.0))
+    player.sound_data(sound)
+    tempo[0] = 120.2  # less than half a BPM: the same
+    player.sound_data(sound)
+    tempo[0] = 124.0
+    player.sound_data(sound)
+    assert calls == [(120.0,), (124.0,)]
+    player.tempo = lambda: (_ for _ in ()).throw(RuntimeError("gone"))
+    assert len(player.sound_data(sound)) == len(player._shaped[next(iter(player._shaped))])  # the usual 120: kept
+    assert len(calls) == 2
+
+
+def test_the_dialog_keeps_an_echo_in_ms_and_offers_beats_for_a_new_one():
+    from djmidi.gui.sound_shape_dialog import SoundShapeDialog
+
+    old = SoundShapeDialog(PadSound("a.wav", shape=Shape(echo=0.3, echo_ms=250)))
+    assert old.shape() == Shape(echo=0.3, echo_ms=250)
+    new = SoundShapeDialog(PadSound("a.wav"))
+    assert new.echo_time.currentText() == "¾ beat" and new.shape().plain  # no echo yet: beats not saved
+    new.echo.setValue(50)
+    new.echo_time.setCurrentIndex(new.echo_time.findData("beats:1.5"))
+    assert new.shape() == Shape(echo=0.5, echo_beats=1.5)
+    old.close()
+    new.close()

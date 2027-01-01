@@ -578,6 +578,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             parent=self,
         )
         self.surface_designer.set_step_sampler(self.step_sampler)
+        self.sampler_output.sampler.tempo = lambda: self.step_sampler.beat()[0]  # an echo in beats follows it
         self._lit_sound_pads = {}  # feature id -> Feature of the pads lit for their sound
         self._pad_light_timer = QTimer(self)
         self._pad_light_timer.setSingleShot(True)

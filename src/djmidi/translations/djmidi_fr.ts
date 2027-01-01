@@ -16306,12 +16306,32 @@ Activer le suivi ?</translation>
         <translation>La force des répétitions, et combien de temps elles durent</translation>
     </message>
     <message>
+        <source>¼ beat</source>
+        <translation>¼ de temps</translation>
+    </message>
+    <message>
+        <source>½ beat</source>
+        <translation>½ temps</translation>
+    </message>
+    <message>
+        <source>¾ beat</source>
+        <translation>¾ de temps</translation>
+    </message>
+    <message>
+        <source>1 beat</source>
+        <translation>1 temps</translation>
+    </message>
+    <message>
+        <source>1½ beats</source>
+        <translation>1 temps ½</translation>
+    </message>
+    <message>
         <source>{ms} ms</source>
         <translation>{ms} ms</translation>
     </message>
     <message>
-        <source>Time between repeats: at 120 BPM, 500 ms is a beat and 250 ms half a beat</source>
-        <translation>Temps entre les répétitions : à 120 BPM, 500 ms font un temps et 250 ms un demi-temps</translation>
+        <source>Time between repeats: in beats it follows the app&apos;s tempo (the MIDI Clock, else the samplers&apos; own); in ms it stays fixed</source>
+        <translation>Temps entre les répétitions : en temps, il suit le tempo de l’app (la MIDI Clock, sinon celui des sampleurs) ; en ms, il reste fixe</translation>
     </message>
     <message>
         <source>Echo</source>

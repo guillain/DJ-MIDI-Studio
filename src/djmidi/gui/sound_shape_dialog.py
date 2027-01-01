@@ -86,10 +86,22 @@ class SoundShapeDialog(QDialog):
         self.echo = self._slider(0, 100, round(sound.shape.echo * 100))
         self.echo.setToolTip(self.tr("How loud the repeats are, and how long they last"))
         self.echo_time = QComboBox()
+        beat_labels = {
+            0.25: self.tr("¼ beat"), 0.5: self.tr("½ beat"), 0.75: self.tr("¾ beat"), 1.0: self.tr("1 beat"),
+            1.5: self.tr("1½ beats"),
+        }
+        for beats in sound_shape.ECHO_BEATS:  # first: in time with the app's tempo
+            self.echo_time.addItem(beat_labels[beats], f"beats:{beats}")
         for ms in sound_shape.ECHO_TIMES:
-            self.echo_time.addItem(self.tr("{ms} ms").format(ms=ms), ms)
-        self.echo_time.setCurrentIndex(max(0, self.echo_time.findData(sound.shape.echo_ms)))
-        self.echo_time.setToolTip(self.tr("Time between repeats: at 120 BPM, 500 ms is a beat and 250 ms half a beat"))
+            self.echo_time.addItem(self.tr("{ms} ms").format(ms=ms), f"ms:{ms}")
+        chosen = f"beats:{sound.shape.echo_beats}" if sound.shape.echo_beats else f"ms:{sound.shape.echo_ms}"
+        if not sound.shape.echo:
+            chosen = "beats:0.75"  # a new echo: a dotted eighth, in time
+        self.echo_time.setCurrentIndex(max(0, self.echo_time.findData(chosen)))
+        self.echo_time.setToolTip(
+            self.tr("Time between repeats: in beats it follows the app's tempo (the MIDI Clock, else the samplers' own); "
+                    "in ms it stays fixed")
+        )
         self.echo_time.currentIndexChanged.connect(lambda _i: self._changed())
         echo_row = QWidget()
         echo_line = QHBoxLayout(echo_row)
@@ -162,9 +174,16 @@ class SoundShapeDialog(QDialog):
             pitch=self.pitch.value(),
             reverse=self.reverse.isChecked(),
             echo=self.echo.value() / 100,
-            echo_ms=int(self.echo_time.currentData() or sound_shape.DEFAULT_ECHO_MS),
+            echo_ms=self._echo_choice("ms", sound_shape.DEFAULT_ECHO_MS),
+            echo_beats=self._echo_choice("beats", 0.0) if self.echo.value() else 0.0,
             reverb=self.reverb.value() / 100,
         )
+
+    def _echo_choice(self, unit: str, otherwise):
+        kind, _, value = str(self.echo_time.currentData() or "").partition(":")
+        if kind != unit:
+            return otherwise
+        return float(value) if unit == "beats" else int(value)
 
     def sound(self) -> PadSound:
         return dataclasses.replace(self._sound, shape=self.shape())
@@ -204,4 +223,4 @@ class SoundShapeDialog(QDialog):
             slider.setValue(0)
         self.pitch.setValue(0)
         self.reverse.setChecked(False)
-        self.echo_time.setCurrentIndex(max(0, self.echo_time.findData(sound_shape.DEFAULT_ECHO_MS)))
+        self.echo_time.setCurrentIndex(max(0, self.echo_time.findData("beats:0.75")))

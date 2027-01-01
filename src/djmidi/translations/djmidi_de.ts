@@ -16306,12 +16306,32 @@ Folgen einschalten?</translation>
         <translation>Wie laut die Wiederholungen sind und wie lange sie dauern</translation>
     </message>
     <message>
+        <source>¼ beat</source>
+        <translation>¼ Schlag</translation>
+    </message>
+    <message>
+        <source>½ beat</source>
+        <translation>½ Schlag</translation>
+    </message>
+    <message>
+        <source>¾ beat</source>
+        <translation>¾ Schlag</translation>
+    </message>
+    <message>
+        <source>1 beat</source>
+        <translation>1 Schlag</translation>
+    </message>
+    <message>
+        <source>1½ beats</source>
+        <translation>1½ Schläge</translation>
+    </message>
+    <message>
         <source>{ms} ms</source>
         <translation>{ms} ms</translation>
     </message>
     <message>
-        <source>Time between repeats: at 120 BPM, 500 ms is a beat and 250 ms half a beat</source>
-        <translation>Zeit zwischen den Wiederholungen: bei 120 BPM sind 500 ms ein Schlag und 250 ms ein halber</translation>
+        <source>Time between repeats: in beats it follows the app&apos;s tempo (the MIDI Clock, else the samplers&apos; own); in ms it stays fixed</source>
+        <translation>Zeit zwischen den Wiederholungen: in Schlägen folgt sie dem Tempo der App (der MIDI Clock, sonst dem der Sampler); in ms bleibt sie fest</translation>
     </message>
     <message>
         <source>Echo</source>
