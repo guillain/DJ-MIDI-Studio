@@ -17780,6 +17780,10 @@ Activer le suivi ?</translation>
         <translation>Un bouton de votre contrôleur qui enregistre, ajoute une couche, la termine et relance la boucle ; sa lumière montre où en est le looper</translation>
     </message>
     <message>
+        <source>Made at {made} BPM, it follows {now} BPM: {percent} % speed, its pitch too.</source>
+        <translation>Enregistrée à {made} BPM, elle suit {now} BPM : vitesse {percent} %, la hauteur aussi.</translation>
+    </message>
+    <message>
         <source>{left} left out: the matrix is full.</source>
         <translation>{left} laissé(s) de côté : la matrice est pleine.</translation>
     </message>

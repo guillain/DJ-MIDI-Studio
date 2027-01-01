@@ -438,3 +438,93 @@ def test_the_runner_anchors_the_loop_on_the_clock_s_next_bar_and_keeps_it_there(
     runner._loop_tick()  # no clock the DJ hears: left alone
     assert output.looper.position == 48_000
     runner.close()
+
+
+def _ramp_loop(length: int = 8, tempo: float = 120.0) -> Looper:
+    looper = Looper()
+    looper.record(length, tempo=tempo, bars=1)
+    looper.process(np.repeat(np.arange(length, dtype=np.float32)[:, None], 2, axis=1))  # frame i holds i
+    return looper
+
+
+def test_a_faster_tempo_plays_the_loop_faster_like_a_record():
+    looper = _ramp_loop()
+    looper.follow(240.0)  # double the tempo it was made at
+    assert looper.rate == 2.0
+    out = looper.process(_block(0.0, 4))
+    assert list(out[:, 0]) == [0, 2, 4, 6] and looper.position == 0  # round in half the time
+    looper.follow(60.0)
+    assert list(looper.process(_block(0.0, 3))[:, 0]) == [0, 0.5, 1.0]  # half speed: read between frames
+    looper.follow(0.0)
+    assert looper.rate == 1.0  # no clock tempo: its own speed
+    looper.follow(1000.0)
+    assert looper.rate == audio_looper.MAX_RATE
+    looper.tempo = 0.0
+    looper.follow(130.0)
+    assert looper.rate == 1.0  # a loop of unknown tempo keeps its speed
+
+
+def test_back_at_its_own_tempo_it_plays_whole_frames_again():
+    looper = _ramp_loop()
+    looper.follow(60.0)
+    looper.process(_block(0.0, 3))  # at 1.5
+    looper.follow(120.0)
+    assert list(looper.process(_block(0.0, 3))[:, 0]) == [1, 2, 3]
+
+
+def test_a_layer_taken_at_another_tempo_lands_on_the_loop_s_own_frames():
+    looper = _ramp_loop()
+    looper.follow(240.0)
+    assert looper.layer()
+    looper.process(_block(0.25, 4))  # one turn at double speed: 4 output frames cover the 8 loop frames
+    assert looper.state == audio_looper.PLAYING and len(looper.layers) == 2
+    assert np.allclose(looper.layers[1][:, 0], 0.25)
+
+
+def test_the_runner_makes_the_loop_follow_the_clock_s_tempo():
+    from djmidi.gui.step_sampler_runner import StepSamplerRunner
+
+    class _Output:
+        looper = Looper()
+
+        def wake(self):
+            return None
+
+    output = _Output()
+    master = [(120.0, 4.0)]
+    runner = StepSamplerRunner(output, None, tempo=lambda: master[0])
+    runner.lookahead = 0.0
+    runner.record_loop(1)
+    output.looper.process(_block(0.5, output.looper.length))
+    master[0] = (126.0, 8.0)
+    runner._loop_tick()
+    assert output.looper.rate == 126.0 / 120.0
+    runner.close()
+
+
+def test_the_designer_says_the_loop_follows_another_tempo(monkeypatch):
+    from djmidi.gui import main_window as main_window_module
+
+    window = main_window_module.MainWindow()
+    designer = window.surface_designer
+    surface = model.Surface("Lc1")
+    surface.panels[0].columns, surface.panels[0].rows = 2, 2
+    for row in range(2):
+        for column in range(2):
+            surface.add("pad", column, row)
+    surface.panels[0].sampler = model.StepGrid()
+    model.save(surface, designer.directory())
+    designer.reload(select=surface.name)
+    designer.canvas.select_panel(designer.surface.panels[0])
+    monkeypatch.setattr(window.sampler_output, "wake", lambda: None)
+    monkeypatch.setattr(window.step_sampler, "keeps_time", lambda: True)
+    looper = window.sampler_output.looper
+    looper.record(8, tempo=120.0, bars=1)
+    looper.process(_block(0.5, 8))
+    looper.follow(126.0)
+    designer._show_looper()
+    assert "Made at 120 BPM, it follows 126.0 BPM: +5 % speed" in designer.loop_status.text()
+    looper.follow(120.0)
+    designer._show_looper()
+    assert "it follows" not in designer.loop_status.text()
+    window.close()
