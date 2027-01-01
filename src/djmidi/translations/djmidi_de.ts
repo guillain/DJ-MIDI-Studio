@@ -17017,6 +17017,22 @@ Folgen einschalten?</translation>
         <translation>Filter</translation>
     </message>
     <message>
+        <source>Lows (EQ)</source>
+        <translation>Tiefen (EQ)</translation>
+    </message>
+    <message>
+        <source>Mids (EQ)</source>
+        <translation>Mitten (EQ)</translation>
+    </message>
+    <message>
+        <source>Highs (EQ)</source>
+        <translation>Höhen (EQ)</translation>
+    </message>
+    <message>
+        <source>Echo</source>
+        <translation>Echo</translation>
+    </message>
+    <message>
         <source>{count} controls send the same message: the DJ software can&apos;t tell them apart</source>
         <translation>{count} Elemente senden dieselbe Nachricht: die DJ-Software kann sie nicht unterscheiden</translation>
     </message>
@@ -17622,6 +17638,34 @@ Folgen einschalten?</translation>
     <message>
         <source>{count} sound(s) put on the pads.</source>
         <translation>{count} Sound(s) auf die Pads gelegt.</translation>
+    </message>
+    <message>
+        <source>None: straight</source>
+        <translation>Keiner: gerade</translation>
+    </message>
+    <message>
+        <source>A touch (55%)</source>
+        <translation>Ein Hauch (55 %)</translation>
+    </message>
+    <message>
+        <source>Light (60%)</source>
+        <translation>Leicht (60 %)</translation>
+    </message>
+    <message>
+        <source>Shuffle (66%, triplets)</source>
+        <translation>Shuffle (66 %, Triolen)</translation>
+    </message>
+    <message>
+        <source>Heavy (75%)</source>
+        <translation>Stark (75 %)</translation>
+    </message>
+    <message>
+        <source>Every second step comes a little late: the groove of a shuffle</source>
+        <translation>Jeder zweite Schritt kommt etwas später: der Groove eines Shuffles</translation>
+    </message>
+    <message>
+        <source>Swing</source>
+        <translation>Swing</translation>
     </message>
     <message>
         <source>A button of your controller that records, adds a layer, ends it, and plays the loop again; its light shows where the looper is</source>

@@ -235,11 +235,20 @@ A pad whose file has moved says so in the status bar when you press it. Faders,
 knobs and wheels take no sound, but a knob or a fader can turn them:
 
 - **Click a knob, a fader or an encoder**: **Turns** chooses what it does to the sounds,
-  **Volume** or **Filter**. **Of** chooses **Every sound** of the surface or one
+  **Volume**, **Filter** or one band of an equaliser: **Lows (EQ)**,
+  **Mids (EQ)**, **Highs (EQ)**, or **Echo**. **Of** chooses **Every sound** of the surface or one
   pad.
 - **Filter** works like a DJ mixer's: in the middle everything goes through,
   to the left it keeps the lows (a low-pass), to the right the highs (a
   high-pass).
+- An **equaliser knob** works like a mixer's too: in the middle the sound is as
+  it is, to the left its band goes away (−24 dB, a kill), to the right it is
+  lifted (+6 dB). It adds to the pad's own shape.
+- An **Echo** knob sends the sounds into a live echo, as on a DJ mixer's
+  effects: turned to the left there is none, the further right the more of
+  each hit comes back ¾ of a beat later (at the app's tempo), again and
+  again, quieter each time. The repeats ring on after the pad stops; stopping
+  every sound stops them too.
 - An **encoder** (an endless knob, like the CMD LC-1's eight or a Pioneer
   BROWSE knob) moves them a step each notch: about a full turn from silent to full volume, 32 notches
   from the middle of the filter to one end.
@@ -321,6 +330,14 @@ sounds and 4 steps (turn the steps to get 4 sounds and 8 steps).
   says. The volume, trim, outputs and sound knobs of that first pad apply.
 - The steps are saved with the surface, and **Undo** takes back a step you
   switched by mistake.
+
+**Swing** makes every second step a little late, for the groove of a
+shuffle: from a touch (55 %) to heavy (75 %), 66 % being the triplet feel;
+hits played live with **● Rec** go on the swung steps too.
+
+The sounds of the steps leave a little ahead of the beat (as long as the
+app's sound output takes to play them, about 30 ms), so they land on it; the
+light runs exactly on the beat.
 
 ### Make a loop live
 

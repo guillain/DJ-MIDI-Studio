@@ -17017,6 +17017,22 @@ Activer le suivi ?</translation>
         <translation>Filtre</translation>
     </message>
     <message>
+        <source>Lows (EQ)</source>
+        <translation>Basses (EQ)</translation>
+    </message>
+    <message>
+        <source>Mids (EQ)</source>
+        <translation>Médiums (EQ)</translation>
+    </message>
+    <message>
+        <source>Highs (EQ)</source>
+        <translation>Aigus (EQ)</translation>
+    </message>
+    <message>
+        <source>Echo</source>
+        <translation>Écho</translation>
+    </message>
+    <message>
         <source>{count} controls send the same message: the DJ software can&apos;t tell them apart</source>
         <translation>{count} contrôles envoient le même message : le logiciel DJ ne peut pas les distinguer</translation>
     </message>
@@ -17622,6 +17638,34 @@ Activer le suivi ?</translation>
     <message>
         <source>{count} sound(s) put on the pads.</source>
         <translation>{count} son(s) mis sur les pads.</translation>
+    </message>
+    <message>
+        <source>None: straight</source>
+        <translation>Aucun : droit</translation>
+    </message>
+    <message>
+        <source>A touch (55%)</source>
+        <translation>Une touche (55 %)</translation>
+    </message>
+    <message>
+        <source>Light (60%)</source>
+        <translation>Léger (60 %)</translation>
+    </message>
+    <message>
+        <source>Shuffle (66%, triplets)</source>
+        <translation>Shuffle (66 %, triolets)</translation>
+    </message>
+    <message>
+        <source>Heavy (75%)</source>
+        <translation>Fort (75 %)</translation>
+    </message>
+    <message>
+        <source>Every second step comes a little late: the groove of a shuffle</source>
+        <translation>Un pas sur deux arrive un peu en retard : le groove d’un shuffle</translation>
+    </message>
+    <message>
+        <source>Swing</source>
+        <translation>Swing</translation>
     </message>
     <message>
         <source>A button of your controller that records, adds a layer, ends it, and plays the loop again; its light shows where the looper is</source>

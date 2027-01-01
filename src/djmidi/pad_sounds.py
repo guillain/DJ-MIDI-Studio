@@ -57,7 +57,7 @@ class KnobEntry:
     surface: str
     controller: str  # "" = drawn by hand: any port
     control: str
-    job: str  # surface.VOLUME or surface.FILTER
+    job: str  # surface.VOLUME, FILTER or an equaliser band (LOW / MID / HIGH)
     pad: str  # "" = every sound of the surface
     relative: bool = False  # an encoder: each message is a step, not a position (`sampler.encoder_steps`)
     channel: int = 0  # the Control Change it sends

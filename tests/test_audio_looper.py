@@ -106,7 +106,7 @@ def test_the_runner_starts_the_loop_on_the_next_bar_when_something_keeps_time():
     assert runner.record_loop(1) == audio_looper.RECORDING  # nothing keeps time: at once
     assert output.looper.length == audio_looper.frames_for(1, runner.own.tempo)
     master[0] = (120.0, 3.0)
-    assert runner.record_loop(2) == audio_looper.WAITING and output.looper._wait == 24_000
+    assert runner.record_loop(2) == audio_looper.WAITING and output.looper._wait == 24_000 - 1_440  # the queue ahead
     assert output.woken == 2 and changes == [1, 1]
     runner.close()
 
@@ -422,6 +422,7 @@ def test_the_runner_anchors_the_loop_on_the_clock_s_next_bar_and_keeps_it_there(
     output = _Output()
     master = [(120.0, 3.0)]
     runner = StepSamplerRunner(output, None, tempo=lambda: master[0])
+    runner.lookahead = 0.0  # the beat as it is (the lookahead has its own test)
     runner.record_loop(1)
     assert output.looper.anchor == 4.0 and output.looper._wait == 24_000
     master[0] = (120.0, 8.0)

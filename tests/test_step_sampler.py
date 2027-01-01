@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+import pytest
+
 from djmidi import pad_sounds, sampler, step_sampler
 from djmidi.atelier import surface as model
 from djmidi.midi_io import MidiEvent
@@ -345,3 +347,55 @@ def test_rec_in_the_designer_starts_it_and_live_hits_build_the_loop(monkeypatch)
     window._on_live_midi_event(hit)  # not recording: a press switches its own step again
     assert designer.surface.panels[0].sampler.on == {(3, 4), (3, 0)}
     window.close()
+
+
+def test_the_sounds_go_ahead_of_the_beat_by_the_output_s_queue_and_the_light_stays_on_it():
+    from djmidi.gui.step_sampler_runner import LOOKAHEAD_S, StepSamplerRunner
+
+    surface, panel = _grid()
+    panel.sampler.on = {(0, 0), (1, 1)}
+    beat = [0.0]
+    output = _Output()
+    runner = StepSamplerRunner(output, _Lighter(), load=lambda: [surface], tempo=lambda: (120.0, beat[0]))
+    steps = []
+    runner.stepped.connect(lambda s, p, step: steps.append(step))
+    assert LOOKAHEAD_S == 0.03 and runner.sound_beat() == (120.0, pytest.approx(0.06))
+    runner.start(surface, panel.id)
+    beat[0] = 0.45  # 30 ms before the second step: its sound goes now, the light waits for the beat
+    runner._tick()
+    assert output.pressed == ["sound0.wav", "sound1.wav"] and steps == [0] and runner.step_of("Lc1", panel.id) == 0
+    beat[0] = 0.5
+    runner._tick()
+    assert output.pressed == ["sound0.wav", "sound1.wav"] and steps == [0, 1]  # heard once, lit on the beat
+    runner.close()
+
+
+def test_swing_makes_every_second_step_late_and_live_hits_follow_it(tmp_path):
+    assert [step_sampler.step_at(b, 8, 2, 66) for b in (0.0, 0.6, 0.66, 1.0, 1.6, 1.66)] == [0, 0, 1, 2, 2, 3]
+    assert [step_sampler.step_at(b, 8, 2, 50) for b in (0.5, 0.6)] == [1, 1]  # straight: as before
+    assert [step_sampler.nearest_step(b, 8, 2, 66) for b in (0.32, 0.34, 0.9, 3.95)] == [0, 1, 2, 0]
+    assert [step_sampler.nearest_step(b, 8, 2) for b in (0.2, 0.3, 0.74, 0.76, 3.9)] == [0, 1, 1, 2, 0]
+    surface, panel = _grid()
+    panel.sampler.swing = 66
+    panel.sampler.on = {(1, 1)}
+    player = step_sampler.StepPlayer(surface, panel)
+    assert player.advance(0.0) == [] and player.advance(0.6) is None  # the second step waits for 0.66
+    assert [h.sound.path for h in player.advance(0.66)] == ["sound1.wav"]
+    model.save(surface, tmp_path)
+    assert model.load_all(tmp_path)[0].panels[0].sampler.swing == 66
+    assert model.StepGrid.from_json({"swing": 70}).swing == 50 and model.StepGrid().to_json() == {"on": []}
+    assert surface.duplicate_panel(panel.id).sampler.swing == 66
+
+
+def test_designer_sets_the_swing():
+    from djmidi.gui.surface_designer import SurfaceDesigner
+
+    designer = SurfaceDesigner()
+    surface, _panel = _grid()
+    model.save(surface, designer.directory())
+    designer.reload(select=surface.name)
+    designer.canvas.select_panel(designer.surface.panels[0])
+    assert designer.sampler_swing.currentData() == 50
+    designer.sampler_swing.setCurrentIndex(designer.sampler_swing.findData(66))
+    assert designer.surface.panels[0].sampler.swing == 66
+    designer.close()
