@@ -350,6 +350,12 @@ Controls are named by your controllers' profiles; one no profile knows
 keeps its note or CC number and channel. Recordings made by the earlier
 standalone recorder script open too.
 
+**Replay on screen** in the analysis window plays the set again on your
+controllers' pictures, one tab per controller: every press flashes, knobs and
+faders move, jogs turn, at the moment you played them, with the track that was
+playing. Pick a speed (1× to 16×) and drag the timeline to jump anywhere.
+Nothing is sent to your controllers or to your DJ software.
+
 ## Save a set as a dataset
 
 **Save as a dataset** in the analysis window gathers everything about the set
