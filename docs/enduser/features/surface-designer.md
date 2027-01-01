@@ -377,8 +377,15 @@ at once, as a loop at that tempo. **Choose a sample…** on a pad, or a drag
 from the Samples page, then puts it on a pad like any other sample.
 
 The loop plays on the pad sounds' output; until you save it, it is for the
-moment. If the tempo changes later, the loop keeps the length it was
-recorded with.
+moment.
+
+While a sampler plays or the MIDI Clock has a master (Link, your taps…),
+the loop stays in time with that clock. A loop that drifts a little from it
+is put back in place where it starts again, so nothing jumps mid-loop; far
+off (the tempo jumped, or you pressed **Play the loop** after stopping it),
+it goes back to its place at once. A loop recorded with no clock takes the
+clock's bar as its start when one comes. The loop keeps the length it was
+recorded with: after a big tempo change, record it again.
 
 ## Zoom and full screen
 
