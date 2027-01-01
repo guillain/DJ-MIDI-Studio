@@ -374,6 +374,19 @@ The sounds of the steps leave a little ahead of the beat (as long as the
 app's sound output takes to play them, about 30 ms), so they land on it; the
 light runs exactly on the beat.
 
+### Patterns: variations live
+
+A sampler keeps four patterns of steps. **Patterns** under **Sampler** shows
+them: **1 2 3 4**, the one playing ticked. An empty one reads **+**: click it
+and it starts as a copy of the pattern playing, so you only change a few steps
+for a variation (a fill, a break). Click a pattern to play it: while the sampler
+plays, it waits for the end of the pass (its button reads **…**) so the switch
+stays in time; stopped, it plays at once.
+
+From your controller: pick a button in **Next pattern with**. Each press moves
+to the next pattern that has steps (never to an empty one, which would play a
+silent pass), from the next pass.
+
 ### Make a loop live
 
 Click **● Rec** next to **Play**: the sampler starts, and now you play the
