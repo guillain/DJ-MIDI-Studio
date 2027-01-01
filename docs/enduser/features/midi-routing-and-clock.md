@@ -165,8 +165,9 @@ the next time.
   the bar; `▶ Start on the next bar` / `■ Stop the clock`, `Tap`.
   `Force this tempo everywhere` sends the BPM next to it once to the Ableton
   Link session (Serato and every Link app) and to the machines; a ✓ says what it
-  reached. The tempo glides there in about 2 seconds, as a pitch fader would,
-  so the decks keep their beats together. The same box and button sit in the
+  reached. The tempo glides there like a pitch fader, so the decks keep their
+  beats together: 2 seconds by default, from 0.5 to 16 s in the **glide** box
+  next to the BPM (remembered). The same box and button sit in the
   **MIDI Clock** panel. It is imposed once: whoever changes the tempo afterwards (a pitch
   fader in Serato) wins. Controllers such as the XDJ-XZ have no tempo input:
   in Serato their decks follow Serato;
