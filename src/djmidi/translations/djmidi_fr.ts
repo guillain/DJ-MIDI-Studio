@@ -14375,6 +14375,10 @@ Activer le suivi ?</translation>
         <translation>Égaliseur, filtre, hauteur, à l’envers, écho et réverb : chaque pad où il va le joue ainsi (votre fichier n’est pas modifié)</translation>
     </message>
     <message>
+        <source>Listen and shape</source>
+        <translation>Écouter et façonner</translation>
+    </message>
+    <message>
         <source>{name} · {shape}</source>
         <translation>{name} · {shape}</translation>
     </message>
@@ -14397,10 +14401,6 @@ Activer le suivi ?</translation>
     <message>
         <source>Stop</source>
         <translation>Arrêter</translation>
-    </message>
-    <message>
-        <source>Listen</source>
-        <translation>Écouter</translation>
     </message>
     <message>
         <source>Drag a sample onto a pad in the Designer: it brings the way you set it to play.</source>
@@ -17532,10 +17532,6 @@ Activer le suivi ?</translation>
         <translation>Règle</translation>
     </message>
     <message>
-        <source>Held</source>
-        <translation>Maintenu</translation>
-    </message>
-    <message>
         <source>Of</source>
         <translation>De</translation>
     </message>
@@ -17710,6 +17706,10 @@ Activer le suivi ?</translation>
     <message>
         <source>{left} left out: the matrix is full.</source>
         <translation>{left} laissé(s) de côté : la matrice est pleine.</translation>
+    </message>
+    <message>
+        <source>Hold to</source>
+        <translation>Maintenir pour</translation>
     </message>
     <message>
         <source>The sample&apos;s mode, volume, trim or sound shape in your library differ from this pad&apos;s: bring them over</source>

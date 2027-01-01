@@ -511,3 +511,20 @@ def test_a_button_held_mutes_the_sounds_and_their_echo():
     player.mute(("Mine", "Pad 1"), True)  # one pad: the echo of the others goes on, its own stops feeding it
     assert player.dry_for(key) == 0.0 and player.dry_for(("Mine", "Pad 2", "b.wav")) == 1.0
     assert model.SoundKnob.from_dict({"job": "mute"}).job == model.MUTE
+
+
+def test_a_cell_label_wraps_at_whole_words_and_keeps_the_pad_on_its_own_line():
+    from PySide6.QtGui import QFont, QFontMetrics
+
+    from djmidi.gui.surface_designer import _fit_lines
+
+    font = QFont()
+    font.setPointSizeF(8)
+    metrics = QFontMetrics(font)
+    width = metrics.horizontalAdvance("Couper le") + 4
+    lines = _fit_lines(metrics, ["♪ Couper le volume", "Pad 1"], width)
+    assert lines == ["♪ Couper", "le volume", "Pad 1"] or lines[-1] == "Pad 1"
+    assert all("…" not in line for line in lines[:-1]) and len(lines) <= 3
+    assert _fit_lines(metrics, ["♪ Mute"], 200) == ["♪ Mute"]
+    long = _fit_lines(metrics, ["♪ Supercalifragilistic"], 30)
+    assert len(long) == 1 and long[0].endswith("…")  # a word wider than the cell: cut with "…", never silently

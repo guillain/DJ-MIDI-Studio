@@ -14375,6 +14375,10 @@ Folgen einschalten?</translation>
         <translation>Equalizer, Filter, Tonhöhe, rückwärts, Echo und Hall: Jedes Pad, auf das er kommt, spielt ihn so (Ihre Datei wird nicht verändert)</translation>
     </message>
     <message>
+        <source>Listen and shape</source>
+        <translation>Anhören und formen</translation>
+    </message>
+    <message>
         <source>{name} · {shape}</source>
         <translation>{name} · {shape}</translation>
     </message>
@@ -14397,10 +14401,6 @@ Folgen einschalten?</translation>
     <message>
         <source>Stop</source>
         <translation>Stopp</translation>
-    </message>
-    <message>
-        <source>Listen</source>
-        <translation>Anhören</translation>
     </message>
     <message>
         <source>Drag a sample onto a pad in the Designer: it brings the way you set it to play.</source>
@@ -17038,27 +17038,27 @@ Folgen einschalten?</translation>
     </message>
     <message>
         <source>Cut the dry sound</source>
-        <translation>Trockenen Klang stummschalten</translation>
+        <translation>Trockenklang aus</translation>
     </message>
     <message>
         <source>Cut the lows</source>
-        <translation>Tiefen stummschalten</translation>
+        <translation>Tiefen aus</translation>
     </message>
     <message>
         <source>Cut the mids</source>
-        <translation>Mitten stummschalten</translation>
+        <translation>Mitten aus</translation>
     </message>
     <message>
         <source>Cut the highs</source>
-        <translation>Höhen stummschalten</translation>
+        <translation>Höhen aus</translation>
     </message>
     <message>
         <source>Switch the filter off</source>
-        <translation>Filter ausschalten</translation>
+        <translation>Filter aus</translation>
     </message>
     <message>
         <source>Mute</source>
-        <translation>Stummschalten</translation>
+        <translation>Stumm</translation>
     </message>
     <message>
         <source>{count} controls send the same message: the DJ software can&apos;t tell them apart</source>
@@ -17457,7 +17457,7 @@ Folgen einschalten?</translation>
     </message>
     <message>
         <source>Throw an echo: while you hold this button, everything playing goes into the echo at once; let go and the repeats ring on. Cut the dry sound: while you hold it, the sounds go silent and only their echo is heard (hold both for an echo out). Cut the lows, the mids or the highs: while you hold it, that part of the sound goes, as with a mixer&apos;s kill. Switch the filter off: while you hold it, the Filter knob does nothing. Mute: while you hold it, the sounds and their echo go silent</source>
-        <translation>Echo werfen: Solange Sie diese Taste halten, geht alles, was spielt, auf einmal ins Echo; loslassen, und die Wiederholungen klingen weiter. Trockenen Klang stummschalten: Solange Sie sie halten, verstummen die Klänge und nur ihr Echo ist zu hören (beide halten für ein Echo-Out). Tiefen, Mitten oder Höhen stummschalten: Solange Sie sie halten, verschwindet dieser Teil des Klangs, wie mit dem Kill eines Mischpults. Filter ausschalten: Solange Sie sie halten, wirkt der Filter-Regler nicht. Stummschalten: Solange Sie sie halten, verstummen die Klänge und ihr Echo</translation>
+        <translation>Echo werfen: Solange Sie diese Taste halten, geht alles, was spielt, auf einmal ins Echo; loslassen, und die Wiederholungen klingen weiter. Trockenklang aus: Solange Sie sie halten, verstummen die Klänge und nur ihr Echo ist zu hören (beide halten für ein Echo-Out). Tiefen, Mitten oder Höhen aus: Solange Sie sie halten, verschwindet dieser Teil des Klangs, wie mit dem Kill eines Mischpults. Filter aus: Solange Sie sie halten, wirkt der Filter-Regler nicht. Stumm: Solange Sie sie halten, verstummen die Klänge und ihr Echo</translation>
     </message>
     <message>
         <source>The pad whose sound this knob turns, or every sound of this surface</source>
@@ -17530,10 +17530,6 @@ Folgen einschalten?</translation>
     <message>
         <source>Turns</source>
         <translation>Regelt</translation>
-    </message>
-    <message>
-        <source>Held</source>
-        <translation>Gehalten</translation>
     </message>
     <message>
         <source>Of</source>
@@ -17710,6 +17706,10 @@ Folgen einschalten?</translation>
     <message>
         <source>{left} left out: the matrix is full.</source>
         <translation>{left} ausgelassen: Die Matrix ist voll.</translation>
+    </message>
+    <message>
+        <source>Hold to</source>
+        <translation>Gedrückt halten</translation>
     </message>
     <message>
         <source>The sample&apos;s mode, volume, trim or sound shape in your library differ from this pad&apos;s: bring them over</source>

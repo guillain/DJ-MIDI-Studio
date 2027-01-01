@@ -355,6 +355,29 @@ class PaletteButton(QToolButton):
         super().mouseMoveEvent(event)
 
 
+def _fit_lines(metrics, lines: list[str], width: int, most: int = 3) -> list[str]:
+    """`lines` wrapped at whole words to `width`, at most `most` lines in all (the last line kept for the last
+    entry: a pad's name); a word longer than the width is cut with "…", never in the middle without it."""
+    keep_last = len(lines) > 1
+    room = most - (1 if keep_last else 0)
+    out: list[str] = []
+    for words in (lines[0].split(" "),):
+        current = ""
+        for word in words:
+            trial = f"{current} {word}".strip()
+            if metrics.horizontalAdvance(trial) <= width - 2 or not current:  # a margin: elidedText measures a hair wider
+                current = trial
+            else:
+                out.append(current)
+                current = word
+        out.append(current)
+    if len(out) > room:
+        out = out[: room - 1] + [" ".join(out[room - 1 :])]
+    if keep_last:
+        out.append(lines[-1])
+    return [metrics.elidedText(line, Qt.TextElideMode.ElideRight, width) for line in out]
+
+
 class SurfaceCanvas(QWidget):
     """The board: one or more matrices of cells. Drop a palette item on a free cell to add a control,
     drag a control to move it (to another matrix too; onto another control: they swap), drag a
@@ -670,20 +693,31 @@ class SurfaceCanvas(QWidget):
                 text = self._tr(QT_TRANSLATE_NOOP("SurfaceDesigner", "Deck {deck} · {function}")).format(
                     deck=elsewhere[0], function=function_text(elsewhere[1], self._tr)
                 )
+            lines: list[str] = []  # what it does to the sounds and to which pad: one line each, never cut mid-word
             if control.sound is not None:
                 text = f"♪ {control.sound.name}"
             elif control.sound_knob is not None and (control.turns_sounds or control.presses_sounds):
                 jobs = model.KNOB_JOBS if control.turns_sounds else model.PRESS_JOBS
                 job = translator("Surface")(jobs.get(control.sound_knob.job, ""))
-                text = f"♪ {job}: {control.sound_knob.pad}" if control.sound_knob.pad else f"♪ {job}"
+                lines = [f"♪\u00a0{job}"] + ([control.sound_knob.pad] if control.sound_knob.pad else [])  # ♪ kept with its word
             painter.setPen(ink if function or elsewhere or control.sound is not None or control.sound_knob is not None else QColor("#8b95a3"))
             font.setPointSizeF(8)
             painter.setFont(font)
-            painter.drawText(
-                QRectF(rect.left() + 2, rect.bottom() - 36, rect.width() - 4, 35),
-                Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter | Qt.TextFlag.TextWordWrap,
-                text,
-            )
+            box = QRectF(rect.left() + 2, rect.bottom() - 36, rect.width() - 4, 35)
+            if lines:
+                size = 8.0
+                while size > 6.5 and any("…" in line for line in _fit_lines(painter.fontMetrics(), lines, int(box.width()))):
+                    size -= 0.5  # a long word (German), or too many lines: smaller rather than cut
+                    font.setPointSizeF(size)
+                    painter.setFont(font)
+                if any("…" in line for line in _fit_lines(painter.fontMetrics(), lines, int(box.width()))):
+                    lines[0] = lines[0].removeprefix("♪\u00a0")  # still too wide: the words matter more than the ♪
+                text = "\n".join(_fit_lines(painter.fontMetrics(), lines, int(box.width())))
+                painter.drawText(box, Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter, text)
+            else:
+                painter.drawText(
+                    box, Qt.AlignmentFlag.AlignHCenter | Qt.AlignmentFlag.AlignVCenter | Qt.TextFlag.TextWordWrap, text
+                )
             if self.playing and id(control) in self.values:  # where the knob or fader is
                 bar = QRectF(rect.left() + 8, rect.bottom() - 5, rect.width() - 16, 3)
                 painter.setPen(Qt.PenStyle.NoPen)
@@ -1542,7 +1576,7 @@ class SurfaceDesigner(QWidget):
             (self.tr("Plays on"), self.sound_outputs),
             ("", self.try_button),
             (self.tr("Turns"), self.knob_job),
-            (self.tr("Held"), self.press_job),
+            (self.tr("Hold to"), self.press_job),
             (self.tr("Of"), self.knob_pad),
             (self.tr("Ring at rest"), self.ring_combo),
             ("", self.find_ring_button),
