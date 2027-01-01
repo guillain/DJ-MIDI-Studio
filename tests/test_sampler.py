@@ -178,3 +178,56 @@ def test_a_trim_survives_a_round_trip_and_garbage_is_ignored():
     assert bad.start == 0.0 and bad.end == 0.1
     assert PadSound.from_dict({"path": "x.wav", "start": 2.0, "end": 1.0}).end is None  # end before start: dropped
     assert PadSound.from_dict({"path": "x.wav", "start": "soon", "end": True}) == PadSound("x.wav")
+
+
+def test_equaliser_knobs_cut_or_lift_a_band_of_the_playing_sounds():
+    from djmidi.atelier import surface
+
+    assert {surface.LOW, surface.MID, surface.HIGH} <= set(surface.KNOB_JOBS)
+    assert surface.SoundKnob.from_dict({"job": "low"}).job == "low"
+    assert sampler.band_db(-1.0) == -24.0 and sampler.band_db(1.0) == 6.0 and sampler.band_db(0.01) == 0.0
+    rate = sampler.RATE
+    t = np.arange(rate // 2) / rate
+    bass = np.repeat((0.5 * np.sin(2 * np.pi * 60 * t))[:, None], sampler.CHANNELS, axis=1).astype(np.float32)
+    engine = Sampler(loader=lambda _path: bass)
+    engine.press(("Pads", "A"), sampler.PadSound("/s/bass.wav"))
+    flat = np.abs(engine.render(rate // 4)[rate // 8:]).max()
+    engine.set_filter(("Pads",), -1.0, "low")  # the lows killed
+    assert engine.filter_for(("Pads", "A"), "low") == -1.0 and engine.filter_for(("Pads", "A")) == 0.0
+    engine.render(2048)
+    assert np.abs(engine.render(4096)).max() < flat / 4
+    assert engine.knob_amount(("Pads",), "low") == 0.0 and engine.knob_amount(("Pads",), "filter") == 0.5
+    assert engine.turn_filter(("Pads",), 200, "low") == 1.0  # an encoder all the way: +6 dB
+    engine.set_filter(("Pads",), 0.0, "low")
+    engine.set_filter(("Pads",), 0.0)
+    assert all(voice.sections is None for voice in engine._voices)  # all flat: nothing filters any more
+
+
+def test_the_live_echo_repeats_a_pad_three_quarters_of_a_beat_later_and_rings_on():
+    from djmidi.atelier import surface
+
+    assert surface.SoundKnob.from_dict({"job": "echo"}).job == surface.ECHO
+    click = np.zeros((200, sampler.CHANNELS), dtype=np.float32)
+    click[0] = 0.8
+    engine = Sampler(loader=lambda _path: click)
+    engine.tempo = lambda: 120.0  # ¾ beat = 0.375 s
+    delay = round(0.375 * sampler.RATE)
+    assert engine.echo.delay_for(120.0) == delay
+    engine.press(("Pads", "A"), sampler.PadSound("/s/click.wav"))
+    dry = engine.render(delay * 3)
+    assert abs(dry[delay]).max() == 0.0  # no echo knob turned: nothing comes back
+    assert engine.knob_amount(("Pads",), "echo") == 0.0
+    engine.set_echo(("Pads",), 1.0)
+    engine.press(("Pads", "A"), sampler.PadSound("/s/click.wav"))
+    wet = engine.render(delay * 3)
+    assert wet[0, 0] == pytest.approx(0.8, abs=0.01)
+    assert wet[delay, 0] == pytest.approx(0.8, abs=0.01)  # the first repeat
+    assert wet[2 * delay, 0] == pytest.approx(0.8 * sampler.LIVE_ECHO_FEEDBACK, abs=0.01)  # quieter
+    assert not engine._voices and engine.playing()  # the pad is done, the repeats ring on
+    engine.set_echo(("Pads",), 0.0)
+    for _block in range(16):  # as the output asks for it: block after block
+        engine.render(delay)
+    assert not engine.playing()  # faded away
+    assert engine.turn_echo(("Pads",), 200) == 1.0 and engine.knob_amount(("Pads",), "echo") == 1.0
+    engine.set_echo(("Pads", "B"), 0.0)
+    assert engine.echo_for(("Pads", "A")) == 1.0 and engine.echo_for(("Pads", "B")) == 0.0

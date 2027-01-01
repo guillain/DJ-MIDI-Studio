@@ -2973,6 +2973,14 @@ class SurfaceDesigner(QWidget):
         (4, QT_TRANSLATE_NOOP("SurfaceDesigner", "A quarter of a beat")),
     )
 
+    _SWINGS = (
+        (50, QT_TRANSLATE_NOOP("SurfaceDesigner", "None: straight")),
+        (55, QT_TRANSLATE_NOOP("SurfaceDesigner", "A touch (55%)")),
+        (60, QT_TRANSLATE_NOOP("SurfaceDesigner", "Light (60%)")),
+        (66, QT_TRANSLATE_NOOP("SurfaceDesigner", "Shuffle (66%, triplets)")),
+        (75, QT_TRANSLATE_NOOP("SurfaceDesigner", "Heavy (75%)")),
+    )
+
     def _build_sampler_rows(self, form: QFormLayout) -> None:
         self.sampler_check = QCheckBox(self.tr("Play it as a sampler"))
         self.sampler_check.setToolTip(
@@ -3012,6 +3020,12 @@ class SurfaceDesigner(QWidget):
             self.sampler_length.addItem(self.tr(text), value)
         self.sampler_length.currentIndexChanged.connect(lambda _i: self._set_sampler_options())
         rows.addRow(self.tr("A step lasts"), self.sampler_length)
+        self.sampler_swing = QComboBox()
+        for value, text in self._SWINGS:
+            self.sampler_swing.addItem(self.tr(text), value)
+        self.sampler_swing.setToolTip(self.tr("Every second step comes a little late: the groove of a shuffle"))
+        self.sampler_swing.currentIndexChanged.connect(lambda _i: self._set_sampler_options())
+        rows.addRow(self.tr("Swing"), self.sampler_swing)
         self.sampler_tempo = QDoubleSpinBox()
         self.sampler_tempo.setRange(MIN_SET_BPM, MAX_SET_BPM)
         self.sampler_tempo.setDecimals(1)
@@ -3032,7 +3046,7 @@ class SurfaceDesigner(QWidget):
         rows.addRow(self.sampler_hint)
         looper = self._build_looper_rows(rows)
         self._sampler_fields = [
-            buttons, self.sampler_direction, self.sampler_length, self.sampler_tempo, self.sampler_start_with, self.sampler_hint,
+            buttons, self.sampler_direction, self.sampler_length, self.sampler_swing, self.sampler_tempo, self.sampler_start_with, self.sampler_hint,
             *looper,
         ]
         self._show_sampler_rows(False)
@@ -3135,6 +3149,7 @@ class SurfaceDesigner(QWidget):
                 return
             self.sampler_direction.setCurrentIndex(max(0, self.sampler_direction.findData(step_sampler.direction(panel))))
             self.sampler_length.setCurrentIndex(max(0, self.sampler_length.findData(grid.per_beat)))
+            self.sampler_swing.setCurrentIndex(max(0, self.sampler_swing.findData(grid.swing)))
             self.sampler_start_with.clear()
             self.sampler_start_with.addItem(self.tr("Only from here"), "")
             for control in self.surface.controls:
@@ -3317,6 +3332,7 @@ class SurfaceDesigner(QWidget):
         grid = panel.sampler
         grid.direction = self.sampler_direction.currentData() or ""
         grid.per_beat = int(self.sampler_length.currentData() or 0)
+        grid.swing = int(self.sampler_swing.currentData() or 50)
         grid.start_stop = self.sampler_start_with.currentData() or ""
         grid.loop_bars = int(self.loop_length.currentData() or 0)
         grid.loop_with = self.loop_with.currentData() or ""

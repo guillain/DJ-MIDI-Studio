@@ -37,7 +37,7 @@ from scipy import signal
 
 from djmidi.audio_looper import EMPTY, Looper
 from djmidi.i18n import QT_TRANSLATE_NOOP
-from djmidi.sound_shape import DEFAULT_TEMPO, Shape
+from djmidi.sound_shape import DEFAULT_TEMPO, Shape, eq_sections
 from djmidi.sound_shape import apply as apply_shape
 
 _LOGGER = logging.getLogger(__name__)
@@ -228,6 +228,17 @@ def encoder_steps(value: int) -> int:
     return value if value <= 32 else value - 128
 
 
+EQ_BANDS = ("low", "mid", "high")  # the equaliser bands a knob can turn (surface.LOW / MID / HIGH)
+EQ_KNOB_CUT, EQ_KNOB_BOOST = -24.0, 6.0  # dB at the ends of an equaliser knob (left = a mixer's kill)
+
+
+def band_db(amount: float) -> float:
+    """An equaliser knob's amount (-1..1, as `knob_filter`) in dB: 0 in the middle (and a small dead zone)."""
+    if abs(amount) < FILTER_DEAD_ZONE:
+        return 0.0
+    return amount * (-EQ_KNOB_CUT if amount < 0 else EQ_KNOB_BOOST)
+
+
 def filter_sections(amount: float) -> np.ndarray | None:
     """The filter for an amount (`knob_filter`), as second-order sections; ``None`` = off."""
     if abs(amount) < FILTER_DEAD_ZONE:
@@ -246,6 +257,54 @@ def _stamp(path: str) -> float:
         return Path(path).stat().st_mtime
     except OSError:
         return 0.0
+
+
+LIVE_ECHO_BEATS = 0.75  # the live echo's time: ¾ of a beat at the app's tempo (a dotted eighth, the DJ's favourite)
+LIVE_ECHO_FEEDBACK = 0.45  # how much of each repeat comes back
+LIVE_ECHO_MAX_S = 2.0  # the longest echo time (¾ beat at 23 BPM): the delay line's length
+
+
+class EchoBus:
+    """The live echo: what the pads send into it (`process(send, tempo)`) comes back ¾ beat later, again and
+    again, quieter each time; the repeats go on after the pads stop (`active`)."""
+
+    def __init__(self) -> None:
+        self._buffer = np.zeros((int(LIVE_ECHO_MAX_S * RATE), CHANNELS), dtype=np.float32)
+        self._write = 0
+        self._quiet = 10**9  # frames since something was sent or rang
+        self.delay = 0
+
+    def delay_for(self, tempo: float) -> int:
+        tempo = tempo if tempo > 0 else DEFAULT_TEMPO
+        return max(64, min(len(self._buffer) - 1, round(LIVE_ECHO_BEATS * 60.0 / tempo * RATE)))
+
+    def active(self) -> bool:
+        """Still ringing: something was sent or heard above -60 dB within the last two repeats."""
+        return self.delay > 0 and self._quiet < 2 * self.delay
+
+    def process(self, send: np.ndarray, tempo: float) -> np.ndarray:
+        self.delay = delay = self.delay_for(tempo)
+        size = len(self._buffer)
+        out = np.zeros_like(send)
+        done = 0
+        while done < len(send):
+            n = min(delay, len(send) - done)  # a chunk never reads what it writes
+            reads = (self._write - delay + np.arange(n)) % size
+            writes = (self._write + np.arange(n)) % size
+            wet = self._buffer[reads]
+            out[done : done + n] = wet
+            self._buffer[writes] = send[done : done + n] + wet * LIVE_ECHO_FEEDBACK
+            self._write = (self._write + n) % size
+            done += n
+        if np.abs(send).max(initial=0.0) > 1e-3 or np.abs(out).max(initial=0.0) > 1e-3:
+            self._quiet = 0
+        else:
+            self._quiet += len(send)
+        return out
+
+    def clear(self) -> None:
+        self._buffer[:] = 0.0
+        self._quiet = 10**9
 
 
 def _matches(scope: tuple, key: object) -> bool:
@@ -329,7 +388,10 @@ class Sampler:
         self.master = 1.0
         self._levels: dict[tuple, float] = {}  # scope -> volume a knob set
         self._filters: dict[tuple, float] = {}  # scope -> filter amount a knob set
+        self._bands: dict[str, dict[tuple, float]] = {}  # "low" / "mid" / "high" -> scope -> amount a knob set
         self.looper = Looper()  # records what plays and loops it (audio_looper.py)
+        self._echoes: dict[tuple, float] = {}  # scope -> how much of it goes into the live echo (0..1)
+        self.echo = EchoBus()
         self.tempo: Callable[[], float] = lambda: DEFAULT_TEMPO  # the app's tempo (an echo in beats); MainWindow sets it
 
     def set_level(self, scope: tuple, level: float) -> None:
@@ -339,12 +401,42 @@ class Sampler:
             if _matches(scope, voice.key):
                 voice.level = self.level_for(voice.key)
 
-    def set_filter(self, scope: tuple, amount: float) -> None:
-        """A knob turned the filter of the sounds whose key starts with `scope` (-1..1, 0 = off)."""
-        self._filters[scope] = max(-1.0, min(1.0, amount))
+    def set_filter(self, scope: tuple, amount: float, job: str = "filter") -> None:
+        """A knob turned the filter of the sounds whose key starts with `scope` (-1..1, 0 = off), or one band of
+        their equaliser (`job` "low", "mid" or "high": -1 cuts it, 0 leaves it, 1 = +6 dB)."""
+        self._amounts(job)[scope] = max(-1.0, min(1.0, amount))
         for voice in self._voices:
             if _matches(scope, voice.key):
-                voice.set_filter(filter_sections(self.filter_for(voice.key)))
+                voice.set_filter(self._sections_for(voice.key))
+
+    def _amounts(self, job: str) -> dict[tuple, float]:
+        return self._filters if job == "filter" else self._bands.setdefault(job, {})
+
+    def _sections_for(self, key: object) -> np.ndarray | None:
+        """The filter and the equaliser the knobs set for a voice, as one chain of sections (None = none)."""
+        sections = [filter_sections(self.filter_for(key))]
+        bands = {band: band_db(self.filter_for(key, band)) for band in EQ_BANDS}
+        if any(bands.values()):
+            sections.append(eq_sections(Shape(**bands)))
+        found = [s for s in sections if s is not None]
+        return np.vstack(found) if found else None
+
+    def set_echo(self, scope: tuple, amount: float) -> None:
+        """A knob turned how much of the sounds whose key starts with `scope` go into the live echo (0 = none)."""
+        self._echoes[scope] = max(0.0, min(1.0, amount))
+
+    def turn_echo(self, scope: tuple, steps: int) -> float:
+        """An encoder turned the live echo of `scope` by `steps`; the new amount."""
+        self.set_echo(scope, self._echoes.get(scope, 0.0) + steps * ENCODER_LEVEL_STEP)
+        return self._echoes[scope]
+
+    def echo_for(self, key: object) -> float:
+        """The live echo of the most precise scope that holds `key`, else 0."""
+        best: tuple | None = None
+        for scope in self._echoes:
+            if _matches(scope, key) and (best is None or len(scope) > len(best)):
+                best = scope
+        return self._echoes[best] if best is not None else 0.0
 
     def turn_level(self, scope: tuple, steps: int) -> float:
         """An encoder turned the volume of `scope` by `steps`; the new volume."""
@@ -352,19 +444,21 @@ class Sampler:
         self.set_level(scope, level)
         return self._levels[scope]
 
-    def turn_filter(self, scope: tuple, steps: int) -> float:
-        """An encoder turned the filter of `scope` by `steps`; the new amount."""
-        amount = self._filters.get(scope, 0.0) + steps * ENCODER_FILTER_STEP
+    def turn_filter(self, scope: tuple, steps: int, job: str = "filter") -> float:
+        """An encoder turned the filter (or an equaliser band, `job`) of `scope` by `steps`; the new amount."""
+        amount = self._amounts(job).get(scope, 0.0) + steps * ENCODER_FILTER_STEP
         if abs(amount) < ENCODER_FILTER_STEP / 2:
             amount = 0.0
-        self.set_filter(scope, amount)
-        return self._filters[scope]
+        self.set_filter(scope, amount, job)
+        return self._amounts(job)[scope]
 
     def knob_amount(self, scope: tuple, job: str) -> float:
         """Where a sound knob of `scope` stands, 0..1: its volume, or its filter (0.5 = off, in the middle)."""
         if job == "volume":
             return self._levels.get(scope, 1.0)
-        return (self._filters.get(scope, 0.0) + 1) / 2
+        if job == "echo":
+            return self._echoes.get(scope, 0.0)
+        return (self._amounts(job).get(scope, 0.0) + 1) / 2
 
     def level_for(self, key: object) -> float:
         level = 1.0
@@ -373,18 +467,19 @@ class Sampler:
                 level *= value
         return level
 
-    def filter_for(self, key: object) -> float:
-        """The filter of the most precise scope that holds `key`, else 0 (off)."""
+    def filter_for(self, key: object, job: str = "filter") -> float:
+        """The filter (or equaliser band `job`) of the most precise scope that holds `key`, else 0 (off)."""
+        amounts = self._amounts(job)
         best: tuple | None = None
-        for scope in self._filters:
+        for scope in amounts:
             if _matches(scope, key) and (best is None or len(scope) > len(best)):
                 best = scope
-        return self._filters[best] if best is not None else 0.0
+        return amounts[best] if best is not None else 0.0
 
     def _voice(self, key: object, data: np.ndarray, gain: float, loop: bool) -> Voice:
         voice = Voice(key, data, gain, loop)
         voice.level = voice._applied_level = self.level_for(key)
-        voice.set_filter(filter_sections(self.filter_for(key)))
+        voice.set_filter(self._sections_for(key))
         return voice
 
     def data_for(self, path: str) -> np.ndarray:
@@ -426,7 +521,7 @@ class Sampler:
         """A pad sounding (`key`), else anything: a voice, or the looper waiting, recording or playing."""
         if key is not None:
             return any(v.key == key and v.fade_left is None for v in self._voices)
-        return bool(self._voices) or self.looper.active()
+        return bool(self._voices) or self.looper.active() or self.echo.active()
 
     def playing_keys(self) -> list[object]:
         """The pads sounding now (not fading out), each once; the Preferences test beep left out."""
@@ -472,6 +567,7 @@ class Sampler:
         mix = np.zeros((frames, channels), dtype=np.float32)
         fallback = default_outputs if default_outputs + CHANNELS <= channels else 0
         played = np.zeros((frames, CHANNELS), dtype=np.float32)  # every voice on one pair: what the looper records
+        send = np.zeros((frames, CHANNELS), dtype=np.float32)  # what goes into the live echo
         for voice in self._voices:
             first = voice.outputs if voice.outputs is not None else fallback
             if first + CHANNELS > channels:
@@ -480,7 +576,18 @@ class Sampler:
             mix[:, first : first + CHANNELS] += sound
             if voice.key != "test":
                 played += sound
+                amount = self.echo_for(voice.key) if self._echoes else 0.0
+                if amount > 0:
+                    send += sound * amount
         self._voices = [v for v in self._voices if not v.done]
+        if self._echoes or self.echo.active():
+            try:
+                tempo = float(self.tempo())
+            except Exception:  # noqa: BLE001 - the clock went away: the echo keeps its time
+                tempo = DEFAULT_TEMPO
+            wet = self.echo.process(send, tempo)
+            mix[:, fallback : fallback + CHANNELS] += wet  # the echo comes out on the default pair
+            played += wet
         mix *= self.master
         if self.looper.state != EMPTY:
             mix[:, fallback : fallback + CHANNELS] += self.looper.process(played * self.master)
