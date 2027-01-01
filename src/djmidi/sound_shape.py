@@ -26,6 +26,8 @@ LOW_HZ, MID_HZ, HIGH_HZ = 250.0, 1_000.0, 4_000.0
 PITCH_RANGE = 12  # semitones either way (the speed changes with it, like a record)
 ECHO_TIMES = (125, 250, 375, 500, 750)  # ms: at 120 BPM a sixteenth, an eighth, a dotted eighth, a beat, 1.5 beats
 DEFAULT_ECHO_MS = 375
+ECHO_BEATS = (0.25, 0.5, 0.75, 1.0, 1.5)  # in time with the app's tempo: a sixteenth .. a beat and a half
+DEFAULT_TEMPO = 120.0  # when nothing gives one
 MAX_TAIL_SECONDS = 6.0
 
 
@@ -39,12 +41,24 @@ class Shape:
     reverse: bool = False
     echo: float = 0.0  # 0..1
     echo_ms: int = DEFAULT_ECHO_MS
+    echo_beats: float = 0.0  # > 0: the time between repeats in beats of the app's tempo (wins over echo_ms)
     reverb: float = 0.0  # 0..1
 
     @property
     def plain(self) -> bool:
         """Nothing changed: the sound plays as the file is."""
-        return self == Shape(echo_ms=self.echo_ms)
+        return self == Shape(echo_ms=self.echo_ms, echo_beats=self.echo_beats)
+
+    @property
+    def follows_tempo(self) -> bool:
+        """Its sound depends on the app's tempo (an echo set in beats)."""
+        return self.echo > 0 and self.echo_beats > 0
+
+    def echo_time_ms(self, tempo: float) -> int:
+        """The time between the echo's repeats at `tempo` BPM."""
+        if self.echo_beats > 0:
+            return max(20, round(self.echo_beats * 60_000 / max(tempo, 1.0)))
+        return self.echo_ms
 
     def to_dict(self) -> dict:
         """Only what differs from a plain sound."""
@@ -65,6 +79,7 @@ class Shape:
 
         pitch = data.get("pitch", 0)
         echo_ms = data.get("echo_ms", DEFAULT_ECHO_MS)
+        echo_beats = data.get("echo_beats", 0.0)
         return cls(
             low=number("low", EQ_MIN, EQ_MAX),
             mid=number("mid", EQ_MIN, EQ_MAX),
@@ -74,6 +89,7 @@ class Shape:
             reverse=data.get("reverse") is True,
             echo=number("echo", 0.0, 1.0),
             echo_ms=echo_ms if echo_ms in ECHO_TIMES else DEFAULT_ECHO_MS,
+            echo_beats=float(echo_beats) if echo_beats in ECHO_BEATS else 0.0,
             reverb=number("reverb", 0.0, 1.0),
         )
 
@@ -168,8 +184,9 @@ def _reverb(data: np.ndarray, amount: float) -> np.ndarray:
     return out
 
 
-def apply(data: np.ndarray, shape: Shape) -> np.ndarray:
-    """The decoded sound `data` (frames × 2, float32) shaped; `data` itself when the shape is plain."""
+def apply(data: np.ndarray, shape: Shape, tempo: float = DEFAULT_TEMPO) -> np.ndarray:
+    """The decoded sound `data` (frames × 2, float32) shaped; `data` itself when the shape is plain. `tempo`: the
+    app's, for an echo set in beats."""
     if shape.plain or len(data) == 0:
         return data
     out = np.asarray(data, dtype=np.float32)
@@ -186,7 +203,7 @@ def apply(data: np.ndarray, shape: Shape) -> np.ndarray:
     if filtered is not None:
         out = signal.sosfilt(filtered, out, axis=0).astype(np.float32)
     if shape.echo:
-        out = _echo(out, shape.echo, shape.echo_ms)
+        out = _echo(out, shape.echo, shape.echo_time_ms(tempo))
     if shape.reverb:
         out = _reverb(out, shape.reverb)
     peak = float(np.max(np.abs(out))) if len(out) else 0.0
