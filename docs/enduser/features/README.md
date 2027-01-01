@@ -126,7 +126,7 @@ Find anything fast, in your language, and get help when something goes wrong.
 | [midi-macros.md](midi-macros.md) | Creating, playing and storing MIDI macros, delays, shortcuts |
 | [midi-latency.md](midi-latency.md) | Measuring round-trip latency, what needs an echo, reading the results |
 | [first-run-wizard.md](first-run-wizard.md) | When the first-run wizard appears, its steps, what it never does |
-| [my-controllers.md](my-controllers.md) | The My controllers cards: four lines, their buttons |
+| [my-controllers.md](my-controllers.md) | The My controllers cards: a line each for buttons, lights, pads, sampler, DJ software |
 | [startup-check.md](startup-check.md) | What the startup check looks at, its buttons, when it opens |
 | [remote-mix.md](remote-mix.md) | Mixing together from two places: phase 0 checklist, connection test, lights |
 | [workspace.md](workspace.md) | Tabs and docks, window controls, Performance Mode, Preferences |
