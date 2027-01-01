@@ -17596,6 +17596,10 @@ Activer le suivi ?</translation>
         <translation>{count} son(s) mis sur les pads.</translation>
     </message>
     <message>
+        <source>A button of your controller that records, adds a layer, ends it, and plays the loop again; its light shows where the looper is</source>
+        <translation>Un bouton de votre contrôleur qui enregistre, ajoute une couche, la termine et relance la boucle ; sa lumière montre où en est le looper</translation>
+    </message>
+    <message>
         <source>{left} left out: the matrix is full.</source>
         <translation>{left} laissé(s) de côté : la matrice est pleine.</translation>
     </message>
@@ -17830,10 +17834,6 @@ Activer le suivi ?</translation>
     <message>
         <source>Loop length</source>
         <translation>Longueur de la boucle</translation>
-    </message>
-    <message>
-        <source>A button of your controller that records, adds a layer, ends it, and plays the loop again</source>
-        <translation>Un bouton de votre contrôleur qui enregistre, ajoute une couche, la termine et relance la boucle</translation>
     </message>
     <message>
         <source>Loop with</source>
