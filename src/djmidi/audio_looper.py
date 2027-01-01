@@ -14,6 +14,9 @@ Qt-free.
 from __future__ import annotations
 
 import math
+import wave
+from datetime import UTC, datetime
+from pathlib import Path
 
 import numpy as np
 
@@ -22,6 +25,7 @@ CHANNELS = 2
 BEATS_PER_BAR = 4
 MAX_SECONDS = 120  # a longer loop is cut (two minutes of stereo floats = 46 MB a layer)
 MAX_LAYERS = 16
+LOOPS_FOLDER = "Loops"  # in the workspace's Sounds folder: the loops saved as samples
 
 EMPTY = "empty"  # nothing recorded
 WAITING = "waiting"  # recording starts at the next bar
@@ -52,15 +56,19 @@ class Looper:
         self.position = 0  # where the loop plays now
         self.layers: list[np.ndarray] = []
         self.volume = 1.0
+        self.tempo = 0.0  # BPM it was recorded at (0 = unknown)
+        self.bars = 0
         self._wait = 0  # frames left before the recording starts (WAITING)
         self._take: np.ndarray | None = None
         self._take_left = 0  # frames the take still records
         self._mix: np.ndarray | None = None  # the layers summed, rebuilt when they change
 
     # -- what the DJ does --------------------------------------------------------
-    def record(self, length: int, wait: int = 0) -> None:
-        """A new loop of `length` frames, recorded after `wait` frames (the next bar): the old one goes."""
+    def record(self, length: int, wait: int = 0, tempo: float = 0.0, bars: int = 0) -> None:
+        """A new loop of `length` frames, recorded after `wait` frames (the next bar): the old one goes.
+        `tempo` and `bars`: what it was made at, for its name when saved (0 = unknown)."""
         self.clear()
+        self.tempo, self.bars = tempo, bars
         self.length = max(1, length)
         self._take = np.zeros((self.length, CHANNELS), dtype=np.float32)
         self._take_left = self.length
@@ -122,11 +130,11 @@ class Looper:
         self.layers = []
         self._take = self._mix = None
 
-    def press(self, length: int, wait: int = 0) -> str:
+    def press(self, length: int, wait: int = 0, tempo: float = 0.0, bars: int = 0) -> str:
         """The looper's one button: record when empty, a layer while it plays, end the layer, play when
         stopped. The state after it."""
         if self.state == EMPTY:
-            self.record(length, wait)
+            self.record(length, wait, tempo, bars)
         elif self.state in (WAITING, RECORDING):
             self.stop()
         elif self.state == PLAYING:
@@ -195,6 +203,15 @@ class Looper:
             break  # EMPTY / STOPPED: silence
         return out
 
+    def audio(self) -> np.ndarray | None:
+        """The loop as it sounds (every layer; a layer being taken is left out), never past full scale; None
+        without a loop."""
+        if not self.layers:
+            return None
+        mix = self._mixed().copy()
+        peak = float(np.max(np.abs(mix))) if len(mix) else 0.0
+        return mix / peak if peak > 1.0 else mix
+
     def _keep_take(self) -> None:
         if self._take is not None:
             self.layers.append(self._take)
@@ -216,3 +233,38 @@ class Looper:
 def bars_of_run(run_bars: float) -> int:
     """The loop length that fits a sampler's run: whole bars, at least one."""
     return max(1, math.ceil(run_bars - 1e-9))
+
+
+def file_name(tempo: float, bars: int, when: datetime) -> str:
+    """ "Loop 124 bpm 2 bars 2027-01-01 14-05-09.wav": the tempo in the name, so the sample library reads it."""
+    parts = ["Loop"]
+    if tempo > 0:
+        parts.append(f"{round(tempo, 1):g} bpm")
+    if bars > 0:
+        parts.append(f"{bars} bar" if bars == 1 else f"{bars} bars")
+    parts.append(when.strftime("%Y-%m-%d %H-%M-%S"))
+    return " ".join(parts) + ".wav"
+
+
+def save(looper: Looper, folder: Path, when: datetime | None = None) -> Path | None:
+    """The loop written as a 16-bit stereo WAV in `folder` (made when missing), under a name of its own (never
+    over another file); None without a loop."""
+    audio = looper.audio()
+    if audio is None:
+        return None
+    folder.mkdir(parents=True, exist_ok=True)
+    name = file_name(looper.tempo, looper.bars, when or datetime.now(UTC).astimezone())
+    path = folder / name
+    count = 2
+    while path.exists():
+        path = folder / f"{Path(name).stem} ({count}).wav"
+        count += 1
+    pcm = (np.clip(audio, -1.0, 1.0) * 32767).astype("<i2")
+    temp = path.with_suffix(".tmp")
+    with wave.open(str(temp), "wb") as out:
+        out.setnchannels(CHANNELS)
+        out.setsampwidth(2)
+        out.setframerate(RATE)
+        out.writeframes(pcm.tobytes())
+    temp.replace(path)
+    return path

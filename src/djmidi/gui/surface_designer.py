@@ -1041,6 +1041,8 @@ class SurfaceDesigner(QWidget):
         self.stop_audition: Callable[[], None] | None = None
         self.open_samples: Callable[[], None] | None = None
         self.sample_at: Callable[[str], object | None] = lambda _path: None  # the library's sample for a file
+        self.loop_saved: Callable[[str], object] = lambda _path: None  # a loop saved as a file: into the library
+        self._loop_saved = ""  # the sentence saying where the loop was saved
         self.step_sampler = None  # plays the matrices set as samplers (MainWindow: gui/step_sampler_runner)
 
         # top bar: which surface, layer, deck
@@ -3058,13 +3060,18 @@ class SurfaceDesigner(QWidget):
         self.loop_undo = QPushButton(self.tr("Undo the last layer"))
         self.loop_undo.setToolTip(self.tr("Takes the last layer away; the first take too when it is the only one"))
         self.loop_undo.clicked.connect(self.undo_loop)
+        self.loop_save = QPushButton(self.tr("Save as a sample"))
+        self.loop_save.setToolTip(
+            self.tr("Writes the loop as a WAV file in your workspace and adds it to Music › Samples, ready for a pad")
+        )
+        self.loop_save.clicked.connect(self.save_loop)
         self.loop_clear = QPushButton(self.tr("Clear the loop"))
         self.loop_clear.setToolTip(self.tr("Forgets the loop and every layer"))
         self.loop_clear.clicked.connect(self.clear_loop)
         section = action_section(
             self.tr("Loop what plays"),
             [(self.loop_record, "add"), (self.loop_layer, "add"), (self.loop_play, "play"), (self.loop_undo, "undo"),
-             (self.loop_clear, "clean")],
+             (self.loop_save, "save"), (self.loop_clear, "clean")],
         )
         self._whole_flow = _WholeFlow(self)
         section.installEventFilter(self._whole_flow)
@@ -3183,7 +3190,28 @@ class SurfaceDesigner(QWidget):
             return 1
         return self.step_sampler.loop_bars(self.surface, panel.id if panel is not None else "")
 
+    def save_loop(self) -> Path | None:
+        """Save as a sample: the loop as a WAV in the workspace's Sounds/Loops, added to the sample library."""
+        if self.step_sampler is None:
+            return None
+        from djmidi import user_paths
+
+        try:
+            path = audio_looper.save(self.step_sampler.output.looper, user_paths.subfolder(user_paths.SOUNDS) / audio_looper.LOOPS_FOLDER)
+        except OSError as error:
+            self._loop_saved = self.tr("Not saved: {error}").format(error=error)
+            self._show_looper()
+            return None
+        if path is not None:
+            self.loop_saved(str(path))
+            self._loop_saved = self.tr(
+                "Saved as <b>{name}</b> in Music › Samples: <b>Choose a sample…</b> on a pad puts it there."
+            ).format(name=path.stem)
+        self._show_looper()
+        return path
+
     def record_loop(self) -> None:
+        self._loop_saved = ""
         if self.step_sampler is not None:
             self.step_sampler.record_loop(self._loop_bars())
             self._show_looper()
@@ -3214,6 +3242,7 @@ class SurfaceDesigner(QWidget):
             self._show_looper()
 
     def clear_loop(self) -> None:
+        self._loop_saved = ""
         if self.step_sampler is not None:
             self.step_sampler.output.looper.clear()
             self._show_looper()
@@ -3221,7 +3250,7 @@ class SurfaceDesigner(QWidget):
     def _show_looper(self) -> None:
         """The looper's buttons and a sentence saying where it is."""
         if self.step_sampler is None:
-            for button in (self.loop_record, self.loop_layer, self.loop_play, self.loop_undo, self.loop_clear):
+            for button in (self.loop_record, self.loop_layer, self.loop_play, self.loop_undo, self.loop_save, self.loop_clear):
                 button.setEnabled(False)
             self.loop_status.setText("")
             return
@@ -3237,6 +3266,7 @@ class SurfaceDesigner(QWidget):
         self.loop_play.setIcon(line_icon("stop" if playing else "play", theme_colors()["icon"]))
         self.loop_undo.setEnabled(has_loop or state == audio_looper.LAYERING)
         self.loop_clear.setEnabled(state != audio_looper.EMPTY)
+        self.loop_save.setEnabled(has_loop)
         bars = self._loop_bars()
         seconds = f"{looper.seconds():.1f}"
         layers = len(looper.layers)
@@ -3257,6 +3287,8 @@ class SurfaceDesigner(QWidget):
             )
         else:
             text = self.tr("The loop is stopped: {seconds} s, {layers} layer(s).").format(seconds=seconds, layers=layers)
+        if self._loop_saved and has_loop:
+            text += " " + self._loop_saved
         self.loop_status.setText(text)
 
     def _set_sampler_tempo(self, tempo: float) -> None:

@@ -725,6 +725,13 @@ class SamplesView(QWidget):
         self.scan_button.setEnabled(bool(self.roots_list.count()) and not busy)
         self.remove_button.setEnabled(bool(self.roots_list.selectedItems()) and not busy)
 
+    def add_file(self, path: str) -> sl.Sample | None:
+        """A file the app just made (a loop saved from the looper) goes into the library at once."""
+        sample = sl.add_file(self._db(), path)
+        self.reload()
+        self.changed.emit()
+        return sample
+
     def add_folder(self, folder: str | None = None) -> None:
         if not isinstance(folder, str) or not folder:
             folder = QFileDialog.getExistingDirectory(self, self.tr("Choose a folder of samples"))
