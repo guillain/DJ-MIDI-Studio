@@ -253,6 +253,10 @@ knobs and wheels take no sound, but a knob or a fader can turn them:
   **Held** to **Throw an echo**. While you hold it, everything playing (or
   only the pad chosen in **Of**) goes into the echo at once; let go and the
   repeats ring on and fade. No Echo knob needed.
+- **Cut the dry sound** (another **Held** choice): while you hold it, the
+  sounds go silent and only their echo is heard; let go and they come back
+  where they are, as they never stopped. Hold it together with a **Throw an
+  echo** button for an *echo out*: the track leaves on its repeats.
 - An **encoder** (an endless knob, like the CMD LC-1's eight or a Pioneer
   BROWSE knob) moves them a step each notch: about a full turn from silent to full volume, 32 notches
   from the middle of the filter to one end.
