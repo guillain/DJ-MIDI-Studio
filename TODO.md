@@ -149,6 +149,10 @@ Implemented contract, runtime, test, and documentation work:
   **Live loops** (● Rec, asked the same night): one sample per row, added while it plays: each hit sounds at once
   and goes on the nearest step, any pad of a row plays that row, each pass adds (the sampler loops); a hit just
   before its step isn't played twice.
+  **Audio looper** (2027-01-01, « enchaîne sur le looper audio »): Loop what plays under a sampler's settings
+  records the pads' and samplers' sound for N bars (from the next bar when something keeps time), loops it, layers
+  takes on top (undo per layer), one controller button cycles record → layer → end → play. Left: light the looper
+  button, save a loop as a sample, re-sync a long loop to a drifting master clock.
 - [x] **Electribes in sync** (2026-12-28, v0.50.180-185, #823-#825) — live: after *start on the next bar* none of
   the four Electribes (MIDI4x4) was in sync, then the ER-1 played a beat late. The log showed each Clock route
   reading Link's beat on its own while Start was published in between (Link's count moved a bar): the routes
