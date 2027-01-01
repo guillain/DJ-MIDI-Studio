@@ -201,3 +201,33 @@ def test_equaliser_knobs_cut_or_lift_a_band_of_the_playing_sounds():
     engine.set_filter(("Pads",), 0.0, "low")
     engine.set_filter(("Pads",), 0.0)
     assert all(voice.sections is None for voice in engine._voices)  # all flat: nothing filters any more
+
+
+def test_the_live_echo_repeats_a_pad_three_quarters_of_a_beat_later_and_rings_on():
+    from djmidi.atelier import surface
+
+    assert surface.SoundKnob.from_dict({"job": "echo"}).job == surface.ECHO
+    click = np.zeros((200, sampler.CHANNELS), dtype=np.float32)
+    click[0] = 0.8
+    engine = Sampler(loader=lambda _path: click)
+    engine.tempo = lambda: 120.0  # ¾ beat = 0.375 s
+    delay = round(0.375 * sampler.RATE)
+    assert engine.echo.delay_for(120.0) == delay
+    engine.press(("Pads", "A"), sampler.PadSound("/s/click.wav"))
+    dry = engine.render(delay * 3)
+    assert abs(dry[delay]).max() == 0.0  # no echo knob turned: nothing comes back
+    assert engine.knob_amount(("Pads",), "echo") == 0.0
+    engine.set_echo(("Pads",), 1.0)
+    engine.press(("Pads", "A"), sampler.PadSound("/s/click.wav"))
+    wet = engine.render(delay * 3)
+    assert wet[0, 0] == pytest.approx(0.8, abs=0.01)
+    assert wet[delay, 0] == pytest.approx(0.8, abs=0.01)  # the first repeat
+    assert wet[2 * delay, 0] == pytest.approx(0.8 * sampler.LIVE_ECHO_FEEDBACK, abs=0.01)  # quieter
+    assert not engine._voices and engine.playing()  # the pad is done, the repeats ring on
+    engine.set_echo(("Pads",), 0.0)
+    for _block in range(16):  # as the output asks for it: block after block
+        engine.render(delay)
+    assert not engine.playing()  # faded away
+    assert engine.turn_echo(("Pads",), 200) == 1.0 and engine.knob_amount(("Pads",), "echo") == 1.0
+    engine.set_echo(("Pads", "B"), 0.0)
+    assert engine.echo_for(("Pads", "A")) == 1.0 and engine.echo_for(("Pads", "B")) == 0.0

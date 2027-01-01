@@ -17017,6 +17017,10 @@ Activer le suivi ?</translation>
         <translation>Aigus (EQ)</translation>
     </message>
     <message>
+        <source>Echo</source>
+        <translation>Écho</translation>
+    </message>
+    <message>
         <source>{count} controls send the same message: the DJ software can&apos;t tell them apart</source>
         <translation>{count} contrôles envoient le même message : le logiciel DJ ne peut pas les distinguer</translation>
     </message>

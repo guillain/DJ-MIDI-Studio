@@ -63,12 +63,14 @@ TURNED_KINDS = ("knob", "fader", "encoder")  # the ones that can turn the pads' 
 VOLUME = "volume"
 FILTER = "filter"
 LOW, MID, HIGH = "low", "mid", "high"  # one band of the sounds' equaliser (sampler.EQ_BANDS)
+ECHO = "echo"  # how much of the sounds goes into the live echo (sampler.EchoBus)
 KNOB_JOBS = {
     VOLUME: QT_TRANSLATE_NOOP("Surface", "Volume"),
     FILTER: QT_TRANSLATE_NOOP("Surface", "Filter"),
     LOW: QT_TRANSLATE_NOOP("Surface", "Lows (EQ)"),
     MID: QT_TRANSLATE_NOOP("Surface", "Mids (EQ)"),
     HIGH: QT_TRANSLATE_NOOP("Surface", "Highs (EQ)"),
+    ECHO: QT_TRANSLATE_NOOP("Surface", "Echo"),
 }
 
 

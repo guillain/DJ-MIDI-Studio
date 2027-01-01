@@ -259,6 +259,54 @@ def _stamp(path: str) -> float:
         return 0.0
 
 
+LIVE_ECHO_BEATS = 0.75  # the live echo's time: ¾ of a beat at the app's tempo (a dotted eighth, the DJ's favourite)
+LIVE_ECHO_FEEDBACK = 0.45  # how much of each repeat comes back
+LIVE_ECHO_MAX_S = 2.0  # the longest echo time (¾ beat at 23 BPM): the delay line's length
+
+
+class EchoBus:
+    """The live echo: what the pads send into it (`process(send, tempo)`) comes back ¾ beat later, again and
+    again, quieter each time; the repeats go on after the pads stop (`active`)."""
+
+    def __init__(self) -> None:
+        self._buffer = np.zeros((int(LIVE_ECHO_MAX_S * RATE), CHANNELS), dtype=np.float32)
+        self._write = 0
+        self._quiet = 10**9  # frames since something was sent or rang
+        self.delay = 0
+
+    def delay_for(self, tempo: float) -> int:
+        tempo = tempo if tempo > 0 else DEFAULT_TEMPO
+        return max(64, min(len(self._buffer) - 1, round(LIVE_ECHO_BEATS * 60.0 / tempo * RATE)))
+
+    def active(self) -> bool:
+        """Still ringing: something was sent or heard above -60 dB within the last two repeats."""
+        return self.delay > 0 and self._quiet < 2 * self.delay
+
+    def process(self, send: np.ndarray, tempo: float) -> np.ndarray:
+        self.delay = delay = self.delay_for(tempo)
+        size = len(self._buffer)
+        out = np.zeros_like(send)
+        done = 0
+        while done < len(send):
+            n = min(delay, len(send) - done)  # a chunk never reads what it writes
+            reads = (self._write - delay + np.arange(n)) % size
+            writes = (self._write + np.arange(n)) % size
+            wet = self._buffer[reads]
+            out[done : done + n] = wet
+            self._buffer[writes] = send[done : done + n] + wet * LIVE_ECHO_FEEDBACK
+            self._write = (self._write + n) % size
+            done += n
+        if np.abs(send).max(initial=0.0) > 1e-3 or np.abs(out).max(initial=0.0) > 1e-3:
+            self._quiet = 0
+        else:
+            self._quiet += len(send)
+        return out
+
+    def clear(self) -> None:
+        self._buffer[:] = 0.0
+        self._quiet = 10**9
+
+
 def _matches(scope: tuple, key: object) -> bool:
     return isinstance(key, tuple) and key[: len(scope)] == scope
 
@@ -342,6 +390,8 @@ class Sampler:
         self._filters: dict[tuple, float] = {}  # scope -> filter amount a knob set
         self._bands: dict[str, dict[tuple, float]] = {}  # "low" / "mid" / "high" -> scope -> amount a knob set
         self.looper = Looper()  # records what plays and loops it (audio_looper.py)
+        self._echoes: dict[tuple, float] = {}  # scope -> how much of it goes into the live echo (0..1)
+        self.echo = EchoBus()
         self.tempo: Callable[[], float] = lambda: DEFAULT_TEMPO  # the app's tempo (an echo in beats); MainWindow sets it
 
     def set_level(self, scope: tuple, level: float) -> None:
@@ -371,6 +421,23 @@ class Sampler:
         found = [s for s in sections if s is not None]
         return np.vstack(found) if found else None
 
+    def set_echo(self, scope: tuple, amount: float) -> None:
+        """A knob turned how much of the sounds whose key starts with `scope` go into the live echo (0 = none)."""
+        self._echoes[scope] = max(0.0, min(1.0, amount))
+
+    def turn_echo(self, scope: tuple, steps: int) -> float:
+        """An encoder turned the live echo of `scope` by `steps`; the new amount."""
+        self.set_echo(scope, self._echoes.get(scope, 0.0) + steps * ENCODER_LEVEL_STEP)
+        return self._echoes[scope]
+
+    def echo_for(self, key: object) -> float:
+        """The live echo of the most precise scope that holds `key`, else 0."""
+        best: tuple | None = None
+        for scope in self._echoes:
+            if _matches(scope, key) and (best is None or len(scope) > len(best)):
+                best = scope
+        return self._echoes[best] if best is not None else 0.0
+
     def turn_level(self, scope: tuple, steps: int) -> float:
         """An encoder turned the volume of `scope` by `steps`; the new volume."""
         level = self._levels.get(scope, 1.0) + steps * ENCODER_LEVEL_STEP
@@ -389,6 +456,8 @@ class Sampler:
         """Where a sound knob of `scope` stands, 0..1: its volume, or its filter (0.5 = off, in the middle)."""
         if job == "volume":
             return self._levels.get(scope, 1.0)
+        if job == "echo":
+            return self._echoes.get(scope, 0.0)
         return (self._amounts(job).get(scope, 0.0) + 1) / 2
 
     def level_for(self, key: object) -> float:
@@ -452,7 +521,7 @@ class Sampler:
         """A pad sounding (`key`), else anything: a voice, or the looper waiting, recording or playing."""
         if key is not None:
             return any(v.key == key and v.fade_left is None for v in self._voices)
-        return bool(self._voices) or self.looper.active()
+        return bool(self._voices) or self.looper.active() or self.echo.active()
 
     def playing_keys(self) -> list[object]:
         """The pads sounding now (not fading out), each once; the Preferences test beep left out."""
@@ -498,6 +567,7 @@ class Sampler:
         mix = np.zeros((frames, channels), dtype=np.float32)
         fallback = default_outputs if default_outputs + CHANNELS <= channels else 0
         played = np.zeros((frames, CHANNELS), dtype=np.float32)  # every voice on one pair: what the looper records
+        send = np.zeros((frames, CHANNELS), dtype=np.float32)  # what goes into the live echo
         for voice in self._voices:
             first = voice.outputs if voice.outputs is not None else fallback
             if first + CHANNELS > channels:
@@ -506,7 +576,18 @@ class Sampler:
             mix[:, first : first + CHANNELS] += sound
             if voice.key != "test":
                 played += sound
+                amount = self.echo_for(voice.key) if self._echoes else 0.0
+                if amount > 0:
+                    send += sound * amount
         self._voices = [v for v in self._voices if not v.done]
+        if self._echoes or self.echo.active():
+            try:
+                tempo = float(self.tempo())
+            except Exception:  # noqa: BLE001 - the clock went away: the echo keeps its time
+                tempo = DEFAULT_TEMPO
+            wet = self.echo.process(send, tempo)
+            mix[:, fallback : fallback + CHANNELS] += wet  # the echo comes out on the default pair
+            played += wet
         mix *= self.master
         if self.looper.state != EMPTY:
             mix[:, fallback : fallback + CHANNELS] += self.looper.process(played * self.master)

@@ -17017,6 +17017,10 @@ Folgen einschalten?</translation>
         <translation>Höhen (EQ)</translation>
     </message>
     <message>
+        <source>Echo</source>
+        <translation>Echo</translation>
+    </message>
+    <message>
         <source>{count} controls send the same message: the DJ software can&apos;t tell them apart</source>
         <translation>{count} Elemente senden dieselbe Nachricht: die DJ-Software kann sie nicht unterscheiden</translation>
     </message>

@@ -120,8 +120,9 @@ class SamplerOutput(QObject):
         self.sampler.release(key, sound)
 
     def stop_all(self) -> None:
-        """Every pad quiet, and the loop too (kept: Play brings it back)."""
+        """Every pad quiet, the echo's repeats too, and the loop (kept: Play brings it back)."""
         self.sampler.stop()
+        self.sampler.echo.clear()
         self.sampler.looper.stop()
 
     # -- the looper (djmidi.audio_looper) -----------------------------------------
