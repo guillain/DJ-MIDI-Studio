@@ -243,12 +243,14 @@ def sampler_panels(surfaces: Iterable[model.Surface]) -> list[tuple[model.Surfac
 
 @dataclass(frozen=True)
 class StepPress:
-    """A live press on a sampler: a step to switch (`cell`), or its start/stop button (`cell` None)."""
+    """A live press on a sampler: a step to switch (`cell`), its start/stop button (`cell` None), or its
+    looper's button (`loop`)."""
 
     surface: str
     panel: str
     controller: str
     cell: tuple[int, int] | None
+    loop: bool = False
 
 
 class StepPressMap:
@@ -263,10 +265,11 @@ class StepPressMap:
                 if control.event_type == model.NOTE:
                     press = StepPress(surface.name, panel.id, surface.controller, (control.column, control.row))
                     self._found.setdefault(control.message(), []).append(press)
-            starter = None if not grid.start_stop else next((c for c in surface.controls if c.name == grid.start_stop), None)
-            if starter is not None and starter.panel != panel.id:
-                press = StepPress(surface.name, panel.id, surface.controller, None)
-                self._found.setdefault(starter.message(), []).append(press)
+            for name, loop in ((grid.start_stop, False), (grid.loop_with, True)):
+                button = None if not name else next((c for c in surface.controls if c.name == name), None)
+                if button is not None and button.panel != panel.id:
+                    press = StepPress(surface.name, panel.id, surface.controller, None, loop)
+                    self._found.setdefault(button.message(), []).append(press)
 
     def __bool__(self) -> bool:
         return bool(self._found)

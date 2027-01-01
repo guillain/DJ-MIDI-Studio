@@ -35,6 +35,7 @@ from pathlib import Path
 import numpy as np
 from scipy import signal
 
+from djmidi.audio_looper import EMPTY, Looper
 from djmidi.i18n import QT_TRANSLATE_NOOP
 
 _LOGGER = logging.getLogger(__name__)
@@ -311,6 +312,7 @@ class Sampler:
         self.master = 1.0
         self._levels: dict[tuple, float] = {}  # scope -> volume a knob set
         self._filters: dict[tuple, float] = {}  # scope -> filter amount a knob set
+        self.looper = Looper()  # records what plays and loops it (audio_looper.py)
 
     def set_level(self, scope: tuple, level: float) -> None:
         """A knob turned the volume of the sounds whose key starts with `scope` (0..1)."""
@@ -388,7 +390,10 @@ class Sampler:
         return problems
 
     def playing(self, key: object | None = None) -> bool:
-        return any(v.key == key and v.fade_left is None for v in self._voices) if key is not None else bool(self._voices)
+        """A pad sounding (`key`), else anything: a voice, or the looper waiting, recording or playing."""
+        if key is not None:
+            return any(v.key == key and v.fade_left is None for v in self._voices)
+        return bool(self._voices) or self.looper.active()
 
     def playing_keys(self) -> list[object]:
         """The pads sounding now (not fading out), each once; the Preferences test beep left out."""
@@ -433,12 +438,18 @@ class Sampler:
         `default_outputs`; a pair the card hasn't, the default one; the first pair on a stereo card)."""
         mix = np.zeros((frames, channels), dtype=np.float32)
         fallback = default_outputs if default_outputs + CHANNELS <= channels else 0
+        played = np.zeros((frames, CHANNELS), dtype=np.float32)  # every voice on one pair: what the looper records
         for voice in self._voices:
             first = voice.outputs if voice.outputs is not None else fallback
             if first + CHANNELS > channels:
                 first = fallback
-            mix[:, first : first + CHANNELS] += voice.render(frames)
+            sound = voice.render(frames)
+            mix[:, first : first + CHANNELS] += sound
+            if voice.key != "test":
+                played += sound
         self._voices = [v for v in self._voices if not v.done]
         mix *= self.master
+        if self.looper.state != EMPTY:
+            mix[:, fallback : fallback + CHANNELS] += self.looper.process(played * self.master)
         np.clip(mix, -1.0, 1.0, out=mix)
         return mix

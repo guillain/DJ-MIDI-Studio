@@ -130,6 +130,7 @@ class Function:
 ACROSS = "across"  # a sampler's steps run left to right, each row is a sound
 DOWN = "down"  # its steps run top to bottom, each column is a sound
 STEPS_PER_BEAT = (1, 2, 3, 4)  # a step lasts a beat, a half, a third (triplets) or a quarter
+LOOP_BARS = (1, 2, 4, 8)  # the audio loop's lengths offered (djmidi.audio_looper)
 
 
 @dataclass
@@ -137,12 +138,16 @@ class StepGrid:
     """A matrix played as a sampler (`djmidi.step_sampler`): a light runs along its steps in time and the
     pads switched on play the sound of their lane. `on` = the cells switched on, (column, row); `per_beat`
     = steps in a beat, 0 = from the size (16 steps = a bar of sixteenths); `direction` = ACROSS or DOWN,
-    "" = ACROSS (each row is a sound); `start_stop` = the control of the surface that starts and stops it."""
+    "" = ACROSS (each row is a sound); `start_stop` = the control of the surface that starts and stops it;
+    `loop_bars` = the audio loop's length (`djmidi.audio_looper`), 0 = one run; `loop_with` = the control of
+    the surface that is the looper's button."""
 
     on: set[tuple[int, int]] = field(default_factory=set)
     per_beat: int = 0
     direction: str = ""
     start_stop: str = ""
+    loop_bars: int = 0
+    loop_with: str = ""
 
     def to_json(self) -> dict[str, object]:
         data: dict[str, object] = {"on": sorted([column, row] for column, row in self.on)}
@@ -152,6 +157,10 @@ class StepGrid:
             data["direction"] = self.direction
         if self.start_stop:
             data["start_stop"] = self.start_stop
+        if self.loop_bars:
+            data["loop_bars"] = self.loop_bars
+        if self.loop_with:
+            data["loop_with"] = self.loop_with
         return data
 
     @classmethod
@@ -165,11 +174,15 @@ class StepGrid:
         per_beat = data.get("per_beat", 0)
         direction = data.get("direction", "")
         start_stop = data.get("start_stop", "")
+        loop_bars = data.get("loop_bars", 0)
+        loop_with = data.get("loop_with", "")
         return cls(
             on,
             per_beat if per_beat in STEPS_PER_BEAT else 0,
             direction if direction in (ACROSS, DOWN) else "",
             start_stop if isinstance(start_stop, str) else "",
+            loop_bars if loop_bars in LOOP_BARS else 0,
+            loop_with if isinstance(loop_with, str) else "",
         )
 
 
@@ -646,7 +659,7 @@ class Surface:
         copy.colour = source.colour
         if source.sampler is not None:
             grid = source.sampler
-            copy.sampler = StepGrid(set(grid.on), grid.per_beat, grid.direction)  # its start button stays the original's
+            copy.sampler = StepGrid(set(grid.on), grid.per_beat, grid.direction, loop_bars=grid.loop_bars)  # its buttons stay the original's
         for control in self.controls_of(source.id):
             self.copy_control(control, copy.id, deck_shift)
         return copy

@@ -120,7 +120,18 @@ class SamplerOutput(QObject):
         self.sampler.release(key, sound)
 
     def stop_all(self) -> None:
+        """Every pad quiet, and the loop too (kept: Play brings it back)."""
         self.sampler.stop()
+        self.sampler.looper.stop()
+
+    # -- the looper (djmidi.audio_looper) -----------------------------------------
+    @property
+    def looper(self):
+        return self.sampler.looper
+
+    def wake(self) -> str | None:
+        """The looper has something to do (wait for the bar, record, play): the output runs."""
+        return self._start() if self.sampler.looper.active() else None
 
     def play_test(self) -> str | None:
         """The beep of the Preferences test button on the chosen output."""
