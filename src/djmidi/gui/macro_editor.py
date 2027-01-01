@@ -48,7 +48,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from djmidi import catalog, user_paths
+from djmidi import catalog, midi_learn, user_paths
 from djmidi.atelier.actions import TO_CONTROLLER
 from djmidi.atelier.describe import describe_message, macro_target
 from djmidi.controller_sync import ControllerSyncSet, SyncMessage, move_message
@@ -61,7 +61,6 @@ from djmidi.gui.macro_player import MacroPlayer
 from djmidi.gui.translation import translator
 from djmidi.gui.window_size import keep_wrapped_text_visible, usable_minimum
 from djmidi.i18n import QT_TRANSLATE_NOOP
-from djmidi.midi_learn import LEARN_TIMEOUT_MS
 from djmidi.midi_macros import (
     MAX_TRIGGER_GAP_MS,
     MAX_TRIGGER_LENGTH,
@@ -292,7 +291,7 @@ class MacroManagerDialog(QDialog):
             self.tr(
                 "Play the notes on your controller: each message is added as a step, with the delay you "
                 "actually waited. Click again (or pause {seconds} s) to stop."
-            ).format(seconds=LEARN_TIMEOUT_MS // 1000)
+            ).format(seconds=midi_learn.LEARN_TIMEOUT_MS // 1000)
         )
         if ensure_listening is None:
             self.learn_steps_button.setEnabled(False)
@@ -810,17 +809,17 @@ class MacroManagerDialog(QDialog):
             self.learn_button.setText(self.tr("Stop"))
             self.status.setText(
                 self.tr("Press a button, or several in a row, on your controller… ({seconds} s)").format(
-                    seconds=LEARN_TIMEOUT_MS // 1000
+                    seconds=midi_learn.LEARN_TIMEOUT_MS // 1000
                 )
             )
         else:
             self.learn_steps_button.setText(self.tr("Stop"))
             self.status.setText(
                 self.tr("Play the notes to record on your controller… ({seconds} s)").format(
-                    seconds=LEARN_TIMEOUT_MS // 1000
+                    seconds=midi_learn.LEARN_TIMEOUT_MS // 1000
                 )
             )
-        self._learn_timer.start(LEARN_TIMEOUT_MS)
+        self._learn_timer.start(midi_learn.LEARN_TIMEOUT_MS)
         return True
 
     def _end(self) -> None:
@@ -902,7 +901,7 @@ class MacroManagerDialog(QDialog):
         self._append_row(step)
         self.table.scrollToBottom()
         self.status.setText(self.tr("Recorded {count} step(s)… click Stop when done.").format(count=self._captured))
-        self._learn_timer.start(LEARN_TIMEOUT_MS)
+        self._learn_timer.start(midi_learn.LEARN_TIMEOUT_MS)
         return True
 
     # --- result ---------------------------------------------------------------

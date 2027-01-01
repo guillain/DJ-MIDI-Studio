@@ -14,14 +14,15 @@ from __future__ import annotations
 import math
 from dataclasses import dataclass, field
 
-RESEND_AFTER_S = (15.0, 45.0)  # after the software was first seen running
+FIRST_RESEND_S = 15.0  # after the software was first seen running
+SECOND_RESEND_S = 45.0  # once more, after its own setup of the controllers
 CHECK_EVERY_S = 6.0  # how often the process list is read (a `ps` call)
 
 
 @dataclass
 class SoftwareStartWatch:
-    delays: tuple[float, ...] = RESEND_AFTER_S
-    check_every: float = CHECK_EVERY_S
+    delays: tuple[float, ...] = field(default_factory=lambda: (FIRST_RESEND_S, SECOND_RESEND_S))
+    check_every: float = field(default_factory=lambda: CHECK_EVERY_S)
     running: bool | None = None  # None until the first check
     started_at: float | None = None
     sent: int = 0
@@ -53,4 +54,4 @@ class SoftwareStartWatch:
         return False
 
 
-__all__ = ["CHECK_EVERY_S", "RESEND_AFTER_S", "SoftwareStartWatch"]
+__all__ = ["CHECK_EVERY_S", "FIRST_RESEND_S", "SECOND_RESEND_S", "SoftwareStartWatch"]

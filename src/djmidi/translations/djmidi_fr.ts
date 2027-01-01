@@ -12065,6 +12065,38 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Les contrôleurs désactivés sont masqués dans les onglets de mapping, le tableau de bord et le sélecteur d&apos;Images du contrôleur. Utilisez Outils → Afficher tous les contrôleurs pour tous les voir sans modifier ces choix.</translation>
     </message>
     <message>
+        <source>Expert</source>
+        <translation>Expert</translation>
+    </message>
+    <message>
+        <source>The app&apos;s inner timings and thresholds. The defaults suit most DJs: change one when the app is too quick or too slow for your gear. ↺ puts a value back. Marked * : from the next launch.</source>
+        <translation>Les délais et seuils internes de l’application. Les valeurs par défaut conviennent à la plupart des DJ : changez-en une quand l’application est trop rapide ou trop lente pour votre matériel. ↺ remet une valeur. Marqué * : au prochain lancement.</translation>
+    </message>
+    <message>
+        <source>Setting</source>
+        <translation>Réglage</translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation>Valeur</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Par défaut</translation>
+    </message>
+    <message>
+        <source>Back to the default</source>
+        <translation>Revenir à la valeur par défaut</translation>
+    </message>
+    <message>
+        <source>Reset all</source>
+        <translation>Tout réinitialiser</translation>
+    </message>
+    <message>
+        <source>Every expert setting back to its default</source>
+        <translation>Remet chaque réglage expert à sa valeur par défaut</translation>
+    </message>
+    <message>
         <source>{first}-{second} · {place}</source>
         <translation>{first}-{second} · {place}</translation>
     </message>
@@ -18691,6 +18723,237 @@ Activer le suivi ?</translation>
     <message>
         <source>Waveform with the start and end of the sample</source>
         <translation>Forme d&apos;onde avec le début et la fin du sample</translation>
+    </message>
+</context>
+<context>
+    <name>Tunables</name>
+    <message>
+        <source>Clock and tempo</source>
+        <translation>Horloge et tempo</translation>
+    </message>
+    <message>
+        <source>Controllers and machines</source>
+        <translation>Contrôleurs et machines</translation>
+    </message>
+    <message>
+        <source>DJ software</source>
+        <translation>Logiciel DJ</translation>
+    </message>
+    <message>
+        <source>Tests and checks</source>
+        <translation>Tests et vérifications</translation>
+    </message>
+    <message>
+        <source>Recorded sets</source>
+        <translation>Sets enregistrés</translation>
+    </message>
+    <message>
+        <source>Pause that starts a new run of taps</source>
+        <translation>Pause qui démarre une nouvelle série de taps</translation>
+    </message>
+    <message>
+        <source>Tap the tempo, stop this long, and the next tap is a new 1.</source>
+        <translation>Tapez le tempo, arrêtez-vous aussi longtemps, et le tap suivant est un nouveau 1.</translation>
+    </message>
+    <message>
+        <source>Drift left alone</source>
+        <translation>Décalage toléré</translation>
+    </message>
+    <message>
+        <source>The MIDI Clock is moved back onto Link&apos;s beat only past this drift.</source>
+        <translation>La MIDI Clock n’est recalée sur le temps de Link qu’au-delà de ce décalage.</translation>
+    </message>
+    <message>
+        <source>Drift taken as a jump</source>
+        <translation>Décalage pris pour un saut</translation>
+    </message>
+    <message>
+        <source>Past this, Link jumped (a cue, a new session): the clock follows at once.</source>
+        <translation>Au-delà, Link a sauté (un cue, une nouvelle session) : l’horloge suit aussitôt.</translation>
+    </message>
+    <message>
+        <source>Silence that ends a machine&apos;s start</source>
+        <translation>Silence qui termine le démarrage d’une machine</translation>
+    </message>
+    <message>
+        <source>Powering on in order: this long without a message and the next one can go on.</source>
+        <translation>Allumage dans l’ordre : après ce temps sans message, la suivante peut être allumée.</translation>
+    </message>
+    <message>
+        <source>Wait for a machine that starts silently</source>
+        <translation>Attente d’une machine qui démarre sans rien envoyer</translation>
+    </message>
+    <message>
+        <source>A machine that sends nothing when it starts is taken as ready after this.</source>
+        <translation>Une machine qui n’envoie rien au démarrage est considérée prête après ce délai.</translation>
+    </message>
+    <message>
+        <source>Ports appearing together</source>
+        <translation>Ports apparus ensemble</translation>
+    </message>
+    <message>
+        <source>Ports appearing this close are one machine (a MIDI interface&apos;s inputs).</source>
+        <translation>Des ports apparus aussi près sont une seule machine (les entrées d’une interface MIDI).</translation>
+    </message>
+    <message>
+        <source>A controller is playing for</source>
+        <translation>Un contrôleur joue pendant</translation>
+    </message>
+    <message>
+        <source>The Live Dashboard shows a controller as playing this long after its last message.</source>
+        <translation>Le Live Dashboard montre un contrôleur comme actif pendant ce temps après son dernier message.</translation>
+    </message>
+    <message>
+        <source>Time before an input counts as noisy</source>
+        <translation>Temps avant qu’une entrée soit bruyante</translation>
+    </message>
+    <message>
+        <source>An input must keep sending that fast for this long to be reported.</source>
+        <translation>Une entrée doit envoyer aussi vite pendant ce temps pour être signalée.</translation>
+    </message>
+    <message>
+        <source>Messages that make an input noisy</source>
+        <translation>Messages qui rendent une entrée bruyante</translation>
+    </message>
+    <message>
+        <source>On average over that time: a DJ&apos;s hands rarely hold this rate.</source>
+        <translation>En moyenne sur ce temps : les mains d’un DJ tiennent rarement ce rythme.</translation>
+    </message>
+    <message>
+        <source>Pad flash without a sound</source>
+        <translation>Flash d’un pad sans son</translation>
+    </message>
+    <message>
+        <source>A pad lit “once” with no sound shows its pressed colour this long.</source>
+        <translation>Un pad allumé « une fois » sans son montre sa couleur d’appui pendant ce temps.</translation>
+    </message>
+    <message>
+        <source>Scene sent again after Serato starts</source>
+        <translation>Scène renvoyée après le démarrage de Serato</translation>
+    </message>
+    <message>
+        <source>Serato sets up its controllers when it starts: the scene goes again this long after.</source>
+        <translation>Serato configure ses contrôleurs au démarrage : la scène est renvoyée ce temps après.</translation>
+    </message>
+    <message>
+        <source>Scene sent once more after Serato starts</source>
+        <translation>Scène renvoyée une fois de plus après le démarrage de Serato</translation>
+    </message>
+    <message>
+        <source>A second time, once Serato has surely finished its own setup.</source>
+        <translation>Une deuxième fois, quand Serato a sûrement fini sa propre configuration.</translation>
+    </message>
+    <message>
+        <source>Look for Serato starting every</source>
+        <translation>Chercher le démarrage de Serato toutes les</translation>
+    </message>
+    <message>
+        <source>How often the app reads the list of running programs.</source>
+        <translation>À quelle fréquence l’application lit la liste des programmes lancés.</translation>
+    </message>
+    <message>
+        <source>Serato MIDI Learn countdown</source>
+        <translation>Compte à rebours du MIDI Learn de Serato</translation>
+    </message>
+    <message>
+        <source>Time to click the function in Serato before the note leaves.</source>
+        <translation>Temps pour cliquer sur la fonction dans Serato avant l’envoi de la note.</translation>
+    </message>
+    <message>
+        <source>Serato export check countdown</source>
+        <translation>Compte à rebours de la vérification de l’export Serato</translation>
+    </message>
+    <message>
+        <source>Time to look at Serato before each check&apos;s message leaves.</source>
+        <translation>Temps pour regarder Serato avant l’envoi du message de chaque vérification.</translation>
+    </message>
+    <message>
+        <source>Time to press a control when learning</source>
+        <translation>Temps pour appuyer sur une commande pendant l’apprentissage</translation>
+    </message>
+    <message>
+        <source>Macros and routes: learning gives up after this.</source>
+        <translation>Macros et routages : l’apprentissage abandonne après ce délai.</translation>
+    </message>
+    <message>
+        <source>Pad sound latency: great under</source>
+        <translation>Latence des sons de pad : excellente sous</translation>
+    </message>
+    <message>
+        <source>From the press to the sound.</source>
+        <translation>De l’appui au son.</translation>
+    </message>
+    <message>
+        <source>Pad sound latency: playable under</source>
+        <translation>Latence des sons de pad : jouable sous</translation>
+    </message>
+    <message>
+        <source>Slower than this is reported as too slow to play.</source>
+        <translation>Plus lent, c’est signalé comme trop lent pour jouer.</translation>
+    </message>
+    <message>
+        <source>Clock check: same tempo within</source>
+        <translation>Vérification d’horloge : même tempo à moins de</translation>
+    </message>
+    <message>
+        <source>A clock this close in tempo follows the reference.</source>
+        <translation>Une horloge aussi proche en tempo suit la référence.</translation>
+    </message>
+    <message>
+        <source>Clock check: together within</source>
+        <translation>Vérification d’horloge : ensemble à moins de</translation>
+    </message>
+    <message>
+        <source>Beats this close sound together to the ear.</source>
+        <translation>Des temps aussi proches sonnent ensemble à l’oreille.</translation>
+    </message>
+    <message>
+        <source>Clock check: to check past</source>
+        <translation>Vérification d’horloge : à vérifier au-delà de</translation>
+    </message>
+    <message>
+        <source>Beats further apart than this are reported as off.</source>
+        <translation>Des temps plus éloignés sont signalés comme décalés.</translation>
+    </message>
+    <message>
+        <source>A track replaced sooner was only tried</source>
+        <translation>Un morceau remplacé plus tôt n’a été qu’essayé</translation>
+    </message>
+    <message>
+        <source>Loaded by mistake or while browsing: left out of the tracks played.</source>
+        <translation>Chargé par erreur ou en naviguant : exclu des morceaux joués.</translation>
+    </message>
+    <message>
+        <source>Presses that make a sequence</source>
+        <translation>Appuis qui forment un enchaînement</translation>
+    </message>
+    <message>
+        <source>Two different buttons pressed this close follow each other.</source>
+        <translation>Deux boutons différents pressés aussi près s’enchaînent.</translation>
+    </message>
+    <message>
+        <source>Silence that is a gap in the mix</source>
+        <translation>Silence qui est un trou dans le mix</translation>
+    </message>
+    <message>
+        <source>Nothing playing for this long is shown as a gap.</source>
+        <translation>Rien ne joue pendant ce temps : c’est montré comme un trou.</translation>
+    </message>
+    <message>
+        <source>Gap worth an alert</source>
+        <translation>Trou qui mérite une alerte</translation>
+    </message>
+    <message>
+        <source>A gap this long is flagged in the set&apos;s insights.</source>
+        <translation>Un trou aussi long est signalé dans l’analyse du set.</translation>
+    </message>
+    <message>
+        <source>Length of a track of unknown length</source>
+        <translation>Durée d’un morceau de durée inconnue</translation>
+    </message>
+    <message>
+        <source>Used to place a track in time when its file says nothing.</source>
+        <translation>Sert à placer un morceau dans le temps quand son fichier ne dit rien.</translation>
     </message>
 </context>
 <context>

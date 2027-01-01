@@ -17,8 +17,9 @@ THRESHOLD = 20.0  # messages a second, on average over the window (a DJ's hands 
 
 @dataclass
 class NoiseMeter:
-    window: int = WINDOW_S
-    threshold: float = THRESHOLD
+    # read when a meter is made, so an expert setting (`tunables`) counts from the next one
+    window: int = field(default_factory=lambda: WINDOW_S)
+    threshold: float = field(default_factory=lambda: THRESHOLD)
     _seconds: dict[str, deque[list[int]]] = field(default_factory=dict)  # port -> [second, count] oldest first
     _first: dict[str, float] = field(default_factory=dict)  # port -> when it was first heard
 

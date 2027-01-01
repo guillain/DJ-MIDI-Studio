@@ -21,13 +21,14 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from djmidi import midi_learn
 from djmidi.gui.window_size import (
     fit_to_screen,
     keep_wrapped_text_visible,
     usable_minimum,
 )
 from djmidi.i18n import QT_TRANSLATE_NOOP
-from djmidi.midi_learn import LEARN_TIMEOUT_MS, trigger_from_event
+from djmidi.midi_learn import trigger_from_event
 from djmidi.midi_router import BLOCK, CC, NOTE, MidiValueTransform, RemapRule
 
 _REMAP_COLUMNS = (
@@ -63,7 +64,7 @@ class MidiRouteTransformDialog(QDialog):
         self._learn_row: int | None = None
         self._learn_timer = QTimer(self)
         self._learn_timer.setSingleShot(True)
-        self._learn_timer.setInterval(LEARN_TIMEOUT_MS)
+        self._learn_timer.setInterval(midi_learn.LEARN_TIMEOUT_MS)
         self._learn_timer.timeout.connect(lambda: self.cancel_learn(self.tr("No control pressed — Learn timed out.")))
 
         self._channel = QComboBox()

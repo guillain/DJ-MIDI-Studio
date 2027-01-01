@@ -20,9 +20,10 @@ from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
 
+from djmidi import set_analysis as _set_analysis
 from djmidi.i18n import QT_TRANSLATE_NOOP, Translate
 from djmidi.session_recorder import EVENTS_SUFFIX, TRACKS_SUFFIX, companion
-from djmidi.set_analysis import TRIED_S, SetAnalysis
+from djmidi.set_analysis import SetAnalysis
 from djmidi.set_catalogue import SetEntry
 from djmidi.taxonomy import resolve_category
 
@@ -118,7 +119,7 @@ def load_plays(recording: Path) -> list[Play]:
         replaced = next(
             (later.t - play.t for later in plays[index + 1 :] if play.deck is not None and later.deck == play.deck), None
         )
-        if replaced is None or replaced >= TRIED_S:
+        if replaced is None or replaced >= _set_analysis.TRIED_S:
             kept.append(play)
     return kept
 
