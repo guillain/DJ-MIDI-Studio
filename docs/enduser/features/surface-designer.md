@@ -351,6 +351,22 @@ controller, one button for everything: it records when there is no loop,
 adds a layer while the loop plays, ends the layer, and plays a stopped loop
 again. The On air lamp's **♪ Stop** stops the loop too (it is kept).
 
+That button lights up to show where the looper is, with the colours you gave
+it (**Colour at rest**, **Colour when pressed**), on the controller and on its
+emulator:
+
+| Looper | Button |
+|---|---|
+| No loop | Off |
+| Waiting for the bar | Colour when pressed, blinking fast |
+| Recording | Colour when pressed |
+| Playing | Colour at rest |
+| Adding a layer | The two colours in turn |
+| Stopped | Colour at rest, blinking slowly |
+
+Give it two different colours to tell recording from playing. It lights
+only on a controller whose lights the app knows (recorded LED data).
+
 **Save as a sample** keeps the loop: it is written as a WAV file in your
 workspace (`Sounds/Loops`, named with its tempo and length, such as
 *Loop 124 bpm 2 bars 2027-01-01 14-05-09*) and added to **Music › Samples**
