@@ -263,6 +263,9 @@ knobs and wheels take no sound, but a knob or a fader can turn them:
 - **Switch the filter off** (another **Held** choice): while you hold it, the
   **Filter** knob does nothing and the sound comes back open; let go and the
   filter is back where the knob stands.
+- **Mute** (another **Held** choice): while you hold it, the sounds go silent
+  and so does their echo (unlike **Cut the dry sound**, which keeps the
+  echo); they play on underneath, so letting go brings them back in time.
 - An **encoder** (an endless knob, like the CMD LC-1's eight or a Pioneer
   BROWSE knob) moves them a step each notch: about a full turn from silent to full volume, 32 notches
   from the middle of the filter to one end.
