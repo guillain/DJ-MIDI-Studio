@@ -459,3 +459,20 @@ def test_a_button_held_cuts_the_highs_and_not_the_lows():
         player.render(4096)
         assert (np.abs(player.render(4096)).max() > full * 0.9) == kept
     assert model.SoundKnob.from_dict({"job": "high_kill"}).job == model.HIGH_KILL
+
+
+def test_a_button_held_cuts_the_mids_and_not_the_lows():
+    rate = sampler.RATE
+    t = np.arange(rate) / rate
+
+    def tone(hz):
+        return np.repeat((0.5 * np.sin(2 * np.pi * hz * t))[:, None], 2, axis=1).astype(np.float32)
+
+    for hz, kept in ((1_000, False), (40, True)):
+        player = Sampler(lambda _path, hz=hz: tone(hz))
+        player.press(("Mine", "Pad 1", "a.wav"), PadSound("a.wav"))
+        full = np.abs(player.render(4096)).max()
+        player.kill_band(("Mine",), model.KILLS[model.MID_KILL], True)
+        player.render(4096)
+        assert (np.abs(player.render(4096)).max() > full * 0.9) == kept
+    assert model.SoundKnob.from_dict({"job": "mid_kill"}).job == model.MID_KILL
