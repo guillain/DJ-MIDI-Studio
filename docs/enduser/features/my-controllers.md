@@ -1,15 +1,15 @@
 # 🎛️ My controllers
 
 > One card per controller with what is done and what is left: its buttons, its
-> lights, its pads and sounds, its DJ software mapping, each with the one button
-> that opens the right tool.
+> lights, its pads and sounds, its sampler, its DJ software mapping, each with
+> the one button that opens the right tool.
 
 📍 [Docs](../../README.md) › [End user](../README.md) › [Features](README.md) › My controllers
 
 ## Table of Contents
 
 - [What it does](#what-it-does)
-- [The four lines](#the-four-lines)
+- [The lines of a card](#the-lines-of-a-card)
 - [Work on one controller](#work-on-one-controller)
 - [Related](#related)
 
@@ -27,13 +27,14 @@ shows up. It stays listed the next time you open the app.
 
 On a wide window the cards sit two by two; on a narrow one, one per row.
 
-## The four lines
+## The lines of a card
 
 | Line | Says | Button |
 |---|---|---|
 | **Buttons** | whether every button was checked on your unit | **Check it**: the guided check ([guide](profile-check.md)) |
 | **Lights** | whether its lights are found, how many of them you checked on your unit ("53 of its 79 lights checked: 26 still to try"), and the scene that lights it | **Find its lights** or **Try the lights left** (the light check opens on the ones without an answer), **Create a scene** or **Open its lights**: the Studio ([guide](atelier.md)) |
 | **Pads and sounds** | how many of your own sounds sit on its pads, and how many pads light up when pressed | **Put sounds on its pads** or **Open its pads**: the Designer ([guide](surface-designer.md#sounds-on-pads)) |
+| **Sampler** (a controller with a grid of pads or lit buttons, such as the CMD LC-1 or a DDJ's pads) | whether its pads already play as a step sampler, and how many of its rows have a sound | **Make a sampler** or **Open the sampler**: the Designer opens on its pad grid, already set as a sampler, the grid and its settings in view ([guide](surface-designer.md)) |
 | **DJ software** | the mapping file named after it (Serato) | **See the mapping** or **Open a mapping** |
 
 A green ✓ is done, an amber ● is worth doing, a grey ○ is optional (sounds and a

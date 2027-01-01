@@ -169,3 +169,47 @@ def test_a_card_tells_how_many_lights_are_left_to_try(tmp_path):
     done = light_atlas.LightCoverage(4, 3, 1, 0)
     [card] = hub.build_cards([controller], [controller], has_leds=lambda _c: True, light_coverage=lambda _c: done)
     assert next(f for f in card.facets if f.key == hub.LIGHTS).text_key == "no_scene"
+
+
+def test_a_controller_with_pads_gets_a_sampler_line_that_says_what_is_there():
+    [plain] = _cards(plugged=["A"])
+    assert hub.SAMPLER not in [f.key for f in plain.facets]  # no pads known: no sampler line
+    [card] = _cards(plugged=["A"], has_pads=lambda c: True)
+    assert [f.key for f in card.facets] == [hub.BUTTONS, hub.LIGHTS, hub.PADS, hub.SAMPLER, hub.SOFTWARE]
+    sampler = card.facets[3]
+    assert (sampler.state, sampler.action, sampler.label()) == (hub.OPTIONAL, hub.OPEN_SAMPLER, "Make a sampler")
+    assert card.todo == 2  # optional: it never counts as something left to do
+    empty = _card_a(plugged=["A"], surface_of=lambda c: hub.SurfaceInfo(1, samplers=1))
+    assert empty.facets[3].text() == "A sampler on its pads, no sound yet: one per row."
+    assert empty.facets[3].label() == "Open the sampler" and empty.facets[3].state == hub.OPTIONAL
+    ready = _card_a(plugged=["A"], surface_of=lambda c: hub.SurfaceInfo(1, 4, samplers=1, sampler_sounds=4))
+    assert ready.facets[3].state == hub.OK and ready.facets[3].text() == "A sampler on its pads: 4 sound(s) ready."
+
+
+def test_the_sampler_button_opens_the_designer_on_the_pad_grid_set_as_a_sampler():
+    from djmidi.atelier import surface as surface_model
+    from djmidi.gui import main_window as main_window_module
+
+    assert main_window_module._has_pads("Behringer CMD LC-1")  # its grid is of lit buttons, not "pads"
+    window = MainWindow()
+    window._on_hub_action("Behringer CMD LC-1", hub.OPEN_SAMPLER)
+    assert window.left_tabs.currentIndex() == window._tab_indexes["designer"]
+    designer = window.surface_designer
+    panel = designer.canvas.selected_panel
+    assert panel is not None and panel.sampler is not None and panel.name == "GRID"
+    assert designer.sampler_shown and "Sampler ready on GRID" in designer.touch_label.text()
+    saved = next(s for s in surface_model.load_all(designer.directory()) if s.controller == "Behringer CMD LC-1")
+    assert [p.name for p in saved.panels if p.sampler is not None] == ["GRID"]
+    window._on_hub_action("Behringer CMD LC-1", hub.OPEN_SAMPLER)  # again: the same surface, the same grid
+    assert len([s for s in surface_model.load_all(designer.directory()) if s.controller == "Behringer CMD LC-1"]) == 1
+    [card] = [c for c in window._hub_cards({"Behringer CMD LC-1"}) if c.controller == "Behringer CMD LC-1"]
+    assert next(f for f in card.facets if f.key == hub.SAMPLER).text_key == "sampler_empty"
+    panel = designer.canvas.selected_panel
+    pad = next(c for c in designer.surface.controls if c.panel == panel.id)
+    designer.canvas.select(pad)
+    assert designer.sampler_link.isVisibleTo(designer)  # a pad of the sampler: its settings one click away
+    designer.canvas.select_panel(None)
+    designer.canvas.select(pad)
+    designer.sampler_link.click()
+    assert designer.canvas.selected_panel.id == panel.id
+    window.close()

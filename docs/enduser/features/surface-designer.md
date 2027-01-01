@@ -321,11 +321,19 @@ Each row of the grid is one sample; the sampler loops, so what you add plays
 again on every pass. On a Behringer CMD LC-1, its 8 rows of 4 pads give 8
 sounds and 4 steps (turn the steps to get 4 sounds and 8 steps).
 
-1. Click the matrix's title bar, then tick **Play it as a sampler**.
+The quickest way in: **Controller › My controllers**, then **Make a sampler**
+(or **Open the sampler**) on your controller's card. The Designer opens on its
+pad grid, already set as a sampler, with the grid and its settings in view. It
+works in Simple mode too. By hand:
+
+1. Click the matrix's title bar, then tick **Play it as a sampler**. Under
+   **Sampler**, the line below **Play** says what is ready and what to do next.
 2. Each row is one sound: drop a sample on its first pad (or use **Put
    samples on its pads…**). The steps run left to right; **Steps run** turns
    them top to bottom, and then each column is a sound.
-3. Press pads on your controller: each press switches its step on or off. A
+3. Press pads on your controller: each press switches its step on or off.
+   Clicking one of its pads here shows **Sampler settings…**, which takes you
+   back to the sampler's settings. A
    step switched on while the sampler is stopped plays its sound once, so you
    hear what you add.
 4. Click **Play**. The light runs and the steps that are on play. **Stop**
