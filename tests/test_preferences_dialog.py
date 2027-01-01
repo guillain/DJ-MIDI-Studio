@@ -227,6 +227,23 @@ def test_ticking_the_deck_follow_asks_first_and_says_what_is_lost(monkeypatch):
     assert not dialog._xp2_follows_xz.isChecked()
 
 
+def test_the_expert_tab_changes_an_inner_setting_and_resets_it():
+    from djmidi import power_on
+
+    preferences = PluginPreferences(expert_mode=True, tunables={"power_on.QUIET_S": 5.0})
+    dialog = PreferencesDialog(preferences)
+    assert "Expert" in [dialog.tabs.tabBar().tabData(i) for i in range(dialog.tabs.count())]
+    assert dialog._tunable_spins["power_on.QUIET_S"].value() == 5.0
+    dialog._tunable_spins["set_insights.GAP_MIN_S"].setValue(60)
+    dialog._tunable_spins["power_on.QUIET_S"].setValue(3.0)  # the default: not kept
+    dialog._save()
+    assert preferences.tunables == {"set_insights.GAP_MIN_S": 60.0}
+    assert power_on.QUIET_S == 3.0
+    assert "Expert" not in [
+        PreferencesDialog(PluginPreferences()).tabs.tabBar().tabData(i) for i in range(4)
+    ]
+
+
 def test_inputs_said_to_play_on_purpose_can_be_taken_back():
     preferences = PluginPreferences(instrument_ports=["MIDI4x4 Midi In 1", "MIDI4x4 Midi In 2"])
     dialog = PreferencesDialog(preferences)

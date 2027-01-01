@@ -145,6 +145,15 @@ def _reset_plugin_enablement():
 
 
 @pytest.fixture(autouse=True)
+def _restore_tunables():
+    """Expert settings are module constants: a test that changes one never leaks it into the next."""
+    yield
+    from djmidi import tunables
+
+    tunables.apply({})
+
+
+@pytest.fixture(autouse=True)
 def _restore_taxonomy_registry():
     """The taxonomy registry is process-global; category edits made by a
     test (directly or through the Music Library tab) must not leak."""
