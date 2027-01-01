@@ -17835,12 +17835,32 @@ Folgen einschalten?</translation>
         <translation>Nächstes Muster mit</translation>
     </message>
     <message>
+        <source>Keep its pitch</source>
+        <translation>Tonhöhe halten</translation>
+    </message>
+    <message>
+        <source>Like a record: its pitch moves too</source>
+        <translation>Wie eine Platte: die Tonhöhe ändert sich mit</translation>
+    </message>
+    <message>
+        <source>When the clock&apos;s tempo moves, the loop speeds up or slows down to stay on the beat: its pitch stays where it was, or moves with the speed like a record</source>
+        <translation>Ändert sich das Tempo der Clock, wird der Loop schneller oder langsamer, um im Takt zu bleiben: seine Tonhöhe bleibt, wo sie war, oder ändert sich mit der Geschwindigkeit wie bei einer Platte</translation>
+    </message>
+    <message>
+        <source>When the tempo changes</source>
+        <translation>Wenn sich das Tempo ändert</translation>
+    </message>
+    <message>
         <source>A button of your controller that records, adds a layer, ends it, and plays the loop again; its light shows where the looper is</source>
         <translation>Eine Taste Ihres Controllers, die aufnimmt, eine Ebene hinzufügt, sie beendet und den Loop wieder abspielt; ihr Licht zeigt, wo der Looper steht</translation>
     </message>
     <message>
+        <source>Made at {made} BPM, it follows {now} BPM: {percent} % speed, same pitch.</source>
+        <translation>Bei {made} BPM aufgenommen, folgt er {now} BPM: {percent} % Tempo, gleiche Tonhöhe.</translation>
+    </message>
+    <message>
         <source>Made at {made} BPM, it follows {now} BPM: {percent} % speed, its pitch too.</source>
-        <translation>Bei {made} BPM aufgenommen, folgt sie {now} BPM: {percent} % Tempo, die Tonhöhe ebenso.</translation>
+        <translation>Bei {made} BPM aufgenommen, folgt er {now} BPM: {percent} % Tempo, die Tonhöhe ebenso.</translation>
     </message>
     <message>
         <source>{left} left out: the matrix is full.</source>

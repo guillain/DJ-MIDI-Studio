@@ -461,12 +461,19 @@ off (the tempo jumped, or you pressed **Play the loop** after stopping it),
 it goes back to its place at once. A loop recorded with no clock takes the
 clock's bar as its start when one comes.
 
-When the clock's tempo changes, the loop follows it like a record: it plays
-faster or slower by as much (from half to double speed), so it stays on the
-beat, and its pitch moves with it, as with a DJ's pitch fader. The line under
-the looper says so ("Made at 120 BPM, it follows 126.0 BPM: +5 % speed"). A
-layer added meanwhile lands in the loop's own time. Back at the tempo it was
-made at, it plays exactly as recorded.
+When the clock's tempo changes, the loop follows it: it plays faster or
+slower by as much (from half to double speed), so it stays on the beat.
+**When the tempo changes** chooses what its pitch does:
+
+- **Keep its pitch** (the default): the loop is stretched, its note stays
+  where it was, like the key lock of your DJ software.
+- **Like a record: its pitch moves too**: faster sounds higher, as with a
+  turntable's pitch fader.
+
+The line under the looper says so ("Made at 120 BPM, it follows 126.0 BPM:
++5 % speed, same pitch"). A layer added meanwhile lands in the loop's own
+time. Back at the tempo it was made at, it plays exactly as recorded. The
+app remembers your choice.
 
 ## Zoom and full screen
 

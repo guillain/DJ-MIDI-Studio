@@ -29,6 +29,10 @@ SNAP_FRAMES = 3_840  # 80 ms off the clock: put back in place at once (a tempo j
 NUDGE_FRAMES = 240  # 5 ms off: put back in place where the loop starts again (no jump heard mid-loop)
 DRIFT_SMOOTHING = 0.2  # each measure weighs this much: the output's 10 ms blocks make single measures jitter
 MIN_RATE, MAX_RATE = 0.5, 2.0  # how far the loop follows a tempo change (half to double speed)
+GRAIN = 1_920  # 40 ms: the pieces the loop is cut in to change its speed and keep its pitch
+HOP = GRAIN // 2  # a new piece every 20 ms, each fading in while the one before fades out
+SEEK = 480  # each piece starts up to 10 ms off where the tempo puts it, where it joins the one before best
+_WINDOW = (0.5 - 0.5 * np.cos(2 * np.pi * np.arange(GRAIN) / GRAIN)).astype(np.float32)  # two halves sum to 1
 LOOPS_FOLDER = "Loops"  # in the workspace's Sounds folder: the loops saved as samples
 
 EMPTY = "empty"  # nothing recorded
@@ -70,6 +74,9 @@ class Looper:
         self._take_left = 0  # frames the take still records
         self._mix: np.ndarray | None = None  # the layers summed, rebuilt when they change
         self.rate = 1.0  # how fast the loop plays: the clock's tempo over the tempo it was recorded at
+        self.keep_pitch = True  # at another rate: stretched, its pitch kept (False: like a record, the pitch moves)
+        self._grains: list[list[int]] = []  # the pieces sounding now: [where in the loop it starts, frames played]
+        self._next_grain = 0  # output frames before the next piece starts
 
     # -- what the DJ does --------------------------------------------------------
     def record(self, length: int, wait: int = 0, tempo: float = 0.0, bars: int = 0, anchor: float | None = None) -> None:
@@ -107,6 +114,7 @@ class Looper:
             return False
         if self.state == STOPPED:
             self.position, self._hold, self._drift = 0, 0, None
+            self._grains = []
             self.state = PLAYING
         return True
 
@@ -140,6 +148,7 @@ class Looper:
         self.anchor = self._drift = None
         self.layers = []
         self._take = self._mix = None
+        self._grains = []
 
     def press(self, length: int, wait: int = 0, tempo: float = 0.0, bars: int = 0, anchor: float | None = None) -> str:
         """The looper's one button: record when empty, a layer while it plays, end the layer, play when
@@ -188,10 +197,12 @@ class Looper:
         self._drift = error if self._drift is None else self._drift + DRIFT_SMOOTHING * (error - self._drift)
         if abs(self._drift) >= SNAP_FRAMES:
             self.position, self._hold, self._drift = int(expected) % self.length, 0, None
+            self._grains = []  # the stretch starts again from there
 
     def follow(self, tempo: float) -> None:
-        """The clock's tempo now: the loop plays that much faster or slower, like a record (its pitch moves
-        with it), so it stays on the beat after a tempo change. A loop of unknown tempo keeps its speed."""
+        """The clock's tempo now: the loop plays that much faster or slower, so it stays on the beat after a
+        tempo change; its pitch is kept (`keep_pitch`) or moves with it like a record. A loop of unknown tempo
+        keeps its speed."""
         if self.tempo > 0 and tempo > 0:
             self.rate = min(MAX_RATE, max(MIN_RATE, tempo / self.tempo))
         else:
@@ -206,6 +217,7 @@ class Looper:
         drift, self._drift = self._drift, None
         if drift is None or abs(drift) < NUDGE_FRAMES:
             return
+        self._grains = []
         if drift > 0:
             self._hold = int(drift)
         else:
@@ -247,6 +259,7 @@ class Looper:
                     done += self._play_at_rate(played, out, done, frames - done)
                     continue
                 self.position = int(self.position)  # back at its own speed: whole frames again
+                self._grains = []
                 step = min(frames - done, self.length - self.position)
                 mix = self._mixed()
                 out[done : done + step] = mix[self.position : self.position + step] * self.volume
@@ -265,15 +278,19 @@ class Looper:
         return out
 
     def _play_at_rate(self, played: np.ndarray, out: np.ndarray, done: int, frames: int) -> int:
-        """Play up to `frames` output frames at `rate` (read between frames, linearly), up to where the loop
-        comes round; a layer being taken is written back in the loop's own frames. Returns the frames done."""
+        """Play up to `frames` output frames at `rate`, up to where the loop comes round: stretched with its
+        pitch kept (`_stretched`), or read between frames like a record; a layer being taken is written back in
+        the loop's own frames. Returns the frames done."""
         rate, length, start = self.rate, self.length, float(self.position)
         step = min(frames, max(1, math.ceil((length - start) / rate)))
-        reads = start + rate * np.arange(step)
-        low = np.floor(reads).astype(np.int64)
-        frac = (reads - low)[:, None].astype(np.float32)
         mix = self._mixed()
-        out[done : done + step] = (mix[low % length] * (1 - frac) + mix[(low + 1) % length] * frac) * self.volume
+        if self.keep_pitch and length > GRAIN + 2 * SEEK:
+            out[done : done + step] = self._stretched(mix, start, step) * self.volume
+        else:
+            reads = start + rate * np.arange(step)
+            low = np.floor(reads).astype(np.int64)
+            frac = (reads - low)[:, None].astype(np.float32)
+            out[done : done + step] = (mix[low % length] * (1 - frac) + mix[(low + 1) % length] * frac) * self.volume
         end = start + rate * step
         if self.state == LAYERING and self._take is not None:
             first, last = math.ceil(start), min(length, math.ceil(end))
@@ -295,6 +312,52 @@ class Looper:
         else:
             self.position = end
         return step
+
+    def _stretched(self, mix: np.ndarray, start: float, frames: int) -> np.ndarray:
+        """`frames` output frames of the loop at `rate` with its pitch kept: pieces of `GRAIN` frames, each
+        played at the loop's own speed and fading into the next; a new piece every `HOP` frames starts where
+        the tempo has got to (`start` + `rate` × frames played), moved by up to `SEEK` to where it joins best."""
+        length = self.length
+        out = np.zeros((frames, CHANNELS), dtype=np.float32)
+        if not self._grains:  # a piece at full sound fading out over one fading in: the sound comes at once
+            self._grains = [[round(start) - HOP, HOP], [round(start), 0]]
+            self._next_grain = HOP
+        played = 0
+        while played < frames:
+            if self._next_grain <= 0:
+                self._grains = [grain for grain in self._grains if grain[1] < GRAIN]
+                self._grains.append([self._grain_start(mix, start + self.rate * played), 0])
+                self._next_grain = HOP
+            step = min(frames - played, self._next_grain)
+            for grain in self._grains:
+                begin, age = grain
+                part = min(step, GRAIN - age)
+                if part > 0:
+                    reads = (begin + age + np.arange(part)) % length
+                    out[played : played + part] += mix[reads] * _WINDOW[age : age + part, None]
+                grain[1] += step
+            self._next_grain -= step
+            played += step
+        return out
+
+    def _grain_start(self, mix: np.ndarray, at: float) -> int:
+        """Where a new piece starts: near `at` (where the tempo has got to), at the place whose sound is most
+        like what the last piece plays next, so the two fade into each other without a bump."""
+        length, target = self.length, round(at)
+        if not self._grains:
+            return target
+        last_begin, last_age = self._grains[-1]
+        follow_on = (last_begin + last_age + np.arange(0, HOP, 4)) % length  # what the last piece plays next
+        wanted = mix[follow_on].sum(axis=1)
+        energy = float(np.dot(wanted, wanted))
+        if energy < 1e-9:
+            return target
+        around = (target - SEEK + np.arange(0, 2 * SEEK + HOP, 4)) % length
+        there = mix[around].sum(axis=1)
+        match = np.correlate(there, wanted, mode="valid")
+        squares = np.convolve(there * there, np.ones(len(wanted), dtype=np.float32), mode="valid")
+        best = int(np.argmax(match / np.sqrt(squares + 1e-9)))
+        return (target - SEEK + 4 * best) % length
 
     def audio(self) -> np.ndarray | None:
         """The loop as it sounds (every layer; a layer being taken is left out), never past full scale; None
