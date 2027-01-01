@@ -354,3 +354,86 @@ def test_the_runner_lights_the_looper_s_button_and_sends_only_changes(monkeypatc
     assert lighter.sent == [127, 3]  # the press answered at once: recording
     runner.close()
     assert not runner._loop_timer.isActive()
+
+
+# --- the loop kept in time with the clock ------------------------------------------------------
+
+
+def _one_second_loop(anchor=0.0):
+    """A bar of 4 beats lasting 1 s (240 BPM), full of 0.5, playing from its start."""
+    looper = Looper()
+    looper.record(48_000, tempo=240.0, bars=1, anchor=anchor)
+    looper.process(_block(0.5, 48_000))
+    assert looper.state == audio_looper.PLAYING and looper.position == 0
+    return looper
+
+
+def test_a_loop_ahead_of_the_clock_waits_where_it_starts_again():
+    looper = _one_second_loop()
+    looper.process(_block(0.0, 12_000))
+    looper.sync(0.96)  # the clock says 11 520: the loop is 10 ms ahead
+    assert round(looper.drift_ms()) == 10 and looper.position == 12_000  # nothing heard mid-loop
+    looper.process(_block(0.0, 36_000))  # comes round
+    out = looper.process(_block(0.0, 1_000))
+    assert not out[:480].any() and out[480:].all()  # 10 ms of silence, then the loop from its start
+    assert looper.position == 520 and looper.drift_ms() == 0
+
+
+def test_a_loop_behind_the_clock_skips_ahead_where_it_starts_again():
+    looper = _one_second_loop()
+    looper.process(_block(0.0, 12_000))
+    looper.sync(1.04)  # the clock says 12 480: 10 ms behind
+    looper.process(_block(0.0, 36_000))
+    assert looper.position == 480
+
+
+def test_a_small_wobble_is_left_alone_and_a_big_jump_is_put_right_at_once():
+    looper = _one_second_loop()
+    looper.process(_block(0.0, 12_000))
+    looper.sync(12_100 / 12_000)  # 2 ms: the output's blocks jitter that much
+    looper.process(_block(0.0, 36_000))
+    assert looper.position == 0
+    looper.process(_block(0.0, 12_000))
+    looper.sync(2.0)  # the clock says half way: a tempo jump
+    assert looper.position == 24_000
+    looper.stop()
+    looper.sync(3.0)
+    assert looper.position == 24_000  # stopped: left alone
+
+
+def test_a_loop_made_without_a_clock_takes_the_clock_s_bar_when_one_comes():
+    looper = _one_second_loop(anchor=None)
+    looper.process(_block(0.0, 24_000))
+    looper.sync(10.0)
+    assert looper.anchor == 8.0  # half the loop played: it started 2 beats ago
+    looper.sync(10.0)
+    assert looper.drift_ms() == 0
+
+
+def test_the_runner_anchors_the_loop_on_the_clock_s_next_bar_and_keeps_it_there():
+    from djmidi.gui.step_sampler_runner import StepSamplerRunner
+
+    class _Output:
+        looper = Looper()
+
+        def wake(self):
+            return None
+
+    output = _Output()
+    master = [(120.0, 3.0)]
+    runner = StepSamplerRunner(output, None, tempo=lambda: master[0])
+    runner.record_loop(1)
+    assert output.looper.anchor == 4.0 and output.looper._wait == 24_000
+    master[0] = (120.0, 8.0)
+    runner.record_loop(1)
+    assert output.looper.anchor == 8.0 and output.looper.state == audio_looper.RECORDING  # on the line: at once
+    output.looper.process(_block(0.5, output.looper.length))
+    output.looper.process(_block(0.0, 24_000))  # a quarter of the way
+    master[0] = (120.0, 14.0)  # the clock says a half: far off
+    runner._loop_tick()
+    assert output.looper.position == 48_000 and runner._loop_timer.isActive()
+    master[0] = None
+    runner.own.restart_bar()
+    runner._loop_tick()  # no clock the DJ hears: left alone
+    assert output.looper.position == 48_000
+    runner.close()
