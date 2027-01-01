@@ -333,7 +333,17 @@ works in Simple mode too. By hand:
    them top to bottom, and then each column is a sound.
 3. Press pads on your controller: each press switches its step on or off.
    Clicking one of its pads here shows **Sampler settings…**, which takes you
-   back to the sampler's settings. A
+   back to the sampler's settings.
+
+**Its lights on your controller.** When the colours of its pads are recorded
+(Tests › Check a Controller, the light check, as on the CMD LC-1), two lists
+under **Sampler** colour the whole grid at once: **Steps switched on** and
+**Running light**, each in a colour of that chart (or **Lit as usual**). A new
+sampler starts with its steps in the chart's first colour and the running
+light lit as usual: on the CMD LC-1, green steps and a red light, so you always
+see where the light is. A step that would look the same as the light goes out
+as it passes. Pads you coloured one by one stay as drawn (**As drawn on each
+pad**) until you pick a colour for all. A
    step switched on while the sampler is stopped plays its sound once, so you
    hear what you add.
 4. Click **Play**. The light runs and the steps that are on play. **Stop**

@@ -20,7 +20,7 @@ from dataclasses import dataclass, replace
 
 from djmidi import audio_looper
 from djmidi.atelier import surface as model
-from djmidi.atelier.features import Feature
+from djmidi.atelier.features import Feature, LedOutput
 from djmidi.pad_sounds import LightChange
 from djmidi.sampler import ONE_SHOT, PadSound
 
@@ -240,6 +240,31 @@ def step_lights(
             value, colour = led.off_value, ""
         found.append(LightChange(feature, value, colour))
     return found
+
+
+def grid_palette(leds: Iterable[LedOutput]) -> list[str]:
+    """The colour names every pad of a grid has in its recorded chart (Check a Controller → Lights), in the
+    order of their values: what its steps and its running light can show."""
+    names: list[str] | None = None
+    for led in leds:
+        own = [name for _value, name in sorted(led.colours)]
+        names = own if names is None else [name for name in names if name in own]
+    seen: list[str] = []
+    for name in names or []:
+        if name not in seen:
+            seen.append(name)
+    return seen
+
+
+def default_colours(led: LedOutput) -> tuple[str, str]:
+    """(steps switched on, running light) for a grid nobody coloured yet, from its recorded chart only: the steps
+    in its first colour that is neither its usual lit value nor off, the light as usually lit; ("", "") = none
+    recorded (both lit as usual, the light then shown by putting a lit step out)."""
+    usual = next((name for value, name in led.colours if value == led.on_value), "")
+    step = next(
+        (name for value, name in sorted(led.colours) if value not in (led.on_value, led.off_value) and name != usual), ""
+    )
+    return (step, usual) if step else ("", "")
 
 
 def loop_buttons(surfaces: Iterable[model.Surface]) -> list[tuple[model.Surface, model.SurfaceControl]]:

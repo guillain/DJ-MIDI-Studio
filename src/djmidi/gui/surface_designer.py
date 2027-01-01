@@ -31,6 +31,7 @@ from PySide6.QtGui import (
     QColor,
     QDesktopServices,
     QDrag,
+    QIcon,
     QKeySequence,
     QLinearGradient,
     QMouseEvent,
@@ -313,6 +314,8 @@ def kind_icon(kind: str, colour: str) -> QPixmap:
     painter.end()
     return pixmap
 
+
+_KEEP = "\x00keep"  # a sampler colour list's "As drawn on each pad": nothing changed
 
 class _WholeFlow(QObject):
     """A form row holding a flow of buttons gets the height its wrapped rows need (a form gives its size
@@ -2104,6 +2107,11 @@ class SurfaceDesigner(QWidget):
         panel = grids[0]
         if panel.sampler is None:
             panel.sampler = model.StepGrid()
+            pads = self._grid_leds(panel)
+            if pads and not any(c.colour or c.pressed_colour for c, _led in pads):  # nobody coloured it yet
+                step, light = step_sampler.default_colours(pads[0][1])
+                if step:
+                    self._set_sampler_colours(panel, step, light)
             self._on_changed()
         self.show_sampler_panel(panel)
         first = self.tr("the first pad of each row") if step_sampler.direction(panel) == model.ACROSS else self.tr(
@@ -3121,6 +3129,17 @@ class SurfaceDesigner(QWidget):
         self.sampler_hint.setWordWrap(True)
         self.sampler_hint.setProperty("hint", True)
         rows.addRow(self.sampler_hint)
+        # its lights on the real controller: the recorded chart's colours, for the whole grid at once
+        self.sampler_step_colour = QComboBox()
+        self.sampler_step_colour.setToolTip(self.tr("The colour of a step switched on, on every pad of this matrix"))
+        self.sampler_step_colour.activated.connect(lambda _i: self._set_sampler_colours())
+        rows.addRow(self.tr("Steps switched on"), self.sampler_step_colour)
+        self.sampler_light_colour = QComboBox()
+        self.sampler_light_colour.setToolTip(
+            self.tr("The colour of the light running along the steps; a step that would look the same goes out as it passes")
+        )
+        self.sampler_light_colour.activated.connect(lambda _i: self._set_sampler_colours())
+        rows.addRow(self.tr("Running light"), self.sampler_light_colour)
         self.sampler_direction = QComboBox()
         for key, text in self._DIRECTIONS:
             self.sampler_direction.addItem(self.tr(text), key)
@@ -3153,7 +3172,7 @@ class SurfaceDesigner(QWidget):
         rows.addRow(self.tr("Start / stop with"), self.sampler_start_with)
         looper = self._build_looper_rows(rows)
         self._sampler_fields = [
-            buttons, self.sampler_direction, self.sampler_length, self.sampler_swing, self.sampler_tempo, self.sampler_start_with, self.sampler_hint,
+            buttons, self.sampler_step_colour, self.sampler_light_colour, self.sampler_direction, self.sampler_length, self.sampler_swing, self.sampler_tempo, self.sampler_start_with, self.sampler_hint,
             *looper,
         ]
         self._show_sampler_rows(False)
@@ -3287,6 +3306,7 @@ class SurfaceDesigner(QWidget):
                 )
                 hint += " " + self.tr("{count} without a sound yet: drop a sample on {first}.").format(count=silent, first=first)
             self.sampler_hint.setText(hint)
+            self._show_sampler_colours(panel)
             self._show_sampler_tempo()
             self._sampler_tempo_timer.start()
         finally:
@@ -3431,6 +3451,56 @@ class SurfaceDesigner(QWidget):
         panel.sampler = model.StepGrid() if on else None
         self._on_changed()
         self._show_sampler(panel)
+
+    def _grid_leds(self, panel: model.Panel) -> list[tuple[model.SurfaceControl, object]]:
+        """The grid's pads with a recorded LED (pad, its LedOutput)."""
+        found = []
+        for control in self.surface.controls_of(panel.id):
+            feature = self.feature_of(control) if control.lit else None
+            if feature is not None and feature.led is not None:
+                found.append((control, feature.led))
+        return found
+
+    def _show_sampler_colours(self, panel: model.Panel) -> None:
+        """Steps switched on / Running light: the chart's colours shared by the grid, else hidden."""
+        pads = self._grid_leds(panel)
+        names = step_sampler.grid_palette(led for _c, led in pads)
+        shown = bool(names) and self.sampler_check.isChecked()
+        for combo, currents in (
+            (self.sampler_step_colour, {c.colour for c, _led in pads}),
+            (self.sampler_light_colour, {c.pressed_colour for c, _led in pads}),
+        ):
+            combo.clear()
+            combo.addItem(self.tr("Lit as usual"), "")
+            for name in names:
+                combo.addItem(colour_swatch(name) or QIcon(), name, name)
+            if len(currents) > 1:  # pads coloured one by one: kept until a colour is picked for all
+                combo.addItem(self.tr("As drawn on each pad"), _KEEP)
+                combo.setCurrentIndex(combo.count() - 1)
+                continue
+            current = next(iter(currents), "")
+            match = next((i for i in range(1, combo.count()) if light_colour(combo.itemData(i)) == current), 0)
+            combo.setCurrentIndex(match)
+            self._sampler_form.setRowVisible(combo, shown)
+
+    def _set_sampler_colours(self, panel: model.Panel | None = None, step: str | None = None, light: str | None = None) -> None:
+        """The grid's steps and running light in a colour of the recorded chart ("" = lit as usual), every pad."""
+        panel = panel or self.canvas.selected_panel
+        if panel is None or panel.sampler is None:
+            return
+        step = self.sampler_step_colour.currentData() or "" if step is None else step
+        light = self.sampler_light_colour.currentData() or "" if light is None else light
+        for control, led in self._grid_leds(panel):
+            values: dict[str, int] = {}
+            for value, name in sorted(led.colours):  # a name at several values: its first (the one the check saw)
+                values.setdefault(name, value)
+            if step != _KEEP:
+                control.colour, control.light = (light_colour(step), values[step]) if step in values else ("", None)
+            if light != _KEEP:
+                control.pressed_colour, control.pressed_light = (
+                    (light_colour(light), values[light]) if light in values else ("", None)
+                )
+        self._on_changed()  # surfaceChanged: the running sampler shows it on the real pads
 
     def _set_sampler_options(self) -> None:
         panel = self.canvas.selected_panel

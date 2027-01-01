@@ -17740,6 +17740,22 @@ Activer le suivi ?</translation>
         <translation>Sampleur</translation>
     </message>
     <message>
+        <source>The colour of a step switched on, on every pad of this matrix</source>
+        <translation>La couleur d’un pas allumé, sur tous les pads de cette matrice</translation>
+    </message>
+    <message>
+        <source>Steps switched on</source>
+        <translation>Pas allumés</translation>
+    </message>
+    <message>
+        <source>The colour of the light running along the steps; a step that would look the same goes out as it passes</source>
+        <translation>La couleur de la lumière qui court sur les pas ; un pas qui aurait la même couleur s’éteint à son passage</translation>
+    </message>
+    <message>
+        <source>Running light</source>
+        <translation>Lumière qui court</translation>
+    </message>
+    <message>
         <source>Every second step comes a little late: the groove of a shuffle</source>
         <translation>Un pas sur deux arrive un peu en retard : le groove d’un shuffle</translation>
     </message>
@@ -18070,6 +18086,14 @@ Activer le suivi ?</translation>
     <message>
         <source>It stays in time with the clock.</source>
         <translation>Elle reste calée sur l’horloge.</translation>
+    </message>
+    <message>
+        <source>Lit as usual</source>
+        <translation>Allumé comme d’habitude</translation>
+    </message>
+    <message>
+        <source>As drawn on each pad</source>
+        <translation>Comme dessiné sur chaque pad</translation>
     </message>
     <message>
         <source>Remove this matrix and its {count} controls?</source>
