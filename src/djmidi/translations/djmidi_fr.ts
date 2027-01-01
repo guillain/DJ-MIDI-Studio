@@ -17053,6 +17053,10 @@ Activer le suivi ?</translation>
         <translation>Couper les aigus</translation>
     </message>
     <message>
+        <source>Switch the filter off</source>
+        <translation>Couper le filtre</translation>
+    </message>
+    <message>
         <source>{count} controls send the same message: the DJ software can&apos;t tell them apart</source>
         <translation>{count} contrôles envoient le même message : le logiciel DJ ne peut pas les distinguer</translation>
     </message>
@@ -17448,10 +17452,6 @@ Activer le suivi ?</translation>
         <translation>Ce que ce potard fait aux sons des pads. Filtre : au milieu tout passe, à gauche il garde les graves, à droite les aigus.</translation>
     </message>
     <message>
-        <source>Throw an echo: while you hold this button, everything playing goes into the echo at once; let go and the repeats ring on. Cut the dry sound: while you hold it, the sounds go silent and only their echo is heard (hold both for an echo out). Cut the lows, the mids or the highs: while you hold it, that part of the sound goes, as with a mixer&apos;s kill</source>
-        <translation>Lancer l’écho : tant que vous tenez ce bouton, tout ce qui joue part d’un coup dans l’écho ; relâchez et les répétitions continuent. Couper le son sec : tant que vous le tenez, les sons se taisent et seul leur écho s’entend (tenez les deux pour un echo out). Couper les basses, les médiums ou les aigus : tant que vous le tenez, cette partie du son part, comme avec le kill d’une table de mixage</translation>
-    </message>
-    <message>
         <source>The pad whose sound this knob turns, or every sound of this surface</source>
         <translation>Le pad dont ce potard règle le son, ou tous les sons de cette surface</translation>
     </message>
@@ -17702,6 +17702,10 @@ Activer le suivi ?</translation>
     <message>
         <source>{left} left out: the matrix is full.</source>
         <translation>{left} laissé(s) de côté : la matrice est pleine.</translation>
+    </message>
+    <message>
+        <source>Throw an echo: while you hold this button, everything playing goes into the echo at once; let go and the repeats ring on. Cut the dry sound: while you hold it, the sounds go silent and only their echo is heard (hold both for an echo out). Cut the lows, the mids or the highs: while you hold it, that part of the sound goes, as with a mixer&apos;s kill. Switch the filter off: while you hold it, the Filter knob does nothing</source>
+        <translation>Lancer l’écho : tant que vous tenez ce bouton, tout ce qui joue part d’un coup dans l’écho ; relâchez et les répétitions continuent. Couper le son sec : tant que vous le tenez, les sons se taisent et seul leur écho s’entend (tenez les deux pour un echo out). Couper les basses, les médiums ou les aigus : tant que vous le tenez, cette partie du son part, comme avec le kill d’une table de mixage. Couper le filtre : tant que vous le tenez, le bouton Filtre n’agit plus</translation>
     </message>
     <message>
         <source>The sample&apos;s mode, volume, trim or sound shape in your library differ from this pad&apos;s: bring them over</source>

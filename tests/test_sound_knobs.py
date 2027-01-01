@@ -476,3 +476,18 @@ def test_a_button_held_cuts_the_mids_and_not_the_lows():
         player.render(4096)
         assert (np.abs(player.render(4096)).max() > full * 0.9) == kept
     assert model.SoundKnob.from_dict({"job": "mid_kill"}).job == model.MID_KILL
+
+
+def test_a_button_held_switches_the_filter_off_and_the_knob_comes_back():
+    player = Sampler(_noise)
+    key = ("Mine", "Pad 1", "a.wav")
+    player.set_filter(("Mine",), -1.0)  # the knob all the way left: muffled
+    player.press(key, PadSound("a.wav"))
+    muffled = float(np.abs(player.render(4096)).mean())
+    player.bypass_filter(("Mine",), True)
+    assert player._sections_for(key) is None
+    player.render(1024)
+    assert float(np.abs(player.render(4096)).mean()) > muffled * 3  # open again
+    player.bypass_filter(("Mine",), False)
+    assert player._sections_for(key) is not None and player.filter_for(key) == -1.0  # where the knob stands
+    assert model.SoundKnob.from_dict({"job": "filter_off"}).job == model.FILTER_OFF

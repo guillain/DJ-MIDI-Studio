@@ -403,6 +403,7 @@ class Sampler:
         self._throws: set[tuple] = set()  # scopes a held button throws into the echo (all of them, at once)
         self._cuts: set[tuple] = set()  # scopes a held button silences (their echo goes on)
         self._kills: set[tuple[tuple, str]] = set()  # (scope, band) a held kill button takes away
+        self._bypasses: set[tuple] = set()  # scopes whose Filter knob a held button switches off
         self.echo = EchoBus()
         self.tempo: Callable[[], float] = lambda: DEFAULT_TEMPO  # the app's tempo (an echo in beats); MainWindow sets it
 
@@ -426,7 +427,8 @@ class Sampler:
 
     def _sections_for(self, key: object) -> np.ndarray | None:
         """The filter and the equaliser the knobs set for a voice, as one chain of sections (None = none)."""
-        sections = [filter_sections(self.filter_for(key))]
+        bypassed = any(_matches(scope, key) for scope in self._bypasses)
+        sections = [None if bypassed else filter_sections(self.filter_for(key))]
         bands = {band: band_db(self.filter_for(key, band)) for band in EQ_BANDS}
         for scope, band in self._kills:
             if _matches(scope, key):
@@ -451,6 +453,17 @@ class Sampler:
             self._throws.add(scope)
         else:
             self._throws.discard(scope)
+
+    def bypass_filter(self, scope: tuple, held: bool) -> None:
+        """A button held: the Filter knob of `scope` does nothing (the sound comes back open); let go, it's back
+        where the knob stands."""
+        if held:
+            self._bypasses.add(scope)
+        else:
+            self._bypasses.discard(scope)
+        for voice in self._voices:
+            if _matches(scope, voice.key):
+                voice.set_filter(self._sections_for(voice.key))
 
     def kill_band(self, scope: tuple, band: str, held: bool) -> None:
         """A button held: one band ("low", "high") of the sounds of `scope` goes at once, as a mixer's kill; let

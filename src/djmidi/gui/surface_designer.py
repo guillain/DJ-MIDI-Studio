@@ -1495,7 +1495,8 @@ class SurfaceDesigner(QWidget):
             self.tr("Throw an echo: while you hold this button, everything playing goes into the echo at once; "
                     "let go and the repeats ring on. Cut the dry sound: while you hold it, the sounds go silent and "
                     "only their echo is heard (hold both for an echo out). Cut the lows, the mids or the highs: while you hold "
-                    "it, that part of the sound goes, as with a mixer's kill")
+                    "it, that part of the sound goes, as with a mixer's kill. "
+                    "Switch the filter off: while you hold it, the Filter knob does nothing")
         )
         self.press_job.activated.connect(lambda _index: self._set_knob())
         self.knob_pad = QComboBox()
