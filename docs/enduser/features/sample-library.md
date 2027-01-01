@@ -92,6 +92,10 @@ loop pad loops over this part only.
 `Play` plays the selected sample on the output you chose for the pads (Preferences › Sound),
 the way a pad would play it; `Stop` stops it. Double-click a row to play it too.
 
+`Shape the sound…` opens the same window as in the Designer (equaliser, filter, pitch, backwards, echo, reverb; hold
+`Listen` to hear it): the sample keeps that shape in your library, its name shows what changed (*Kick 01 · EQ*),
+and every pad it goes on plays it that way. Your file is never changed.
+
 ## Use a sample on a pad
 
 In the [Designer](surface-designer.md), select a pad (or several) and click `Choose a sample…`: a list of your
@@ -101,8 +105,9 @@ folder. To fill a whole matrix, select it and click `Put samples on its pads…`
 (Shift or Ctrl-click, Ctrl-A for all) and they go one per pad along the rows, in the order shown, each as you set it. You can also drag a row from the table onto a pad. The pad takes the sample as
 you set it up here: **Plays as**, **Volume** and the part that plays. Several rows dropped on a matrix go one
 per pad, each with its own settings. A pad keeps its own copy of those settings. When you change them later in the library, the pad's
-sound panel in the Designer shows `Update from the library`: one click brings the new mode, volume and trim
-over (the pad's own output pair stays).
+sound panel in the Designer shows `Update from the library`: one click brings the new mode, volume, trim and
+sound shape over (the pad's own output pair stays; a pad shaped in the Designer keeps its shape while the sample has
+none).
 
 ## Safety: what is never touched
 

@@ -333,3 +333,68 @@ def test_the_page_follows_the_library_opened_again_after_a_restore():
     dbs[-1].close()
     dbs.append(LibraryDB())
     assert view.store is not first and view.store.list() == []
+
+
+def test_a_sample_is_shaped_in_the_library_and_a_pad_gets_it(tmp_path, monkeypatch):
+    from djmidi.sound_shape import Shape
+
+    output = _Output()
+    view, _db = _view(tmp_path, output)
+    view._select_id(view.store.get_by_path(str(tmp_path / "Samples" / "Dub Pack" / "Kick 01.wav")).id)
+    heard = []
+
+    def answer(dialog):
+        dialog.low.setValue(-24)
+        dialog.listen()
+        heard.append(output.pressed[-1][1])
+        return True
+
+    monkeypatch.setattr(view, "_run_shape_dialog", answer)
+    assert view.shape_sound()
+    assert heard[0].mode == sampler.HOLD and heard[0].shape == Shape(low=-24.0)  # Listen: held, shaped
+    kick = view.store.get_by_path(str(tmp_path / "Samples" / "Dub Pack" / "Kick 01.wav"))
+    assert kick.sound == Shape(low=-24.0) and kick.pad_sound().shape == Shape(low=-24.0)
+    assert "Kick 01 · EQ" in view.name_label.text()
+    monkeypatch.setattr(view, "_run_shape_dialog", lambda dialog: True)  # OK with nothing changed
+    assert not view.shape_sound()
+    view.store.update(kick.id, sound=Shape())
+    assert view.store.get(kick.id).sound.plain
+    view.close()
+
+
+def test_an_older_library_gets_the_sound_column(tmp_path):
+    import sqlite3
+
+    path = tmp_path / "old.db"
+    with sqlite3.connect(path) as conn:
+        conn.execute(
+            "CREATE TABLE samples (id INTEGER PRIMARY KEY, root_id INTEGER NOT NULL, path TEXT NOT NULL UNIQUE, "
+            "size INTEGER NOT NULL, mtime REAL NOT NULL, missing INTEGER NOT NULL DEFAULT 0, kind TEXT NOT NULL DEFAULT 'other', "
+            "shape TEXT NOT NULL DEFAULT 'one-shot', bpm REAL, key TEXT, duration REAL, pack TEXT NOT NULL DEFAULT '', "
+            "tags TEXT NOT NULL DEFAULT '', favourite INTEGER NOT NULL DEFAULT 0, mode TEXT NOT NULL DEFAULT '', "
+            "volume INTEGER NOT NULL DEFAULT 100, start_s REAL NOT NULL DEFAULT 0, end_s REAL, loop_beats INTEGER, "
+            "locked INTEGER NOT NULL DEFAULT 0)"
+        )
+        conn.execute("INSERT INTO samples (root_id, path, size, mtime) VALUES (1, '/s/a.wav', 1, 0)")
+    db = LibraryDB(path)
+    sample = sl.SampleStore(db).list()[0]
+    assert sample.sound.plain and sample.pad_sound().shape.plain
+    db.close()
+
+
+def test_a_pad_takes_its_sample_s_shape_from_the_library_but_keeps_its_own_otherwise(tmp_path):
+    from djmidi.atelier import surface as model
+    from djmidi.gui.surface_designer import SurfaceDesigner
+    from djmidi.sound_shape import Shape
+
+    designer = SurfaceDesigner()
+    surface = model.Surface("Pads")
+    pad = surface.add("pad", 0, 0)
+    pad.sound = sampler.PadSound("/s/a.wav", shape=Shape(reverse=True))
+    plain = sl.Sample(id=1, root_id=1, path="/s/a.wav")
+    designer.sample_at = lambda path: plain
+    assert designer._library_version(pad) is None  # the library has no shape: the pad's own stays
+    shaped = sl.Sample(id=1, root_id=1, path="/s/a.wav", sound=Shape(reverb=0.4))
+    designer.sample_at = lambda path: shaped
+    assert designer._library_version(pad).shape == Shape(reverb=0.4)
+    designer.close()

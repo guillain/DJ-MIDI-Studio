@@ -13,6 +13,7 @@ indexes a folder a slice at a time (like `scanner.iter_scan_root`).
 
 from __future__ import annotations
 
+import json
 import queue
 import re
 import threading
@@ -29,6 +30,7 @@ from djmidi.library.db import LibraryDB
 from djmidi.library.metadata import read_metadata
 from djmidi.library.scanner import iter_audio_files
 from djmidi.sampler import DEFAULT_VOLUME, LOOP, ONE_SHOT, PadSound
+from djmidi.sound_shape import Shape as SoundShape
 
 # The sound families, with the words that name them in file and folder names.
 KINDS: dict[str, tuple[str, ...]] = {
@@ -206,6 +208,7 @@ class Sample:
     end: float | None = None  # where it stops, None = its end
     loop_beats: int | None = None  # a loop's length in beats (the loop is cut to it), None = the whole clip
     locked: bool = False  # the DJ corrected type/shape/tempo/key: a rescan leaves them alone
+    sound: SoundShape = field(default_factory=SoundShape)  # its equaliser, filter, pitch, echo… (Shape the sound)
 
     @property
     def name(self) -> str:
@@ -234,7 +237,7 @@ class Sample:
 
     def pad_sound(self) -> PadSound:
         """What a pad plays for this sample: its file, its usual mode, its volume and the part to play."""
-        return PadSound(self.path, self.play_mode, self.volume, start=self.start, end=self.play_end)
+        return PadSound(self.path, self.play_mode, self.volume, start=self.start, end=self.play_end, shape=self.sound)
 
 
 @dataclass
@@ -306,11 +309,11 @@ def tags_of(samples: Iterable[Sample]) -> list[str]:
 
 _COLUMNS = (
     "id, root_id, path, size, mtime, missing, kind, shape, bpm, key, duration, pack, tags, favourite, "
-    "mode, volume, start_s, end_s, loop_beats, locked"
+    "mode, volume, start_s, end_s, loop_beats, locked, sound"
 )
 # What the DJ may change on a sample (`SampleStore.update`); the rest is read from the file.
 EDITABLE = frozenset(
-    {"kind", "shape", "bpm", "key", "tags", "favourite", "mode", "volume", "start_s", "end_s", "loop_beats", "pack"}
+    {"kind", "shape", "bpm", "key", "tags", "favourite", "mode", "volume", "start_s", "end_s", "loop_beats", "pack", "sound"}
 )
 _FACTS_THE_DJ_CORRECTS = ("kind", "shape", "bpm", "key", "loop_beats")  # a loop length the DJ chose is kept too
 
@@ -320,8 +323,22 @@ def _sample_from_row(row: tuple) -> Sample:
         id=row[0], root_id=row[1], path=row[2], size=row[3], mtime=row[4], missing=bool(row[5]),
         kind=row[6], shape=row[7], bpm=row[8], key=row[9], duration=row[10], pack=row[11] or "",
         tags=row[12] or "", favourite=bool(row[13]), mode=row[14] or "", volume=row[15],
-        start=row[16] or 0.0, end=row[17], loop_beats=row[18], locked=bool(row[19]),
+        start=row[16] or 0.0, end=row[17], loop_beats=row[18], locked=bool(row[19]), sound=_shape_of(row[20]),
     )
+
+
+def _shape_of(text: object) -> SoundShape:
+    if not isinstance(text, str) or not text:
+        return SoundShape()
+    try:
+        return SoundShape.from_dict(json.loads(text))
+    except ValueError:
+        return SoundShape()
+
+
+def shape_text(shape: SoundShape) -> str:
+    """How a sample's sound shape is kept in the library ("" = plain)."""
+    return "" if shape.plain else json.dumps(shape.to_dict(), sort_keys=True)
 
 
 @dataclass
@@ -413,6 +430,8 @@ class SampleStore:
             values["tags"] = " ".join(split_tags(str(values["tags"])))
         if "favourite" in values:
             values["favourite"] = int(bool(values["favourite"]))
+        if isinstance(values.get("sound"), SoundShape):
+            values["sound"] = shape_text(values["sound"])
         assignments = ", ".join(f"{name} = ?" for name in values)
         lock = ", locked = 1" if any(name in _FACTS_THE_DJ_CORRECTS for name in values) else ""
         self._conn.execute(f"UPDATE samples SET {assignments}{lock} WHERE id = ?", (*values.values(), sample_id))

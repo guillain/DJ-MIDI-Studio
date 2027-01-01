@@ -12,6 +12,7 @@ Nothing here touches the files: the index and the DJ's notes live in the library
 
 from __future__ import annotations
 
+import dataclasses
 import json
 import weakref
 from collections.abc import Callable
@@ -32,6 +33,7 @@ from PySide6.QtWidgets import (
     QAbstractItemView,
     QCheckBox,
     QComboBox,
+    QDialog,
     QDoubleSpinBox,
     QFileDialog,
     QFormLayout,
@@ -57,6 +59,7 @@ from djmidi.gui import help_texts
 from djmidi.gui.action_groups import action_section
 from djmidi.gui.empty_state import EmptyState
 from djmidi.gui.help_button import help_button
+from djmidi.gui.translation import translator
 from djmidi.gui.window_size import ResponsiveRow
 from djmidi.library import samples as sl
 from djmidi.library.db import LibraryDB
@@ -422,7 +425,15 @@ class SamplesView(QWidget):
         self.play_button.clicked.connect(self.audition)
         self.stop_button = QPushButton(self.tr("Stop"))
         self.stop_button.clicked.connect(self.stop_audition)
-        box.addWidget(action_section(self.tr("Listen"), [(self.play_button, "play"), (self.stop_button, "stop")]))
+        self.shape_button = QPushButton(self.tr("Shape the sound…"))
+        self.shape_button.setToolTip(
+            self.tr("Equaliser, filter, pitch, backwards, echo and reverb: every pad it goes on plays it this way "
+                    "(your file is not changed)")
+        )
+        self.shape_button.clicked.connect(self.shape_sound)
+        box.addWidget(action_section(
+            self.tr("Listen"), [(self.play_button, "play"), (self.stop_button, "stop"), (self.shape_button, "edit")]
+        ))
         self.hint_label = QLabel(self.tr("Drag a sample onto a pad in the Designer: it brings the way you set it to play."))
         self.hint_label.setWordWrap(True)
         self.hint_label.setProperty("hint", True)
@@ -449,7 +460,7 @@ class SamplesView(QWidget):
         self.volume_slider.valueChanged.connect(lambda _v: self._save_edits() if not self.volume_slider.isSliderDown() else None)
         self._editor_widgets = [self.favourite_box, self.kind_box, self.shape_box, self.bpm_spin, self.key_edit, self.tags_edit,
                                 self.mode_box, self.volume_slider, self.trim_bar, self.start_spin, self.end_spin, self.loop_box,
-                                self.play_button, self.stop_button]
+                                self.play_button, self.stop_button, self.shape_button]
         return group
 
     # ---- data --------------------------------------------------------------
@@ -585,7 +596,9 @@ class SamplesView(QWidget):
                     self.tr("Several samples selected: drag them onto pads together.") if multiple else self.tr("Pick a sample to listen to it and set how it plays.")
                 )
                 return
-            self.name_label.setText(f"<b>{sample.name}</b><br>{sample.path}" + (f"<br>{self.tr('File not found')}" if sample.missing else ""))
+            shaped = sample.sound.summary(translator("SoundShape"))
+            name = self.tr("{name} · {shape}").format(name=sample.name, shape=shaped) if shaped else sample.name
+            self.name_label.setText(f"<b>{name}</b><br>{sample.path}" + (f"<br>{self.tr('File not found')}" if sample.missing else ""))
             self.favourite_box.setChecked(sample.favourite)
             self.kind_box.setCurrentIndex(max(self.kind_box.findData(sample.kind), 0))
             self.shape_box.setCurrentIndex(max(self.shape_box.findData(sample.shape), 0))
@@ -700,6 +713,33 @@ class SamplesView(QWidget):
         output = self._sampler_output()
         problem = output.press(AUDITION_KEY, sample.pad_sound())
         self.status_label.setText(problem or "")
+
+    def shape_sound(self) -> bool:
+        """Shape the sound…: the selected sample's equaliser, filter, pitch, echo… kept in the library (pads it
+        goes on later play it shaped). True when it changed."""
+        from djmidi.gui.sound_shape_dialog import SoundShapeDialog
+
+        sample = self._selected
+        if sample is None:
+            return False
+        output = self._sampler_output() if self._sampler_output is not None else None
+
+        def listen(sound: sampler.PadSound) -> None:
+            if output is not None:
+                output.press(AUDITION_KEY, dataclasses.replace(sound, mode=sampler.HOLD))
+
+        dialog = SoundShapeDialog(sample.pad_sound(), listen if output is not None else None, self.stop_audition, self)
+        accepted = self._run_shape_dialog(dialog)
+        self.stop_audition()
+        if not accepted or dialog.shape() == sample.sound:
+            return False
+        self.store.update(sample.id, sound=dialog.shape())
+        self._reload_keeping_selection(sample.id)
+        self.changed.emit()
+        return True
+
+    def _run_shape_dialog(self, dialog) -> bool:  # tests answer it
+        return dialog.exec() == QDialog.DialogCode.Accepted
 
     def library(self) -> list[sl.Sample]:
         """Every sample of the library (the Designer's picker): read from the database, whether or not the page was shown."""

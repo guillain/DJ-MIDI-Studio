@@ -14367,6 +14367,18 @@ Activer le suivi ?</translation>
         <translation>Écoutez-le sur la sortie choisie pour les pads (Préférences → Son).</translation>
     </message>
     <message>
+        <source>Shape the sound…</source>
+        <translation>Façonner le son…</translation>
+    </message>
+    <message>
+        <source>Equaliser, filter, pitch, backwards, echo and reverb: every pad it goes on plays it this way (your file is not changed)</source>
+        <translation>Égaliseur, filtre, hauteur, à l’envers, écho et réverb : chaque pad où il va le joue ainsi (votre fichier n’est pas modifié)</translation>
+    </message>
+    <message>
+        <source>{name} · {shape}</source>
+        <translation>{name} · {shape}</translation>
+    </message>
+    <message>
         <source>Looking for audio files in {folder}… {count} found</source>
         <translation>Recherche des fichiers audio dans {folder}… {count} trouvés</translation>
     </message>
@@ -17592,10 +17604,6 @@ Activer le suivi ?</translation>
         <translation>Sons ({filters})</translation>
     </message>
     <message>
-        <source>The sample&apos;s mode, volume or trim in your library differ from this pad&apos;s: bring them over</source>
-        <translation>Le mode, le volume ou la découpe du sample dans votre bibliothèque diffèrent de ceux de ce pad : les reprendre</translation>
-    </message>
-    <message>
         <source>Could not write the sound: {error}</source>
         <translation>Impossible d&apos;écrire le son : {error}</translation>
     </message>
@@ -17622,6 +17630,10 @@ Activer le suivi ?</translation>
     <message>
         <source>{left} left out: the matrix is full.</source>
         <translation>{left} laissé(s) de côté : la matrice est pleine.</translation>
+    </message>
+    <message>
+        <source>The sample&apos;s mode, volume, trim or sound shape in your library differ from this pad&apos;s: bring them over</source>
+        <translation>Le mode, le volume, la découpe ou le façonnage du sample dans votre bibliothèque diffèrent de ceux de ce pad : les reprendre</translation>
     </message>
     <message>
         <source>Where its sound stands</source>

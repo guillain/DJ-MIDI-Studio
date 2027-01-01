@@ -40,7 +40,8 @@ CREATE TABLE IF NOT EXISTS samples (
     start_s REAL NOT NULL DEFAULT 0,
     end_s REAL,
     loop_beats INTEGER,
-    locked INTEGER NOT NULL DEFAULT 0
+    locked INTEGER NOT NULL DEFAULT 0,
+    sound TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE IF NOT EXISTS tracks (
@@ -272,6 +273,10 @@ class LibraryDB:
         existing = {row[1] for row in self._conn.execute("PRAGMA table_info(track_metadata)")}
         if "duration" not in existing:
             self._conn.execute("ALTER TABLE track_metadata ADD COLUMN duration REAL")
+        # a sample's equaliser, filter, pitch, echo… (`sound_shape.Shape` as JSON, "" = plain), added later
+        existing = {row[1] for row in self._conn.execute("PRAGMA table_info(samples)")}
+        if "sound" not in existing:
+            self._conn.execute("ALTER TABLE samples ADD COLUMN sound TEXT NOT NULL DEFAULT ''")
 
     @property
     def connection(self) -> sqlite3.Connection:
