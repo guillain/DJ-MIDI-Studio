@@ -15,12 +15,14 @@ from collections.abc import Callable
 from pathlib import Path
 
 from PySide6.QtCore import (
+    QCoreApplication,
     QEvent,
     QMimeData,
     QObject,
     QPoint,
     QPointF,
     QRectF,
+    QSettings,
     QSize,
     Qt,
     QTimer,
@@ -280,6 +282,13 @@ def draw_glyph(painter: QPainter, kind: str, rect: QRectF, ink: QColor, fill: QC
     painter.restore()
 
 
+def _app_settings() -> QSettings | None:
+    """The real app's settings; None in tests and screenshot helpers."""
+    if QCoreApplication.applicationName() != "DJ MIDI Studio":
+        return None
+    return QSettings("DJ MIDI Studio", "DJ MIDI Studio")
+
+
 def _see_through(widget: QWidget) -> None:
     """A plain container shows its group box's colour: the theme paints every QWidget with the window's."""
     widget.setObjectName("seeThrough")  # styled by the settings box (SurfaceDesigner.settings_box)
@@ -325,6 +334,13 @@ class _WholeFlow(QObject):
         if event.type() == QEvent.Type.Resize and watched.hasHeightForWidth():
             watched.setMinimumHeight(watched.heightForWidth(watched.width()))
         return False
+
+
+def _fit_wrapped(label: QLabel) -> None:
+    """A wrapped hint in a form gets the height its text needs at its width now (a form row keeps the height
+    of the text it held before: the last line was cut)."""
+    if label.width() > 0:
+        label.setMinimumHeight(label.heightForWidth(label.width()))
 
 
 class PaletteButton(QToolButton):
@@ -3135,6 +3151,8 @@ class SurfaceDesigner(QWidget):
         self.sampler_hint = QLabel()  # what it holds and the next step, right under its buttons
         self.sampler_hint.setWordWrap(True)
         self.sampler_hint.setProperty("hint", True)
+        self._wrapped_hints = _WholeFlow(self)
+        self.sampler_hint.installEventFilter(self._wrapped_hints)
         rows.addRow(self.sampler_hint)
         # its patterns: several sets of steps, switched live (from the next pass while it plays)
         self.sampler_patterns = QWidget()
@@ -3250,6 +3268,15 @@ class SurfaceDesigner(QWidget):
             self.loop_length.addItem(self.tr(text), value)
         self.loop_length.currentIndexChanged.connect(lambda _i: self._set_sampler_options())
         rows.addRow(self.tr("Loop length"), self.loop_length)
+        self.loop_tempo_change = QComboBox()
+        self.loop_tempo_change.addItem(self.tr("Keep its pitch"), True)
+        self.loop_tempo_change.addItem(self.tr("Like a record: its pitch moves too"), False)
+        self.loop_tempo_change.setToolTip(
+            self.tr("When the clock's tempo moves, the loop speeds up or slows down to stay on the beat: "
+                    "its pitch stays where it was, or moves with the speed like a record")
+        )
+        self.loop_tempo_change.activated.connect(lambda _i: self._set_loop_keeps_pitch(bool(self.loop_tempo_change.currentData())))
+        rows.addRow(self.tr("When the tempo changes"), self.loop_tempo_change)
         self.loop_with = QComboBox()
         self.loop_with.setToolTip(
             self.tr("A button of your controller that records, adds a layer, ends it, and plays the loop again; "
@@ -3260,8 +3287,22 @@ class SurfaceDesigner(QWidget):
         self.loop_status = QLabel()
         self.loop_status.setWordWrap(True)
         self.loop_status.setProperty("hint", True)
+        self.loop_status.installEventFilter(self._wrapped_hints)
         rows.addRow(self.loop_status)
-        return [section, self.loop_length, self.loop_with, self.loop_status]
+        return [section, self.loop_length, self.loop_tempo_change, self.loop_with, self.loop_status]
+
+    _KEEPS_PITCH_KEY = "sampler/loop_keeps_pitch"
+
+    def _set_loop_keeps_pitch(self, keep: bool) -> None:
+        """The looper stretches the loop with its pitch kept, or plays it faster/slower like a record;
+        remembered in the real app."""
+        self.loop_tempo_change.setCurrentIndex(0 if keep else 1)
+        if self.step_sampler is not None:
+            self.step_sampler.output.looper.keep_pitch = keep
+        settings = _app_settings()
+        if settings is not None:
+            settings.setValue(self._KEEPS_PITCH_KEY, keep)
+        self._show_looper()
 
     def _show_sampler_rows(self, on: bool) -> None:
         for field in self._sampler_fields:
@@ -3279,6 +3320,10 @@ class SurfaceDesigner(QWidget):
         runner.loopChanged.connect(self._show_looper)
         runner.patternSwitched.connect(self.apply_pattern)
         self.sampler_tempo.setValue(runner.own.tempo)
+        settings = _app_settings()
+        keep = settings is None or str(settings.value(self._KEEPS_PITCH_KEY, True)).lower() not in ("false", "0")
+        runner.output.looper.keep_pitch = keep
+        self.loop_tempo_change.setCurrentIndex(0 if keep else 1)
 
     def _on_step(self, surface: str, panel: str, step: int) -> None:
         if surface != self.surface.name:
@@ -3341,6 +3386,7 @@ class SurfaceDesigner(QWidget):
             if self.sampler_accent.isChecked():
                 hint += " " + self.tr("Accent is down: a pad you press accents its step, the others play a little softer.")
             self.sampler_hint.setText(hint)
+            _fit_wrapped(self.sampler_hint)
             self._show_sampler_colours(panel)
             self._show_sampler_tempo()
             self._sampler_tempo_timer.start()
@@ -3469,13 +3515,19 @@ class SurfaceDesigner(QWidget):
             text = self.tr("The loop is stopped: {seconds} s, {layers} layer(s).").format(seconds=seconds, layers=layers)
         if state in (audio_looper.PLAYING, audio_looper.LAYERING) and self.step_sampler.keeps_time():
             text += " " + self.tr("It stays in time with the clock.")
-            if looper.tempo > 0 and abs(looper.rate - 1.0) >= 0.005:  # the clock moved: it follows, like a record
-                text += " " + self.tr("Made at {made} BPM, it follows {now} BPM: {percent} % speed, its pitch too.").format(
+            if looper.tempo > 0 and abs(looper.rate - 1.0) >= 0.005:  # the clock moved: it follows
+                follows = (
+                    self.tr("Made at {made} BPM, it follows {now} BPM: {percent} % speed, same pitch.")
+                    if looper.keep_pitch
+                    else self.tr("Made at {made} BPM, it follows {now} BPM: {percent} % speed, its pitch too.")
+                )
+                text += " " + follows.format(
                     made=f"{looper.tempo:g}", now=f"{looper.tempo * looper.rate:.1f}", percent=f"{round((looper.rate - 1) * 100):+d}"
                 )
         if self._loop_saved and has_loop:
             text += " " + self._loop_saved
         self.loop_status.setText(text)
+        _fit_wrapped(self.loop_status)
 
     def _set_sampler_tempo(self, tempo: float) -> None:
         if self.step_sampler is not None and self.sampler_tempo.isEnabled():
