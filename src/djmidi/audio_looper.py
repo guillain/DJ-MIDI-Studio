@@ -25,6 +25,9 @@ CHANNELS = 2
 BEATS_PER_BAR = 4
 MAX_SECONDS = 120  # a longer loop is cut (two minutes of stereo floats = 46 MB a layer)
 MAX_LAYERS = 16
+SNAP_FRAMES = 3_840  # 80 ms off the clock: put back in place at once (a tempo jump, Play after Stop)
+NUDGE_FRAMES = 240  # 5 ms off: put back in place where the loop starts again (no jump heard mid-loop)
+DRIFT_SMOOTHING = 0.2  # each measure weighs this much: the output's 10 ms blocks make single measures jitter
 LOOPS_FOLDER = "Loops"  # in the workspace's Sounds folder: the loops saved as samples
 
 EMPTY = "empty"  # nothing recorded
@@ -58,17 +61,21 @@ class Looper:
         self.volume = 1.0
         self.tempo = 0.0  # BPM it was recorded at (0 = unknown)
         self.bars = 0
+        self.anchor: float | None = None  # the clock's beat where the loop starts (a bar line), None = not yet
+        self._drift: float | None = None  # how far ahead of the clock the loop plays, in frames (smoothed)
+        self._hold = 0  # frames of silence before the loop starts again (it was ahead)
         self._wait = 0  # frames left before the recording starts (WAITING)
         self._take: np.ndarray | None = None
         self._take_left = 0  # frames the take still records
         self._mix: np.ndarray | None = None  # the layers summed, rebuilt when they change
 
     # -- what the DJ does --------------------------------------------------------
-    def record(self, length: int, wait: int = 0, tempo: float = 0.0, bars: int = 0) -> None:
+    def record(self, length: int, wait: int = 0, tempo: float = 0.0, bars: int = 0, anchor: float | None = None) -> None:
         """A new loop of `length` frames, recorded after `wait` frames (the next bar): the old one goes.
-        `tempo` and `bars`: what it was made at, for its name when saved (0 = unknown)."""
+        `tempo` and `bars`: what it was made at, for its name when saved and to follow the clock (0 = unknown);
+        `anchor`: the clock's beat where it starts (None: taken from the clock when it first follows one)."""
         self.clear()
-        self.tempo, self.bars = tempo, bars
+        self.tempo, self.bars, self.anchor = tempo, bars, anchor
         self.length = max(1, length)
         self._take = np.zeros((self.length, CHANNELS), dtype=np.float32)
         self._take_left = self.length
@@ -96,7 +103,7 @@ class Looper:
         if not self.layers:
             return False
         if self.state == STOPPED:
-            self.position = 0
+            self.position, self._hold, self._drift = 0, 0, None
             self.state = PLAYING
         return True
 
@@ -126,15 +133,16 @@ class Looper:
 
     def clear(self) -> None:
         self.state = EMPTY
-        self.length = self.position = self._wait = self._take_left = 0
+        self.length = self.position = self._wait = self._take_left = self._hold = 0
+        self.anchor = self._drift = None
         self.layers = []
         self._take = self._mix = None
 
-    def press(self, length: int, wait: int = 0, tempo: float = 0.0, bars: int = 0) -> str:
+    def press(self, length: int, wait: int = 0, tempo: float = 0.0, bars: int = 0, anchor: float | None = None) -> str:
         """The looper's one button: record when empty, a layer while it plays, end the layer, play when
         stopped. The state after it."""
         if self.state == EMPTY:
-            self.record(length, wait, tempo, bars)
+            self.record(length, wait, tempo, bars, anchor)
         elif self.state in (WAITING, RECORDING):
             self.stop()
         elif self.state == PLAYING:
@@ -160,6 +168,37 @@ class Looper:
 
     def seconds(self, rate: int = RATE) -> float:
         return self.length / rate
+
+    # -- in time with the clock --------------------------------------------------
+    def sync(self, beat: float) -> None:
+        """The clock is at `beat` now: measure how far the loop is from where the clock says it should be.
+        Slightly off, it is put back where it starts again; far off (a tempo jump, Play after Stop), at once.
+        A loop made without a clock takes the clock's bar where it plays now as its start."""
+        if self.state not in (PLAYING, LAYERING) or self.bars <= 0 or not self.length:
+            return
+        beats = self.bars * BEATS_PER_BAR
+        if self.anchor is None:
+            self.anchor = beat - self.position / self.length * beats
+            return
+        expected = ((beat - self.anchor) % beats) / beats * self.length
+        error = (self.position - expected + self.length / 2) % self.length - self.length / 2
+        self._drift = error if self._drift is None else self._drift + DRIFT_SMOOTHING * (error - self._drift)
+        if abs(self._drift) >= SNAP_FRAMES:
+            self.position, self._hold, self._drift = int(expected) % self.length, 0, None
+
+    def drift_ms(self) -> float:
+        """How far ahead of the clock the loop plays (negative: behind), in ms; 0 when unknown."""
+        return (self._drift or 0.0) * 1000 / RATE
+
+    def _start_again(self) -> None:
+        """The loop comes round: a small drift is put right here (wait if ahead, skip if behind)."""
+        drift, self._drift = self._drift, None
+        if drift is None or abs(drift) < NUDGE_FRAMES:
+            return
+        if drift > 0:
+            self._hold = int(drift)
+        else:
+            self.position = min(int(-drift), self.length - 1)
 
     # -- each block of the output ------------------------------------------------
     def process(self, played: np.ndarray) -> np.ndarray:
@@ -188,6 +227,11 @@ class Looper:
                     self.state = PLAYING
                 continue
             if self.state in (PLAYING, LAYERING):
+                if self._hold > 0:  # ahead of the clock: a moment of silence before it starts again
+                    step = min(frames - done, self._hold)
+                    self._hold -= step
+                    done += step
+                    continue
                 step = min(frames - done, self.length - self.position)
                 mix = self._mixed()
                 out[done : done + step] = mix[self.position : self.position + step] * self.volume
@@ -199,6 +243,8 @@ class Looper:
                         self.state = PLAYING
                 self.position = (self.position + step) % self.length
                 done += step
+                if self.position == 0:
+                    self._start_again()
                 continue
             break  # EMPTY / STOPPED: silence
         return out
