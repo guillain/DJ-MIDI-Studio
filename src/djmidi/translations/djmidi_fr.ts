@@ -17784,8 +17784,28 @@ Activer le suivi ?</translation>
         <translation>Motif suivant avec</translation>
     </message>
     <message>
+        <source>Keep its pitch</source>
+        <translation>Garder sa hauteur</translation>
+    </message>
+    <message>
+        <source>Like a record: its pitch moves too</source>
+        <translation>Comme un vinyle : sa hauteur bouge aussi</translation>
+    </message>
+    <message>
+        <source>When the clock&apos;s tempo moves, the loop speeds up or slows down to stay on the beat: its pitch stays where it was, or moves with the speed like a record</source>
+        <translation>Quand le tempo de l&apos;horloge bouge, la boucle accélère ou ralentit pour rester sur le temps : sa hauteur reste où elle était, ou bouge avec la vitesse comme un vinyle</translation>
+    </message>
+    <message>
+        <source>When the tempo changes</source>
+        <translation>Quand le tempo change</translation>
+    </message>
+    <message>
         <source>A button of your controller that records, adds a layer, ends it, and plays the loop again; its light shows where the looper is</source>
         <translation>Un bouton de votre contrôleur qui enregistre, ajoute une couche, la termine et relance la boucle ; sa lumière montre où en est le looper</translation>
+    </message>
+    <message>
+        <source>Made at {made} BPM, it follows {now} BPM: {percent} % speed, same pitch.</source>
+        <translation>Enregistrée à {made} BPM, elle suit {now} BPM : vitesse {percent} %, même hauteur.</translation>
     </message>
     <message>
         <source>Made at {made} BPM, it follows {now} BPM: {percent} % speed, its pitch too.</source>

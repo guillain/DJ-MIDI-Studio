@@ -528,3 +528,78 @@ def test_the_designer_says_the_loop_follows_another_tempo(monkeypatch):
     designer._show_looper()
     assert "it follows" not in designer.loop_status.text()
     window.close()
+
+
+def _tone_loop(hertz: float = 440.0, tempo: float = 120.0) -> Looper:
+    """A one-second loop of a pure tone (2 bars at 120 BPM)."""
+    looper = Looper()
+    looper.record(audio_looper.RATE, tempo=tempo, bars=2)
+    tone = (0.5 * np.sin(2 * np.pi * hertz * np.arange(audio_looper.RATE) / audio_looper.RATE)).astype(np.float32)
+    looper.process(np.repeat(tone[:, None], 2, axis=1))
+    return looper
+
+
+def _pitch(out: np.ndarray) -> float:
+    spectrum = np.abs(np.fft.rfft(out[:, 0] * np.hanning(len(out))))
+    return float(np.argmax(spectrum)) * audio_looper.RATE / len(out)
+
+
+def _blocks(looper: Looper, count: int = 100) -> np.ndarray:
+    return np.concatenate([looper.process(np.zeros((480, 2), dtype=np.float32)) for _ in range(count)])
+
+
+def test_a_faster_tempo_keeps_the_loop_s_pitch_and_its_place_on_the_beat():
+    looper = _tone_loop()
+    assert looper.keep_pitch  # by default
+    looper.follow(132.0)
+    out = _blocks(looper)
+    assert abs(_pitch(out) - 440.0) < 2  # same note
+    assert abs(looper.position - 4_800) < 1e-6  # 1 s of output went 1.1 s through the loop: 10 % faster
+    loudness = np.sqrt((out[:, 0] ** 2).reshape(-1, 480).mean(axis=1))
+    assert loudness.min() > 0.95 * loudness.max()  # no dip where the pieces join
+
+
+def test_slower_too_and_like_a_record_the_pitch_moves():
+    looper = _tone_loop()
+    looper.follow(96.0)  # 0.8 ×
+    assert abs(_pitch(_blocks(looper)) - 440.0) < 2
+    record = _tone_loop()
+    record.keep_pitch = False
+    record.follow(132.0)
+    assert abs(_pitch(_blocks(record)) - 484.0) < 2
+
+
+def test_the_beats_of_a_stretched_loop_land_on_the_new_tempo():
+    looper = Looper()
+    looper.record(audio_looper.RATE, tempo=120.0, bars=2)
+    clicks = np.zeros((audio_looper.RATE, 2), dtype=np.float32)
+    for beat in range(4):  # a beat every 0.25 s
+        clicks[beat * 12_000 : beat * 12_000 + 200] = 1.0
+    looper.process(clicks)
+    looper.follow(150.0)  # 1.25 ×: a beat every 0.2 s
+    out = _blocks(looper, 100)[:, 0]
+    loud = np.abs(out) > 0.5
+    starts = np.flatnonzero(loud[1:] & ~loud[:-1]) + 1
+    assert all(abs(start - 9_600 * round(start / 9_600)) < audio_looper.SEEK + 200 for start in starts)
+    assert len(starts) >= 4
+
+
+def test_the_designer_chooses_whether_the_loop_keeps_its_pitch(monkeypatch):
+    from djmidi.gui import main_window as main_window_module
+
+    window = main_window_module.MainWindow()
+    designer = window.surface_designer
+    monkeypatch.setattr(window.sampler_output, "wake", lambda: None)
+    monkeypatch.setattr(window.step_sampler, "keeps_time", lambda: True)
+    looper = window.sampler_output.looper
+    assert looper.keep_pitch and designer.loop_tempo_change.currentData() is True
+    looper.record(8, tempo=120.0, bars=1)
+    looper.process(_block(0.5, 8))
+    looper.follow(126.0)
+    designer._show_looper()
+    assert "+5 % speed, same pitch." in designer.loop_status.text()
+    designer.loop_tempo_change.setCurrentIndex(1)
+    designer.loop_tempo_change.activated.emit(1)
+    assert not looper.keep_pitch
+    assert "+5 % speed, its pitch too." in designer.loop_status.text()
+    window.close()

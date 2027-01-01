@@ -156,7 +156,8 @@ Implemented contract, runtime, test, and documentation work:
   sauvegarde d'une boucle en sample »): WAV in `Sounds/Loops`, in Music › Samples at once. **Looper button lit** (same day): state
   in the button's own colours, blinking. **Loop in time with the clock** (same
   night): drift measured each 125 ms, put right where the loop comes round, snapped when far off. **Follows the tempo**
-  (2027-01-01): like a record (varispeed, ½×-2×, pitch moves), layers land in loop time. Left: keeping the pitch (time-stretch).
+  (2027-01-01): like a record (varispeed, ½×-2×, pitch moves), layers land in loop time. **Keeps its pitch**
+  (2027-01-02, « le time-stretch qui garde la hauteur »): WSOLA stretch by default, "like a record" as the other choice.
   **Shape the sound** (2027-01-01, « modifier le sample : égaliseur, effet, filtre »): per pad EQ, filter, pitch,
   reverse, echo, reverb, worked once on the decoded file (never written). **Echo in beats** (same night): follows the app's
   tempo. **A shape in the sample
