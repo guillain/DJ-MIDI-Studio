@@ -249,6 +249,10 @@ knobs and wheels take no sound, but a knob or a fader can turn them:
   each hit comes back ¾ of a beat later (at the app's tempo), again and
   again, quieter each time. The repeats ring on after the pad stops; stopping
   every sound stops them too.
+- **Throw an echo** in one go: click a button (or a pad) with no sound and set
+  **Held** to **Throw an echo**. While you hold it, everything playing (or
+  only the pad chosen in **Of**) goes into the echo at once; let go and the
+  repeats ring on and fade. No Echo knob needed.
 - An **encoder** (an endless knob, like the CMD LC-1's eight or a Pioneer
   BROWSE knob) moves them a step each notch: about a full turn from silent to full volume, 32 notches
   from the middle of the filter to one end.
