@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import dataclasses
 
-from PySide6.QtCore import Signal
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QCheckBox,
@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QHeaderView,
     QLabel,
     QLineEdit,
+    QListWidget,
     QMessageBox,
     QPushButton,
     QScrollArea,
@@ -354,6 +355,28 @@ class PreferencesDialog(QDialog):
         self.advanced_box = QGroupBox(self.tr("Advanced"))
         advanced_layout = QFormLayout(self.advanced_box)
         advanced_layout.addRow(routing)
+        # Inputs the DJ said play on purpose (a sequencer) from the noisy-input warning: listed here so that
+        # choice can be taken back (it could not be before, 2027-01-01).
+        self._instrument_list = QListWidget()
+        self._instrument_list.addItems(list(preferences.instrument_ports))
+        self._instrument_list.setToolTip(
+            self.tr("Inputs you marked as instruments in the Test Center: never reported as sending too many messages")
+        )
+        self._instrument_remove = QPushButton(self.tr("Remove"))
+        self._instrument_remove.setToolTip(self.tr("Report this input again when it sends too many messages"))
+        self._instrument_remove.clicked.connect(
+            lambda: [self._instrument_list.takeItem(self._instrument_list.row(item))
+                     for item in self._instrument_list.selectedItems()]
+        )
+        instrument_row = QHBoxLayout()
+        instrument_row.addWidget(self._instrument_list, 1)
+        instrument_row.addWidget(self._instrument_remove, 0, Qt.AlignmentFlag.AlignTop)
+        self._instrument_list.setMaximumHeight(90)
+        if preferences.instrument_ports:
+            advanced_layout.addRow(self.tr("Inputs marked as instruments:"), instrument_row)
+        else:
+            self._instrument_list.hide()
+            self._instrument_remove.hide()
         advanced_layout.addRow(trust)
         advanced_layout.addRow(self.tr("Log level:"), log_level)
         advanced_layout.addRow(self.tr("Log file path:"), log_path_row)
@@ -648,6 +671,9 @@ class PreferencesDialog(QDialog):
         self._preferences.reopen_last_files = self._reopen_last_files.isChecked()
         self._preferences.auto_sync_on_startup = self._auto_sync_on_startup.isChecked()
         self._preferences.auto_sync_on_plug_in = self._auto_sync_on_plug_in.isChecked()
+        self._preferences.instrument_ports = [
+            self._instrument_list.item(row).text() for row in range(self._instrument_list.count())
+        ]
         self._preferences.sync_on_scene_switch = self._sync_on_scene_switch.isChecked()
         self._preferences.xp2_follows_xz = self._xp2_follows_xz.isChecked()
         self._preferences.deck_light_cue = self._deck_light_cue.isChecked()
