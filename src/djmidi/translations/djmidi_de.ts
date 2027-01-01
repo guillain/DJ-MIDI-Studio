@@ -16985,6 +16985,18 @@ Folgen einschalten?</translation>
         <translation>Filter</translation>
     </message>
     <message>
+        <source>Lows (EQ)</source>
+        <translation>Tiefen (EQ)</translation>
+    </message>
+    <message>
+        <source>Mids (EQ)</source>
+        <translation>Mitten (EQ)</translation>
+    </message>
+    <message>
+        <source>Highs (EQ)</source>
+        <translation>Höhen (EQ)</translation>
+    </message>
+    <message>
         <source>{count} controls send the same message: the DJ software can&apos;t tell them apart</source>
         <translation>{count} Elemente senden dieselbe Nachricht: die DJ-Software kann sie nicht unterscheiden</translation>
     </message>

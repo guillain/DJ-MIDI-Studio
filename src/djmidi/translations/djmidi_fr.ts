@@ -16985,6 +16985,18 @@ Activer le suivi ?</translation>
         <translation>Filtre</translation>
     </message>
     <message>
+        <source>Lows (EQ)</source>
+        <translation>Basses (EQ)</translation>
+    </message>
+    <message>
+        <source>Mids (EQ)</source>
+        <translation>Médiums (EQ)</translation>
+    </message>
+    <message>
+        <source>Highs (EQ)</source>
+        <translation>Aigus (EQ)</translation>
+    </message>
+    <message>
         <source>{count} controls send the same message: the DJ software can&apos;t tell them apart</source>
         <translation>{count} contrôles envoient le même message : le logiciel DJ ne peut pas les distinguer</translation>
     </message>

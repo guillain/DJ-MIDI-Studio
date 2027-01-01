@@ -201,12 +201,12 @@ class LiveMidiMixin:
                 steps = sampler.encoder_steps(value)
                 if knob.job == surface_model.VOLUME:
                     player.turn_level(knob.scope, steps)
-                else:
-                    player.turn_filter(knob.scope, steps)
+                else:  # the filter, or a band of the equaliser
+                    player.turn_filter(knob.scope, steps, knob.job)
             elif knob.job == surface_model.VOLUME:
                 self.sampler_output.sampler.set_level(knob.scope, sampler.knob_level(value))
             else:
-                self.sampler_output.sampler.set_filter(knob.scope, sampler.knob_filter(value))
+                self.sampler_output.sampler.set_filter(knob.scope, sampler.knob_filter(value), knob.job)
             self._show_knob_ring(knob)
         what = pad_sounds.gesture(event.event_type, value)
         if what is None:

@@ -37,7 +37,7 @@ from scipy import signal
 
 from djmidi.audio_looper import EMPTY, Looper
 from djmidi.i18n import QT_TRANSLATE_NOOP
-from djmidi.sound_shape import Shape
+from djmidi.sound_shape import Shape, eq_sections
 from djmidi.sound_shape import apply as apply_shape
 
 _LOGGER = logging.getLogger(__name__)
@@ -228,6 +228,17 @@ def encoder_steps(value: int) -> int:
     return value if value <= 32 else value - 128
 
 
+EQ_BANDS = ("low", "mid", "high")  # the equaliser bands a knob can turn (surface.LOW / MID / HIGH)
+EQ_KNOB_CUT, EQ_KNOB_BOOST = -24.0, 6.0  # dB at the ends of an equaliser knob (left = a mixer's kill)
+
+
+def band_db(amount: float) -> float:
+    """An equaliser knob's amount (-1..1, as `knob_filter`) in dB: 0 in the middle (and a small dead zone)."""
+    if abs(amount) < FILTER_DEAD_ZONE:
+        return 0.0
+    return amount * (-EQ_KNOB_CUT if amount < 0 else EQ_KNOB_BOOST)
+
+
 def filter_sections(amount: float) -> np.ndarray | None:
     """The filter for an amount (`knob_filter`), as second-order sections; ``None`` = off."""
     if abs(amount) < FILTER_DEAD_ZONE:
@@ -329,6 +340,7 @@ class Sampler:
         self.master = 1.0
         self._levels: dict[tuple, float] = {}  # scope -> volume a knob set
         self._filters: dict[tuple, float] = {}  # scope -> filter amount a knob set
+        self._bands: dict[str, dict[tuple, float]] = {}  # "low" / "mid" / "high" -> scope -> amount a knob set
         self.looper = Looper()  # records what plays and loops it (audio_looper.py)
 
     def set_level(self, scope: tuple, level: float) -> None:
@@ -338,12 +350,25 @@ class Sampler:
             if _matches(scope, voice.key):
                 voice.level = self.level_for(voice.key)
 
-    def set_filter(self, scope: tuple, amount: float) -> None:
-        """A knob turned the filter of the sounds whose key starts with `scope` (-1..1, 0 = off)."""
-        self._filters[scope] = max(-1.0, min(1.0, amount))
+    def set_filter(self, scope: tuple, amount: float, job: str = "filter") -> None:
+        """A knob turned the filter of the sounds whose key starts with `scope` (-1..1, 0 = off), or one band of
+        their equaliser (`job` "low", "mid" or "high": -1 cuts it, 0 leaves it, 1 = +6 dB)."""
+        self._amounts(job)[scope] = max(-1.0, min(1.0, amount))
         for voice in self._voices:
             if _matches(scope, voice.key):
-                voice.set_filter(filter_sections(self.filter_for(voice.key)))
+                voice.set_filter(self._sections_for(voice.key))
+
+    def _amounts(self, job: str) -> dict[tuple, float]:
+        return self._filters if job == "filter" else self._bands.setdefault(job, {})
+
+    def _sections_for(self, key: object) -> np.ndarray | None:
+        """The filter and the equaliser the knobs set for a voice, as one chain of sections (None = none)."""
+        sections = [filter_sections(self.filter_for(key))]
+        bands = {band: band_db(self.filter_for(key, band)) for band in EQ_BANDS}
+        if any(bands.values()):
+            sections.append(eq_sections(Shape(**bands)))
+        found = [s for s in sections if s is not None]
+        return np.vstack(found) if found else None
 
     def turn_level(self, scope: tuple, steps: int) -> float:
         """An encoder turned the volume of `scope` by `steps`; the new volume."""
@@ -351,19 +376,19 @@ class Sampler:
         self.set_level(scope, level)
         return self._levels[scope]
 
-    def turn_filter(self, scope: tuple, steps: int) -> float:
-        """An encoder turned the filter of `scope` by `steps`; the new amount."""
-        amount = self._filters.get(scope, 0.0) + steps * ENCODER_FILTER_STEP
+    def turn_filter(self, scope: tuple, steps: int, job: str = "filter") -> float:
+        """An encoder turned the filter (or an equaliser band, `job`) of `scope` by `steps`; the new amount."""
+        amount = self._amounts(job).get(scope, 0.0) + steps * ENCODER_FILTER_STEP
         if abs(amount) < ENCODER_FILTER_STEP / 2:
             amount = 0.0
-        self.set_filter(scope, amount)
-        return self._filters[scope]
+        self.set_filter(scope, amount, job)
+        return self._amounts(job)[scope]
 
     def knob_amount(self, scope: tuple, job: str) -> float:
         """Where a sound knob of `scope` stands, 0..1: its volume, or its filter (0.5 = off, in the middle)."""
         if job == "volume":
             return self._levels.get(scope, 1.0)
-        return (self._filters.get(scope, 0.0) + 1) / 2
+        return (self._amounts(job).get(scope, 0.0) + 1) / 2
 
     def level_for(self, key: object) -> float:
         level = 1.0
@@ -372,18 +397,19 @@ class Sampler:
                 level *= value
         return level
 
-    def filter_for(self, key: object) -> float:
-        """The filter of the most precise scope that holds `key`, else 0 (off)."""
+    def filter_for(self, key: object, job: str = "filter") -> float:
+        """The filter (or equaliser band `job`) of the most precise scope that holds `key`, else 0 (off)."""
+        amounts = self._amounts(job)
         best: tuple | None = None
-        for scope in self._filters:
+        for scope in amounts:
             if _matches(scope, key) and (best is None or len(scope) > len(best)):
                 best = scope
-        return self._filters[best] if best is not None else 0.0
+        return amounts[best] if best is not None else 0.0
 
     def _voice(self, key: object, data: np.ndarray, gain: float, loop: bool) -> Voice:
         voice = Voice(key, data, gain, loop)
         voice.level = voice._applied_level = self.level_for(key)
-        voice.set_filter(filter_sections(self.filter_for(key)))
+        voice.set_filter(self._sections_for(key))
         return voice
 
     def data_for(self, path: str) -> np.ndarray:

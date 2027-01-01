@@ -62,9 +62,13 @@ LIT_KINDS = ("pad", "button")  # the ones with a light
 TURNED_KINDS = ("knob", "fader", "encoder")  # the ones that can turn the pads' sounds (an encoder: relative steps)
 VOLUME = "volume"
 FILTER = "filter"
+LOW, MID, HIGH = "low", "mid", "high"  # one band of the sounds' equaliser (sampler.EQ_BANDS)
 KNOB_JOBS = {
     VOLUME: QT_TRANSLATE_NOOP("Surface", "Volume"),
     FILTER: QT_TRANSLATE_NOOP("Surface", "Filter"),
+    LOW: QT_TRANSLATE_NOOP("Surface", "Lows (EQ)"),
+    MID: QT_TRANSLATE_NOOP("Surface", "Mids (EQ)"),
+    HIGH: QT_TRANSLATE_NOOP("Surface", "Highs (EQ)"),
 }
 
 
