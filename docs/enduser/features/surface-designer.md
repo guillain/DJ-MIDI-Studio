@@ -308,6 +308,32 @@ hit just before a step is not played a second time when the light gets
 there. Click **● Rec** again to go back to switching steps on and off;
 **Undo** takes back the last hits one by one.
 
+### Loop what plays
+
+Under a sampler's settings, **Loop what plays** records the sound itself:
+everything your pads and samplers play, for a few bars, then plays it again
+and again. It is an audio looper, so a loop can hold a filter sweep, a pad
+held down or a roll you could not put on steps.
+
+1. **Record a loop**. When a sampler runs or the MIDI Clock has a master,
+   recording starts on the next bar; otherwise at once. It lasts the
+   **Loop length** (one run of the sampler, or 1, 2, 4 or 8 bars) at the
+   tempo of that moment, then the loop starts playing by itself.
+2. **Add a layer**: what you play over the loop for one turn goes on top.
+   **End the layer** keeps what it got so far.
+3. **Undo the last layer** takes it away, **Stop the loop** / **Play the loop**
+   stop it and bring it back, **Clear the loop** forgets it.
+
+A sentence under the buttons says where the looper is (waiting for the bar,
+recording, playing with N layers). **Loop with** gives it a button of your
+controller, one button for everything: it records when there is no loop,
+adds a layer while the loop plays, ends the layer, and plays a stopped loop
+again. The On air lamp's **♪ Stop** stops the loop too (it is kept).
+
+The loop plays on the pad sounds' output and is not saved: it is for the
+moment. If the tempo changes later, the loop keeps the length it was
+recorded with.
+
 ## Zoom and full screen
 
 Above the board: **−** and **+** zoom out and in (or Ctrl + mouse wheel, a

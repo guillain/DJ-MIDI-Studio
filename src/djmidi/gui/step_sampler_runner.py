@@ -18,7 +18,7 @@ from contextlib import ExitStack
 
 from PySide6.QtCore import QObject, Qt, QTimer, Signal
 
-from djmidi import step_sampler
+from djmidi import audio_looper, step_sampler
 from djmidi.atelier import surface as model
 from djmidi.atelier.features import Feature, feature_for_message
 from djmidi.tempo_source import SetTempoSource
@@ -33,6 +33,7 @@ Key = tuple[str, str]  # (surface name, matrix id)
 class StepSamplerRunner(QObject):
     stepped = Signal(str, str, int)  # surface, matrix, step (-1: stopped)
     runningChanged = Signal()
+    loopChanged = Signal()  # the DJ pressed a looper button (its state also moves by itself: poll it)
 
     def __init__(
         self,
@@ -181,6 +182,51 @@ class StepSamplerRunner(QObject):
                     self.problem = problem
             self._light(player.surface, player.panel, player.step)
             self.stepped.emit(surface_name, panel_id, player.step if player.step is not None else -1)
+
+    # -- the looper (audio_looper: what plays, recorded and looped) ---------------
+    def loop_bars(self, surface: model.Surface | None = None, panel_id: str = "") -> int:
+        """The loop's length in bars: the sampler's own choice, else one run of it (whole bars)."""
+        panel = next((p for p in surface.panels if p.id == panel_id), None) if surface is not None else None
+        if panel is not None and panel.sampler is not None:
+            return panel.sampler.loop_bars or audio_looper.bars_of_run(step_sampler.bars(panel))
+        return 1
+
+    def _loop_timing(self, bars: int) -> tuple[int, int]:
+        """(length, wait) in frames: `bars` at the tempo now, starting on the next bar when something keeps
+        time (a sampler runs or the MIDI Clock has a master), else at once."""
+        tempo, beat, following = self.beat()
+        wait = audio_looper.frames_to_bar(beat, tempo) if following or self._players else 0
+        return audio_looper.frames_for(bars, tempo), wait
+
+    def record_loop(self, bars: int) -> str:
+        """● Record a new loop of `bars` bars (the old one goes); the looper's state."""
+        length, wait = self._loop_timing(bars)
+        self.output.looper.record(length, wait)
+        self._wake_looper()
+        return self.output.looper.state
+
+    def loop_press(self, bars: int) -> str:
+        """The looper's button: record when empty, a layer while it plays, end the layer, play when stopped."""
+        length, wait = self._loop_timing(bars)
+        state = self.output.looper.press(length, wait)
+        self._wake_looper()
+        return state
+
+    def loop_layer(self) -> bool:
+        started = self.output.looper.layer()
+        self._wake_looper()
+        return started
+
+    def loop_play(self) -> bool:
+        played = self.output.looper.play()
+        self._wake_looper()
+        return played
+
+    def _wake_looper(self) -> None:
+        problem = self.output.wake()
+        if problem:
+            self.problem = problem
+        self.loopChanged.emit()
 
     # -- what a press does -----------------------------------------------------
     def audition(self, surface: model.Surface, panel: model.Panel, column: int, row: int) -> None:

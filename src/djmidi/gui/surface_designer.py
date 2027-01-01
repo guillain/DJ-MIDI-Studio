@@ -17,6 +17,7 @@ from pathlib import Path
 from PySide6.QtCore import (
     QEvent,
     QMimeData,
+    QObject,
     QPoint,
     QPointF,
     QRectF,
@@ -66,6 +67,7 @@ from PySide6.QtWidgets import (
 )
 
 from djmidi import (
+    audio_looper,
     catalog,
     file_locations,
     function_categories,
@@ -89,7 +91,7 @@ from djmidi.atelier import surface as model
 from djmidi.atelier.describe import controller_for_port
 from djmidi.atelier.features import Feature, feature_for_message
 from djmidi.gui import help_texts, simple_mode
-from djmidi.gui.action_groups import FlowLayout, chip
+from djmidi.gui.action_groups import FlowLayout, action_section, chip
 from djmidi.gui.colour_names import LIT, colour_swatch, light_colour
 from djmidi.gui.help_button import help_button
 from djmidi.gui.icons import line_icon
@@ -310,6 +312,16 @@ def kind_icon(kind: str, colour: str) -> QPixmap:
     draw_glyph(painter, kind, QRectF(1, 1, ICON - 2, ICON - 2), QColor(colour), None)
     painter.end()
     return pixmap
+
+
+class _WholeFlow(QObject):
+    """A form row holding a flow of buttons gets the height its wrapped rows need (a form gives its size
+    hint, one row short when the buttons wrap)."""
+
+    def eventFilter(self, watched, event) -> bool:
+        if event.type() == QEvent.Type.Resize and watched.hasHeightForWidth():
+            watched.setMinimumHeight(watched.heightForWidth(watched.width()))
+        return False
 
 
 class PaletteButton(QToolButton):
@@ -2965,11 +2977,65 @@ class SurfaceDesigner(QWidget):
         self.sampler_hint.setWordWrap(True)
         self.sampler_hint.setProperty("hint", True)
         rows.addRow(self.sampler_hint)
+        looper = self._build_looper_rows(rows)
         self._sampler_fields = [
-            buttons, self.sampler_direction, self.sampler_length, self.sampler_tempo, self.sampler_start_with, self.sampler_hint
+            buttons, self.sampler_direction, self.sampler_length, self.sampler_tempo, self.sampler_start_with, self.sampler_hint,
+            *looper,
         ]
         self._show_sampler_rows(False)
-        self._sampler_tempo_timer = QTimer(self, interval=500, timeout=self._show_sampler_tempo)
+        self._sampler_tempo_timer = QTimer(self, interval=250, timeout=self._show_sampler_tempo)
+
+    _LOOP_LENGTHS = (
+        (0, QT_TRANSLATE_NOOP("SurfaceDesigner", "Automatic: one run of the sampler")),
+        (1, QT_TRANSLATE_NOOP("SurfaceDesigner", "1 bar")),
+        (2, QT_TRANSLATE_NOOP("SurfaceDesigner", "2 bars")),
+        (4, QT_TRANSLATE_NOOP("SurfaceDesigner", "4 bars")),
+        (8, QT_TRANSLATE_NOOP("SurfaceDesigner", "8 bars")),
+    )
+
+    def _build_looper_rows(self, rows: QFormLayout) -> list[QWidget]:
+        """The looper (djmidi.audio_looper): what the pads and samplers play, recorded and looped, with layers."""
+        self.loop_record = QPushButton(self.tr("Record a loop"))
+        self.loop_record.setToolTip(
+            self.tr("Records what the pads and the samplers play, from the next bar, then plays it in a loop")
+        )
+        self.loop_record.clicked.connect(self.record_loop)
+        self.loop_layer = QPushButton(self.tr("Add a layer"))
+        self.loop_layer.setToolTip(self.tr("What you play over the loop for one turn goes on top of it"))
+        self.loop_layer.clicked.connect(self.layer_loop)
+        self.loop_play = QPushButton(self.tr("Play the loop"))
+        self.loop_play.setToolTip(self.tr("Plays or stops the loop (it is kept)"))
+        self.loop_play.clicked.connect(self.toggle_loop)
+        self.loop_undo = QPushButton(self.tr("Undo the last layer"))
+        self.loop_undo.setToolTip(self.tr("Takes the last layer away; the first take too when it is the only one"))
+        self.loop_undo.clicked.connect(self.undo_loop)
+        self.loop_clear = QPushButton(self.tr("Clear the loop"))
+        self.loop_clear.setToolTip(self.tr("Forgets the loop and every layer"))
+        self.loop_clear.clicked.connect(self.clear_loop)
+        section = action_section(
+            self.tr("Loop what plays"),
+            [(self.loop_record, "add"), (self.loop_layer, "add"), (self.loop_play, "play"), (self.loop_undo, "undo"),
+             (self.loop_clear, "clean")],
+        )
+        self._whole_flow = _WholeFlow(self)
+        section.installEventFilter(self._whole_flow)
+        rows.addRow(section)
+        self.loop_length = QComboBox()
+        for value, text in self._LOOP_LENGTHS:
+            self.loop_length.addItem(self.tr(text), value)
+        self.loop_length.currentIndexChanged.connect(lambda _i: self._set_sampler_options())
+        rows.addRow(self.tr("Loop length"), self.loop_length)
+        self.loop_with = QComboBox()
+        self.loop_with.setToolTip(
+            self.tr("A button of your controller that records, adds a layer, ends it, and plays the loop again")
+        )
+        self.loop_with.activated.connect(lambda _i: self._set_sampler_options())
+        rows.addRow(self.tr("Loop with"), self.loop_with)
+        self.loop_status = QLabel()
+        self.loop_status.setWordWrap(True)
+        self.loop_status.setProperty("hint", True)
+        rows.addRow(self.loop_status)
+        return [section, self.loop_length, self.loop_with, self.loop_status]
 
     def _show_sampler_rows(self, on: bool) -> None:
         for field in self._sampler_fields:
@@ -2984,6 +3050,7 @@ class SurfaceDesigner(QWidget):
         self.step_sampler = runner
         runner.stepped.connect(self._on_step)
         runner.runningChanged.connect(lambda: self._show_sampler(self.canvas.selected_panel))
+        runner.loopChanged.connect(self._show_looper)
         self.sampler_tempo.setValue(runner.own.tempo)
 
     def _on_step(self, surface: str, panel: str, step: int) -> None:
@@ -3015,6 +3082,11 @@ class SurfaceDesigner(QWidget):
                 if control.panel != panel.id and control.event_type == model.NOTE:
                     self.sampler_start_with.addItem(control.name, control.name)
             self.sampler_start_with.setCurrentIndex(max(0, self.sampler_start_with.findData(grid.start_stop)))
+            self.loop_with.clear()
+            for index in range(self.sampler_start_with.count()):
+                self.loop_with.addItem(self.sampler_start_with.itemText(index), self.sampler_start_with.itemData(index))
+            self.loop_with.setCurrentIndex(max(0, self.loop_with.findData(grid.loop_with)))
+            self.loop_length.setCurrentIndex(max(0, self.loop_length.findData(grid.loop_bars)))
             running = self.step_sampler is not None and self.step_sampler.running(self.surface.name, panel.id)
             self.sampler_play.setText(self.tr("Stop") if running else self.tr("Play"))
             self.sampler_play.setIcon(line_icon("stop" if running else "play", theme_colors()["icon"]))
@@ -3040,10 +3112,11 @@ class SurfaceDesigner(QWidget):
             self._loading = loading
 
     def _show_sampler_tempo(self) -> None:
-        """The tempo box: the samplers' own tempo, or greyed with the MIDI Clock's when it leads."""
+        """The tempo box: the samplers' own tempo, or greyed with the MIDI Clock's when it leads; the looper."""
         if self.step_sampler is None or not self.sampler_hint.isVisible():
             self._sampler_tempo_timer.stop()
             return
+        self._show_looper()
         tempo, _beat, following = self.step_sampler.beat()
         self.sampler_tempo.setEnabled(not following)
         if following:
@@ -3053,6 +3126,89 @@ class SurfaceDesigner(QWidget):
             self.sampler_tempo.blockSignals(blocked)
         else:
             self.sampler_tempo.setToolTip(self.tr("The tempo of the samplers when the MIDI Clock has no master"))
+
+    # looper (djmidi.audio_looper through StepSamplerRunner)
+    def _loop_bars(self) -> int:
+        panel = self.canvas.selected_panel
+        if self.step_sampler is None:
+            return 1
+        return self.step_sampler.loop_bars(self.surface, panel.id if panel is not None else "")
+
+    def record_loop(self) -> None:
+        if self.step_sampler is not None:
+            self.step_sampler.record_loop(self._loop_bars())
+            self._show_looper()
+
+    def layer_loop(self) -> None:
+        if self.step_sampler is None:
+            return
+        looper = self.step_sampler.output.looper
+        if looper.state == audio_looper.LAYERING:
+            looper.end_layer()
+        else:
+            self.step_sampler.loop_layer()
+        self._show_looper()
+
+    def toggle_loop(self) -> None:
+        if self.step_sampler is None:
+            return
+        looper = self.step_sampler.output.looper
+        if looper.active():
+            looper.stop()
+        else:
+            self.step_sampler.loop_play()
+        self._show_looper()
+
+    def undo_loop(self) -> None:
+        if self.step_sampler is not None:
+            self.step_sampler.output.looper.undo()
+            self._show_looper()
+
+    def clear_loop(self) -> None:
+        if self.step_sampler is not None:
+            self.step_sampler.output.looper.clear()
+            self._show_looper()
+
+    def _show_looper(self) -> None:
+        """The looper's buttons and a sentence saying where it is."""
+        if self.step_sampler is None:
+            for button in (self.loop_record, self.loop_layer, self.loop_play, self.loop_undo, self.loop_clear):
+                button.setEnabled(False)
+            self.loop_status.setText("")
+            return
+        looper = self.step_sampler.output.looper
+        state = looper.state
+        has_loop = bool(looper.layers)
+        self.loop_record.setEnabled(True)
+        self.loop_layer.setEnabled(has_loop)
+        self.loop_layer.setText(self.tr("End the layer") if state == audio_looper.LAYERING else self.tr("Add a layer"))
+        self.loop_play.setEnabled(has_loop or looper.active())
+        playing = looper.active()
+        self.loop_play.setText(self.tr("Stop the loop") if playing else self.tr("Play the loop"))
+        self.loop_play.setIcon(line_icon("stop" if playing else "play", theme_colors()["icon"]))
+        self.loop_undo.setEnabled(has_loop or state == audio_looper.LAYERING)
+        self.loop_clear.setEnabled(state != audio_looper.EMPTY)
+        bars = self._loop_bars()
+        seconds = f"{looper.seconds():.1f}"
+        layers = len(looper.layers)
+        if state == audio_looper.EMPTY:
+            text = self.tr(
+                "No loop yet: <b>Record a loop</b> records what the pads and the samplers play for {bars} bar(s), "
+                "then plays it again and again."
+            ).format(bars=bars)
+        elif state == audio_looper.WAITING:
+            text = self.tr("Recording starts on the next bar…")
+        elif state == audio_looper.RECORDING:
+            text = self.tr("Recording: {percent}%. Play your pads!").format(percent=int(looper.progress() * 100))
+        elif state == audio_looper.LAYERING:
+            text = self.tr("Adding a layer over the loop ({seconds} s): play over it.").format(seconds=seconds)
+        elif state == audio_looper.PLAYING:
+            text = self.tr("The loop plays: {seconds} s, {layers} layer(s). <b>Add a layer</b> to play over it.").format(
+                seconds=seconds, layers=layers
+            )
+        else:
+            text = self.tr("The loop is stopped: {seconds} s, {layers} layer(s).").format(seconds=seconds, layers=layers)
+        self.loop_status.setText(text)
 
     def _set_sampler_tempo(self, tempo: float) -> None:
         if self.step_sampler is not None and self.sampler_tempo.isEnabled():
@@ -3076,6 +3232,8 @@ class SurfaceDesigner(QWidget):
         grid.direction = self.sampler_direction.currentData() or ""
         grid.per_beat = int(self.sampler_length.currentData() or 0)
         grid.start_stop = self.sampler_start_with.currentData() or ""
+        grid.loop_bars = int(self.loop_length.currentData() or 0)
+        grid.loop_with = self.loop_with.currentData() or ""
         self._on_changed()
         self._show_sampler(panel)
 
