@@ -17596,6 +17596,34 @@ Folgen einschalten?</translation>
         <translation>{count} Sound(s) auf die Pads gelegt.</translation>
     </message>
     <message>
+        <source>None: straight</source>
+        <translation>Keiner: gerade</translation>
+    </message>
+    <message>
+        <source>A touch (55%)</source>
+        <translation>Ein Hauch (55 %)</translation>
+    </message>
+    <message>
+        <source>Light (60%)</source>
+        <translation>Leicht (60 %)</translation>
+    </message>
+    <message>
+        <source>Shuffle (66%, triplets)</source>
+        <translation>Shuffle (66 %, Triolen)</translation>
+    </message>
+    <message>
+        <source>Heavy (75%)</source>
+        <translation>Stark (75 %)</translation>
+    </message>
+    <message>
+        <source>Every second step comes a little late: the groove of a shuffle</source>
+        <translation>Jeder zweite Schritt kommt etwas später: der Groove eines Shuffles</translation>
+    </message>
+    <message>
+        <source>Swing</source>
+        <translation>Swing</translation>
+    </message>
+    <message>
         <source>A button of your controller that records, adds a layer, ends it, and plays the loop again; its light shows where the looper is</source>
         <translation>Eine Taste Ihres Controllers, die aufnimmt, eine Ebene hinzufügt, sie beendet und den Loop wieder abspielt; ihr Licht zeigt, wo der Looper steht</translation>
     </message>

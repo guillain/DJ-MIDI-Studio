@@ -230,7 +230,9 @@ class StepSamplerRunner(QObject):
                 if problem:
                     self.problem = problem
             panel = player.panel
-            step = step_sampler.step_at(beat, step_sampler.step_count(panel), step_sampler.per_beat(panel))
+            step = step_sampler.step_at(
+                beat, step_sampler.step_count(panel), step_sampler.per_beat(panel), step_sampler.swing(panel)
+            )
             if self._light_steps.get(key) != step:  # the light: on the beat, as it is seen at once
                 self._light_steps[key] = step
                 self._light(player.surface, panel, step)

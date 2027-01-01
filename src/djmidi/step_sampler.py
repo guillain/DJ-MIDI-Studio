@@ -58,18 +58,40 @@ def lane_and_step(panel: model.Panel, column: int, row: int) -> tuple[int, int]:
     return (column, row) if direction(panel) == model.DOWN else (row, column)
 
 
-def step_at(beat: float, steps: int, steps_per_beat: int) -> int:
-    """The step the light is on at `beat` (the bar's 1 = step 0)."""
+def _straight(position: float, swing: int) -> float:
+    """A position counted in steps, with every second step late by the swing: 50 = straight, 66 = a triplet feel
+    (the second step of each pair starts at that % of the pair). The result counts in straight steps."""
+    if swing <= 50:
+        return position
+    pair, inside = divmod(position, 2.0)
+    late = swing / 50.0  # where the second step starts in the pair, in steps (1 = straight)
+    if inside < late:
+        return pair * 2 + inside / late
+    return pair * 2 + 1 + (inside - late) / (2 - late)
+
+
+def step_at(beat: float, steps: int, steps_per_beat: int, swing: int = 50) -> int:
+    """The step the light is on at `beat` (the bar's 1 = step 0), every second step late by `swing`."""
     if steps <= 0:
         return 0
-    return math.floor(beat * steps_per_beat + 1e-9) % steps
+    return math.floor(_straight(beat * steps_per_beat, swing) + 1e-9) % steps
 
 
-def nearest_step(beat: float, steps: int, steps_per_beat: int) -> int:
+def nearest_step(beat: float, steps: int, steps_per_beat: int, swing: int = 50) -> int:
     """The step closest to `beat`: where a hit played live goes (a hit just before a step belongs to it)."""
     if steps <= 0:
         return 0
-    return math.floor(beat * steps_per_beat + 0.5) % steps
+    position = beat * steps_per_beat
+    pair = math.floor(position / 2) * 2
+    late = max(50, swing) / 50.0
+    starts = (pair - 2 + late, pair, pair + late, pair + 2)  # the steps around it: second of the pair before, …
+    found = min(range(4), key=lambda i: abs(position - starts[i]))
+    return (pair - 1 + found) % steps
+
+
+def swing(panel: model.Panel) -> int:
+    grid = panel.sampler
+    return grid.swing if grid is not None and grid.swing in model.SWINGS else 50
 
 
 def bars(panel: model.Panel) -> float:
@@ -136,7 +158,7 @@ class StepPlayer:
     def advance(self, beat: float) -> list[Hit] | None:
         """None while the light stays on its step, else the hits of the step it reached (a jump plays only
         the step it lands on: never a burst of late steps)."""
-        step = step_at(beat, step_count(self.panel), per_beat(self.panel))
+        step = step_at(beat, step_count(self.panel), per_beat(self.panel), swing(self.panel))
         if step == self.step:
             return None
         self.step = step
@@ -148,7 +170,7 @@ class StepPlayer:
         """A hit played live on a pad of a lane while it runs: the cell of the step nearest the beat (to switch
         on) and the lane's sound to play now. A step not reached yet is marked heard, so it doesn't sound twice."""
         lane = lane_and_step(self.panel, column, row)[0]
-        step = nearest_step(beat, step_count(self.panel), per_beat(self.panel))
+        step = nearest_step(beat, step_count(self.panel), per_beat(self.panel), swing(self.panel))
         if step != self.step:
             self._early.add((lane, step))
         sound = self._lanes[lane].sound if 0 <= lane < len(self._lanes) else None

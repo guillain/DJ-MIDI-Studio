@@ -131,6 +131,7 @@ ACROSS = "across"  # a sampler's steps run left to right, each row is a sound
 DOWN = "down"  # its steps run top to bottom, each column is a sound
 STEPS_PER_BEAT = (1, 2, 3, 4)  # a step lasts a beat, a half, a third (triplets) or a quarter
 LOOP_BARS = (1, 2, 4, 8)  # the audio loop's lengths offered (djmidi.audio_looper)
+SWINGS = (50, 55, 60, 66, 75)  # where every second step starts in its pair, in %: 50 = straight, 66 = triplets
 
 
 @dataclass
@@ -148,6 +149,7 @@ class StepGrid:
     start_stop: str = ""
     loop_bars: int = 0
     loop_with: str = ""
+    swing: int = 50
 
     def to_json(self) -> dict[str, object]:
         data: dict[str, object] = {"on": sorted([column, row] for column, row in self.on)}
@@ -161,6 +163,8 @@ class StepGrid:
             data["loop_bars"] = self.loop_bars
         if self.loop_with:
             data["loop_with"] = self.loop_with
+        if self.swing != 50:
+            data["swing"] = self.swing
         return data
 
     @classmethod
@@ -176,6 +180,7 @@ class StepGrid:
         start_stop = data.get("start_stop", "")
         loop_bars = data.get("loop_bars", 0)
         loop_with = data.get("loop_with", "")
+        swing = data.get("swing", 50)
         return cls(
             on,
             per_beat if per_beat in STEPS_PER_BEAT else 0,
@@ -183,6 +188,7 @@ class StepGrid:
             start_stop if isinstance(start_stop, str) else "",
             loop_bars if loop_bars in LOOP_BARS else 0,
             loop_with if isinstance(loop_with, str) else "",
+            swing if swing in SWINGS and not isinstance(swing, bool) else 50,
         )
 
 
@@ -659,7 +665,7 @@ class Surface:
         copy.colour = source.colour
         if source.sampler is not None:
             grid = source.sampler
-            copy.sampler = StepGrid(set(grid.on), grid.per_beat, grid.direction, loop_bars=grid.loop_bars)  # its buttons stay the original's
+            copy.sampler = StepGrid(set(grid.on), grid.per_beat, grid.direction, loop_bars=grid.loop_bars, swing=grid.swing)  # its buttons stay the original's
         for control in self.controls_of(source.id):
             self.copy_control(control, copy.id, deck_shift)
         return copy
