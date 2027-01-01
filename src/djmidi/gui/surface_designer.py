@@ -781,7 +781,8 @@ class SurfaceCanvas(QWidget):
                 painter.drawRoundedRect(rect.adjusted(3, 3, -3, -3), 7, 7)
                 painter.setPen(Qt.PenStyle.NoPen)
                 painter.setBrush(colour)
-                painter.drawEllipse(QRectF(rect.left() + 8, rect.top() + 8, 9, 9))
+                size = 15 if (column, row) in grid.accents else 9  # an accent: a bigger dot
+                painter.drawEllipse(QRectF(rect.left() + 8, rect.top() + 8, size, size))
 
     # mouse
     def mousePressEvent(self, event: QMouseEvent) -> None:
@@ -3118,11 +3119,17 @@ class SurfaceDesigner(QWidget):
             self.tr("While it plays, the pads you play sound at once and go on the nearest step: each pass adds to the loop")
         )
         self.sampler_rec.toggled.connect(self._set_recording)
+        self.sampler_accent = chip(QPushButton(self.tr("Accent")))
+        self.sampler_accent.setCheckable(True)
+        self.sampler_accent.setToolTip(
+            self.tr("While it is down, a pad you press accents its step (louder); press again to take the accent off")
+        )
+        self.sampler_accent.toggled.connect(lambda _on: self._show_sampler(self.canvas.selected_panel))
         self.sampler_clear = chip(QPushButton(self.tr("Clear the steps")), "delete")
         self.sampler_clear.setToolTip(self.tr("Switches every step of this matrix off"))
         self.sampler_clear.clicked.connect(self.clear_steps)
         buttons = action_section(
-            self.tr("Sampler"), [(self.sampler_play, "play"), (self.sampler_rec, None), (self.sampler_clear, "delete")]
+            self.tr("Sampler"), [(self.sampler_play, "play"), (self.sampler_rec, None), (self.sampler_accent, None), (self.sampler_clear, "delete")]
         )
         rows.addRow(buttons)
         self.sampler_hint = QLabel()  # what it holds and the next step, right under its buttons
@@ -3331,6 +3338,8 @@ class SurfaceDesigner(QWidget):
                     "the first pad of each column"
                 )
                 hint += " " + self.tr("{count} without a sound yet: drop a sample on {first}.").format(count=silent, first=first)
+            if self.sampler_accent.isChecked():
+                hint += " " + self.tr("Accent is down: a pad you press accents its step, the others play a little softer.")
             self.sampler_hint.setText(hint)
             self._show_sampler_colours(panel)
             self._show_sampler_tempo()
@@ -3658,6 +3667,7 @@ class SurfaceDesigner(QWidget):
         panel = self.canvas.selected_panel
         if panel is not None and panel.sampler is not None and panel.sampler.on:
             panel.sampler.on.clear()
+            panel.sampler.accents.clear()
             self._on_changed()
 
     def surface_named(self, name: str) -> model.Surface | None:
@@ -3676,7 +3686,7 @@ class SurfaceDesigner(QWidget):
         if surface is None or not any(p.id == panel_id and p.sampler is not None for p in surface.panels):
             return None
         panel = surface.panel(panel_id)
-        on = step_sampler.toggle(panel, column, row)
+        on = step_sampler.toggle(panel, column, row, accent=self.sampler_accent.isChecked())
         if surface is self.surface:
             self._on_changed()
         else:

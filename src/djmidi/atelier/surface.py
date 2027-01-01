@@ -178,7 +178,8 @@ class StepGrid:
     `loop_bars` = the audio loop's length (`djmidi.audio_looper`), 0 = one run; `loop_with` = the control of
     the surface that is the looper's button; `pattern` = the pattern playing (0 to PATTERNS - 1), its steps in
     `on`, the others kept in `patterns` (by index; the playing one's entry there is not used); `next_with` = the
-    control of the surface that moves to the next pattern."""
+    control of the surface that moves to the next pattern; `accents` = the playing pattern's steps played
+    louder (all in `on`), the others' in `pattern_accents`."""
 
     on: set[tuple[int, int]] = field(default_factory=set)
     per_beat: int = 0
@@ -190,6 +191,8 @@ class StepGrid:
     pattern: int = 0
     patterns: dict[int, set[tuple[int, int]]] = field(default_factory=dict)
     next_with: str = ""
+    accents: set[tuple[int, int]] = field(default_factory=set)
+    pattern_accents: dict[int, set[tuple[int, int]]] = field(default_factory=dict)
 
     def to_json(self) -> dict[str, object]:
         data: dict[str, object] = {"on": sorted([column, row] for column, row in self.on)}
@@ -200,6 +203,15 @@ class StepGrid:
             data["patterns"] = kept
         if self.next_with:
             data["next_with"] = self.next_with
+        if self.accents & self.on:
+            data["accents"] = sorted([c, r] for c, r in self.accents & self.on)
+        kept_accents = {
+            str(i): sorted([c, r] for c, r in cells)
+            for i, cells in sorted(self.pattern_accents.items())
+            if cells and i != self.pattern and i in self.patterns
+        }
+        if kept_accents:
+            data["pattern_accents"] = kept_accents
         if self.per_beat:
             data["per_beat"] = self.per_beat
         if self.direction:
@@ -235,6 +247,12 @@ class StepGrid:
             if key.isdigit() and 0 <= int(key) < PATTERNS and int(key) != pattern and cells(value)
         }
         next_with = data.get("next_with", "")
+        raw_accents = data.get("pattern_accents") if isinstance(data.get("pattern_accents"), dict) else {}
+        pattern_accents = {
+            int(key): cells(value) & patterns[int(key)]
+            for key, value in raw_accents.items()
+            if key.isdigit() and int(key) in patterns and cells(value) & patterns[int(key)]
+        }
         per_beat = data.get("per_beat", 0)
         direction = data.get("direction", "")
         start_stop = data.get("start_stop", "")
@@ -252,6 +270,8 @@ class StepGrid:
             pattern,
             patterns,
             next_with if isinstance(next_with, str) else "",
+            cells(data.get("accents")) & on,
+            pattern_accents,
         )
 
 
