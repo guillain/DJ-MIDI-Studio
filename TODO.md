@@ -155,7 +155,8 @@ Implemented contract, runtime, test, and documentation work:
   sauvegarde d'une boucle en sample »): WAV in `Sounds/Loops`, in Music › Samples at once. **Looper button lit** (same day): state
   in the button's own colours, blinking. Left: re-sync a long loop to a drifting master clock.
   **Shape the sound** (2027-01-01, « modifier le sample : égaliseur, effet, filtre »): per pad EQ, filter, pitch,
-  reverse, echo, reverb, worked once on the decoded file (never written). Left: tempo-synced echo, a shape in the
+  reverse, echo, reverb, worked once on the decoded file (never written). **Echo in beats** (same night): follows the app's
+  tempo. Left: a shape in the
   sample library, live knobs for EQ/echo.
 - [x] **Electribes in sync** (2026-12-28, v0.50.180-185, #823-#825) — live: after *start on the next bar* none of
   the four Electribes (MIDI4x4) was in sync, then the ER-1 played a beat late. The log showed each Clock route
