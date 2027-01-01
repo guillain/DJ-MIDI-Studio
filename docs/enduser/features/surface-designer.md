@@ -263,6 +263,27 @@ knobs and wheels take no sound, but a knob or a fader can turn them:
   wins over one for every sound; the volumes combine (a pad
   at half under every sound at half plays at a quarter).
 
+### Shape the sound
+
+Under **Sound**, **Shape the sound…** changes how the pad plays its file;
+the file itself is never touched.
+
+- **Equaliser**: **Low**, **Mid** and **High**, from a cut (all the way left,
+  like a mixer's kill) to +12 dB.
+- **Filter**: left muffles it (low-pass), right thins it (high-pass), the
+  middle leaves it alone.
+- **Pitch**: up to an octave higher or lower. Like a record, higher plays
+  faster and shorter, lower slower and longer.
+- **Play it backwards**.
+- **Echo** (how loud the repeats are, and the time between them) and
+  **Reverb** (from a small room to a big hall): they ring on after the sound.
+
+Hold **Listen** to hear it as set, **Flat** puts everything back. With
+several pads selected, **OK** gives them all the same shape, each keeping its
+own file. The pad's name then says what is changed (*kick · EQ, echo*), the
+shape is saved with the surface, and a sampler's steps play the shaped sound
+too. The live knobs (volume, filter) still act on top.
+
 ## Play a matrix as a sampler
 
 A pad grid can become a sampler: a light runs along its pads in time, like a

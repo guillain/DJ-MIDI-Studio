@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import logging
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from itertools import pairwise
 from pathlib import Path
 
@@ -37,6 +37,8 @@ from scipy import signal
 
 from djmidi.audio_looper import EMPTY, Looper
 from djmidi.i18n import QT_TRANSLATE_NOOP
+from djmidi.sound_shape import Shape
+from djmidi.sound_shape import apply as apply_shape
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -45,6 +47,7 @@ CHANNELS = 2
 FADE_FRAMES = 240  # 5 ms at 48 kHz
 MAX_SECONDS = 600  # a file longer than this is cut (10 minutes of floats = 230 MB)
 MAX_VOICES = 32
+MAX_SHAPED = 64  # shaped sounds kept (a shape changed while trying makes a new one)
 
 ONE_SHOT = "one_shot"
 LOOP = "loop"
@@ -80,6 +83,8 @@ class PadSound:
     # (None = to its end). A loop loops over this part only.
     start: float = 0.0
     end: float | None = None
+    # its equaliser, filter, pitch, reverse, echo and reverb (sound_shape.py); plain = as the file is
+    shape: Shape = field(default_factory=Shape)
 
     @property
     def name(self) -> str:
@@ -114,6 +119,8 @@ class PadSound:
             data["start"] = self.start
         if self.end is not None:
             data["end"] = self.end
+        if not self.shape.plain:
+            data["shape"] = self.shape.to_dict()
         return data
 
     @classmethod
@@ -134,6 +141,7 @@ class PadSound:
             outputs if isinstance(outputs, int) and not isinstance(outputs, bool) and 0 <= outputs < 64 and outputs % 2 == 0 else None,
             start,
             end,
+            Shape.from_dict(data.get("shape")),
         )
 
 
@@ -232,6 +240,14 @@ def filter_sections(amount: float) -> np.ndarray | None:
     return signal.butter(2, cutoff, btype="highpass", fs=RATE, output="sos")
 
 
+def _stamp(path: str) -> float:
+    """When the file last changed (0 when it can't be read): a new stamp = decoded again."""
+    try:
+        return Path(path).stat().st_mtime
+    except OSError:
+        return 0.0
+
+
 def _matches(scope: tuple, key: object) -> bool:
     return isinstance(key, tuple) and key[: len(scope)] == scope
 
@@ -308,6 +324,7 @@ class Sampler:
     def __init__(self, loader: Callable[[str | Path], np.ndarray] = load_sound) -> None:
         self._loader = loader
         self._cache: dict[tuple[str, float], np.ndarray] = {}
+        self._shaped: dict[tuple, np.ndarray] = {}  # (path, stamp, trim, shape) -> the sound shaped, made once
         self._voices: list[Voice] = []
         self.master = 1.0
         self._levels: dict[tuple, float] = {}  # scope -> volume a knob set
@@ -370,14 +387,22 @@ class Sampler:
         return voice
 
     def data_for(self, path: str) -> np.ndarray:
-        try:
-            stamp = Path(path).stat().st_mtime
-        except OSError:
-            stamp = 0.0
-        key = (path, stamp)
+        key = (path, _stamp(path))
         if key not in self._cache:
             self._cache[key] = self._loader(path)
         return self._cache[key]
+
+    def sound_data(self, sound: PadSound) -> np.ndarray:
+        """What a pad plays: the file decoded, trimmed, then shaped (worked once, then kept)."""
+        data = sound.cut(self.data_for(sound.path))
+        if sound.shape.plain:
+            return data
+        key = (sound.path, _stamp(sound.path), sound.start, sound.end, sound.shape)
+        if key not in self._shaped:
+            if len(self._shaped) >= MAX_SHAPED:
+                self._shaped.pop(next(iter(self._shaped)))
+            self._shaped[key] = apply_shape(data, sound.shape)
+        return self._shaped[key]
 
     def preload(self, sounds: list[PadSound]) -> list[str]:
         """Decode these ahead of the first press; the reasons of the files that fail."""
@@ -410,7 +435,7 @@ class Sampler:
         if sound.mode == LOOP and self.playing(key):
             self.stop(key)
             return False
-        data = sound.cut(self.data_for(sound.path))
+        data = self.sound_data(sound)
         self.stop(key)  # a pad plays one voice at a time: again = from the start
         if len(self._voices) >= MAX_VOICES:
             self._voices.pop(0)

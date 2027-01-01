@@ -4349,6 +4349,10 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>Designer</translation>
     </message>
     <message>
+        <source>Draw a controller and choose what each control does, without typing MIDI.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Add a matrix&lt;/b&gt;: another grid of cells, of the size you pick; drag its title bar to place it, click it to rename or resize it. Build the whole controller from several matrices.&lt;/li&gt;&lt;li&gt;Drag a pad, button, knob, encoder, fader, jog wheel, crossfader or touch strip onto a free cell (or click it: it goes on the first free place). A jog wheel takes 2×2 cells, a fader 1×2: change its &lt;b&gt;Size&lt;/b&gt; in the control&apos;s settings. Drag a control to move it, to another matrix too; onto another one, they swap.&lt;/li&gt;&lt;li&gt;Click a control: give it a &lt;b&gt;Function&lt;/b&gt; for the deck and layer shown at the top (&lt;b&gt;Normal&lt;/b&gt; or &lt;b&gt;SHIFT&lt;/b&gt;, decks 1 to 4). A pad or button has a &lt;b&gt;Colour at rest&lt;/b&gt; and a &lt;b&gt;Colour when pressed&lt;/b&gt;; &lt;b&gt;On press&lt;/b&gt; says how long the pressed colour shows: once, until pressed again, or while held.&lt;/li&gt;&lt;li&gt;Each new control gets the next free MIDI message; change its &lt;b&gt;Number&lt;/b&gt; or &lt;b&gt;Channel&lt;/b&gt; to match your controller. A red outline: two controls send the same message.&lt;/li&gt;&lt;li&gt;With your controller plugged in: touching a control selects it here; &lt;b&gt;Learn from the controller&lt;/b&gt; takes the message of the next control you touch; &lt;b&gt;Add each control I touch&lt;/b&gt; builds the surface as you play.&lt;/li&gt;&lt;li&gt;&lt;b&gt;From my live set&lt;/b&gt;: pick a recorded live set and a machine; the controls you really used are placed most used first, each with how often you used it.&lt;/li&gt;&lt;li&gt;&lt;b&gt;From a Serato mapping…&lt;/b&gt;: a new surface from a Serato MIDI mapping file, each control with its message and functions per deck (the file is only read).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Export for Serato…&lt;/b&gt;: saves the surface as a Serato DJ Pro MIDI mapping, each binding copied from a real Serato file, and lists what was left out (knobs and faders other than the effect knob, functions not seen in a real file yet). For a SHIFT layer, give one button the function Modifier 1: it becomes SHIFT.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Cheat sheet&lt;/b&gt;: a printable page of the surface, each control with its function per deck.&lt;/li&gt;&lt;li&gt;Drop a sound file (WAV, MP3, FLAC…) on a pad: the app plays it when you press that pad on your controller, on the sound card (and its outputs: a mixer channel) chosen in ⚙ Preferences → Sound. &lt;b&gt;Sound&lt;/b&gt; shows the file; &lt;b&gt;On press&lt;/b&gt; plays it once, until pressed again (in a loop) or while held.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Play it as a sampler&lt;/b&gt; (click a matrix&apos;s title bar): its pads become steps and a light runs along them in time. Each row or column is one sound (drop a sample on its first pad); press pads on your controller to switch steps on, then &lt;b&gt;Play&lt;/b&gt;. It follows the MIDI Clock&apos;s master (Link, your taps…), else the &lt;b&gt;Tempo&lt;/b&gt; you set.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Record a loop&lt;/b&gt; (under a sampler&apos;s settings) records what your pads and samplers play for a few bars, from the next bar, then plays it again and again; &lt;b&gt;Add a layer&lt;/b&gt; puts what you play over it on top, &lt;b&gt;Undo the last layer&lt;/b&gt; takes it away. &lt;b&gt;Loop with&lt;/b&gt; gives the looper a button of your controller.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Shape the sound…&lt;/b&gt; (under a pad&apos;s sound): equaliser, filter, pitch, backwards, echo and reverb for that pad; hold &lt;b&gt;Listen&lt;/b&gt; to hear it, &lt;b&gt;Flat&lt;/b&gt; puts it back. Your file is never changed.&lt;/li&gt;&lt;li&gt;The functions are the Serato functions found in real mapping files. A colour lights the real pad (and every open emulator of it) when the surface is a controller whose colours you named in the Studio: pick it by name, or click &lt;b&gt;Find its colours…&lt;/b&gt; first.&lt;/li&gt;&lt;/ul&gt;Every change is saved in the Controllers folder of your workspace.</source>
+        <translation>Dessinez un contrôleur et choisissez ce que fait chaque contrôle, sans taper de MIDI.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ajouter une matrice&lt;/b&gt; : une autre grille de cases, de la taille choisie ; glissez sa barre de titre pour la placer, cliquez dessus pour la renommer ou la redimensionner. Construisez tout le contrôleur avec plusieurs matrices.&lt;/li&gt;&lt;li&gt;Glissez un pad, un bouton, un potard, un encodeur, un fader, un jog, un crossfader ou un touch strip sur une case libre (ou cliquez dessus : il va à la première place libre). Un jog prend 2×2 cases, un fader 1×2 : changez sa &lt;b&gt;Taille&lt;/b&gt; dans les réglages du contrôle. Glissez un contrôle pour le déplacer, vers une autre matrice aussi ; posé sur un autre, ils s&apos;échangent.&lt;/li&gt;&lt;li&gt;Cliquez sur un contrôle : donnez-lui une &lt;b&gt;Fonction&lt;/b&gt; pour la platine et la couche affichées en haut (&lt;b&gt;Normal&lt;/b&gt; ou &lt;b&gt;SHIFT&lt;/b&gt;, platines 1 à 4). Un pad ou un bouton a une &lt;b&gt;Couleur au repos&lt;/b&gt; et une &lt;b&gt;Couleur à l&apos;appui&lt;/b&gt; ; &lt;b&gt;À l&apos;appui&lt;/b&gt; dit combien de temps la couleur d&apos;appui reste : une fois, jusqu&apos;au prochain appui, ou tant qu&apos;on appuie.&lt;/li&gt;&lt;li&gt;Chaque nouveau contrôle reçoit le prochain message MIDI libre ; changez son &lt;b&gt;Numéro&lt;/b&gt; ou son &lt;b&gt;Canal&lt;/b&gt; pour suivre votre contrôleur. Un contour rouge : deux contrôles envoient le même message.&lt;/li&gt;&lt;li&gt;Avec votre contrôleur branché : toucher un contrôle le sélectionne ici ; &lt;b&gt;Apprendre depuis le contrôleur&lt;/b&gt; prend le message du prochain contrôle touché ; &lt;b&gt;Ajouter chaque contrôle que je touche&lt;/b&gt; construit la surface pendant que vous jouez.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Depuis mon live&lt;/b&gt; : choisissez un live enregistré et une machine ; les contrôles que vous avez vraiment utilisés sont placés du plus utilisé au moins utilisé, chacun avec son nombre d&apos;utilisations.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Depuis un mapping Serato…&lt;/b&gt; : une nouvelle surface à partir d&apos;un fichier de mapping MIDI Serato, chaque contrôle avec son message et ses fonctions par platine (le fichier est seulement lu).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Exporter pour Serato…&lt;/b&gt; : enregistre la surface comme mapping MIDI Serato DJ Pro, chaque liaison copiée d&apos;un vrai fichier Serato, et liste ce qui a été laissé de côté (potentiomètres et faders autres que le potard d&apos;effet, fonctions pas encore vues dans un vrai fichier). Pour une couche SHIFT, donnez à un bouton la fonction Modifier 1 : il devient SHIFT.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Antisèche&lt;/b&gt; : une page imprimable de la surface, chaque contrôle avec sa fonction par platine.&lt;/li&gt;&lt;li&gt;Déposez un fichier son (WAV, MP3, FLAC…) sur un pad : l’app le joue quand vous appuyez sur ce pad de votre contrôleur, sur la carte son (et ses sorties : une voie de table de mixage) choisie dans ⚙ Préférences → Son. &lt;b&gt;Son&lt;/b&gt; montre le fichier ; &lt;b&gt;À l&apos;appui&lt;/b&gt; le joue une fois, jusqu&apos;au prochain appui (en boucle) ou tant qu&apos;on appuie.&lt;/li&gt;&lt;li&gt;&lt;b&gt;La jouer comme un sampleur&lt;/b&gt; (cliquez la barre de titre d&apos;une matrice) : ses pads deviennent des pas et une lumière les parcourt en rythme. Chaque rangée ou colonne est un son (déposez un sample sur son premier pad) ; pressez des pads sur votre contrôleur pour allumer des pas, puis &lt;b&gt;Lecture&lt;/b&gt;. Il suit le maître de la MIDI Clock (Link, vos taps…), sinon le &lt;b&gt;Tempo&lt;/b&gt; que vous réglez.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Enregistrer une boucle&lt;/b&gt; (sous les réglages d’un sampleur) enregistre ce que jouent vos pads et vos sampleurs pendant quelques mesures, dès la mesure suivante, puis le rejoue encore et encore ; &lt;b&gt;Ajouter une couche&lt;/b&gt; pose par-dessus ce que vous jouez, &lt;b&gt;Annuler la dernière couche&lt;/b&gt; la retire. &lt;b&gt;Boucler avec&lt;/b&gt; donne au looper un bouton de votre contrôleur.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Façonner le son…&lt;/b&gt; (sous le son d’un pad) : égaliseur, filtre, hauteur, à l’envers, écho et réverb pour ce pad ; maintenez &lt;b&gt;Écouter&lt;/b&gt; pour l’entendre, &lt;b&gt;À plat&lt;/b&gt; le remet. Votre fichier n’est jamais modifié.&lt;/li&gt;&lt;li&gt;Les fonctions sont celles de Serato trouvées dans de vrais fichiers de mapping. Une couleur allume le vrai pad (et chaque émulateur ouvert de ce contrôleur) quand la surface est un contrôleur dont vous avez nommé les couleurs dans le Studio : choisissez-la par son nom, ou cliquez d’abord sur &lt;b&gt;Trouver ses couleurs…&lt;/b&gt;.&lt;/li&gt;&lt;/ul&gt;Chaque modification est enregistrée dans le dossier Controllers de votre espace de travail.</translation>
+    </message>
+    <message>
         <source>Machines power-on</source>
         <translation>Allumage des machines</translation>
     </message>
@@ -4439,10 +4443,6 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
     <message>
         <source>Every track played in your recorded sets, with how often, in how many sets, and when it was first and last played. Tick &lt;b&gt;Only the tracks played once&lt;/b&gt; to see what you never played a second time. Select a track to see what you played after it in your past sets, and below, the other tracks of your sets that would fit after it by BPM (same, double or half time) and key, from your Music library. A starting point for the next one. Read-only.</source>
         <translation>Chaque morceau joué dans vos sets enregistrés : combien de fois, dans combien de sets, première et dernière fois. Cochez &lt;b&gt;Seulement les morceaux joués une fois&lt;/b&gt; pour voir ce que vous n&apos;avez jamais rejoué. Sélectionnez un morceau pour voir ce que vous avez joué après lui dans vos sets passés et, en dessous, les autres morceaux de vos sets qui iraient après lui par BPM (même tempo, double ou moitié) et tonalité, d&apos;après votre bibliothèque Musique. Un point de départ pour le suivant. Lecture seule.</translation>
-    </message>
-    <message>
-        <source>Draw a controller and choose what each control does, without typing MIDI.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Add a matrix&lt;/b&gt;: another grid of cells, of the size you pick; drag its title bar to place it, click it to rename or resize it. Build the whole controller from several matrices.&lt;/li&gt;&lt;li&gt;Drag a pad, button, knob, encoder, fader, jog wheel, crossfader or touch strip onto a free cell (or click it: it goes on the first free place). A jog wheel takes 2×2 cells, a fader 1×2: change its &lt;b&gt;Size&lt;/b&gt; in the control&apos;s settings. Drag a control to move it, to another matrix too; onto another one, they swap.&lt;/li&gt;&lt;li&gt;Click a control: give it a &lt;b&gt;Function&lt;/b&gt; for the deck and layer shown at the top (&lt;b&gt;Normal&lt;/b&gt; or &lt;b&gt;SHIFT&lt;/b&gt;, decks 1 to 4). A pad or button has a &lt;b&gt;Colour at rest&lt;/b&gt; and a &lt;b&gt;Colour when pressed&lt;/b&gt;; &lt;b&gt;On press&lt;/b&gt; says how long the pressed colour shows: once, until pressed again, or while held.&lt;/li&gt;&lt;li&gt;Each new control gets the next free MIDI message; change its &lt;b&gt;Number&lt;/b&gt; or &lt;b&gt;Channel&lt;/b&gt; to match your controller. A red outline: two controls send the same message.&lt;/li&gt;&lt;li&gt;With your controller plugged in: touching a control selects it here; &lt;b&gt;Learn from the controller&lt;/b&gt; takes the message of the next control you touch; &lt;b&gt;Add each control I touch&lt;/b&gt; builds the surface as you play.&lt;/li&gt;&lt;li&gt;&lt;b&gt;From my live set&lt;/b&gt;: pick a recorded live set and a machine; the controls you really used are placed most used first, each with how often you used it.&lt;/li&gt;&lt;li&gt;&lt;b&gt;From a Serato mapping…&lt;/b&gt;: a new surface from a Serato MIDI mapping file, each control with its message and functions per deck (the file is only read).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Export for Serato…&lt;/b&gt;: saves the surface as a Serato DJ Pro MIDI mapping, each binding copied from a real Serato file, and lists what was left out (knobs and faders other than the effect knob, functions not seen in a real file yet). For a SHIFT layer, give one button the function Modifier 1: it becomes SHIFT.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Cheat sheet&lt;/b&gt;: a printable page of the surface, each control with its function per deck.&lt;/li&gt;&lt;li&gt;Drop a sound file (WAV, MP3, FLAC…) on a pad: the app plays it when you press that pad on your controller, on the sound card (and its outputs: a mixer channel) chosen in ⚙ Preferences → Sound. &lt;b&gt;Sound&lt;/b&gt; shows the file; &lt;b&gt;On press&lt;/b&gt; plays it once, until pressed again (in a loop) or while held.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Play it as a sampler&lt;/b&gt; (click a matrix&apos;s title bar): its pads become steps and a light runs along them in time. Each row or column is one sound (drop a sample on its first pad); press pads on your controller to switch steps on, then &lt;b&gt;Play&lt;/b&gt;. It follows the MIDI Clock&apos;s master (Link, your taps…), else the &lt;b&gt;Tempo&lt;/b&gt; you set.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Record a loop&lt;/b&gt; (under a sampler&apos;s settings) records what your pads and samplers play for a few bars, from the next bar, then plays it again and again; &lt;b&gt;Add a layer&lt;/b&gt; puts what you play over it on top, &lt;b&gt;Undo the last layer&lt;/b&gt; takes it away. &lt;b&gt;Loop with&lt;/b&gt; gives the looper a button of your controller.&lt;/li&gt;&lt;li&gt;The functions are the Serato functions found in real mapping files. A colour lights the real pad (and every open emulator of it) when the surface is a controller whose colours you named in the Studio: pick it by name, or click &lt;b&gt;Find its colours…&lt;/b&gt; first.&lt;/li&gt;&lt;/ul&gt;Every change is saved in the Controllers folder of your workspace.</source>
-        <translation>Dessinez un contrôleur et choisissez ce que fait chaque contrôle, sans taper de MIDI.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ajouter une matrice&lt;/b&gt; : une autre grille de cases, de la taille choisie ; glissez sa barre de titre pour la placer, cliquez dessus pour la renommer ou la redimensionner. Construisez tout le contrôleur avec plusieurs matrices.&lt;/li&gt;&lt;li&gt;Glissez un pad, un bouton, un potard, un encodeur, un fader, un jog, un crossfader ou un touch strip sur une case libre (ou cliquez dessus : il va à la première place libre). Un jog prend 2×2 cases, un fader 1×2 : changez sa &lt;b&gt;Taille&lt;/b&gt; dans les réglages du contrôle. Glissez un contrôle pour le déplacer, vers une autre matrice aussi ; posé sur un autre, ils s&apos;échangent.&lt;/li&gt;&lt;li&gt;Cliquez sur un contrôle : donnez-lui une &lt;b&gt;Fonction&lt;/b&gt; pour la platine et la couche affichées en haut (&lt;b&gt;Normal&lt;/b&gt; ou &lt;b&gt;SHIFT&lt;/b&gt;, platines 1 à 4). Un pad ou un bouton a une &lt;b&gt;Couleur au repos&lt;/b&gt; et une &lt;b&gt;Couleur à l&apos;appui&lt;/b&gt; ; &lt;b&gt;À l&apos;appui&lt;/b&gt; dit combien de temps la couleur d&apos;appui reste : une fois, jusqu&apos;au prochain appui, ou tant qu&apos;on appuie.&lt;/li&gt;&lt;li&gt;Chaque nouveau contrôle reçoit le prochain message MIDI libre ; changez son &lt;b&gt;Numéro&lt;/b&gt; ou son &lt;b&gt;Canal&lt;/b&gt; pour suivre votre contrôleur. Un contour rouge : deux contrôles envoient le même message.&lt;/li&gt;&lt;li&gt;Avec votre contrôleur branché : toucher un contrôle le sélectionne ici ; &lt;b&gt;Apprendre depuis le contrôleur&lt;/b&gt; prend le message du prochain contrôle touché ; &lt;b&gt;Ajouter chaque contrôle que je touche&lt;/b&gt; construit la surface pendant que vous jouez.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Depuis mon live&lt;/b&gt; : choisissez un live enregistré et une machine ; les contrôles que vous avez vraiment utilisés sont placés du plus utilisé au moins utilisé, chacun avec son nombre d&apos;utilisations.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Depuis un mapping Serato…&lt;/b&gt; : une nouvelle surface à partir d&apos;un fichier de mapping MIDI Serato, chaque contrôle avec son message et ses fonctions par platine (le fichier est seulement lu).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Exporter pour Serato…&lt;/b&gt; : enregistre la surface comme mapping MIDI Serato DJ Pro, chaque liaison copiée d&apos;un vrai fichier Serato, et liste ce qui a été laissé de côté (potentiomètres et faders autres que le potard d&apos;effet, fonctions pas encore vues dans un vrai fichier). Pour une couche SHIFT, donnez à un bouton la fonction Modifier 1 : il devient SHIFT.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Antisèche&lt;/b&gt; : une page imprimable de la surface, chaque contrôle avec sa fonction par platine.&lt;/li&gt;&lt;li&gt;Déposez un fichier son (WAV, MP3, FLAC…) sur un pad : l’app le joue quand vous appuyez sur ce pad de votre contrôleur, sur la carte son (et ses sorties : une voie de table de mixage) choisie dans ⚙ Préférences → Son. &lt;b&gt;Son&lt;/b&gt; montre le fichier ; &lt;b&gt;À l&apos;appui&lt;/b&gt; le joue une fois, jusqu&apos;au prochain appui (en boucle) ou tant qu&apos;on appuie.&lt;/li&gt;&lt;li&gt;&lt;b&gt;La jouer comme un sampleur&lt;/b&gt; (cliquez la barre de titre d&apos;une matrice) : ses pads deviennent des pas et une lumière les parcourt en rythme. Chaque rangée ou colonne est un son (déposez un sample sur son premier pad) ; pressez des pads sur votre contrôleur pour allumer des pas, puis &lt;b&gt;Lecture&lt;/b&gt;. Il suit le maître de la MIDI Clock (Link, vos taps…), sinon le &lt;b&gt;Tempo&lt;/b&gt; que vous réglez.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Enregistrer une boucle&lt;/b&gt; (sous les réglages d’un sampleur) enregistre ce que jouent vos pads et vos sampleurs pendant quelques mesures, dès la mesure suivante, puis le rejoue encore et encore ; &lt;b&gt;Ajouter une couche&lt;/b&gt; pose par-dessus ce que vous jouez, &lt;b&gt;Annuler la dernière couche&lt;/b&gt; la retire. &lt;b&gt;Boucler avec&lt;/b&gt; donne au looper un bouton de votre contrôleur.&lt;/li&gt;&lt;li&gt;Les fonctions sont celles de Serato trouvées dans de vrais fichiers de mapping. Une couleur allume le vrai pad (et chaque émulateur ouvert de ce contrôleur) quand la surface est un contrôleur dont vous avez nommé les couleurs dans le Studio : choisissez-la par son nom, ou cliquez d’abord sur &lt;b&gt;Trouver ses couleurs…&lt;/b&gt;.&lt;/li&gt;&lt;/ul&gt;Chaque modification est enregistrée dans le dossier Controllers de votre espace de travail.</translation>
     </message>
     <message>
         <source>What each machine sends when it is switched on, kept apart from the mix that follows.&lt;ul&gt;&lt;li&gt;Turn the machines on one at a time: a new MIDI input is listened to from the moment it appears.&lt;/li&gt;&lt;li&gt;The machines of your last power-on are listed first, in their order, as &lt;b&gt;○ to turn on&lt;/b&gt;: the line above says which one comes next.&lt;/li&gt;&lt;li&gt;A machine silent for 3 s (15 s if it has sent nothing yet) shows &lt;b&gt;✓ started&lt;/b&gt;: turn on the next one.&lt;/li&gt;&lt;li&gt;&lt;b&gt;SysEx&lt;/b&gt;: the first bytes of each system-exclusive message, as received. Their meaning is not decoded.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Analyse the recording&lt;/b&gt;: what the recording holds so far (each machine&apos;s start, the clocks and their tempo), to save as a dataset.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Start the mix&lt;/b&gt; closes the window; the live set recording goes on.&lt;/li&gt;&lt;/ul&gt;What a machine sends before its input opens (the first half second) can&apos;t be heard.</source>
@@ -16217,6 +16217,168 @@ Activer le suivi ?</translation>
     </message>
 </context>
 <context>
+    <name>SoundShape</name>
+    <message>
+        <source>EQ</source>
+        <translation>EQ</translation>
+    </message>
+    <message>
+        <source>filter</source>
+        <translation>filtre</translation>
+    </message>
+    <message>
+        <source>pitch {pitch:+d}</source>
+        <translation>hauteur {pitch:+d}</translation>
+    </message>
+    <message>
+        <source>reversed</source>
+        <translation>à l’envers</translation>
+    </message>
+    <message>
+        <source>echo</source>
+        <translation>écho</translation>
+    </message>
+    <message>
+        <source>reverb</source>
+        <translation>réverb</translation>
+    </message>
+</context>
+<context>
+    <name>SoundShapeDialog</name>
+    <message>
+        <source>Shape the sound</source>
+        <translation>Façonner le son</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;{name}&lt;/b&gt;: the pad plays it shaped, your file stays as it is. Hold &lt;b&gt;Listen&lt;/b&gt; to hear it.</source>
+        <translation>&lt;b&gt;{name}&lt;/b&gt; : le pad le joue façonné, votre fichier reste tel quel. Maintenez &lt;b&gt;Écouter&lt;/b&gt; pour l’entendre.</translation>
+    </message>
+    <message>
+        <source>Equaliser</source>
+        <translation>Égaliseur</translation>
+    </message>
+    <message>
+        <source>Low</source>
+        <translation>Graves</translation>
+    </message>
+    <message>
+        <source>Mid</source>
+        <translation>Médiums</translation>
+    </message>
+    <message>
+        <source>High</source>
+        <translation>Aigus</translation>
+    </message>
+    <message>
+        <source>Filter and pitch</source>
+        <translation>Filtre et hauteur</translation>
+    </message>
+    <message>
+        <source>Left: low-pass (muffled), right: high-pass (thin), in the middle: off</source>
+        <translation>À gauche : passe-bas (étouffé), à droite : passe-haut (fin), au milieu : coupé</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>Filtre</translation>
+    </message>
+    <message>
+        <source> semitones</source>
+        <translation> demi-tons</translation>
+    </message>
+    <message>
+        <source>Higher plays faster and shorter, lower slower and longer, like a record</source>
+        <translation>Plus haut joue plus vite et plus court, plus bas plus lent et plus long, comme un disque</translation>
+    </message>
+    <message>
+        <source>Pitch</source>
+        <translation>Hauteur</translation>
+    </message>
+    <message>
+        <source>Play it backwards</source>
+        <translation>Le jouer à l’envers</translation>
+    </message>
+    <message>
+        <source>Effects</source>
+        <translation>Effets</translation>
+    </message>
+    <message>
+        <source>How loud the repeats are, and how long they last</source>
+        <translation>La force des répétitions, et combien de temps elles durent</translation>
+    </message>
+    <message>
+        <source>{ms} ms</source>
+        <translation>{ms} ms</translation>
+    </message>
+    <message>
+        <source>Time between repeats: at 120 BPM, 500 ms is a beat and 250 ms half a beat</source>
+        <translation>Temps entre les répétitions : à 120 BPM, 500 ms font un temps et 250 ms un demi-temps</translation>
+    </message>
+    <message>
+        <source>Echo</source>
+        <translation>Écho</translation>
+    </message>
+    <message>
+        <source>From a small room to a big hall</source>
+        <translation>D’une petite pièce à une grande salle</translation>
+    </message>
+    <message>
+        <source>Reverb</source>
+        <translation>Réverb</translation>
+    </message>
+    <message>
+        <source>Listen</source>
+        <translation>Écouter</translation>
+    </message>
+    <message>
+        <source>Hold it: plays the sound shaped as set now</source>
+        <translation>Maintenez-le : joue le son façonné comme réglé maintenant</translation>
+    </message>
+    <message>
+        <source>Flat</source>
+        <translation>À plat</translation>
+    </message>
+    <message>
+        <source>Puts every setting back: the sound as the file is</source>
+        <translation>Remet tous les réglages : le son tel que le fichier</translation>
+    </message>
+    <message>
+        <source>High-pass {percent}%</source>
+        <translation>Passe-haut {percent} %</translation>
+    </message>
+    <message>
+        <source>All the way left cuts it, like a mixer&apos;s kill</source>
+        <translation>Tout à gauche le coupe, comme le kill d’une table de mixage</translation>
+    </message>
+    <message>
+        <source>cut</source>
+        <translation>coupé</translation>
+    </message>
+    <message>
+        <source>{db:+d} dB</source>
+        <translation>{db:+d} dB</translation>
+    </message>
+    <message>
+        <source>0 dB</source>
+        <translation>0 dB</translation>
+    </message>
+    <message>
+        <source>off</source>
+        <translation>neutre</translation>
+    </message>
+    <message>
+        <source>Low-pass {percent}%</source>
+        <translation>Passe-bas {percent} %</translation>
+    </message>
+    <message>
+        <source>Changed: {what}.</source>
+        <translation>Modifié : {what}.</translation>
+    </message>
+    <message>
+        <source>Nothing changed: it plays as the file is.</source>
+        <translation>Rien de modifié : il joue tel que le fichier.</translation>
+    </message>
+</context>
+<context>
     <name>Stage</name>
     <message>
         <source>ON</source>
@@ -17182,6 +17344,14 @@ Activer le suivi ?</translation>
         <translation>Retirer le son de ce pad</translation>
     </message>
     <message>
+        <source>Shape the sound…</source>
+        <translation>Façonner le son…</translation>
+    </message>
+    <message>
+        <source>Equaliser, filter, pitch, backwards, echo and reverb for this pad&apos;s sound (your file is not changed)</source>
+        <translation>Égaliseur, filtre, hauteur, à l’envers, écho et réverb pour le son de ce pad (votre fichier n’est pas modifié)</translation>
+    </message>
+    <message>
         <source>What a press does to its colour when pressed, and to its sound: once, until pressed again, or while held</source>
         <translation>Ce qu&apos;un appui fait à sa couleur d&apos;appui et à son son : une fois, jusqu&apos;au prochain appui, ou tant qu&apos;on appuie</translation>
     </message>
@@ -17384,6 +17554,10 @@ Activer le suivi ?</translation>
     <message>
         <source>Control Change {number} on channel {channel}</source>
         <translation>Control Change {number} sur le canal {channel}</translation>
+    </message>
+    <message>
+        <source>{name} · {shape}</source>
+        <translation>{name} · {shape}</translation>
     </message>
     <message>
         <source>None: drop a sound file on the pad</source>
