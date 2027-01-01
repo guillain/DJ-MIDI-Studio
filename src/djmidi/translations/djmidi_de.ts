@@ -17740,6 +17740,22 @@ Folgen einschalten?</translation>
         <translation>Sampler</translation>
     </message>
     <message>
+        <source>The colour of a step switched on, on every pad of this matrix</source>
+        <translation>Die Farbe eines eingeschalteten Schritts, auf jedem Pad dieser Matrix</translation>
+    </message>
+    <message>
+        <source>Steps switched on</source>
+        <translation>Eingeschaltete Schritte</translation>
+    </message>
+    <message>
+        <source>The colour of the light running along the steps; a step that would look the same goes out as it passes</source>
+        <translation>Die Farbe des Lichts, das über die Schritte läuft; ein Schritt, der gleich aussähe, geht beim Vorbeilaufen aus</translation>
+    </message>
+    <message>
+        <source>Running light</source>
+        <translation>Lauflicht</translation>
+    </message>
+    <message>
         <source>Every second step comes a little late: the groove of a shuffle</source>
         <translation>Jeder zweite Schritt kommt etwas später: der Groove eines Shuffles</translation>
     </message>
@@ -18070,6 +18086,14 @@ Folgen einschalten?</translation>
     <message>
         <source>It stays in time with the clock.</source>
         <translation>Er bleibt im Takt der Clock.</translation>
+    </message>
+    <message>
+        <source>Lit as usual</source>
+        <translation>Wie gewohnt beleuchtet</translation>
+    </message>
+    <message>
+        <source>As drawn on each pad</source>
+        <translation>Wie auf jedem Pad gezeichnet</translation>
     </message>
     <message>
         <source>Remove this matrix and its {count} controls?</source>

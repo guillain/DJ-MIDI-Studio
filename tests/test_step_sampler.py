@@ -399,3 +399,77 @@ def test_designer_sets_the_swing():
     designer.sampler_swing.setCurrentIndex(designer.sampler_swing.findData(66))
     assert designer.surface.panels[0].sampler.swing == 66
     designer.close()
+
+
+def _chart(on: int = 0, off: int = 127):
+    from djmidi.atelier.features import LedOutput
+
+    return LedOutput(channel=8, note=32, on_value=on, off_value=off, colours=((0, "red"), (1, "green"), (3, "violet")))
+
+
+def test_a_grid_offers_the_colours_every_pad_has_in_its_chart():
+    from djmidi.atelier.features import LedOutput
+
+    one, other = _chart(), LedOutput(channel=8, note=33, colours=((0, "red"), (1, "green")))
+    assert step_sampler.grid_palette([one, other]) == ["red", "green"]
+    assert step_sampler.grid_palette([]) == []
+
+
+def test_a_fresh_sampler_shows_its_steps_apart_from_the_running_light():
+    # steps in the first colour that is not the usual lit one, the light as usually lit
+    assert step_sampler.default_colours(_chart()) == ("green", "red")
+    from djmidi.atelier.features import LedOutput
+
+    assert step_sampler.default_colours(LedOutput(channel=1, note=1)) == ("", "")  # no chart: lit as usual
+
+
+def _record_lc1_grid_chart():
+    from djmidi.atelier.led_data import LedRecord, save_led_record
+
+    for note in range(32, 64):
+        row, column = divmod(note - 32, 4)
+        feature = f"grid.row-{row + 1}-button-{column + 1}@8"
+        save_led_record("Behringer CMD LC-1", LedRecord(feature, 8, note, 0, 127, {0: "red", 1: "green", 3: "violet"}))
+
+
+def test_the_sampler_button_colours_the_lc1_grid_from_its_recorded_chart():
+    from djmidi import catalog
+    from djmidi.gui.surface_designer import SurfaceDesigner
+
+    if "Behringer CMD LC-1" not in catalog.CONTROLLER_NAMES:
+        pytest.skip("no CMD LC-1 in the catalog")
+    _record_lc1_grid_chart()
+    designer = SurfaceDesigner()
+    panel = designer.open_sampler("Behringer CMD LC-1")
+    pads = list(designer.surface.controls_of(panel.id))
+    assert {(p.light, p.pressed_light) for p in pads} == {(1, 0)}  # steps green, the running light red
+    assert designer.sampler_step_colour.currentText() == "green"
+    assert designer.sampler_light_colour.currentText() == "red"
+    panel.sampler.on = {(0, 0)}
+    lights = step_sampler.step_lights(designer.surface, panel, 0, designer.feature_of)
+    values = {light.feature.input.number: light.value for light in lights}
+    assert (values[32], values[33], values[36]) == (0, 127, 0)  # the light over a step, off, the light alone
+    assert step_sampler.step_lights(designer.surface, panel, 1, designer.feature_of)[0].value == 1  # a step on
+    designer.sampler_step_colour.setCurrentIndex(designer.sampler_step_colour.findText("violet"))
+    designer.sampler_step_colour.activated.emit(designer.sampler_step_colour.currentIndex())
+    assert {p.light for p in designer.surface.controls_of(panel.id)} == {3}
+    designer.close()
+
+
+def test_pads_coloured_one_by_one_are_kept_until_a_colour_is_picked_for_all():
+    from djmidi import catalog
+    from djmidi.gui.surface_designer import SurfaceDesigner
+
+    if "Behringer CMD LC-1" not in catalog.CONTROLLER_NAMES:
+        pytest.skip("no CMD LC-1 in the catalog")
+    _record_lc1_grid_chart()
+    designer = SurfaceDesigner()
+    panel = designer.open_sampler("Behringer CMD LC-1")
+    pads = list(designer.surface.controls_of(panel.id))
+    pads[0].colour, pads[0].light = "#9147d9", 3  # one pad drawn violet by hand
+    designer.canvas.select_panel(panel)
+    designer._show_sampler_colours(panel)
+    assert designer.sampler_step_colour.currentText() == "As drawn on each pad"
+    designer._set_sampler_colours(panel)  # the light list changed, the steps kept
+    assert pads[0].light == 3 and pads[1].light == 1
+    designer.close()
