@@ -22,16 +22,18 @@ from djmidi.i18n import QT_TRANSLATE_NOOP, Translate, untranslated
 
 OK, TODO, OPTIONAL = "ok", "todo", "optional"
 
-BUTTONS, LIGHTS, PADS, SOFTWARE = "buttons", "lights", "pads", "software"
+BUTTONS, LIGHTS, PADS, SAMPLER, SOFTWARE = "buttons", "lights", "pads", "sampler", "software"
 TITLES = {
     BUTTONS: QT_TRANSLATE_NOOP("ControllerHub", "Buttons"),
     LIGHTS: QT_TRANSLATE_NOOP("ControllerHub", "Lights"),
     PADS: QT_TRANSLATE_NOOP("ControllerHub", "Pads and sounds"),
+    SAMPLER: QT_TRANSLATE_NOOP("ControllerHub", "Sampler"),
     SOFTWARE: QT_TRANSLATE_NOOP("ControllerHub", "DJ software"),
 }
 
 # actions: what the button opens (MainWindow maps them to a tool)
 CHECK, FIND_LIGHTS, SCENE, SOUNDS, MAPPING, WORK_ON = "check", "leds", "scene", "sounds", "mapping", "work_on"
+OPEN_SAMPLER = "sampler"
 
 _TEXTS = {
     "checked": QT_TRANSLATE_NOOP("ControllerHub", "Checked on your unit."),
@@ -45,6 +47,9 @@ _TEXTS = {
     "sounds": QT_TRANSLATE_NOOP("ControllerHub", "{count} sound(s) on its pads."),
     "pressed": QT_TRANSLATE_NOOP("ControllerHub", "{count} pad(s) lit when pressed."),
     "sounds_pressed": QT_TRANSLATE_NOOP("ControllerHub", "{count} sound(s) on its pads, {pressed} pad(s) lit when pressed."),
+    "no_sampler": QT_TRANSLATE_NOOP("ControllerHub", "Play its pads as a step sampler, with your own sounds and loops."),
+    "sampler": QT_TRANSLATE_NOOP("ControllerHub", "A sampler on its pads: {lanes} sound(s) ready."),
+    "sampler_empty": QT_TRANSLATE_NOOP("ControllerHub", "A sampler on its pads, no sound yet: one per row."),
     "no_mapping": QT_TRANSLATE_NOOP("ControllerHub", "No DJ software mapping found for it."),
     "mapping": QT_TRANSLATE_NOOP("ControllerHub", "Mapping: {file}."),
 }
@@ -56,6 +61,8 @@ ACTION_LABELS = {
     "open_lights": QT_TRANSLATE_NOOP("ControllerHub", "Open its lights"),
     "put_sounds": QT_TRANSLATE_NOOP("ControllerHub", "Put sounds on its pads"),
     "open_pads": QT_TRANSLATE_NOOP("ControllerHub", "Open its pads"),
+    "make_sampler": QT_TRANSLATE_NOOP("ControllerHub", "Make a sampler"),
+    "open_sampler": QT_TRANSLATE_NOOP("ControllerHub", "Open the sampler"),
     "open_mapping": QT_TRANSLATE_NOOP("ControllerHub", "Open a mapping"),
     "see_mapping": QT_TRANSLATE_NOOP("ControllerHub", "See the mapping"),
 }
@@ -98,6 +105,8 @@ class SurfaceInfo:
     surfaces: int = 0
     sounds: int = 0
     pressed: int = 0  # pads and buttons with a colour when pressed
+    samplers: int = 0  # pad matrices played as a sampler
+    sampler_sounds: int = 0  # their rows (or columns) that have a sound
 
 
 def build_cards(
@@ -111,6 +120,7 @@ def build_cards(
     surface_of: Callable[[str], SurfaceInfo] = lambda _c: SurfaceInfo(),
     mapping_files: Callable[[str], Sequence[Path]] = lambda _c: (),
     light_coverage: Callable[[str], LightCoverage | None] = lambda _c: None,
+    has_pads: Callable[[str], bool] = lambda _c: False,
 ) -> list[Card]:
     """The DJ's controllers: those plugged in (first), the ones asked for (`shown`) and any that already
     has something done for it. `scene_of` = the active scene's name when it lights the controller."""
@@ -124,12 +134,12 @@ def build_cards(
         started = has_captures(controller) or has_leds(controller) or scene or surface.surfaces or files
         if controller not in plugged_set and controller not in wanted and not started:
             continue
-        cards.append(Card(controller, controller in plugged_set, tuple(_facets(controller, has_captures, has_leds, scene, surface, files, light_coverage(controller)))))
+        cards.append(Card(controller, controller in plugged_set, tuple(_facets(controller, has_captures, has_leds, scene, surface, files, light_coverage(controller), has_pads(controller)))))
     cards.sort(key=lambda card: (not card.plugged, controllers.index(card.controller)))
     return cards
 
 
-def _facets(controller, has_captures, has_leds, scene, surface, files, lights_known=None) -> list[Facet]:
+def _facets(controller, has_captures, has_leds, scene, surface, files, lights_known=None, pads_known=False) -> list[Facet]:
     buttons = (
         Facet(BUTTONS, OK, "checked", CHECK, "check")
         if has_captures(controller)
@@ -166,4 +176,11 @@ def _facets(controller, has_captures, has_leds, scene, surface, files, lights_kn
         software = Facet(SOFTWARE, OK, "mapping", MAPPING, "see_mapping", (("file", files[0].name),))
     else:
         software = Facet(SOFTWARE, OPTIONAL, "no_mapping", MAPPING, "open_mapping")
-    return [buttons, lights, pads, software]
+    facets = [buttons, lights, pads]
+    if surface.samplers and surface.sampler_sounds:  # a controller with pads: its pads as a step sampler, one click away
+        facets.append(Facet(SAMPLER, OK, "sampler", OPEN_SAMPLER, "open_sampler", (("lanes", str(surface.sampler_sounds)),)))
+    elif surface.samplers:
+        facets.append(Facet(SAMPLER, OPTIONAL, "sampler_empty", OPEN_SAMPLER, "open_sampler"))
+    elif pads_known:
+        facets.append(Facet(SAMPLER, OPTIONAL, "no_sampler", OPEN_SAMPLER, "make_sampler"))
+    return [*facets, software]

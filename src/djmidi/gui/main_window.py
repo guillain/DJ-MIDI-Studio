@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import dataclasses
+import functools
 import logging
 import re
 import sys
@@ -249,6 +250,18 @@ def _supported_software(controller: str) -> tuple[str, ...]:
         if name in known:  # asking for an unknown name would log a warning every poll
             return tuple(catalog.get_definition(name).supported_software)
     return ()
+
+@functools.cache
+def _has_pads(controller: str) -> bool:
+    """Its catalog has a grid of pads (or lit buttons, as the CMD LC-1's): My controllers offers a sampler."""
+    from djmidi.atelier import surface as surface_model
+    from djmidi.atelier.surface_from_catalog import surface_from_controller
+
+    try:
+        return bool(surface_model.sampler_grids(surface_from_controller(controller, controller)))
+    except Exception:  # noqa: BLE001 - a profile the Atelier can't read: no sampler offered
+        return False
+
 
 class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFilesMixin, MacrosMixin, ToolsMixin, QMainWindow):
     def __init__(self) -> None:
@@ -915,7 +928,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
 
     def _hub_cards(self, shown: set[str]) -> list:
         """My controllers: what stands done and left for each (`controller_hub.build_cards`)."""
-        from djmidi import controller_hub
+        from djmidi import controller_hub, step_sampler
         from djmidi.atelier import surface as surface_model
 
         controllers_dir = user_paths.controllers_dir()
@@ -927,8 +940,13 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
                 before = surfaces.get(drawn.controller, controller_hub.SurfaceInfo())
                 sounds = sum(1 for control in drawn.controls if control.sound is not None)
                 pressed = sum(1 for control in drawn.controls if control.lit and control.pressed_colour)
+                samplers = [panel for panel in drawn.panels if panel.sampler is not None]
+                lanes = sum(
+                    1 for panel in samplers for lane in step_sampler.lanes(drawn, panel) if lane.sound is not None
+                )
                 surfaces[drawn.controller] = controller_hub.SurfaceInfo(
-                    before.surfaces + 1, before.sounds + sounds, before.pressed + pressed
+                    before.surfaces + 1, before.sounds + sounds, before.pressed + pressed,
+                    before.samplers + len(samplers), before.sampler_sounds + lanes,
                 )
         files = self._serato_mapping_files()
         return controller_hub.build_cards(
@@ -941,6 +959,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             surface_of=lambda controller: surfaces.get(controller, controller_hub.SurfaceInfo()),
             mapping_files=lambda controller: startup_check.serato_files_for(controller, files),
             light_coverage=lambda controller: light_atlas.coverage(controller, controllers_dir),
+            has_pads=_has_pads,
         )
 
     def _on_hub_action(self, controller: str, action: str) -> None:
@@ -948,6 +967,10 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         from djmidi import controller_hub
 
         self.controller_selection.set_current(controller, by_user=True)
+        if action == controller_hub.OPEN_SAMPLER:
+            self.left_tabs.setCurrentIndex(self._tab_indexes["designer"])
+            self.surface_designer.open_sampler(controller)
+            return
         if action == controller_hub.MAPPING:
             self.left_tabs.setCurrentIndex(self._tab_indexes["controller"])
             return

@@ -1552,12 +1552,19 @@ class SurfaceDesigner(QWidget):
                     "Ring at rest then appears here.")
         )
         self.find_ring_button.clicked.connect(self._find_ring)
+        # a pad of a sampler: its settings are the matrix's, one click away
+        self.sampler_link = chip(QPushButton(self.tr("Sampler settings…")), "play")
+        self.sampler_link.setToolTip(
+            self.tr("This pad is a step of a sampler: Play, tempo, swing and the looper are on its matrix")
+        )
+        self.sampler_link.clicked.connect(self._select_sampler_of_pad)
         self.pressed_row.setMinimumWidth(200)
         self.sound_row.setMinimumWidth(200)
         self._fields: list[tuple[QLabel, QWidget]] = []
         for label, field in (
             (self.tr("Name"), self.control_name),
             (self.tr("Type"), self.kind_combo),
+            ("", self.sampler_link),
             (self.tr("Size"), self.size_row),
             (self.tr("Function"), self.function_combo),
             (self.tr("Slot"), self.slot_spin),
@@ -2062,6 +2069,53 @@ class SurfaceDesigner(QWidget):
         )
         return surface
 
+    def _sampler_panel_of(self, control: model.SurfaceControl) -> model.Panel | None:
+        panel = next((p for p in self.surface.panels if p.id == control.panel), None)
+        return panel if panel is not None and panel.sampler is not None else None
+
+    def _select_sampler_of_pad(self) -> None:
+        control = self._selected()
+        panel = self._sampler_panel_of(control) if control is not None else None
+        if panel is not None:
+            self.show_sampler_panel(panel)
+
+    def show_sampler_panel(self, panel: model.Panel) -> None:
+        """The matrix selected, its sampler settings in view."""
+        self.canvas.select_panel(panel)
+
+        def into_view() -> None:
+            rect = self.canvas.panel_rect(panel)
+            self.canvas_scroll.ensureVisible(int(rect.center().x()), int(rect.center().y()), int(rect.width() / 2) + 8, int(rect.height() / 2) + 8)
+            self.page_scroll.ensureWidgetVisible(self.sampler_check, 0, 80)
+
+        QTimer.singleShot(0, into_view)
+
+    def open_sampler(self, controller: str) -> model.Panel | None:
+        """My controllers → Sampler: the controller's surface (drawn from the catalog if none), its pad matrix
+        played as a sampler (the one already a sampler, else the one with the most pads), selected and in view,
+        with what to do next. None when the controller has no pads."""
+        self.open_for_controller(controller)
+        grids = model.sampler_grids(self.surface)  # the one opened, as the board holds it
+        if not grids:
+            self.touch_label.setText(
+                self.tr("The {controller} has no pads to play as a sampler.").format(controller=controller)
+            )
+            return None
+        panel = grids[0]
+        if panel.sampler is None:
+            panel.sampler = model.StepGrid()
+            self._on_changed()
+        self.show_sampler_panel(panel)
+        first = self.tr("the first pad of each row") if step_sampler.direction(panel) == model.ACROSS else self.tr(
+            "the first pad of each column"
+        )
+        self.touch_label.setText(
+            self.tr(
+                "Sampler ready on {matrix}: drop a sample on {first}, press pads to switch steps on, then Play."
+            ).format(matrix=panel.name or self.tr("the pads"), first=first)
+        )
+        return panel
+
     def from_controller(self, controller: str) -> model.Surface:
         """A new surface with `controller`'s catalog controls and their messages, opened."""
         name = self._unique_name(controller)
@@ -2243,6 +2297,8 @@ class SurfaceDesigner(QWidget):
                         visible = visible and control.sound_knob is not None
                 if field is self.press_job:
                     visible = control is not None and control.presses_sounds
+                if field is self.sampler_link:
+                    visible = control is not None and self._sampler_panel_of(control) is not None
                 if field in raw:
                     visible = visible and simple_mode.is_expert()
                 elif field is self.midi_summary:
@@ -3057,14 +3113,14 @@ class SurfaceDesigner(QWidget):
         self.sampler_clear = chip(QPushButton(self.tr("Clear the steps")), "delete")
         self.sampler_clear.setToolTip(self.tr("Switches every step of this matrix off"))
         self.sampler_clear.clicked.connect(self.clear_steps)
-        buttons = QWidget()
-        line = QHBoxLayout(buttons)
-        line.setContentsMargins(0, 0, 0, 0)
-        line.addWidget(self.sampler_play)
-        line.addWidget(self.sampler_rec)
-        line.addWidget(self.sampler_clear)
-        line.addStretch(1)
+        buttons = action_section(
+            self.tr("Sampler"), [(self.sampler_play, "play"), (self.sampler_rec, None), (self.sampler_clear, "delete")]
+        )
         rows.addRow(buttons)
+        self.sampler_hint = QLabel()  # what it holds and the next step, right under its buttons
+        self.sampler_hint.setWordWrap(True)
+        self.sampler_hint.setProperty("hint", True)
+        rows.addRow(self.sampler_hint)
         self.sampler_direction = QComboBox()
         for key, text in self._DIRECTIONS:
             self.sampler_direction.addItem(self.tr(text), key)
@@ -3095,10 +3151,6 @@ class SurfaceDesigner(QWidget):
         )
         self.sampler_start_with.activated.connect(lambda _i: self._set_sampler_options())
         rows.addRow(self.tr("Start / stop with"), self.sampler_start_with)
-        self.sampler_hint = QLabel()
-        self.sampler_hint.setWordWrap(True)
-        self.sampler_hint.setProperty("hint", True)
-        rows.addRow(self.sampler_hint)
         looper = self._build_looper_rows(rows)
         self._sampler_fields = [
             buttons, self.sampler_direction, self.sampler_length, self.sampler_swing, self.sampler_tempo, self.sampler_start_with, self.sampler_hint,

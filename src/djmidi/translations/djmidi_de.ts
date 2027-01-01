@@ -1265,6 +1265,10 @@ Seitdem erneut geänderte Dateien bleiben unberührt. Das Zurücknehmen wird hie
         <translation>Pads und Sounds</translation>
     </message>
     <message>
+        <source>Sampler</source>
+        <translation>Sampler</translation>
+    </message>
+    <message>
         <source>DJ software</source>
         <translation>DJ-Software</translation>
     </message>
@@ -1313,6 +1317,18 @@ Seitdem erneut geänderte Dateien bleiben unberührt. Das Zurücknehmen wird hie
         <translation>{count} Sound(s) auf den Pads, {pressed} Pad(s) leuchten beim Drücken.</translation>
     </message>
     <message>
+        <source>Play its pads as a step sampler, with your own sounds and loops.</source>
+        <translation>Seine Pads als Step-Sampler spielen, mit Ihren eigenen Sounds und Loops.</translation>
+    </message>
+    <message>
+        <source>A sampler on its pads: {lanes} sound(s) ready.</source>
+        <translation>Ein Sampler auf seinen Pads: {lanes} Sound(s) bereit.</translation>
+    </message>
+    <message>
+        <source>A sampler on its pads, no sound yet: one per row.</source>
+        <translation>Ein Sampler auf seinen Pads, noch kein Sound: einer pro Reihe.</translation>
+    </message>
+    <message>
         <source>No DJ software mapping found for it.</source>
         <translation>Kein DJ-Software-Mapping dafür gefunden.</translation>
     </message>
@@ -1347,6 +1363,14 @@ Seitdem erneut geänderte Dateien bleiben unberührt. Das Zurücknehmen wird hie
     <message>
         <source>Open its pads</source>
         <translation>Pads öffnen</translation>
+    </message>
+    <message>
+        <source>Make a sampler</source>
+        <translation>Sampler anlegen</translation>
+    </message>
+    <message>
+        <source>Open the sampler</source>
+        <translation>Sampler öffnen</translation>
     </message>
     <message>
         <source>Open a mapping</source>
@@ -4305,8 +4329,8 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>Meine Controller</translation>
     </message>
     <message>
-        <source>One card per controller, with four lines: its buttons (checked on your unit?), its lights (found, and lit by a scene?), its pads and sounds, and its DJ software mapping. Each line has the one button that opens the right tool, already set on that controller. Nothing changes until you click.&lt;ul&gt;&lt;li&gt;Green ✓: done. Amber ●: worth doing. Grey ○: optional.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Work on it&lt;/b&gt; makes every tab of Controller work on that controller.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Add it here&lt;/b&gt; shows a controller that is not plugged in.&lt;/li&gt;&lt;/ul&gt;</source>
-        <translation>Eine Karte pro Controller mit vier Zeilen: seine Tasten (auf Ihrem Gerät geprüft?), seine Lichter (gefunden und von einer Szene beleuchtet?), seine Pads und Sounds und sein DJ-Software-Mapping. Jede Zeile hat die Schaltfläche, die das passende Werkzeug öffnet, schon auf diesen Controller eingestellt. Nichts ändert sich, bis Sie klicken.&lt;ul&gt;&lt;li&gt;Grünes ✓: erledigt. Oranges ●: lohnt sich. Graues ○: optional.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Daran arbeiten&lt;/b&gt; lässt alle Tabs von Controller an diesem Controller arbeiten.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Hier hinzufügen&lt;/b&gt; zeigt einen Controller, der nicht angeschlossen ist.&lt;/li&gt;&lt;/ul&gt;</translation>
+        <source>One card per controller, with a line for each: its buttons (checked on your unit?), its lights (found, and lit by a scene?), its pads and sounds, its sampler (a controller with a grid of pads) and its DJ software mapping. Each line has the one button that opens the right tool, already set on that controller. Nothing changes until you click.&lt;ul&gt;&lt;li&gt;Green ✓: done. Amber ●: worth doing. Grey ○: optional.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Work on it&lt;/b&gt; makes every tab of Controller work on that controller.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Add it here&lt;/b&gt; shows a controller that is not plugged in.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Eine Karte pro Controller mit einer Zeile für jedes: seine Tasten (auf Ihrem Gerät geprüft?), seine Lichter (gefunden und von einer Szene beleuchtet?), seine Pads und Sounds, sein Sampler (ein Controller mit einem Pad-Raster) und sein DJ-Software-Mapping. Jede Zeile hat die Schaltfläche, die das passende Werkzeug öffnet, schon auf diesen Controller eingestellt. Nichts ändert sich, bis Sie klicken.&lt;ul&gt;&lt;li&gt;Grünes ✓: erledigt. Oranges ●: lohnt sich. Graues ○: optional.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Daran arbeiten&lt;/b&gt; lässt alle Tabs von Controller an diesem Controller arbeiten.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Hier hinzufügen&lt;/b&gt; zeigt einen Controller, der nicht angeschlossen ist.&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
         <source>Startup check</source>
@@ -17476,6 +17500,14 @@ Folgen einschalten?</translation>
         <translation>Wenn dieser Encoder LEDs ringsum hat: drehen Sie ihn, sehen Sie eine LED die Runde machen, speichern Sie. „Ring in Ruhe“ erscheint dann hier.</translation>
     </message>
     <message>
+        <source>Sampler settings…</source>
+        <translation>Sampler-Einstellungen…</translation>
+    </message>
+    <message>
+        <source>This pad is a step of a sampler: Play, tempo, swing and the looper are on its matrix</source>
+        <translation>Dieses Pad ist ein Schritt eines Samplers: Abspielen, Tempo, Swing und der Looper sind auf seiner Matrix</translation>
+    </message>
+    <message>
         <source>Name</source>
         <translation>Name</translation>
     </message>
@@ -17616,6 +17648,18 @@ Folgen einschalten?</translation>
         <translation>Ziehen Sie eine Sounddatei auf ein Pad von {controller} oder klicken Sie auf ein Pad und wählen Sie einen fertigen Sound: Es spielt ihn ab und leuchtet. Klicken Sie dann auf einen Regler: Er kann deren Lautstärke oder einen Filter steuern.</translation>
     </message>
     <message>
+        <source>The {controller} has no pads to play as a sampler.</source>
+        <translation>Der {controller} hat keine Pads, die sich als Sampler spielen lassen.</translation>
+    </message>
+    <message>
+        <source>Sampler ready on {matrix}: drop a sample on {first}, press pads to switch steps on, then Play.</source>
+        <translation>Sampler bereit auf {matrix}: Ziehen Sie ein Sample auf {first}, drücken Sie Pads, um Schritte einzuschalten, dann Abspielen.</translation>
+    </message>
+    <message>
+        <source>the pads</source>
+        <translation>die Pads</translation>
+    </message>
+    <message>
         <source>{count} controls of the {controller} placed with the messages it sends. Now give each one its function.</source>
         <translation>{count} Bedienelemente des {controller} mit den Nachrichten platziert, die er sendet. Geben Sie nun jedem seine Funktion.</translation>
     </message>
@@ -17690,6 +17734,10 @@ Folgen einschalten?</translation>
     <message>
         <source>Heavy (75%)</source>
         <translation>Stark (75 %)</translation>
+    </message>
+    <message>
+        <source>Sampler</source>
+        <translation>Sampler</translation>
     </message>
     <message>
         <source>Every second step comes a little late: the groove of a shuffle</source>

@@ -59,6 +59,17 @@ SPANS: dict[str, tuple[int, int]] = {"jog": (2, 2), "crossfader": (2, 1), "fader
 MAX_SIZE = 16  # columns or rows of a matrix
 MAIN = "main"  # the id of a surface's first matrix
 LIT_KINDS = ("pad", "button")  # the ones with a light
+
+
+def sampler_grids(surface: Surface) -> list[Panel]:
+    """The matrices that can be played as a step sampler: at least 2×2 controls with a light (pads, or the
+    buttons of a grid like the CMD LC-1's), the biggest first (one already a sampler before all)."""
+
+    def lit(panel: Panel) -> int:
+        return sum(1 for c in surface.controls if c.panel == panel.id and c.kind in LIT_KINDS)
+
+    grids = [p for p in surface.panels if p.columns >= 2 and p.rows >= 2 and lit(p) >= 4]
+    return sorted(grids, key=lambda p: (p.sampler is None, -lit(p)))
 TURNED_KINDS = ("knob", "fader", "encoder")  # the ones that can turn the pads' sounds (an encoder: relative steps)
 VOLUME = "volume"
 FILTER = "filter"
