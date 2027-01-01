@@ -27,6 +27,9 @@ from djmidi.tempo_source import SetTempoSource
 _LOGGER = logging.getLogger(__name__)
 
 TICK_MS = 5
+# A sound pressed now is heard once the output's queue ahead of it has played (gui.sampler_output: 30 ms): the
+# steps' sounds and the looper go that much ahead of the beat so they land on it; the lights stay on the beat.
+LOOKAHEAD_S = 1440 / 48_000
 LOOP_LIGHT_MS = 125  # the looper's button: fast enough for its blinking (4 a second)
 
 Key = tuple[str, str]  # (surface name, matrix id)
@@ -54,6 +57,8 @@ class StepSamplerRunner(QObject):
         self._now = now
         self.own = SetTempoSource(now=now)
         self.problem = ""  # why the last step was not heard ("" = fine)
+        self.lookahead = LOOKAHEAD_S  # seconds the sounds go ahead of the beat (the output's queue)
+        self._light_steps: dict[Key, int] = {}  # the step each running sampler's light is on (on the beat)
         self._players: dict[Key, step_sampler.StepPlayer] = {}
         self._recording: set[Key] = set()  # samplers whose pads record hits on the steps (live loops)
         self._boards: dict[str, step_sampler.LightBoard] = {}  # controller -> LEDs sent
@@ -75,6 +80,11 @@ class StepSamplerRunner(QObject):
             return master[0], master[1], True
         state = self.own.state_at(self._now())
         return state.tempo, state.beat, False
+
+    def sound_beat(self) -> tuple[float, float]:
+        """(tempo, beat) for what is heard: the beat `lookahead` from now, so a sound pressed now lands on it."""
+        tempo, beat, _following = self.beat()
+        return tempo, beat + self.lookahead * tempo / 60.0
 
     def set_tempo(self, tempo: float) -> None:
         self.own.set_tempo(tempo)
@@ -123,6 +133,7 @@ class StepSamplerRunner(QObject):
     def stop(self, surface: str, panel_id: str) -> None:
         self._recording.discard((surface, panel_id))
         player = self._players.pop((surface, panel_id), None)
+        self._light_steps.pop((surface, panel_id), None)
         if player is None:
             return
         self.stepped.emit(surface, panel_id, -1)
@@ -144,8 +155,8 @@ class StepSamplerRunner(QObject):
             self.stop(surface, panel)
 
     def step_of(self, surface: str, panel_id: str) -> int | None:
-        player = self._players.get((surface, panel_id))
-        return player.step if player is not None else None
+        """The step the light is on (on the beat; its sounds went a little ahead)."""
+        return self._light_steps.get((surface, panel_id))
 
     def reload(self, relight_all: bool = False) -> None:
         """The surfaces changed on disk (a step switched, a sound dropped): the running ones go on with them,
@@ -156,6 +167,7 @@ class StepSamplerRunner(QObject):
         for key in list(self._players):
             if key not in by_key:
                 self._players.pop(key)
+                self._light_steps.pop(key, None)
                 self._recording.discard(key)
                 self.stepped.emit(key[0], key[1], -1)
         for key, player in self._players.items():
@@ -168,8 +180,7 @@ class StepSamplerRunner(QObject):
             for board in self._boards.values():
                 board.forget()
         for (surface, panel) in by_key.values():
-            player = self._players.get((surface.name, panel.id))
-            self._light(surface, panel, player.step if player is not None else None)
+            self._light(surface, panel, self._light_steps.get((surface.name, panel.id)))
         self._loop_buttons = step_sampler.loop_buttons(surfaces)
         self._loop_tick()
 
@@ -178,7 +189,7 @@ class StepSamplerRunner(QObject):
         has something going or a sampler has a looper's button."""
         looper = getattr(self.output, "looper", None)
         if looper is not None and looper.active() and self.keeps_time():
-            looper.sync(self.beat()[1])
+            looper.sync(self.sound_beat()[1])
         self._light_loop_buttons()
         if self._loop_buttons or (looper is not None and looper.active()):
             if not self._loop_timer.isActive():
@@ -211,17 +222,19 @@ class StepSamplerRunner(QObject):
         if not self._players:
             self._timer.stop()
             return
-        _tempo, beat, _following = self.beat()
-        for (surface_name, panel_id), player in list(self._players.items()):
-            hits = player.advance(beat)
-            if hits is None:
-                continue
-            for hit in hits:
+        tempo, beat, _following = self.beat()
+        ahead = beat + self.lookahead * tempo / 60.0
+        for key, player in list(self._players.items()):
+            for hit in player.advance(ahead) or []:  # the sounds: ahead of the beat by the output's queue
                 problem = self.output.press(hit.key, hit.sound)
                 if problem:
                     self.problem = problem
-            self._light(player.surface, player.panel, player.step)
-            self.stepped.emit(surface_name, panel_id, player.step if player.step is not None else -1)
+            panel = player.panel
+            step = step_sampler.step_at(beat, step_sampler.step_count(panel), step_sampler.per_beat(panel))
+            if self._light_steps.get(key) != step:  # the light: on the beat, as it is seen at once
+                self._light_steps[key] = step
+                self._light(player.surface, panel, step)
+                self.stepped.emit(key[0], key[1], step)
 
     # -- the looper (audio_looper: what plays, recorded and looped) ---------------
     def loop_bars(self, surface: model.Surface | None = None, panel_id: str = "") -> int:
@@ -238,7 +251,7 @@ class StepSamplerRunner(QObject):
     def _loop_timing(self, bars: int) -> tuple[int, int, float, float | None]:
         """(length, wait, tempo, anchor): `bars` in frames at the tempo now, starting on the next bar when
         something keeps time (its beat there = the anchor), else at once (no anchor)."""
-        tempo, beat, _following = self.beat()
+        tempo, beat = self.sound_beat()  # what the loop records is heard that much later
         if not self.keeps_time():
             return audio_looper.frames_for(bars, tempo), 0, tempo, None
         wait = audio_looper.frames_to_bar(beat, tempo)
@@ -328,4 +341,5 @@ class StepSamplerRunner(QObject):
         self._timer.stop()
         self._loop_timer.stop()
         self._players.clear()
+        self._light_steps.clear()
         self._release_ports()

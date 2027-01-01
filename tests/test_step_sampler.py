@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+import pytest
+
 from djmidi import pad_sounds, sampler, step_sampler
 from djmidi.atelier import surface as model
 from djmidi.midi_io import MidiEvent
@@ -345,3 +347,24 @@ def test_rec_in_the_designer_starts_it_and_live_hits_build_the_loop(monkeypatch)
     window._on_live_midi_event(hit)  # not recording: a press switches its own step again
     assert designer.surface.panels[0].sampler.on == {(3, 4), (3, 0)}
     window.close()
+
+
+def test_the_sounds_go_ahead_of_the_beat_by_the_output_s_queue_and_the_light_stays_on_it():
+    from djmidi.gui.step_sampler_runner import LOOKAHEAD_S, StepSamplerRunner
+
+    surface, panel = _grid()
+    panel.sampler.on = {(0, 0), (1, 1)}
+    beat = [0.0]
+    output = _Output()
+    runner = StepSamplerRunner(output, _Lighter(), load=lambda: [surface], tempo=lambda: (120.0, beat[0]))
+    steps = []
+    runner.stepped.connect(lambda s, p, step: steps.append(step))
+    assert LOOKAHEAD_S == 0.03 and runner.sound_beat() == (120.0, pytest.approx(0.06))
+    runner.start(surface, panel.id)
+    beat[0] = 0.45  # 30 ms before the second step: its sound goes now, the light waits for the beat
+    runner._tick()
+    assert output.pressed == ["sound0.wav", "sound1.wav"] and steps == [0] and runner.step_of("Lc1", panel.id) == 0
+    beat[0] = 0.5
+    runner._tick()
+    assert output.pressed == ["sound0.wav", "sound1.wav"] and steps == [0, 1]  # heard once, lit on the beat
+    runner.close()
