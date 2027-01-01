@@ -473,3 +473,78 @@ def test_pads_coloured_one_by_one_are_kept_until_a_colour_is_picked_for_all():
     designer._set_sampler_colours(panel)  # the light list changed, the steps kept
     assert pads[0].light == 3 and pads[1].light == 1
     designer.close()
+
+
+def test_a_sampler_keeps_four_patterns_and_the_playing_one_is_its_steps():
+    grid = model.StepGrid(on={(0, 0)})
+    assert step_sampler.copy_pattern(grid, 1) and step_sampler.switch_pattern(grid, 1)
+    grid.on.add((1, 0))  # a variation
+    assert (grid.pattern, grid.on, grid.patterns) == (1, {(0, 0), (1, 0)}, {0: {(0, 0)}})
+    back = model.StepGrid.from_json(grid.to_json())
+    assert (back.pattern, back.on, back.patterns) == (1, {(0, 0), (1, 0)}, {0: {(0, 0)}})
+    assert not step_sampler.switch_pattern(grid, 1) and not step_sampler.switch_pattern(grid, model.PATTERNS)
+    assert model.StepGrid.from_json({"on": [], "pattern": 9, "patterns": {"x": [[0, 0]]}}).pattern == 0
+
+
+def test_the_next_pattern_button_never_lands_on_an_empty_pattern():
+    grid = model.StepGrid(on={(0, 0)})
+    assert step_sampler.next_pattern(grid) == 0  # alone: stays
+    grid.patterns[2] = {(1, 1)}
+    assert step_sampler.next_pattern(grid) == 2  # pattern 2 (index 1) is empty: skipped
+    step_sampler.switch_pattern(grid, 2)
+    assert step_sampler.next_pattern(grid) == 0  # back to the first
+
+
+def test_a_pattern_asked_for_while_playing_starts_on_the_next_pass():
+    from djmidi.gui.step_sampler_runner import StepSamplerRunner
+
+    surface, panel = _grid()  # 8 steps of eighths: a pass = 4 beats
+    panel.sampler.on = {(0, 0)}
+    panel.sampler.patterns[1] = {(1, 0)}
+    beat = [0.0]
+    output = _Output()
+    runner = StepSamplerRunner(output, _Lighter(), load=lambda: [surface], tempo=lambda: (120.0, beat[0]))
+    runner.lookahead = 0.0
+    switched = []
+    runner.patternSwitched.connect(lambda s, p, i: switched.append(i))
+    runner.start(surface, panel.id)
+    assert output.pressed == ["sound0.wav"]
+    assert runner.queue_pattern("Lc1", panel.id, 1) and runner.queued_pattern("Lc1", panel.id) == 1
+    for at in (0.5, 1.0, 3.5):
+        beat[0] = at
+        runner._tick()
+    assert panel.sampler.pattern == 0 and switched == []  # the pass goes on with its pattern
+    beat[0] = 4.0
+    runner._tick()
+    assert panel.sampler.pattern == 1 and switched == [1] and output.pressed[-1] == "sound1.wav"
+    assert runner.queued_pattern("Lc1", panel.id) is None
+    assert not runner.queue_pattern("Other", panel.id, 0)  # not running: the caller switches at once
+    runner.close()
+
+
+def test_the_designer_makes_a_variation_and_a_controller_button_moves_to_it(monkeypatch):
+    from djmidi.gui.surface_designer import SurfaceDesigner
+
+    designer = SurfaceDesigner()
+    designer.new_surface()
+    surface = designer.surface
+    panel = surface.panels[0]
+    panel.columns, panel.rows = 4, 2
+    for row in range(2):
+        for column in range(4):
+            surface.add("pad", column, row)
+    button = surface.add("button", 0, 0, panel=surface.add_panel(1, 1, "Buttons").id)
+    surface.name = surface.name or "Grid"
+    panel.sampler = model.StepGrid(on={(0, 0)}, next_with=button.name)
+    designer.canvas.select_panel(panel)
+    designer._show_sampler(panel)
+    assert [b.text() for b in designer.pattern_buttons] == ["1", "2 +", "3 +", "4 +"]
+    designer.pattern_buttons[1].click()  # an empty one: a copy of pattern 1, playing now (stopped)
+    assert panel.sampler.pattern == 1 and panel.sampler.on == {(0, 0)}
+    panel.sampler.on.add((1, 0))
+    assert [b.text() for b in designer.pattern_buttons][:2] == ["1", "2"] and designer.pattern_buttons[1].isChecked()
+    designer.next_pattern(surface.name, panel.id)
+    assert panel.sampler.pattern == 0 and panel.sampler.on == {(0, 0)}
+    presses = step_sampler.StepPressMap([surface]).match("Note On", button.channel, button.number)
+    assert [p.next_pattern for p in presses] == [True]
+    designer.close()

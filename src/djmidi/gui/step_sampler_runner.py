@@ -38,6 +38,7 @@ Key = tuple[str, str]  # (surface name, matrix id)
 class StepSamplerRunner(QObject):
     stepped = Signal(str, str, int)  # surface, matrix, step (-1: stopped)
     runningChanged = Signal()
+    patternSwitched = Signal(str, str, int)  # surface, matrix, pattern: a queued pattern began its pass
     loopChanged = Signal()  # the DJ pressed a looper button (its state also moves by itself: poll it)
 
     def __init__(
@@ -154,6 +155,21 @@ class StepSamplerRunner(QObject):
         for surface, panel in list(self._players):
             self.stop(surface, panel)
 
+    def queue_pattern(self, surface: str, panel_id: str, index: int) -> bool:
+        """While it runs, pattern `index` plays from the next pass (so it stays in time); False when it is
+        stopped (switch it at once). Asking for the playing pattern cancels a queued one."""
+        player = self._players.get((surface, panel_id))
+        if player is None:
+            return False
+        grid = player.panel.sampler
+        player.queued = None if grid is not None and grid.pattern == index else index
+        self.runningChanged.emit()
+        return True
+
+    def queued_pattern(self, surface: str, panel_id: str) -> int | None:
+        player = self._players.get((surface, panel_id))
+        return player.queued if player is not None else None
+
     def step_of(self, surface: str, panel_id: str) -> int | None:
         """The step the light is on (on the beat; its sounds went a little ahead)."""
         return self._light_steps.get((surface, panel_id))
@@ -229,6 +245,9 @@ class StepSamplerRunner(QObject):
                 problem = self.output.press(hit.key, hit.sound)
                 if problem:
                     self.problem = problem
+            if player.switched is not None:  # its queued pattern began: saved by the Designer
+                switched, player.switched = player.switched, None
+                self.patternSwitched.emit(key[0], key[1], switched)
             panel = player.panel
             step = step_sampler.step_at(
                 beat, step_sampler.step_count(panel), step_sampler.per_beat(panel), step_sampler.swing(panel)

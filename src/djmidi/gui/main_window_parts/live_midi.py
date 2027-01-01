@@ -121,6 +121,9 @@ class LiveMidiMixin:
                 surface = self.surface_designer.surface_named(press.surface)
                 self.step_sampler.loop_press(self.step_sampler.loop_bars(surface, press.panel))
                 continue
+            if press.next_pattern:  # its next pattern: from the next pass while it plays
+                self.surface_designer.next_pattern(press.surface, press.panel)
+                continue
             if press.cell is None:
                 surface = self.surface_designer.surface_named(press.surface)
                 if surface is not None:
