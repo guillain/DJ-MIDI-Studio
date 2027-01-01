@@ -17788,6 +17788,10 @@ Folgen einschalten?</translation>
         <translation>Eine Taste Ihres Controllers, die aufnimmt, eine Ebene hinzufügt, sie beendet und den Loop wieder abspielt; ihr Licht zeigt, wo der Looper steht</translation>
     </message>
     <message>
+        <source>Made at {made} BPM, it follows {now} BPM: {percent} % speed, its pitch too.</source>
+        <translation>Bei {made} BPM aufgenommen, folgt sie {now} BPM: {percent} % Tempo, die Tonhöhe ebenso.</translation>
+    </message>
+    <message>
         <source>{left} left out: the matrix is full.</source>
         <translation>{left} ausgelassen: Die Matrix ist voll.</translation>
     </message>

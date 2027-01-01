@@ -3469,6 +3469,10 @@ class SurfaceDesigner(QWidget):
             text = self.tr("The loop is stopped: {seconds} s, {layers} layer(s).").format(seconds=seconds, layers=layers)
         if state in (audio_looper.PLAYING, audio_looper.LAYERING) and self.step_sampler.keeps_time():
             text += " " + self.tr("It stays in time with the clock.")
+            if looper.tempo > 0 and abs(looper.rate - 1.0) >= 0.005:  # the clock moved: it follows, like a record
+                text += " " + self.tr("Made at {made} BPM, it follows {now} BPM: {percent} % speed, its pitch too.").format(
+                    made=f"{looper.tempo:g}", now=f"{looper.tempo * looper.rate:.1f}", percent=f"{round((looper.rate - 1) * 100):+d}"
+                )
         if self._loop_saved and has_loop:
             text += " " + self._loop_saved
         self.loop_status.setText(text)

@@ -459,8 +459,14 @@ the loop stays in time with that clock. A loop that drifts a little from it
 is put back in place where it starts again, so nothing jumps mid-loop; far
 off (the tempo jumped, or you pressed **Play the loop** after stopping it),
 it goes back to its place at once. A loop recorded with no clock takes the
-clock's bar as its start when one comes. The loop keeps the length it was
-recorded with: after a big tempo change, record it again.
+clock's bar as its start when one comes.
+
+When the clock's tempo changes, the loop follows it like a record: it plays
+faster or slower by as much (from half to double speed), so it stays on the
+beat, and its pitch moves with it, as with a DJ's pitch fader. The line under
+the looper says so ("Made at 120 BPM, it follows 126.0 BPM: +5 % speed"). A
+layer added meanwhile lands in the loop's own time. Back at the tempo it was
+made at, it plays exactly as recorded.
 
 ## Zoom and full screen
 

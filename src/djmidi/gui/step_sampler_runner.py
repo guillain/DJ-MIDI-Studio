@@ -205,7 +205,9 @@ class StepSamplerRunner(QObject):
         has something going or a sampler has a looper's button."""
         looper = getattr(self.output, "looper", None)
         if looper is not None and looper.active() and self.keeps_time():
-            looper.sync(self.sound_beat()[1])
+            tempo, beat = self.sound_beat()
+            looper.follow(tempo)  # a tempo change: the loop speeds up or slows down with it
+            looper.sync(beat)
         self._light_loop_buttons()
         if self._loop_buttons or (looper is not None and looper.active()):
             if not self._loop_timer.isActive():

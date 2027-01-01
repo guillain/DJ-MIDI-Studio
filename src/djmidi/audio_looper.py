@@ -28,6 +28,7 @@ MAX_LAYERS = 16
 SNAP_FRAMES = 3_840  # 80 ms off the clock: put back in place at once (a tempo jump, Play after Stop)
 NUDGE_FRAMES = 240  # 5 ms off: put back in place where the loop starts again (no jump heard mid-loop)
 DRIFT_SMOOTHING = 0.2  # each measure weighs this much: the output's 10 ms blocks make single measures jitter
+MIN_RATE, MAX_RATE = 0.5, 2.0  # how far the loop follows a tempo change (half to double speed)
 LOOPS_FOLDER = "Loops"  # in the workspace's Sounds folder: the loops saved as samples
 
 EMPTY = "empty"  # nothing recorded
@@ -68,6 +69,7 @@ class Looper:
         self._take: np.ndarray | None = None
         self._take_left = 0  # frames the take still records
         self._mix: np.ndarray | None = None  # the layers summed, rebuilt when they change
+        self.rate = 1.0  # how fast the loop plays: the clock's tempo over the tempo it was recorded at
 
     # -- what the DJ does --------------------------------------------------------
     def record(self, length: int, wait: int = 0, tempo: float = 0.0, bars: int = 0, anchor: float | None = None) -> None:
@@ -75,6 +77,7 @@ class Looper:
         `tempo` and `bars`: what it was made at, for its name when saved and to follow the clock (0 = unknown);
         `anchor`: the clock's beat where it starts (None: taken from the clock when it first follows one)."""
         self.clear()
+        self.rate = 1.0  # made at the tempo now
         self.tempo, self.bars, self.anchor = tempo, bars, anchor
         self.length = max(1, length)
         self._take = np.zeros((self.length, CHANNELS), dtype=np.float32)
@@ -186,6 +189,14 @@ class Looper:
         if abs(self._drift) >= SNAP_FRAMES:
             self.position, self._hold, self._drift = int(expected) % self.length, 0, None
 
+    def follow(self, tempo: float) -> None:
+        """The clock's tempo now: the loop plays that much faster or slower, like a record (its pitch moves
+        with it), so it stays on the beat after a tempo change. A loop of unknown tempo keeps its speed."""
+        if self.tempo > 0 and tempo > 0:
+            self.rate = min(MAX_RATE, max(MIN_RATE, tempo / self.tempo))
+        else:
+            self.rate = 1.0
+
     def drift_ms(self) -> float:
         """How far ahead of the clock the loop plays (negative: behind), in ms; 0 when unknown."""
         return (self._drift or 0.0) * 1000 / RATE
@@ -232,6 +243,10 @@ class Looper:
                     self._hold -= step
                     done += step
                     continue
+                if abs(self.rate - 1.0) > 1e-6:
+                    done += self._play_at_rate(played, out, done, frames - done)
+                    continue
+                self.position = int(self.position)  # back at its own speed: whole frames again
                 step = min(frames - done, self.length - self.position)
                 mix = self._mixed()
                 out[done : done + step] = mix[self.position : self.position + step] * self.volume
@@ -248,6 +263,38 @@ class Looper:
                 continue
             break  # EMPTY / STOPPED: silence
         return out
+
+    def _play_at_rate(self, played: np.ndarray, out: np.ndarray, done: int, frames: int) -> int:
+        """Play up to `frames` output frames at `rate` (read between frames, linearly), up to where the loop
+        comes round; a layer being taken is written back in the loop's own frames. Returns the frames done."""
+        rate, length, start = self.rate, self.length, float(self.position)
+        step = min(frames, max(1, math.ceil((length - start) / rate)))
+        reads = start + rate * np.arange(step)
+        low = np.floor(reads).astype(np.int64)
+        frac = (reads - low)[:, None].astype(np.float32)
+        mix = self._mixed()
+        out[done : done + step] = (mix[low % length] * (1 - frac) + mix[(low + 1) % length] * frac) * self.volume
+        end = start + rate * step
+        if self.state == LAYERING and self._take is not None:
+            first, last = math.ceil(start), min(length, math.ceil(end))
+            if last > first:
+                frames_in = np.arange(first, last)
+                at = np.clip((frames_in - start) / rate, 0, step - 1)  # where each loop frame falls in the block
+                below = np.floor(at).astype(np.int64)
+                above = np.minimum(below + 1, step - 1)
+                weight = (at - below)[:, None].astype(np.float32)
+                block = played[done : done + step]
+                self._take[first:last] += block[below] * (1 - weight) + block[above] * weight
+                self._take_left -= last - first
+                if self._take_left <= 0:
+                    self._keep_take()
+                    self.state = PLAYING
+        if end >= length - 1e-9:
+            self.position = end - length if end - length < length else 0.0
+            self._start_again()
+        else:
+            self.position = end
+        return step
 
     def audio(self) -> np.ndarray | None:
         """The loop as it sounds (every layer; a layer being taken is left out), never past full scale; None
