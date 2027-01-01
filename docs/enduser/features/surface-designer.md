@@ -260,6 +260,9 @@ knobs and wheels take no sound, but a knob or a fader can turn them:
 - **Cut the lows**, **Cut the mids** and **Cut the highs** (other **Held**
   choices): while you hold one, that part of the sounds (bass, middle or
   treble) goes at once, like the kills on a DJ mixer; let go and it is back.
+- **Switch the filter off** (another **Held** choice): while you hold it, the
+  **Filter** knob does nothing and the sound comes back open; let go and the
+  filter is back where the knob stands.
 - An **encoder** (an endless knob, like the CMD LC-1's eight or a Pioneer
   BROWSE knob) moves them a step each notch: about a full turn from silent to full volume, 32 notches
   from the middle of the filter to one end.
