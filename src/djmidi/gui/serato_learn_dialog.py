@@ -21,7 +21,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-from djmidi import midi_io
+from djmidi import midi_io, serato_learn
 from djmidi.gui.help_button import help_button
 from djmidi.gui.help_texts import SERATO_LEARN
 from djmidi.gui.translation import translator
@@ -32,7 +32,6 @@ from djmidi.gui.window_size import (
 )
 from djmidi.midi_io import SOFTWARE_PORT
 from djmidi.serato_learn import (
-    COUNTDOWN_S,
     NOTE_LENGTH_MS,
     STEPS,
     default_port,
@@ -176,7 +175,7 @@ class SeratoLearnDialog(QDialog):
             self.tr(
                 "Click Send, then within {seconds} seconds click {name} in Serato and stay there. "
                 "The note (channel {channel}, note {note}) leaves on its own."
-            ).format(seconds=COUNTDOWN_S, name=name, channel=step.channel, note=step.note)
+            ).format(seconds=serato_learn.COUNTDOWN_S, name=name, channel=step.channel, note=step.note)
         )
         self.back_button.setEnabled(row > 0)
         self.next_button.setEnabled(row < len(STEPS) - 1)
@@ -198,7 +197,7 @@ class SeratoLearnDialog(QDialog):
             return
         if self._ensure_listening is not None:
             self._ensure_listening()
-        self.remaining = COUNTDOWN_S
+        self.remaining = serato_learn.COUNTDOWN_S
         self.send_button.setEnabled(False)
         self._show_countdown()
         self._timer.start()

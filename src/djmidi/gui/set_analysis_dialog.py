@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from djmidi import set_analysis
 from djmidi.gui import help_texts
 from djmidi.gui.help_button import help_button
 from djmidi.gui.translation import translator
@@ -49,7 +50,6 @@ from djmidi.live_dataset import (
 )
 from djmidi.set_analysis import (
     ACTIVITY_SLICE_S,
-    SEQUENCE_GAP_S,
     TRACKS_FROM_HISTORY,
     SetAnalysis,
 )
@@ -233,7 +233,7 @@ class SetAnalysisDialog(QDialog):
             [[first, then, count] for first, then, count in analysis.sequences],
         )
         self.sequences_table.setToolTip(
-            self.tr("Two different buttons pressed within {seconds} s of each other.").format(seconds=SEQUENCE_GAP_S)
+            self.tr("Two different buttons pressed within {seconds} s of each other.").format(seconds=set_analysis.SEQUENCE_GAP_S)
         )
         self.tabs.addTab(self.sequences_table, self.tr("Sequences"))
         busiest = max(analysis.activity, default=0) or 1

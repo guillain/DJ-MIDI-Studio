@@ -2,13 +2,14 @@ from __future__ import annotations
 
 import dataclasses
 
-from PySide6.QtCore import Signal
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QCheckBox,
     QComboBox,
     QDialog,
     QDialogButtonBox,
+    QDoubleSpinBox,
     QFileDialog,
     QFormLayout,
     QFrame,
@@ -440,6 +441,9 @@ class PreferencesDialog(QDialog):
             (self._build_sync_tab(preferences), "Controller sync", self.tr("Controller sync")),
         ):
             tabs.tabBar().setTabData(tabs.addTab(page, title), key)
+        self._tunable_spins: dict[str, QDoubleSpinBox] = {}
+        if preferences.expert_mode:  # the app's inner timings: for advanced users only
+            tabs.tabBar().setTabData(tabs.addTab(self._build_expert_tab(preferences), self.tr("Expert")), "Expert")
 
         buttons = QDialogButtonBox(
             QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel
@@ -452,6 +456,73 @@ class PreferencesDialog(QDialog):
         layout.addWidget(buttons)
 
     _AUTO_PORT_LABEL = "Auto (match controller name)"
+
+    def _build_expert_tab(self, preferences: PluginPreferences) -> QWidget:
+        """Every `tunables.TUNABLES` entry: its value, its default, ↺ back to it. Saved with the rest."""
+        from djmidi import tunables
+        from djmidi.gui.translation import translator
+
+        translate = translator("Tunables")
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        intro = QLabel(
+            self.tr(
+                "The app's inner timings and thresholds. The defaults suit most DJs: change one when the app "
+                "is too quick or too slow for your gear. ↺ puts a value back. Marked * : from the next launch."
+            )
+        )
+        intro.setWordWrap(True)
+        layout.addWidget(intro)
+        table = QTableWidget(0, 4)
+        table.setHorizontalHeaderLabels([self.tr("Setting"), self.tr("Value"), self.tr("Default"), ""])
+        table.verticalHeader().setVisible(False)
+        table.setEditTriggers(QAbstractItemView.EditTrigger.NoEditTriggers)
+        table.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
+        header = table.horizontalHeader()
+        header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+        for column in (1, 2, 3):
+            header.setSectionResizeMode(column, QHeaderView.ResizeMode.ResizeToContents)
+        group = None
+        for tunable in tunables.TUNABLES:
+            if tunable.group != group:
+                group = tunable.group
+                row = table.rowCount()
+                table.insertRow(row)
+                title = QTableWidgetItem(translate(group))
+                font = title.font()
+                font.setBold(True)
+                title.setFont(font)
+                table.setItem(row, 0, title)
+                table.setSpan(row, 0, 1, 4)
+            label, help_text = tunables.describe(tunable, translate)
+            row = table.rowCount()
+            table.insertRow(row)
+            name = QTableWidgetItem(label + (" *" if tunable.next_launch else ""))
+            name.setToolTip(help_text)
+            table.setItem(row, 0, name)
+            spin = QDoubleSpinBox()
+            spin.setRange(tunable.low, tunable.high)
+            spin.setDecimals(tunable.decimals)
+            spin.setSingleStep(10 ** -tunable.decimals if tunable.decimals else 1)
+            spin.setSuffix(f" {tunable.unit}")
+            spin.setValue(float(preferences.tunables.get(tunable.key, tunables.DEFAULTS[tunable.key])))
+            spin.setToolTip(help_text)
+            table.setCellWidget(row, 1, spin)
+            default = tunables.DEFAULTS[tunable.key]
+            table.setItem(row, 2, QTableWidgetItem(f"{default:g} {tunable.unit}"))
+            reset = QPushButton("↺")
+            reset.setToolTip(self.tr("Back to the default"))
+            reset.clicked.connect(lambda _checked=False, box=spin, value=default: box.setValue(float(value)))
+            table.setCellWidget(row, 3, reset)
+            self._tunable_spins[tunable.key] = spin
+        layout.addWidget(table, 1)
+        reset_all = QPushButton(self.tr("Reset all"))
+        reset_all.setToolTip(self.tr("Every expert setting back to its default"))
+        reset_all.clicked.connect(
+            lambda: [spin.setValue(float(tunables.DEFAULTS[key])) for key, spin in self._tunable_spins.items()]
+        )
+        layout.addWidget(reset_all, 0, Qt.AlignmentFlag.AlignRight)
+        return page
 
     def _build_sync_tab(self, preferences: PluginPreferences) -> QWidget:
         page = QWidget()
@@ -648,6 +719,13 @@ class PreferencesDialog(QDialog):
         self._preferences.reopen_last_files = self._reopen_last_files.isChecked()
         self._preferences.auto_sync_on_startup = self._auto_sync_on_startup.isChecked()
         self._preferences.auto_sync_on_plug_in = self._auto_sync_on_plug_in.isChecked()
+        if self._tunable_spins:
+            from djmidi import tunables
+
+            self._preferences.tunables = tunables.only_changed(
+                {key: spin.value() for key, spin in self._tunable_spins.items()}
+            )
+            tunables.apply(self._preferences.tunables)
         self._preferences.sync_on_scene_switch = self._sync_on_scene_switch.isChecked()
         self._preferences.xp2_follows_xz = self._xp2_follows_xz.isChecked()
         self._preferences.deck_light_cue = self._deck_light_cue.isChecked()

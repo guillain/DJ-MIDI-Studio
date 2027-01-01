@@ -129,6 +129,7 @@ SOURCES=(
   src/djmidi/pad_latency.py
   src/djmidi/gui/controller_hub_view.py
   src/djmidi/tempo_source.py
+  src/djmidi/tunables.py
   src/djmidi/sync_check.py
   src/djmidi/live_overview.py
   src/djmidi/gui/midi_routing_view.py
