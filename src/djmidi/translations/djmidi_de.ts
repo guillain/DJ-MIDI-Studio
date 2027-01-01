@@ -17037,6 +17037,10 @@ Folgen einschalten?</translation>
         <translation>Echo werfen</translation>
     </message>
     <message>
+        <source>Cut the dry sound</source>
+        <translation>Trockenen Klang stummschalten</translation>
+    </message>
+    <message>
         <source>{count} controls send the same message: the DJ software can&apos;t tell them apart</source>
         <translation>{count} Elemente senden dieselbe Nachricht: die DJ-Software kann sie nicht unterscheiden</translation>
     </message>
@@ -17432,10 +17436,6 @@ Folgen einschalten?</translation>
         <translation>Was dieser Regler mit den Sounds der Pads macht. Filter: in der Mitte geht alles durch, links bleiben die Bässe, rechts die Höhen.</translation>
     </message>
     <message>
-        <source>Throw an echo: while you hold this button, everything playing goes into the echo at once; let go and the repeats ring on</source>
-        <translation>Echo werfen: Solange Sie diese Taste halten, geht alles, was spielt, auf einmal ins Echo; loslassen, und die Wiederholungen klingen weiter</translation>
-    </message>
-    <message>
         <source>The pad whose sound this knob turns, or every sound of this surface</source>
         <translation>Das Pad, dessen Sound dieser Regler steuert, oder alle Sounds dieser Oberfläche</translation>
     </message>
@@ -17686,6 +17686,10 @@ Folgen einschalten?</translation>
     <message>
         <source>{left} left out: the matrix is full.</source>
         <translation>{left} ausgelassen: Die Matrix ist voll.</translation>
+    </message>
+    <message>
+        <source>Throw an echo: while you hold this button, everything playing goes into the echo at once; let go and the repeats ring on. Cut the dry sound: while you hold it, the sounds go silent and only their echo is heard (hold both for an echo out)</source>
+        <translation>Echo werfen: Solange Sie diese Taste halten, geht alles, was spielt, auf einmal ins Echo; loslassen, und die Wiederholungen klingen weiter. Trockenen Klang stummschalten: Solange Sie sie halten, verstummen die Klänge und nur ihr Echo ist zu hören (beide halten für ein Echo-Out)</translation>
     </message>
     <message>
         <source>The sample&apos;s mode, volume, trim or sound shape in your library differ from this pad&apos;s: bring them over</source>

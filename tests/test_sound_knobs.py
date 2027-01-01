@@ -379,3 +379,38 @@ def test_the_designer_offers_throw_an_echo_on_a_button_without_a_sound():
     assert not designer.press_job.isVisibleTo(designer)
     assert designer.knob_job.findData(model.ECHO_THROW) < 0  # a knob isn't offered a button's job
     designer.close()
+
+
+def test_a_button_held_cuts_the_dry_sound_and_its_echo_goes_on():
+    player = Sampler(_loud)
+    player.tempo = lambda: 120.0
+    key = ("Mine", "Pad 1", "a.wav")
+    player.press(key, PadSound("a.wav"))
+    assert np.allclose(player.render(256), 0.5)
+    player.cut_dry(("Mine",), True)
+    assert player.dry_for(key) == 0.0
+    glide = player.render(256)
+    assert glide[0, 0] > 0.4 and glide[-1, 0] < 0.01  # faded out over the block: no click
+    assert np.allclose(player.render(256), 0.0)  # silent, still playing underneath
+    assert player.playing(key)
+    player.throw_echo(("Mine",), True)  # echo out: cut + throw
+    delay = player.echo.delay_for(120.0)
+    block = player.render(delay + 256)
+    assert np.allclose(block[:delay], 0.0) and np.allclose(block[delay + 10:], 0.5)  # only the repeats
+    player.throw_echo(("Mine",), False)
+    player.cut_dry(("Mine",), False)
+    player.render(256)
+    assert player.dry_for(key) == 1.0
+
+
+def test_the_designer_offers_cut_the_dry_sound():
+    designer = SurfaceDesigner()
+    designer.canvas.surface.name = ""
+    canvas = designer.canvas
+    button = canvas.add("button", (canvas.surface.panels[0].id, 0, 0))
+    canvas.select(button)
+    designer.press_job.setCurrentIndex(designer.press_job.findData(model.DRY_CUT))
+    designer._set_knob()
+    assert button.sound_knob == model.SoundKnob(model.DRY_CUT)
+    assert pad_sounds.PadSoundMap([canvas.surface]).throws(*button.message())[0].job == model.DRY_CUT
+    designer.close()
