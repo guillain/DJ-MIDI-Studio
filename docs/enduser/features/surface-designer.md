@@ -236,7 +236,7 @@ knobs and wheels take no sound, but a knob or a fader can turn them:
 
 - **Click a knob, a fader or an encoder**: **Turns** chooses what it does to the sounds,
   **Volume**, **Filter** or one band of an equaliser: **Lows (EQ)**,
-  **Mids (EQ)**, **Highs (EQ)**. **Of** chooses **Every sound** of the surface or one
+  **Mids (EQ)**, **Highs (EQ)**, or **Echo**. **Of** chooses **Every sound** of the surface or one
   pad.
 - **Filter** works like a DJ mixer's: in the middle everything goes through,
   to the left it keeps the lows (a low-pass), to the right the highs (a
@@ -244,6 +244,11 @@ knobs and wheels take no sound, but a knob or a fader can turn them:
 - An **equaliser knob** works like a mixer's too: in the middle the sound is as
   it is, to the left its band goes away (−24 dB, a kill), to the right it is
   lifted (+6 dB). It adds to the pad's own shape.
+- An **Echo** knob sends the sounds into a live echo, as on a DJ mixer's
+  effects: turned to the left there is none, the further right the more of
+  each hit comes back ¾ of a beat later (at the app's tempo), again and
+  again, quieter each time. The repeats ring on after the pad stops; stopping
+  every sound stops them too.
 - An **encoder** (an endless knob, like the CMD LC-1's eight or a Pioneer
   BROWSE knob) moves them a step each notch: about a full turn from silent to full volume, 32 notches
   from the middle of the filter to one end.

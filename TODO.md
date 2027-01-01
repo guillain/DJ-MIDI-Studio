@@ -149,7 +149,7 @@ Implemented contract, runtime, test, and documentation work:
   **Live loops** (● Rec, asked the same night): one sample per row, added while it plays: each hit sounds at once
   and goes on the nearest step, any pad of a row plays that row, each pass adds (the sampler loops); a hit just
   before its step isn't played twice.
-  **EQ knobs** (same night): Lows/Mids/Highs (EQ) as knob jobs. **Swing** (same night): 55-75 % on every second step. **Steps on the beat** (same night): step sounds leave 30 ms ahead (the output's queue), lights stay on the beat.
+  **Live echo** (2027-01-01, asked "bouton d'écho en live"): an Echo knob job, ¾ beat at the app's tempo. **EQ knobs** (same night): Lows/Mids/Highs (EQ) as knob jobs. **Swing** (same night): 55-75 % on every second step. **Steps on the beat** (same night): step sounds leave 30 ms ahead (the output's queue), lights stay on the beat.
   **Audio looper** (2027-01-01, « enchaîne sur le looper audio »): Loop what plays under a sampler's settings
   records the pads' and samplers' sound for N bars (from the next bar when something keeps time), loops it, layers
   takes on top (undo per layer), one controller button cycles record → layer → end → play. **Save as a sample** (same day, « enchaîne sur la
@@ -160,7 +160,7 @@ Implemented contract, runtime, test, and documentation work:
   **Shape the sound** (2027-01-01, « modifier le sample : égaliseur, effet, filtre »): per pad EQ, filter, pitch,
   reverse, echo, reverb, worked once on the decoded file (never written). **Echo in beats** (same night): follows the app's
   tempo. Left: a shape in the
-  sample library, live knobs for EQ/echo.
+  sample library.
 - [x] **Electribes in sync** (2026-12-28, v0.50.180-185, #823-#825) — live: after *start on the next bar* none of
   the four Electribes (MIDI4x4) was in sync, then the ER-1 played a beat late. The log showed each Clock route
   reading Link's beat on its own while Start was published in between (Link's count moved a bar): the routes
