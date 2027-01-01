@@ -75,10 +75,13 @@ KNOB_JOBS = {
 ECHO_THROW = "echo_throw"  # a button held: everything playing goes into the live echo at once
 DRY_CUT = "dry_cut"  # a button held: the sounds themselves go silent, their echo goes on
 LOW_KILL = "low_kill"  # a button held: the sounds' lows go, like a mixer's kill
+HIGH_KILL = "high_kill"  # a button held: the sounds' highs go
+KILLS = {LOW_KILL: LOW, HIGH_KILL: HIGH}  # a kill button -> the equaliser band it takes away
 PRESS_JOBS = {
     ECHO_THROW: QT_TRANSLATE_NOOP("Surface", "Throw an echo"),
     DRY_CUT: QT_TRANSLATE_NOOP("Surface", "Cut the dry sound"),
     LOW_KILL: QT_TRANSLATE_NOOP("Surface", "Cut the lows"),
+    HIGH_KILL: QT_TRANSLATE_NOOP("Surface", "Cut the highs"),
 }
 
 

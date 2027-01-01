@@ -402,7 +402,7 @@ class Sampler:
         self._echoes: dict[tuple, float] = {}  # scope -> how much of it goes into the live echo (0..1)
         self._throws: set[tuple] = set()  # scopes a held button throws into the echo (all of them, at once)
         self._cuts: set[tuple] = set()  # scopes a held button silences (their echo goes on)
-        self._low_kills: set[tuple] = set()  # scopes whose lows a held button takes away
+        self._kills: set[tuple[tuple, str]] = set()  # (scope, band) a held kill button takes away
         self.echo = EchoBus()
         self.tempo: Callable[[], float] = lambda: DEFAULT_TEMPO  # the app's tempo (an echo in beats); MainWindow sets it
 
@@ -428,8 +428,9 @@ class Sampler:
         """The filter and the equaliser the knobs set for a voice, as one chain of sections (None = none)."""
         sections = [filter_sections(self.filter_for(key))]
         bands = {band: band_db(self.filter_for(key, band)) for band in EQ_BANDS}
-        if any(_matches(scope, key) for scope in self._low_kills):
-            bands["low"] = EQ_KNOB_CUT  # a kill button held: the lows go, whatever the knob says
+        for scope, band in self._kills:
+            if _matches(scope, key):
+                bands[band] = EQ_KNOB_CUT  # a kill button held: the band goes, whatever the knob says
         if any(bands.values()):
             sections.append(eq_sections(Shape(**bands)))
         found = [s for s in sections if s is not None]
@@ -451,12 +452,13 @@ class Sampler:
         else:
             self._throws.discard(scope)
 
-    def kill_lows(self, scope: tuple, held: bool) -> None:
-        """A button held: the lows of the sounds of `scope` go at once (as a mixer's kill); let go, they're back."""
+    def kill_band(self, scope: tuple, band: str, held: bool) -> None:
+        """A button held: one band ("low", "high") of the sounds of `scope` goes at once, as a mixer's kill; let
+        go, it's back."""
         if held:
-            self._low_kills.add(scope)
+            self._kills.add((scope, band))
         else:
-            self._low_kills.discard(scope)
+            self._kills.discard((scope, band))
         for voice in self._voices:
             if _matches(scope, voice.key):
                 voice.set_filter(self._sections_for(voice.key))

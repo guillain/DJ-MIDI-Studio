@@ -424,15 +424,15 @@ def test_a_button_held_cuts_the_lows_at_once_and_gives_them_back():
     key = ("Mine", "Pad 1", "a.wav")
     player.press(key, PadSound("a.wav"))
     full = np.abs(player.render(4096)).max()
-    player.kill_lows(("Mine",), True)
+    player.kill_band(("Mine",), "low", True)
     player.render(4096)
     assert np.abs(player.render(4096)).max() < full / 4  # the bass is gone
-    player.kill_lows(("Mine",), False)
+    player.kill_band(("Mine",), "low", False)
     player.render(4096)
     assert np.abs(player.render(4096)).max() > full * 0.9  # back
     assert all(voice.sections is None for voice in player._voices)
     player.set_filter(("Mine",), 1.0, "low")
-    player.kill_lows(("Mine", "Pad 1"), True)  # the kill wins over the knob
+    player.kill_band(("Mine", "Pad 1"), "low", True)  # the kill wins over the knob
     assert player._sections_for(key) is not None
     designer = SurfaceDesigner()
     designer.canvas.surface.name = ""
@@ -442,3 +442,20 @@ def test_a_button_held_cuts_the_lows_at_once_and_gives_them_back():
     designer._set_knob()
     assert button.sound_knob == model.SoundKnob(model.LOW_KILL)
     designer.close()
+
+
+def test_a_button_held_cuts_the_highs_and_not_the_lows():
+    rate = sampler.RATE
+    t = np.arange(rate) / rate
+
+    def tone(hz):
+        return np.repeat((0.5 * np.sin(2 * np.pi * hz * t))[:, None], 2, axis=1).astype(np.float32)
+
+    for hz, kept in ((12_000, False), (60, True)):
+        player = Sampler(lambda _path, hz=hz: tone(hz))
+        player.press(("Mine", "Pad 1", "a.wav"), PadSound("a.wav"))
+        full = np.abs(player.render(4096)).max()
+        player.kill_band(("Mine",), model.KILLS[model.HIGH_KILL], True)
+        player.render(4096)
+        assert (np.abs(player.render(4096)).max() > full * 0.9) == kept
+    assert model.SoundKnob.from_dict({"job": "high_kill"}).job == model.HIGH_KILL
