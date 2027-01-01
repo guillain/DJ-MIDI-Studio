@@ -149,6 +149,9 @@ Implemented contract, runtime, test, and documentation work:
   **Live loops** (● Rec, asked the same night): one sample per row, added while it plays: each hit sounds at once
   and goes on the nearest step, any pad of a row plays that row, each pass adds (the sampler loops); a hit just
   before its step isn't played twice.
+  **Shape the sound** (2027-01-01, « modifier le sample : égaliseur, effet, filtre »): per pad EQ, filter, pitch,
+  reverse, echo, reverb, worked once on the decoded file (never written). Left: tempo-synced echo, a shape in the
+  sample library, live knobs for EQ/echo.
 - [x] **Electribes in sync** (2026-12-28, v0.50.180-185, #823-#825) — live: after *start on the next bar* none of
   the four Electribes (MIDI4x4) was in sync, then the ER-1 played a beat late. The log showed each Clock route
   reading Link's beat on its own while Start was published in between (Link's count moved a bar): the routes
