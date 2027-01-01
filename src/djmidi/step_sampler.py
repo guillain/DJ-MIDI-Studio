@@ -145,6 +145,8 @@ class StepPlayer:
         self.surface = surface
         self.panel = panel
         self.step: int | None = None
+        self.queued: int | None = None  # the pattern to play from the next pass
+        self.switched: int | None = None  # set when `advance` just switched to the queued pattern
         self._lanes = lanes(surface, panel)
         self._early: set[tuple[int, int]] = set()  # (lane, step) already heard: hit live just before that step
 
@@ -161,6 +163,9 @@ class StepPlayer:
         step = step_at(beat, step_count(self.panel), per_beat(self.panel), swing(self.panel))
         if step == self.step:
             return None
+        if self.queued is not None and self.step is not None and step < self.step and self.panel.sampler is not None:
+            switch_pattern(self.panel.sampler, self.queued)  # a new pass: the pattern asked for plays from its first step
+            self.switched, self.queued = self.queued, None
         self.step = step
         early = {lane for lane, at in self._early if at == step}
         self._early = {(lane, at) for lane, at in self._early if at != step}
@@ -192,6 +197,43 @@ class StepPlayer:
         lane = lane_and_step(self.panel, column, row)[0]
         sound = self._lanes[lane].sound if 0 <= lane < len(self._lanes) else None
         return Hit(self._lanes[lane].key, as_hit(sound), lane) if sound is not None else None
+
+
+def pattern_steps(grid: model.StepGrid, index: int) -> set[tuple[int, int]]:
+    """The steps of pattern `index`: the playing one's in `on`."""
+    return grid.on if index == grid.pattern else grid.patterns.get(index, set())
+
+
+def switch_pattern(grid: model.StepGrid, index: int) -> bool:
+    """Play pattern `index`: the steps switched on now are kept as their pattern. False when it already plays."""
+    if index == grid.pattern or not 0 <= index < model.PATTERNS:
+        return False
+    if grid.on:
+        grid.patterns[grid.pattern] = set(grid.on)
+    else:
+        grid.patterns.pop(grid.pattern, None)
+    grid.on = set(grid.patterns.pop(index, set()))
+    grid.pattern = index
+    return True
+
+
+def next_pattern(grid: model.StepGrid) -> int:
+    """The pattern after the one playing among those with steps, back to the first after the last: a
+    controller's button never lands on an empty pattern (a silent pass, live). The playing one when alone."""
+    used = [i for i in range(model.PATTERNS) if pattern_steps(grid, i)]
+    later = [i for i in used if i > grid.pattern]
+    return later[0] if later else used[0] if used else grid.pattern
+
+
+def copy_pattern(grid: model.StepGrid, index: int) -> bool:
+    """The playing pattern's steps copied into pattern `index` (a starting point for a variation)."""
+    if index == grid.pattern or not 0 <= index < model.PATTERNS:
+        return False
+    if grid.on:
+        grid.patterns[index] = set(grid.on)
+    else:
+        grid.patterns.pop(index, None)
+    return True
 
 
 def toggle(panel: model.Panel, column: int, row: int) -> bool:
@@ -331,13 +373,14 @@ def sampler_panels(surfaces: Iterable[model.Surface]) -> list[tuple[model.Surfac
 @dataclass(frozen=True)
 class StepPress:
     """A live press on a sampler: a step to switch (`cell`), its start/stop button (`cell` None), or its
-    looper's button (`loop`)."""
+    looper's button (`loop`), its next-pattern button (`next_pattern`)."""
 
     surface: str
     panel: str
     controller: str
     cell: tuple[int, int] | None
     loop: bool = False
+    next_pattern: bool = False
 
 
 class StepPressMap:
@@ -352,10 +395,10 @@ class StepPressMap:
                 if control.event_type == model.NOTE:
                     press = StepPress(surface.name, panel.id, surface.controller, (control.column, control.row))
                     self._found.setdefault(control.message(), []).append(press)
-            for name, loop in ((grid.start_stop, False), (grid.loop_with, True)):
+            for name, loop, following in ((grid.start_stop, False, False), (grid.loop_with, True, False), (grid.next_with, False, True)):
                 button = None if not name else next((c for c in surface.controls if c.name == name), None)
                 if button is not None and button.panel != panel.id:
-                    press = StepPress(surface.name, panel.id, surface.controller, None, loop)
+                    press = StepPress(surface.name, panel.id, surface.controller, None, loop, following)
                     self._found.setdefault(button.message(), []).append(press)
 
     def __bool__(self) -> bool:

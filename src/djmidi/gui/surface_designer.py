@@ -3129,6 +3129,19 @@ class SurfaceDesigner(QWidget):
         self.sampler_hint.setWordWrap(True)
         self.sampler_hint.setProperty("hint", True)
         rows.addRow(self.sampler_hint)
+        # its patterns: several sets of steps, switched live (from the next pass while it plays)
+        self.sampler_patterns = QWidget()
+        pattern_row = QHBoxLayout(self.sampler_patterns)
+        pattern_row.setContentsMargins(0, 0, 0, 0)
+        self.pattern_buttons: list[QPushButton] = []
+        for index in range(model.PATTERNS):
+            button = chip(QPushButton(str(index + 1)))
+            button.setCheckable(True)
+            button.clicked.connect(lambda _checked=False, i=index: self.choose_pattern(i))
+            pattern_row.addWidget(button)
+            self.pattern_buttons.append(button)
+        pattern_row.addStretch(1)
+        rows.addRow(self.tr("Patterns"), self.sampler_patterns)
         # its lights on the real controller: the recorded chart's colours, for the whole grid at once
         self.sampler_step_colour = QComboBox()
         self.sampler_step_colour.setToolTip(self.tr("The colour of a step switched on, on every pad of this matrix"))
@@ -3170,9 +3183,16 @@ class SurfaceDesigner(QWidget):
         )
         self.sampler_start_with.activated.connect(lambda _i: self._set_sampler_options())
         rows.addRow(self.tr("Start / stop with"), self.sampler_start_with)
+        self.sampler_next_with = QComboBox()
+        self.sampler_next_with.setToolTip(
+            self.tr("A button of your controller that moves to the next pattern with steps, from the next pass")
+        )
+        self.sampler_next_with.activated.connect(lambda _i: self._set_sampler_options())
+        rows.addRow(self.tr("Next pattern with"), self.sampler_next_with)
         looper = self._build_looper_rows(rows)
         self._sampler_fields = [
             buttons, self.sampler_step_colour, self.sampler_light_colour, self.sampler_direction, self.sampler_length, self.sampler_swing, self.sampler_tempo, self.sampler_start_with, self.sampler_hint,
+            self.sampler_patterns, self.sampler_next_with,
             *looper,
         ]
         self._show_sampler_rows(False)
@@ -3250,6 +3270,7 @@ class SurfaceDesigner(QWidget):
         runner.stepped.connect(self._on_step)
         runner.runningChanged.connect(lambda: self._show_sampler(self.canvas.selected_panel))
         runner.loopChanged.connect(self._show_looper)
+        runner.patternSwitched.connect(self.apply_pattern)
         self.sampler_tempo.setValue(runner.own.tempo)
 
     def _on_step(self, surface: str, panel: str, step: int) -> None:
@@ -3282,6 +3303,11 @@ class SurfaceDesigner(QWidget):
                 if control.panel != panel.id and control.event_type == model.NOTE:
                     self.sampler_start_with.addItem(control.name, control.name)
             self.sampler_start_with.setCurrentIndex(max(0, self.sampler_start_with.findData(grid.start_stop)))
+            self.sampler_next_with.clear()
+            for index in range(self.sampler_start_with.count()):
+                self.sampler_next_with.addItem(self.sampler_start_with.itemText(index), self.sampler_start_with.itemData(index))
+            self.sampler_next_with.setCurrentIndex(max(0, self.sampler_next_with.findData(grid.next_with)))
+            self._show_patterns(panel)
             self.loop_with.clear()
             for index in range(self.sampler_start_with.count()):
                 self.loop_with.addItem(self.sampler_start_with.itemText(index), self.sampler_start_with.itemData(index))
@@ -3511,6 +3537,7 @@ class SurfaceDesigner(QWidget):
         grid.per_beat = int(self.sampler_length.currentData() or 0)
         grid.swing = int(self.sampler_swing.currentData() or 50)
         grid.start_stop = self.sampler_start_with.currentData() or ""
+        grid.next_with = self.sampler_next_with.currentData() or ""
         grid.loop_bars = int(self.loop_length.currentData() or 0)
         grid.loop_with = self.loop_with.currentData() or ""
         self._on_changed()
@@ -3541,6 +3568,82 @@ class SurfaceDesigner(QWidget):
         if (column, row) in grid.on:
             return
         grid.on.add((column, row))
+        if surface is self.surface:
+            self._on_changed()
+        else:
+            model.save(surface, self.directory())
+            self.surfaceChanged.emit()
+
+    def _show_patterns(self, panel: model.Panel) -> None:
+        """1 2 3 4: the one playing ticked, one waiting for the next pass marked, empty ones offered as a copy."""
+        grid = panel.sampler
+        if grid is None:
+            return
+        queued = self.step_sampler.queued_pattern(self.surface.name, panel.id) if self.step_sampler is not None else None
+        for index, button in enumerate(self.pattern_buttons):
+            has_steps = bool(step_sampler.pattern_steps(grid, index))
+            button.setChecked(index == grid.pattern)
+            if index == queued:
+                button.setText(f"{index + 1} …")
+                button.setToolTip(self.tr("Pattern {n} plays from the next pass").format(n=index + 1))
+            elif index == grid.pattern or has_steps:
+                button.setText(str(index + 1))
+                button.setToolTip(
+                    self.tr("Pattern {n}: playing").format(n=index + 1)
+                    if index == grid.pattern
+                    else self.tr("Play pattern {n} (from the next pass while it plays)").format(n=index + 1)
+                )
+            else:
+                button.setText(f"{index + 1} +")
+                button.setToolTip(
+                    self.tr("A new pattern {n}, starting as a copy of pattern {playing}: change a few steps for a variation").format(
+                        n=index + 1, playing=grid.pattern + 1
+                    )
+                )
+
+    def choose_pattern(self, index: int) -> None:
+        """A pattern button: an empty one starts as a copy of the one playing; while it plays, the pattern
+        waits for the next pass, else it plays at once (saved, undoable)."""
+        panel = self.canvas.selected_panel
+        if panel is None or panel.sampler is None:
+            return
+        grid = panel.sampler
+        changed = False
+        if index != grid.pattern and not step_sampler.pattern_steps(grid, index):
+            changed = step_sampler.copy_pattern(grid, index)
+        self._go_to_pattern(self.surface, panel, index, changed)
+
+    def next_pattern(self, surface_name: str, panel_id: str) -> None:
+        """Its next-pattern button pressed on the controller: the next pattern with steps."""
+        surface = self.surface_named(surface_name)
+        if surface is None or not any(p.id == panel_id and p.sampler is not None for p in surface.panels):
+            return
+        panel = surface.panel(panel_id)
+        index = step_sampler.next_pattern(panel.sampler)
+        if index != panel.sampler.pattern:
+            self._go_to_pattern(surface, panel, index, False)
+
+    def _go_to_pattern(self, surface: model.Surface, panel: model.Panel, index: int, changed: bool) -> None:
+        queued = self.step_sampler is not None and self.step_sampler.queue_pattern(surface.name, panel.id, index)
+        if not queued:
+            changed = step_sampler.switch_pattern(panel.sampler, index) or changed
+        if changed:
+            self._save_surface(surface)
+        if surface is self.surface:
+            self._show_sampler(panel)
+
+    def apply_pattern(self, surface_name: str, panel_id: str, index: int) -> None:
+        """A queued pattern began its pass while playing: kept as the one playing (saved)."""
+        surface = self.surface_named(surface_name)
+        if surface is None or not any(p.id == panel_id and p.sampler is not None for p in surface.panels):
+            return
+        panel = surface.panel(panel_id)
+        step_sampler.switch_pattern(panel.sampler, index)
+        self._save_surface(surface)
+        if surface is self.surface and self.canvas.selected_panel is not None and self.canvas.selected_panel.id == panel_id:
+            self._show_sampler(self.canvas.selected_panel)
+
+    def _save_surface(self, surface: model.Surface) -> None:
         if surface is self.surface:
             self._on_changed()
         else:

@@ -17740,6 +17740,10 @@ Folgen einschalten?</translation>
         <translation>Sampler</translation>
     </message>
     <message>
+        <source>Patterns</source>
+        <translation>Muster</translation>
+    </message>
+    <message>
         <source>The colour of a step switched on, on every pad of this matrix</source>
         <translation>Die Farbe eines eingeschalteten Schritts, auf jedem Pad dieser Matrix</translation>
     </message>
@@ -17762,6 +17766,14 @@ Folgen einschalten?</translation>
     <message>
         <source>Swing</source>
         <translation>Swing</translation>
+    </message>
+    <message>
+        <source>A button of your controller that moves to the next pattern with steps, from the next pass</source>
+        <translation>Eine Taste Ihres Controllers, die zum nächsten Muster mit Schritten wechselt, ab dem nächsten Durchlauf</translation>
+    </message>
+    <message>
+        <source>Next pattern with</source>
+        <translation>Nächstes Muster mit</translation>
     </message>
     <message>
         <source>A button of your controller that records, adds a layer, ends it, and plays the loop again; its light shows where the looper is</source>
@@ -18094,6 +18106,22 @@ Folgen einschalten?</translation>
     <message>
         <source>As drawn on each pad</source>
         <translation>Wie auf jedem Pad gezeichnet</translation>
+    </message>
+    <message>
+        <source>Pattern {n} plays from the next pass</source>
+        <translation>Muster {n} spielt ab dem nächsten Durchlauf</translation>
+    </message>
+    <message>
+        <source>Pattern {n}: playing</source>
+        <translation>Muster {n}: läuft</translation>
+    </message>
+    <message>
+        <source>Play pattern {n} (from the next pass while it plays)</source>
+        <translation>Muster {n} spielen (ab dem nächsten Durchlauf, während es läuft)</translation>
+    </message>
+    <message>
+        <source>A new pattern {n}, starting as a copy of pattern {playing}: change a few steps for a variation</source>
+        <translation>Ein neues Muster {n}, zuerst eine Kopie von Muster {playing}: ändern Sie ein paar Schritte für eine Variation</translation>
     </message>
     <message>
         <source>Remove this matrix and its {count} controls?</source>

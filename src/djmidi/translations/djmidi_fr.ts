@@ -17740,6 +17740,10 @@ Activer le suivi ?</translation>
         <translation>Sampleur</translation>
     </message>
     <message>
+        <source>Patterns</source>
+        <translation>Motifs</translation>
+    </message>
+    <message>
         <source>The colour of a step switched on, on every pad of this matrix</source>
         <translation>La couleur d’un pas allumé, sur tous les pads de cette matrice</translation>
     </message>
@@ -17762,6 +17766,14 @@ Activer le suivi ?</translation>
     <message>
         <source>Swing</source>
         <translation>Swing</translation>
+    </message>
+    <message>
+        <source>A button of your controller that moves to the next pattern with steps, from the next pass</source>
+        <translation>Un bouton de votre contrôleur qui passe au motif suivant qui a des pas, dès le tour suivant</translation>
+    </message>
+    <message>
+        <source>Next pattern with</source>
+        <translation>Motif suivant avec</translation>
     </message>
     <message>
         <source>A button of your controller that records, adds a layer, ends it, and plays the loop again; its light shows where the looper is</source>
@@ -18094,6 +18106,22 @@ Activer le suivi ?</translation>
     <message>
         <source>As drawn on each pad</source>
         <translation>Comme dessiné sur chaque pad</translation>
+    </message>
+    <message>
+        <source>Pattern {n} plays from the next pass</source>
+        <translation>Le motif {n} joue dès le tour suivant</translation>
+    </message>
+    <message>
+        <source>Pattern {n}: playing</source>
+        <translation>Motif {n} : en cours</translation>
+    </message>
+    <message>
+        <source>Play pattern {n} (from the next pass while it plays)</source>
+        <translation>Jouer le motif {n} (dès le tour suivant pendant la lecture)</translation>
+    </message>
+    <message>
+        <source>A new pattern {n}, starting as a copy of pattern {playing}: change a few steps for a variation</source>
+        <translation>Un nouveau motif {n}, copie du motif {playing} pour commencer : changez quelques pas pour une variation</translation>
     </message>
     <message>
         <source>Remove this matrix and its {count} controls?</source>

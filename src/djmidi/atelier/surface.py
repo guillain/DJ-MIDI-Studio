@@ -166,6 +166,7 @@ DOWN = "down"  # its steps run top to bottom, each column is a sound
 STEPS_PER_BEAT = (1, 2, 3, 4)  # a step lasts a beat, a half, a third (triplets) or a quarter
 LOOP_BARS = (1, 2, 4, 8)  # the audio loop's lengths offered (djmidi.audio_looper)
 SWINGS = (50, 55, 60, 66, 75)  # where every second step starts in its pair, in %: 50 = straight, 66 = triplets
+PATTERNS = 4  # a sampler's step patterns, switched live
 
 
 @dataclass
@@ -175,7 +176,9 @@ class StepGrid:
     = steps in a beat, 0 = from the size (16 steps = a bar of sixteenths); `direction` = ACROSS or DOWN,
     "" = ACROSS (each row is a sound); `start_stop` = the control of the surface that starts and stops it;
     `loop_bars` = the audio loop's length (`djmidi.audio_looper`), 0 = one run; `loop_with` = the control of
-    the surface that is the looper's button."""
+    the surface that is the looper's button; `pattern` = the pattern playing (0 to PATTERNS - 1), its steps in
+    `on`, the others kept in `patterns` (by index; the playing one's entry there is not used); `next_with` = the
+    control of the surface that moves to the next pattern."""
 
     on: set[tuple[int, int]] = field(default_factory=set)
     per_beat: int = 0
@@ -184,9 +187,19 @@ class StepGrid:
     loop_bars: int = 0
     loop_with: str = ""
     swing: int = 50
+    pattern: int = 0
+    patterns: dict[int, set[tuple[int, int]]] = field(default_factory=dict)
+    next_with: str = ""
 
     def to_json(self) -> dict[str, object]:
         data: dict[str, object] = {"on": sorted([column, row] for column, row in self.on)}
+        if self.pattern:
+            data["pattern"] = self.pattern
+        kept = {str(i): sorted([c, r] for c, r in cells) for i, cells in sorted(self.patterns.items()) if cells and i != self.pattern}
+        if kept:
+            data["patterns"] = kept
+        if self.next_with:
+            data["next_with"] = self.next_with
         if self.per_beat:
             data["per_beat"] = self.per_beat
         if self.direction:
@@ -205,10 +218,23 @@ class StepGrid:
     def from_json(cls, data: object) -> StepGrid | None:
         if not isinstance(data, dict):
             return None
-        on = set()
-        for cell in data.get("on", []) if isinstance(data.get("on"), list) else []:
-            if isinstance(cell, list) and len(cell) == 2 and all(isinstance(v, int) and not isinstance(v, bool) for v in cell):
-                on.add((cell[0], cell[1]))
+        def cells(raw: object) -> set[tuple[int, int]]:
+            found = set()
+            for cell in raw if isinstance(raw, list) else []:
+                if isinstance(cell, list) and len(cell) == 2 and all(isinstance(v, int) and not isinstance(v, bool) for v in cell):
+                    found.add((cell[0], cell[1]))
+            return found
+
+        on = cells(data.get("on"))
+        pattern = data.get("pattern", 0)
+        pattern = pattern if isinstance(pattern, int) and not isinstance(pattern, bool) and 0 <= pattern < PATTERNS else 0
+        raw_patterns = data.get("patterns") if isinstance(data.get("patterns"), dict) else {}
+        patterns = {
+            int(key): cells(value)
+            for key, value in raw_patterns.items()
+            if key.isdigit() and 0 <= int(key) < PATTERNS and int(key) != pattern and cells(value)
+        }
+        next_with = data.get("next_with", "")
         per_beat = data.get("per_beat", 0)
         direction = data.get("direction", "")
         start_stop = data.get("start_stop", "")
@@ -223,6 +249,9 @@ class StepGrid:
             loop_bars if loop_bars in LOOP_BARS else 0,
             loop_with if isinstance(loop_with, str) else "",
             swing if swing in SWINGS and not isinstance(swing, bool) else 50,
+            pattern,
+            patterns,
+            next_with if isinstance(next_with, str) else "",
         )
 
 
