@@ -319,6 +319,10 @@ sounds and 4 steps (turn the steps to get 4 sounds and 8 steps).
 - The steps are saved with the surface, and **Undo** takes back a step you
   switched by mistake.
 
+The sounds of the steps leave a little ahead of the beat (as long as the
+app's sound output takes to play them, about 30 ms), so they land on it; the
+light runs exactly on the beat.
+
 ### Make a loop live
 
 Click **● Rec** next to **Play**: the sampler starts, and now you play the
