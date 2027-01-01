@@ -3187,6 +3187,14 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>Das Tempo, das Serato, den Link-Apps und den Maschinen vorgegeben wird</translation>
     </message>
     <message>
+        <source>glide </source>
+        <translation>Gleiten </translation>
+    </message>
+    <message>
+        <source>How long the tempo takes to glide to the new value, like a pitch fader</source>
+        <translation>Wie lange das Tempo zum neuen Wert gleitet, wie ein Pitch-Fader</translation>
+    </message>
+    <message>
         <source>Force this tempo everywhere</source>
         <translation>Dieses Tempo überall erzwingen</translation>
     </message>
@@ -12025,6 +12033,22 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Erweitert</translation>
     </message>
     <message>
+        <source>Inputs you marked as instruments in the Test Center: never reported as sending too many messages</source>
+        <translation>Im Test Center als Instrumente markierte Eingänge: nie als zu viele Nachrichten sendend gemeldet</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Entfernen</translation>
+    </message>
+    <message>
+        <source>Report this input again when it sends too many messages</source>
+        <translation>Diesen Eingang wieder melden, wenn er zu viele Nachrichten sendet</translation>
+    </message>
+    <message>
+        <source>Inputs marked as instruments:</source>
+        <translation>Als Instrumente markierte Eingänge:</translation>
+    </message>
+    <message>
         <source>Log level:</source>
         <translation>Protokollstufe:</translation>
     </message>
@@ -18406,6 +18430,14 @@ Folgen einschalten?</translation>
     <message>
         <source>Key</source>
         <translation>Tonart</translation>
+    </message>
+    <message>
+        <source>BPM gap up to ± </source>
+        <translation>BPM-Abstand bis ± </translation>
+    </message>
+    <message>
+        <source>How far two tempos may be apart and still mix (Set preparation&apos;s value when the window opened)</source>
+        <translation>Wie weit zwei Tempi auseinanderliegen dürfen, um noch gemixt zu werden (Wert der Set-Vorbereitung beim Öffnen des Fensters)</translation>
     </message>
     <message>
         <source>{tracks} track(s) played in {sets} set(s) · {once} played only once</source>

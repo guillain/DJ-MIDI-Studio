@@ -237,9 +237,11 @@ def test_force_this_tempo_everywhere_sends_it_once_and_says_where():
         clock_routes=[],
         start_or_stop_clock=lambda: None,
         tap=lambda: None,
-        force_tempo=lambda tempo: forced.append(tempo) or ["link", "machines"],
+        force_tempo=lambda tempo, glide=None: forced.append((tempo, glide)) or ["link", "machines"],
     )
     dashboard = LiveDashboard(routing, inputs=list, open_input=lambda _n: None, now=lambda: 0.0)
+    assert dashboard.force_row.glide.value() == 2.0  # the pitch-fader glide, changeable
+    dashboard.force_row.glide.setValue(8.0)
     assert dashboard.force_spin.value() == 179.9  # starts on the master's tempo
     dashboard.force_spin.lineEdit().selectAll()
     dashboard.force_spin.lineEdit().insert("16")  # half typed: a refresh must not overwrite it
@@ -250,7 +252,7 @@ def test_force_this_tempo_everywhere_sends_it_once_and_says_where():
     dashboard.refresh()
     assert dashboard.force_spin.value() == 174.0  # the DJ's value is kept
     dashboard.force_button.click()
-    assert forced == [174.0]
+    assert forced == [(174.0, 8.0)]
     assert dashboard.force_result.text().startswith("✓ 174.0 BPM sent to Ableton Link")
     dashboard.close()
 
@@ -281,6 +283,9 @@ def test_the_routing_forces_the_tempo_on_link_and_the_set_tempo_clock(monkeypatc
     assert not view._ramp_timer.isActive()
     assert proposed == tempo_ramp(120.0, 128.0) and len(proposed) == round(RAMP_SECONDS / RAMP_STEP_SECONDS)
     assert proposed == sorted(proposed) and view.tempo_spin.value() == 128.0
+    proposed.clear()
+    view.force_tempo(130.0, 1.0)  # a shorter glide, asked in the row
+    assert len(view._ramp) + 1 == round(1.0 / RAMP_STEP_SECONDS)
     assert tempo_ramp(128.0, 128.0) == [128.0]
     view.close()
 

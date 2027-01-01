@@ -431,10 +431,15 @@ class Fit:
 
 
 def also_fits(
-    key: str, stats: Sequence[TrackStat], facts: Facts, exclude: Iterable[str] = (), limit: int = 8
+    key: str,
+    stats: Sequence[TrackStat],
+    facts: Facts,
+    exclude: Iterable[str] = (),
+    limit: int = 8,
+    tolerance_pct: float = FITS_TOLERANCE_PCT,
 ) -> list[Fit]:
     """The tracks of the past sets that fit after ``key`` by BPM (same, double or half tempo, within
-    ``FITS_TOLERANCE_PCT``) and by key (never a key clash; unknown keys after the matching ones), closest first.
+    ``tolerance_pct``, the set preparation's by default) and by key (never a key clash; unknown keys after the matching ones), closest first.
     ``exclude`` (what already followed it) is left out. Empty when the track's BPM is unknown."""
     from djmidi.library.analysis import to_camelot
     from djmidi.library.style_blend import SWITCH_RATIOS, BlendTrack, link, link_cost
@@ -458,11 +463,11 @@ def also_fits(
         after = blend_track(stat)
         if after is None:
             continue
-        joined = link(before, after, FITS_TOLERANCE_PCT, SWITCH_RATIOS)
+        joined = link(before, after, tolerance_pct, SWITCH_RATIOS)
         if joined is None or joined.key_ok is False:
             continue
         fit = Fit(stat.key, stat.label, after.bpm, after.camelot_key, joined.ratio, joined.key_ok)
-        found.append((link_cost(joined, FITS_TOLERANCE_PCT), fit))
+        found.append((link_cost(joined, tolerance_pct), fit))
     found.sort(key=lambda pair: (pair[0], pair[1].label.casefold()))
     return [fit for _, fit in found[:limit]]
 

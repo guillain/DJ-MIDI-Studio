@@ -1897,13 +1897,25 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self._set_insights_dialog = dialog
         return dialog
 
+    def _set_prep_tolerance(self) -> float:
+        """The BPM gap the DJ set in Set preparation (remembered in the library index), read-only."""
+        from djmidi.library import set_prep
+        from djmidi.library.db import LibraryDB, default_library_db_path
+
+        db_path = getattr(self.music_library_view, "_db_path", None) or default_library_db_path()
+        try:
+            with LibraryDB(db_path) as db:
+                return set_prep.load_set_draft(db).bpm_tolerance_pct
+        except Exception:  # noqa: BLE001 - no index yet, or unreadable: the default
+            return set_prep.DEFAULT_BPM_TOLERANCE_PCT
+
     def open_track_index(self, entries) -> TrackIndexDialog:
         """My Sets → My tracks…: every track played across the sets, and what usually follows it."""
         from djmidi import set_insights
 
         sets = set_insights.sets_with_plays([e for e in entries if e.is_set])
         facts = self._facts_loader()([play for one in sets for play in one.plays])
-        dialog = TrackIndexDialog(sets, facts, parent=self)
+        dialog = TrackIndexDialog(sets, facts, parent=self, tolerance_pct=self._set_prep_tolerance())
         dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         dialog.show()
         self._track_index_dialog = dialog

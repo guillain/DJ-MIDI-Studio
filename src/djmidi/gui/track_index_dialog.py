@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
     QCheckBox,
     QDialog,
     QDialogButtonBox,
+    QDoubleSpinBox,
     QHBoxLayout,
     QHeaderView,
     QLabel,
@@ -33,12 +34,19 @@ from djmidi.gui.window_size import (
     keep_wrapped_text_visible,
     usable_minimum,
 )
+from djmidi.library.set_prep import BPM_TOLERANCE_RANGE
 from djmidi.search_text import normalize, tokenize
 from djmidi.set_insights import Facts, SetPlays, TrackStat, no_facts
 
 
 class TrackIndexDialog(QDialog):
-    def __init__(self, sets: Sequence[SetPlays], facts: Facts = no_facts, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        sets: Sequence[SetPlays],
+        facts: Facts = no_facts,
+        parent: QWidget | None = None,
+        tolerance_pct: float = set_insights.FITS_TOLERANCE_PCT,
+    ) -> None:
         super().__init__(parent)
         self._facts = facts
         self.setWindowTitle(self.tr("My tracks"))
@@ -119,7 +127,21 @@ class TrackIndexDialog(QDialog):
         usable_minimum(self.fits_table, 360, 110)
         self.fits_label = QLabel()
         self.fits_label.setWordWrap(True)
-        fits_inner.addWidget(self.fits_label)
+        # The BPM gap a mix may bridge: the Set preparation's, changeable here for this window.
+        self.tolerance_spin = QDoubleSpinBox()
+        self.tolerance_spin.setRange(*BPM_TOLERANCE_RANGE)
+        self.tolerance_spin.setSingleStep(0.5)
+        self.tolerance_spin.setPrefix(self.tr("BPM gap up to ± "))
+        self.tolerance_spin.setSuffix(" %")
+        self.tolerance_spin.setValue(tolerance_pct)
+        self.tolerance_spin.setToolTip(
+            self.tr("How far two tempos may be apart and still mix (Set preparation's value when the window opened)")
+        )
+        self.tolerance_spin.valueChanged.connect(lambda _value: self._show_followed())
+        fits_top = QHBoxLayout()  # on the label's line: no extra height in a small window
+        fits_top.addWidget(self.fits_label, 1)
+        fits_top.addWidget(self.tolerance_spin, 0, Qt.AlignmentFlag.AlignTop)
+        fits_inner.addLayout(fits_top)
         fits_inner.addWidget(self.fits_table)
         self.next_tabs.addTab(self.fits_box, self.tr("Would also fit after it (BPM and key)"))
         keep_tab_titles_whole(self.next_tabs, scroll=False)
@@ -203,7 +225,13 @@ class TrackIndexDialog(QDialog):
         return known is not None and bool(known.bpm)
 
     def _show_fits(self, stat: TrackStat | None, followed: set[str]) -> None:
-        fits = set_insights.also_fits(stat.key, self._stats, self._facts, followed) if stat is not None else []
+        fits = (
+            set_insights.also_fits(
+                stat.key, self._stats, self._facts, followed, tolerance_pct=self.tolerance_spin.value()
+            )
+            if stat is not None
+            else []
+        )
         self.fits_table.setRowCount(len(fits))
         for row, fit in enumerate(fits):
             tempo = f"{fit.bpm:.0f}"
