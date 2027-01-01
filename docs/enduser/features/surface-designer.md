@@ -249,6 +249,23 @@ knobs and wheels take no sound, but a knob or a fader can turn them:
   each hit comes back ¾ of a beat later (at the app's tempo), again and
   again, quieter each time. The repeats ring on after the pad stops; stopping
   every sound stops them too.
+- **Throw an echo** in one go: click a button (or a pad) with no sound and
+  choose **Hold to** › **Throw an echo**. While you hold it, everything playing (or
+  only the pad chosen in **Of**) goes into the echo at once; let go and the
+  repeats ring on and fade. No Echo knob needed.
+- **Cut the dry sound** (another **Hold to** choice): while you hold it, the
+  sounds go silent and only their echo is heard; let go and they come back
+  where they are, as they never stopped. Hold it together with a **Throw an
+  echo** button for an *echo out*: the track leaves on its repeats.
+- **Cut the lows**, **Cut the mids** and **Cut the highs** (other **Hold to**
+  choices): while you hold one, that part of the sounds (bass, middle or
+  treble) goes at once, like the kills on a DJ mixer; let go and it is back.
+- **Switch the filter off** (another **Hold to** choice): while you hold it, the
+  **Filter** knob does nothing and the sound comes back open; let go and the
+  filter is back where the knob stands.
+- **Mute** (another **Hold to** choice): while you hold it, the sounds go silent
+  and so does their echo (unlike **Cut the dry sound**, which keeps the
+  echo); they play on underneath, so letting go brings them back in time.
 - An **encoder** (an endless knob, like the CMD LC-1's eight or a Pioneer
   BROWSE knob) moves them a step each notch: about a full turn from silent to full volume, 32 notches
   from the middle of the filter to one end.

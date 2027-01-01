@@ -432,7 +432,7 @@ class SamplesView(QWidget):
         )
         self.shape_button.clicked.connect(self.shape_sound)
         box.addWidget(action_section(
-            self.tr("Listen"), [(self.play_button, "play"), (self.stop_button, "stop"), (self.shape_button, "edit")]
+            self.tr("Listen and shape"), [(self.play_button, "play"), (self.stop_button, "stop"), (self.shape_button, "edit")]
         ))
         self.hint_label = QLabel(self.tr("Drag a sample onto a pad in the Designer: it brings the way you set it to play."))
         self.hint_label.setWordWrap(True)

@@ -72,12 +72,29 @@ KNOB_JOBS = {
     HIGH: QT_TRANSLATE_NOOP("Surface", "Highs (EQ)"),
     ECHO: QT_TRANSLATE_NOOP("Surface", "Echo"),
 }
+ECHO_THROW = "echo_throw"  # a button held: everything playing goes into the live echo at once
+DRY_CUT = "dry_cut"  # a button held: the sounds themselves go silent, their echo goes on
+LOW_KILL = "low_kill"  # a button held: the sounds' lows go, like a mixer's kill
+MID_KILL = "mid_kill"  # a button held: the sounds' mids go
+HIGH_KILL = "high_kill"  # a button held: the sounds' highs go
+KILLS = {LOW_KILL: LOW, MID_KILL: MID, HIGH_KILL: HIGH}
+FILTER_OFF = "filter_off"  # a button held: the Filter knob does nothing, the sound comes back open
+MUTE = "mute"  # a button held: the sounds and their echo go silent  # a kill button -> the equaliser band it takes away
+PRESS_JOBS = {
+    ECHO_THROW: QT_TRANSLATE_NOOP("Surface", "Throw an echo"),
+    DRY_CUT: QT_TRANSLATE_NOOP("Surface", "Cut the dry sound"),
+    LOW_KILL: QT_TRANSLATE_NOOP("Surface", "Cut the lows"),
+    MID_KILL: QT_TRANSLATE_NOOP("Surface", "Cut the mids"),
+    HIGH_KILL: QT_TRANSLATE_NOOP("Surface", "Cut the highs"),
+    FILTER_OFF: QT_TRANSLATE_NOOP("Surface", "Switch the filter off"),
+    MUTE: QT_TRANSLATE_NOOP("Surface", "Mute"),
+}
 
 
 @dataclass(frozen=True)
 class SoundKnob:
-    """What a knob or fader does to the pads' sounds: `job` (VOLUME or FILTER) of the pad
-    named `pad` on the same surface, or of every sound of the surface when `pad` is ""."""
+    """What a knob or fader does to the pads' sounds (`job` in KNOB_JOBS), or a button held (PRESS_JOBS), to the
+    pad named `pad` on the same surface, or to every sound of the surface when `pad` is ""."""
 
     job: str
     pad: str = ""
@@ -87,7 +104,7 @@ class SoundKnob:
 
     @classmethod
     def from_dict(cls, data: object) -> SoundKnob | None:
-        if not isinstance(data, dict) or data.get("job") not in KNOB_JOBS:
+        if not isinstance(data, dict) or (data.get("job") not in KNOB_JOBS and data.get("job") not in PRESS_JOBS):
             return None
         pad = data.get("pad", "")
         return cls(data["job"], pad if isinstance(pad, str) else "")
@@ -318,6 +335,11 @@ class SurfaceControl:
     def turns_sounds(self) -> bool:
         """A knob, fader or encoder sending Control Changes: it can turn the pads' sounds."""
         return self.kind in TURNED_KINDS and self.event_type == CC
+
+    @property
+    def presses_sounds(self) -> bool:
+        """A button or pad with no sound of its own: held, it can act on the pads' sounds (PRESS_JOBS)."""
+        return self.kind in LIT_KINDS and self.sound is None
 
     def message(self) -> tuple[str, int, int]:
         return self.event_type, self.channel, self.number

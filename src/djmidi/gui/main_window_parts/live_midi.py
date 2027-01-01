@@ -215,6 +215,17 @@ class LiveMidiMixin:
         what = pad_sounds.gesture(event.event_type, value)
         if what is None:
             return
+        for throw in self._pad_sound_map.throws(event.event_type, channel, number, port_controller):
+            if throw.job == surface_model.DRY_CUT:
+                self.sampler_output.sampler.cut_dry(throw.scope, what == pad_sounds.PRESS)
+            elif throw.job == surface_model.MUTE:
+                self.sampler_output.sampler.mute(throw.scope, what == pad_sounds.PRESS)
+            elif throw.job == surface_model.FILTER_OFF:
+                self.sampler_output.sampler.bypass_filter(throw.scope, what == pad_sounds.PRESS)
+            elif throw.job in surface_model.KILLS:
+                self.sampler_output.sampler.kill_band(throw.scope, surface_model.KILLS[throw.job], what == pad_sounds.PRESS)
+            else:
+                self.sampler_output.sampler.throw_echo(throw.scope, what == pad_sounds.PRESS)
         for entry in self._pad_sound_map.match(event.event_type, channel, number, port_controller):
             key = entry.key
             if entry.sound is None:

@@ -316,3 +316,215 @@ def test_the_board_draws_a_knob_ring_with_its_led_at_rest(tmp_path):
     picture = image.toImage()
     reds = [(x, y) for x in range(60) for y in range(60) if picture.pixelColor(x, y).red() > 200]
     assert reds and all(x > 30 and y > 30 for x, y in reds)  # LED 15: lower right
+
+
+def test_a_button_held_throws_everything_into_the_echo_and_the_repeats_ring_on(monkeypatch):
+    from djmidi.gui import main_window as main_window_module
+
+    window = main_window_module.MainWindow()
+    surface = model.Surface("Mine")
+    pad = surface.add("pad", 0, 0)
+    pad.sound = PadSound("kick.wav")
+    button = surface.add("button", 1, 0)
+    button.sound_knob = model.SoundKnob(model.ECHO_THROW)
+    assert button.presses_sounds and not pad.presses_sounds
+    model.save(surface, window.surface_designer.directory())
+    again = next(s for s in model.load_all(window.surface_designer.directory()) if s.name == "Mine")
+    assert again.controls[1].sound_knob == model.SoundKnob(model.ECHO_THROW)
+    [throw] = pad_sounds.PadSoundMap([again]).throws(*button.message())
+    assert throw.scope == ("Mine",)
+    window._pad_sound_map = None
+    player = window.sampler_output.sampler
+    player._loader = _loud
+    key = ("Mine", pad.name, "kick.wav")
+    assert player.echo_for(key) == 0.0
+    event_type = "Note On" if button.event_type == model.NOTE else "Control Change"
+    window._on_live_midi_event(MidiEvent("in", str(button.channel), event_type, str(button.number), "127", 0.0, ""))
+    assert player.echo_for(key) == 1.0  # held: all of it goes into the echo
+    assert not player.playing()  # throwing the echo never plays a sound by itself
+    window._on_live_midi_event(MidiEvent("in", str(button.channel), event_type, str(button.number), "0", 0.0, ""))
+    assert player.echo_for(key) == 0.0
+    window.close()
+
+
+def test_a_held_throw_sends_the_playing_sound_into_the_echo():
+    player = Sampler(_loud)
+    player.tempo = lambda: 120.0
+    player.press(("Mine", "Pad 1", "a.wav"), PadSound("a.wav"))
+    player.throw_echo(("Mine",), True)
+    delay = player.echo.delay_for(120.0)
+    block = player.render(delay + 256)
+    assert np.allclose(block[delay + 10:], 1.0)  # the sound and its first repeat (clipped at full scale)
+    player.throw_echo(("Mine",), False)
+    player.stop()
+    for _ in range(4):
+        player.render(256)
+    assert player.playing() and not player._voices  # the pad is gone, the repeats ring on
+
+
+def test_the_designer_offers_throw_an_echo_on_a_button_without_a_sound():
+    designer = SurfaceDesigner()
+    designer.canvas.surface.name = ""
+    canvas = designer.canvas
+    panel = canvas.surface.panels[0].id
+    button = canvas.add("button", (panel, 0, 0))
+    canvas.select(button)
+    assert designer.press_job.isVisibleTo(designer) and not designer.knob_job.isVisibleTo(designer)
+    designer.press_job.setCurrentIndex(designer.press_job.findData(model.ECHO_THROW))
+    designer._set_knob()
+    assert button.sound_knob == model.SoundKnob(model.ECHO_THROW)
+    assert designer.knob_pad.isVisibleTo(designer) and designer.knob_pad.currentData() == ""  # Every sound
+    knob = canvas.add("knob", (panel, 1, 0))
+    canvas.select(knob)
+    assert not designer.press_job.isVisibleTo(designer)
+    assert designer.knob_job.findData(model.ECHO_THROW) < 0  # a knob isn't offered a button's job
+    designer.close()
+
+
+def test_a_button_held_cuts_the_dry_sound_and_its_echo_goes_on():
+    player = Sampler(_loud)
+    player.tempo = lambda: 120.0
+    key = ("Mine", "Pad 1", "a.wav")
+    player.press(key, PadSound("a.wav"))
+    assert np.allclose(player.render(256), 0.5)
+    player.cut_dry(("Mine",), True)
+    assert player.dry_for(key) == 0.0
+    glide = player.render(256)
+    assert glide[0, 0] > 0.4 and glide[-1, 0] < 0.01  # faded out over the block: no click
+    assert np.allclose(player.render(256), 0.0)  # silent, still playing underneath
+    assert player.playing(key)
+    player.throw_echo(("Mine",), True)  # echo out: cut + throw
+    delay = player.echo.delay_for(120.0)
+    block = player.render(delay + 256)
+    assert np.allclose(block[:delay], 0.0) and np.allclose(block[delay + 10:], 0.5)  # only the repeats
+    player.throw_echo(("Mine",), False)
+    player.cut_dry(("Mine",), False)
+    player.render(256)
+    assert player.dry_for(key) == 1.0
+
+
+def test_the_designer_offers_cut_the_dry_sound():
+    designer = SurfaceDesigner()
+    designer.canvas.surface.name = ""
+    canvas = designer.canvas
+    button = canvas.add("button", (canvas.surface.panels[0].id, 0, 0))
+    canvas.select(button)
+    designer.press_job.setCurrentIndex(designer.press_job.findData(model.DRY_CUT))
+    designer._set_knob()
+    assert button.sound_knob == model.SoundKnob(model.DRY_CUT)
+    assert pad_sounds.PadSoundMap([canvas.surface]).throws(*button.message())[0].job == model.DRY_CUT
+    designer.close()
+
+
+def test_a_button_held_cuts_the_lows_at_once_and_gives_them_back():
+    rate = sampler.RATE
+    t = np.arange(rate) / rate
+    bass = np.repeat((0.5 * np.sin(2 * np.pi * 60 * t))[:, None], 2, axis=1).astype(np.float32)
+    player = Sampler(lambda _path: bass)
+    key = ("Mine", "Pad 1", "a.wav")
+    player.press(key, PadSound("a.wav"))
+    full = np.abs(player.render(4096)).max()
+    player.kill_band(("Mine",), "low", True)
+    player.render(4096)
+    assert np.abs(player.render(4096)).max() < full / 4  # the bass is gone
+    player.kill_band(("Mine",), "low", False)
+    player.render(4096)
+    assert np.abs(player.render(4096)).max() > full * 0.9  # back
+    assert all(voice.sections is None for voice in player._voices)
+    player.set_filter(("Mine",), 1.0, "low")
+    player.kill_band(("Mine", "Pad 1"), "low", True)  # the kill wins over the knob
+    assert player._sections_for(key) is not None
+    designer = SurfaceDesigner()
+    designer.canvas.surface.name = ""
+    button = designer.canvas.add("button", (designer.canvas.surface.panels[0].id, 0, 0))
+    designer.canvas.select(button)
+    designer.press_job.setCurrentIndex(designer.press_job.findData(model.LOW_KILL))
+    designer._set_knob()
+    assert button.sound_knob == model.SoundKnob(model.LOW_KILL)
+    designer.close()
+
+
+def test_a_button_held_cuts_the_highs_and_not_the_lows():
+    rate = sampler.RATE
+    t = np.arange(rate) / rate
+
+    def tone(hz):
+        return np.repeat((0.5 * np.sin(2 * np.pi * hz * t))[:, None], 2, axis=1).astype(np.float32)
+
+    for hz, kept in ((12_000, False), (60, True)):
+        player = Sampler(lambda _path, hz=hz: tone(hz))
+        player.press(("Mine", "Pad 1", "a.wav"), PadSound("a.wav"))
+        full = np.abs(player.render(4096)).max()
+        player.kill_band(("Mine",), model.KILLS[model.HIGH_KILL], True)
+        player.render(4096)
+        assert (np.abs(player.render(4096)).max() > full * 0.9) == kept
+    assert model.SoundKnob.from_dict({"job": "high_kill"}).job == model.HIGH_KILL
+
+
+def test_a_button_held_cuts_the_mids_and_not_the_lows():
+    rate = sampler.RATE
+    t = np.arange(rate) / rate
+
+    def tone(hz):
+        return np.repeat((0.5 * np.sin(2 * np.pi * hz * t))[:, None], 2, axis=1).astype(np.float32)
+
+    for hz, kept in ((1_000, False), (40, True)):
+        player = Sampler(lambda _path, hz=hz: tone(hz))
+        player.press(("Mine", "Pad 1", "a.wav"), PadSound("a.wav"))
+        full = np.abs(player.render(4096)).max()
+        player.kill_band(("Mine",), model.KILLS[model.MID_KILL], True)
+        player.render(4096)
+        assert (np.abs(player.render(4096)).max() > full * 0.9) == kept
+    assert model.SoundKnob.from_dict({"job": "mid_kill"}).job == model.MID_KILL
+
+
+def test_a_button_held_switches_the_filter_off_and_the_knob_comes_back():
+    player = Sampler(_noise)
+    key = ("Mine", "Pad 1", "a.wav")
+    player.set_filter(("Mine",), -1.0)  # the knob all the way left: muffled
+    player.press(key, PadSound("a.wav"))
+    muffled = float(np.abs(player.render(4096)).mean())
+    player.bypass_filter(("Mine",), True)
+    assert player._sections_for(key) is None
+    player.render(1024)
+    assert float(np.abs(player.render(4096)).mean()) > muffled * 3  # open again
+    player.bypass_filter(("Mine",), False)
+    assert player._sections_for(key) is not None and player.filter_for(key) == -1.0  # where the knob stands
+    assert model.SoundKnob.from_dict({"job": "filter_off"}).job == model.FILTER_OFF
+
+
+def test_a_button_held_mutes_the_sounds_and_their_echo():
+    player = Sampler(_loud)
+    player.tempo = lambda: 120.0
+    key = ("Mine", "Pad 1", "a.wav")
+    player.set_echo(("Mine",), 1.0)
+    player.press(key, PadSound("a.wav"))
+    delay = player.echo.delay_for(120.0)
+    assert np.abs(player.render(delay + 256)).max() > 0.4
+    player.mute(("Mine",), True)
+    player.render(256)  # the glide down
+    assert np.allclose(player.render(delay), 0.0)  # no sound, no repeats
+    assert player.playing(key)  # still playing underneath
+    player.mute(("Mine",), False)
+    player.render(256)
+    assert np.abs(player.render(256)).max() > 0.4  # back
+    player.mute(("Mine", "Pad 1"), True)  # one pad: the echo of the others goes on, its own stops feeding it
+    assert player.dry_for(key) == 0.0 and player.dry_for(("Mine", "Pad 2", "b.wav")) == 1.0
+    assert model.SoundKnob.from_dict({"job": "mute"}).job == model.MUTE
+
+
+def test_a_cell_label_wraps_at_whole_words_and_keeps_the_pad_on_its_own_line():
+    from PySide6.QtGui import QFont, QFontMetrics
+
+    from djmidi.gui.surface_designer import _fit_lines
+
+    font = QFont()
+    font.setPointSizeF(8)
+    metrics = QFontMetrics(font)
+    width = metrics.horizontalAdvance("Couper le") + 4
+    lines = _fit_lines(metrics, ["♪ Couper le volume", "Pad 1"], width)
+    assert lines[-1] == "Pad 1" and len(lines) == 3  # the action on two lines, the pad on the third
+    assert " ".join(lines[:-1]) == "♪\u00a0Couper le volume"  # whole words, nothing cut
+    assert _fit_lines(metrics, ["♪ Mute"], 200) == ["♪ Mute"]
+    long = _fit_lines(metrics, ["♪ Supercalifragilistic"], 30)
+    assert len(long) == 1 and long[0].endswith("…")  # a word wider than the cell: cut with "…", never silently
