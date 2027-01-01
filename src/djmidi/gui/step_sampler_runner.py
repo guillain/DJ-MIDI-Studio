@@ -26,6 +26,7 @@ from djmidi.tempo_source import SetTempoSource
 _LOGGER = logging.getLogger(__name__)
 
 TICK_MS = 5
+LOOP_LIGHT_MS = 125  # the looper's button: fast enough for its blinking (4 a second)
 
 Key = tuple[str, str]  # (surface name, matrix id)
 
@@ -59,6 +60,8 @@ class StepSamplerRunner(QObject):
         self._senders: dict[str, Callable[..., None] | None] = {}
         self._timer = QTimer(self, interval=TICK_MS, timeout=self._tick)
         self._timer.setTimerType(Qt.TimerType.PreciseTimer)
+        self._loop_buttons: list[tuple[model.Surface, model.SurfaceControl]] = []  # each sampler's Loop with
+        self._loop_timer = QTimer(self, interval=LOOP_LIGHT_MS, timeout=self._light_loop_buttons)
 
     # -- time ------------------------------------------------------------------
     def beat(self) -> tuple[float, float, bool]:
@@ -166,6 +169,33 @@ class StepSamplerRunner(QObject):
         for (surface, panel) in by_key.values():
             player = self._players.get((surface.name, panel.id))
             self._light(surface, panel, player.step if player is not None else None)
+        self._loop_buttons = step_sampler.loop_buttons(surfaces)
+        if self._loop_buttons:
+            self._loop_timer.start()
+        else:
+            self._loop_timer.stop()
+        self._light_loop_buttons()
+
+    def _light_loop_buttons(self) -> None:
+        """Each looper's button shows where the looper is (`step_sampler.loop_light`); only changes are sent."""
+        looper = getattr(self.output, "looper", None)
+        if looper is None:
+            return
+        from djmidi.gui.colour_names import LIT
+
+        seconds = self._now()
+        for surface, control in self._loop_buttons:
+            if not surface.controller:
+                continue
+            light = step_sampler.loop_light(control, looper.state, seconds, self._feature(surface))
+            if light is None:
+                continue
+            board = self._boards.setdefault(surface.controller, step_sampler.LightBoard())
+            for change in board.changes([light]):
+                shown = change.colour or (LIT if change.value != change.feature.led.off_value else None)
+                # a port held open only while a sampler runs (its light runs too); else sent the usual way
+                send = self._sender(surface.controller) if self._players else None
+                self.lighter.light(change.feature, change.value, shown, send=send)
 
     def _tick(self) -> None:
         if not self._players:
@@ -223,6 +253,7 @@ class StepSamplerRunner(QObject):
         return played
 
     def _wake_looper(self) -> None:
+        self._light_loop_buttons()  # the button answers the press at once, not at the next blink
         problem = self.output.wake()
         if problem:
             self.problem = problem
@@ -277,5 +308,6 @@ class StepSamplerRunner(QObject):
 
     def close(self) -> None:
         self._timer.stop()
+        self._loop_timer.stop()
         self._players.clear()
         self._release_ports()

@@ -18,6 +18,7 @@ import math
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass, replace
 
+from djmidi import audio_looper
 from djmidi.atelier import surface as model
 from djmidi.atelier.features import Feature
 from djmidi.pad_sounds import LightChange
@@ -217,6 +218,45 @@ def step_lights(
             value, colour = led.off_value, ""
         found.append(LightChange(feature, value, colour))
     return found
+
+
+def loop_buttons(surfaces: Iterable[model.Surface]) -> list[tuple[model.Surface, model.SurfaceControl]]:
+    """The looper's buttons (a sampler's **Loop with**), each once."""
+    found: list[tuple[model.Surface, model.SurfaceControl]] = []
+    for surface, panel in sampler_panels(surfaces):
+        name = panel.sampler.loop_with if panel.sampler is not None else ""
+        control = next((c for c in surface.controls if c.name == name), None) if name else None
+        if control is not None and control.panel != panel.id and all(c is not control for _s, c in found):
+            found.append((surface, control))
+    return found
+
+
+def loop_light(
+    control: model.SurfaceControl, state: str, seconds: float, feature_of: Callable[[model.SurfaceControl], Feature | None]
+) -> LightChange | None:
+    """What the looper's button shows for the looper's `state` at `seconds` (for the blinking), with the
+    values its LED was given in the Designer (colour at rest, colour when pressed), else its LED's on / off:
+
+    no loop: off · waiting for the bar: the pressed colour, blinking fast · recording: the pressed colour ·
+    playing: the colour at rest · adding a layer: the pressed and rest colours in turn · stopped: the colour at
+    rest, blinking slowly. None when the button has no LED the app knows."""
+    feature = feature_of(control)
+    if feature is None or feature.led is None:
+        return None
+    led = feature.led
+    rest = (control.light if control.light is not None else led.on_value, control.colour)
+    pressed = (control.pressed_light if control.pressed_light is not None else led.on_value, control.pressed_colour)
+    off = (led.off_value, "")
+    fast, slow = int(seconds * 4) % 2 == 0, int(seconds * 1.5) % 2 == 0
+    value, colour = {
+        audio_looper.EMPTY: off,
+        audio_looper.WAITING: pressed if fast else off,
+        audio_looper.RECORDING: pressed,
+        audio_looper.PLAYING: rest,
+        audio_looper.LAYERING: pressed if fast else rest,
+        audio_looper.STOPPED: rest if slow else off,
+    }.get(state, off)
+    return LightChange(feature, value, colour)
 
 
 class LightBoard:

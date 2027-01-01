@@ -17596,6 +17596,10 @@ Folgen einschalten?</translation>
         <translation>{count} Sound(s) auf die Pads gelegt.</translation>
     </message>
     <message>
+        <source>A button of your controller that records, adds a layer, ends it, and plays the loop again; its light shows where the looper is</source>
+        <translation>Eine Taste Ihres Controllers, die aufnimmt, eine Ebene hinzufügt, sie beendet und den Loop wieder abspielt; ihr Licht zeigt, wo der Looper steht</translation>
+    </message>
+    <message>
         <source>{left} left out: the matrix is full.</source>
         <translation>{left} ausgelassen: Die Matrix ist voll.</translation>
     </message>
@@ -17830,10 +17834,6 @@ Folgen einschalten?</translation>
     <message>
         <source>Loop length</source>
         <translation>Loop-Länge</translation>
-    </message>
-    <message>
-        <source>A button of your controller that records, adds a layer, ends it, and plays the loop again</source>
-        <translation>Eine Taste Ihres Controllers, die aufnimmt, eine Ebene hinzufügt, sie beendet und den Loop wieder abspielt</translation>
     </message>
     <message>
         <source>Loop with</source>

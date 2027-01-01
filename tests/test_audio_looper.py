@@ -273,3 +273,84 @@ def test_designer_saves_the_loop_into_the_samples(monkeypatch):
     designer.loop_clear.click()
     assert "Saved as" not in designer.loop_status.text()
     window.close()
+
+
+# --- the looper's button lit ------------------------------------------------------------------
+
+
+def _looper_surface(controller=""):
+    surface = model.Surface("Lc1")
+    surface.controller = controller
+    panel = surface.panels[0]
+    panel.columns, panel.rows = 4, 1
+    for column in range(4):
+        surface.add("pad", column, 0)
+    other = surface.add_panel(2, 1)
+    button = surface.add("button", 0, 0, panel=other.id)
+    panel.sampler = model.StepGrid(loop_with=button.name)
+    return surface, panel, button
+
+
+def _feature(control):
+    from types import SimpleNamespace
+
+    return SimpleNamespace(id=control.name, led=SimpleNamespace(on_value=0, off_value=127))  # the LC-1: lit at 0
+
+
+def test_the_looper_s_button_shows_where_the_looper_is():
+    surface, _panel, button = _looper_surface()
+    assert step_sampler.loop_buttons([surface]) == [(surface, button)]
+    button.light, button.colour, button.pressed_light, button.pressed_colour = 1, "#3fae5a", 3, "#9147d9"
+
+    def shown(state, seconds=0.0):
+        light = step_sampler.loop_light(button, state, seconds, _feature)
+        return light.value, light.colour
+
+    assert shown(audio_looper.EMPTY) == (127, "")
+    assert shown(audio_looper.RECORDING) == (3, "#9147d9")  # its colour when pressed
+    assert shown(audio_looper.PLAYING) == (1, "#3fae5a")  # its colour at rest
+    assert [shown(audio_looper.WAITING, t)[0] for t in (0.0, 0.25, 0.5)] == [3, 127, 3]  # fast blink
+    assert [shown(audio_looper.LAYERING, t)[0] for t in (0.0, 0.25)] == [3, 1]  # pressed and rest in turn
+    assert [shown(audio_looper.STOPPED, t)[0] for t in (0.0, 0.7)] == [1, 127]  # slow blink
+    button.light = button.pressed_light = None
+    assert shown(audio_looper.PLAYING)[0] == 0  # no colour given: its LED's on value
+    assert step_sampler.loop_light(button, audio_looper.PLAYING, 0.0, lambda _c: None) is None
+    duplicate = model.Surface("Lc1")
+    assert step_sampler.loop_buttons([duplicate]) == []
+
+
+def test_the_runner_lights_the_looper_s_button_and_sends_only_changes(monkeypatch):
+    from djmidi.gui import step_sampler_runner as runner_module
+    from djmidi.gui.step_sampler_runner import StepSamplerRunner
+
+    surface, _panel, button = _looper_surface(controller="Behringer CMD LC-1")
+    button.pressed_light = 3
+
+    class _Output:
+        looper = Looper()
+
+        def wake(self):
+            return None
+
+    class _Lighter:
+        def __init__(self):
+            self.sent = []
+
+        def port_for(self, _controller):
+            return None
+
+        def light(self, feature, value, colour=None, send=None):
+            self.sent.append(value)
+
+    monkeypatch.setattr(runner_module, "feature_for_message", lambda controller, *message: _feature(button))
+    clock = [0.0]
+    lighter = _Lighter()
+    runner = StepSamplerRunner(_Output(), lighter, load=lambda: [surface], now=lambda: clock[0])
+    runner.reload()
+    assert lighter.sent == [127] and runner._loop_timer.isActive()  # no loop: out
+    runner._light_loop_buttons()
+    assert lighter.sent == [127]  # nothing changed, nothing sent
+    runner.record_loop(1)
+    assert lighter.sent == [127, 3]  # the press answered at once: recording
+    runner.close()
+    assert not runner._loop_timer.isActive()

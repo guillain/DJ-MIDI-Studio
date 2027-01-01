@@ -3083,7 +3083,8 @@ class SurfaceDesigner(QWidget):
         rows.addRow(self.tr("Loop length"), self.loop_length)
         self.loop_with = QComboBox()
         self.loop_with.setToolTip(
-            self.tr("A button of your controller that records, adds a layer, ends it, and plays the loop again")
+            self.tr("A button of your controller that records, adds a layer, ends it, and plays the loop again; "
+                    "its light shows where the looper is")
         )
         self.loop_with.activated.connect(lambda _i: self._set_sampler_options())
         rows.addRow(self.tr("Loop with"), self.loop_with)
