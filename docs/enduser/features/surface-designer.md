@@ -319,6 +319,10 @@ sounds and 4 steps (turn the steps to get 4 sounds and 8 steps).
 - The steps are saved with the surface, and **Undo** takes back a step you
   switched by mistake.
 
+**Swing** makes every second step a little late, for the groove of a
+shuffle: from a touch (55 %) to heavy (75 %), 66 % being the triplet feel;
+hits played live with **● Rec** go on the swung steps too.
+
 The sounds of the steps leave a little ahead of the beat (as long as the
 app's sound output takes to play them, about 30 ms), so they land on it; the
 light runs exactly on the beat.
