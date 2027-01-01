@@ -188,8 +188,9 @@ class StepPlayer:
             return []
         found = []
         for lane in self._lanes:
-            if lane.sound is not None and cell(self.panel, lane.index, step) in grid.on:
-                found.append(Hit(lane.key, as_hit(lane.sound), lane.index))
+            here = cell(self.panel, lane.index, step)
+            if lane.sound is not None and here in grid.on:
+                found.append(Hit(lane.key, accented(as_hit(lane.sound), grid, here), lane.index))
         return found
 
     def lane_hit(self, column: int, row: int) -> Hit | None:
@@ -210,9 +211,12 @@ def switch_pattern(grid: model.StepGrid, index: int) -> bool:
         return False
     if grid.on:
         grid.patterns[grid.pattern] = set(grid.on)
+        grid.pattern_accents[grid.pattern] = grid.accents & grid.on
     else:
         grid.patterns.pop(grid.pattern, None)
+        grid.pattern_accents.pop(grid.pattern, None)
     grid.on = set(grid.patterns.pop(index, set()))
+    grid.accents = set(grid.pattern_accents.pop(index, set())) & grid.on
     grid.pattern = index
     return True
 
@@ -231,21 +235,43 @@ def copy_pattern(grid: model.StepGrid, index: int) -> bool:
         return False
     if grid.on:
         grid.patterns[index] = set(grid.on)
+        grid.pattern_accents[index] = grid.accents & grid.on
     else:
         grid.patterns.pop(index, None)
+        grid.pattern_accents.pop(index, None)
     return True
 
 
-def toggle(panel: model.Panel, column: int, row: int) -> bool:
-    """Switch one step on or off; True when it is on now."""
+ACCENT_REST = 0.7  # once a pattern has accents, its other steps play at this share of their volume
+
+
+def toggle(panel: model.Panel, column: int, row: int, accent: bool = False) -> bool:
+    """Switch one step on or off; True when it is on now. `accent` (the Accent button down): a step off
+    comes on accented, a step on gets its accent, an accented one loses it (it stays on)."""
     grid = panel.sampler
     if grid is None or not (0 <= column < panel.columns and 0 <= row < panel.rows):
         return False
-    if (column, row) in grid.on:
-        grid.on.discard((column, row))
+    here = (column, row)
+    if accent:
+        grid.on.add(here)
+        if here in grid.accents:
+            grid.accents.discard(here)
+        else:
+            grid.accents.add(here)
+        return True
+    if here in grid.on:
+        grid.on.discard(here)
+        grid.accents.discard(here)
         return False
-    grid.on.add((column, row))
+    grid.on.add(here)
     return True
+
+
+def accented(sound: PadSound, grid: model.StepGrid, here: tuple[int, int]) -> PadSound:
+    """A step's sound at its level: full when accented or when the pattern has no accent, else softer."""
+    if not grid.accents & grid.on or here in grid.accents:
+        return sound
+    return replace(sound, volume=round(sound.volume * ACCENT_REST))
 
 
 def step_lights(

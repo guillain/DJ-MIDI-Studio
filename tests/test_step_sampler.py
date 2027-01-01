@@ -548,3 +548,51 @@ def test_the_designer_makes_a_variation_and_a_controller_button_moves_to_it(monk
     presses = step_sampler.StepPressMap([surface]).match("Note On", button.channel, button.number)
     assert [p.next_pattern for p in presses] == [True]
     designer.close()
+
+
+def test_an_accented_step_stands_out_and_follows_its_pattern():
+    surface, panel = _grid()
+    grid = panel.sampler
+    step_sampler.toggle(panel, 0, 0)
+    step_sampler.toggle(panel, 0, 1)
+    player = step_sampler.StepPlayer(surface, panel)
+    assert [h.sound.volume for h in player.hits(0) + player.hits(1)] == [100, 100]  # no accent: as before
+    assert step_sampler.toggle(panel, 0, 1, accent=True) and grid.accents == {(0, 1)}
+    assert [h.sound.volume for h in player.hits(0)] == [70] and [h.sound.volume for h in player.hits(1)] == [100]
+    assert step_sampler.toggle(panel, 1, 3, accent=True) and (1, 3) in grid.on  # off → on, accented
+    step_sampler.toggle(panel, 0, 1, accent=True)
+    assert grid.accents == {(1, 3)} and (0, 1) in grid.on  # the accent off, the step stays
+    step_sampler.toggle(panel, 1, 3)
+    assert (1, 3) not in grid.on and not grid.accents  # switched off: its accent goes with it
+    step_sampler.toggle(panel, 0, 1, accent=True)
+    step_sampler.copy_pattern(grid, 1)
+    step_sampler.switch_pattern(grid, 1)
+    assert grid.accents == {(0, 1)}
+    grid.accents.clear()
+    step_sampler.switch_pattern(grid, 0)
+    assert grid.accents == {(0, 1)}
+    back = model.StepGrid.from_json(grid.to_json())
+    assert (back.accents, back.pattern_accents) == ({(0, 1)}, {})  # pattern 2 has none
+
+
+def test_the_accent_button_makes_a_controller_press_accent_its_step():
+    from djmidi.gui.surface_designer import SurfaceDesigner
+
+    designer = SurfaceDesigner()
+    designer.new_surface()
+    surface = designer.surface
+    panel = surface.panels[0]
+    panel.columns, panel.rows = 4, 1
+    for column in range(4):
+        surface.add("pad", column, 0)
+    panel.sampler = model.StepGrid()
+    designer.canvas.select_panel(panel)
+    designer.toggle_step(surface.name, panel.id, 0, 0)
+    assert panel.sampler.on == {(0, 0)} and not panel.sampler.accents
+    designer.sampler_accent.setChecked(True)
+    assert "Accent is down" in designer.sampler_hint.text()
+    designer.toggle_step(surface.name, panel.id, 0, 0)
+    assert panel.sampler.accents == {(0, 0)}
+    designer.sampler_clear.click()
+    assert not panel.sampler.on and not panel.sampler.accents
+    designer.close()

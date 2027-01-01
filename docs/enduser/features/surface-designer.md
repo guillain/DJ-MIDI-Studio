@@ -374,6 +374,16 @@ The sounds of the steps leave a little ahead of the beat (as long as the
 app's sound output takes to play them, about 30 ms), so they land on it; the
 light runs exactly on the beat.
 
+### Accents
+
+Press **Accent** (next to **● Rec**): while it is down, a pad you press accents
+its step instead of switching it off. An accented step plays at full volume and,
+once a pattern has an accent, its other steps play a little softer (70 %), so
+the accent stands out without getting louder than the sound itself. On the
+board an accented step has a bigger dot. Press the pad again with **Accent**
+down to take the accent off (the step stays on). Each pattern keeps its own
+accents.
+
 ### Patterns: variations live
 
 A sampler keeps four patterns of steps. **Patterns** under **Sampler** shows

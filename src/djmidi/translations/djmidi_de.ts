@@ -17736,6 +17736,14 @@ Folgen einschalten?</translation>
         <translation>Stark (75 %)</translation>
     </message>
     <message>
+        <source>Accent</source>
+        <translation>Akzent</translation>
+    </message>
+    <message>
+        <source>While it is down, a pad you press accents its step (louder); press again to take the accent off</source>
+        <translation>Solange sie gedrückt ist, betont ein gedrücktes Pad seinen Schritt (lauter); erneut drücken nimmt den Akzent weg</translation>
+    </message>
+    <message>
         <source>Sampler</source>
         <translation>Sampler</translation>
     </message>
@@ -18050,6 +18058,10 @@ Folgen einschalten?</translation>
     <message>
         <source>{count} without a sound yet: drop a sample on {first}.</source>
         <translation>{count} noch ohne Sound: Ziehen Sie ein Sample auf {first}.</translation>
+    </message>
+    <message>
+        <source>Accent is down: a pad you press accents its step, the others play a little softer.</source>
+        <translation>Akzent gedrückt: Ein gedrücktes Pad betont seinen Schritt, die anderen spielen etwas leiser.</translation>
     </message>
     <message>
         <source>Follows the MIDI Clock&apos;s master: {tempo:.1f} BPM</source>

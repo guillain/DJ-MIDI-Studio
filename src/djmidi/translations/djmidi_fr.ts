@@ -17736,6 +17736,14 @@ Activer le suivi ?</translation>
         <translation>Fort (75 %)</translation>
     </message>
     <message>
+        <source>Accent</source>
+        <translation>Accent</translation>
+    </message>
+    <message>
+        <source>While it is down, a pad you press accents its step (louder); press again to take the accent off</source>
+        <translation>Tant qu’il est enfoncé, un pad pressé accentue son pas (plus fort) ; appuyez à nouveau pour enlever l’accent</translation>
+    </message>
+    <message>
         <source>Sampler</source>
         <translation>Sampleur</translation>
     </message>
@@ -18050,6 +18058,10 @@ Activer le suivi ?</translation>
     <message>
         <source>{count} without a sound yet: drop a sample on {first}.</source>
         <translation>{count} encore sans son : déposez un sample sur {first}.</translation>
+    </message>
+    <message>
+        <source>Accent is down: a pad you press accents its step, the others play a little softer.</source>
+        <translation>Accent enfoncé : un pad pressé accentue son pas, les autres jouent un peu moins fort.</translation>
     </message>
     <message>
         <source>Follows the MIDI Clock&apos;s master: {tempo:.1f} BPM</source>
