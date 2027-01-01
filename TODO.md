@@ -159,8 +159,8 @@ Implemented contract, runtime, test, and documentation work:
   tempo changes.
   **Shape the sound** (2027-01-01, « modifier le sample : égaliseur, effet, filtre »): per pad EQ, filter, pitch,
   reverse, echo, reverb, worked once on the decoded file (never written). **Echo in beats** (same night): follows the app's
-  tempo. Left: a shape in the
-  sample library.
+  tempo. **A shape in the sample
+  library** (same night); EQ and echo knobs: see the pad grid sampler above.
 - [x] **Electribes in sync** (2026-12-28, v0.50.180-185, #823-#825) — live: after *start on the next bar* none of
   the four Electribes (MIDI4x4) was in sync, then the ER-1 played a beat late. The log showed each Clock route
   reading Link's beat on its own while Start was published in between (Link's count moved a bar): the routes
