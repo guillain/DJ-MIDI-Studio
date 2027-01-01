@@ -594,6 +594,9 @@ SET_ANALYSIS: HelpEntry = (
         "gave (cable, hub…).</li>"
         "<li><b>Clocks</b>: each MIDI Clock heard and its tempo; a ⚠ line names a machine that is not at the "
         "tempo of the others (nor at its double or half).</li>"
+        "<li><b>Replay on screen</b>: the set played again on your controllers' pictures, every press, knob and "
+        "jog at its moment, with the track that was playing. Pick a speed, drag the timeline to jump anywhere. "
+        "Nothing is sent to your controllers or to your DJ software.</li>"
         "<li><b>Save as a dataset</b>: copies the recording, your sync scenes and this analysis, written out, "
         "into one folder of Datasets in your workspace. The recording itself is left as it is.</li></ul>"
         "A control no profile knows keeps its raw note or CC number and channel.",

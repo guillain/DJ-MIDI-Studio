@@ -144,6 +144,13 @@ def _set_analysis():
     return SetAnalysisDialog(analyse(events))
 
 
+def _set_replay():
+    from djmidi.gui.set_replay_dialog import SetReplayDialog
+    from djmidi.set_analysis import SetEvent
+
+    return SetReplayDialog([SetEvent(60.0 * n, "DDJ-XP2", "note", 1 + n % 2, 88, 127) for n in range(40)])
+
+
 def _power_on():
     from djmidi.gui.power_on_dialog import PowerOnDialog
 
@@ -660,6 +667,7 @@ WINDOWS = {
     "set catalogue": _set_catalogue,
     "startup check": _startup_check,
     "set analysis": _set_analysis,
+    "set replay": _set_replay,
     "machines power-on": _power_on,
     "first-run wizard": _wizard,
     "layer map": _layer_map,
