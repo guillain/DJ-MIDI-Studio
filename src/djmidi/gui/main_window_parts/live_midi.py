@@ -218,6 +218,8 @@ class LiveMidiMixin:
         for throw in self._pad_sound_map.throws(event.event_type, channel, number, port_controller):
             if throw.job == surface_model.DRY_CUT:
                 self.sampler_output.sampler.cut_dry(throw.scope, what == pad_sounds.PRESS)
+            elif throw.job == surface_model.MUTE:
+                self.sampler_output.sampler.mute(throw.scope, what == pad_sounds.PRESS)
             elif throw.job == surface_model.FILTER_OFF:
                 self.sampler_output.sampler.bypass_filter(throw.scope, what == pad_sounds.PRESS)
             elif throw.job in surface_model.KILLS:

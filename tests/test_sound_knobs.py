@@ -491,3 +491,23 @@ def test_a_button_held_switches_the_filter_off_and_the_knob_comes_back():
     player.bypass_filter(("Mine",), False)
     assert player._sections_for(key) is not None and player.filter_for(key) == -1.0  # where the knob stands
     assert model.SoundKnob.from_dict({"job": "filter_off"}).job == model.FILTER_OFF
+
+
+def test_a_button_held_mutes_the_sounds_and_their_echo():
+    player = Sampler(_loud)
+    player.tempo = lambda: 120.0
+    key = ("Mine", "Pad 1", "a.wav")
+    player.set_echo(("Mine",), 1.0)
+    player.press(key, PadSound("a.wav"))
+    delay = player.echo.delay_for(120.0)
+    assert np.abs(player.render(delay + 256)).max() > 0.4
+    player.mute(("Mine",), True)
+    player.render(256)  # the glide down
+    assert np.allclose(player.render(delay), 0.0)  # no sound, no repeats
+    assert player.playing(key)  # still playing underneath
+    player.mute(("Mine",), False)
+    player.render(256)
+    assert np.abs(player.render(256)).max() > 0.4  # back
+    player.mute(("Mine", "Pad 1"), True)  # one pad: the echo of the others goes on, its own stops feeding it
+    assert player.dry_for(key) == 0.0 and player.dry_for(("Mine", "Pad 2", "b.wav")) == 1.0
+    assert model.SoundKnob.from_dict({"job": "mute"}).job == model.MUTE

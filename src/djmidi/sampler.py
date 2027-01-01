@@ -402,6 +402,8 @@ class Sampler:
         self._echoes: dict[tuple, float] = {}  # scope -> how much of it goes into the live echo (0..1)
         self._throws: set[tuple] = set()  # scopes a held button throws into the echo (all of them, at once)
         self._cuts: set[tuple] = set()  # scopes a held button silences (their echo goes on)
+        self._mutes: set[tuple] = set()  # scopes a held button mutes, echo and all
+        self._echo_gain = 1.0  # the echo's return: 0 while every sound of a surface is muted (glided)
         self._kills: set[tuple[tuple, str]] = set()  # (scope, band) a held kill button takes away
         self._bypasses: set[tuple] = set()  # scopes whose Filter knob a held button switches off
         self.echo = EchoBus()
@@ -484,9 +486,20 @@ class Sampler:
         else:
             self._cuts.discard(scope)
 
+    def mute(self, scope: tuple, held: bool) -> None:
+        """A button held: the sounds of `scope` go silent and stop feeding the echo (muting every sound of a
+        surface silences the echo's repeats too); they play on underneath, let go and they're heard again."""
+        if held:
+            self._mutes.add(scope)
+        else:
+            self._mutes.discard(scope)
+
+    def _muted(self, key: object) -> bool:
+        return any(_matches(scope, key) for scope in self._mutes)
+
     def dry_for(self, key: object) -> float:
-        """1 = the sound is heard, 0 = cut by a held button."""
-        return 0.0 if any(_matches(scope, key) for scope in self._cuts) else 1.0
+        """1 = the sound is heard, 0 = cut or muted by a held button."""
+        return 0.0 if any(_matches(scope, key) for scope in self._cuts) or self._muted(key) else 1.0
 
     def echo_for(self, key: object) -> float:
         """The live echo of the most precise scope that holds `key`, else 0 (all of it while a button throws it)."""
@@ -633,14 +646,14 @@ class Sampler:
             if first + CHANNELS > channels:
                 first = fallback
             sound = voice.render(frames)
-            dry = voice.glide_dry(self.dry_for(voice.key) if self._cuts else 1.0, frames)
+            dry = voice.glide_dry(self.dry_for(voice.key) if self._cuts or self._mutes else 1.0, frames)
             heard = sound if dry is None else sound * dry
             mix[:, first : first + CHANNELS] += heard
             if voice.key != "test":
                 played += heard
                 amount = self.echo_for(voice.key) if self._echoes or self._throws else 0.0
-                if amount > 0:
-                    send += sound * amount  # what is cut still feeds the echo
+                if amount > 0 and not (self._mutes and self._muted(voice.key)):
+                    send += sound * amount  # what is cut still feeds the echo (what is muted doesn't)
         self._voices = [v for v in self._voices if not v.done]
         if self._echoes or self._throws or self.echo.active():
             try:
@@ -648,6 +661,10 @@ class Sampler:
             except Exception:  # noqa: BLE001 - the clock went away: the echo keeps its time
                 tempo = DEFAULT_TEMPO
             wet = self.echo.process(send, tempo)
+            target = 0.0 if any(len(scope) == 1 for scope in self._mutes) else 1.0  # a whole surface muted
+            if target != self._echo_gain or target == 0.0:
+                wet = wet * np.linspace(self._echo_gain, target, frames, dtype=np.float32)[:, None]
+                self._echo_gain = target
             mix[:, fallback : fallback + CHANNELS] += wet  # the echo comes out on the default pair
             played += wet
         mix *= self.master
