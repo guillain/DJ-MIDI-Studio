@@ -414,3 +414,31 @@ def test_the_designer_offers_cut_the_dry_sound():
     assert button.sound_knob == model.SoundKnob(model.DRY_CUT)
     assert pad_sounds.PadSoundMap([canvas.surface]).throws(*button.message())[0].job == model.DRY_CUT
     designer.close()
+
+
+def test_a_button_held_cuts_the_lows_at_once_and_gives_them_back():
+    rate = sampler.RATE
+    t = np.arange(rate) / rate
+    bass = np.repeat((0.5 * np.sin(2 * np.pi * 60 * t))[:, None], 2, axis=1).astype(np.float32)
+    player = Sampler(lambda _path: bass)
+    key = ("Mine", "Pad 1", "a.wav")
+    player.press(key, PadSound("a.wav"))
+    full = np.abs(player.render(4096)).max()
+    player.kill_lows(("Mine",), True)
+    player.render(4096)
+    assert np.abs(player.render(4096)).max() < full / 4  # the bass is gone
+    player.kill_lows(("Mine",), False)
+    player.render(4096)
+    assert np.abs(player.render(4096)).max() > full * 0.9  # back
+    assert all(voice.sections is None for voice in player._voices)
+    player.set_filter(("Mine",), 1.0, "low")
+    player.kill_lows(("Mine", "Pad 1"), True)  # the kill wins over the knob
+    assert player._sections_for(key) is not None
+    designer = SurfaceDesigner()
+    designer.canvas.surface.name = ""
+    button = designer.canvas.add("button", (designer.canvas.surface.panels[0].id, 0, 0))
+    designer.canvas.select(button)
+    designer.press_job.setCurrentIndex(designer.press_job.findData(model.LOW_KILL))
+    designer._set_knob()
+    assert button.sound_knob == model.SoundKnob(model.LOW_KILL)
+    designer.close()
