@@ -72,12 +72,16 @@ KNOB_JOBS = {
     HIGH: QT_TRANSLATE_NOOP("Surface", "Highs (EQ)"),
     ECHO: QT_TRANSLATE_NOOP("Surface", "Echo"),
 }
+ECHO_THROW = "echo_throw"  # a button held: everything playing goes into the live echo at once
+PRESS_JOBS = {
+    ECHO_THROW: QT_TRANSLATE_NOOP("Surface", "Throw an echo"),
+}
 
 
 @dataclass(frozen=True)
 class SoundKnob:
-    """What a knob or fader does to the pads' sounds: `job` (VOLUME or FILTER) of the pad
-    named `pad` on the same surface, or of every sound of the surface when `pad` is ""."""
+    """What a knob or fader does to the pads' sounds (`job` in KNOB_JOBS), or a button held (PRESS_JOBS), to the
+    pad named `pad` on the same surface, or to every sound of the surface when `pad` is ""."""
 
     job: str
     pad: str = ""
@@ -87,7 +91,7 @@ class SoundKnob:
 
     @classmethod
     def from_dict(cls, data: object) -> SoundKnob | None:
-        if not isinstance(data, dict) or data.get("job") not in KNOB_JOBS:
+        if not isinstance(data, dict) or (data.get("job") not in KNOB_JOBS and data.get("job") not in PRESS_JOBS):
             return None
         pad = data.get("pad", "")
         return cls(data["job"], pad if isinstance(pad, str) else "")
@@ -318,6 +322,11 @@ class SurfaceControl:
     def turns_sounds(self) -> bool:
         """A knob, fader or encoder sending Control Changes: it can turn the pads' sounds."""
         return self.kind in TURNED_KINDS and self.event_type == CC
+
+    @property
+    def presses_sounds(self) -> bool:
+        """A button or pad with no sound of its own: held, it can act on the pads' sounds (PRESS_JOBS)."""
+        return self.kind in LIT_KINDS and self.sound is None
 
     def message(self) -> tuple[str, int, int]:
         return self.event_type, self.channel, self.number

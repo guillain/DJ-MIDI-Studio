@@ -17033,6 +17033,10 @@ Activer le suivi ?</translation>
         <translation>Écho</translation>
     </message>
     <message>
+        <source>Throw an echo</source>
+        <translation>Lancer l’écho</translation>
+    </message>
+    <message>
         <source>{count} controls send the same message: the DJ software can&apos;t tell them apart</source>
         <translation>{count} contrôles envoient le même message : le logiciel DJ ne peut pas les distinguer</translation>
     </message>
@@ -17428,6 +17432,10 @@ Activer le suivi ?</translation>
         <translation>Ce que ce potard fait aux sons des pads. Filtre : au milieu tout passe, à gauche il garde les graves, à droite les aigus.</translation>
     </message>
     <message>
+        <source>Throw an echo: while you hold this button, everything playing goes into the echo at once; let go and the repeats ring on</source>
+        <translation>Lancer l’écho : tant que vous tenez ce bouton, tout ce qui joue part d’un coup dans l’écho ; relâchez et les répétitions continuent</translation>
+    </message>
+    <message>
         <source>The pad whose sound this knob turns, or every sound of this surface</source>
         <translation>Le pad dont ce potard règle le son, ou tous les sons de cette surface</translation>
     </message>
@@ -17498,6 +17506,10 @@ Activer le suivi ?</translation>
     <message>
         <source>Turns</source>
         <translation>Règle</translation>
+    </message>
+    <message>
+        <source>Held</source>
+        <translation>Maintenu</translation>
     </message>
     <message>
         <source>Of</source>

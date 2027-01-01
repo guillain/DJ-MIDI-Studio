@@ -316,3 +316,66 @@ def test_the_board_draws_a_knob_ring_with_its_led_at_rest(tmp_path):
     picture = image.toImage()
     reds = [(x, y) for x in range(60) for y in range(60) if picture.pixelColor(x, y).red() > 200]
     assert reds and all(x > 30 and y > 30 for x, y in reds)  # LED 15: lower right
+
+
+def test_a_button_held_throws_everything_into_the_echo_and_the_repeats_ring_on(monkeypatch):
+    from djmidi.gui import main_window as main_window_module
+
+    window = main_window_module.MainWindow()
+    surface = model.Surface("Mine")
+    pad = surface.add("pad", 0, 0)
+    pad.sound = PadSound("kick.wav")
+    button = surface.add("button", 1, 0)
+    button.sound_knob = model.SoundKnob(model.ECHO_THROW)
+    assert button.presses_sounds and not pad.presses_sounds
+    model.save(surface, window.surface_designer.directory())
+    again = next(s for s in model.load_all(window.surface_designer.directory()) if s.name == "Mine")
+    assert again.controls[1].sound_knob == model.SoundKnob(model.ECHO_THROW)
+    [throw] = pad_sounds.PadSoundMap([again]).throws(*button.message())
+    assert throw.scope == ("Mine",)
+    window._pad_sound_map = None
+    player = window.sampler_output.sampler
+    player._loader = _loud
+    key = ("Mine", pad.name, "kick.wav")
+    assert player.echo_for(key) == 0.0
+    event_type = "Note On" if button.event_type == model.NOTE else "Control Change"
+    window._on_live_midi_event(MidiEvent("in", str(button.channel), event_type, str(button.number), "127", 0.0, ""))
+    assert player.echo_for(key) == 1.0  # held: all of it goes into the echo
+    assert not player.playing()  # throwing the echo never plays a sound by itself
+    window._on_live_midi_event(MidiEvent("in", str(button.channel), event_type, str(button.number), "0", 0.0, ""))
+    assert player.echo_for(key) == 0.0
+    window.close()
+
+
+def test_a_held_throw_sends_the_playing_sound_into_the_echo():
+    player = Sampler(_loud)
+    player.tempo = lambda: 120.0
+    player.press(("Mine", "Pad 1", "a.wav"), PadSound("a.wav"))
+    player.throw_echo(("Mine",), True)
+    delay = player.echo.delay_for(120.0)
+    block = player.render(delay + 256)
+    assert np.allclose(block[delay + 10:], 1.0)  # the sound and its first repeat (clipped at full scale)
+    player.throw_echo(("Mine",), False)
+    player.stop()
+    for _ in range(4):
+        player.render(256)
+    assert player.playing() and not player._voices  # the pad is gone, the repeats ring on
+
+
+def test_the_designer_offers_throw_an_echo_on_a_button_without_a_sound():
+    designer = SurfaceDesigner()
+    designer.canvas.surface.name = ""
+    canvas = designer.canvas
+    panel = canvas.surface.panels[0].id
+    button = canvas.add("button", (panel, 0, 0))
+    canvas.select(button)
+    assert designer.press_job.isVisibleTo(designer) and not designer.knob_job.isVisibleTo(designer)
+    designer.press_job.setCurrentIndex(designer.press_job.findData(model.ECHO_THROW))
+    designer._set_knob()
+    assert button.sound_knob == model.SoundKnob(model.ECHO_THROW)
+    assert designer.knob_pad.isVisibleTo(designer) and designer.knob_pad.currentData() == ""  # Every sound
+    knob = canvas.add("knob", (panel, 1, 0))
+    canvas.select(knob)
+    assert not designer.press_job.isVisibleTo(designer)
+    assert designer.knob_job.findData(model.ECHO_THROW) < 0  # a knob isn't offered a button's job
+    designer.close()

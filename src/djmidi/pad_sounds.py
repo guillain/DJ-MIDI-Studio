@@ -107,6 +107,7 @@ class PadSoundMap:
     def __init__(self, surfaces: Iterable[model.Surface] = ()) -> None:
         self._entries: dict[tuple[str, int, int], list[tuple[PadEntry, model.SurfaceControl]]] = {}
         self._knobs: dict[tuple[int, int], list[KnobEntry]] = {}
+        self._throws: dict[tuple[str, int, int], list[KnobEntry]] = {}  # buttons that throw the echo while held
         # knobs of a catalog controller whose ring of LEDs the app lights: (controller, control, its sound knob)
         self._ring_knobs: list[tuple[str, model.SurfaceControl, KnobEntry | None]] = []
         for surface in surfaces:
@@ -125,6 +126,12 @@ class PadSoundMap:
                         control.number,
                     )
                     self._knobs.setdefault((control.channel, control.number), []).append(knob)
+                if control.sound_knob is not None and control.sound_knob.job in model.PRESS_JOBS and control.presses_sounds:
+                    throw = KnobEntry(
+                        surface.name, surface.controller, control.name, control.sound_knob.job, control.sound_knob.pad,
+                        channel=control.channel, number=control.number,
+                    )
+                    self._throws.setdefault(control.message(), []).append(throw)
                 if surface.controller and control.turns_sounds and (knob is not None or control.ring_led is not None):
                     self._ring_knobs.append((surface.controller, control, knob))
                 if (control.sound is None and not control.pressed_colour) or not control.lit:
@@ -196,6 +203,14 @@ class PadSoundMap:
             else:
                 found.append(RingLight(controller, record, None, knob))
         return found
+
+    def throws(self, event_type: str, channel: int, number: int, port_controller: str | None = None) -> list[KnobEntry]:
+        """The buttons that throw the echo a live message presses or lets go (same port rule as `match`)."""
+        return [
+            throw
+            for throw in self._throws.get((event_type, channel, number), [])
+            if not throw.controller or port_controller is None or throw.controller == port_controller
+        ]
 
     def knobs(self, event_type: str, channel: int, number: int, port_controller: str | None = None) -> list[KnobEntry]:
         """The knobs a live Control Change turns (same port rule as `match`)."""

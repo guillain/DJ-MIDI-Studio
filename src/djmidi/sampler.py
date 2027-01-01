@@ -391,6 +391,7 @@ class Sampler:
         self._bands: dict[str, dict[tuple, float]] = {}  # "low" / "mid" / "high" -> scope -> amount a knob set
         self.looper = Looper()  # records what plays and loops it (audio_looper.py)
         self._echoes: dict[tuple, float] = {}  # scope -> how much of it goes into the live echo (0..1)
+        self._throws: set[tuple] = set()  # scopes a held button throws into the echo (all of them, at once)
         self.echo = EchoBus()
         self.tempo: Callable[[], float] = lambda: DEFAULT_TEMPO  # the app's tempo (an echo in beats); MainWindow sets it
 
@@ -430,8 +431,17 @@ class Sampler:
         self.set_echo(scope, self._echoes.get(scope, 0.0) + steps * ENCODER_LEVEL_STEP)
         return self._echoes[scope]
 
+    def throw_echo(self, scope: tuple, held: bool) -> None:
+        """A button held: everything of `scope` goes into the live echo at once; let go, the repeats ring on."""
+        if held:
+            self._throws.add(scope)
+        else:
+            self._throws.discard(scope)
+
     def echo_for(self, key: object) -> float:
-        """The live echo of the most precise scope that holds `key`, else 0."""
+        """The live echo of the most precise scope that holds `key`, else 0 (all of it while a button throws it)."""
+        if any(_matches(scope, key) for scope in self._throws):
+            return 1.0
         best: tuple | None = None
         for scope in self._echoes:
             if _matches(scope, key) and (best is None or len(scope) > len(best)):
@@ -576,11 +586,11 @@ class Sampler:
             mix[:, first : first + CHANNELS] += sound
             if voice.key != "test":
                 played += sound
-                amount = self.echo_for(voice.key) if self._echoes else 0.0
+                amount = self.echo_for(voice.key) if self._echoes or self._throws else 0.0
                 if amount > 0:
                     send += sound * amount
         self._voices = [v for v in self._voices if not v.done]
-        if self._echoes or self.echo.active():
+        if self._echoes or self._throws or self.echo.active():
             try:
                 tempo = float(self.tempo())
             except Exception:  # noqa: BLE001 - the clock went away: the echo keeps its time

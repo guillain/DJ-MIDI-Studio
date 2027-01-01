@@ -215,6 +215,8 @@ class LiveMidiMixin:
         what = pad_sounds.gesture(event.event_type, value)
         if what is None:
             return
+        for throw in self._pad_sound_map.throws(event.event_type, channel, number, port_controller):
+            self.sampler_output.sampler.throw_echo(throw.scope, what == pad_sounds.PRESS)
         for entry in self._pad_sound_map.match(event.event_type, channel, number, port_controller):
             key = entry.key
             if entry.sound is None:
