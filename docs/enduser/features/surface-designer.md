@@ -235,11 +235,15 @@ A pad whose file has moved says so in the status bar when you press it. Faders,
 knobs and wheels take no sound, but a knob or a fader can turn them:
 
 - **Click a knob, a fader or an encoder**: **Turns** chooses what it does to the sounds,
-  **Volume** or **Filter**. **Of** chooses **Every sound** of the surface or one
+  **Volume**, **Filter** or one band of an equaliser: **Lows (EQ)**,
+  **Mids (EQ)**, **Highs (EQ)**. **Of** chooses **Every sound** of the surface or one
   pad.
 - **Filter** works like a DJ mixer's: in the middle everything goes through,
   to the left it keeps the lows (a low-pass), to the right the highs (a
   high-pass).
+- An **equaliser knob** works like a mixer's too: in the middle the sound is as
+  it is, to the left its band goes away (−24 dB, a kill), to the right it is
+  lifted (+6 dB). It adds to the pad's own shape.
 - An **encoder** (an endless knob, like the CMD LC-1's eight or a Pioneer
   BROWSE knob) moves them a step each notch: about a full turn from silent to full volume, 32 notches
   from the middle of the filter to one end.

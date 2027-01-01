@@ -149,7 +149,7 @@ Implemented contract, runtime, test, and documentation work:
   **Live loops** (● Rec, asked the same night): one sample per row, added while it plays: each hit sounds at once
   and goes on the nearest step, any pad of a row plays that row, each pass adds (the sampler loops); a hit just
   before its step isn't played twice.
-  **Swing** (same night): 55-75 % on every second step. **Steps on the beat** (same night): step sounds leave 30 ms ahead (the output's queue), lights stay on the beat.
+  **EQ knobs** (same night): Lows/Mids/Highs (EQ) as knob jobs. **Swing** (same night): 55-75 % on every second step. **Steps on the beat** (same night): step sounds leave 30 ms ahead (the output's queue), lights stay on the beat.
   **Audio looper** (2027-01-01, « enchaîne sur le looper audio »): Loop what plays under a sampler's settings
   records the pads' and samplers' sound for N bars (from the next bar when something keeps time), loops it, layers
   takes on top (undo per layer), one controller button cycles record → layer → end → play. **Save as a sample** (same day, « enchaîne sur la
