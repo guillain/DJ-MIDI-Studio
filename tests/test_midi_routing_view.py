@@ -843,10 +843,13 @@ def test_saved_clock_routes_start_at_launch_only_when_asked_and_allowed(monkeypa
     assert PluginPreferences().clock_at_launch is False
     assert PluginPreferences.from_json(PluginPreferences(clock_at_launch=True).to_json()).clock_at_launch is True
 
+    from djmidi.gui import midi_routing_view as module
+
     view = MidiRoutingView()
     started = []
     monkeypatch.setattr(view._routing_session, "start", lambda: started.append(True))
     monkeypatch.setattr(view._routing_session, "set_virtual_output_ids", lambda ids: None)
+    monkeypatch.setattr(module, "list_output_ports", lambda: ["MIDI4x4 Midi Out 2"])
     view.set_routing_enabled(True)
     assert view.start_clock_at_launch() is False and started == []  # no clock route saved
     view._clocks.append(MidiClockMirror("clock-in", ["MIDI4x4 Midi Out 2"]))
@@ -911,8 +914,7 @@ def test_a_clock_whose_machines_were_off_at_launch_starts_when_they_appear(monke
     started = []
 
     def start():
-        if "MIDI4x4 Midi Out 2" not in outputs:
-            raise RuntimeError("Unknown port 'MIDI4x4 Midi Out 2'")
+        assert "MIDI4x4 Midi Out 2" in outputs  # 2027-01-01: no failed open (and its traceback) while it is off
         started.append(True)
 
     outputs: list[str] = []
