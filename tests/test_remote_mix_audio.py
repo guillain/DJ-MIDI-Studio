@@ -177,3 +177,21 @@ def test_two_homes_counting_beats_differently_still_hear_each_other_on_the_bar(c
     assert np.allclose(out, sent[round(target) : round(target) + 480], atol=1e-4)
     player.read(480, beat=beat + 480 / a.RATE * 2)
     assert player.rebars <= 1 and player.resyncs == 0
+
+
+def test_a_mono_microphone_is_heard_on_both_sides():
+    """2027-01-01: a laptop's own microphone is mono, the listening clock could never open it."""
+    from djmidi.gui.remote_mix_audio import _QtInput
+
+    class _Io:
+        def readAll(self):
+            raise AssertionError("not read here")
+
+    mono = _QtInput(source=None, io=_Io(), channels=1)
+    samples = np.array([16384, -16384, 32767], dtype="<i2").tobytes()
+    frames = mono.frames(samples + b"\x01")  # a half sample waits for the next read
+    assert frames.shape == (3, 2)
+    assert np.allclose(frames[:, 0], frames[:, 1])
+    assert frames[0, 0] > 0.49 and frames[1, 0] < -0.49
+    stereo = _QtInput(source=None, io=_Io())
+    assert stereo.frames(samples + samples[:2]).shape == (2, 2)

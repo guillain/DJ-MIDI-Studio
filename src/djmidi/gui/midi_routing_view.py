@@ -536,6 +536,11 @@ class MidiRoutingView(QWidget):
         if not self._clocks and not self._link_followers:
             _LOGGER.info("No MIDI Clock route saved: nothing to start at launch")
             return False
+        missing = self._clock_destinations() - set(list_output_ports())
+        if missing:
+            _LOGGER.info("MIDI Clock waits for its outputs: %s", ", ".join(sorted(missing)))
+            self._wait_for_clock_ports()
+            return False
         try:
             self._start_routing_session()
         except Exception:
