@@ -14367,6 +14367,18 @@ Folgen einschalten?</translation>
         <translation>Auf dem für die Pads gewählten Ausgang anhören (Einstellungen → Sound).</translation>
     </message>
     <message>
+        <source>Shape the sound…</source>
+        <translation>Sound formen…</translation>
+    </message>
+    <message>
+        <source>Equaliser, filter, pitch, backwards, echo and reverb: every pad it goes on plays it this way (your file is not changed)</source>
+        <translation>Equalizer, Filter, Tonhöhe, rückwärts, Echo und Hall: Jedes Pad, auf das er kommt, spielt ihn so (Ihre Datei wird nicht verändert)</translation>
+    </message>
+    <message>
+        <source>{name} · {shape}</source>
+        <translation>{name} · {shape}</translation>
+    </message>
+    <message>
         <source>Looking for audio files in {folder}… {count} found</source>
         <translation>Suche nach Audiodateien in {folder}… {count} gefunden</translation>
     </message>
@@ -17592,10 +17604,6 @@ Folgen einschalten?</translation>
         <translation>Sounds ({filters})</translation>
     </message>
     <message>
-        <source>The sample&apos;s mode, volume or trim in your library differ from this pad&apos;s: bring them over</source>
-        <translation>Modus, Lautstärke oder Beschnitt des Samples in Ihrer Bibliothek weichen von denen dieses Pads ab: übernehmen</translation>
-    </message>
-    <message>
         <source>Could not write the sound: {error}</source>
         <translation>Der Sound konnte nicht geschrieben werden: {error}</translation>
     </message>
@@ -17622,6 +17630,10 @@ Folgen einschalten?</translation>
     <message>
         <source>{left} left out: the matrix is full.</source>
         <translation>{left} ausgelassen: Die Matrix ist voll.</translation>
+    </message>
+    <message>
+        <source>The sample&apos;s mode, volume, trim or sound shape in your library differ from this pad&apos;s: bring them over</source>
+        <translation>Modus, Lautstärke, Schnitt oder Klangformung des Samples in Ihrer Bibliothek weichen von denen dieses Pads ab: übernehmen</translation>
     </message>
     <message>
         <source>Where its sound stands</source>

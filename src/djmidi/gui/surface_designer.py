@@ -2314,7 +2314,8 @@ class SurfaceDesigner(QWidget):
             self.canvas.drop_sound(path, (control.panel, control.column, control.row))
 
     def _library_version(self, control: model.SurfaceControl) -> sampler.PadSound | None:
-        """The pad's sound as its library sample now sets it, when that differs (mode, volume, trim); else None.
+        """The pad's sound as its library sample now sets it, when that differs (mode, volume, trim, its shape when it
+        has one); else None.
         The pad's own outputs are kept."""
         sound = control.sound
         if sound is None:
@@ -2323,7 +2324,8 @@ class SurfaceDesigner(QWidget):
         if sample is None:
             return None
         wanted = sample.pad_sound()
-        wanted = dataclasses.replace(sound, mode=wanted.mode, volume=wanted.volume, start=wanted.start, end=wanted.end)
+        shape = wanted.shape if not wanted.shape.plain else sound.shape  # a pad's own shape stays, unless the sample has one
+        wanted = dataclasses.replace(sound, mode=wanted.mode, volume=wanted.volume, start=wanted.start, end=wanted.end, shape=shape)
         return wanted if wanted != sound else None
 
     def _show_library_update(self) -> None:
@@ -2332,7 +2334,7 @@ class SurfaceDesigner(QWidget):
         targets = [c for c in (group if len(group) > 1 and selected in group else [selected]) if c is not None and c.sound is not None]
         self.sound_refresh.setVisible(any(self._library_version(c) is not None for c in targets))
         self.sound_refresh.setToolTip(
-            self.tr("The sample's mode, volume or trim in your library differ from this pad's: bring them over")
+            self.tr("The sample's mode, volume, trim or sound shape in your library differ from this pad's: bring them over")
         )
 
     def _update_from_library(self) -> None:
