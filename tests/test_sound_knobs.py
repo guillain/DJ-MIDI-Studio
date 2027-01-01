@@ -523,8 +523,8 @@ def test_a_cell_label_wraps_at_whole_words_and_keeps_the_pad_on_its_own_line():
     metrics = QFontMetrics(font)
     width = metrics.horizontalAdvance("Couper le") + 4
     lines = _fit_lines(metrics, ["♪ Couper le volume", "Pad 1"], width)
-    assert lines == ["♪ Couper", "le volume", "Pad 1"] or lines[-1] == "Pad 1"
-    assert all("…" not in line for line in lines[:-1]) and len(lines) <= 3
+    assert lines[-1] == "Pad 1" and len(lines) == 3  # the action on two lines, the pad on the third
+    assert " ".join(lines[:-1]) == "♪\u00a0Couper le volume"  # whole words, nothing cut
     assert _fit_lines(metrics, ["♪ Mute"], 200) == ["♪ Mute"]
     long = _fit_lines(metrics, ["♪ Supercalifragilistic"], 30)
     assert len(long) == 1 and long[0].endswith("…")  # a word wider than the cell: cut with "…", never silently
