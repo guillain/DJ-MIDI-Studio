@@ -17908,6 +17908,10 @@ Folgen einschalten?</translation>
         <translation>Der Loop ist gestoppt: {seconds} s, {layers} Ebene(n).</translation>
     </message>
     <message>
+        <source>It stays in time with the clock.</source>
+        <translation>Er bleibt im Takt der Clock.</translation>
+    </message>
+    <message>
         <source>Remove this matrix and its {count} controls?</source>
         <translation>Diese Matrix und ihre {count} Elemente entfernen?</translation>
     </message>

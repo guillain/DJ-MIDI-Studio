@@ -153,7 +153,9 @@ Implemented contract, runtime, test, and documentation work:
   records the pads' and samplers' sound for N bars (from the next bar when something keeps time), loops it, layers
   takes on top (undo per layer), one controller button cycles record → layer → end → play. **Save as a sample** (same day, « enchaîne sur la
   sauvegarde d'une boucle en sample »): WAV in `Sounds/Loops`, in Music › Samples at once. **Looper button lit** (same day): state
-  in the button's own colours, blinking. Left: re-sync a long loop to a drifting master clock.
+  in the button's own colours, blinking. **Loop in time with the clock** (same
+  night): drift measured each 125 ms, put right where the loop comes round, snapped when far off. Left: time-stretch on
+  tempo changes.
   **Shape the sound** (2027-01-01, « modifier le sample : égaliseur, effet, filtre »): per pad EQ, filter, pitch,
   reverse, echo, reverb, worked once on the decoded file (never written). Left: tempo-synced echo, a shape in the
   sample library, live knobs for EQ/echo.

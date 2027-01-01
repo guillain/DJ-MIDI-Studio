@@ -12,6 +12,7 @@ runs (opening a port per message was too slow for a light that runs).
 from __future__ import annotations
 
 import logging
+import math
 import time
 from collections.abc import Callable
 from contextlib import ExitStack
@@ -61,7 +62,7 @@ class StepSamplerRunner(QObject):
         self._timer = QTimer(self, interval=TICK_MS, timeout=self._tick)
         self._timer.setTimerType(Qt.TimerType.PreciseTimer)
         self._loop_buttons: list[tuple[model.Surface, model.SurfaceControl]] = []  # each sampler's Loop with
-        self._loop_timer = QTimer(self, interval=LOOP_LIGHT_MS, timeout=self._light_loop_buttons)
+        self._loop_timer = QTimer(self, interval=LOOP_LIGHT_MS, timeout=self._loop_tick)
 
     # -- time ------------------------------------------------------------------
     def beat(self) -> tuple[float, float, bool]:
@@ -170,11 +171,20 @@ class StepSamplerRunner(QObject):
             player = self._players.get((surface.name, panel.id))
             self._light(surface, panel, player.step if player is not None else None)
         self._loop_buttons = step_sampler.loop_buttons(surfaces)
-        if self._loop_buttons:
-            self._loop_timer.start()
+        self._loop_tick()
+
+    def _loop_tick(self) -> None:
+        """The looper's timer: the loop kept in time with the clock, its button lit. It runs while the looper
+        has something going or a sampler has a looper's button."""
+        looper = getattr(self.output, "looper", None)
+        if looper is not None and looper.active() and self.keeps_time():
+            looper.sync(self.beat()[1])
+        self._light_loop_buttons()
+        if self._loop_buttons or (looper is not None and looper.active()):
+            if not self._loop_timer.isActive():
+                self._loop_timer.start()
         else:
             self._loop_timer.stop()
-        self._light_loop_buttons()
 
     def _light_loop_buttons(self) -> None:
         """Each looper's button shows where the looper is (`step_sampler.loop_light`); only changes are sent."""
@@ -221,24 +231,32 @@ class StepSamplerRunner(QObject):
             return panel.sampler.loop_bars or audio_looper.bars_of_run(step_sampler.bars(panel))
         return 1
 
-    def _loop_timing(self, bars: int) -> tuple[int, int, float]:
-        """(length, wait, tempo): `bars` in frames at the tempo now, starting on the next bar when something
-        keeps time (a sampler runs or the MIDI Clock has a master), else at once."""
-        tempo, beat, following = self.beat()
-        wait = audio_looper.frames_to_bar(beat, tempo) if following or self._players else 0
-        return audio_looper.frames_for(bars, tempo), wait, tempo
+    def keeps_time(self) -> bool:
+        """Something the DJ hears keeps time: a sampler runs, or the MIDI Clock has a master."""
+        return bool(self._players) or self.beat()[2]
+
+    def _loop_timing(self, bars: int) -> tuple[int, int, float, float | None]:
+        """(length, wait, tempo, anchor): `bars` in frames at the tempo now, starting on the next bar when
+        something keeps time (its beat there = the anchor), else at once (no anchor)."""
+        tempo, beat, _following = self.beat()
+        if not self.keeps_time():
+            return audio_looper.frames_for(bars, tempo), 0, tempo, None
+        wait = audio_looper.frames_to_bar(beat, tempo)
+        bar = audio_looper.BEATS_PER_BAR
+        anchor = float(round(beat / bar) * bar) if wait == 0 else float(math.ceil(beat / bar) * bar)
+        return audio_looper.frames_for(bars, tempo), wait, tempo, anchor
 
     def record_loop(self, bars: int) -> str:
         """● Record a new loop of `bars` bars (the old one goes); the looper's state."""
-        length, wait, tempo = self._loop_timing(bars)
-        self.output.looper.record(length, wait, tempo, bars)
+        length, wait, tempo, anchor = self._loop_timing(bars)
+        self.output.looper.record(length, wait, tempo, bars, anchor)
         self._wake_looper()
         return self.output.looper.state
 
     def loop_press(self, bars: int) -> str:
         """The looper's button: record when empty, a layer while it plays, end the layer, play when stopped."""
-        length, wait, tempo = self._loop_timing(bars)
-        state = self.output.looper.press(length, wait, tempo, bars)
+        length, wait, tempo, anchor = self._loop_timing(bars)
+        state = self.output.looper.press(length, wait, tempo, bars, anchor)
         self._wake_looper()
         return state
 
@@ -253,7 +271,7 @@ class StepSamplerRunner(QObject):
         return played
 
     def _wake_looper(self) -> None:
-        self._light_loop_buttons()  # the button answers the press at once, not at the next blink
+        self._loop_tick()  # the button answers the press at once, not at the next blink
         problem = self.output.wake()
         if problem:
             self.problem = problem

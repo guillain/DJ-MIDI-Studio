@@ -17908,6 +17908,10 @@ Activer le suivi ?</translation>
         <translation>La boucle est arrêtée : {seconds} s, {layers} couche(s).</translation>
     </message>
     <message>
+        <source>It stays in time with the clock.</source>
+        <translation>Elle reste calée sur l’horloge.</translation>
+    </message>
+    <message>
         <source>Remove this matrix and its {count} controls?</source>
         <translation>Supprimer cette matrice et ses {count} contrôles ?</translation>
     </message>
