@@ -138,14 +138,28 @@ class QtAudioBackend:
                 return device
         raise AudioDeviceError(f"{name}: not found")
 
+    def _input_format(self, name: str):
+        """A microphone (a laptop's own) is often mono: it is read in mono and heard on both sides."""
+        from PySide6.QtMultimedia import QAudioFormat
+
+        device = self._device("in", name, any_format=True)
+        if device.isFormatSupported(self._format):
+            return device, self._format
+        mono = QAudioFormat(self._format)
+        mono.setChannelCount(1)
+        if device.isFormatSupported(mono):
+            return device, mono
+        raise AudioDeviceError(f"{name}: 48 kHz stereo not supported")
+
     def open_input(self, name: str) -> AudioInput:
         from PySide6.QtMultimedia import QAudioSource
 
-        source = QAudioSource(self._device("in", name), self._format)
+        device, fmt = self._input_format(name)
+        source = QAudioSource(device, fmt)
         io = source.start()
         if io is None:
             raise AudioDeviceError(f"{name}: could not start")
-        return _QtInput(source, io)
+        return _QtInput(source, io, fmt.channelCount())
 
     def output_channels(self, name: str) -> int:
         """How many output channels the device has (a DJ mixer's sound card: several stereo pairs)."""
@@ -178,16 +192,22 @@ class QtAudioBackend:
 
 
 class _QtInput:
-    def __init__(self, source, io) -> None:
+    def __init__(self, source, io, channels: int = audio.CHANNELS) -> None:
         self._source, self._io = source, io
+        self._channels = channels
         self._rest = b""
 
     def read(self) -> np.ndarray:
-        data = self._rest + bytes(self._io.readAll().data())
-        usable = len(data) // 4 * 4
+        return self.frames(self._rest + bytes(self._io.readAll().data()))
+
+    def frames(self, data: bytes) -> np.ndarray:
+        """16-bit samples → stereo frames (a mono device is heard on both sides); an odd tail waits."""
+        frame_bytes = self._channels * 2
+        usable = len(data) // frame_bytes * frame_bytes
         self._rest = data[usable:]
         pcm = np.frombuffer(data[:usable], dtype="<i2").astype(np.float32) / 32767.0
-        return pcm.reshape(-1, audio.CHANNELS)
+        pcm = pcm.reshape(-1, self._channels)
+        return np.repeat(pcm, audio.CHANNELS, axis=1) if self._channels == 1 else pcm
 
     def close(self) -> None:
         self._source.stop()
