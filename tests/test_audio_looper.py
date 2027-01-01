@@ -177,3 +177,99 @@ def test_designer_records_a_loop_and_a_live_button_layers_it(monkeypatch):
     designer.loop_clear.click()
     assert looper.state == audio_looper.EMPTY
     window.close()
+
+
+# --- a loop saved as a sample ----------------------------------------------------------------
+
+
+def test_a_loop_is_saved_as_a_wav_named_with_its_tempo_never_over_another(tmp_path):
+    import wave
+    from datetime import UTC, datetime
+
+    from djmidi.library import samples as sl
+
+    looper = Looper()
+    assert audio_looper.save(looper, tmp_path) is None  # no loop yet
+    looper.record(8, tempo=124.0, bars=2)
+    looper.process(_block(0.6, 8))
+    looper.layer()
+    looper.process(_block(0.6, 8))  # two layers: 1.2, brought back under full scale
+    when = datetime(2027, 1, 1, 14, 5, 9, tzinfo=UTC)
+    assert audio_looper.file_name(124.0, 2, when) == "Loop 124 bpm 2 bars 2027-01-01 14-05-09.wav"
+    assert audio_looper.file_name(0.0, 1, when) == "Loop 1 bar 2027-01-01 14-05-09.wav"
+    path = audio_looper.save(looper, tmp_path / "Loops", when)
+    again = audio_looper.save(looper, tmp_path / "Loops", when)
+    assert path.name == "Loop 124 bpm 2 bars 2027-01-01 14-05-09.wav" and again.name.endswith("(2).wav")
+    with wave.open(str(path)) as read:
+        assert (read.getnchannels(), read.getsampwidth(), read.getframerate(), read.getnframes()) == (2, 2, 48_000, 8)
+        frames = np.frombuffer(read.readframes(8), dtype="<i2")
+    assert frames.max() == 32767  # normalised, not clipped to a square
+    assert sl.bpm_in_name(path.stem) == 124.0 and sl.classify(path.stem)[1] == sl.LOOP_SHAPE
+
+
+def test_the_runner_notes_the_tempo_and_bars_a_loop_is_made_at():
+    from djmidi.gui.step_sampler_runner import StepSamplerRunner
+
+    class _Output:
+        looper = Looper()
+
+        def wake(self):
+            return None
+
+    output = _Output()
+    runner = StepSamplerRunner(output, None, tempo=lambda: (128.0, 0.0))
+    runner.record_loop(4)
+    assert (output.looper.tempo, output.looper.bars) == (128.0, 4)
+    output.looper.clear()
+    runner.loop_press(1)
+    assert (output.looper.tempo, output.looper.bars) == (128.0, 1)
+    runner.close()
+
+
+def test_a_saved_file_joins_the_library_at_once(tmp_path):
+    from djmidi.library import samples as sl
+    from djmidi.library.db import LibraryDB
+
+    db = LibraryDB(":memory:")
+    looper = Looper()
+    looper.record(48_000, tempo=120.0, bars=1)
+    looper.process(_block(0.3, 48_000))
+    path = audio_looper.save(looper, tmp_path / "Sounds" / "Loops")
+    sample = sl.add_file(db, path)
+    assert sample is not None and sample.bpm == 120.0 and sample.shape == sl.LOOP_SHAPE and sample.kind is not None
+    assert [r.path for r in sl.SampleStore(db).list_roots()] == [str(path.parent)]
+    sl.SampleStore(db).add_root(tmp_path)  # a folder above: the next file goes under the nearest one
+    other = audio_looper.save(looper, tmp_path / "Sounds" / "Loops")
+    assert sl.add_file(db, other).root_id == sample.root_id and sl.add_file(db, tmp_path / "gone.wav") is None
+
+
+def test_designer_saves_the_loop_into_the_samples(monkeypatch):
+    from djmidi import user_paths
+    from djmidi.gui import main_window as main_window_module
+
+    window = main_window_module.MainWindow()
+    designer = window.surface_designer
+    surface = model.Surface("Lc1")
+    panel = surface.panels[0]
+    panel.columns, panel.rows = 4, 1
+    for column in range(4):
+        surface.add("pad", column, 0)
+    panel.sampler = model.StepGrid()
+    model.save(surface, designer.directory())
+    designer.reload(select=surface.name)
+    designer.canvas.select_panel(designer.surface.panels[0])
+    monkeypatch.setattr(window.sampler_output, "wake", lambda: None)
+    designer._show_looper()
+    assert not designer.loop_save.isEnabled()
+    designer.loop_record.click()
+    looper = window.sampler_output.looper
+    looper.process(_block(0.5, looper.length))
+    designer._show_looper()
+    assert designer.loop_save.isEnabled()
+    path = designer.save_loop()
+    assert path.parent == user_paths.subfolder(user_paths.SOUNDS) / audio_looper.LOOPS_FOLDER and path.is_file()
+    assert window.samples_view.sample_at(str(path)) is not None
+    assert "Saved as" in designer.loop_status.text() and path.stem in designer.loop_status.text()
+    designer.loop_clear.click()
+    assert "Saved as" not in designer.loop_status.text()
+    window.close()

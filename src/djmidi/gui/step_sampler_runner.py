@@ -191,24 +191,24 @@ class StepSamplerRunner(QObject):
             return panel.sampler.loop_bars or audio_looper.bars_of_run(step_sampler.bars(panel))
         return 1
 
-    def _loop_timing(self, bars: int) -> tuple[int, int]:
-        """(length, wait) in frames: `bars` at the tempo now, starting on the next bar when something keeps
-        time (a sampler runs or the MIDI Clock has a master), else at once."""
+    def _loop_timing(self, bars: int) -> tuple[int, int, float]:
+        """(length, wait, tempo): `bars` in frames at the tempo now, starting on the next bar when something
+        keeps time (a sampler runs or the MIDI Clock has a master), else at once."""
         tempo, beat, following = self.beat()
         wait = audio_looper.frames_to_bar(beat, tempo) if following or self._players else 0
-        return audio_looper.frames_for(bars, tempo), wait
+        return audio_looper.frames_for(bars, tempo), wait, tempo
 
     def record_loop(self, bars: int) -> str:
         """● Record a new loop of `bars` bars (the old one goes); the looper's state."""
-        length, wait = self._loop_timing(bars)
-        self.output.looper.record(length, wait)
+        length, wait, tempo = self._loop_timing(bars)
+        self.output.looper.record(length, wait, tempo, bars)
         self._wake_looper()
         return self.output.looper.state
 
     def loop_press(self, bars: int) -> str:
         """The looper's button: record when empty, a layer while it plays, end the layer, play when stopped."""
-        length, wait = self._loop_timing(bars)
-        state = self.output.looper.press(length, wait)
+        length, wait, tempo = self._loop_timing(bars)
+        state = self.output.looper.press(length, wait, tempo, bars)
         self._wake_looper()
         return state
 

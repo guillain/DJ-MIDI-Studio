@@ -351,7 +351,13 @@ controller, one button for everything: it records when there is no loop,
 adds a layer while the loop plays, ends the layer, and plays a stopped loop
 again. The On air lamp's **♪ Stop** stops the loop too (it is kept).
 
-The loop plays on the pad sounds' output and is not saved: it is for the
+**Save as a sample** keeps the loop: it is written as a WAV file in your
+workspace (`Sounds/Loops`, named with its tempo and length, such as
+*Loop 124 bpm 2 bars 2027-01-01 14-05-09*) and added to **Music › Samples**
+at once, as a loop at that tempo. **Choose a sample…** on a pad, or a drag
+from the Samples page, then puts it on a pad like any other sample.
+
+The loop plays on the pad sounds' output; until you save it, it is for the
 moment. If the tempo changes later, the loop keeps the length it was
 recorded with.
 

@@ -151,8 +151,9 @@ Implemented contract, runtime, test, and documentation work:
   before its step isn't played twice.
   **Audio looper** (2027-01-01, « enchaîne sur le looper audio »): Loop what plays under a sampler's settings
   records the pads' and samplers' sound for N bars (from the next bar when something keeps time), loops it, layers
-  takes on top (undo per layer), one controller button cycles record → layer → end → play. Left: light the looper
-  button, save a loop as a sample, re-sync a long loop to a drifting master clock.
+  takes on top (undo per layer), one controller button cycles record → layer → end → play. **Save as a sample** (same day, « enchaîne sur la
+  sauvegarde d'une boucle en sample »): WAV in `Sounds/Loops`, in Music › Samples at once. Left: light the looper
+  button, re-sync a long loop to a drifting master clock.
   **Shape the sound** (2027-01-01, « modifier le sample : égaliseur, effet, filtre »): per pad EQ, filter, pitch,
   reverse, echo, reverb, worked once on the decoded file (never written). Left: tempo-synced echo, a shape in the
   sample library, live knobs for EQ/echo.

@@ -455,6 +455,22 @@ def iter_scan_samples(root_path: str | Path, db: LibraryDB) -> Generator[int, No
     return result
 
 
+def add_file(db: LibraryDB, path: str | Path) -> Sample | None:
+    """One file into the library at once (a loop just saved): its folder becomes a samples folder when it
+    isn't under one, the file is read like in a scan. The sample, None when the file is gone."""
+    file_path = Path(path)
+    if not file_path.is_file():
+        return None
+    store = SampleStore(db)
+    roots = [r for r in store.list_roots() if file_path.is_relative_to(r.path)]
+    root = max(roots, key=lambda r: len(r.path)) if roots else store.add_root(file_path.parent)
+    stat = file_path.stat()
+    existing = store.get_by_path(str(file_path))
+    store.upsert(root.id, str(file_path), stat.st_size, stat.st_mtime, _read_facts(file_path, Path(root.path)), existing)
+    db.commit()
+    return store.get_by_path(str(file_path))
+
+
 def _read_facts(path: Path, root: Path) -> dict[str, object]:
     try:
         meta = read_metadata(path)
