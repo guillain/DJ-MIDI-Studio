@@ -701,6 +701,11 @@ SURFACE_DESIGNER: HelpEntry = (
         "<li><b>Play it as a sampler</b> (click a matrix's title bar): its pads become steps and a light runs along them in "
         "time. Each row or column is one sound (drop a sample on its first pad); press pads on your controller to switch "
         "steps on, then <b>Play</b>. It follows the MIDI Clock's master (Link, your taps…), else the <b>Tempo</b> you set.</li>"
+        "<li><b>Record a loop</b> (under a sampler's settings) records what your pads and samplers play for a few bars, "
+        "from the next bar, then plays it again and again; <b>Add a layer</b> puts what you play over it on top, "
+        "<b>Undo the last layer</b> takes it away. <b>Loop with</b> gives the looper a button of your controller.</li>"
+        "<li><b>Shape the sound…</b> (under a pad's sound): equaliser, filter, pitch, backwards, echo and reverb for that "
+        "pad; hold <b>Listen</b> to hear it, <b>Flat</b> puts it back. Your file is never changed.</li>"
         "<li>The functions are the Serato functions found in real mapping files. A colour lights the real pad (and every open emulator of it) when the surface is a controller whose colours "
         "you named in the Studio: pick it by name, or click <b>Find its colours…</b> first.</li></ul>"
         "Every change is saved in the Controllers folder of your workspace.",

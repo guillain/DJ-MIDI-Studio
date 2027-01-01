@@ -1,0 +1,179 @@
+"""The audio looper: what the pads and samplers play, recorded for a few bars, looped, layered."""
+from __future__ import annotations
+
+import numpy as np
+
+from djmidi import audio_looper, sampler, step_sampler
+from djmidi.atelier import surface as model
+from djmidi.audio_looper import Looper
+from djmidi.sampler import PadSound, Sampler
+
+
+def _block(value: float, frames: int) -> np.ndarray:
+    return np.full((frames, 2), value, dtype=np.float32)
+
+
+def test_lengths_and_the_wait_for_the_next_bar():
+    assert audio_looper.RATE == sampler.RATE
+    assert audio_looper.frames_for(1, 120.0) == 96_000  # 4 beats at 120 BPM = 2 s
+    assert audio_looper.frames_for(8, 10.0) == audio_looper.MAX_SECONDS * audio_looper.RATE  # cut
+    assert audio_looper.frames_to_bar(4.0, 120.0) == 0
+    assert audio_looper.frames_to_bar(3.0, 120.0) == 24_000  # a beat left
+    assert audio_looper.frames_to_bar(5.5, 120.0) == 60_000
+    assert audio_looper.bars_of_run(0.5) == 1 and audio_looper.bars_of_run(2.0) == 2 and audio_looper.bars_of_run(2.25) == 3
+
+
+def test_the_first_take_waits_for_the_bar_then_plays_in_a_loop():
+    looper = Looper()
+    looper.record(10, wait=4)
+    assert looper.state == audio_looper.WAITING and looper.active()
+    assert not looper.process(_block(1.0, 4)).any()  # waiting: nothing recorded, nothing played
+    assert looper.state == audio_looper.RECORDING
+    looper.process(_block(0.5, 6))
+    assert looper.progress() == 0.6
+    out = looper.process(_block(0.25, 6))  # the take ends after 4 frames, the loop starts at once
+    assert looper.state == audio_looper.PLAYING and len(looper.layers) == 1
+    assert list(out[:, 0]) == [0, 0, 0, 0, 0.5, 0.5]
+    out = looper.process(_block(0.0, 10))
+    assert list(out[:, 0]) == [0.5, 0.5, 0.5, 0.5, 0.25, 0.25, 0.25, 0.25, 0.5, 0.5]  # round and round
+
+
+def test_a_layer_records_one_turn_over_the_loop_and_can_be_undone():
+    looper = Looper()
+    looper.record(4)
+    looper.process(_block(0.5, 4))
+    looper.process(_block(0.0, 2))  # plays two frames: the layer starts mid-loop
+    assert looper.layer() and looper.state == audio_looper.LAYERING
+    out = looper.process(_block(0.25, 4))  # what is played over the loop; the loop is not recorded again
+    assert list(out[:, 0]) == [0.5] * 4
+    assert looper.state == audio_looper.PLAYING and len(looper.layers) == 2
+    assert list(looper.process(_block(0.0, 4))[:, 0]) == [0.5 + 0.25] * 4
+    assert looper.undo() and len(looper.layers) == 1
+    assert list(looper.process(_block(0.0, 4))[:, 0]) == [0.5] * 4
+    assert looper.undo() and looper.state == audio_looper.EMPTY and not looper.undo()
+
+
+def test_the_one_button_records_layers_ends_and_plays_again():
+    looper = Looper()
+    assert looper.press(4) == audio_looper.RECORDING
+    looper.process(_block(0.5, 4))
+    assert looper.press(4) == audio_looper.LAYERING
+    looper.process(_block(0.1, 2))
+    assert looper.press(4) == audio_looper.PLAYING and len(looper.layers) == 2  # half a layer kept
+    looper.stop()
+    assert looper.state == audio_looper.STOPPED and not looper.active()
+    assert not looper.process(_block(0.0, 4)).any()
+    assert looper.press(4) == audio_looper.PLAYING and looper.position == 0
+    looper.record(4, wait=2)
+    assert looper.press(4) == audio_looper.EMPTY  # pressed while waiting: called off
+
+
+def test_the_sampler_records_its_voices_and_plays_the_loop_on_its_output():
+    player = Sampler(loader=lambda path: _block(0.5, 3))
+    player.press("pad", PadSound("hit.wav", sampler.ONE_SHOT))
+    player.looper.record(6)
+    assert player.playing()
+    first = player.render(6)
+    assert list(first[:, 0]) == [0.5, 0.5, 0.5, 0, 0, 0]
+    assert player.looper.state == audio_looper.PLAYING and player.playing()  # no voice left: the loop keeps it on
+    again = player.render(6, channels=4, default_outputs=2)  # played on the DJ's chosen pair
+    assert list(again[:, 2]) == [0.5, 0.5, 0.5, 0, 0, 0] and not again[:, 0].any()
+    player.play_array("test", _block(0.9, 6))  # the Preferences beep is never recorded
+    player.looper.layer()
+    player.render(6)
+    assert not player.looper.layers[-1].any()
+
+
+def test_the_runner_starts_the_loop_on_the_next_bar_when_something_keeps_time():
+    from djmidi.gui.step_sampler_runner import StepSamplerRunner
+
+    class _Output:
+        def __init__(self):
+            self.looper = Looper()
+            self.woken = 0
+
+        def wake(self):
+            self.woken += 1
+
+        def press(self, key, sound):
+            return None
+
+    output = _Output()
+    master = [None]
+    runner = StepSamplerRunner(output, None, tempo=lambda: master[0])
+    changes = []
+    runner.loopChanged.connect(lambda: changes.append(1))
+    assert runner.record_loop(1) == audio_looper.RECORDING  # nothing keeps time: at once
+    assert output.looper.length == audio_looper.frames_for(1, runner.own.tempo)
+    master[0] = (120.0, 3.0)
+    assert runner.record_loop(2) == audio_looper.WAITING and output.looper._wait == 24_000
+    assert output.woken == 2 and changes == [1, 1]
+    runner.close()
+
+
+def test_the_loop_s_length_and_button_are_saved_with_the_sampler(tmp_path):
+    from djmidi.gui.step_sampler_runner import StepSamplerRunner
+
+    surface = model.Surface("Lc1")
+    panel = surface.panels[0]
+    panel.columns, panel.rows = 4, 8
+    for row in range(8):
+        for column in range(4):
+            surface.add("pad", column, row)
+    other = surface.add_panel(2, 1)
+    button = surface.add("button", 0, 0, panel=other.id)
+    panel.sampler = model.StepGrid(loop_with=button.name)
+    runner = StepSamplerRunner(None, None)
+    assert runner.loop_bars(surface, panel.id) == 1  # one run of 4 beats
+    panel.sampler.loop_bars = 4
+    assert runner.loop_bars(surface, panel.id) == 4 and runner.loop_bars(surface, "nope") == 1
+    model.save(surface, tmp_path)
+    loaded = model.load_all(tmp_path)[0].panels[0].sampler
+    assert (loaded.loop_bars, loaded.loop_with) == (4, button.name)
+    assert model.StepGrid.from_json({"loop_bars": 3, "loop_with": 7}) == model.StepGrid()
+    found = step_sampler.StepPressMap([surface]).match(*button.message())
+    assert found == [step_sampler.StepPress("Lc1", panel.id, "", None, loop=True)]
+    copy = surface.duplicate_panel(panel.id)
+    assert copy.sampler.loop_bars == 4 and copy.sampler.loop_with == ""
+    runner.close()
+
+
+def test_designer_records_a_loop_and_a_live_button_layers_it(monkeypatch):
+    from djmidi.gui import main_window as main_window_module
+    from djmidi.midi_io import MidiEvent
+
+    window = main_window_module.MainWindow()
+    designer = window.surface_designer
+    surface = model.Surface("Lc1")
+    panel = surface.panels[0]
+    panel.columns, panel.rows = 4, 2
+    for row in range(2):
+        for column in range(4):
+            surface.add("pad", column, row)
+    other = surface.add_panel(2, 1)
+    button = surface.add("button", 0, 0, panel=other.id)
+    panel.sampler = model.StepGrid(loop_with=button.name)
+    model.save(surface, designer.directory())
+    designer.reload(select=surface.name)
+    designer.canvas.select_panel(designer.surface.panels[0])
+    monkeypatch.setattr(window.sampler_output, "wake", lambda: None)
+    looper = window.sampler_output.looper
+    assert designer.loop_with.currentData() == button.name
+    designer._show_looper()
+    assert not designer.loop_layer.isEnabled() and "Record a loop" in designer.loop_status.text()
+    designer.loop_record.click()
+    assert looper.state == audio_looper.RECORDING
+    looper.process(_block(0.5, looper.length))
+    designer._show_looper()
+    assert designer.loop_layer.isEnabled() and designer.loop_play.text() == designer.tr("Stop the loop")
+    _kind, channel, number = button.message()
+    window._on_live_midi_event(MidiEvent("in", str(channel), "Note On", str(number), "127", 0.0, ""))
+    assert looper.state == audio_looper.LAYERING
+    designer._show_looper()
+    assert designer.loop_layer.text() == designer.tr("End the layer")
+    designer.loop_play.click()  # stops: the half layer is kept
+    assert looper.state == audio_looper.STOPPED and len(looper.layers) == 2
+    designer.loop_undo.click()
+    designer.loop_clear.click()
+    assert looper.state == audio_looper.EMPTY
+    window.close()

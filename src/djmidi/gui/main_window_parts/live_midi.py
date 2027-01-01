@@ -98,7 +98,8 @@ class LiveMidiMixin:
 
     def _press_samplers(self, event: MidiEvent, controller: str | None) -> bool:
         """A press on a sampler's pad switches its step (heard once when the sampler is stopped); a press on
-        its start/stop button starts or stops it. True when the event was a sampler's."""
+        its start/stop button starts or stops it, on its looper's button works the looper. True when the event
+        was a sampler's."""
         from djmidi import pad_sounds
 
         presses = self._step_presses_now()
@@ -116,6 +117,10 @@ class LiveMidiMixin:
         if pad_sounds.gesture(event.event_type, value) != pad_sounds.PRESS:
             return True  # its release does nothing
         for press in found:
+            if press.loop:  # the looper's button: record, layer, end the layer, play
+                surface = self.surface_designer.surface_named(press.surface)
+                self.step_sampler.loop_press(self.step_sampler.loop_bars(surface, press.panel))
+                continue
             if press.cell is None:
                 surface = self.surface_designer.surface_named(press.surface)
                 if surface is not None:

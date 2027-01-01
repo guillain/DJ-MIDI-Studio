@@ -221,3 +221,12 @@ def test_compare_controls_adds_buttons_and_knobs_by_name_most_used_first():
         ins.ControlUse("XDJ-XZ · PLAY", 5, 2), ins.ControlUse("XDJ-XZ · SYNC", 0, 7), ins.ControlUse("XDJ-XZ · FILTER", 2, 0)
     ]
     assert ins.compare_controls(SetAnalysis(), SetAnalysis()) == []
+
+
+def test_also_fits_uses_the_bpm_gap_asked():
+    d = datetime(2026, 12, 1, tzinfo=UTC)
+    one = ins.SetPlays("s1", d, [ins.Play(i, None, n, path=f"/{n.lower()}") for i, n in enumerate("AB")])
+    known = {"/a": ins.TrackFacts(bpm=140.0, key="Am"), "/b": ins.TrackFacts(bpm=150.0, key="Am")}  # 7 % apart
+    stats = ins.track_index([one])
+    assert ins.also_fits("/a", stats, known.get) == []
+    assert [f.label for f in ins.also_fits("/a", stats, known.get, tolerance_pct=8.0)] == ["B"]

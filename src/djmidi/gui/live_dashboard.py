@@ -140,7 +140,7 @@ class LiveDashboard(QDialog):
         self.tap_button = QPushButton(self.tr("Tap"))
         self.tap_button.setToolTip(self.tr("Tap the tempo when no Link and no sound give it"))
         self.tap_button.clicked.connect(self.routing.tap)
-        self.force_row = ForceTempoRow(getattr(self.routing, "force_tempo", lambda _tempo: []), self._master_tempo)
+        self.force_row = ForceTempoRow(getattr(self.routing, "force_tempo", lambda _tempo, _glide=None: []), self._master_tempo)
         self.force_row.forced.connect(lambda _tempo: self.refresh())
         self.force_spin, self.force_button, self.force_result = (
             self.force_row.spin,
