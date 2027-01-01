@@ -63,6 +63,7 @@ from djmidi import (
     software,
     startup_check,
     sync_store,
+    tunables,
     user_paths,
 )
 from djmidi.atelier import light_atlas
@@ -259,6 +260,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         # The build smoke test turns it off: its screenshot must not wait on a modal wizard.
         self.first_run_wizard_enabled = True
         self.preferences = PluginPreferences.load(self.preferences_path)
+        tunables.apply(self.preferences.tunables)  # expert settings, before anything reads them
         application = QApplication.instance()
         if application is not None:
             apply_theme(application, self.preferences.theme)

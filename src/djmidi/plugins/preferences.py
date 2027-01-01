@@ -31,6 +31,12 @@ ThemeMode = Literal["system", "light", "dark"]
 _THEME_MODES = ("system", "light", "dark")
 
 
+def _tunables(raw: object) -> dict[str, float]:
+    from djmidi.tunables import only_changed
+
+    return only_changed(raw) if isinstance(raw, dict) else {}
+
+
 @dataclass
 class PluginPreferences:
     enabled: dict[str, bool] = field(default_factory=dict)
@@ -76,6 +82,8 @@ class PluginPreferences:
     macros_enabled: bool = True
     # Inputs that play on purpose (a sequencer behind a MIDI interface): never listed as noisy (Test Center).
     instrument_ports: list[str] = field(default_factory=list)
+    # Expert settings (`djmidi.tunables`) the DJ changed: only those that differ from the default
+    tunables: dict[str, float] = field(default_factory=dict)
     # Look for a newer GitHub release at launch, at most once a day (issue #193).
     check_for_updates: bool = True
     # Session JSON or Serato XML Controller Setup loads when first shown ("" = none).
@@ -151,6 +159,7 @@ class PluginPreferences:
                 "deck_light_cue": self.deck_light_cue,
                 "macros_enabled": self.macros_enabled,
                 "instrument_ports": list(self.instrument_ports),
+                "tunables": dict(self.tunables),
                 "check_for_updates": self.check_for_updates,
                 "controller_setup_default_file": self.controller_setup_default_file,
                 "controller_sync_sets": [sync_set.to_dict() for sync_set in self.controller_sync_sets],
@@ -223,6 +232,7 @@ class PluginPreferences:
             deck_light_cue=bool(raw.get("deck_light_cue", True)),
             macros_enabled=bool(raw.get("macros_enabled", True)),
             instrument_ports=[str(port) for port in raw.get("instrument_ports", []) or [] if str(port)],
+            tunables=_tunables(raw.get("tunables")),
             check_for_updates=bool(raw.get("check_for_updates", True)),
             controller_setup_default_file=str(raw.get("controller_setup_default_file", "")),
             controller_sync_sets=list(sync_sets.values()),
