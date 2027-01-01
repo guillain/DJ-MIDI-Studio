@@ -63,6 +63,7 @@ from djmidi.atelier.led_data import (
 )
 from djmidi.atelier.light_atlas import light_candidates
 from djmidi.controller_sync import ControllerSyncSet, resolve_output_port
+from djmidi.gui.compact import button_flow
 from djmidi.gui.control_photo import ASKED, BAD, GOOD, ControlPhoto
 from djmidi.gui.geometry import resolve_geometry_label
 from djmidi.gui.help_button import help_button
@@ -305,20 +306,19 @@ class ProfileCheckDialog(QDialog):
         form = QFormLayout()
         form.addRow(self.tr("Send to"), self.output_combo)
         form.addRow(self.tr("Category"), self.light_section_combo)
-        form.addRow("", self.upper_decks_box)
-        form.addRow("", self.dark_box)
-        form.addRow("", self.unanswered_box)
+        # The three filters side by side (wrapping when narrow), and the two tools on one row: less height
+        # above the photo, which is what the DJ looks at (2027-01-01).
+        form.addRow(self.tr("Ask"), button_flow([self.unanswered_box, self.upper_decks_box, self.dark_box]))
         self.chart_button = QPushButton(self.tr("Colour chart…"))
         self.chart_button.setToolTip(
             self.tr("Light the whole category at once, each light on another value, and name the colours you see")
         )
         self.chart_button.clicked.connect(lambda: self.open_colour_chart())
-        form.addRow(self.tr("Colours"), self.chart_button)
         self.rings_button = QPushButton(self.tr("Rings of LEDs…"))
         self.rings_button.setToolTip(self.tr("Turn a knob with LEDs around it: the app finds its ring and saves it"))
         self.rings_button.clicked.connect(lambda: self.open_ring_finder())
         self._ring_finder = None
-        form.addRow(self.tr("Knobs"), self.rings_button)
+        form.addRow(self.tr("Tools"), button_flow([self.chart_button, self.rings_button]))
         self.light_prompt = QLabel(self.tr("Click Light the next one."))
         self.light_prompt.setWordWrap(True)
         font = self.light_prompt.font()
@@ -366,13 +366,10 @@ class ProfileCheckDialog(QDialog):
             self.tr("Try every value on this light to name its colours, or every channel when nothing lit")
         )
         self.probe_light_button.clicked.connect(lambda: self.probe_light())
-        answer_row = QHBoxLayout()
-        for widget in (
+        answer_row = button_flow([  # eight answers: they wrap instead of widening the window
             self.light_previous_button, self.light_next_button, self.lit_here_button, self.nothing_lit_button,
             self.no_light_button, self.unfound_button, self.display_button, self.probe_light_button,
-        ):
-            answer_row.addWidget(widget)
-        answer_row.addStretch(1)
+        ])
         other_row = QHBoxLayout()
         other_row.addWidget(self.lit_other_combo, 1)
         other_row.addWidget(self.lit_other_button)
@@ -405,7 +402,7 @@ class ProfileCheckDialog(QDialog):
         layout.addWidget(self.light_prompt)
         layout.addWidget(self.light_progress)
         layout.addWidget(self.light_photo, 1)
-        layout.addLayout(answer_row)
+        layout.addWidget(answer_row)
         layout.addLayout(other_row)
         layout.addLayout(show_row)
         return page

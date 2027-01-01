@@ -12387,6 +12387,10 @@ Folgen einschalten?</translation>
         <translation>Kategorie</translation>
     </message>
     <message>
+        <source>Tools</source>
+        <translation>Werkzeuge</translation>
+    </message>
+    <message>
         <source>Click Light the next one.</source>
         <translation>Klicken Sie auf Nächste einschalten.</translation>
     </message>
@@ -12467,20 +12471,12 @@ Folgen einschalten?</translation>
         <translation>Die ganze Kategorie auf einmal leuchten lassen, jede Leuchte mit einem anderen Wert, und die gesehenen Farben benennen</translation>
     </message>
     <message>
-        <source>Colours</source>
-        <translation>Farben</translation>
-    </message>
-    <message>
         <source>Rings of LEDs…</source>
         <translation>LED-Ringe…</translation>
     </message>
     <message>
         <source>Turn a knob with LEDs around it: the app finds its ring and saves it</source>
         <translation>Drehen Sie einen Regler mit LEDs drumherum: die App findet seinen Ring und speichert ihn</translation>
-    </message>
-    <message>
-        <source>Knobs</source>
-        <translation>Regler</translation>
     </message>
     <message>
         <source>◀ Previous</source>
