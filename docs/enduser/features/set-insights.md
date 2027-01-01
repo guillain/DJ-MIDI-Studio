@@ -95,8 +95,9 @@ your sets: how many times, in how many sets, first and last played.
 - Select a track to see what you played after it in your past sets, most often
   first: a starting point for the next one.
 - Below, **Would also fit after it (BPM and key)** lists the other tracks of
-  your sets that would mix after the selected one: BPM within 6 % (same,
-  double or half time) and a key that doesn't clash, closest first. Tracks
+  your sets that would mix after the selected one: BPM within the gap set in
+  **Set preparation** ([Music library](music-library.md)) (6 % by default, changeable above the
+  list for this window; same, double or half time) and a key that doesn't clash, closest first. Tracks
   whose key is unknown come after the matching ones. BPM and key come from your
   [Music library](music-library.md), so a track appears only once its folder is
   scanned there. What already followed the track is left out of this list.

@@ -225,3 +225,12 @@ def test_ticking_the_deck_follow_asks_first_and_says_what_is_lost(monkeypatch):
     assert dialog._xp2_follows_xz.isChecked()
     dialog._xp2_follows_xz.click()  # unticking asks nothing
     assert not dialog._xp2_follows_xz.isChecked()
+
+
+def test_inputs_said_to_play_on_purpose_can_be_taken_back():
+    preferences = PluginPreferences(instrument_ports=["MIDI4x4 Midi In 1", "MIDI4x4 Midi In 2"])
+    dialog = PreferencesDialog(preferences)
+    dialog._instrument_list.item(0).setSelected(True)
+    dialog._instrument_remove.click()
+    dialog._save()
+    assert preferences.instrument_ports == ["MIDI4x4 Midi In 2"]

@@ -1000,10 +1000,10 @@ class MidiRoutingView(QWidget):
         master = self.master()
         return master.tempo if master is not None else None
 
-    def force_tempo(self, tempo: float) -> list[str]:
+    def force_tempo(self, tempo: float, glide: float | None = None) -> list[str]:
         """Impose a tempo once on everything the app can reach: the tempo the app sends (the machines on a
         "Tempo you set" clock) and the Ableton Link session (Serato and every Link app; machines following
-        Link follow too). It glides there over `RAMP_SECONDS` like a pitch fader (an instant jump made
+        Link follow too). It glides there over `glide` seconds (`RAMP_SECONDS` by default) like a pitch fader (an instant jump made
         Serato's decks lose their phase). Whoever changes the tempo afterwards wins. Returns what is reached:
         "machines", "link"."""
         from djmidi.tempo_source import RAMP_STEP_SECONDS, tempo_ramp
@@ -1019,7 +1019,7 @@ class MidiRoutingView(QWidget):
                 reached.append("machines")  # their routes follow Link, at this tempo
         except LinkBackendUnavailable:
             _LOGGER.warning("Force tempo: Ableton Link is unavailable", exc_info=True)
-        self._ramp = tempo_ramp(start, tempo)
+        self._ramp = tempo_ramp(start, tempo) if glide is None else tempo_ramp(start, tempo, glide)
         self._ramp_to_link = "link" in reached
         if self._ramp_timer is None:
             self._ramp_timer = QTimer(self, interval=round(RAMP_STEP_SECONDS * 1000), timeout=self._ramp_step)
