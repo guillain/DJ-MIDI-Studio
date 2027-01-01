@@ -16161,6 +16161,168 @@ Folgen einschalten?</translation>
     </message>
 </context>
 <context>
+    <name>SoundShape</name>
+    <message>
+        <source>EQ</source>
+        <translation>EQ</translation>
+    </message>
+    <message>
+        <source>filter</source>
+        <translation>Filter</translation>
+    </message>
+    <message>
+        <source>pitch {pitch:+d}</source>
+        <translation>Tonhöhe {pitch:+d}</translation>
+    </message>
+    <message>
+        <source>reversed</source>
+        <translation>rückwärts</translation>
+    </message>
+    <message>
+        <source>echo</source>
+        <translation>Echo</translation>
+    </message>
+    <message>
+        <source>reverb</source>
+        <translation>Hall</translation>
+    </message>
+</context>
+<context>
+    <name>SoundShapeDialog</name>
+    <message>
+        <source>Shape the sound</source>
+        <translation>Sound formen</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;{name}&lt;/b&gt;: the pad plays it shaped, your file stays as it is. Hold &lt;b&gt;Listen&lt;/b&gt; to hear it.</source>
+        <translation>&lt;b&gt;{name}&lt;/b&gt;: Das Pad spielt ihn geformt, Ihre Datei bleibt, wie sie ist. Halten Sie &lt;b&gt;Anhören&lt;/b&gt;, um ihn zu hören.</translation>
+    </message>
+    <message>
+        <source>Equaliser</source>
+        <translation>Equalizer</translation>
+    </message>
+    <message>
+        <source>Low</source>
+        <translation>Bässe</translation>
+    </message>
+    <message>
+        <source>Mid</source>
+        <translation>Mitten</translation>
+    </message>
+    <message>
+        <source>High</source>
+        <translation>Höhen</translation>
+    </message>
+    <message>
+        <source>Filter and pitch</source>
+        <translation>Filter und Tonhöhe</translation>
+    </message>
+    <message>
+        <source>Left: low-pass (muffled), right: high-pass (thin), in the middle: off</source>
+        <translation>Links: Tiefpass (dumpf), rechts: Hochpass (dünn), in der Mitte: aus</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>Filter</translation>
+    </message>
+    <message>
+        <source> semitones</source>
+        <translation> Halbtöne</translation>
+    </message>
+    <message>
+        <source>Higher plays faster and shorter, lower slower and longer, like a record</source>
+        <translation>Höher spielt schneller und kürzer, tiefer langsamer und länger, wie eine Platte</translation>
+    </message>
+    <message>
+        <source>Pitch</source>
+        <translation>Tonhöhe</translation>
+    </message>
+    <message>
+        <source>Play it backwards</source>
+        <translation>Rückwärts abspielen</translation>
+    </message>
+    <message>
+        <source>Effects</source>
+        <translation>Effekte</translation>
+    </message>
+    <message>
+        <source>How loud the repeats are, and how long they last</source>
+        <translation>Wie laut die Wiederholungen sind und wie lange sie dauern</translation>
+    </message>
+    <message>
+        <source>{ms} ms</source>
+        <translation>{ms} ms</translation>
+    </message>
+    <message>
+        <source>Time between repeats: at 120 BPM, 500 ms is a beat and 250 ms half a beat</source>
+        <translation>Zeit zwischen den Wiederholungen: bei 120 BPM sind 500 ms ein Schlag und 250 ms ein halber</translation>
+    </message>
+    <message>
+        <source>Echo</source>
+        <translation>Echo</translation>
+    </message>
+    <message>
+        <source>From a small room to a big hall</source>
+        <translation>Von einem kleinen Raum bis zu einer großen Halle</translation>
+    </message>
+    <message>
+        <source>Reverb</source>
+        <translation>Hall</translation>
+    </message>
+    <message>
+        <source>Listen</source>
+        <translation>Anhören</translation>
+    </message>
+    <message>
+        <source>Hold it: plays the sound shaped as set now</source>
+        <translation>Gedrückt halten: spielt den Sound so geformt, wie jetzt eingestellt</translation>
+    </message>
+    <message>
+        <source>Flat</source>
+        <translation>Neutral</translation>
+    </message>
+    <message>
+        <source>Puts every setting back: the sound as the file is</source>
+        <translation>Setzt alle Einstellungen zurück: der Sound wie die Datei</translation>
+    </message>
+    <message>
+        <source>High-pass {percent}%</source>
+        <translation>Hochpass {percent} %</translation>
+    </message>
+    <message>
+        <source>All the way left cuts it, like a mixer&apos;s kill</source>
+        <translation>Ganz links schneidet es ab, wie der Kill eines Mixers</translation>
+    </message>
+    <message>
+        <source>cut</source>
+        <translation>aus</translation>
+    </message>
+    <message>
+        <source>{db:+d} dB</source>
+        <translation>{db:+d} dB</translation>
+    </message>
+    <message>
+        <source>0 dB</source>
+        <translation>0 dB</translation>
+    </message>
+    <message>
+        <source>off</source>
+        <translation>aus</translation>
+    </message>
+    <message>
+        <source>Low-pass {percent}%</source>
+        <translation>Tiefpass {percent} %</translation>
+    </message>
+    <message>
+        <source>Changed: {what}.</source>
+        <translation>Geändert: {what}.</translation>
+    </message>
+    <message>
+        <source>Nothing changed: it plays as the file is.</source>
+        <translation>Nichts geändert: er spielt wie die Datei.</translation>
+    </message>
+</context>
+<context>
     <name>Stage</name>
     <message>
         <source>ON</source>
@@ -17126,6 +17288,14 @@ Folgen einschalten?</translation>
         <translation>Den Sound von diesem Pad entfernen</translation>
     </message>
     <message>
+        <source>Shape the sound…</source>
+        <translation>Sound formen…</translation>
+    </message>
+    <message>
+        <source>Equaliser, filter, pitch, backwards, echo and reverb for this pad&apos;s sound (your file is not changed)</source>
+        <translation>Equalizer, Filter, Tonhöhe, rückwärts, Echo und Hall für den Sound dieses Pads (Ihre Datei wird nicht verändert)</translation>
+    </message>
+    <message>
         <source>What a press does to its colour when pressed, and to its sound: once, until pressed again, or while held</source>
         <translation>Was ein Drücken mit der Farbe beim Drücken und dem Sound macht: einmal, bis zum nächsten Drücken oder solange gehalten</translation>
     </message>
@@ -17328,6 +17498,10 @@ Folgen einschalten?</translation>
     <message>
         <source>Control Change {number} on channel {channel}</source>
         <translation>Control Change {number} auf Kanal {channel}</translation>
+    </message>
+    <message>
+        <source>{name} · {shape}</source>
+        <translation>{name} · {shape}</translation>
     </message>
     <message>
         <source>None: drop a sound file on the pad</source>

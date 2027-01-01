@@ -16161,6 +16161,168 @@ Activer le suivi ?</translation>
     </message>
 </context>
 <context>
+    <name>SoundShape</name>
+    <message>
+        <source>EQ</source>
+        <translation>EQ</translation>
+    </message>
+    <message>
+        <source>filter</source>
+        <translation>filtre</translation>
+    </message>
+    <message>
+        <source>pitch {pitch:+d}</source>
+        <translation>hauteur {pitch:+d}</translation>
+    </message>
+    <message>
+        <source>reversed</source>
+        <translation>à l’envers</translation>
+    </message>
+    <message>
+        <source>echo</source>
+        <translation>écho</translation>
+    </message>
+    <message>
+        <source>reverb</source>
+        <translation>réverb</translation>
+    </message>
+</context>
+<context>
+    <name>SoundShapeDialog</name>
+    <message>
+        <source>Shape the sound</source>
+        <translation>Façonner le son</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;{name}&lt;/b&gt;: the pad plays it shaped, your file stays as it is. Hold &lt;b&gt;Listen&lt;/b&gt; to hear it.</source>
+        <translation>&lt;b&gt;{name}&lt;/b&gt; : le pad le joue façonné, votre fichier reste tel quel. Maintenez &lt;b&gt;Écouter&lt;/b&gt; pour l’entendre.</translation>
+    </message>
+    <message>
+        <source>Equaliser</source>
+        <translation>Égaliseur</translation>
+    </message>
+    <message>
+        <source>Low</source>
+        <translation>Graves</translation>
+    </message>
+    <message>
+        <source>Mid</source>
+        <translation>Médiums</translation>
+    </message>
+    <message>
+        <source>High</source>
+        <translation>Aigus</translation>
+    </message>
+    <message>
+        <source>Filter and pitch</source>
+        <translation>Filtre et hauteur</translation>
+    </message>
+    <message>
+        <source>Left: low-pass (muffled), right: high-pass (thin), in the middle: off</source>
+        <translation>À gauche : passe-bas (étouffé), à droite : passe-haut (fin), au milieu : coupé</translation>
+    </message>
+    <message>
+        <source>Filter</source>
+        <translation>Filtre</translation>
+    </message>
+    <message>
+        <source> semitones</source>
+        <translation> demi-tons</translation>
+    </message>
+    <message>
+        <source>Higher plays faster and shorter, lower slower and longer, like a record</source>
+        <translation>Plus haut joue plus vite et plus court, plus bas plus lent et plus long, comme un disque</translation>
+    </message>
+    <message>
+        <source>Pitch</source>
+        <translation>Hauteur</translation>
+    </message>
+    <message>
+        <source>Play it backwards</source>
+        <translation>Le jouer à l’envers</translation>
+    </message>
+    <message>
+        <source>Effects</source>
+        <translation>Effets</translation>
+    </message>
+    <message>
+        <source>How loud the repeats are, and how long they last</source>
+        <translation>La force des répétitions, et combien de temps elles durent</translation>
+    </message>
+    <message>
+        <source>{ms} ms</source>
+        <translation>{ms} ms</translation>
+    </message>
+    <message>
+        <source>Time between repeats: at 120 BPM, 500 ms is a beat and 250 ms half a beat</source>
+        <translation>Temps entre les répétitions : à 120 BPM, 500 ms font un temps et 250 ms un demi-temps</translation>
+    </message>
+    <message>
+        <source>Echo</source>
+        <translation>Écho</translation>
+    </message>
+    <message>
+        <source>From a small room to a big hall</source>
+        <translation>D’une petite pièce à une grande salle</translation>
+    </message>
+    <message>
+        <source>Reverb</source>
+        <translation>Réverb</translation>
+    </message>
+    <message>
+        <source>Listen</source>
+        <translation>Écouter</translation>
+    </message>
+    <message>
+        <source>Hold it: plays the sound shaped as set now</source>
+        <translation>Maintenez-le : joue le son façonné comme réglé maintenant</translation>
+    </message>
+    <message>
+        <source>Flat</source>
+        <translation>À plat</translation>
+    </message>
+    <message>
+        <source>Puts every setting back: the sound as the file is</source>
+        <translation>Remet tous les réglages : le son tel que le fichier</translation>
+    </message>
+    <message>
+        <source>High-pass {percent}%</source>
+        <translation>Passe-haut {percent} %</translation>
+    </message>
+    <message>
+        <source>All the way left cuts it, like a mixer&apos;s kill</source>
+        <translation>Tout à gauche le coupe, comme le kill d’une table de mixage</translation>
+    </message>
+    <message>
+        <source>cut</source>
+        <translation>coupé</translation>
+    </message>
+    <message>
+        <source>{db:+d} dB</source>
+        <translation>{db:+d} dB</translation>
+    </message>
+    <message>
+        <source>0 dB</source>
+        <translation>0 dB</translation>
+    </message>
+    <message>
+        <source>off</source>
+        <translation>neutre</translation>
+    </message>
+    <message>
+        <source>Low-pass {percent}%</source>
+        <translation>Passe-bas {percent} %</translation>
+    </message>
+    <message>
+        <source>Changed: {what}.</source>
+        <translation>Modifié : {what}.</translation>
+    </message>
+    <message>
+        <source>Nothing changed: it plays as the file is.</source>
+        <translation>Rien de modifié : il joue tel que le fichier.</translation>
+    </message>
+</context>
+<context>
     <name>Stage</name>
     <message>
         <source>ON</source>
@@ -17126,6 +17288,14 @@ Activer le suivi ?</translation>
         <translation>Retirer le son de ce pad</translation>
     </message>
     <message>
+        <source>Shape the sound…</source>
+        <translation>Façonner le son…</translation>
+    </message>
+    <message>
+        <source>Equaliser, filter, pitch, backwards, echo and reverb for this pad&apos;s sound (your file is not changed)</source>
+        <translation>Égaliseur, filtre, hauteur, à l’envers, écho et réverb pour le son de ce pad (votre fichier n’est pas modifié)</translation>
+    </message>
+    <message>
         <source>What a press does to its colour when pressed, and to its sound: once, until pressed again, or while held</source>
         <translation>Ce qu&apos;un appui fait à sa couleur d&apos;appui et à son son : une fois, jusqu&apos;au prochain appui, ou tant qu&apos;on appuie</translation>
     </message>
@@ -17328,6 +17498,10 @@ Activer le suivi ?</translation>
     <message>
         <source>Control Change {number} on channel {channel}</source>
         <translation>Control Change {number} sur le canal {channel}</translation>
+    </message>
+    <message>
+        <source>{name} · {shape}</source>
+        <translation>{name} · {shape}</translation>
     </message>
     <message>
         <source>None: drop a sound file on the pad</source>

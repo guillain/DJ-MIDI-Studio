@@ -620,6 +620,14 @@ def _set_insights():
     return SetInsightsDialog(entry, plays, [{"kind": "port_gone", "port": "XDJ-XZ (2)"}], ins.no_facts)
 
 
+def _sound_shape():
+    from djmidi.gui.sound_shape_dialog import SoundShapeDialog
+    from djmidi.sampler import PadSound
+    from djmidi.sound_shape import Shape
+
+    return SoundShapeDialog(PadSound("/s/A rather long sample name for a pad.wav", shape=Shape(low=-6.0, echo=0.3)), listen=print)
+
+
 def _sample_picker():
     from djmidi.gui.sample_picker import SamplePicker
     from djmidi.library import samples as sl
@@ -648,6 +656,7 @@ WINDOWS = {
     "set insights": _set_insights,
     "track index": _track_index,
     "sample picker": _sample_picker,
+    "sound shape": _sound_shape,
     "set catalogue": _set_catalogue,
     "startup check": _startup_check,
     "set analysis": _set_analysis,

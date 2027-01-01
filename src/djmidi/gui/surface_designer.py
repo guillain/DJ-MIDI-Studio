@@ -1421,10 +1421,17 @@ class SurfaceDesigner(QWidget):
         self.sound_remove = QPushButton(self.tr("No sound"))
         self.sound_remove.setToolTip(self.tr("Take the sound off this pad"))
         self.sound_remove.clicked.connect(self._remove_sound)
+        # its equaliser, filter, pitch, reverse, echo and reverb (sound_shape.py): the file stays as it is
+        self.sound_shape_button = QPushButton(self.tr("Shape the sound…"))
+        self.sound_shape_button.setToolTip(
+            self.tr("Equaliser, filter, pitch, backwards, echo and reverb for this pad's sound (your file is not changed)")
+        )
+        self.sound_shape_button.clicked.connect(self.shape_sound)
         sound_layout.addWidget(self.sound_label)
         sound_buttons.addWidget(self.sound_choose)
         sound_buttons.addWidget(self.sound_remove)
         sound_layout.addLayout(sound_buttons)
+        sound_layout.addWidget(self.sound_shape_button)
         sound_layout.addWidget(self.sample_choose)
         sound_layout.addWidget(self.sound_refresh)
         sound_layout.addWidget(self.sound_bank_button)
@@ -2206,9 +2213,12 @@ class SurfaceDesigner(QWidget):
                 swatch.setChecked(swatch.property("swatch") == control.colour)
             self._show_light_choices(control)
             sound = control.sound
-            self.sound_label.setText(sound.name if sound else self.tr("None: drop a sound file on the pad"))
+            shaped = sound.shape.summary(translator("SoundShape")) if sound else ""
+            name = self.tr("{name} · {shape}").format(name=sound.name, shape=shaped) if shaped else sound.name if sound else ""
+            self.sound_label.setText(name or self.tr("None: drop a sound file on the pad"))
             self.sound_label.setToolTip(sound.path if sound else "")
             self.sound_remove.setVisible(sound is not None)
+            self.sound_shape_button.setVisible(sound is not None)
             self._show_library_update()
             self.sound_mode.setCurrentIndex(max(0, self.sound_mode.findData(control.mode)))
             if sound:
@@ -2222,6 +2232,45 @@ class SurfaceDesigner(QWidget):
 
     def _selected(self) -> model.SurfaceControl | None:
         return None if self._loading else self.canvas.selected
+
+    PREVIEW_KEY = ("shape-preview",)  # the sound heard while Listen is held in Shape the sound
+
+    def shape_sound(self) -> bool:
+        """Shape the sound…: the selected pad's sound (and every selected pad that has one) gets the shape set
+        in the dialog. True when it changed."""
+        from djmidi.gui.sound_shape_dialog import SoundShapeDialog
+
+        control = self._selected()
+        if control is None or control.sound is None:
+            return False
+        output = self.step_sampler.output if self.step_sampler is not None else None
+
+        def listen(sound: sampler.PadSound) -> None:
+            if output is not None:
+                output.press(self.PREVIEW_KEY, dataclasses.replace(sound, mode=sampler.HOLD))
+
+        def stop() -> None:
+            if output is not None:
+                output.sampler.stop(self.PREVIEW_KEY)
+
+        dialog = SoundShapeDialog(control.sound, listen if output is not None else None, stop, self)
+        accepted = self._run_shape_dialog(dialog)
+        stop()
+        if not accepted:
+            return False
+        shape = dialog.shape()
+        changed = False
+        for target in self._targets():
+            if target.sound is not None and target.sound.shape != shape:
+                target.sound = dataclasses.replace(target.sound, shape=shape)
+                changed = True
+        if changed:
+            self._on_changed()
+            self._show_control(control)
+        return changed
+
+    def _run_shape_dialog(self, dialog) -> bool:  # tests answer it
+        return dialog.exec() == QDialog.DialogCode.Accepted
 
     def _targets(self) -> list[model.SurfaceControl]:
         """What a colour, a press mode, a volume or outputs go to: every selected pad and button when
