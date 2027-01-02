@@ -43,3 +43,7 @@ surgical and logged. Qt-free modules; the tab is a thin view over `library/works
   Intel Mac wheels for 3.14 — `[tool.uv] override-dependencies` drops demucs' Intel pins; four WAVs + `stems.json` in
   workspace `Stems/<track> <hash>/`, written via a `.part` folder; `existing` re-splits a changed track) →
   `gui/stems_dialog.py` (worker thread, queue polled; Copy to a drive reuses `export_paths_to_drive`).
+- Stems player (B): Qt-free `djmidi/stems_player.py` (`StemMixer`: int16 parts at 48 kHz, 10 ms gain ramps, `Trigger`
+  learned per part, `is_press`) → `gui/stems_player_dialog.py` (own output on the pad sounds' device, 50 ms queue;
+  triggers in QSettings `stems_player/triggers`) ← `MainWindow.open_stems_player` (Tools menu, library signal,
+  `live_monitor_view.eventReceived`).

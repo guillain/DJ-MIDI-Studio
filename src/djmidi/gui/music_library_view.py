@@ -55,6 +55,7 @@ from PySide6.QtCore import (
     QSortFilterProxyModel,
     Qt,
     QTimer,
+    Signal,
 )
 from PySide6.QtGui import QBrush, QColor, QCursor, QFont, QPixmap, QUndoStack
 from PySide6.QtWidgets import (
@@ -1113,6 +1114,8 @@ class LibraryFilterProxy(QSortFilterProxyModel):
 
 
 class MusicLibraryView(QWidget):
+    stemsPlayerRequested = Signal(str)  # a split track's source: the main window opens the Stems player
+
     def __init__(self, db_path: str | Path | None = None, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         # Where Serato's crates and Traktor's collection.nml are, and which
@@ -3325,6 +3328,8 @@ class MusicLibraryView(QWidget):
         dialog = StemsDialog(sources, self)
         dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         dialog.copy_requested.connect(lambda name, paths: self._copy_stems_to_drive(name, paths))
+        dialog.play_requested.connect(self.stemsPlayerRequested.emit)
+        dialog.offer_player()
         dialog.show()
         return dialog
 

@@ -617,7 +617,10 @@ STEMS: HelpEntry = (
         "for a playlist.</li>"
         "<li>On a standalone player: load each part on its own deck, start them together, and bring a part in or "
         "out with its channel fader.</li>"
-        "<li><b>Show in Finder</b>: opens the folder of the parts.</li></ul>"
+        "<li><b>Show in Finder</b>: opens the folder of the parts.</li>"
+        "<li><b>Stems Player</b> (<b>Tools</b> menu, or <b>Play in the Stems player</b>): the four parts play here, "
+        "on the pad sounds' output (Preferences → Sound). Click a part, press 1 to 4, or a controller button "
+        "learned with <b>Learn</b>, to mute it or bring it back; Space plays or pauses.</li></ul>"
         "Splitting is done by Demucs, an open-source model; the parts are never perfect (a bit of hi-hat in the "
         "vocals, a bass line in the melody).",
     ),

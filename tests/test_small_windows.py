@@ -161,6 +161,18 @@ def _stems():
     )
 
 
+def _stems_player():
+    from djmidi.gui.stems_player_dialog import StemsPlayerDialog
+    from djmidi.library import stems
+
+    folder = Path("/Stems/A long track name")
+    return StemsPlayerDialog(
+        [stems.StemSet("/Music/Artist - A rather long track title (Extended Dub Mix).mp3", folder,
+                       {name: folder / f"{name}.wav" for name in stems.STEMS})],
+        loader=lambda stem_set: (_ for _ in ()).throw(OSError("test")),
+    )
+
+
 def _power_on():
     from djmidi.gui.power_on_dialog import PowerOnDialog
 
@@ -693,6 +705,7 @@ WINDOWS = {
     "set analysis": _set_analysis,
     "set replay": _set_replay,
     "split into stems": _stems,
+    "stems player": _stems_player,
     "machines power-on": _power_on,
     "first-run wizard": _wizard,
     "layer map": _layer_map,
