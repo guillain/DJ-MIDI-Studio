@@ -6731,6 +6731,46 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Classique : les cadres habituels de l&apos;app</translation>
     </message>
     <message>
+        <source>Dashboard</source>
+        <translation>Tableau de bord</translation>
+    </message>
+    <message>
+        <source>My controllers</source>
+        <translation>Mes contrôleurs</translation>
+    </message>
+    <message>
+        <source>Setup</source>
+        <translation>Configuration</translation>
+    </message>
+    <message>
+        <source>Images</source>
+        <translation>Images</translation>
+    </message>
+    <message>
+        <source>By Channel</source>
+        <translation>Par canal</translation>
+    </message>
+    <message>
+        <source>By Deck</source>
+        <translation>Par platine</translation>
+    </message>
+    <message>
+        <source>By Controller</source>
+        <translation>Par contrôleur</translation>
+    </message>
+    <message>
+        <source>Tracks</source>
+        <translation>Morceaux</translation>
+    </message>
+    <message>
+        <source>Samples</source>
+        <translation>Samples</translation>
+    </message>
+    <message>
+        <source>Mix Together</source>
+        <translation>Mixer ensemble</translation>
+    </message>
+    <message>
         <source>Live Dashboard</source>
         <translation>Tableau de bord Live</translation>
     </message>
@@ -12395,6 +12435,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Live tools:</source>
         <translation>Outils du live :</translation>
+    </message>
+    <message>
+        <source>Pages as hardware:</source>
+        <translation>Pages comme un matériel :</translation>
     </message>
     <message>
         <source>Shown as a machine in the look above; unticked, as the rest of the app</source>

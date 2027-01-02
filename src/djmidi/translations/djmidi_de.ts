@@ -6731,6 +6731,46 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Klassisch: die üblichen Rahmen der App</translation>
     </message>
     <message>
+        <source>Dashboard</source>
+        <translation>Übersicht</translation>
+    </message>
+    <message>
+        <source>My controllers</source>
+        <translation>Meine Controller</translation>
+    </message>
+    <message>
+        <source>Setup</source>
+        <translation>Einrichtung</translation>
+    </message>
+    <message>
+        <source>Images</source>
+        <translation>Bilder</translation>
+    </message>
+    <message>
+        <source>By Channel</source>
+        <translation>Nach Kanal</translation>
+    </message>
+    <message>
+        <source>By Deck</source>
+        <translation>Nach Deck</translation>
+    </message>
+    <message>
+        <source>By Controller</source>
+        <translation>Nach Controller</translation>
+    </message>
+    <message>
+        <source>Tracks</source>
+        <translation>Titel</translation>
+    </message>
+    <message>
+        <source>Samples</source>
+        <translation>Samples</translation>
+    </message>
+    <message>
+        <source>Mix Together</source>
+        <translation>Gemeinsam mixen</translation>
+    </message>
+    <message>
         <source>Live Dashboard</source>
         <translation>Live-Dashboard</translation>
     </message>
@@ -12395,6 +12435,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Live tools:</source>
         <translation>Live-Werkzeuge:</translation>
+    </message>
+    <message>
+        <source>Pages as hardware:</source>
+        <translation>Seiten als Hardware:</translation>
     </message>
     <message>
         <source>Shown as a machine in the look above; unticked, as the rest of the app</source>

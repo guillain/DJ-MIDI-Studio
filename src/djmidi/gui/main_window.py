@@ -543,17 +543,17 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self.controller_hub_view = ControllerHubView(self._hub_cards, lambda: list(catalog.CONTROLLER_NAMES))
         self.controller_hub_view.actionRequested.connect(self._on_hub_action)
         self.controller_hub_view.workOnRequested.connect(lambda name: self.controller_selection.set_current(name, by_user=True))
-        self._tab_indexes = {"intro": self.left_tabs.add_page("intro", self.introduction_view, self.tr("Dashboard"))}
+        self._tab_indexes = {"intro": self.left_tabs.add_page("intro", self.introduction_view, self.tr("Dashboard"), component=machine.HOME)}
         # The group sits second, after the Dashboard.
         self.left_tabs.top.tabBar().moveTab(0, 1)
         self._tab_indexes["hub"] = self.left_tabs.add_page(
-            "hub", self.controller_hub_view, self.tr("My controllers"), controller_tabs
+            "hub", self.controller_hub_view, self.tr("My controllers"), controller_tabs, component=machine.HUB
         )
         self._tab_indexes["setup"] = self.left_tabs.add_page(
-            "setup", self.controller_setup_view, self.tr("Setup"), controller_tabs
+            "setup", self.controller_setup_view, self.tr("Setup"), controller_tabs, component=machine.SETUP
         )
         self._tab_indexes["images"] = self.left_tabs.add_page(
-            "images", self.controller_image_view, self.tr("Images"), controller_tabs
+            "images", self.controller_image_view, self.tr("Images"), controller_tabs, component=machine.IMAGES
         )
         self._tab_indexes["atelier"] = self.left_tabs.add_page(
             "atelier", self.atelier_view, self.tr("Studio"), controller_tabs, component=machine.STUDIO
@@ -609,10 +609,10 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             "designer", self.surface_designer, self.tr("Designer"), controller_tabs, component=machine.DESIGNER
         )
         by_tabs = self.left_tabs.add_group(self.tr("Mapping"), controller_tabs)
-        self._tab_indexes["channel"] = self.left_tabs.add_page("channel", channel_pair, self.tr("By Channel"), by_tabs)
-        self._tab_indexes["deck"] = self.left_tabs.add_page("deck", deck_pair, self.tr("By Deck"), by_tabs)
+        self._tab_indexes["channel"] = self.left_tabs.add_page("channel", channel_pair, self.tr("By Channel"), by_tabs, component=machine.BY_CHANNEL)
+        self._tab_indexes["deck"] = self.left_tabs.add_page("deck", deck_pair, self.tr("By Deck"), by_tabs, component=machine.BY_DECK)
         self._tab_indexes["controller"] = self.left_tabs.add_page(
-            "controller", controller_pair, self.tr("By Controller"), by_tabs
+            "controller", controller_pair, self.tr("By Controller"), by_tabs, component=machine.BY_CONTROLLER
         )
         for key, text in (
             ("hub", self.tr("Start here: each of your controllers and what is left to do for it.")),
@@ -627,11 +627,11 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             self.left_tabs.set_page_tooltip(key, text)
         self._setup_controller_selection(controller_tabs)
         music_tabs = self.left_tabs.add_group(self.tr("Music"))
-        self._tab_indexes["library"] = self.left_tabs.add_page("library", self.music_library_view, self.tr("Tracks"), music_tabs)
+        self._tab_indexes["library"] = self.left_tabs.add_page("library", self.music_library_view, self.tr("Tracks"), music_tabs, component=machine.TRACKS)
         self.samples_view = SamplesView(
             lambda: self.music_library_view.ensure_open(), sampler_output=lambda: self.sampler_output
         )
-        self._tab_indexes["samples"] = self.left_tabs.add_page("samples", self.samples_view, self.tr("Samples"), music_tabs)
+        self._tab_indexes["samples"] = self.left_tabs.add_page("samples", self.samples_view, self.tr("Samples"), music_tabs, component=machine.SAMPLES)
         self.left_tabs.set_page_tooltip("library", self.tr("Your tracks: scan, tags, keys, playlists and set preparation."))
         self.left_tabs.set_page_tooltip(
             "samples", self.tr("Short sounds for your pads: find them by type, tag or key, listen, drag onto a pad.")
@@ -639,7 +639,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         # Mix Together gets its own tab; its content (sound devices, sockets) is built on first visit.
         self._remote_mix_page = QWidget()
         QVBoxLayout(self._remote_mix_page).setContentsMargins(0, 0, 0, 0)
-        self._tab_indexes["mix"] = self.left_tabs.add_page("mix", self._remote_mix_page, self.tr("Mix Together"))
+        self._tab_indexes["mix"] = self.left_tabs.add_page("mix", self._remote_mix_page, self.tr("Mix Together"), component=machine.MIX)
         self.left_tabs.currentChanged.connect(self._on_tab_for_remote_mix)
         self.left_tabs.set_sections(["dashboard", "controller", "music", "mix"])
         self.left_tabs.setCurrentIndex(self._tab_indexes["intro"])

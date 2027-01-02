@@ -125,9 +125,24 @@ def current_look() -> Look:
 MONITOR, ROUTING, CLOCK, METRONOME, DASHBOARD, STUDIO, DESIGNER = (
     "monitor", "routing", "clock", "metronome", "dashboard", "studio", "designer"
 )
+HOME, HUB, SETUP, IMAGES, BY_CHANNEL, BY_DECK, BY_CONTROLLER, TRACKS, SAMPLES, MIX = (
+    "home", "hub", "setup", "images", "by_channel", "by_deck", "by_controller", "tracks", "samples", "mix"
+)
 EMULATOR = "emulator:"
-COMPONENTS = (DASHBOARD, MONITOR, ROUTING, CLOCK, METRONOME, STUDIO, DESIGNER)
+LIVE_COMPONENTS = (DASHBOARD, MONITOR, ROUTING, CLOCK, METRONOME)
+PAGE_COMPONENTS = (HOME, HUB, SETUP, IMAGES, STUDIO, DESIGNER, BY_CHANNEL, BY_DECK, BY_CONTROLLER, TRACKS, SAMPLES, MIX)
+COMPONENTS = LIVE_COMPONENTS + PAGE_COMPONENTS
 COMPONENT_LABELS = {
+    HOME: QT_TRANSLATE_NOOP("Machine", "Dashboard"),
+    HUB: QT_TRANSLATE_NOOP("Machine", "My controllers"),
+    SETUP: QT_TRANSLATE_NOOP("Machine", "Setup"),
+    IMAGES: QT_TRANSLATE_NOOP("Machine", "Images"),
+    BY_CHANNEL: QT_TRANSLATE_NOOP("Machine", "By Channel"),
+    BY_DECK: QT_TRANSLATE_NOOP("Machine", "By Deck"),
+    BY_CONTROLLER: QT_TRANSLATE_NOOP("Machine", "By Controller"),
+    TRACKS: QT_TRANSLATE_NOOP("Machine", "Tracks"),
+    SAMPLES: QT_TRANSLATE_NOOP("Machine", "Samples"),
+    MIX: QT_TRANSLATE_NOOP("Machine", "Mix Together"),
     DASHBOARD: QT_TRANSLATE_NOOP("Machine", "Live Dashboard"),
     MONITOR: QT_TRANSLATE_NOOP("Machine", "Live Monitor"),
     ROUTING: QT_TRANSLATE_NOOP("Machine", "MIDI Routing"),

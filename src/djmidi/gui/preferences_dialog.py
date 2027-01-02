@@ -305,16 +305,20 @@ class PreferencesDialog(QDialog):
         from djmidi.gui.action_groups import FlowLayout
 
         self.hardware_checks: dict[str, QCheckBox] = {}
-        hardware = QWidget()
-        hardware_flow = FlowLayout(hardware)
-        hardware_flow.setContentsMargins(0, 0, 0, 0)
-        for component in machine.COMPONENTS:
-            check = QCheckBox(QCoreApplication.translate("Machine", machine.COMPONENT_LABELS[component]))
-            check.setChecked(preferences.hardware_views.get(component, component in machine.HARDWARE_BY_DEFAULT))
-            check.setToolTip(self.tr("Shown as a machine in the look above; unticked, as the rest of the app"))
-            hardware_flow.addWidget(check)
-            self.hardware_checks[component] = check
-        look_layout.addRow(self.tr("As hardware:"), hardware)
+        for title, components in (
+            (self.tr("As hardware:"), machine.LIVE_COMPONENTS),
+            (self.tr("Pages as hardware:"), machine.PAGE_COMPONENTS),
+        ):
+            hardware = QWidget()
+            hardware_flow = FlowLayout(hardware)
+            hardware_flow.setContentsMargins(0, 0, 0, 0)
+            for component in components:
+                check = QCheckBox(QCoreApplication.translate("Machine", machine.COMPONENT_LABELS[component]))
+                check.setChecked(preferences.hardware_views.get(component, component in machine.HARDWARE_BY_DEFAULT))
+                check.setToolTip(self.tr("Shown as a machine in the look above; unticked, as the rest of the app"))
+                hardware_flow.addWidget(check)
+                self.hardware_checks[component] = check
+            look_layout.addRow(title, hardware)
         look_layout.addRow("", self.my_looks_button)
         self.expert_mode = QCheckBox(self.tr("Expert mode: show every tool"))
         self.expert_mode.setChecked(preferences.expert_mode)
