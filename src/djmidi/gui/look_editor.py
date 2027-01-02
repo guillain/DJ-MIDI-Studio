@@ -382,7 +382,7 @@ class LookGallery(QDialog):
             box = QVBoxLayout(card)
             box.setContentsMargins(6, 6, 6, 6)
             preview = LookPreview()
-            preview.setFixedSize(236, 146)
+            preview.setFixedSize(212, 134)
             preview.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
             preview.set_look(custom if custom is not None else _USUAL)
             preview.name = "DJ MIDI Studio"  # its own name goes under it, whole
@@ -392,10 +392,15 @@ class LookGallery(QDialog):
             name.setAlignment(Qt.AlignmentFlag.AlignCenter)
             name.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
             box.addWidget(name)
-            card.setFixedSize(252, 206)
+            card.setFixedSize(228, 194)
+            card.setObjectName("lookCard")
             card.clicked.connect(lambda _checked=False, look_id=look_id: self._pick(look_id))
             flow.addWidget(card)
             self.cards[look_id] = card
+        accent = machine.look_colours()["accent"]
+        cards.setStyleSheet(  # the look in use: framed in the accent colour
+            f"QPushButton#lookCard:checked {{ border: 3px solid {accent}; border-radius: 10px; }}"
+        )
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setWidget(cards)

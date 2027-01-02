@@ -801,6 +801,7 @@ def enclose(widget: QWidget, title: str, component: str | Callable[[], str]) -> 
     """A whole component (`widget`) laid on a machine's faceplate named `title`; nothing around it in the
     classic look or while the DJ shows it as usual (`as_hardware`)."""
     frame = MachineFrame(title, classic="plain", component=component)
+    frame.setToolTip("")  # a whole page: no tip over every empty spot (its machines keep theirs)
     box = QVBoxLayout(frame.body)
     box.setContentsMargins(0, 0, 0, 0)
     box.addWidget(widget)
