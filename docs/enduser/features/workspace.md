@@ -181,7 +181,8 @@ while the clock runs), a backlit screen and rubber keys.
 The faceplate is graphite in the dark theme and brushed aluminium in the light
 one. Prefer the app's usual frames? **Preferences → General → Look → Live
 tools** offers **Machines: like hardware** (the default) and **Classic: the
-app's usual frames**; the change shows at once.
+app's usual frames**; the change shows at once. A right-click on any machine
+offers the same list (and **My looks…**): the look you pick there is kept too.
 
 **My looks…** (under that list) makes your own look. **Start from** a
 ready-made one (graphite, silver, cream, night blue or red), give it a
