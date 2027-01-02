@@ -1,0 +1,262 @@
+"""My looks: the DJ makes their own look for the live tools and the virtual controllers (`djmidi.looks`).
+
+Six colours, a preview that is a small machine drawn with them, Save. A saved look joins Preferences → Look →
+Live tools and the Designer's Skin list at once (`machine.set_custom_looks`)."""
+
+from __future__ import annotations
+
+from PySide6.QtCore import QCoreApplication, QRectF, Qt, Signal
+from PySide6.QtGui import QColor, QFont, QFontDatabase, QLinearGradient, QPainter, QPen
+from PySide6.QtWidgets import (
+    QColorDialog,
+    QComboBox,
+    QDialog,
+    QFormLayout,
+    QHBoxLayout,
+    QLabel,
+    QLineEdit,
+    QPushButton,
+    QScrollArea,
+    QSizePolicy,
+    QVBoxLayout,
+    QWidget,
+)
+
+from djmidi import looks, user_paths
+from djmidi.gui import help_texts, machine
+from djmidi.gui.action_groups import FlowLayout
+from djmidi.gui.help_button import help_button
+from djmidi.gui.window_size import fit_to_screen, keep_wrapped_text_visible
+
+
+def _folder():
+    return user_paths.subfolder(looks.FOLDER)
+
+
+class LookPreview(QWidget):
+    """A small machine drawn with a look's colours: a faceplate, its name, a screen and three keys."""
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.colours: dict[str, str] = looks.tokens(looks.STARTS[0][1])
+        self.name = ""
+        self.setMinimumSize(240, 132)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+
+    def set_look(self, look: looks.CustomLook) -> None:
+        self.colours = looks.tokens(look)
+        self.name = look.name
+        self.update()
+
+    def sizeHint(self):
+        size = super().sizeHint()
+        size.setWidth(360)
+        size.setHeight(150)
+        return size
+
+    def paintEvent(self, _event) -> None:
+        c = self.colours
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        rect = QRectF(self.rect()).adjusted(1, 1, -1, -1)
+        machine.paint_plate(painter, rect, c, True)
+        font = QFont(self.font())
+        font.setBold(True)
+        font.setLetterSpacing(QFont.SpacingType.AbsoluteSpacing, 2)
+        painter.setFont(font)
+        painter.setPen(QColor(c["engrave"]))
+        title = (self.name or QCoreApplication.translate("LookEditor", "My look")).upper()
+        painter.drawText(QRectF(22, 8, rect.width() - 44, 22), Qt.AlignmentFlag.AlignVCenter, title)
+        screen = QRectF(22, 36, rect.width() - 44, 52)
+        glass = QLinearGradient(0, screen.top(), 0, screen.bottom())
+        glass.setColorAt(0, QColor(c["lcd_bg2"]))
+        glass.setColorAt(1, QColor(c["lcd_bg"]))
+        painter.setPen(QPen(QColor(c["face_edge"]), 1.5))
+        painter.setBrush(glass)
+        painter.drawRoundedRect(screen, 6, 6)
+        digits = QFontDatabase.systemFont(QFontDatabase.SystemFont.FixedFont)
+        digits.setPointSize(18)
+        digits.setBold(True)
+        painter.setFont(digits)
+        painter.setPen(QColor(c["lcd_text"]))
+        painter.drawText(screen.adjusted(12, 0, -12, 0), Qt.AlignmentFlag.AlignVCenter, "124.0 BPM")
+        painter.setPen(QColor(c["lcd_dim"]))
+        painter.setFont(self.font())
+        painter.drawText(screen.adjusted(12, 0, -12, -4), Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignBottom, "● 1 2 3 4")
+        width = (rect.width() - 44 - 16) / 3
+        for index, text in enumerate((
+            QCoreApplication.translate("LookEditor", "PLAY"),
+            QCoreApplication.translate("LookEditor", "REC"),
+            QCoreApplication.translate("LookEditor", "MUTE"),
+        )):
+            key = QRectF(22 + index * (width + 8), 98, width, 28)
+            side = QLinearGradient(0, key.top(), 0, key.bottom())
+            side.setColorAt(0, QColor(c["key_top"]))
+            side.setColorAt(1, QColor(c["key_bottom"]))
+            painter.setPen(QPen(QColor(c["key_edge"]), 1.2))
+            painter.setBrush(side)
+            painter.drawRoundedRect(key, 6, 6)
+            painter.setPen(QColor(c["key_text"]))
+            painter.drawText(key, Qt.AlignmentFlag.AlignCenter, text)
+        painter.end()
+
+
+class LookEditor(QDialog):
+    """Make, change or delete the DJ's own looks. `saved(look_id)` after a save, `deleted()` after a delete."""
+
+    saved = Signal(str)
+    deleted = Signal()
+
+    def __init__(self, parent: QWidget | None = None, look_id: str = "") -> None:
+        super().__init__(parent)
+        self.setWindowTitle(self.tr("My looks"))
+        intro = QLabel(
+            self.tr(
+                "Pick six colours and your live tools and virtual controllers wear them. "
+                "Start from a ready-made look, then change what you like."
+            )
+        )
+        intro.setWordWrap(True)
+        self.looks = QComboBox()
+        self.looks.setToolTip(self.tr("A new look, or one of yours to change"))
+        self.start = QComboBox()
+        for label, start in looks.STARTS:
+            self.start.addItem(QCoreApplication.translate("Looks", label), start)
+        self.start.setToolTip(self.tr("The colours a new look starts with"))
+        self.start.currentIndexChanged.connect(self._on_start)
+        self.name = QLineEdit()
+        self.name.setPlaceholderText(self.tr("Its name, e.g. My red sampler"))
+        self.name.textChanged.connect(self._on_name)
+        self.swatches: dict[str, QPushButton] = {}
+        form = QFormLayout()
+        form.addRow(self.tr("Look:"), self.looks)
+        form.addRow(self.tr("Start from:"), self.start)
+        form.addRow(self.tr("Name:"), self.name)
+        colours = FlowLayout()
+        for key in looks.COLOURS:
+            swatch = self.swatches[key] = QPushButton(QCoreApplication.translate("Looks", looks.COLOUR_LABELS[key]))
+            swatch.setToolTip(self.tr("Choose this colour"))
+            swatch.clicked.connect(lambda _checked=False, k=key: self._pick(k))
+            colours.addWidget(swatch)
+        self.preview = LookPreview()
+        self.save_button = QPushButton(self.tr("Save this look"))
+        self.save_button.setDefault(True)
+        self.save_button.setToolTip(self.tr("Keeps it in your Looks folder and offers it in Preferences and the Designer"))
+        self.save_button.clicked.connect(self.save)
+        self.delete_button = QPushButton(self.tr("Delete this look"))
+        self.delete_button.setToolTip(self.tr("Removes this look; what wore it goes back to Machines"))
+        self.delete_button.clicked.connect(self.delete)
+        close = QPushButton(self.tr("Close"))
+        close.clicked.connect(self.accept)
+        self.status = QLabel()
+        self.status.setWordWrap(True)
+        buttons = FlowLayout()
+        for button in (self.save_button, self.delete_button, close):
+            buttons.addWidget(button)
+
+        content = QWidget()
+        layout = QVBoxLayout(content)
+        top = QHBoxLayout()
+        top.addWidget(intro, 1)
+        top.addWidget(help_button(self, *help_texts.MY_LOOKS), 0, Qt.AlignmentFlag.AlignTop)
+        layout.addLayout(top)
+        layout.addLayout(form)
+        layout.addLayout(colours)
+        layout.addWidget(self.preview)
+        layout.addWidget(self.status)
+        layout.addLayout(buttons)
+        layout.addStretch(1)
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QScrollArea.Shape.NoFrame)
+        scroll.setWidget(content)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.addWidget(scroll)
+
+        self.draft = looks.STARTS[0][1]
+        self._fill_looks(look_id)
+        self.looks.currentIndexChanged.connect(self._on_look)
+        self._on_look()
+        fit_to_screen(self, 520, 520)
+        keep_wrapped_text_visible(self)
+
+    # --- which look ---------------------------------------------------------------
+
+    def _fill_looks(self, look_id: str = "") -> None:
+        self.looks.blockSignals(True)
+        self.looks.clear()
+        self.looks.addItem(self.tr("New look"), None)
+        for custom in machine.custom_looks():
+            self.looks.addItem(custom.name, custom)
+        for index in range(1, self.looks.count()):
+            if self.looks.itemData(index).id == look_id:
+                self.looks.setCurrentIndex(index)
+        self.looks.blockSignals(False)
+
+    def _on_look(self, _index: int = 0) -> None:
+        custom = self.looks.currentData()
+        self.start.setEnabled(custom is None)
+        self.delete_button.setEnabled(custom is not None)
+        if custom is None:
+            self.draft = self.start.currentData()
+            self.name.setText("")
+        else:
+            self.draft = custom
+            self.name.setText(custom.name)
+        self._show()
+
+    def _on_start(self, _index: int) -> None:
+        if self.looks.currentData() is None:
+            self.draft = looks.CustomLook(self.name.text(), *(self.start.currentData().colour(k) for k in looks.COLOURS))
+            self._show()
+
+    def _on_name(self, text: str) -> None:
+        self.draft = self.draft.with_colour("name", text)
+        self.save_button.setEnabled(bool(text.strip()))
+        self.preview.set_look(self.draft)
+
+    # --- colours ------------------------------------------------------------------
+
+    def _pick(self, key: str) -> None:
+        colour = QColorDialog.getColor(QColor(self.draft.colour(key)), self, self.tr("Choose a colour"))
+        if colour.isValid():
+            self.set_colour(key, colour.name())
+
+    def set_colour(self, key: str, value: str) -> None:
+        self.draft = self.draft.with_colour(key, value.lower())
+        self._show()
+
+    def _show(self) -> None:
+        for key, swatch in self.swatches.items():
+            colour = QColor(self.draft.colour(key))
+            ink = "#000000" if looks.lightness(colour.name()) > 0.55 else "#ffffff"
+            swatch.setStyleSheet(
+                f"QPushButton {{ background: {colour.name()}; color: {ink}; border: 1px solid #808080; }}"
+            )
+        self.save_button.setEnabled(bool(self.name.text().strip()))
+        self.preview.set_look(self.draft.with_colour("name", self.name.text()))
+
+    # --- save, delete -------------------------------------------------------------
+
+    def save(self) -> None:
+        name = self.name.text().strip()
+        if not name:
+            return
+        saved = looks.save(_folder(), self.draft.with_colour("name", name))
+        machine.load_custom_looks()
+        self._fill_looks(saved.id)
+        self._on_look()
+        self.status.setText(self.tr("Saved: {name} is in Preferences → Look and the Designer's Skin list.").format(name=name))
+        self.saved.emit(saved.id)
+
+    def delete(self) -> None:
+        custom = self.looks.currentData()
+        if custom is None:
+            return
+        looks.delete(_folder(), custom)
+        machine.load_custom_looks()
+        self._fill_looks()
+        self._on_look()
+        self.status.setText(self.tr("Deleted: {name}.").format(name=custom.name))
+        self.deleted.emit()

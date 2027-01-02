@@ -149,6 +149,8 @@ SOURCES=(
   src/djmidi/gui/sync_console_dialog.py
   src/djmidi/gui/live_dashboard.py
   src/djmidi/gui/machine.py
+  src/djmidi/gui/look_editor.py
+  src/djmidi/looks.py
   src/djmidi/gui/force_tempo.py
   src/djmidi/gui/test_center.py
   src/djmidi/atelier/actions.py

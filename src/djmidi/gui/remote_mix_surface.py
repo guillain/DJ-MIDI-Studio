@@ -121,6 +121,7 @@ class SharedSurfacePanel(QFrame):
         self.board.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.board.setMinimumHeight(220)
         self.board.viewport().setStyleSheet("background: #161a20;")
+        self.canvas.boardColourChanged.connect(lambda colour: self.board.viewport().setStyleSheet(f"background: {colour};"))
         self.board.hide()
 
         self._box = QVBoxLayout(self)

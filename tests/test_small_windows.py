@@ -659,7 +659,14 @@ def _track_index():
     return TrackIndexDialog([ins.SetPlays("s1", datetime(2026, 12, 1, tzinfo=UTC), plays)])
 
 
+def _look_editor():
+    from djmidi.gui.look_editor import LookEditor
+
+    return LookEditor()
+
+
 WINDOWS = {
+    "my looks": _look_editor,
     "set insights": _set_insights,
     "track index": _track_index,
     "sample picker": _sample_picker,

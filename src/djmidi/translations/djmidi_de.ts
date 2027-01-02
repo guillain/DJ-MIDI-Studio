@@ -4381,6 +4381,14 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>MIDI-Clock</translation>
     </message>
     <message>
+        <source>My looks</source>
+        <translation>Meine Looks</translation>
+    </message>
+    <message>
+        <source>Your own look for the live tools and the virtual controllers.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Start from&lt;/b&gt; a ready-made look, give it a &lt;b&gt;Name&lt;/b&gt;, then click a colour to change it: the small machine below shows the result at once.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Save this look&lt;/b&gt; keeps it in your workspace&apos;s Looks folder. It then shows in &lt;b&gt;Preferences → Look → Live tools&lt;/b&gt; and in the Designer&apos;s &lt;b&gt;Skin&lt;/b&gt; list.&lt;/li&gt;&lt;li&gt;Pick one of yours in &lt;b&gt;Look&lt;/b&gt; to change it, or &lt;b&gt;Delete this look&lt;/b&gt;: what wore it goes back to Machines.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Ihr eigener Look für die Live-Werkzeuge und die virtuellen Controller.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ausgehend von&lt;/b&gt; einem fertigen Look tragen Sie einen &lt;b&gt;Name&lt;/b&gt; ein und klicken dann auf eine Farbe, um sie zu ändern: Die kleine Maschine darunter zeigt das Ergebnis sofort.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Diesen Look speichern&lt;/b&gt; legt ihn im Ordner Looks Ihres Arbeitsbereichs ab. Er erscheint dann unter &lt;b&gt;Einstellungen → Aussehen → Live-Werkzeuge&lt;/b&gt; und in der Liste &lt;b&gt;Skin&lt;/b&gt; des Designers.&lt;/li&gt;&lt;li&gt;Wählen Sie unter &lt;b&gt;Look&lt;/b&gt; einen Ihrer Looks, um ihn zu ändern, oder &lt;b&gt;Diesen Look löschen&lt;/b&gt;: Was ihn trug, kehrt zu Maschinen zurück.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
         <source>Metronome</source>
         <translation>Metronom</translation>
     </message>
@@ -6453,6 +6461,144 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     <message>
         <source>Live send: off</source>
         <translation>Live-Senden: aus</translation>
+    </message>
+</context>
+<context>
+    <name>LookEditor</name>
+    <message>
+        <source>My look</source>
+        <translation>Mein Look</translation>
+    </message>
+    <message>
+        <source>PLAY</source>
+        <translation>PLAY</translation>
+    </message>
+    <message>
+        <source>REC</source>
+        <translation>REC</translation>
+    </message>
+    <message>
+        <source>MUTE</source>
+        <translation>MUTE</translation>
+    </message>
+    <message>
+        <source>My looks</source>
+        <translation>Meine Looks</translation>
+    </message>
+    <message>
+        <source>Pick six colours and your live tools and virtual controllers wear them. Start from a ready-made look, then change what you like.</source>
+        <translation>Wählen Sie sechs Farben, und Ihre Live-Werkzeuge und virtuellen Controller tragen sie. Starten Sie mit einem fertigen Look und ändern Sie, was Ihnen gefällt.</translation>
+    </message>
+    <message>
+        <source>A new look, or one of yours to change</source>
+        <translation>Ein neuer Look oder einer Ihrer Looks zum Ändern</translation>
+    </message>
+    <message>
+        <source>The colours a new look starts with</source>
+        <translation>Die Farben, mit denen ein neuer Look beginnt</translation>
+    </message>
+    <message>
+        <source>Its name, e.g. My red sampler</source>
+        <translation>Sein Name, z. B. Mein roter Sampler</translation>
+    </message>
+    <message>
+        <source>Look:</source>
+        <translation>Look:</translation>
+    </message>
+    <message>
+        <source>Start from:</source>
+        <translation>Ausgehend von:</translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation>Name:</translation>
+    </message>
+    <message>
+        <source>Choose this colour</source>
+        <translation>Diese Farbe wählen</translation>
+    </message>
+    <message>
+        <source>Save this look</source>
+        <translation>Diesen Look speichern</translation>
+    </message>
+    <message>
+        <source>Keeps it in your Looks folder and offers it in Preferences and the Designer</source>
+        <translation>Legt ihn in Ihrem Ordner Looks ab und bietet ihn in den Einstellungen und im Designer an</translation>
+    </message>
+    <message>
+        <source>Delete this look</source>
+        <translation>Diesen Look löschen</translation>
+    </message>
+    <message>
+        <source>Removes this look; what wore it goes back to Machines</source>
+        <translation>Entfernt diesen Look; was ihn trug, kehrt zu Maschinen zurück</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+    <message>
+        <source>New look</source>
+        <translation>Neuer Look</translation>
+    </message>
+    <message>
+        <source>Choose a colour</source>
+        <translation>Eine Farbe wählen</translation>
+    </message>
+    <message>
+        <source>Saved: {name} is in Preferences → Look and the Designer&apos;s Skin list.</source>
+        <translation>Gespeichert: {name} steht unter Einstellungen → Aussehen und in der Skin-Liste des Designers.</translation>
+    </message>
+    <message>
+        <source>Deleted: {name}.</source>
+        <translation>Gelöscht: {name}.</translation>
+    </message>
+</context>
+<context>
+    <name>Looks</name>
+    <message>
+        <source>Faceplate</source>
+        <translation>Frontplatte</translation>
+    </message>
+    <message>
+        <source>Engraving</source>
+        <translation>Gravur</translation>
+    </message>
+    <message>
+        <source>Screen</source>
+        <translation>Display</translation>
+    </message>
+    <message>
+        <source>Screen text</source>
+        <translation>Displaytext</translation>
+    </message>
+    <message>
+        <source>Keys</source>
+        <translation>Tasten</translation>
+    </message>
+    <message>
+        <source>Key text</source>
+        <translation>Tastentext</translation>
+    </message>
+    <message>
+        <source>Graphite, green screen</source>
+        <translation>Graphit, grünes Display</translation>
+    </message>
+    <message>
+        <source>Silver, blue screen</source>
+        <translation>Silber, blaues Display</translation>
+    </message>
+    <message>
+        <source>Cream, amber screen</source>
+        <translation>Creme, bernsteinfarbenes Display</translation>
+    </message>
+    <message>
+        <source>Night blue, white screen</source>
+        <translation>Nachtblau, weißes Display</translation>
+    </message>
+    <message>
+        <source>Red, orange screen</source>
+        <translation>Rot, oranges Display</translation>
     </message>
 </context>
 <context>
@@ -12024,6 +12170,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Wie Sampler, Looper und Live-Dashboard aussehen: wie Maschinen oder wie der Rest der App</translation>
     </message>
     <message>
+        <source>My looks…</source>
+        <translation>Meine Looks…</translation>
+    </message>
+    <message>
+        <source>Make your own look: six colours for the live tools and virtual controllers</source>
+        <translation>Erstellen Sie Ihren eigenen Look: sechs Farben für die Live-Werkzeuge und virtuellen Controller</translation>
+    </message>
+    <message>
         <source>Live tools:</source>
         <translation>Live-Werkzeuge:</translation>
     </message>
@@ -17378,6 +17532,14 @@ Folgen einschalten?</translation>
         <translation>Eine gezogene Matrix haftet an den Rändern der anderen</translation>
     </message>
     <message>
+        <source>How this controller is drawn: the usual board, or a look with faceplates and keys (make yours in Preferences → My looks…)</source>
+        <translation>Wie dieser Controller gezeichnet wird: die übliche Fläche oder ein Look mit Frontplatten und Tasten (Ihren eigenen erstellen Sie unter Einstellungen → Meine Looks…)</translation>
+    </message>
+    <message>
+        <source>Skin:</source>
+        <translation>Skin:</translation>
+    </message>
+    <message>
         <source>Undo</source>
         <translation>Rückgängig</translation>
     </message>
@@ -17708,6 +17870,10 @@ Folgen einschalten?</translation>
     <message>
         <source>Draw your controller: add matrices of any size and place them, drag pads, buttons, knobs, faders, jog wheels and more onto them, then click a control to choose what it does on each deck and layer. Every change is saved.</source>
         <translation>Zeichnen Sie Ihren Controller: Fügen Sie Matrizen beliebiger Größe hinzu und platzieren Sie sie, ziehen Sie Pads, Tasten, Drehregler, Fader, Jogwheels und mehr darauf und klicken Sie dann auf ein Element, um seine Funktion pro Deck und Ebene zu wählen. Jede Änderung wird gespeichert.</translation>
+    </message>
+    <message>
+        <source>Usual board</source>
+        <translation>Übliche Fläche</translation>
     </message>
     <message>
         <source>Designer: {name}</source>

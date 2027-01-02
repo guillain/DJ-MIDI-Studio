@@ -76,6 +76,7 @@ from djmidi import (
     file_locations,
     function_categories,
     function_names,
+    looks,
     output_names,
     parser,
     sampler,
@@ -410,10 +411,12 @@ class SurfaceCanvas(QWidget):
     changed = Signal()
     zoomChanged = Signal(float)
     played = Signal(object, int)  # play mode: (SurfaceControl, value 0-127)
+    boardColourChanged = Signal(str)  # the board's colour (its skin), for the scroll area around it
 
     def __init__(self, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.surface = model.Surface("")
+        hardware.follow_look(self, self._skin_shown)  # a skin's look changed (the theme, the DJ's own edited): redrawn
         self.layer = "normal"
         self.deck = 1
         # (channel, CC) -> LEDs of the ring recorded around that knob (Rings of LEDs…), set by the Designer
@@ -455,6 +458,22 @@ class SurfaceCanvas(QWidget):
         self.steps_now = {}
         self.select(None)
         self.refit()
+        self._skin_shown()
+
+    def palette_colours(self) -> dict[str, str]:
+        """How this board is drawn: its surface's skin (`machine.skin_palette`)."""
+        return hardware.skin_palette(self.surface.skin)
+
+    def set_skin(self, skin: str) -> None:
+        """Dress the board in a look (a faceplate per matrix, keys for controls); "" = the usual board."""
+        if skin != self.surface.skin:
+            self.surface.skin = skin
+            self.changed.emit()
+        self._skin_shown()
+
+    def _skin_shown(self) -> None:
+        self.boardColourChanged.emit(self.palette_colours()["board"])
+        self.update()
 
     def set_zoom(self, zoom: float) -> float:
         """Shows the board bigger or smaller (1 = actual size); returns the zoom kept."""
@@ -653,22 +672,35 @@ class SurfaceCanvas(QWidget):
     # painting
     def paintEvent(self, _event) -> None:
         c = theme_colors()
+        skin = self.palette_colours()
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.fillRect(self.rect(), QColor("#161a20"))
+        painter.fillRect(self.rect(), QColor(skin["board"]))
         painter.scale(self.zoom, self.zoom)
         conflicts = {id(x) for x in self.surface.conflicts()}
-        ink = QColor("#e9edf2")
+        ink = QColor(skin["ink"])
         font = painter.font()
         for index, panel in enumerate(self.surface.panels):
             frame = self.panel_rect(panel)
-            painter.setPen(QPen(QColor(c["accent"]) if panel is self.selected_panel else QColor("#3a414c"), 1.5))
-            painter.setBrush(panel_fill(panel.colour))
-            painter.drawRoundedRect(frame, 10, 10)
+            if "plate" in skin:  # a faceplate, tinted by the matrix's colour
+                plate = dict(skin)
+                if panel.colour:
+                    tint = QColor(panel.colour).name()
+                    plate["face_top"] = looks.mix(skin["face_top"], tint, 0.22)
+                    plate["face_bottom"] = looks.mix(skin["face_bottom"], tint, 0.22)
+                hardware.paint_plate(painter, frame, plate, True)
+                if panel is self.selected_panel:
+                    painter.setPen(QPen(QColor(c["accent"]), 2))
+                    painter.setBrush(Qt.BrushStyle.NoBrush)
+                    painter.drawRoundedRect(frame, 10, 10)
+            else:
+                painter.setPen(QPen(QColor(c["accent"]) if panel is self.selected_panel else QColor(skin["edge"]), 1.5))
+                painter.setBrush(panel_fill(panel.colour))
+                painter.drawRoundedRect(frame, 10, 10)
             font.setPointSizeF(9)
             font.setBold(True)
             painter.setFont(font)
-            painter.setPen(QColor("#aab3bf"))
+            painter.setPen(QColor(skin["header"]))
             title = panel.name or self._tr("Matrix {number}").format(number=index + 1)
             room = self.header_rect(panel).adjusted(10, 0, -10, 0)
             text = f"⠿ {title} · {panel.columns}×{panel.rows}"
@@ -683,7 +715,7 @@ class SurfaceCanvas(QWidget):
                     if self.surface.at(column, row, panel.id) is not None:
                         continue
                     pen = QPen(
-                        QColor(c["accent"]) if self._drop_cell == (panel.id, column, row) else QColor("#3a414c"), 1.5
+                        QColor(c["accent"]) if self._drop_cell == (panel.id, column, row) else QColor(skin["cell"]), 1.5
                     )
                     pen.setStyle(Qt.PenStyle.DashLine)
                     painter.setPen(pen)
@@ -691,8 +723,11 @@ class SurfaceCanvas(QWidget):
                     painter.drawRoundedRect(self.cell_rect(column, row, panel.id), 8, 8)
         for control in self.surface.controls:
             rect = self.control_rect(control)
-            painter.setPen(QPen(QColor("#3a414c"), 1))
-            painter.setBrush(QColor("#2a2f38"))
+            painter.setPen(QPen(QColor(skin["control_edge"]), 1))
+            key = QLinearGradient(0, rect.top(), 0, rect.bottom())  # a key: lit from above in a skin
+            key.setColorAt(0, QColor(skin["control"]))
+            key.setColorAt(1, QColor(skin["control_bottom"]))
+            painter.setBrush(key)
             painter.drawRoundedRect(rect, 8, 8)
             if control is self.flashing:
                 glow = QColor(c["accent"])
@@ -722,7 +757,7 @@ class SurfaceCanvas(QWidget):
                 jobs = model.KNOB_JOBS if control.turns_sounds else model.PRESS_JOBS
                 job = translator("Surface")(jobs.get(control.sound_knob.job, ""))
                 lines = [f"♪\u00a0{job}"] + ([control.sound_knob.pad] if control.sound_knob.pad else [])  # ♪ kept with its word
-            painter.setPen(ink if function or elsewhere or control.sound is not None or control.sound_knob is not None else QColor("#8b95a3"))
+            painter.setPen(ink if function or elsewhere or control.sound is not None or control.sound_knob is not None else QColor(skin["muted_ink"]))
             font.setPointSizeF(8)
             painter.setFont(font)
             box = QRectF(rect.left() + 2, rect.bottom() - 36, rect.width() - 4, 35)
@@ -743,7 +778,7 @@ class SurfaceCanvas(QWidget):
             if self.playing and id(control) in self.values:  # where the knob or fader is
                 bar = QRectF(rect.left() + 8, rect.bottom() - 5, rect.width() - 16, 3)
                 painter.setPen(Qt.PenStyle.NoPen)
-                painter.setBrush(QColor("#3a414c"))
+                painter.setBrush(QColor(skin["edge"]))
                 painter.drawRect(bar)
                 painter.setBrush(QColor(c["accent"]))
                 painter.drawRect(QRectF(bar.left(), bar.top(), bar.width() * self.values[id(control)] / 127, bar.height()))
@@ -1263,6 +1298,7 @@ class SurfaceDesigner(QWidget):
         canvas_scroll.setAlignment(Qt.AlignmentFlag.AlignCenter)
         canvas_scroll.setMinimumHeight(200)
         canvas_scroll.viewport().setStyleSheet("background: #161a20;")  # the board's colour around it when zoomed out
+        self.canvas.boardColourChanged.connect(lambda colour: canvas_scroll.viewport().setStyleSheet(f"background: {colour};"))
         # zoom and full screen
         self.zoom_out_button = QToolButton()
         self.zoom_out_button.setText("−")
@@ -1299,6 +1335,16 @@ class SurfaceDesigner(QWidget):
         self.magnet_checkbox.setToolTip(self.tr("A matrix you drag sticks to the edges of the others"))
         self.magnet_checkbox.toggled.connect(lambda on: setattr(self.canvas, "magnet", on))
         zoom_row.addWidget(self.magnet_checkbox)
+        # its skin: the usual board, or a look (Machines, the DJ's own) with faceplates and keys
+        self.skin_combo = QComboBox()
+        self.skin_combo.setToolTip(
+            self.tr("How this controller is drawn: the usual board, or a look with faceplates and keys (make yours in Preferences → My looks…)")
+        )
+        self.skin_combo.activated.connect(lambda _index: self.canvas.set_skin(self.skin_combo.currentData() or ""))
+        self.canvas.boardColourChanged.connect(lambda _colour: self._show_skins())
+        hardware.follow_look(self.skin_combo, self._show_skins)  # a look made or deleted: the list follows
+        zoom_row.addWidget(QLabel(self.tr("Skin:")))
+        zoom_row.addWidget(self.skin_combo)
         # Plain words, not bare arrows (golden rule); the icon comes from the text.
         self.undo_button = QPushButton(self.tr("Undo"))
         self.undo_button.setToolTip(self.tr("Undo the last change (Ctrl+Z)"))
@@ -1761,6 +1807,20 @@ class SurfaceDesigner(QWidget):
         self._restyle()
         theme_signals.themeChanged.connect(self._restyle)
         self.reload()
+
+    def _show_skins(self) -> None:
+        """The Skin list: the usual board, then every look with a faceplate; the surface's own picked."""
+        if not hasattr(self, "canvas"):
+            return
+        skin = self.canvas.surface.skin
+        self.skin_combo.blockSignals(True)
+        self.skin_combo.clear()
+        self.skin_combo.addItem(self.tr("Usual board"), "")
+        for look in hardware.faceplate_looks():
+            self.skin_combo.addItem(look.shown_label(), look.id)
+        index = self.skin_combo.findData(skin)
+        self.skin_combo.setCurrentIndex(index if index >= 0 else (1 if skin else 0))  # a deleted look: Machines
+        self.skin_combo.blockSignals(False)
 
     # zoom and full screen
     def fit_board(self) -> float:
