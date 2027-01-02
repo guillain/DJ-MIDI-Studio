@@ -4453,6 +4453,22 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>Nomme d&apos;un coup beaucoup de couleurs d&apos;un contrôleur.&lt;ul&gt;&lt;li&gt;Chaque lumière du nuancier s&apos;allume en même temps, chacune sur une autre valeur : tapez la couleur que chacune montre, telle que vous la voyez. Laissez une case vide si elle est éteinte ou si vous n&apos;êtes pas sûr.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Page suivante&lt;/b&gt; continue jusqu&apos;à la valeur 127 ; &lt;b&gt;Rallumer cette page&lt;/b&gt; renvoie la page.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Valeur allumée&lt;/b&gt; et &lt;b&gt;Valeur éteinte&lt;/b&gt; : certains contrôleurs s&apos;allument sur 0 et s&apos;éteignent sur 127.&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
+        <source>Probe a light</source>
+        <translation>Sonder une lumière</translation>
+    </message>
+    <message>
+        <source>Finds how one light of your controller answers.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Try every value&lt;/b&gt; sends 1, 2, 3… up to 127: stop on a colour, type its name and &lt;b&gt;Name this value&lt;/b&gt;. Until colours are named, the app only knows on and off.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Try every channel&lt;/b&gt;, for a light that stayed dark: the same note on channels 1 to 16.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Try every note&lt;/b&gt;, for a light that answers another note than its button.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Send this value&lt;/b&gt; / &lt;b&gt;Send off&lt;/b&gt; try one value by hand.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Trouve comment répond une lumière de votre contrôleur.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Essayer chaque valeur&lt;/b&gt; envoie 1, 2, 3… jusqu&apos;à 127 : arrêtez sur une couleur, tapez son nom et &lt;b&gt;Nommer cette valeur&lt;/b&gt;. Tant que les couleurs ne sont pas nommées, l&apos;app ne connaît qu&apos;allumé et éteint.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Essayer chaque canal&lt;/b&gt;, pour une lumière restée éteinte : la même note sur les canaux 1 à 16.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Essayer chaque note&lt;/b&gt;, pour une lumière qui répond à une autre note que son bouton.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Envoyer cette valeur&lt;/b&gt; / &lt;b&gt;Envoyer « éteinte »&lt;/b&gt; essaient une valeur à la main.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Rings of LEDs</source>
+        <translation>Anneaux de LED</translation>
+    </message>
+    <message>
+        <source>Finds the rings of LEDs around knobs.&lt;ul&gt;&lt;li&gt;Turn a knob that has a ring: the app hears its channel and Control Change.&lt;/li&gt;&lt;li&gt;&lt;b&gt;▶ Go round&lt;/b&gt;: one LED should go round the ring. Set &lt;b&gt;LEDs around&lt;/b&gt; to the last LED it reached and &lt;b&gt;Knobs in a row&lt;/b&gt; to how many knobs like it stand side by side.&lt;/li&gt;&lt;li&gt;&lt;b&gt;All off&lt;/b&gt; sends the &lt;b&gt;Off value&lt;/b&gt; to every ring of the row: if they stay lit, try another value.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Trouve les anneaux de LED autour des potards.&lt;ul&gt;&lt;li&gt;Tournez un potard qui a un anneau : l&apos;app entend son canal et son Control Change.&lt;/li&gt;&lt;li&gt;&lt;b&gt;▶ Faire le tour&lt;/b&gt; : une LED doit faire le tour de l&apos;anneau. Réglez &lt;b&gt;LED autour&lt;/b&gt; sur la dernière LED atteinte et &lt;b&gt;Potards alignés&lt;/b&gt; sur le nombre de potards pareils côte à côte.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Tout éteindre&lt;/b&gt; envoie la &lt;b&gt;Valeur éteinte&lt;/b&gt; à chaque anneau de la rangée : s&apos;ils restent allumés, essayez une autre valeur.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
         <source>Library of looks</source>
         <translation>Bibliothèque d&apos;allures</translation>
     </message>

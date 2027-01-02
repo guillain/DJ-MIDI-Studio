@@ -150,8 +150,14 @@ class LedProbeDialog(QDialog):
         self.buttons.accepted.connect(self.accept)
         self.buttons.rejected.connect(self.reject)
 
+        from djmidi.gui import help_texts
+        from djmidi.gui.help_button import help_button
+
         layout = QVBoxLayout(self)
-        layout.addWidget(intro)
+        intro_row = QHBoxLayout()
+        intro_row.addWidget(intro, 1)
+        intro_row.addWidget(help_button(self, *help_texts.LED_PROBE), 0, Qt.AlignmentFlag.AlignTop)
+        layout.addLayout(intro_row)
         layout.addLayout(form)
         layout.addWidget(self.colour_list, 1)
         layout.addWidget(self.remove_button, 0, Qt.AlignmentFlag.AlignLeft)

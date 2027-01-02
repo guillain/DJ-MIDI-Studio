@@ -4453,6 +4453,22 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>Benennt viele Farben eines Controllers auf einmal.&lt;ul&gt;&lt;li&gt;Jedes Licht der Tafel leuchtet gleichzeitig, jedes auf einem anderen Wert: Tippen Sie die Farbe, die jedes zeigt, so wie Sie sie sehen. Lassen Sie ein Feld leer, wenn es aus ist oder Sie unsicher sind.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Nächste Seite&lt;/b&gt; geht bis Wert 127 weiter; &lt;b&gt;Diese Seite erneut senden&lt;/b&gt; sendet die Seite noch einmal.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Wert für an&lt;/b&gt; und &lt;b&gt;Wert für aus&lt;/b&gt;: Manche Controller leuchten bei 0 und gehen bei 127 aus.&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
+        <source>Probe a light</source>
+        <translation>Ein Licht untersuchen</translation>
+    </message>
+    <message>
+        <source>Finds how one light of your controller answers.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Try every value&lt;/b&gt; sends 1, 2, 3… up to 127: stop on a colour, type its name and &lt;b&gt;Name this value&lt;/b&gt;. Until colours are named, the app only knows on and off.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Try every channel&lt;/b&gt;, for a light that stayed dark: the same note on channels 1 to 16.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Try every note&lt;/b&gt;, for a light that answers another note than its button.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Send this value&lt;/b&gt; / &lt;b&gt;Send off&lt;/b&gt; try one value by hand.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Findet heraus, wie ein Licht Ihres Controllers antwortet.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Jeden Wert probieren&lt;/b&gt; sendet 1, 2, 3… bis 127: Halten Sie bei einer Farbe an, tippen Sie ihren Namen und &lt;b&gt;Diesen Wert benennen&lt;/b&gt;. Solange keine Farben benannt sind, kennt die App nur an und aus.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Jeden Kanal probieren&lt;/b&gt;, für ein Licht, das dunkel blieb: dieselbe Note auf den Kanälen 1 bis 16.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Jede Note probieren&lt;/b&gt;, für ein Licht, das auf eine andere Note als seine Taste antwortet.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Diesen Wert senden&lt;/b&gt; / &lt;b&gt;„Aus“ senden&lt;/b&gt; probieren einen Wert von Hand.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Rings of LEDs</source>
+        <translation>LED-Ringe</translation>
+    </message>
+    <message>
+        <source>Finds the rings of LEDs around knobs.&lt;ul&gt;&lt;li&gt;Turn a knob that has a ring: the app hears its channel and Control Change.&lt;/li&gt;&lt;li&gt;&lt;b&gt;▶ Go round&lt;/b&gt;: one LED should go round the ring. Set &lt;b&gt;LEDs around&lt;/b&gt; to the last LED it reached and &lt;b&gt;Knobs in a row&lt;/b&gt; to how many knobs like it stand side by side.&lt;/li&gt;&lt;li&gt;&lt;b&gt;All off&lt;/b&gt; sends the &lt;b&gt;Off value&lt;/b&gt; to every ring of the row: if they stay lit, try another value.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Findet die LED-Ringe um Regler.&lt;ul&gt;&lt;li&gt;Drehen Sie einen Regler mit Ring: Die App hört seinen Kanal und Control Change.&lt;/li&gt;&lt;li&gt;&lt;b&gt;▶ Einmal herum&lt;/b&gt;: Eine LED sollte um den Ring laufen. Stellen Sie &lt;b&gt;LEDs im Ring&lt;/b&gt; auf die letzte erreichte LED und &lt;b&gt;Regler in einer Reihe&lt;/b&gt; auf die Zahl gleicher Regler nebeneinander.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Alle aus&lt;/b&gt; sendet den &lt;b&gt;Wert für aus&lt;/b&gt; an jeden Ring der Reihe: Bleiben sie an, probieren Sie einen anderen Wert.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
         <source>Library of looks</source>
         <translation>Bibliothek der Looks</translation>
     </message>

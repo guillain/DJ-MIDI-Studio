@@ -900,6 +900,36 @@ COLOUR_CHART: HelpEntry = (
 )
 
 
+LED_PROBE: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "Probe a light"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "Finds how one light of your controller answers.<ul>"
+        "<li><b>Try every value</b> sends 1, 2, 3… up to 127: stop on a colour, type its name and "
+        "<b>Name this value</b>. Until colours are named, the app only knows on and off.</li>"
+        "<li><b>Try every channel</b>, for a light that stayed dark: the same note on channels 1 to 16.</li>"
+        "<li><b>Try every note</b>, for a light that answers another note than its button.</li>"
+        "<li><b>Send this value</b> / <b>Send off</b> try one value by hand.</li></ul>",
+    ),
+    "profile-check.md",
+)
+
+
+RING_FINDER: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "Rings of LEDs"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "Finds the rings of LEDs around knobs.<ul>"
+        "<li>Turn a knob that has a ring: the app hears its channel and Control Change.</li>"
+        "<li><b>▶ Go round</b>: one LED should go round the ring. Set <b>LEDs around</b> to the last LED it "
+        "reached and <b>Knobs in a row</b> to how many knobs like it stand side by side.</li>"
+        "<li><b>All off</b> sends the <b>Off value</b> to every ring of the row: if they stay lit, try another "
+        "value.</li></ul>",
+    ),
+    "profile-check.md",
+)
+
+
 LOOK_LIBRARY: HelpEntry = (
     QT_TRANSLATE_NOOP("HelpTexts", "Library of looks"),
     QT_TRANSLATE_NOOP(
