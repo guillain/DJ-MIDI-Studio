@@ -174,6 +174,18 @@ one. Prefer the app's usual frames? **Preferences → General → Look → Live
 tools** offers **Machines: like hardware** (the default) and **Classic: the
 app's usual frames**; the change shows at once.
 
+**My looks…** (under that list) makes your own look. **Start from** a
+ready-made one (graphite, silver, cream, night blue or red), give it a
+**Name**, then click any of its six colours: the faceplate, the engraving, the
+screen, the screen's text, the keys and their text. The small machine below
+shows the result as you go. **Save this look** keeps it in the **Looks** folder
+of your workspace. It then shows in **Live tools** and in the Designer's
+**Skin** list, to dress a controller you drew
+([Dress it like a machine](surface-designer.md#dress-it-like-a-machine)). Pick
+one of yours in **Look** to change it, or **Delete this look**: what wore it
+goes back to Machines. A custom look keeps its colours in the light and the
+dark theme.
+
 ## Preferences
 
 The **⚙** button at the top right of the menu bar opens Preferences (the

@@ -14,6 +14,7 @@
 - [Sounds on pads](#sounds-on-pads)
 - [Play a matrix as a sampler](#play-a-matrix-as-a-sampler)
 - [Zoom and full screen](#zoom-and-full-screen)
+- [Dress it like a machine](#dress-it-like-a-machine)
 - [Use your real controller](#use-your-real-controller)
 - [Start from my live set](#start-from-my-live-set)
 - [Where it is kept](#where-it-is-kept)
@@ -510,6 +511,16 @@ MIDI inputs open, and each control you touch on your controller lights up on
 the board. **Leave full screen** or Esc brings it back into the page. The
 settings of the selected control stay in a narrow column on the right, so
 the board gets the room.
+
+## Dress it like a machine
+
+**Skin** (next to the zoom) dresses the controller you drew. **Usual board** keeps
+it as it always was. **Machines: like hardware** gives each matrix a metal
+faceplate with screws and each control a key lit from above. Your own looks
+(see [Live tools that look like machines](workspace.md#live-tools-that-look-like-machines))
+are in the same list. A matrix's colour tints its faceplate. The skin is kept
+with the controller, in full screen and in Mix Together too. If the other DJ
+doesn't have your own look, they see it in Machines.
 
 ## Use your real controller
 
