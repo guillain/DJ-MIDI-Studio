@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import dataclasses
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QCoreApplication, Qt, Signal
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QCheckBox,
@@ -282,6 +282,16 @@ class PreferencesDialog(QDialog):
         look_layout = QFormLayout(look_box)
         look_layout.addRow(self.tr("Theme:"), theme)
         look_layout.addRow(self.tr("Language:"), language)
+        from djmidi.gui import machine
+
+        self._live_look = QComboBox()
+        for look in machine.LOOKS.values():
+            self._live_look.addItem(QCoreApplication.translate("Machine", look.label), look.id)
+        self._live_look.setCurrentIndex(max(self._live_look.findData(preferences.live_look), 0))
+        self._live_look.setToolTip(
+            self.tr("How the sampler, the looper and the Live Dashboard look: like machines, or like the rest of the app")
+        )
+        look_layout.addRow(self.tr("Live tools:"), self._live_look)
         self.expert_mode = QCheckBox(self.tr("Expert mode: show every tool"))
         self.expert_mode.setChecked(preferences.expert_mode)
         self.expert_mode.setToolTip(
@@ -731,6 +741,7 @@ class PreferencesDialog(QDialog):
 
     def _save(self) -> None:
         self._preferences.theme = self._theme.currentData()
+        self._preferences.live_look = self._live_look.currentData()
         self._preferences.language = self._language.currentData()
         self._preferences.detection_policy = self._detection.currentData()
         self._preferences.routing_enabled = self._routing.isChecked()

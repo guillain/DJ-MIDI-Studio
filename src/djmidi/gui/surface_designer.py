@@ -95,7 +95,8 @@ from djmidi.atelier import surface as model
 from djmidi.atelier.describe import controller_for_port
 from djmidi.atelier.features import Feature, feature_for_message
 from djmidi.gui import help_texts, simple_mode
-from djmidi.gui.action_groups import FlowLayout, action_section, chip
+from djmidi.gui import machine as hardware
+from djmidi.gui.action_groups import FlowLayout, chip
 from djmidi.gui.colour_names import LIT, colour_swatch, light_colour
 from djmidi.gui.help_button import help_button
 from djmidi.gui.icons import line_icon
@@ -3155,9 +3156,20 @@ class SurfaceDesigner(QWidget):
         self.sampler_clear = chip(QPushButton(self.tr("Clear the steps")), "delete")
         self.sampler_clear.setToolTip(self.tr("Switches every step of this matrix off"))
         self.sampler_clear.clicked.connect(self.clear_steps)
-        buttons = action_section(
-            self.tr("Sampler"), [(self.sampler_play, "play"), (self.sampler_rec, None), (self.sampler_accent, None), (self.sampler_roll, None), (self.sampler_clear, "delete")]
-        )
+        # the sampler as a machine: a faceplate, a screen (tempo, what it does) and its keys
+        buttons = hardware.MachineFrame(self.tr("Sampler"), classic="section")
+        self.sampler_machine = buttons
+        body = QVBoxLayout(buttons.body)
+        body.setContentsMargins(0, 0, 0, 0)
+        body.setSpacing(8)
+        self.sampler_screen = hardware.machine_only(hardware.LcdScreen())
+        self.sampler_screen_tempo = self.sampler_screen.add_line(20)
+        self.sampler_screen_state = self.sampler_screen.add_line(10)
+        body.addWidget(self.sampler_screen)
+        keys = FlowLayout()
+        for button, role in ((self.sampler_play, "play"), (self.sampler_rec, None), (self.sampler_accent, None), (self.sampler_roll, None), (self.sampler_clear, "delete")):
+            keys.addWidget(hardware.hardware_key(chip(button, role)))
+        body.addLayout(keys)
         rows.addRow(buttons)
         self._sampler_section = buttons
         self.sampler_hint = QLabel()  # what it holds and the next step, right under its buttons
@@ -3301,11 +3313,22 @@ class SurfaceDesigner(QWidget):
         self.loop_clear = QPushButton(self.tr("Clear the loop"))
         self.loop_clear.setToolTip(self.tr("Forgets the loop and every layer"))
         self.loop_clear.clicked.connect(self.clear_loop)
-        section = action_section(
-            self.tr("Loop what plays"),
-            [(self.loop_record, "add"), (self.loop_layer, "add"), (self.loop_play, "play"), (self.loop_undo, "undo"),
-             (self.loop_save, "save"), (self.loop_clear, "clean")],
-        )
+        section = hardware.MachineFrame(self.tr("Loop what plays"), classic="section")
+        self.loop_machine = section
+        body = QVBoxLayout(section.body)
+        body.setContentsMargins(0, 0, 0, 0)
+        body.setSpacing(8)
+        self.loop_screen = hardware.machine_only(hardware.LcdScreen())
+        self.loop_screen_state = self.loop_screen.add_line(18)
+        self.loop_screen_detail = self.loop_screen.add_line(10)
+        self.loop_screen_bar = hardware.LcdBar()
+        self.loop_screen.add_widget(self.loop_screen_bar)
+        body.addWidget(self.loop_screen)
+        keys = FlowLayout()
+        for button, role in ((self.loop_record, "add"), (self.loop_layer, "add"), (self.loop_play, "play"), (self.loop_undo, "undo"),
+                             (self.loop_save, "save"), (self.loop_clear, "clean")):
+            keys.addWidget(hardware.hardware_key(chip(button, role)))
+        body.addLayout(keys)
         self._whole_flow = _WholeFlow(self)
         section.installEventFilter(self._whole_flow)
         self._loop_section = section
@@ -3380,6 +3403,9 @@ class SurfaceDesigner(QWidget):
         else:
             self.canvas.steps_now[panel] = step
         self.canvas.update()
+        selected = self.canvas.selected_panel
+        if selected is not None and selected.id == panel:
+            self._show_sampler_screen(selected)
 
     def _show_sampler(self, panel: model.Panel | None) -> None:
         if panel is None or not hasattr(self, "sampler_check"):
@@ -3470,6 +3496,31 @@ class SurfaceDesigner(QWidget):
             self.sampler_tempo.blockSignals(blocked)
         else:
             self.sampler_tempo.setToolTip(self.tr("The tempo of the samplers when the MIDI Clock has no master"))
+        if self.canvas.selected_panel is not None:
+            self._show_sampler_screen(self.canvas.selected_panel)
+
+    def _show_sampler_screen(self, panel: model.Panel) -> None:
+        """The sampler machine's screen and power light: its tempo, and whether it plays, its pattern, its step."""
+        grid = panel.sampler
+        if grid is None or self.step_sampler is None or not self.sampler_screen.isVisibleTo(self.sampler_machine):
+            self.sampler_machine.set_power(False)
+            return
+        name = self.surface.name
+        tempo, _beat, following = self.step_sampler.beat()
+        running = self.step_sampler.running(name, panel.id)
+        self.sampler_machine.set_power(running)
+        clock = self.tr("CLOCK") if following else ""
+        self.sampler_screen_tempo.setText(f"{tempo:5.1f} BPM  {clock}".rstrip())
+        parts = [self.tr("▶ PLAYING") if running else self.tr("■ STOPPED")]
+        if self.step_sampler.recording(name, panel.id):
+            parts.append(self.tr("● REC"))
+        if self.step_sampler.rolling(name, panel.id):
+            parts.append(self.tr("ROLL"))
+        parts.append(self.tr("PATTERN {n}").format(n=grid.pattern + 1))
+        step = self.step_sampler.step_of(name, panel.id)
+        if running and step is not None:
+            parts.append(self.tr("STEP {n}/{of}").format(n=step + 1, of=step_sampler.step_count(panel)))
+        self.sampler_screen_state.setText("  ·  ".join(parts))
 
     # looper (djmidi.audio_looper through StepSamplerRunner)
     def _loop_bars(self) -> int:
@@ -3590,7 +3641,30 @@ class SurfaceDesigner(QWidget):
             text += " " + self._loop_saved
         self.loop_status.setText(text)
         _fit_wrapped(self.loop_status)
+        self._show_loop_screen(looper)
         _fit_wrapped(self._loop_section)  # its buttons' texts changed: their rows may wrap differently
+
+    def _show_loop_screen(self, looper) -> None:
+        """The looper machine's screen: where it is, its length and layers, a bar going round with the loop."""
+        state = looper.state
+        self.loop_machine.set_power(looper.active())
+        words = {
+            audio_looper.EMPTY: self.tr("EMPTY"),
+            audio_looper.WAITING: self.tr("WAITING FOR THE 1"),
+            audio_looper.RECORDING: self.tr("REC {percent}%").format(percent=int(looper.progress() * 100)),
+            audio_looper.PLAYING: self.tr("▶ PLAYING"),
+            audio_looper.LAYERING: self.tr("● LAYER"),
+            audio_looper.STOPPED: self.tr("■ STOPPED"),
+        }
+        self.loop_screen_state.setText(words.get(state, ""))
+        detail = [self.tr("{bars} BAR(S)").format(bars=looper.bars or self._loop_bars())]
+        if looper.layers:
+            detail.append(self.tr("{seconds} S").format(seconds=f"{looper.seconds():.1f}"))
+            detail.append(self.tr("{layers} LAYER(S)").format(layers=len(looper.layers)))
+        if looper.tempo > 0:
+            detail.append(f"{looper.tempo * looper.rate:.1f} BPM")
+        self.loop_screen_detail.setText("  ·  ".join(detail))
+        self.loop_screen_bar.set_share(looper.progress() if state != audio_looper.EMPTY else 0.0)
 
     def _set_sampler_tempo(self, tempo: float) -> None:
         if self.step_sampler is not None and self.sampler_tempo.isEnabled():

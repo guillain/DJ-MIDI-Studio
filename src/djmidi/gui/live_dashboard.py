@@ -27,7 +27,6 @@ from PySide6.QtWidgets import (
     QDockWidget,
     QFrame,
     QGridLayout,
-    QGroupBox,
     QHBoxLayout,
     QLabel,
     QMenu,
@@ -40,6 +39,7 @@ from PySide6.QtWidgets import (
 
 from djmidi import live_overview, sync_check
 from djmidi.ableton_link import BEATS_PER_BAR
+from djmidi.gui import machine
 from djmidi.gui.force_tempo import ForceTempoRow
 from djmidi.gui.theme import colors as theme_colors
 from djmidi.gui.translation import translator
@@ -147,14 +147,23 @@ class LiveDashboard(QDialog):
             self.force_row.button,
             self.force_row.result,
         )
-        master_box = QGroupBox(self.tr("Master"))
-        master_layout = QGridLayout(master_box)
+        # the master clock as a machine: its name, tempo and beat on a screen, four beat lights
+        master_box = machine.MachineFrame(self.tr("Master"))
+        self.master_machine = master_box
+        master_layout = QGridLayout(master_box.body)
         _tighten(master_layout)
         from djmidi.gui.action_groups import FlowLayout
 
-        master_layout.addWidget(self.master_name, 0, 0, 1, 2)
-        master_layout.addWidget(self.master_tempo, 1, 0)
-        master_layout.addWidget(self.master_beat, 1, 1)
+        self.master_screen = machine.LcdScreen(bare=True)  # the labels go on it once styled (`_style`)
+        self.beat_leds = [machine.Led("#ff5a5a" if n == 1 else "#35e07a", size=11) for n in range(1, BEATS_PER_BAR + 1)]
+        leds = QWidget()
+        leds_row = QHBoxLayout(leds)
+        leds_row.setContentsMargins(0, 2, 0, 0)
+        leds_row.setSpacing(6)
+        for led in self.beat_leds:
+            leds_row.addWidget(led)
+        leds_row.addStretch(1)
+        master_layout.addWidget(self.master_screen, 0, 0, 2, 2)
         master_layout.setColumnStretch(1, 1)
         # the buttons wrap under the tempo in a narrow panel
         buttons_row = QWidget()
@@ -166,8 +175,8 @@ class LiveDashboard(QDialog):
         master_layout.addWidget(buttons_row, 2, 0, 1, 2)
         master_layout.addWidget(self.force_row, 3, 0, 1, 2)
 
-        self.routes_box = QGroupBox(self.tr("Machines the app drives"))
-        routes_column = QVBoxLayout(self.routes_box)
+        self.routes_box = machine.MachineFrame(self.tr("Machines the app drives"))
+        routes_column = QVBoxLayout(self.routes_box.body)
         _tighten(routes_column)
         self.routes_grid = QGridLayout()
         self.routes_grid.setHorizontalSpacing(6)
@@ -186,15 +195,15 @@ class LiveDashboard(QDialog):
         routes_column.addWidget(self.auto_box)
         routes_column.addWidget(self.auto_label)
         self.auto_label.hide()  # shown once the machine was moved by itself
-        self.clocks_box = QGroupBox(self.tr("Clocks heard (machines keeping their own time)"))
-        self.clocks_grid = QGridLayout(self.clocks_box)
+        self.clocks_box = machine.MachineFrame(self.tr("Clocks heard (machines keeping their own time)"))
+        self.clocks_grid = QGridLayout(self.clocks_box.body)
         _tighten(self.clocks_grid)
         self.clocks_box.hide()  # shown only when a machine keeps its own time
-        self.controllers_box = QGroupBox(self.tr("Controllers"))
-        self.controllers_grid = QGridLayout(self.controllers_box)
+        self.controllers_box = machine.MachineFrame(self.tr("Controllers"))
+        self.controllers_grid = QGridLayout(self.controllers_box.body)
         _tighten(self.controllers_grid)
-        self.virtual_box = QGroupBox(self.tr("Mix Together: shared controllers"))
-        self.virtual_grid = QGridLayout(self.virtual_box)
+        self.virtual_box = machine.MachineFrame(self.tr("Mix Together: shared controllers"))
+        self.virtual_grid = QGridLayout(self.virtual_box.body)
         _tighten(self.virtual_grid)
         self.virtual_box.hide()  # shown only while a controller is shared with other DJs
         self._route_widgets: dict[str, dict[str, QWidget]] = {}
@@ -232,6 +241,10 @@ class LiveDashboard(QDialog):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(scroll)
         self._style()
+        self.master_screen.adopt(self.master_name, 10)
+        self.master_screen.adopt(self.master_tempo, 26)
+        self.master_screen.adopt(self.master_beat, 11)
+        self.master_screen.add_widget(machine.machine_only(leds))
         self._poll_timer = QTimer(self, interval=POLL_MS, timeout=self.poll)
         self._refresh_timer = QTimer(self, interval=REFRESH_MS, timeout=self.refresh)
         self._poll_timer.start()
@@ -464,6 +477,9 @@ class LiveDashboard(QDialog):
             self.master_name.setText(self.tr("No master yet"))
             self.master_tempo.setText("—")
             self.master_beat.setText(beat_dots(None))
+            for led in self.beat_leds:
+                led.set_on(False)
+            self.master_machine.set_power(False)
         else:
             peers = (
                 self.tr(" · {count} Link app(s)").format(count=master.peers) if master.peers is not None else ""
@@ -477,7 +493,11 @@ class LiveDashboard(QDialog):
                 + "   "
                 + self.tr("bar {bar} · beat {beat}").format(bar=master.bar, beat=master.beat_in_bar)
             )
+        if master is not None:
+            for number, led in enumerate(self.beat_leds, start=1):
+                led.set_on(master.beat_in_bar == number)
         started = any(route.started or route.waiting for route in view.routes)
+        self.master_machine.set_power(started)
         self.start_button.setText(self.tr("■ Stop the clock") if started else self.tr("▶ Start on the next bar"))
         self.start_button.setEnabled(bool(view.routes))
         self.resync_all_button.setEnabled(started)
