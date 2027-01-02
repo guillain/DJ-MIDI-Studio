@@ -501,7 +501,7 @@
     </message>
     <message>
         <source>Drag to move through the track (Left/Right in the table: 10 s).</source>
-        <translation>Ziehen, um durch den Track zu navigieren (Links/Rechts in der Tabelle: 10 s).</translation>
+        <translation>Ziehen Sie, um durch den Track zu navigieren (Links/Rechts in der Tabelle: 10 s).</translation>
     </message>
     <message>
         <source>Preview volume, remembered for next time.</source>
@@ -4345,10 +4345,6 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>Set-Analyse</translation>
     </message>
     <message>
-        <source>What a live set recorded with &lt;b&gt;Record live set&lt;/b&gt; says about how you play. Read-only.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Tracks&lt;/b&gt;: the tracks played, with the presses made during each (taken afterwards from the DJ software&apos;s history when the set has no tracklist).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Buttons&lt;/b&gt;: every press per physical control, most used first.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Jogs, knobs and faders&lt;/b&gt;: the continuous controls that moved, by message count.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Sequences&lt;/b&gt;: two different buttons pressed within 1.5 s, and how often: candidates for a macro.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Activity&lt;/b&gt;: presses per 10 minutes.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Machines&lt;/b&gt;: every MIDI input in the order it appeared: when it was plugged in, when it had started, its first message, its SysEx, and when it was unplugged. &lt;b&gt;USB&lt;/b&gt;: when macOS saw its USB device (macOS: the recording keeps the system&apos;s USB log; that tab lists every device arriving or leaving). A ⚠ line above the tabs says when a machine went away during the set, with the reason macOS gave (cable, hub…).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Clocks&lt;/b&gt;: each MIDI Clock heard and its tempo; a ⚠ line names a machine that is not at the tempo of the others (nor at its double or half).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Save as a dataset&lt;/b&gt;: copies the recording, your sync scenes and this analysis, written out, into one folder of Datasets in your workspace. The recording itself is left as it is.&lt;/li&gt;&lt;/ul&gt;A control no profile knows keeps its raw note or CC number and channel.</source>
-        <translation>Was ein mit &lt;b&gt;Live-Set aufnehmen&lt;/b&gt; aufgenommenes Set über Ihre Spielweise verrät. Nur lesend.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Titel&lt;/b&gt;: die gespielten Titel, mit den Tastendrücken während jedes Titels (nachträglich aus dem Verlauf der DJ-Software, wenn das Set keine Titelliste hat).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Tasten&lt;/b&gt;: jeder Druck pro physischem Bedienelement, die meistgenutzten zuerst.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Jogs, Regler und Fader&lt;/b&gt;: die bewegten kontinuierlichen Bedienelemente, nach Anzahl der Nachrichten.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Abfolgen&lt;/b&gt;: zwei verschiedene Tasten innerhalb von 1,5 s gedrückt, und wie oft: Kandidaten für ein Makro.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Aktivität&lt;/b&gt;: Tastendrücke pro 10 Minuten.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Geräte&lt;/b&gt;: jeder MIDI-Eingang in der Reihenfolge seines Erscheinens: wann er angeschlossen wurde, wann er gestartet war, seine erste Nachricht, seine SysEx und wann er getrennt wurde. &lt;b&gt;USB&lt;/b&gt;: wann macOS sein USB-Gerät gesehen hat (Mac: die Aufnahme behält das USB-Protokoll des Systems; dieser Tab listet jedes ankommende oder gehende Gerät). Eine ⚠-Zeile über den Tabs sagt, wann ein Gerät während des Sets verschwunden ist, mit dem Grund, den macOS angab (Kabel, Hub…).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Clocks&lt;/b&gt;: jede gehörte MIDI-Clock und ihr Tempo; eine ⚠-Zeile nennt ein Gerät, das nicht im Tempo der anderen läuft (auch nicht im doppelten oder halben).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Als Datensatz speichern&lt;/b&gt;: kopiert die Aufnahme, Ihre Sync-Szenen und diese Analyse, ausgeschrieben, in einen Ordner von Datasets in Ihrem Arbeitsbereich. Die Aufnahme selbst bleibt unverändert.&lt;/li&gt;&lt;/ul&gt;Ein Bedienelement, das kein Profil kennt, behält seine Noten- oder CC-Nummer und seinen Kanal.</translation>
-    </message>
-    <message>
         <source>Samples</source>
         <translation>Samples</translation>
     </message>
@@ -4451,6 +4447,10 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
     <message>
         <source>Mix Together</source>
         <translation>Gemeinsam mixen</translation>
+    </message>
+    <message>
+        <source>What a live set recorded with &lt;b&gt;Record live set&lt;/b&gt; says about how you play. Read-only.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Tracks&lt;/b&gt;: the tracks played, with the presses made during each (taken afterwards from the DJ software&apos;s history when the set has no tracklist).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Buttons&lt;/b&gt;: every press per physical control, most used first.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Jogs, knobs and faders&lt;/b&gt;: the continuous controls that moved, by message count.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Sequences&lt;/b&gt;: two different buttons pressed within 1.5 s, and how often: candidates for a macro.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Activity&lt;/b&gt;: presses per 10 minutes.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Machines&lt;/b&gt;: every MIDI input in the order it appeared: when it was plugged in, when it had started, its first message, its SysEx, and when it was unplugged. &lt;b&gt;USB&lt;/b&gt;: when macOS saw its USB device (macOS: the recording keeps the system&apos;s USB log; that tab lists every device arriving or leaving). A ⚠ line above the tabs says when a machine went away during the set, with the reason macOS gave (cable, hub…).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Clocks&lt;/b&gt;: each MIDI Clock heard and its tempo; a ⚠ line names a machine that is not at the tempo of the others (nor at its double or half).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Replay on screen&lt;/b&gt;: the set played again on your controllers&apos; pictures, every press, knob and jog at its moment, with the track that was playing. Pick a speed, drag the timeline to jump anywhere. Nothing is sent to your controllers or to your DJ software.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Save as a dataset&lt;/b&gt;: copies the recording, your sync scenes and this analysis, written out, into one folder of Datasets in your workspace. The recording itself is left as it is.&lt;/li&gt;&lt;/ul&gt;A control no profile knows keeps its raw note or CC number and channel.</source>
+        <translation>Was ein mit &lt;b&gt;Live-Set aufnehmen&lt;/b&gt; aufgenommenes Set über Ihre Spielweise verrät. Nur lesend.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Titel&lt;/b&gt;: die gespielten Titel, mit den Tastendrücken während jedes Titels (nachträglich aus dem Verlauf der DJ-Software, wenn das Set keine Titelliste hat).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Tasten&lt;/b&gt;: jeder Druck pro physischem Bedienelement, die meistgenutzten zuerst.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Jogs, Regler und Fader&lt;/b&gt;: die bewegten kontinuierlichen Bedienelemente, nach Anzahl der Nachrichten.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Abfolgen&lt;/b&gt;: zwei verschiedene Tasten innerhalb von 1,5 s gedrückt, und wie oft: Kandidaten für ein Makro.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Aktivität&lt;/b&gt;: Tastendrücke pro 10 Minuten.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Geräte&lt;/b&gt;: jeder MIDI-Eingang in der Reihenfolge seines Erscheinens: wann er angeschlossen wurde, wann er gestartet war, seine erste Nachricht, seine SysEx und wann er getrennt wurde. &lt;b&gt;USB&lt;/b&gt;: wann macOS sein USB-Gerät gesehen hat (Mac: die Aufnahme behält das USB-Protokoll des Systems; dieser Tab listet jedes ankommende oder gehende Gerät). Eine ⚠-Zeile über den Tabs sagt, wann ein Gerät während des Sets verschwunden ist, mit dem Grund, den macOS angab (Kabel, Hub…).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Clocks&lt;/b&gt;: jede gehörte MIDI-Clock und ihr Tempo; eine ⚠-Zeile nennt ein Gerät, das nicht im Tempo der anderen läuft (auch nicht im doppelten oder halben).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Am Bildschirm abspielen&lt;/b&gt;: das Set erneut auf den Bildern Ihrer Controller, jeder Druck, Regler und Jog in seinem Moment, mit dem Titel, der lief. Wählen Sie ein Tempo, ziehen Sie die Zeitleiste, um überallhin zu springen. Nichts wird an Ihre Controller oder Ihre DJ-Software gesendet.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Als Datensatz speichern&lt;/b&gt;: kopiert die Aufnahme, Ihre Sync-Szenen und diese Analyse, ausgeschrieben, in einen Ordner von Datasets in Ihrem Arbeitsbereich. Die Aufnahme selbst bleibt unverändert.&lt;/li&gt;&lt;/ul&gt;Ein Bedienelement, das kein Profil kennt, behält seine Noten- oder CC-Nummer und seinen Kanal.</translation>
     </message>
     <message>
         <source>Short sounds for your pads (kicks, loops, vocal shots, effects), kept apart from your tracks.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Add folder…&lt;/b&gt;: pick a folder of samples, then it is scanned. No file is touched; each sub-folder is a pack.&lt;/li&gt;&lt;li&gt;The app guesses each sample&apos;s type (kick, snare, vocal, effect…) and shape (one-shot or loop) from its name and folders, and reads a tempo or key written in the name (&quot;140 bpm&quot;, &quot;Cm&quot;). Correct it in &lt;b&gt;Selected sample&lt;/b&gt;: your correction is kept when you scan again.&lt;/li&gt;&lt;li&gt;Find a sample with the search box and the filters: type, shape, pack, tag, favourites, and &lt;b&gt;Goes with key…&lt;/b&gt; for what mixes with the key you play in.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Plays as&lt;/b&gt; chooses how a pad plays it: once (punch), in a loop, or only while the pad is held; &lt;b&gt;Volume&lt;/b&gt; sets its level. &lt;b&gt;Play&lt;/b&gt; lets you listen on the output you chose for the pads.&lt;/li&gt;&lt;li&gt;Drag the two ends of the waveform, or type &lt;b&gt;Starts at&lt;/b&gt; and &lt;b&gt;Ends at&lt;/b&gt;, to play only part of the sample (the file is never cut). &lt;b&gt;Loop length&lt;/b&gt; cuts a loop to a whole number of beats at its tempo.&lt;/li&gt;&lt;li&gt;Drag a sample onto a pad in the Designer: it brings the way you set it to play, trim included.&lt;/li&gt;&lt;/ul&gt;</source>
@@ -14953,6 +14953,14 @@ Folgen einschalten?</translation>
         <translation>Aktivität</translation>
     </message>
     <message>
+        <source>Replay on screen</source>
+        <translation>Am Bildschirm abspielen</translation>
+    </message>
+    <message>
+        <source>Plays the set again on your controllers&apos; pictures: every press, knob and jog at its moment.</source>
+        <translation>Spielt das Set auf den Bildern Ihrer Controller erneut ab: jeder Druck, Regler und Jog in seinem Moment.</translation>
+    </message>
+    <message>
         <source>Save as a dataset</source>
         <translation>Als Datensatz speichern</translation>
     </message>
@@ -15721,6 +15729,49 @@ Folgen einschalten?</translation>
     <message>
         <source>{duration}+ total (some durations unknown)</source>
         <translation>{duration}+ insgesamt (einige Längen unbekannt)</translation>
+    </message>
+</context>
+<context>
+    <name>SetReplayDialog</name>
+    <message>
+        <source>Replay the set</source>
+        <translation>Set erneut abspielen</translation>
+    </message>
+    <message>
+        <source>Your set played again on screen: every press, knob and jog at its moment. Nothing is sent to your controllers or to your DJ software.</source>
+        <translation>Ihr Set erneut am Bildschirm: jeder Druck, Regler und Jog in seinem Moment. Nichts wird an Ihre Controller oder Ihre DJ-Software gesendet.</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Abspielen</translation>
+    </message>
+    <message>
+        <source>Plays the set from the moment shown, or pauses it.</source>
+        <translation>Spielt das Set ab dem angezeigten Moment oder pausiert es.</translation>
+    </message>
+    <message>
+        <source>{speed}× speed</source>
+        <translation>{speed}× Tempo</translation>
+    </message>
+    <message>
+        <source>How fast the set plays back.</source>
+        <translation>Wie schnell das Set abgespielt wird.</translation>
+    </message>
+    <message>
+        <source>Drag to jump to any moment of the set.</source>
+        <translation>Ziehen Sie, um zu einem beliebigen Moment des Sets zu springen.</translation>
+    </message>
+    <message>
+        <source>No known controller in this set: the recording holds no press from a controller of the catalog, there is nothing to show.</source>
+        <translation>Kein bekannter Controller in diesem Set: Die Aufnahme enthält keinen Druck eines Controllers aus dem Katalog, es gibt nichts zu zeigen.</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>Pause</translation>
+    </message>
+    <message>
+        <source>Playing: {track}</source>
+        <translation>Läuft: {track}</translation>
     </message>
 </context>
 <context>

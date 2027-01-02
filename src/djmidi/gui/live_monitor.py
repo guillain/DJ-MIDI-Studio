@@ -1026,7 +1026,8 @@ class LiveMonitorView(QWidget):
         """Opens the analysis of the recording at ``path`` (non-modal)."""
         try:
             tracks, source = load_tracks(path, self.history_dirs)
-            analysis = analyse(load_set(path), tracks=tracks)
+            events = load_set(path)
+            analysis = analyse(events, tracks=tracks)
             analysis.tracks_source = source
             dataset = live_dataset.read_dataset(path)
             audio = self._audio_of(path, analysis)
@@ -1037,7 +1038,7 @@ class LiveMonitorView(QWidget):
             self._show_recording_text(self.tr("{file} holds no MIDI event to analyse.").format(file=path.name))
             return None
         dialog = SetAnalysisDialog(
-            analysis, path, parent=self, dataset=dataset, audio=audio,
+            analysis, path, parent=self, dataset=dataset, audio=audio, events=events,
             save_dataset=lambda: self.save_dataset(path, analysis, dataset),
         )
         dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)

@@ -111,6 +111,7 @@ SOURCES=(
   src/djmidi/gui/introduction_view.py
   src/djmidi/gui/live_monitor.py
   src/djmidi/gui/set_analysis_dialog.py
+  src/djmidi/gui/set_replay_dialog.py
   src/djmidi/gui/set_catalogue_dialog.py
   src/djmidi/gui/set_insights_dialog.py
   src/djmidi/gui/track_index_dialog.py

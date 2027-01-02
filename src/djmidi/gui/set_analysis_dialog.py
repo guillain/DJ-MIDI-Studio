@@ -52,6 +52,7 @@ from djmidi.set_analysis import (
     ACTIVITY_SLICE_S,
     TRACKS_FROM_HISTORY,
     SetAnalysis,
+    SetEvent,
 )
 from djmidi.set_audio import DROP_DB, SLICE_S, AudioCrossing
 
@@ -90,11 +91,15 @@ class SetAnalysisDialog(QDialog):
         dataset: LiveDataset | None = None,
         save_dataset: Callable[[], Path] | None = None,
         audio: AudioCrossing | None = None,
+        events: list[SetEvent] | None = None,
     ) -> None:
         super().__init__(parent)
         self.setWindowTitle(self.tr("Set analysis"))
         fit_to_screen(self, 900, 600)
         self.analysis = analysis
+        self._events = events or []
+        self._path = path
+        self.replay_dialog = None
         box = QVBoxLayout(self)
 
         header = QHBoxLayout()
@@ -256,6 +261,14 @@ class SetAnalysisDialog(QDialog):
         box.addWidget(self.dataset_label)
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
         buttons.rejected.connect(self.reject)
+        self.replay_button = None
+        if self._events:
+            self.replay_button = QPushButton(self.tr("Replay on screen"))
+            self.replay_button.setToolTip(
+                self.tr("Plays the set again on your controllers' pictures: every press, knob and jog at its moment.")
+            )
+            self.replay_button.clicked.connect(self.open_replay)
+            buttons.addButton(self.replay_button, QDialogButtonBox.ButtonRole.ActionRole)
         self.dataset_button = None
         if save_dataset is not None:
             self.dataset_button = QPushButton(self.tr("Save as a dataset"))
@@ -267,6 +280,20 @@ class SetAnalysisDialog(QDialog):
             buttons.addButton(self.dataset_button, QDialogButtonBox.ButtonRole.ActionRole)
         box.addWidget(buttons)
         keep_wrapped_text_visible(self)
+
+    def open_replay(self):
+        from djmidi.gui.set_replay_dialog import SetReplayDialog
+
+        if self.replay_dialog is None:
+            self.replay_dialog = SetReplayDialog(
+                self._events,
+                tracks=[play for play, _presses in self.analysis.tracks],
+                parent=self,
+                title=self._path.stem if self._path else "",
+            )
+        self.replay_dialog.show()
+        self.replay_dialog.raise_()
+        return self.replay_dialog
 
     def _track_at(self, at: float) -> str:
         """The newest track loaded at ``at`` seconds from the set's start."""
