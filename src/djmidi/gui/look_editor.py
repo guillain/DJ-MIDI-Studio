@@ -5,12 +5,15 @@ Live tools and the Designer's Skin list at once (`machine.set_custom_looks`)."""
 
 from __future__ import annotations
 
+from pathlib import Path
+
 from PySide6.QtCore import QCoreApplication, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QLinearGradient, QPainter, QPen
 from PySide6.QtWidgets import (
     QColorDialog,
     QComboBox,
     QDialog,
+    QFileDialog,
     QFormLayout,
     QHBoxLayout,
     QLabel,
@@ -146,12 +149,18 @@ class LookEditor(QDialog):
         self.delete_button = QPushButton(self.tr("Delete this look"))
         self.delete_button.setToolTip(self.tr("Removes this look; what wore it goes back to Machines"))
         self.delete_button.clicked.connect(self.delete)
+        self.export_button = QPushButton(self.tr("Export this look…"))
+        self.export_button.setToolTip(self.tr("Saves a copy of this look as a file, to give to another DJ"))
+        self.export_button.clicked.connect(lambda: self.export_look())
+        self.import_button = QPushButton(self.tr("Import a look…"))
+        self.import_button.setToolTip(self.tr("Adds a look another DJ gave you (a .json file)"))
+        self.import_button.clicked.connect(lambda: self.import_look())
         close = QPushButton(self.tr("Close"))
         close.clicked.connect(self.accept)
         self.status = QLabel()
         self.status.setWordWrap(True)
         buttons = FlowLayout()
-        for button in (self.save_button, self.delete_button, close):
+        for button in (self.save_button, self.delete_button, self.export_button, self.import_button, close):
             buttons.addWidget(button)
 
         content = QWidget()
@@ -198,6 +207,7 @@ class LookEditor(QDialog):
         custom = self.looks.currentData()
         self.start.setEnabled(custom is None)
         self.delete_button.setEnabled(custom is not None)
+        self.export_button.setEnabled(custom is not None)
         if custom is None:
             self.draft = self.start.currentData()
             self.name.setText("")
@@ -249,6 +259,45 @@ class LookEditor(QDialog):
         self._on_look()
         self.status.setText(self.tr("Saved: {name} is in Preferences → Look and the Designer's Skin list.").format(name=name))
         self.saved.emit(saved.id)
+
+    def export_look(self, path: Path | None = None) -> Path | None:
+        """Export the look picked (the file dialog opens in Exports when no `path` is given)."""
+        custom = self.looks.currentData()
+        if custom is None:
+            return None
+        if path is None:
+            default = user_paths.subfolder(user_paths.EXPORTS) / f"{custom.file or 'look'}.json"
+            chosen, _ = QFileDialog.getSaveFileName(self, self.tr("Export this look"), str(default), self.tr("Looks (*.json)"))
+            if not chosen:
+                return None
+            path = Path(chosen)
+        try:
+            looks.export(custom, path)
+        except OSError as exc:
+            self.status.setText(self.tr("Could not export: {error}").format(error=exc))
+            return None
+        self.status.setText(self.tr("Exported to {path}: give this file to another DJ.").format(path=path))
+        return path
+
+    def import_look(self, path: Path | None = None) -> looks.CustomLook | None:
+        """Import a look from a file another DJ gave (the file dialog when no `path` is given)."""
+        if path is None:
+            chosen, _ = QFileDialog.getOpenFileName(
+                self, self.tr("Import a look"), str(user_paths.workspace_dir()), self.tr("Looks (*.json)")
+            )
+            if not chosen:
+                return None
+            path = Path(chosen)
+        added = looks.import_file(_folder(), path)
+        if added is None:
+            self.status.setText(self.tr("This file is not a look."))
+            return None
+        machine.load_custom_looks()
+        self._fill_looks(added.id)
+        self._on_look()
+        self.status.setText(self.tr("Imported: {name} is now one of your looks.").format(name=added.name))
+        self.saved.emit(added.id)
+        return added
 
     def delete(self) -> None:
         custom = self.looks.currentData()

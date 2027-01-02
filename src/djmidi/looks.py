@@ -160,6 +160,21 @@ def save(folder: Path, look: CustomLook) -> CustomLook:
     return saved
 
 
+def export(look: CustomLook, path: Path) -> Path:
+    """A copy of `look` to hand to another DJ (the same `djmidi-look/1` file, anywhere)."""
+    path.write_text(json.dumps(look.to_json(), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return path
+
+
+def import_file(folder: Path, path: Path) -> CustomLook | None:
+    """Adds the look in `path` (another DJ's export) to `folder` as a new look; None if it isn't one."""
+    try:
+        look = CustomLook.from_json(json.loads(path.read_text(encoding="utf-8")))
+    except (OSError, ValueError):
+        return None
+    return save(folder, look) if look is not None else None
+
+
 def delete(folder: Path, look: CustomLook) -> None:
     if look.file:
         (folder / f"{look.file}.json").unlink(missing_ok=True)

@@ -232,3 +232,20 @@ def test_the_live_monitor_shows_the_newest_message_on_its_screen():
     assert view.monitor_screen_detail.text().startswith("Total 1 · DDJ-XP2")
     view._set_start_label(True)
     assert view.monitor_machine.power()
+
+
+def test_a_look_is_exported_and_imported_by_another_dj(tmp_path):
+    from djmidi.gui.look_editor import LookEditor
+
+    editor = LookEditor()
+    assert not editor.export_button.isEnabled()
+    editor.name.setText("Club night")
+    editor.save()
+    path = editor.export_look(tmp_path / "club.json")
+    assert path is not None and "Club night" in path.read_text()
+    editor.delete()
+    added = editor.import_look(path)
+    assert added is not None and added.name == "Club night" and editor.looks.currentData() == added
+    (tmp_path / "junk.json").write_text("[]")
+    assert editor.import_look(tmp_path / "junk.json") is None and editor.status.text() == "This file is not a look."
+    machine.set_custom_looks([])

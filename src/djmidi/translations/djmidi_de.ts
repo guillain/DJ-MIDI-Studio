@@ -4385,10 +4385,6 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>Meine Looks</translation>
     </message>
     <message>
-        <source>Your own look for the live tools and the virtual controllers.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Start from&lt;/b&gt; a ready-made look, give it a &lt;b&gt;Name&lt;/b&gt;, then click a colour to change it: the small machine below shows the result at once.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Save this look&lt;/b&gt; keeps it in your workspace&apos;s Looks folder. It then shows in &lt;b&gt;Preferences → Look → Live tools&lt;/b&gt; and in the Designer&apos;s &lt;b&gt;Skin&lt;/b&gt; list.&lt;/li&gt;&lt;li&gt;Pick one of yours in &lt;b&gt;Look&lt;/b&gt; to change it, or &lt;b&gt;Delete this look&lt;/b&gt;: what wore it goes back to Machines.&lt;/li&gt;&lt;/ul&gt;</source>
-        <translation>Ihr eigener Look für die Live-Werkzeuge und die virtuellen Controller.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ausgehend von&lt;/b&gt; einem fertigen Look tragen Sie einen &lt;b&gt;Name&lt;/b&gt; ein und klicken dann auf eine Farbe, um sie zu ändern: Die kleine Maschine darunter zeigt das Ergebnis sofort.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Diesen Look speichern&lt;/b&gt; legt ihn im Ordner Looks Ihres Arbeitsbereichs ab. Er erscheint dann unter &lt;b&gt;Einstellungen → Aussehen → Live-Werkzeuge&lt;/b&gt; und in der Liste &lt;b&gt;Skin&lt;/b&gt; des Designers.&lt;/li&gt;&lt;li&gt;Wählen Sie unter &lt;b&gt;Look&lt;/b&gt; einen Ihrer Looks, um ihn zu ändern, oder &lt;b&gt;Diesen Look löschen&lt;/b&gt;: Was ihn trug, kehrt zu Maschinen zurück.&lt;/li&gt;&lt;/ul&gt;</translation>
-    </message>
-    <message>
         <source>Metronome</source>
         <translation>Metronom</translation>
     </message>
@@ -4487,6 +4483,10 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
     <message>
         <source>Forwards or generates MIDI Clock (Start/Stop/Continue + 24 ticks per beat).&lt;br&gt;&lt;br&gt;Serato doesn&apos;t send MIDI Clock but shares its tempo over Ableton Link: tick &lt;b&gt;Enable Clock mirror policy&lt;/b&gt;, choose &lt;i&gt;Ableton Link (DJ MIDI Studio)&lt;/i&gt; as the source and your hardware&apos;s MIDI output as the destination, &lt;b&gt;Add Clock route&lt;/b&gt;, then &lt;b&gt;Start routing&lt;/b&gt;. Serato never sends Start over Link: press &lt;b&gt;Start the clock on the next bar&lt;/b&gt; and your gear starts on Serato&apos;s next downbeat, no Ableton Live needed. The status line shows &lt;i&gt;CLOCK ACTIVE&lt;/i&gt; while ticks flow.</source>
         <translation>Leitet MIDI-Clock weiter oder erzeugt sie (Start/Stopp/Weiter + 24 Ticks pro Schlag).&lt;br&gt;&lt;br&gt;Serato sendet keine MIDI-Clock, teilt sein Tempo aber über Ableton Link: Haken Sie &lt;b&gt;Clock-Spiegel-Richtlinie aktivieren&lt;/b&gt; an, wählen Sie &lt;i&gt;Ableton Link (DJ MIDI Studio)&lt;/i&gt; als Quelle und den MIDI-Ausgang Ihrer Hardware als Ziel, &lt;b&gt;Clock-Route hinzufügen&lt;/b&gt;, dann &lt;b&gt;Routing starten&lt;/b&gt;. Serato sendet über Link nie ein Start: Drücken Sie &lt;b&gt;Clock im nächsten Takt starten&lt;/b&gt;, und Ihre Hardware startet auf Seratos nächster Eins, ganz ohne Ableton Live. Die Statuszeile zeigt &lt;i&gt;CLOCK ACTIVE&lt;/i&gt;, solange Ticks fließen.</translation>
+    </message>
+    <message>
+        <source>Your own look for the live tools and the virtual controllers.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Start from&lt;/b&gt; a ready-made look, give it a &lt;b&gt;Name&lt;/b&gt;, then click a colour to change it: the small machine below shows the result at once.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Save this look&lt;/b&gt; keeps it in your workspace&apos;s Looks folder. It then shows in &lt;b&gt;Preferences → Look → Live tools&lt;/b&gt; and in the Designer&apos;s &lt;b&gt;Skin&lt;/b&gt; list.&lt;/li&gt;&lt;li&gt;Pick one of yours in &lt;b&gt;Look&lt;/b&gt; to change it, or &lt;b&gt;Delete this look&lt;/b&gt;: what wore it goes back to Machines.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Export this look…&lt;/b&gt; makes a file to give to another DJ; &lt;b&gt;Import a look…&lt;/b&gt; adds one somebody gave you.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Ihr eigener Look für die Live-Werkzeuge und die virtuellen Controller.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ausgehend von&lt;/b&gt; einem fertigen Look tragen Sie einen &lt;b&gt;Name&lt;/b&gt; ein und klicken dann auf eine Farbe, um sie zu ändern: Die kleine Maschine darunter zeigt das Ergebnis sofort.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Diesen Look speichern&lt;/b&gt; legt ihn im Ordner Looks Ihres Arbeitsbereichs ab. Er erscheint dann unter &lt;b&gt;Einstellungen → Aussehen → Live-Werkzeuge&lt;/b&gt; und in der Liste &lt;b&gt;Skin&lt;/b&gt; des Designers.&lt;/li&gt;&lt;li&gt;Wählen Sie unter &lt;b&gt;Look&lt;/b&gt; einen Ihrer Looks, um ihn zu ändern, oder &lt;b&gt;Diesen Look löschen&lt;/b&gt;: Was ihn trug, kehrt zu Maschinen zurück.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Diesen Look exportieren…&lt;/b&gt; erstellt eine Datei für einen anderen DJ; &lt;b&gt;Einen Look importieren…&lt;/b&gt; fügt einen hinzu, den Sie bekommen haben.&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
         <source>Plays the rows captured in &lt;b&gt;Controller → Setup&lt;/b&gt; to an output port: the selected rows or all of them once, or on a loop at the chosen frequency and value. Handy to blink LEDs, test a mapping, or keep a device awake.</source>
@@ -6546,6 +6546,22 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Entfernt diesen Look; was ihn trug, kehrt zu Maschinen zurück</translation>
     </message>
     <message>
+        <source>Export this look…</source>
+        <translation>Diesen Look exportieren…</translation>
+    </message>
+    <message>
+        <source>Saves a copy of this look as a file, to give to another DJ</source>
+        <translation>Speichert eine Kopie dieses Looks als Datei, um sie einem anderen DJ zu geben</translation>
+    </message>
+    <message>
+        <source>Import a look…</source>
+        <translation>Einen Look importieren…</translation>
+    </message>
+    <message>
+        <source>Adds a look another DJ gave you (a .json file)</source>
+        <translation>Fügt einen Look hinzu, den Ihnen ein anderer DJ gegeben hat (eine .json-Datei)</translation>
+    </message>
+    <message>
         <source>Close</source>
         <translation>Schließen</translation>
     </message>
@@ -6560,6 +6576,34 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     <message>
         <source>Saved: {name} is in Preferences → Look and the Designer&apos;s Skin list.</source>
         <translation>Gespeichert: {name} steht unter Einstellungen → Aussehen und in der Skin-Liste des Designers.</translation>
+    </message>
+    <message>
+        <source>Export this look</source>
+        <translation>Diesen Look exportieren</translation>
+    </message>
+    <message>
+        <source>Looks (*.json)</source>
+        <translation>Looks (*.json)</translation>
+    </message>
+    <message>
+        <source>Could not export: {error}</source>
+        <translation>Export nicht möglich: {error}</translation>
+    </message>
+    <message>
+        <source>Exported to {path}: give this file to another DJ.</source>
+        <translation>Exportiert nach {path}: Geben Sie diese Datei einem anderen DJ.</translation>
+    </message>
+    <message>
+        <source>Import a look</source>
+        <translation>Einen Look importieren</translation>
+    </message>
+    <message>
+        <source>This file is not a look.</source>
+        <translation>Diese Datei ist kein Look.</translation>
+    </message>
+    <message>
+        <source>Imported: {name} is now one of your looks.</source>
+        <translation>Importiert: {name} gehört jetzt zu Ihren Looks.</translation>
     </message>
     <message>
         <source>Deleted: {name}.</source>
