@@ -17803,6 +17803,10 @@ Folgen einschalten?</translation>
         <translation>Muster</translation>
     </message>
     <message>
+        <source>Sounds</source>
+        <translation>Sounds</translation>
+    </message>
+    <message>
         <source>The colour of a step switched on, on every pad of this matrix</source>
         <translation>Die Farbe eines eingeschalteten Schritts, auf jedem Pad dieser Matrix</translation>
     </message>
@@ -17833,6 +17837,14 @@ Folgen einschalten?</translation>
     <message>
         <source>Next pattern with</source>
         <translation>Nächstes Muster mit</translation>
+    </message>
+    <message>
+        <source>A matrix of buttons of your controller: its first button mutes or brings back the first sound, the second the second sound…; each stays lit while its sound plays</source>
+        <translation>Eine Tastenmatrix Ihres Controllers: ihre erste Taste schaltet den ersten Sound stumm oder wieder ein, die zweite den zweiten Sound…; jede leuchtet, solange ihr Sound spielt</translation>
+    </message>
+    <message>
+        <source>Mute sounds with</source>
+        <translation>Sounds stumm schalten mit</translation>
     </message>
     <message>
         <source>Keep its pitch</source>
@@ -18209,6 +18221,26 @@ Folgen einschalten?</translation>
     <message>
         <source>A new pattern {n}, starting as a copy of pattern {playing}: change a few steps for a variation</source>
         <translation>Ein neues Muster {n}, zuerst eine Kopie von Muster {playing}: ändern Sie ein paar Schritte für eine Variation</translation>
+    </message>
+    <message>
+        <source>{sound} (muted)</source>
+        <translation>{sound} (stumm)</translation>
+    </message>
+    <message>
+        <source>Row {n}</source>
+        <translation>Reihe {n}</translation>
+    </message>
+    <message>
+        <source>Column {n}</source>
+        <translation>Spalte {n}</translation>
+    </message>
+    <message>
+        <source>{where}: {sound} plays; click to mute it (its steps are kept)</source>
+        <translation>{where}: {sound} spielt; Klicken zum Stummschalten (seine Schritte bleiben erhalten)</translation>
+    </message>
+    <message>
+        <source>{where}: {sound} is muted; click to bring it back</source>
+        <translation>{where}: {sound} ist stumm; Klicken holt ihn zurück</translation>
     </message>
     <message>
         <source>Remove this matrix and its {count} controls?</source>

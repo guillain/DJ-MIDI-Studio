@@ -179,7 +179,9 @@ class StepGrid:
     the surface that is the looper's button; `pattern` = the pattern playing (0 to PATTERNS - 1), its steps in
     `on`, the others kept in `patterns` (by index; the playing one's entry there is not used); `next_with` = the
     control of the surface that moves to the next pattern; `accents` = the playing pattern's steps played
-    louder (all in `on`), the others' in `pattern_accents`."""
+    louder (all in `on`), the others' in `pattern_accents`; `muted` = the lanes silenced live (their steps
+    kept, for every pattern); `mute_with` = the id of a matrix of buttons of the surface whose Nth button mutes
+    or brings back the Nth lane."""
 
     on: set[tuple[int, int]] = field(default_factory=set)
     per_beat: int = 0
@@ -193,6 +195,8 @@ class StepGrid:
     next_with: str = ""
     accents: set[tuple[int, int]] = field(default_factory=set)
     pattern_accents: dict[int, set[tuple[int, int]]] = field(default_factory=dict)
+    muted: set[int] = field(default_factory=set)
+    mute_with: str = ""
 
     def to_json(self) -> dict[str, object]:
         data: dict[str, object] = {"on": sorted([column, row] for column, row in self.on)}
@@ -224,6 +228,10 @@ class StepGrid:
             data["loop_with"] = self.loop_with
         if self.swing != 50:
             data["swing"] = self.swing
+        if self.muted:
+            data["muted"] = sorted(self.muted)
+        if self.mute_with:
+            data["mute_with"] = self.mute_with
         return data
 
     @classmethod
@@ -259,6 +267,8 @@ class StepGrid:
         loop_bars = data.get("loop_bars", 0)
         loop_with = data.get("loop_with", "")
         swing = data.get("swing", 50)
+        raw_muted = data.get("muted") if isinstance(data.get("muted"), list) else []
+        mute_with = data.get("mute_with", "")
         return cls(
             on,
             per_beat if per_beat in STEPS_PER_BEAT else 0,
@@ -272,6 +282,8 @@ class StepGrid:
             next_with if isinstance(next_with, str) else "",
             cells(data.get("accents")) & on,
             pattern_accents,
+            {lane for lane in raw_muted if isinstance(lane, int) and not isinstance(lane, bool) and lane >= 0},
+            mute_with if isinstance(mute_with, str) else "",
         )
 
 
