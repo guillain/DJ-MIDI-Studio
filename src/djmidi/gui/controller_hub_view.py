@@ -72,8 +72,9 @@ class ControllerHubView(QWidget):
         more.addWidget(self.more_button)
         more.addStretch(1)
         box.addLayout(more)
-        self._restyle()
-        theme.signals.themeChanged.connect(self._restyle)
+        from djmidi.gui import machine
+
+        machine.follow_look(self, self._restyle)  # the theme, the look, and the page shown as hardware or not
 
     def showEvent(self, event) -> None:
         super().showEvent(event)
@@ -194,11 +195,18 @@ class ControllerHubView(QWidget):
         return frame
 
     def _restyle(self) -> None:
-        c = theme.colors()
+        from djmidi.gui import machine
+
+        c = dict(theme.colors())
+        card_bg, card_border = c["panel_bg"], c["panel_border"]
+        if machine.plated_at(self):  # on the page's faceplate: each card a module engraved on the metal
+            look = machine.look_colours()
+            card_bg, card_border = "transparent", look["face_edge"]
+            c.update(title=look["engrave"], text=look["engrave"])
         self.setStyleSheet(
             f"""
             QLabel#hubHeadline {{ font-size: 17px; font-weight: 600; color: {c["title"]}; }}
-            QFrame#hubCard {{ background: {c["panel_bg"]}; border: 1px solid {c["panel_border"]}; border-radius: 10px; }}
+            QFrame#hubCard {{ background: {card_bg}; border: 1px solid {card_border}; border-radius: 10px; }}
             QFrame#hubCard[status="todo"] {{ border-left: 4px solid #f5a524; }}
             QFrame#hubCard[status="ok"] {{ border-left: 4px solid #30a46c; }}
             QFrame#hubCard QLabel {{ background: transparent; border: none; color: {c["text"]}; }}

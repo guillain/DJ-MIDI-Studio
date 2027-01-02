@@ -467,3 +467,14 @@ def test_tools_looks_dresses_the_live_tools_at_once_and_is_kept():
     assert gallery.dress_controllers.isVisibleTo(gallery)
     gallery.cards[look.id].click()
     assert machine.current_look().id == look.id and window.preferences.live_look == look.id
+
+
+def test_a_control_with_no_function_stays_readable_on_every_library_look():
+    from djmidi.gui.accessibility import contrast_ratio
+
+    for look in machine.library_looks():
+        palette = machine.skin_palette(look.id)
+        faded, plain = palette["muted_ink"], palette["ink"]
+        for key in (palette["control"], palette["control_bottom"]):
+            # faded only as far as it stays readable (a look whose own ink is darker than that keeps it)
+            assert contrast_ratio(faded, key) >= min(4.5, contrast_ratio(plain, key)), look.id
