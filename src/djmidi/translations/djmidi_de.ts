@@ -6615,6 +6615,21 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     </message>
 </context>
 <context>
+    <name>LookGallery</name>
+    <message>
+        <source>Library of looks</source>
+        <translation>Bibliothek der Looks</translation>
+    </message>
+    <message>
+        <source>Looks inspired by the finishes of DJ gear, and yours: click one to use it.</source>
+        <translation>Looks, inspiriert von den Oberflächen von DJ-Geräten, und Ihre eigenen: Klicken Sie auf einen, um ihn zu verwenden.</translation>
+    </message>
+    <message>
+        <source>Use {name}</source>
+        <translation>{name} verwenden</translation>
+    </message>
+</context>
+<context>
     <name>Looks</name>
     <message>
         <source>Faceplate</source>
@@ -6660,6 +6675,50 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <source>Red, orange screen</source>
         <translation>Rot, oranges Display</translation>
     </message>
+    <message>
+        <source>Club black, blue screens</source>
+        <translation>Club-Schwarz, blaue Displays</translation>
+    </message>
+    <message>
+        <source>Battle black, red lights</source>
+        <translation>Battle-Schwarz, rote Lichter</translation>
+    </message>
+    <message>
+        <source>White club mixer</source>
+        <translation>Weißes Club-Mischpult</translation>
+    </message>
+    <message>
+        <source>Rotary mixer silver, amber</source>
+        <translation>Rotary-Mixer Silber, Bernstein</translation>
+    </message>
+    <message>
+        <source>Drum machine grey, orange keys</source>
+        <translation>Drumcomputer-Grau, orange Tasten</translation>
+    </message>
+    <message>
+        <source>Vintage cream, brown print</source>
+        <translation>Vintage-Creme, braune Beschriftung</translation>
+    </message>
+    <message>
+        <source>Matte grey, cyan pads</source>
+        <translation>Mattgrau, cyanfarbene Pads</translation>
+    </message>
+    <message>
+        <source>Studio blue</source>
+        <translation>Studioblau</translation>
+    </message>
+    <message>
+        <source>Neon night, magenta</source>
+        <translation>Neonnacht, Magenta</translation>
+    </message>
+    <message>
+        <source>Black, lime lights</source>
+        <translation>Schwarz, limettengrüne Lichter</translation>
+    </message>
+    <message>
+        <source>White, orange transport keys</source>
+        <translation>Weiß, orange Transporttasten</translation>
+    </message>
 </context>
 <context>
     <name>Machine</name>
@@ -6670,6 +6729,46 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     <message>
         <source>Classic: the app&apos;s usual frames</source>
         <translation>Klassisch: die üblichen Rahmen der App</translation>
+    </message>
+    <message>
+        <source>Dashboard</source>
+        <translation>Übersicht</translation>
+    </message>
+    <message>
+        <source>My controllers</source>
+        <translation>Meine Controller</translation>
+    </message>
+    <message>
+        <source>Setup</source>
+        <translation>Einrichtung</translation>
+    </message>
+    <message>
+        <source>Images</source>
+        <translation>Bilder</translation>
+    </message>
+    <message>
+        <source>By Channel</source>
+        <translation>Nach Kanal</translation>
+    </message>
+    <message>
+        <source>By Deck</source>
+        <translation>Nach Deck</translation>
+    </message>
+    <message>
+        <source>By Controller</source>
+        <translation>Nach Controller</translation>
+    </message>
+    <message>
+        <source>Tracks</source>
+        <translation>Titel</translation>
+    </message>
+    <message>
+        <source>Samples</source>
+        <translation>Samples</translation>
+    </message>
+    <message>
+        <source>Mix Together</source>
+        <translation>Gemeinsam mixen</translation>
     </message>
     <message>
         <source>Live Dashboard</source>
@@ -6702,6 +6801,10 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     <message>
         <source>Show {name} as hardware</source>
         <translation>{name} als Hardware zeigen</translation>
+    </message>
+    <message>
+        <source>Library: inspired by DJ gear</source>
+        <translation>Bibliothek: von DJ-Geräten inspiriert</translation>
     </message>
     <message>
         <source>My looks…</source>
@@ -12322,8 +12425,20 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Erstellen Sie Ihren eigenen Look: sechs Farben für die Live-Werkzeuge und virtuellen Controller</translation>
     </message>
     <message>
+        <source>Library…</source>
+        <translation>Bibliothek…</translation>
+    </message>
+    <message>
+        <source>See every look as a picture, inspired by DJ gear, and pick one</source>
+        <translation>Jeden Look als Bild sehen, von DJ-Geräten inspiriert, und einen wählen</translation>
+    </message>
+    <message>
         <source>Live tools:</source>
         <translation>Live-Werkzeuge:</translation>
+    </message>
+    <message>
+        <source>Pages as hardware:</source>
+        <translation>Seiten als Hardware:</translation>
     </message>
     <message>
         <source>Shown as a machine in the look above; unticked, as the rest of the app</source>
@@ -17706,6 +17821,14 @@ Folgen einschalten?</translation>
     <message>
         <source>Skin:</source>
         <translation>Skin:</translation>
+    </message>
+    <message>
+        <source>Library…</source>
+        <translation>Bibliothek…</translation>
+    </message>
+    <message>
+        <source>See every skin as a picture, inspired by DJ gear, and pick one</source>
+        <translation>Jeden Skin als Bild sehen, von DJ-Geräten inspiriert, und einen wählen</translation>
     </message>
     <message>
         <source>Undo</source>

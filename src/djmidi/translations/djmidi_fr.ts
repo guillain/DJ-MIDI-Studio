@@ -6615,6 +6615,21 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     </message>
 </context>
 <context>
+    <name>LookGallery</name>
+    <message>
+        <source>Library of looks</source>
+        <translation>Bibliothèque d&apos;allures</translation>
+    </message>
+    <message>
+        <source>Looks inspired by the finishes of DJ gear, and yours: click one to use it.</source>
+        <translation>Des allures inspirées des finitions du matériel DJ, et les vôtres : cliquez sur l&apos;une pour l&apos;utiliser.</translation>
+    </message>
+    <message>
+        <source>Use {name}</source>
+        <translation>Utiliser {name}</translation>
+    </message>
+</context>
+<context>
     <name>Looks</name>
     <message>
         <source>Faceplate</source>
@@ -6660,6 +6675,50 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <source>Red, orange screen</source>
         <translation>Rouge, écran orange</translation>
     </message>
+    <message>
+        <source>Club black, blue screens</source>
+        <translation>Noir club, écrans bleus</translation>
+    </message>
+    <message>
+        <source>Battle black, red lights</source>
+        <translation>Noir battle, lumières rouges</translation>
+    </message>
+    <message>
+        <source>White club mixer</source>
+        <translation>Table de mixage club blanche</translation>
+    </message>
+    <message>
+        <source>Rotary mixer silver, amber</source>
+        <translation>Mixeur rotatif argent, ambre</translation>
+    </message>
+    <message>
+        <source>Drum machine grey, orange keys</source>
+        <translation>Boîte à rythmes grise, touches orange</translation>
+    </message>
+    <message>
+        <source>Vintage cream, brown print</source>
+        <translation>Crème vintage, sérigraphie brune</translation>
+    </message>
+    <message>
+        <source>Matte grey, cyan pads</source>
+        <translation>Gris mat, pads cyan</translation>
+    </message>
+    <message>
+        <source>Studio blue</source>
+        <translation>Bleu studio</translation>
+    </message>
+    <message>
+        <source>Neon night, magenta</source>
+        <translation>Nuit néon, magenta</translation>
+    </message>
+    <message>
+        <source>Black, lime lights</source>
+        <translation>Noir, lumières citron vert</translation>
+    </message>
+    <message>
+        <source>White, orange transport keys</source>
+        <translation>Blanc, touches de transport orange</translation>
+    </message>
 </context>
 <context>
     <name>Machine</name>
@@ -6670,6 +6729,46 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     <message>
         <source>Classic: the app&apos;s usual frames</source>
         <translation>Classique : les cadres habituels de l&apos;app</translation>
+    </message>
+    <message>
+        <source>Dashboard</source>
+        <translation>Tableau de bord</translation>
+    </message>
+    <message>
+        <source>My controllers</source>
+        <translation>Mes contrôleurs</translation>
+    </message>
+    <message>
+        <source>Setup</source>
+        <translation>Configuration</translation>
+    </message>
+    <message>
+        <source>Images</source>
+        <translation>Images</translation>
+    </message>
+    <message>
+        <source>By Channel</source>
+        <translation>Par canal</translation>
+    </message>
+    <message>
+        <source>By Deck</source>
+        <translation>Par platine</translation>
+    </message>
+    <message>
+        <source>By Controller</source>
+        <translation>Par contrôleur</translation>
+    </message>
+    <message>
+        <source>Tracks</source>
+        <translation>Morceaux</translation>
+    </message>
+    <message>
+        <source>Samples</source>
+        <translation>Samples</translation>
+    </message>
+    <message>
+        <source>Mix Together</source>
+        <translation>Mixer ensemble</translation>
     </message>
     <message>
         <source>Live Dashboard</source>
@@ -6702,6 +6801,10 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     <message>
         <source>Show {name} as hardware</source>
         <translation>Afficher {name} comme un matériel</translation>
+    </message>
+    <message>
+        <source>Library: inspired by DJ gear</source>
+        <translation>Bibliothèque : inspirée du matériel DJ</translation>
     </message>
     <message>
         <source>My looks…</source>
@@ -12322,8 +12425,20 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>Créez votre allure : six couleurs pour les outils du live et les contrôleurs virtuels</translation>
     </message>
     <message>
+        <source>Library…</source>
+        <translation>Bibliothèque…</translation>
+    </message>
+    <message>
+        <source>See every look as a picture, inspired by DJ gear, and pick one</source>
+        <translation>Voir chaque allure en image, inspirée du matériel DJ, et en choisir une</translation>
+    </message>
+    <message>
         <source>Live tools:</source>
         <translation>Outils du live :</translation>
+    </message>
+    <message>
+        <source>Pages as hardware:</source>
+        <translation>Pages comme un matériel :</translation>
     </message>
     <message>
         <source>Shown as a machine in the look above; unticked, as the rest of the app</source>
@@ -17706,6 +17821,14 @@ Activer le suivi ?</translation>
     <message>
         <source>Skin:</source>
         <translation>Habillage :</translation>
+    </message>
+    <message>
+        <source>Library…</source>
+        <translation>Bibliothèque…</translation>
+    </message>
+    <message>
+        <source>See every skin as a picture, inspired by DJ gear, and pick one</source>
+        <translation>Voir chaque habillage en image, inspiré du matériel DJ, et en choisir un</translation>
     </message>
     <message>
         <source>Undo</source>

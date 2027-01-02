@@ -291,22 +291,34 @@ class PreferencesDialog(QDialog):
         self.my_looks_button = QPushButton(self.tr("My looks…"))
         self.my_looks_button.setToolTip(self.tr("Make your own look: six colours for the live tools and virtual controllers"))
         self.my_looks_button.clicked.connect(self.open_my_looks)
-        look_layout.addRow(self.tr("Live tools:"), self._live_look)
+        live_row = QWidget()
+        live_box = QHBoxLayout(live_row)
+        live_box.setContentsMargins(0, 0, 0, 0)
+        live_box.addWidget(self._live_look, 1)
+        self.look_library_button = QPushButton(self.tr("Library…"))
+        self.look_library_button.setToolTip(self.tr("See every look as a picture, inspired by DJ gear, and pick one"))
+        self.look_library_button.clicked.connect(lambda: self.open_look_library())
+        live_box.addWidget(self.look_library_button)
+        look_layout.addRow(self.tr("Live tools:"), live_row)
         # each component shown as hardware or as usual, on its own (an emulator: right-click on it)
         from djmidi.gui import machine
         from djmidi.gui.action_groups import FlowLayout
 
         self.hardware_checks: dict[str, QCheckBox] = {}
-        hardware = QWidget()
-        hardware_flow = FlowLayout(hardware)
-        hardware_flow.setContentsMargins(0, 0, 0, 0)
-        for component in machine.COMPONENTS:
-            check = QCheckBox(QCoreApplication.translate("Machine", machine.COMPONENT_LABELS[component]))
-            check.setChecked(preferences.hardware_views.get(component, component in machine.HARDWARE_BY_DEFAULT))
-            check.setToolTip(self.tr("Shown as a machine in the look above; unticked, as the rest of the app"))
-            hardware_flow.addWidget(check)
-            self.hardware_checks[component] = check
-        look_layout.addRow(self.tr("As hardware:"), hardware)
+        for title, components in (
+            (self.tr("As hardware:"), machine.LIVE_COMPONENTS),
+            (self.tr("Pages as hardware:"), machine.PAGE_COMPONENTS),
+        ):
+            hardware = QWidget()
+            hardware_flow = FlowLayout(hardware)
+            hardware_flow.setContentsMargins(0, 0, 0, 0)
+            for component in components:
+                check = QCheckBox(QCoreApplication.translate("Machine", machine.COMPONENT_LABELS[component]))
+                check.setChecked(preferences.hardware_views.get(component, component in machine.HARDWARE_BY_DEFAULT))
+                check.setToolTip(self.tr("Shown as a machine in the look above; unticked, as the rest of the app"))
+                hardware_flow.addWidget(check)
+                self.hardware_checks[component] = check
+            look_layout.addRow(title, hardware)
         look_layout.addRow("", self.my_looks_button)
         self.expert_mode = QCheckBox(self.tr("Expert mode: show every tool"))
         self.expert_mode.setChecked(preferences.expert_mode)
@@ -755,12 +767,22 @@ class PreferencesDialog(QDialog):
         if path:
             self._setup_file.setText(path)
 
+    def open_look_library(self):
+        """The library as pictures: a click picks the live tools' look here (kept on OK)."""
+        from djmidi.gui import machine
+        from djmidi.gui.look_editor import LookGallery
+
+        gallery = LookGallery(self, self._live_look.currentData() or "", usual="")
+        gallery.picked.connect(lambda look_id: self._fill_live_looks(look_id or machine.MACHINES))
+        gallery.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        gallery.open()
+        return gallery
+
     def _fill_live_looks(self, look_id: str) -> None:
         from djmidi.gui import machine
 
         self._live_look.clear()
-        for look in machine.LOOKS.values():
-            self._live_look.addItem(look.shown_label(), look.id)
+        machine.fill_look_combo(self._live_look)
         self._live_look.setCurrentIndex(max(self._live_look.findData(look_id), 0))
 
     def open_my_looks(self) -> None:

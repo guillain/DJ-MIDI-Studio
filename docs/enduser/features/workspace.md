@@ -184,11 +184,21 @@ tools** offers **Machines: like hardware** (the default) and **Classic: the
 app's usual frames**; the change shows at once. A right-click on any machine
 offers the same list (and **My looks…**): the look you pick there is kept too.
 
+The list also holds a **library** of ready-made looks inspired by the
+finishes seen on DJ gear: club black with blue screens, battle black with red
+lights, a white club mixer, a silver rotary mixer with amber screens, a grey
+drum machine with orange keys, vintage cream, and more. In the right-click
+menu they sit under **Library: inspired by DJ gear**; **My looks…** can start
+from any of them too. **Library…** next to the list shows every look as a
+small machine: click one to use it.
+
 Each component can be shown as hardware on its own, the whole window on its
 faceplate (fields and lists on screens, buttons as keys, tick boxes as
 lights): the Live Dashboard, the Live Monitor, MIDI Routing, the MIDI Clock,
-the Metronome (all on by default), the Studio, the Designer and each
-Controller Emulator (off by default). Tick them under **As hardware** in the
+the Metronome (all on by default), each Controller Emulator and every page of
+the app: the Dashboard, My controllers, Setup, Images, the Studio, the
+Designer, the three Mapping views, Tracks, Samples and Mix Together (off by
+default). Tick them under **As hardware** and **Pages as hardware** in the
 same place, or right-click on the component: **Show … as hardware** switches
 it right there. An emulator keeps its choice for its controller.
 

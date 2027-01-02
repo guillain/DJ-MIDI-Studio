@@ -125,6 +125,9 @@ class LookEditor(QDialog):
         self.start = QComboBox()
         for label, start in looks.STARTS:
             self.start.addItem(QCoreApplication.translate("Looks", label), start)
+        self.start.insertSeparator(self.start.count())  # the library: finishes seen on DJ gear
+        for _slug, label, start in looks.LIBRARY:
+            self.start.addItem(QCoreApplication.translate("Looks", label), start)
         self.start.setToolTip(self.tr("The colours a new look starts with"))
         self.start.currentIndexChanged.connect(self._on_start)
         self.name = QLineEdit()
@@ -309,3 +312,67 @@ class LookEditor(QDialog):
         self._on_look()
         self.status.setText(self.tr("Deleted: {name}.").format(name=custom.name))
         self.deleted.emit()
+
+
+# the usual board's colours (machine.USUAL_BOARD), drawn as a machine for the gallery's first card
+_USUAL = looks.CustomLook("", "#1d2128", "#aab3bf", "#161a20", "#e9edf2", "#2a2f38", "#e9edf2")
+
+
+class LookGallery(QDialog):
+    """The library of looks as pictures: each finish drawn as a small machine with its name, one click to use
+    it (`picked(look id)`); the DJ's own looks follow, then the usual one when the caller offers it."""
+
+    picked = Signal(str)
+
+    def __init__(self, parent: QWidget | None = None, current: str = "", usual: str = "") -> None:
+        super().__init__(parent)
+        self.setWindowTitle(self.tr("Library of looks"))
+        intro = QLabel(self.tr("Looks inspired by the finishes of DJ gear, and yours: click one to use it."))
+        intro.setWordWrap(True)
+        cards = QWidget()
+        flow = FlowLayout(cards)
+        self.cards: dict[str, QPushButton] = {}
+        entries: list[tuple[str, str, looks.CustomLook | None]] = []
+        if usual:
+            entries.append(("", usual, None))
+        for look in machine.library_looks() + [
+            machine.LOOKS[custom.id] for custom in machine.custom_looks() if custom.id in machine.LOOKS
+        ]:
+            entries.append((look.id, look.shown_label(), look.custom))
+        for look_id, label, custom in entries:
+            card = QPushButton()
+            card.setCheckable(True)
+            card.setChecked(look_id == current)
+            card.setToolTip(self.tr("Use {name}").format(name=label))
+            card.setAccessibleName(label)
+            box = QVBoxLayout(card)
+            box.setContentsMargins(6, 6, 6, 6)
+            preview = LookPreview()
+            preview.setFixedSize(236, 146)
+            preview.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+            preview.set_look(custom if custom is not None else _USUAL)
+            preview.name = "DJ MIDI Studio"  # its own name goes under it, whole
+            box.addWidget(preview)
+            name = QLabel(label)
+            name.setWordWrap(True)
+            name.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            name.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+            box.addWidget(name)
+            card.setFixedSize(252, 206)
+            card.clicked.connect(lambda _checked=False, look_id=look_id: self._pick(look_id))
+            flow.addWidget(card)
+            self.cards[look_id] = card
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setWidget(cards)
+        layout = QVBoxLayout(self)
+        layout.addWidget(intro)
+        layout.addWidget(scroll, 1)
+        fit_to_screen(self, 760, 620)
+        keep_wrapped_text_visible(self)
+
+    def _pick(self, look_id: str) -> None:
+        for key, card in self.cards.items():
+            card.setChecked(key == look_id)
+        self.picked.emit(look_id)
+        self.accept()

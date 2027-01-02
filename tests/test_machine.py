@@ -343,3 +343,51 @@ def test_the_hardware_choices_are_kept_in_preferences(tmp_path):
     path = tmp_path / "preferences.json"
     preferences.save(path)
     assert PluginPreferences.load(path).hardware_views == {"studio": True, "emulator:DDJ-XP2": False}
+
+
+def test_the_library_offers_looks_inspired_by_dj_gear_everywhere_looks_are_picked():
+    from djmidi import looks
+
+    library = machine.library_looks()
+    assert len(library) == len(looks.LIBRARY) >= 10
+    assert all(look.faceplate and look.id.startswith(looks.LIBRARY_PREFIX) for look in library)
+    assert not any(look.custom in machine.custom_looks() for look in library)  # never one of the DJ's own
+    machine.set_custom_looks([])  # the DJ's looks reloaded: the library stays
+    assert machine.library_looks() == library
+    groups = machine.grouped_looks(faceplate_only=True)
+    assert groups[1] == library and machine.CLASSIC not in [look.id for look in groups[0]]
+    menu = machine.look_menu(None)
+    submenu = next(a.menu() for a in menu.actions() if a.menu() is not None)
+    assert [a.text() for a in submenu.actions()] == [look.shown_label() for look in library]
+    submenu.actions()[0].trigger()
+    try:
+        assert machine.current_look().id == library[0].id
+        assert machine.look_colours()["face_top"] != machine.look_colours(machine.MACHINES)["face_top"]
+    finally:
+        machine.set_look(machine.MACHINES)
+
+
+def test_the_library_as_pictures_dresses_a_controller_in_one_click():
+    from djmidi.gui import main_window as main_window_module
+
+    window = main_window_module.MainWindow()
+    designer = window.surface_designer
+    gallery = designer.open_skin_library()
+    library = machine.library_looks()
+    assert list(gallery.cards)[:1 + len(library)] == ["", *[look.id for look in library]]  # the usual board first
+    assert gallery.cards[""].isChecked()  # what the controller wears now
+    gallery.cards[library[2].id].click()
+    assert designer.canvas.surface.skin == library[2].id
+    assert designer.skin_combo.currentData() == library[2].id
+
+
+def test_the_library_picks_the_live_tools_look_in_preferences():
+    from djmidi.gui.preferences_dialog import PreferencesDialog
+    from djmidi.plugins.preferences import PluginPreferences
+
+    dialog = PreferencesDialog(PluginPreferences())
+    gallery = dialog.open_look_library()
+    look = machine.library_looks()[0]
+    assert "" not in gallery.cards  # no usual board for the live tools: Classic stays in the list
+    gallery.cards[look.id].click()
+    assert dialog._live_look.currentData() == look.id

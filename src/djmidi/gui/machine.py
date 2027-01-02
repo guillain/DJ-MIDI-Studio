@@ -75,8 +75,11 @@ class Look:
     colours: dict[str, dict[str, str]] = field(default_factory=dict)
     custom: looks.CustomLook | None = None  # the DJ's own look (its label is not translated)
     guest: bool = False  # another DJ's look, shown while they share a controller (Mix Together); not kept
+    library: bool = False  # one of the ready-made looks (`looks.LIBRARY`): its label is translated
 
     def shown_label(self) -> str:
+        if self.library:
+            return QCoreApplication.translate("Looks", self.label)
         return self.custom.name if self.custom is not None else QCoreApplication.translate("Machine", self.label)
 
 
@@ -122,9 +125,24 @@ def current_look() -> Look:
 MONITOR, ROUTING, CLOCK, METRONOME, DASHBOARD, STUDIO, DESIGNER = (
     "monitor", "routing", "clock", "metronome", "dashboard", "studio", "designer"
 )
+HOME, HUB, SETUP, IMAGES, BY_CHANNEL, BY_DECK, BY_CONTROLLER, TRACKS, SAMPLES, MIX = (
+    "home", "hub", "setup", "images", "by_channel", "by_deck", "by_controller", "tracks", "samples", "mix"
+)
 EMULATOR = "emulator:"
-COMPONENTS = (DASHBOARD, MONITOR, ROUTING, CLOCK, METRONOME, STUDIO, DESIGNER)
+LIVE_COMPONENTS = (DASHBOARD, MONITOR, ROUTING, CLOCK, METRONOME)
+PAGE_COMPONENTS = (HOME, HUB, SETUP, IMAGES, STUDIO, DESIGNER, BY_CHANNEL, BY_DECK, BY_CONTROLLER, TRACKS, SAMPLES, MIX)
+COMPONENTS = LIVE_COMPONENTS + PAGE_COMPONENTS
 COMPONENT_LABELS = {
+    HOME: QT_TRANSLATE_NOOP("Machine", "Dashboard"),
+    HUB: QT_TRANSLATE_NOOP("Machine", "My controllers"),
+    SETUP: QT_TRANSLATE_NOOP("Machine", "Setup"),
+    IMAGES: QT_TRANSLATE_NOOP("Machine", "Images"),
+    BY_CHANNEL: QT_TRANSLATE_NOOP("Machine", "By Channel"),
+    BY_DECK: QT_TRANSLATE_NOOP("Machine", "By Deck"),
+    BY_CONTROLLER: QT_TRANSLATE_NOOP("Machine", "By Controller"),
+    TRACKS: QT_TRANSLATE_NOOP("Machine", "Tracks"),
+    SAMPLES: QT_TRANSLATE_NOOP("Machine", "Samples"),
+    MIX: QT_TRANSLATE_NOOP("Machine", "Mix Together"),
     DASHBOARD: QT_TRANSLATE_NOOP("Machine", "Live Dashboard"),
     MONITOR: QT_TRANSLATE_NOOP("Machine", "Live Monitor"),
     ROUTING: QT_TRANSLATE_NOOP("Machine", "MIDI Routing"),
@@ -200,13 +218,17 @@ def look_menu(parent: QWidget, component: str = "", name: str = "") -> QMenu:
         own.setEnabled(current_look().faceplate)
         own.toggled.connect(lambda on: pick_as_hardware(component, on))
         menu.addSeparator()
+    library = QMenu(QCoreApplication.translate("Machine", "Library: inspired by DJ gear"), menu)
     for look in LOOKS.values():
         if look.guest:
             continue
-        action = menu.addAction(look.shown_label())
+        action = (library if look.library else menu).addAction(look.shown_label())
         action.setCheckable(True)
         action.setChecked(look.id == current_look().id)
         action.triggered.connect(lambda _checked=False, look_id=look.id: pick_look(look_id))
+        if look.library and look.id == current_look().id:
+            library.setTitle(library.title() + " ✓")
+    menu.addMenu(library)
     menu.addSeparator()
     editor = menu.addAction(QCoreApplication.translate("Machine", "My looks…"))
     editor.triggered.connect(lambda: open_look_editor(parent))
@@ -237,7 +259,7 @@ def set_custom_looks(customs: list[looks.CustomLook]) -> None:
     """Make the DJ's own looks (`looks.load_all`) choosable next to the built-in ones. A look in use that is gone
     falls back to Machines; one in use that changed is redrawn."""
     global _current
-    for look_id in [key for key, look in LOOKS.items() if look.custom is not None and not look.guest]:
+    for look_id in [key for key, look in LOOKS.items() if look.custom is not None and not look.guest and not look.library]:
         del LOOKS[look_id]
     for custom in customs:
         LOOKS[custom.id] = _custom_entry(custom)
@@ -247,7 +269,39 @@ def set_custom_looks(customs: list[looks.CustomLook]) -> None:
 
 
 def custom_looks() -> list[looks.CustomLook]:
-    return [look.custom for look in LOOKS.values() if look.custom is not None and not look.guest]
+    return [look.custom for look in LOOKS.values() if look.custom is not None and not look.guest and not look.library]
+
+
+def grouped_looks(faceplate_only: bool = False) -> list[list[Look]]:
+    """Every look in its group (built-in, the library, the DJ's own), for lists with a line between groups."""
+    shown = [look for look in LOOKS.values() if not look.guest and (look.faceplate or not faceplate_only)]
+    groups = [
+        [look for look in shown if look.custom is None],
+        [look for look in shown if look.library],
+        [look for look in shown if look.custom is not None and not look.library],
+    ]
+    return [group for group in groups if group]
+
+
+def fill_look_combo(combo, faceplate_only: bool = False) -> None:
+    """A combo of looks by group (a line between the built-in ones, the library and the DJ's own)."""
+    for number, group in enumerate(grouped_looks(faceplate_only)):
+        if number:
+            combo.insertSeparator(combo.count())
+        for look in group:
+            combo.addItem(look.shown_label(), look.id)
+
+
+def library_looks() -> list[Look]:
+    """The ready-made looks inspired by DJ gear, in the library's order."""
+    return [look for look in LOOKS.values() if look.library]
+
+
+def _register_library() -> None:
+    for slug, label, custom in looks.LIBRARY:
+        colours = looks.tokens(custom)
+        look_id = looks.LIBRARY_PREFIX + slug
+        LOOKS[look_id] = Look(look_id, label, True, {"dark": colours, "light": colours}, custom, library=True)
 
 
 def faceplate_looks() -> list[Look]:
@@ -257,6 +311,8 @@ def faceplate_looks() -> list[Look]:
 
 GUEST = "shared:"
 
+
+_register_library()
 
 def guest_look(custom: looks.CustomLook) -> str:
     """Another DJ's look, for the controller they share: drawable by its id (`GUEST` + its colours) this session,

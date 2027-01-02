@@ -1345,6 +1345,10 @@ class SurfaceDesigner(QWidget):
         hardware.follow_look(self.skin_combo, self._show_skins)  # a look made or deleted: the list follows
         zoom_row.addWidget(QLabel(self.tr("Skin:")))
         zoom_row.addWidget(self.skin_combo)
+        self.skin_library_button = QPushButton(self.tr("Library…"))
+        self.skin_library_button.setToolTip(self.tr("See every skin as a picture, inspired by DJ gear, and pick one"))
+        self.skin_library_button.clicked.connect(lambda: self.open_skin_library())
+        zoom_row.addWidget(self.skin_library_button)
         # Plain words, not bare arrows (golden rule); the icon comes from the text.
         self.undo_button = QPushButton(self.tr("Undo"))
         self.undo_button.setToolTip(self.tr("Undo the last change (Ctrl+Z)"))
@@ -1808,6 +1812,20 @@ class SurfaceDesigner(QWidget):
         theme_signals.themeChanged.connect(self._restyle)
         self.reload()
 
+    def open_skin_library(self):
+        """The library of looks as pictures: a click dresses this controller."""
+        from djmidi.gui.look_editor import LookGallery
+
+        gallery = LookGallery(self, self.canvas.surface.skin, usual=self.tr("Usual board"))
+        gallery.picked.connect(self.use_skin)
+        gallery.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        gallery.open()
+        return gallery
+
+    def use_skin(self, skin: str) -> None:
+        self.canvas.set_skin(skin)
+        self._show_skins()
+
     def _show_skins(self) -> None:
         """The Skin list: the usual board, then every look with a faceplate; the surface's own picked."""
         if not hasattr(self, "canvas"):
@@ -1816,10 +1834,10 @@ class SurfaceDesigner(QWidget):
         self.skin_combo.blockSignals(True)
         self.skin_combo.clear()
         self.skin_combo.addItem(self.tr("Usual board"), "")
-        for look in hardware.faceplate_looks():
-            self.skin_combo.addItem(look.shown_label(), look.id)
+        self.skin_combo.insertSeparator(1)
+        hardware.fill_look_combo(self.skin_combo, faceplate_only=True)
         index = self.skin_combo.findData(skin)
-        self.skin_combo.setCurrentIndex(index if index >= 0 else (1 if skin else 0))  # a deleted look: Machines
+        self.skin_combo.setCurrentIndex(index if index >= 0 else (2 if skin else 0))  # a deleted look: Machines
         self.skin_combo.blockSignals(False)
 
     # zoom and full screen

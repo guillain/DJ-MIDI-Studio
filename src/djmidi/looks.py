@@ -81,6 +81,35 @@ STARTS: tuple[tuple[str, CustomLook], ...] = (
 )
 
 
+# The library: ready-made looks inspired by the finishes seen on DJ gear (plain words, never a maker's name or
+# a model's), offered as skins and live looks without making one. (id slug, label, look)
+LIBRARY: tuple[tuple[str, str, CustomLook], ...] = (
+    ("club-black", QT_TRANSLATE_NOOP("Looks", "Club black, blue screens"),
+     CustomLook("", "#17191d", "#c9ced6", "#050b16", "#4fb3ff", "#24272d", "#eef1f5")),
+    ("battle-black", QT_TRANSLATE_NOOP("Looks", "Battle black, red lights"),
+     CustomLook("", "#141414", "#e6e6e6", "#120404", "#ff3b30", "#1f1f1f", "#ff5a52")),
+    ("club-white", QT_TRANSLATE_NOOP("Looks", "White club mixer"),
+     CustomLook("", "#eceef0", "#22262b", "#0b0f14", "#e8f1ff", "#ffffff", "#1a1d21")),
+    ("rotary-silver", QT_TRANSLATE_NOOP("Looks", "Rotary mixer silver, amber"),
+     CustomLook("", "#bfc3c8", "#2b2b2b", "#1a0f02", "#ffb000", "#d6d9dc", "#1f1f1f")),
+    ("drum-machine-grey", QT_TRANSLATE_NOOP("Looks", "Drum machine grey, orange keys"),
+     CustomLook("", "#3a3b3d", "#e9e4d8", "#0e0e0c", "#ffd34d", "#e8692c", "#1c1c1c")),
+    ("vintage-cream", QT_TRANSLATE_NOOP("Looks", "Vintage cream, brown print"),
+     CustomLook("", "#efe6cf", "#4a3a28", "#1c150b", "#ffcf70", "#d9c7a1", "#2e2418")),
+    ("pad-controller", QT_TRANSLATE_NOOP("Looks", "Matte grey, cyan pads"),
+     CustomLook("", "#2e3136", "#b8c2cc", "#041416", "#38e8ff", "#3a3e44", "#dff9ff")),
+    ("studio-blue", QT_TRANSLATE_NOOP("Looks", "Studio blue"),
+     CustomLook("", "#1f3550", "#d7e3f0", "#06101c", "#9ad1ff", "#2b4767", "#f0f6fc")),
+    ("neon-night", QT_TRANSLATE_NOOP("Looks", "Neon night, magenta"),
+     CustomLook("", "#1a1522", "#d9c8ee", "#12061a", "#ff4fd8", "#2a2036", "#fbe9ff")),
+    ("lime-black", QT_TRANSLATE_NOOP("Looks", "Black, lime lights"),
+     CustomLook("", "#161816", "#cfe8c0", "#071005", "#a6ff3b", "#222622", "#e9ffd9")),
+    ("orange-keys", QT_TRANSLATE_NOOP("Looks", "White, orange transport keys"),
+     CustomLook("", "#f1f1ef", "#2a2a2a", "#111111", "#ff8a1f", "#ff8a1f", "#1a1a1a")),
+)
+LIBRARY_PREFIX = "library:"
+
+
 def _rgb(colour: str) -> tuple[int, int, int]:
     return int(colour[1:3], 16), int(colour[3:5], 16), int(colour[5:7], 16)
 
