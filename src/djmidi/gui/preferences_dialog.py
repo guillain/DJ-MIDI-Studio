@@ -523,6 +523,9 @@ class PreferencesDialog(QDialog):
         from djmidi.gui.help_button import help_button
 
         self._help_button = help_button(self, *help_texts.PREFERENCES)  # beside Save / Cancel
+        from djmidi.gui.window_size import keep_tab_titles_whole
+
+        keep_tab_titles_whole(tabs, scroll=False)  # every tab title whole: the window keeps their width
         # Each tab keeps its English title as data: MainWindow opens one by
         # that key, which must not depend on the interface language.
         for page, key, title in (
@@ -530,7 +533,7 @@ class PreferencesDialog(QDialog):
             (look_tab, "Look", self.tr("Look")),
             (sound_tab, "Sound", self.tr("Sound")),
             (plugins_scroll, "Plugins", self.tr("Plugins")),
-            (self._build_sync_tab(preferences), "Controller sync", self.tr("Controller sync")),
+            (self._scrolled(self._build_sync_tab(preferences)), "Controller sync", self.tr("Controller sync")),
         ):
             tabs.tabBar().setTabData(tabs.addTab(page, title), key)
         self._tunable_spins: dict[str, QDoubleSpinBox] = {}
@@ -550,6 +553,15 @@ class PreferencesDialog(QDialog):
         bottom.addWidget(buttons, 1)
         layout.addLayout(bottom)
         self._fit_to_tabs()
+
+    @staticmethod
+    def _scrolled(page: QWidget) -> QScrollArea:
+        """A tab in a scroll area: a window made smaller than it scrolls instead of squeezing rows together."""
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setFrameShape(QFrame.Shape.NoFrame)
+        scroll.setWidget(page)
+        return scroll
 
     def _fit_to_tabs(self) -> None:
         """As big as its fullest tab needs, so no tab scrolls (capped to the screen: a small one still scrolls).
@@ -686,6 +698,7 @@ class PreferencesDialog(QDialog):
             self._sync_table.setCellWidget(row, _PORT_COLUMN, port_combo)
             self._sync_table.setItem(row, _MESSAGES_COLUMN, QTableWidgetItem(str(len(sync_set.messages))))
         self._sync_table.cellDoubleClicked.connect(lambda row, _column: self._edit_sync_set(row))
+        self._sync_table.setMinimumHeight(120)  # a few rows stay visible: the tab scrolls before it squeezes
         layout.addWidget(self._sync_table, 1)
         edit_button = QPushButton(self.tr("Edit messages…"))
         edit_button.setToolTip(self.tr("List, edit, delete or reorder the selected set's messages"))

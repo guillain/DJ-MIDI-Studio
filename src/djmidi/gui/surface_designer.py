@@ -3261,6 +3261,7 @@ class SurfaceDesigner(QWidget):
         keys = FlowLayout()
         for button, role in ((self.sampler_play, "play"), (self.sampler_rec, None), (self.sampler_accent, None), (self.sampler_roll, None), (self.sampler_clear, "delete")):
             keys.addWidget(hardware.hardware_key(chip(button, role)))
+        keys.addWidget(help_button(self, *help_texts.SAMPLER))
         body.addLayout(keys)
         rows.addRow(buttons)
         self._sampler_section = buttons
@@ -3475,6 +3476,7 @@ class SurfaceDesigner(QWidget):
         for button, role in ((self.loop_record, "add"), (self.loop_layer, "add"), (self.loop_play, "play"), (self.loop_undo, "undo"),
                              (self.loop_save, "save"), (self.loop_clear, "clean")):
             keys.addWidget(hardware.hardware_key(chip(button, role)))
+        keys.addWidget(help_button(self, *help_texts.LOOPER))
         body.addLayout(keys)
         self._whole_flow = _WholeFlow(self)
         section.installEventFilter(self._whole_flow)
