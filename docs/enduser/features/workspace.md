@@ -179,7 +179,7 @@ while the clock runs), a backlit screen and rubber keys.
   to pick its route in the list below.
 
 The faceplate is graphite in the dark theme and brushed aluminium in the light
-one. Prefer the app's usual frames? **Preferences → General → Look → Live
+one. Prefer the app's usual frames? **Preferences → Look → Live
 tools** offers **Machines: like hardware** (the default) and **Classic: the
 app's usual frames**; the change shows at once. A right-click on any machine
 offers the same list (and **My looks…**): the look you pick there is kept too.
@@ -189,7 +189,7 @@ finishes seen on DJ gear: club black with blue screens, battle black with red
 lights, a white club mixer, a silver rotary mixer with amber screens, a grey
 drum machine with orange keys, vintage cream, and more. In the right-click
 menu they sit under **Library: inspired by DJ gear**; **My looks…** can start
-from any of them too. **Library…** next to the list shows every look as a
+from any of them too. **Library…** under the list shows every look as a
 small machine: click one to use it. Tick **Also dress my drawn controllers
 (Designer)** first and every controller you drew wears it too: one look
 everywhere.
@@ -200,8 +200,8 @@ lights): the Live Dashboard, the Live Monitor, MIDI Routing, the MIDI Clock,
 the Metronome (all on by default), each Controller Emulator and every page of
 the app: the Dashboard, My controllers, Setup, Images, the Studio, the
 Designer, the three Mapping views, Tracks, Samples and Mix Together (off by
-default). Tick them under **As hardware** and **Pages as hardware** in the
-same place, or right-click on the component: **Show … as hardware** switches
+default). Tick them under **Live tools as hardware** and **Pages as hardware**
+on the same tab, or right-click on the component: **Show … as hardware** switches
 it right there. An emulator keeps its choice for its controller.
 
 **My looks…** (under that list) makes your own look. **Start from** a
@@ -229,9 +229,11 @@ The **⚙** button at the top right of the menu bar opens Preferences (the
 
 | Tab | Settings |
 | --- | --- |
-| General | **Look**: theme (`Follow system`, `Light` — the default, `Dark`), [language](interface-language.md) (applied at the next launch) and **Live tools** (machines or classic, see [above](#live-tools-that-look-like-machines)). **When the app starts**: reopen your last mapping and Controller Setup draft, sync controllers, start the Live Monitor when a mapping loads, check for a new version, integration detection. **Controller sync**: on plug-in, on scene change. **Your files**: the folder (`Open folder`, `Back up...`, `Restore...`). **Show advanced settings** reveals **Advanced**: `Enable MIDI routing policies`, `Trust external plugins`, log level and file, `Controller Setup default file` |
+| General | **The app**: [language](interface-language.md) (applied at the next launch) and expert mode. **When the app starts**: reopen your last mapping and Controller Setup draft, sync controllers, start the Live Monitor when a mapping loads, check for a new version, integration detection. **Your files**: the folder (`Open folder`, `Back up...`, `Restore...`). **Show advanced settings** reveals **Advanced**: `Enable MIDI routing policies`, `Trust external plugins`, log level and file, `Controller Setup default file` |
+| Look | Theme (`Follow system`, `Light` — the default, `Dark`), **Live tools** (machines, classic or a look of the library, see [above](#live-tools-that-look-like-machines)), **Library…** and **My looks…**; **Live tools as hardware** and **Pages as hardware**: a tick box per component |
+| Sound | Where the pads' sounds play |
 | Plugins | Enable or disable each controller and software plugin; `Enable all controllers` / `Disable all controllers` |
-| Controller sync | Your [sync sets](controller-sync.md#manage-sync-sets) |
+| Controller sync | When to sync (on plug-in, on scene change, the DDJ-XP2 following the XDJ-XZ's decks) and your [sync sets](controller-sync.md#manage-sync-sets) |
 | Expert (expert mode only) | The app's inner timings and thresholds, in five groups (clock and tempo, controllers and machines, DJ software, tests and checks, recorded sets): for example the pause that starts a new run of taps, the silence that ends a machine's start, when the scene is sent again after Serato starts, the Serato MIDI Learn countdown, the silence that counts as a gap in a recorded set. Each one has its default beside it and **↺** to put it back; **Reset all** puts them all back. Those marked **\*** count from the next launch. |
 
 Safe defaults: detection asks before enabling anything, routing is off, and
