@@ -6660,6 +6660,50 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <source>Red, orange screen</source>
         <translation>Rot, oranges Display</translation>
     </message>
+    <message>
+        <source>Club black, blue screens</source>
+        <translation>Club-Schwarz, blaue Displays</translation>
+    </message>
+    <message>
+        <source>Battle black, red lights</source>
+        <translation>Battle-Schwarz, rote Lichter</translation>
+    </message>
+    <message>
+        <source>White club mixer</source>
+        <translation>Weißes Club-Mischpult</translation>
+    </message>
+    <message>
+        <source>Rotary mixer silver, amber</source>
+        <translation>Rotary-Mixer Silber, Bernstein</translation>
+    </message>
+    <message>
+        <source>Drum machine grey, orange keys</source>
+        <translation>Drumcomputer-Grau, orange Tasten</translation>
+    </message>
+    <message>
+        <source>Vintage cream, brown print</source>
+        <translation>Vintage-Creme, braune Beschriftung</translation>
+    </message>
+    <message>
+        <source>Matte grey, cyan pads</source>
+        <translation>Mattgrau, cyanfarbene Pads</translation>
+    </message>
+    <message>
+        <source>Studio blue</source>
+        <translation>Studioblau</translation>
+    </message>
+    <message>
+        <source>Neon night, magenta</source>
+        <translation>Neonnacht, Magenta</translation>
+    </message>
+    <message>
+        <source>Black, lime lights</source>
+        <translation>Schwarz, limettengrüne Lichter</translation>
+    </message>
+    <message>
+        <source>White, orange transport keys</source>
+        <translation>Weiß, orange Transporttasten</translation>
+    </message>
 </context>
 <context>
     <name>Machine</name>
@@ -6702,6 +6746,10 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     <message>
         <source>Show {name} as hardware</source>
         <translation>{name} als Hardware zeigen</translation>
+    </message>
+    <message>
+        <source>Library: inspired by DJ gear</source>
+        <translation>Bibliothek: von DJ-Geräten inspiriert</translation>
     </message>
     <message>
         <source>My looks…</source>

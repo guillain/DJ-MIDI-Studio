@@ -343,3 +343,25 @@ def test_the_hardware_choices_are_kept_in_preferences(tmp_path):
     path = tmp_path / "preferences.json"
     preferences.save(path)
     assert PluginPreferences.load(path).hardware_views == {"studio": True, "emulator:DDJ-XP2": False}
+
+
+def test_the_library_offers_looks_inspired_by_dj_gear_everywhere_looks_are_picked():
+    from djmidi import looks
+
+    library = machine.library_looks()
+    assert len(library) == len(looks.LIBRARY) >= 10
+    assert all(look.faceplate and look.id.startswith(looks.LIBRARY_PREFIX) for look in library)
+    assert not any(look.custom in machine.custom_looks() for look in library)  # never one of the DJ's own
+    machine.set_custom_looks([])  # the DJ's looks reloaded: the library stays
+    assert machine.library_looks() == library
+    groups = machine.grouped_looks(faceplate_only=True)
+    assert groups[1] == library and machine.CLASSIC not in [look.id for look in groups[0]]
+    menu = machine.look_menu(None)
+    submenu = next(a.menu() for a in menu.actions() if a.menu() is not None)
+    assert [a.text() for a in submenu.actions()] == [look.shown_label() for look in library]
+    submenu.actions()[0].trigger()
+    try:
+        assert machine.current_look().id == library[0].id
+        assert machine.look_colours()["face_top"] != machine.look_colours(machine.MACHINES)["face_top"]
+    finally:
+        machine.set_look(machine.MACHINES)

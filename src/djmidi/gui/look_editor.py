@@ -125,6 +125,9 @@ class LookEditor(QDialog):
         self.start = QComboBox()
         for label, start in looks.STARTS:
             self.start.addItem(QCoreApplication.translate("Looks", label), start)
+        self.start.insertSeparator(self.start.count())  # the library: finishes seen on DJ gear
+        for _slug, label, start in looks.LIBRARY:
+            self.start.addItem(QCoreApplication.translate("Looks", label), start)
         self.start.setToolTip(self.tr("The colours a new look starts with"))
         self.start.currentIndexChanged.connect(self._on_start)
         self.name = QLineEdit()

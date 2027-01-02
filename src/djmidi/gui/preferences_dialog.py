@@ -759,8 +759,7 @@ class PreferencesDialog(QDialog):
         from djmidi.gui import machine
 
         self._live_look.clear()
-        for look in machine.LOOKS.values():
-            self._live_look.addItem(look.shown_label(), look.id)
+        machine.fill_look_combo(self._live_look)
         self._live_look.setCurrentIndex(max(self._live_look.findData(look_id), 0))
 
     def open_my_looks(self) -> None:

@@ -6660,6 +6660,50 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <source>Red, orange screen</source>
         <translation>Rouge, écran orange</translation>
     </message>
+    <message>
+        <source>Club black, blue screens</source>
+        <translation>Noir club, écrans bleus</translation>
+    </message>
+    <message>
+        <source>Battle black, red lights</source>
+        <translation>Noir battle, lumières rouges</translation>
+    </message>
+    <message>
+        <source>White club mixer</source>
+        <translation>Table de mixage club blanche</translation>
+    </message>
+    <message>
+        <source>Rotary mixer silver, amber</source>
+        <translation>Mixeur rotatif argent, ambre</translation>
+    </message>
+    <message>
+        <source>Drum machine grey, orange keys</source>
+        <translation>Boîte à rythmes grise, touches orange</translation>
+    </message>
+    <message>
+        <source>Vintage cream, brown print</source>
+        <translation>Crème vintage, sérigraphie brune</translation>
+    </message>
+    <message>
+        <source>Matte grey, cyan pads</source>
+        <translation>Gris mat, pads cyan</translation>
+    </message>
+    <message>
+        <source>Studio blue</source>
+        <translation>Bleu studio</translation>
+    </message>
+    <message>
+        <source>Neon night, magenta</source>
+        <translation>Nuit néon, magenta</translation>
+    </message>
+    <message>
+        <source>Black, lime lights</source>
+        <translation>Noir, lumières citron vert</translation>
+    </message>
+    <message>
+        <source>White, orange transport keys</source>
+        <translation>Blanc, touches de transport orange</translation>
+    </message>
 </context>
 <context>
     <name>Machine</name>
@@ -6702,6 +6746,10 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     <message>
         <source>Show {name} as hardware</source>
         <translation>Afficher {name} comme un matériel</translation>
+    </message>
+    <message>
+        <source>Library: inspired by DJ gear</source>
+        <translation>Bibliothèque : inspirée du matériel DJ</translation>
     </message>
     <message>
         <source>My looks…</source>

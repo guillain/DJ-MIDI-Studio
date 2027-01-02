@@ -1816,10 +1816,10 @@ class SurfaceDesigner(QWidget):
         self.skin_combo.blockSignals(True)
         self.skin_combo.clear()
         self.skin_combo.addItem(self.tr("Usual board"), "")
-        for look in hardware.faceplate_looks():
-            self.skin_combo.addItem(look.shown_label(), look.id)
+        self.skin_combo.insertSeparator(1)
+        hardware.fill_look_combo(self.skin_combo, faceplate_only=True)
         index = self.skin_combo.findData(skin)
-        self.skin_combo.setCurrentIndex(index if index >= 0 else (1 if skin else 0))  # a deleted look: Machines
+        self.skin_combo.setCurrentIndex(index if index >= 0 else (2 if skin else 0))  # a deleted look: Machines
         self.skin_combo.blockSignals(False)
 
     # zoom and full screen
