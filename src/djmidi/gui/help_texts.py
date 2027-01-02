@@ -712,7 +712,12 @@ SURFACE_DESIGNER: HelpEntry = (
         "<li><b>Shape the sound…</b> (under a pad's sound): equaliser, filter, pitch, backwards, echo and reverb for that "
         "pad; hold <b>Listen</b> to hear it, <b>Flat</b> puts it back. Your file is never changed.</li>"
         "<li>The functions are the Serato functions found in real mapping files. A colour lights the real pad (and every open emulator of it) when the surface is a controller whose colours "
-        "you named in the Studio: pick it by name, or click <b>Find its colours…</b> first.</li></ul>"
+        "you named in the Studio: pick it by name, or click <b>Find its colours…</b> first.</li>"
+        "<li><b>Look</b> (next to the zoom) dresses the controller like a machine; <b>Library…</b> shows every "
+        "look as a picture.</li>"
+        "<li>The <b>Sampler</b> plays a pattern of steps per sound; <b>Song</b> chains the patterns (<b>Play the "
+        "song</b>), <b>Swing of a sound</b> gives one sound its own swing. <b>Loop what plays</b> records and "
+        "loops what comes out.</li></ul>"
         "Every change is saved in the Controllers folder of your workspace.",
     ),
     "surface-designer.md",

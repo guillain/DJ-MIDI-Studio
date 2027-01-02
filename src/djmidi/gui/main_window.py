@@ -1297,6 +1297,14 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         )
         self._new_emulator_action.triggered.connect(lambda: self._create_emulator_instance())
         tools_menu.addAction(self._new_emulator_action)
+        # the looks, found from the menu and the command palette too, not only in Preferences
+        self._looks_action = QAction(self.tr("Looks…"), self)
+        self._looks_action.setToolTip(
+            self.tr("How the live tools and your drawn controllers look: every look as a picture, click one")
+        )
+        self._looks_action.triggered.connect(lambda _checked=False: self.open_looks())
+        tools_menu.addAction(self._looks_action)
+        self._expert_items.append(self._looks_action)  # Simple mode: right-click on a machine, Preferences
         tools_menu.addSeparator()
         self._remote_mix_action = QAction(self.tr("Mix Together…"), self)
         self._remote_mix_action.setToolTip(
@@ -4046,6 +4054,25 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self.metronome_view.shutdown()
         self.controller_setup_view.shutdown()
         super().closeEvent(event)
+
+    def open_looks(self):
+        """The library of looks: a click dresses the live tools at once (kept), and the drawn controllers if
+        ticked. Returns the gallery (tests)."""
+        from djmidi.gui.look_editor import LookGallery
+
+        gallery = LookGallery(self, machine.current_look().id, usual="", offer_controllers=True)
+
+        def picked(look_id: str) -> None:
+            look_id = look_id or machine.MACHINES
+            machine.set_look(look_id)
+            self._on_look_picked(look_id)
+            if gallery.dress_controllers.isChecked():
+                self.surface_designer.dress_all(look_id)
+
+        gallery.picked.connect(picked)
+        gallery.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        gallery.open()
+        return gallery
 
     def _on_look_picked(self, look_id: str) -> None:
         """A look picked from a machine's right-click menu: kept like one chosen in Preferences."""
