@@ -1812,6 +1812,20 @@ class SurfaceDesigner(QWidget):
         theme_signals.themeChanged.connect(self._restyle)
         self.reload()
 
+    def dress_all(self, skin: str) -> int:
+        """Every controller drawn here wears `skin` (saved); how many changed."""
+        current = self.surface.name
+        changed = 0
+        for surface in model.load_all(self.directory()):
+            if surface.skin != skin:
+                surface.skin = skin
+                model.save(surface, self.directory())
+                changed += 1
+        if changed:
+            self.reload(select=current)
+            self.surfaceChanged.emit()
+        return changed
+
     def open_skin_library(self):
         """The library of looks as pictures: a click dresses this controller."""
         from djmidi.gui.look_editor import LookGallery

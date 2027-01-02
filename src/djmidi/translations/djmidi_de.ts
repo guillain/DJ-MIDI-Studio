@@ -6633,6 +6633,14 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Bibliothek der Looks</translation>
     </message>
     <message>
+        <source>Also dress my drawn controllers (Designer)</source>
+        <translation>Auch meine gezeichneten Controller einkleiden (Designer)</translation>
+    </message>
+    <message>
+        <source>Every controller drawn in the Designer wears the look you click</source>
+        <translation>Jeder im Designer gezeichnete Controller trägt den Look, den Sie anklicken</translation>
+    </message>
+    <message>
         <source>Looks inspired by the finishes of DJ gear, and yours: click one to use it.</source>
         <translation>Looks, inspiriert von den Oberflächen von DJ-Geräten, und Ihre eigenen: Klicken Sie auf einen, um ihn zu verwenden.</translation>
     </message>

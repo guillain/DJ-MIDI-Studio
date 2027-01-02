@@ -10,6 +10,7 @@ from pathlib import Path
 from PySide6.QtCore import QCoreApplication, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QLinearGradient, QPainter, QPen
 from PySide6.QtWidgets import (
+    QCheckBox,
     QColorDialog,
     QComboBox,
     QDialog,
@@ -351,9 +352,15 @@ class LookGallery(QDialog):
 
     picked = Signal(str)
 
-    def __init__(self, parent: QWidget | None = None, current: str = "", usual: str = "") -> None:
+    def __init__(
+        self, parent: QWidget | None = None, current: str = "", usual: str = "", offer_controllers: bool = False
+    ) -> None:
         super().__init__(parent)
         self.setWindowTitle(self.tr("Library of looks"))
+        # the live tools' look, offered to the controllers drawn in the Designer too: one look everywhere
+        self.dress_controllers = QCheckBox(self.tr("Also dress my drawn controllers (Designer)"))
+        self.dress_controllers.setToolTip(self.tr("Every controller drawn in the Designer wears the look you click"))
+        self.dress_controllers.setVisible(offer_controllers)
         intro = QLabel(self.tr("Looks inspired by the finishes of DJ gear, and yours: click one to use it."))
         intro.setWordWrap(True)
         cards = QWidget()
@@ -394,6 +401,7 @@ class LookGallery(QDialog):
         scroll.setWidget(cards)
         layout = QVBoxLayout(self)
         layout.addWidget(intro)
+        layout.addWidget(self.dress_controllers)
         layout.addWidget(scroll, 1)
         fit_to_screen(self, 760, 620)
         keep_wrapped_text_visible(self)

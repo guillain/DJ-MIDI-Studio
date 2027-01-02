@@ -431,3 +431,27 @@ def test_a_look_is_proposed_for_the_library_through_a_pre_filled_issue():
     body = query["body"][0]
     assert "`#ff00aa`" in body and '"format": "djmidi-look/1"' in body and "no brand or model names" in body
     assert "Club night" in editor.status.text()
+
+
+def test_the_library_in_preferences_can_dress_every_drawn_controller_too():
+    from djmidi.atelier import surface as model
+    from djmidi.gui import main_window as main_window_module
+    from djmidi.gui.preferences_dialog import PreferencesDialog
+    from djmidi.plugins.preferences import PluginPreferences
+
+    window = main_window_module.MainWindow()
+    designer = window.surface_designer
+    for name in ("Lc1", "Pads"):
+        model.save(model.Surface(name), designer.directory())
+    designer.reload(select="Lc1")
+    look = machine.library_looks()[1]
+    dialog = PreferencesDialog(PluginPreferences())
+    gallery = dialog.open_look_library()
+    assert gallery.dress_controllers.isVisibleTo(gallery) and not gallery.dress_controllers.isChecked()
+    gallery.dress_controllers.setChecked(True)
+    gallery.cards[look.id].click()
+    assert dialog.dress_controllers_with == look.id
+    assert designer.dress_all(dialog.dress_controllers_with) == 2
+    assert {s.skin for s in model.load_all(designer.directory())} == {look.id}
+    assert designer.surface.name == "Lc1" and designer.canvas.surface.skin == look.id
+    assert designer.dress_all(look.id) == 0  # already dressed: nothing saved again

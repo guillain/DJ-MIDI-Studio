@@ -6633,6 +6633,14 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Bibliothèque d&apos;allures</translation>
     </message>
     <message>
+        <source>Also dress my drawn controllers (Designer)</source>
+        <translation>Habiller aussi mes contrôleurs dessinés (Designer)</translation>
+    </message>
+    <message>
+        <source>Every controller drawn in the Designer wears the look you click</source>
+        <translation>Chaque contrôleur dessiné dans le Designer prend l&apos;allure sur laquelle vous cliquez</translation>
+    </message>
+    <message>
         <source>Looks inspired by the finishes of DJ gear, and yours: click one to use it.</source>
         <translation>Des allures inspirées des finitions du matériel DJ, et les vôtres : cliquez sur l&apos;une pour l&apos;utiliser.</translation>
     </message>
