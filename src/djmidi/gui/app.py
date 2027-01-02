@@ -245,10 +245,17 @@ def install_quit_on_signals(window, before_close: Callable[[], None] = lambda: N
     import signal
 
     def close(signum: int, _frame: object) -> None:
-        logging.getLogger("djmidi.gui.app").info("Signal %s received: closing the window", signum)
+        logger = logging.getLogger("djmidi.gui.app")
+        logger.info("Signal %s received: closing the window", signum)
         before_close()
-        window.close()
-        QApplication.instance().quit()
+        window.close()  # as a click would: the recording, the ports and the preferences are closed and saved here
+        if window.isVisible():
+            return  # the close was refused: nothing else happens
+        # Then out at once: Qt's own teardown after a kill crashed (a queued repaint in QBackingStore::endPaint, a
+        # socket event for a notifier already gone, 2027-01-02) and everything worth keeping is already saved.
+        logger.info("DJ MIDI Studio stopped by signal %s", signum)
+        logging.shutdown()
+        os._exit(0)
 
     for signum in (signal.SIGTERM, signal.SIGINT):
         signal.signal(signum, close)
