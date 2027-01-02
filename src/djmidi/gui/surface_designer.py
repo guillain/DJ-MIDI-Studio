@@ -113,7 +113,8 @@ from djmidi.tempo_source import IDLE_TEMPO, MAX_SET_BPM, MIN_SET_BPM
 KIND_MIME = "application/x-djmidi-surface-kind"
 MOVE_MIME = "application/x-djmidi-surface-move"
 CELL = 72
-ICON = 40  # palette pictures
+ICON = 40  # a control's picture (drawn and dragged)
+PALETTE_ICON = 24  # its picture in the palette
 FLASH_MS = 700  # how long a touched control lights up
 LIVE_SETS_SHOWN = 8  # recorded sets offered by From my live set
 LEARNED_MS = 1500  # how long learned message fields stand out
@@ -356,9 +357,9 @@ class PaletteButton(QToolButton):
         super().__init__(parent)
         self.kind = kind
         self.setText(label)
-        self.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
-        self.setIconSize(QSize(ICON, ICON))
-        self.setMinimumWidth(80)
+        # the name beside a small picture: one short row, the board keeps the height (maintainer, 2027-01-02)
+        self.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        self.setIconSize(QSize(PALETTE_ICON, PALETTE_ICON))
         self.setCursor(Qt.CursorShape.OpenHandCursor)
         self._press: QPoint | None = None
 
@@ -1145,7 +1146,8 @@ class SurfaceDesigner(QWidget):
 
         # top bar: which surface, layer, deck
         self.surface_combo = QComboBox()
-        self.surface_combo.setMinimumContentsLength(14)
+        self.surface_combo.setMinimumContentsLength(20)  # a controller's whole name (Behringer CMD LC-1)
+        self.surface_combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
         self.surface_combo.activated.connect(lambda index: self._open(index))
         # Golden rule: one box for the surface, not its name twice. Pick a
         # surface in the list, or type over its name to rename it.
