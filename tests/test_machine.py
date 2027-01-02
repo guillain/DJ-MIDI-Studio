@@ -249,3 +249,30 @@ def test_a_look_is_exported_and_imported_by_another_dj(tmp_path):
     (tmp_path / "junk.json").write_text("[]")
     assert editor.import_look(tmp_path / "junk.json") is None and editor.status.text() == "This file is not a look."
     machine.set_custom_looks([])
+
+
+def test_the_routes_show_as_cables_on_a_patchbay_and_a_click_picks_one():
+    from PySide6.QtCore import QPointF
+
+    from djmidi.gui.midi_routing_view import MidiRoutingView
+    from djmidi.midi_router import MidiRoute
+
+    view = MidiRoutingView()
+    assert view.patchbay.cables == [] and not view.patchbay_machine.isHidden()
+    view._router.add_route(MidiRoute("CMD LC-1", "IAC Driver Bus 1"))
+    view._router.add_route(MidiRoute("XDJ-XZ", "MIDI4x4 Out 2", enabled=False))
+    view._refresh_routes_table()
+    assert [(c.source, c.destination, c.enabled) for c in view.patchbay.cables] == [
+        ("CMD LC-1", "IAC Driver Bus 1", True), ("XDJ-XZ", "MIDI4x4 Out 2", False)
+    ]
+    view.patchbay.resize(400, view.patchbay.sizeHint().height())
+    _sources, destinations = view.patchbay._jacks()
+    end = destinations["MIDI4x4 Out 2"]
+    assert view.patchbay.cable_at(QPointF(end.x() - 1, end.y())) == 1
+    view.patchbay.cableClicked.emit(1)
+    assert view._routes_table.currentRow() == 1 and view.patchbay.selected == 1
+    assert view.patchbay.cable_at(QPointF(200, 2)) == -1
+    assert not view.patchbay_machine.power()  # routing not started
+    view.patchbay.grab()
+    machine.set_look(machine.CLASSIC)
+    assert view.patchbay_machine.isHidden()

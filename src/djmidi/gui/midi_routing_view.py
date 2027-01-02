@@ -42,6 +42,7 @@ from djmidi.gui import help_texts, machine, simple_mode
 from djmidi.gui.action_groups import FlowLayout, check_row
 from djmidi.gui.help_button import help_row
 from djmidi.gui.midi_route_transform_dialog import MidiRouteTransformDialog
+from djmidi.gui.patchbay import Cable, Patchbay
 from djmidi.gui.theme import colors as theme_colors
 from djmidi.gui.theme import midi_tools_stylesheet
 from djmidi.gui.theme import signals as theme_signals
@@ -239,6 +240,7 @@ class MidiRoutingView(QWidget):
         routes_box.setObjectName("routingCard")
         routes_layout = QVBoxLayout(routes_box)
         routes_layout.addLayout(help_row(self, *help_texts.MIDI_ROUTING))
+        routes_layout.addWidget(self._build_patchbay())
         routes_layout.addLayout(route_controls)
         routes_layout.addWidget(self._routes_table)
 
@@ -630,6 +632,7 @@ class MidiRoutingView(QWidget):
         self._routing_session.start()
         self._routing_button.setText(self.tr("Stop routing"))
         self._clock_routing_button.setText(self.tr("Stop routing"))
+        self._show_patchbay()
         self._routing_timer.start()
         self._refresh_clock_status()
 
@@ -651,6 +654,7 @@ class MidiRoutingView(QWidget):
         self._routing_session.stop()
         self._routing_button.setText(self.tr("Start routing"))
         self._clock_routing_button.setText(self.tr("Start routing"))
+        self._show_patchbay()
         self._refresh_clock_status()
 
     def _toggle_clock_start(self) -> None:
@@ -1372,6 +1376,9 @@ class MidiRoutingView(QWidget):
 
     def _on_route_selection_changed(self) -> None:
         self._edit_transform_button.setEnabled(self._routes_table.currentRow() >= 0)
+        if hasattr(self, "patchbay"):
+            self.patchbay.selected = self._routes_table.currentRow()
+            self.patchbay.update()
 
     def _edit_selected_transform(self) -> None:
         row = self._routes_table.currentRow()
@@ -1427,6 +1434,26 @@ class MidiRoutingView(QWidget):
             parts.append(self.tr("{count} remap(s)").format(count=len(transform.remaps)))
         return ", ".join(parts) or "—"
 
+    def _build_patchbay(self) -> QWidget:
+        """The routes as a patchbay (machines look only): a cable per route, a light by each output while
+        routing plays; a click on a cable selects its route below."""
+        self.patchbay_machine = machine.MachineFrame(self.tr("Patchbay"), classic="plain")
+        box = QVBoxLayout(self.patchbay_machine.body)
+        box.setContentsMargins(0, 0, 0, 0)
+        self.patchbay = Patchbay()
+        self.patchbay.empty_text = self.tr("NO ROUTE YET: ADD ONE BELOW")
+        self.patchbay.cableClicked.connect(lambda row: self._routes_table.setCurrentCell(row, 0))
+        box.addWidget(self.patchbay)
+        return machine.machine_only(self.patchbay_machine)
+
+    def _show_patchbay(self) -> None:
+        if not hasattr(self, "patchbay"):
+            return
+        running = self._routing_session.running
+        cables = [Cable(r.source_port_id, r.destination_port_id, r.enabled) for r in self._router.routes]
+        self.patchbay.set_routes(cables, running, self._routes_table.currentRow())
+        self.patchbay_machine.set_power(running and any(cable.enabled for cable in cables))
+
     def _refresh_routes_table(self) -> None:
         self._routes_table.setRowCount(0)
         for route in self._router.routes:
@@ -1441,6 +1468,7 @@ class MidiRoutingView(QWidget):
             for column, value in enumerate(values):
                 self._routes_table.setItem(row, column, QTableWidgetItem(value))
         self._edit_transform_button.setEnabled(self._routes_table.currentRow() >= 0)
+        self._show_patchbay()
 
     def _update_clock_policy(self, enabled: bool) -> None:
         if self._routing_session.running:
