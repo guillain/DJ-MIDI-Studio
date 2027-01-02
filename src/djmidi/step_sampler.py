@@ -292,6 +292,22 @@ def mute_buttons(surface: model.Surface, panel: model.Panel) -> list[model.Surfa
     return buttons[: lane_count(panel)]
 
 
+def song_button(surface: model.Surface, panel: model.Panel) -> model.SurfaceControl | None:
+    """Its **Song with** button (outside the matrix), if it has one."""
+    grid = panel.sampler
+    name = grid.song_with if grid is not None else ""
+    control = next((c for c in surface.controls if c.name == name), None) if name else None
+    return control if control is not None and control.panel != panel.id else None
+
+
+def toggle_song(grid: model.StepGrid) -> bool:
+    """The song on or off (never on without passes); True when it changed."""
+    if not grid.song and not grid.song_on:
+        return False
+    grid.song_on = not grid.song_on and bool(grid.song)
+    return True
+
+
 def mute_panels(surface: model.Surface, panel: model.Panel) -> list[model.Panel]:
     """The other matrices of the surface with buttons sending notes: each can mute the sampler's lanes."""
     return [
@@ -418,6 +434,12 @@ def step_lights(
         playing = lane not in grid.muted
         value = (button.light if button.light is not None else feature.led.on_value) if playing else feature.led.off_value
         found.append(LightChange(feature, value, button.colour if playing else ""))
+    button = song_button(surface, panel)  # lit while the song plays
+    feature = feature_of(button) if button is not None else None
+    if feature is not None and feature.led is not None:
+        on = grid.song_on and bool(grid.song)
+        value = (button.light if button.light is not None else feature.led.on_value) if on else feature.led.off_value
+        found.append(LightChange(feature, value, button.colour if on else ""))
     return found
 
 
@@ -521,6 +543,7 @@ class StepPress:
     next_pattern: bool = False
     mute_lane: int | None = None  # a button of its Mute with matrix: mutes or brings back this lane
     roll: bool = False  # its roll button: held = a roll, let go = back in time
+    song: bool = False  # its song button: the song on or off
 
 
 class StepPressMap:
@@ -544,6 +567,10 @@ class StepPressMap:
             if roll is not None and roll.panel != panel.id:
                 press = StepPress(surface.name, panel.id, surface.controller, None, roll=True)
                 self._found.setdefault(roll.message(), []).append(press)
+            song = song_button(surface, panel)
+            if song is not None:
+                press = StepPress(surface.name, panel.id, surface.controller, None, song=True)
+                self._found.setdefault(song.message(), []).append(press)
             for lane, button in enumerate(mute_buttons(surface, panel)):
                 press = StepPress(surface.name, panel.id, surface.controller, None, mute_lane=lane)
                 self._found.setdefault(button.message(), []).append(press)

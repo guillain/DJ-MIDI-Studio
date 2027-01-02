@@ -18144,6 +18144,14 @@ Folgen einschalten?</translation>
         <translation>Song</translation>
     </message>
     <message>
+        <source>A button of your controller that plays the song or stops following it; lit while the song plays</source>
+        <translation>Eine Taste Ihres Controllers, die den Song abspielt oder ihm nicht mehr folgt; leuchtet, solange der Song spielt</translation>
+    </message>
+    <message>
+        <source>Song with</source>
+        <translation>Song mit</translation>
+    </message>
+    <message>
         <source>Sounds</source>
         <translation>Sounds</translation>
     </message>

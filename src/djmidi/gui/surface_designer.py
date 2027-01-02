@@ -3284,6 +3284,12 @@ class SurfaceDesigner(QWidget):
         song_flow.addWidget(self.song_play)
         self.sampler_song.installEventFilter(self._wrapped_hints)
         rows.addRow(self.tr("Song"), self.sampler_song)
+        self.sampler_song_with = QComboBox()
+        self.sampler_song_with.setToolTip(
+            self.tr("A button of your controller that plays the song or stops following it; lit while the song plays")
+        )
+        self.sampler_song_with.activated.connect(lambda _i: self._set_sampler_options())
+        rows.addRow(self.tr("Song with"), self.sampler_song_with)
         # its sounds, one chip per lane: click to silence it live, click again to bring it back
         self.sampler_sounds = QWidget()
         self._sound_flow = FlowLayout(self.sampler_sounds)
@@ -3376,7 +3382,7 @@ class SurfaceDesigner(QWidget):
         looper = self._build_looper_rows(rows)
         self._sampler_fields = [
             buttons, self.sampler_step_colour, self.sampler_light_colour, self.sampler_direction, self.sampler_length, self.sampler_swing, self.sampler_tempo, self.sampler_start_with, self.sampler_hint,
-            self.sampler_patterns, self.sampler_song, self.sampler_sound_swing, self.sampler_sounds,
+            self.sampler_patterns, self.sampler_song, self.sampler_song_with, self.sampler_sound_swing, self.sampler_sounds,
             self.sampler_next_with, self.sampler_mute_with,
             self.sampler_roll_length, self.sampler_roll_with,
             *looper,
@@ -3541,6 +3547,10 @@ class SurfaceDesigner(QWidget):
             for index in range(self.sampler_start_with.count()):
                 self.sampler_next_with.addItem(self.sampler_start_with.itemText(index), self.sampler_start_with.itemData(index))
             self.sampler_next_with.setCurrentIndex(max(0, self.sampler_next_with.findData(grid.next_with)))
+            self.sampler_song_with.clear()
+            for index in range(self.sampler_start_with.count()):
+                self.sampler_song_with.addItem(self.sampler_start_with.itemText(index), self.sampler_start_with.itemData(index))
+            self.sampler_song_with.setCurrentIndex(max(0, self.sampler_song_with.findData(grid.song_with)))
             self._show_patterns(panel)
             self._show_song(panel)
             self._show_sounds(panel)
@@ -3854,6 +3864,7 @@ class SurfaceDesigner(QWidget):
         grid.swing = int(self.sampler_swing.currentData() or 50)
         grid.start_stop = self.sampler_start_with.currentData() or ""
         grid.next_with = self.sampler_next_with.currentData() or ""
+        grid.song_with = self.sampler_song_with.currentData() or ""
         grid.mute_with = self.sampler_mute_with.currentData() or ""
         grid.roll_with = self.sampler_roll_with.currentData() or ""
         grid.roll = int(self.sampler_roll_length.currentData() or 4)
@@ -4057,6 +4068,17 @@ class SurfaceDesigner(QWidget):
         panel = self.canvas.selected_panel
         if panel is not None:
             self.mute_lane(self.surface.name, panel.id, lane)
+
+    def toggle_song(self, surface_name: str, panel_id: str) -> None:
+        """Its Song with button pressed: the song on or off (saved; its light follows)."""
+        surface = self.surface_named(surface_name)
+        if surface is None or not any(p.id == panel_id and p.sampler is not None for p in surface.panels):
+            return
+        if not step_sampler.toggle_song(surface.panel(panel_id).sampler):
+            return
+        self._save_surface(surface)
+        if surface is self.surface and self.canvas.selected_panel is not None and self.canvas.selected_panel.id == panel_id:
+            self._show_song(self.canvas.selected_panel)
 
     def mute_lane(self, surface_name: str, panel_id: str, lane: int) -> None:
         """A sound chip clicked, or a button of its Mute with matrix pressed: that lane silenced or back, at once."""

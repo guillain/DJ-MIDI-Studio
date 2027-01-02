@@ -18144,6 +18144,14 @@ Activer le suivi ?</translation>
         <translation>Morceau</translation>
     </message>
     <message>
+        <source>A button of your controller that plays the song or stops following it; lit while the song plays</source>
+        <translation>Un bouton de votre contrôleur qui lance le morceau ou arrête de le suivre ; allumé tant que le morceau joue</translation>
+    </message>
+    <message>
+        <source>Song with</source>
+        <translation>Morceau avec</translation>
+    </message>
+    <message>
         <source>Sounds</source>
         <translation>Sons</translation>
     </message>

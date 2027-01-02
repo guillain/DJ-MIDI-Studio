@@ -207,6 +207,7 @@ class StepGrid:
     song: list[int] = field(default_factory=list)
     song_on: bool = False
     lane_swing: dict[int, int] = field(default_factory=dict)
+    song_with: str = ""  # a button outside the matrix that switches the song on and off (lit while it plays)
 
     def to_json(self) -> dict[str, object]:
         data: dict[str, object] = {"on": sorted([column, row] for column, row in self.on)}
@@ -250,6 +251,8 @@ class StepGrid:
             data["song"] = list(self.song)
         if self.song_on and self.song:
             data["song_on"] = True
+        if self.song_with:
+            data["song_with"] = self.song_with
         if self.lane_swing:
             data["lane_swing"] = {str(lane): value for lane, value in sorted(self.lane_swing.items())}
         return data
@@ -319,6 +322,7 @@ class StepGrid:
             song,
             data.get("song_on") is True and bool(song),
             lane_swing,
+            str(data.get("song_with") or ""),
         )
 
 

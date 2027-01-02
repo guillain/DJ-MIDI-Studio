@@ -816,3 +816,25 @@ def test_the_designer_builds_a_song_and_sets_a_sound_s_swing(monkeypatch):
     designer.swing_of_sound.setCurrentIndex(0)  # like the sampler again
     designer.set_lane_swing()
     assert panel.sampler.lane_swing == {}
+
+
+def test_a_song_button_on_the_controller_plays_the_song_and_stays_lit_while_it_does():
+    surface, panel = _grid()
+    grid = panel.sampler
+    _buttons, (song,) = _with_mute_buttons(surface, panel, 1)
+    grid.mute_with = ""
+    grid.song_with = song.name
+    assert model.StepGrid.from_json(grid.to_json()).song_with == song.name
+    assert step_sampler.song_button(surface, panel) is song
+    presses = step_sampler.StepPressMap([surface]).match("Note On", *song.message()[1:])
+    assert [(p.cell, p.song) for p in presses] == [(None, True)]
+    assert not step_sampler.toggle_song(grid)  # no song yet: nothing to play
+    grid.song = [0, 1]
+    assert step_sampler.toggle_song(grid) and grid.song_on
+
+    def lit():
+        changes = step_sampler.step_lights(surface, panel, None, lambda c: _led(c.name, on=127, off=0))
+        return next(c.value for c in changes if c.feature.id == song.name)
+
+    assert lit() == 127
+    assert step_sampler.toggle_song(grid) and not grid.song_on and lit() == 0
