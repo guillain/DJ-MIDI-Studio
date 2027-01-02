@@ -12421,6 +12421,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Sitzungs-JSON, Serato-XML oder Traktor-TSI, das beim ersten Anzeigen dieses Tabs in die Controller-Einrichtung geladen wird, solange ihr Entwurf noch leer ist.</translation>
     </message>
     <message>
+        <source>The app</source>
+        <translation>Die App</translation>
+    </message>
+    <message>
         <source>Look</source>
         <translation>Aussehen</translation>
     </message>
@@ -12457,16 +12461,8 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Live-Werkzeuge:</translation>
     </message>
     <message>
-        <source>Pages as hardware:</source>
-        <translation>Seiten als Hardware:</translation>
-    </message>
-    <message>
         <source>Shown as a machine in the look above; unticked, as the rest of the app</source>
         <translation>Als Maschine im obigen Look angezeigt; nicht angehakt wie der Rest der App</translation>
-    </message>
-    <message>
-        <source>As hardware:</source>
-        <translation>Als Hardware:</translation>
     </message>
     <message>
         <source>Expert mode: show every tool</source>
@@ -12631,6 +12627,14 @@ Folgen einschalten?</translation>
     <message>
         <source>A live set recording opens the virtual monitor port. Add that port as an extra MIDI output in your DJ software&apos;s MIDI setup (once) and its messages to the controllers are recorded too. Careful: enabled in Serato, it stopped a DDJ-XP2 custom pad mode; if a control stops working, disable it there.</source>
         <translation>Eine Live-Set-Aufnahme öffnet den virtuellen Monitor-Port. Fügen Sie diesen Port einmalig als zusätzlichen MIDI-Ausgang in den MIDI-Einstellungen Ihrer DJ-Software hinzu, dann werden auch deren Nachrichten an die Controller aufgezeichnet. Achtung: In Serato aktiviert, hat er einen eigenen Pad-Modus des DDJ-XP2 blockiert; reagiert ein Bedienelement nicht mehr, deaktivieren Sie ihn dort.</translation>
+    </message>
+    <message>
+        <source>Live tools as hardware</source>
+        <translation>Live-Tools als Hardware</translation>
+    </message>
+    <message>
+        <source>Pages as hardware</source>
+        <translation>Seiten als Hardware</translation>
     </message>
     <message>
         <source>Switch decks on the XDJ-XZ only: the DDJ-XP2&apos;s pads then play the same deck. In Serato DJ Pro → Setup → MIDI, untick the DDJ-XP2 and tick “{port}” with your XP2 preset. Serato&apos;s lights come back to the XP2 for the deck it plays, and a sync presses in Serato.</source>

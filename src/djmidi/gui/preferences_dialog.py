@@ -13,6 +13,7 @@ from PySide6.QtWidgets import (
     QFileDialog,
     QFormLayout,
     QFrame,
+    QGridLayout,
     QGroupBox,
     QHBoxLayout,
     QHeaderView,
@@ -278,10 +279,13 @@ class PreferencesDialog(QDialog):
         general_content = QWidget()
         general_layout = QVBoxLayout(general_content)
 
+        # The app: its language and how much it shows (General); how it looks has a tab of its own (Look)
+        app_box = QGroupBox(self.tr("The app"))
+        app_layout = QFormLayout(app_box)
+        app_layout.addRow(self.tr("Language:"), language)
         look_box = QGroupBox(self.tr("Look"))
         look_layout = QFormLayout(look_box)
         look_layout.addRow(self.tr("Theme:"), theme)
-        look_layout.addRow(self.tr("Language:"), language)
 
         self._live_look = QComboBox()
         self._fill_live_looks(preferences.live_look)
@@ -291,35 +295,40 @@ class PreferencesDialog(QDialog):
         self.my_looks_button = QPushButton(self.tr("My looks…"))
         self.my_looks_button.setToolTip(self.tr("Make your own look: six colours for the live tools and virtual controllers"))
         self.my_looks_button.clicked.connect(self.open_my_looks)
-        live_row = QWidget()
-        live_box = QHBoxLayout(live_row)
-        live_box.setContentsMargins(0, 0, 0, 0)
-        live_box.addWidget(self._live_look, 1)
         self.look_library_button = QPushButton(self.tr("Library…"))
         self.look_library_button.setToolTip(self.tr("See every look as a picture, inspired by DJ gear, and pick one"))
         self.look_library_button.clicked.connect(lambda: self.open_look_library())
-        live_box.addWidget(self.look_library_button)
-        look_layout.addRow(self.tr("Live tools:"), live_row)
-        # each component shown as hardware or as usual, on its own (an emulator: right-click on it)
+        look_layout.addRow(self.tr("Live tools:"), self._live_look)
+        # the two ways to another look, each at its own width (squeezed beside the list, a word got cut)
+        look_buttons = QWidget()
+        look_buttons_row = QHBoxLayout(look_buttons)
+        look_buttons_row.setContentsMargins(0, 0, 0, 0)
+        look_buttons_row.addWidget(self.look_library_button)
+        look_buttons_row.addWidget(self.my_looks_button)
+        look_buttons_row.addStretch(1)
+        look_layout.addRow("", look_buttons)
+        # each component shown as hardware or as usual, on its own (an emulator: right-click on it): tick boxes
+        # on a fixed grid of columns, every label whole (a wrapping row inside a form was squeezed on macOS)
         from djmidi.gui import machine
-        from djmidi.gui.action_groups import FlowLayout
 
         self.hardware_checks: dict[str, QCheckBox] = {}
+        hardware_boxes = []
         for title, components in (
-            (self.tr("As hardware:"), machine.LIVE_COMPONENTS),
-            (self.tr("Pages as hardware:"), machine.PAGE_COMPONENTS),
+            (self.tr("Live tools as hardware"), machine.LIVE_COMPONENTS),
+            (self.tr("Pages as hardware"), machine.PAGE_COMPONENTS),
         ):
-            hardware = QWidget()
-            hardware_flow = FlowLayout(hardware)
-            hardware_flow.setContentsMargins(0, 0, 0, 0)
-            for component in components:
+            box = QGroupBox(title)
+            grid = QGridLayout(box)
+            grid.setHorizontalSpacing(18)
+            for number, component in enumerate(components):
                 check = QCheckBox(QCoreApplication.translate("Machine", machine.COMPONENT_LABELS[component]))
                 check.setChecked(preferences.hardware_views.get(component, component in machine.HARDWARE_BY_DEFAULT))
                 check.setToolTip(self.tr("Shown as a machine in the look above; unticked, as the rest of the app"))
-                hardware_flow.addWidget(check)
+                grid.addWidget(check, number // 3, number % 3)
                 self.hardware_checks[component] = check
-            look_layout.addRow(title, hardware)
-        look_layout.addRow("", self.my_looks_button)
+            for column in range(3):
+                grid.setColumnStretch(column, 1)
+            hardware_boxes.append(box)
         self.expert_mode = QCheckBox(self.tr("Expert mode: show every tool"))
         self.expert_mode.setChecked(preferences.expert_mode)
         self.expert_mode.setToolTip(
@@ -328,7 +337,7 @@ class PreferencesDialog(QDialog):
                 "menu command. Off, the app shows what most DJs need."
             )
         )
-        look_layout.addRow(self.expert_mode)
+        app_layout.addRow(self.expert_mode)
 
         launch_box = QGroupBox(self.tr("When the app starts"))
         launch_layout = QFormLayout(launch_box)
@@ -425,7 +434,8 @@ class PreferencesDialog(QDialog):
         self.show_advanced.toggled.connect(self.advanced_box.setVisible)
         self.advanced_box.setVisible(False)
 
-        for box in (look_box, launch_box, sync_box, files_box):
+        self._sync_box = sync_box  # on the Controller sync tab, above the sets
+        for box in (app_box, launch_box, files_box):
             general_layout.addWidget(box)
         general_layout.addWidget(self.show_advanced)
         general_layout.addWidget(self.advanced_box)
@@ -439,6 +449,17 @@ class PreferencesDialog(QDialog):
         sound_tab.setWidgetResizable(True)
         sound_tab.setFrameShape(QFrame.Shape.NoFrame)
         sound_tab.setWidget(sound_content)
+        # Look: the theme, the live tools' look, and what shows as hardware
+        look_content = QWidget()
+        look_page_layout = QVBoxLayout(look_content)
+        look_page_layout.addWidget(look_box)
+        for box in hardware_boxes:
+            look_page_layout.addWidget(box)
+        look_page_layout.addStretch(1)
+        look_tab = QScrollArea()
+        look_tab.setWidgetResizable(True)
+        look_tab.setFrameShape(QFrame.Shape.NoFrame)
+        look_tab.setWidget(look_content)
         general_tab = QScrollArea()
         general_tab.setWidgetResizable(True)
         general_tab.setFrameShape(QFrame.Shape.NoFrame)
@@ -497,6 +518,7 @@ class PreferencesDialog(QDialog):
         # that key, which must not depend on the interface language.
         for page, key, title in (
             (general_tab, "General", self.tr("General")),
+            (look_tab, "Look", self.tr("Look")),
             (sound_tab, "Sound", self.tr("Sound")),
             (plugins_scroll, "Plugins", self.tr("Plugins")),
             (self._build_sync_tab(preferences), "Controller sync", self.tr("Controller sync")),
@@ -515,6 +537,24 @@ class PreferencesDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.addWidget(tabs)
         layout.addWidget(buttons)
+        self._fit_to_tabs()
+
+    def _fit_to_tabs(self) -> None:
+        """As big as its fullest tab needs, so no tab scrolls (capped to the screen: a small one still scrolls)."""
+        from djmidi.gui.window_size import fit_to_screen
+
+        pages = [self.tabs.widget(index) for index in range(self.tabs.count())]
+        contents = [page.widget() if isinstance(page, QScrollArea) else page for page in pages]
+        width = max(700, *(content.sizeHint().width() for content in contents)) + 40
+        heights = []
+        for content in contents:
+            layout = content.layout()
+            if layout is not None and layout.hasHeightForWidth():
+                heights.append(layout.heightForWidth(width - 40))
+            else:
+                heights.append(content.sizeHint().height())
+        chrome = self.tabs.tabBar().sizeHint().height() + 110  # the tab row, the Save / Cancel row, margins
+        fit_to_screen(self, width, max(heights) + chrome)
 
     _AUTO_PORT_LABEL = "Auto (match controller name)"
 
@@ -588,6 +628,8 @@ class PreferencesDialog(QDialog):
     def _build_sync_tab(self, preferences: PluginPreferences) -> QWidget:
         page = QWidget()
         layout = QVBoxLayout(page)
+        if hasattr(self, "_sync_box"):  # when and how controllers are synced, above their sets
+            layout.addWidget(self._sync_box)
         hint = QLabel(
             self.tr(
                 "Initialization sets sent by the Sync button (menu bar and Live Monitor), one per "
