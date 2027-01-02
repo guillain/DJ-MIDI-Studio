@@ -27,8 +27,9 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from djmidi import live_overview, midi_io, user_paths
+from djmidi import live_overview, looks, midi_io, user_paths
 from djmidi.atelier import surface as model
+from djmidi.gui import machine
 from djmidi.gui.action_groups import FlowLayout, chip
 from djmidi.gui.surface_designer import FullScreenBoard, SurfaceCanvas
 from djmidi.remote_mix import shared_surface
@@ -112,6 +113,12 @@ class SharedSurfacePanel(QFrame):
         self.designer_button.setToolTip(self.tr("Draw a controller to share: Controller → Designer"))
         self.designer_button.clicked.connect(lambda: self.designerRequested.emit())
         row.addWidget(self.designer_button)
+        # another DJ's own look on the board they share: theirs for now, kept with one click
+        self.keep_look_button = chip(QPushButton(self.tr("Keep this look")), "save")
+        self.keep_look_button.setToolTip(self.tr("Adds the look this controller wears to your own looks (Preferences → My looks…)"))
+        self.keep_look_button.clicked.connect(self.keep_look)
+        self.keep_look_button.hide()
+        row.addWidget(self.keep_look_button)
 
         self.canvas = SurfaceCanvas()
         self.canvas.set_playing(True)
@@ -182,6 +189,7 @@ class SharedSurfacePanel(QFrame):
         self._close_port()
         self.canvas.set_surface(model.Surface(""))
         self.board.hide()
+        self.keep_look_button.hide()
         self.share_button.setEnabled(False)
         self._show_status()
 
@@ -199,7 +207,9 @@ class SharedSurfacePanel(QFrame):
         surface = next((s for s in model.load_all(self._surfaces_dir()) if s.name == name), None)
         if surface is None:
             return None
-        self._out(self.shared.share(surface))
+        worn = machine.LOOKS.get(surface.skin)
+        own = worn.custom if worn is not None and worn.custom is not None and not worn.guest else None
+        self._out(self.shared.share(surface, own))  # my own look goes with it: the others see my colours
         self._show_surface(surface)
         return surface
 
@@ -222,11 +232,30 @@ class SharedSurfacePanel(QFrame):
                 self._to_software(found.control, found.value)
 
     def _show_surface(self, surface: model.Surface) -> None:
+        look = self.shared.look if self.shared is not None else None
+        guest = look is not None and self.shared.owner != self.shared.me
+        if guest and surface.skin.startswith(looks.PREFIX):
+            surface.skin = machine.guest_look(look)  # the sharer's own look: their colours here too
+        self.keep_look_button.setVisible(guest and surface.skin.startswith(machine.GUEST))
+        if guest:
+            self.keep_look_button.setText(self.tr("Keep the look {name}").format(name=look.name))
         self.canvas.set_surface(surface)
         self.canvas.values.clear()
         self.board.show()
         QTimer.singleShot(0, self.fit_board)
         self._show_status()
+
+    def keep_look(self) -> looks.CustomLook | None:
+        """The look another DJ's controller wears joins my own looks."""
+        look = self.shared.look if self.shared is not None else None
+        if look is None:
+            return None
+        saved = machine.keep_look(look)
+        self.keep_look_button.hide()
+        self.status_label.setText(
+            self.tr("{name} is now one of your looks: Preferences → Look and the Designer's Skin list.").format(name=saved.name)
+        )
+        return saved
 
     def _show_status(self) -> None:
         shared = self.shared

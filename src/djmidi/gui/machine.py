@@ -72,6 +72,7 @@ class Look:
     faceplate: bool
     colours: dict[str, dict[str, str]] = field(default_factory=dict)
     custom: looks.CustomLook | None = None  # the DJ's own look (its label is not translated)
+    guest: bool = False  # another DJ's look, shown while they share a controller (Mix Together); not kept
 
     def shown_label(self) -> str:
         return self.custom.name if self.custom is not None else QCoreApplication.translate("Machine", self.label)
@@ -141,7 +142,7 @@ def set_custom_looks(customs: list[looks.CustomLook]) -> None:
     """Make the DJ's own looks (`looks.load_all`) choosable next to the built-in ones. A look in use that is gone
     falls back to Machines; one in use that changed is redrawn."""
     global _current
-    for look_id in [key for key, look in LOOKS.items() if look.custom is not None]:
+    for look_id in [key for key, look in LOOKS.items() if look.custom is not None and not look.guest]:
         del LOOKS[look_id]
     for custom in customs:
         LOOKS[custom.id] = _custom_entry(custom)
@@ -151,12 +152,33 @@ def set_custom_looks(customs: list[looks.CustomLook]) -> None:
 
 
 def custom_looks() -> list[looks.CustomLook]:
-    return [look.custom for look in LOOKS.values() if look.custom is not None]
+    return [look.custom for look in LOOKS.values() if look.custom is not None and not look.guest]
 
 
 def faceplate_looks() -> list[Look]:
-    """Looks a virtual controller can wear: every one with a faceplate."""
-    return [look for look in LOOKS.values() if look.faceplate]
+    """Looks a virtual controller can wear: every one with a faceplate (another DJ's shown one left out)."""
+    return [look for look in LOOKS.values() if look.faceplate and not look.guest]
+
+
+GUEST = "shared:"
+
+
+def guest_look(custom: looks.CustomLook) -> str:
+    """Another DJ's look, for the controller they share: drawable by its id (`GUEST` + its colours) this session,
+    never listed with the DJ's own nor saved (`keep_look` does that)."""
+    look_id = GUEST + "".join(custom.colour(key)[1:] for key in looks.COLOURS)
+    colours = looks.tokens(custom)
+    LOOKS[look_id] = Look(look_id, custom.name, True, {"dark": colours, "light": colours}, custom, guest=True)
+    return look_id
+
+
+def keep_look(custom: looks.CustomLook) -> looks.CustomLook:
+    """Save another DJ's look among the DJ's own (a new file, even with the same name) and offer it."""
+    from djmidi import user_paths
+
+    saved = looks.save(user_paths.subfolder(looks.FOLDER), looks.CustomLook(custom.name, *(custom.colour(k) for k in looks.COLOURS)))
+    load_custom_looks()
+    return saved
 
 
 def load_custom_looks() -> None:

@@ -16073,6 +16073,22 @@ Activer le suivi ?</translation>
         <translation>Dessinez un contrôleur à partager : Contrôleur → Designer</translation>
     </message>
     <message>
+        <source>Keep this look</source>
+        <translation>Garder cette allure</translation>
+    </message>
+    <message>
+        <source>Adds the look this controller wears to your own looks (Preferences → My looks…)</source>
+        <translation>Ajoute l&apos;allure que porte ce contrôleur à vos propres allures (Préférences → Mes allures…)</translation>
+    </message>
+    <message>
+        <source>Keep the look {name}</source>
+        <translation>Garder l&apos;allure {name}</translation>
+    </message>
+    <message>
+        <source>{name} is now one of your looks: Preferences → Look and the Designer&apos;s Skin list.</source>
+        <translation>{name} fait maintenant partie de vos allures : Préférences → Apparence et la liste Habillage du Designer.</translation>
+    </message>
+    <message>
         <source>{name} is picked: connect with the other DJs, then click Share with the others.</source>
         <translation>{name} est choisi : connectez-vous avec les autres DJ, puis cliquez sur Partager avec les autres.</translation>
     </message>

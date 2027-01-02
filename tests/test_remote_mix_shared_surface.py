@@ -170,3 +170,47 @@ def test_the_designer_and_mix_together_lead_to_each_other(tmp_path):
     assert surface.name in panel.status_label.text() and panel.designer_button.isHidden()
     panel.designer_button.click()
     assert window.left_tabs.currentIndex() == window._tab_indexes["designer"]
+
+
+def test_the_sharer_s_own_look_travels_with_the_layout():
+    from djmidi import looks
+
+    red = looks.STARTS[4][1].with_colour("name", "Club red")
+    host, guest = shared_surface.SharedSurface(0), shared_surface.SharedSurface(1)
+    surface = _surface()
+    surface.skin = "custom:club-red"
+    for message in host.share(surface, red):
+        guest.receive(message)
+    assert guest.look == red.with_colour("file", "") and guest.surface.skin == "custom:club-red"
+    for message in host.share(_surface("Plain")):  # no look of my own: none travels
+        guest.receive(message)
+    assert guest.look is None
+
+
+def test_the_others_see_my_look_and_can_keep_it(tmp_path):
+    from djmidi import looks, user_paths
+    from djmidi.gui import machine
+
+    saved = looks.save(user_paths.subfolder(looks.FOLDER), looks.STARTS[4][1].with_colour("name", "Club red"))
+    machine.load_custom_looks()
+    mine = _surface()
+    mine.skin = saved.id
+    host_session, guest_session = _Session(), _Session()
+    host, guest = _panel(tmp_path, []), _panel(tmp_path, [])
+    model.save(mine, tmp_path)  # after the panels' own sample
+    host.attach(0, host_session.send)
+    guest.attach(1, guest_session.send)
+    host.share("Shared")
+    assert host.keep_look_button.isHidden() and host.canvas.surface.skin == saved.id
+    looks.delete(user_paths.subfolder(looks.FOLDER), saved)  # the other DJ doesn't have it
+    machine.load_custom_looks()
+    for message in host_session.sent:
+        guest.receive(message)
+    skin = guest.canvas.surface.skin
+    assert skin.startswith(machine.GUEST) and "plate" in guest.canvas.palette_colours()
+    assert guest.canvas.palette_colours()["ink"] == saved.key_text  # their colours, not Machines
+    assert not guest.keep_look_button.isHidden() and "Club red" in guest.keep_look_button.text()
+    assert skin not in [look.id for look in machine.faceplate_looks()]  # not offered as mine
+    kept = guest.keep_look()
+    assert kept.name == "Club red" and kept in machine.custom_looks() and guest.keep_look_button.isHidden()
+    machine.set_custom_looks([])

@@ -16073,6 +16073,22 @@ Folgen einschalten?</translation>
         <translation>Zeichnen Sie einen Controller zum Teilen: Controller → Designer</translation>
     </message>
     <message>
+        <source>Keep this look</source>
+        <translation>Diesen Look behalten</translation>
+    </message>
+    <message>
+        <source>Adds the look this controller wears to your own looks (Preferences → My looks…)</source>
+        <translation>Fügt den Look, den dieser Controller trägt, zu Ihren eigenen Looks hinzu (Einstellungen → Meine Looks…)</translation>
+    </message>
+    <message>
+        <source>Keep the look {name}</source>
+        <translation>Den Look {name} behalten</translation>
+    </message>
+    <message>
+        <source>{name} is now one of your looks: Preferences → Look and the Designer&apos;s Skin list.</source>
+        <translation>{name} gehört jetzt zu Ihren Looks: Einstellungen → Aussehen und die Skin-Liste des Designers.</translation>
+    </message>
+    <message>
         <source>{name} is picked: connect with the other DJs, then click Share with the others.</source>
         <translation>{name} ist ausgewählt: Verbinden Sie sich mit den anderen DJs und klicken Sie dann auf Mit den anderen teilen.</translation>
     </message>

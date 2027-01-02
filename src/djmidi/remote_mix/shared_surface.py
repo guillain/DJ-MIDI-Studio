@@ -16,6 +16,9 @@ Wire messages, relayed by the host like the shared mixer's:
   one move of a control, sent twice; each computer plays it once (``from`` + ``n``). A button's
   press is value 127 and its release value 0, so a held SHIFT stays held everywhere.
 
+The layout carries the look the surface wears when it is the sharer's own (``"look"``, a
+``djmidi-look/1`` object next to the surface's keys): the others see it with the same colours.
+
 Nothing here invents MIDI: a control sends the message the surface gives it.
 """
 
@@ -28,6 +31,7 @@ import zlib
 from collections import deque
 from dataclasses import dataclass
 
+from djmidi import looks
 from djmidi.atelier import surface as model
 
 LAYOUT_KIND = "srf"
@@ -74,6 +78,7 @@ class SharedSurface:
     def __init__(self, me: int) -> None:
         self.me = me
         self.surface: model.Surface | None = None
+        self.look: looks.CustomLook | None = None  # the sharer's own look the surface wears, if any
         self.id = ""
         self.version = 0
         self.owner: int | None = None  # who shared the surface shown
@@ -83,21 +88,24 @@ class SharedSurface:
 
     # --- the layout ------------------------------------------------------------------
 
-    def share(self, surface: model.Surface) -> list[dict]:
-        """`surface` becomes everyone's; returns its layout messages."""
+    def share(self, surface: model.Surface, look: looks.CustomLook | None = None) -> list[dict]:
+        """`surface` becomes everyone's (wearing `look`, this DJ's own, if given); returns its layout messages."""
         self.version += 1
-        self._take(surface, self.version, self.me)
+        self._take(surface, self.version, self.me, look)
         return self.layout_messages()
 
-    def _take(self, surface: model.Surface, version: int, owner: int) -> None:
-        self.surface, self.version, self.owner = surface, version, owner
+    def _take(self, surface: model.Surface, version: int, owner: int, look: looks.CustomLook | None) -> None:
+        self.surface, self.version, self.owner, self.look = surface, version, owner, look
         self.id = layout_id(surface)
 
     def layout_messages(self) -> list[dict]:
         """The surface shown, in parts (sent again now and then); none before a share."""
         if self.surface is None:
             return []
-        raw = json.dumps(self.surface.to_json(), ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        payload = self.surface.to_json()
+        if self.look is not None:
+            payload["look"] = self.look.to_json()
+        raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         data = base64.b64encode(zlib.compress(raw, 9)).decode("ascii")
         parts = [data[i : i + PART_BYTES] for i in range(0, len(data), PART_BYTES)] or [""]
         return [
@@ -121,10 +129,12 @@ class SharedSurface:
         del self._parts[key]
         try:
             raw = zlib.decompress(base64.b64decode("".join(parts[i] for i in range(count))))
-            surface = model.Surface.from_json(json.loads(raw.decode("utf-8")))
-        except (ValueError, KeyError, TypeError, zlib.error):
+            payload = json.loads(raw.decode("utf-8"))
+            surface = model.Surface.from_json(payload)
+        except (ValueError, KeyError, TypeError, AttributeError, zlib.error):
             return None
-        self._take(surface, key[1], key[2])
+        look = looks.CustomLook.from_json(payload.get("look")) if isinstance(payload, dict) else None
+        self._take(surface, key[1], key[2], look)
         self._parts = {k: v for k, v in self._parts.items() if (k[1], k[2]) > (self.version, self.owner)}
         return surface
 
