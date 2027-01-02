@@ -155,6 +155,35 @@ def demucs_save(wav: object, path: Path, samplerate: int) -> None:
     save_audio(wav, path, samplerate, bits_per_sample=16)  # WAV 16-bit: every player reads it
 
 
+def self_check() -> str | None:
+    """Run the separation path once with an untrained htdemucs (no download): ``None`` when PyTorch and
+    Demucs work in this build, else what failed. ``--self-check-stems`` (scripts/smoke_test_executable.py)."""
+    if not engine_installed():
+        return "demucs is not installed"
+    import tempfile
+
+    try:
+        import sphn  # type: ignore[import-not-found]
+        import torch  # type: ignore[import-not-found]
+        from demucs.apply import apply_model  # type: ignore[import-not-found]
+        from demucs.htdemucs import HTDemucs  # type: ignore[import-not-found]
+
+        model = HTDemucs(sources=list(STEMS)).eval()
+        mix = torch.zeros(1, 2, model.samplerate * 2)
+        separated = apply_model(model, mix, device="cpu", progress=False)[0]
+        if tuple(separated.shape[:2]) != (len(STEMS), 2):
+            return f"unexpected output shape {tuple(separated.shape)}"
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "self-check.wav"
+            demucs_save(separated[0], path, model.samplerate)
+            data, rate = sphn.read(str(path))
+            if rate != model.samplerate or data.shape[0] != 2:
+                return f"read back {data.shape} at {rate} Hz"
+    except Exception as error:  # noqa: BLE001 - reported, not hidden
+        return f"{type(error).__name__}: {error}"
+    return None
+
+
 def split(
     source: str | os.PathLike[str],
     progress: Progress | None = None,
@@ -228,6 +257,7 @@ __all__ = [
     "file_name",
     "folder_for",
     "model_ready",
+    "self_check",
     "split",
     "stems_dir",
 ]

@@ -98,3 +98,13 @@ def test_two_tracks_of_one_name_get_their_own_folder(tmp_path: Path) -> None:
 def test_without_the_engine_nothing_is_ready(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(stems.importlib.util, "find_spec", lambda name: None)
     assert not stems.engine_installed() and not stems.model_ready()
+
+
+def test_the_self_check_runs_the_real_engine_without_a_download() -> None:
+    pytest.importorskip("demucs")
+    assert stems.self_check() is None
+
+
+def test_the_self_check_says_when_the_engine_is_missing(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(stems.importlib.util, "find_spec", lambda name: None)
+    assert stems.self_check() == "demucs is not installed"
