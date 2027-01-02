@@ -391,3 +391,23 @@ def test_the_library_picks_the_live_tools_look_in_preferences():
     assert "" not in gallery.cards  # no usual board for the live tools: Classic stays in the list
     gallery.cards[look.id].click()
     assert dialog._live_look.currentData() == look.id
+
+
+def test_a_whole_page_on_its_plate_shows_the_metal_and_gets_its_own_look_back_when_switched_off():
+    from PySide6.QtWidgets import QGroupBox, QScrollArea, QVBoxLayout, QWidget
+
+    page = QWidget()
+    inner = QWidget()
+    QVBoxLayout(inner).addWidget(QGroupBox("Files"))
+    scroll = QScrollArea()
+    scroll.setWidget(inner)
+    QVBoxLayout(page).addWidget(scroll)
+    frame = machine.enclose(page, "Tracks", machine.TRACKS)
+    frame.show()
+    machine.set_as_hardware(machine.TRACKS, True)
+    sheet = frame.body.styleSheet()
+    assert "QWidget#machineBody QWidget { background: transparent; }" in sheet  # every container: the metal
+    assert "QWidget#machineBody QScrollArea { border: none; }" in sheet
+    machine.set_as_hardware(machine.TRACKS, False)
+    assert frame.body.styleSheet() == ""  # back as the rest of the app
+    assert all(w.objectName() != "machineRow" and not w.styleSheet() for w in (page, inner, scroll))  # nothing left
