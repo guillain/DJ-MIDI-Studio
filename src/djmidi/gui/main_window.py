@@ -277,6 +277,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         application = QApplication.instance()
         if application is not None:
             apply_theme(application, self.preferences.theme)
+            machine.load_custom_looks()  # the DJ's own looks, before the one in use is picked
             machine.set_look(self.preferences.live_look)
             # Follow the OS light/dark switch live while in "system" mode.
             application.styleHints().colorSchemeChanged.connect(self._on_os_color_scheme_changed)

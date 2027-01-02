@@ -769,6 +769,22 @@ MIDI_CLOCK: HelpEntry = (
     "midi-routing-and-clock.md",
 )
 
+MY_LOOKS: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "My looks"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "Your own look for the live tools and the virtual controllers.<ul>"
+        "<li><b>Start from</b> a ready-made look, give it a <b>Name</b>, then click a colour to change it: "
+        "the small machine below shows the result at once.</li>"
+        "<li><b>Save this look</b> keeps it in your workspace's Looks folder. It then shows in "
+        "<b>Preferences → Look → Live tools</b> and in the Designer's <b>Skin</b> list.</li>"
+        "<li>Pick one of yours in <b>Look</b> to change it, or <b>Delete this look</b>: what wore it goes back "
+        "to Machines.</li></ul>",
+    ),
+    "workspace.md",
+)
+
+
 METRONOME: HelpEntry = (
     QT_TRANSLATE_NOOP("HelpTexts", "Metronome"),
     QT_TRANSLATE_NOOP(

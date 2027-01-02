@@ -411,6 +411,12 @@ Once connected, **Shared controller** shows a controller you drew in the
    computer sends the control's MIDI message to its own DJ software. Press
    Play on deck 1 and deck 1 starts at every DJ's place: **in sync**.
 
+The board wears the skin it has in the Designer
+([Dress it like a machine](surface-designer.md#dress-it-like-a-machine)).
+When it is one of your own looks, its colours travel with it: the others see
+your controller exactly as you do. **Keep the look …** then appears at their
+place, to add it to their own looks in one click.
+
 **Play the others' moves here** off: the others' moves only light up on your
 board, your DJ software gets your own moves only. A button sends its press
 and its release, so a held SHIFT stays held everywhere; knobs and faders

@@ -140,3 +140,70 @@ def test_classic_only_parts_hide_on_a_faceplate():
     assert title.isHidden()
     machine.set_look(machine.CLASSIC)
     assert not title.isHidden()
+
+
+def test_a_custom_look_is_saved_loaded_and_drawn_with_its_own_colours(tmp_path):
+    from djmidi import looks
+
+    start = looks.STARTS[4][1]
+    saved = looks.save(tmp_path, start.with_colour("name", "My red"))
+    again = looks.save(tmp_path, start.with_colour("name", "My red"))
+    assert (saved.file, again.file) == ("my-red", "my-red-2")
+    (tmp_path / "broken.json").write_text("{not json")
+    (tmp_path / "wrong.json").write_text('{"format": "djmidi-look/1", "name": "x", "colours": {"faceplate": "red"}}')
+    found = looks.load_all(tmp_path)
+    assert [look.file for look in found] == ["my-red", "my-red-2"] and found[0] == saved
+    machine.set_custom_looks(found)
+    machine.set_look(saved.id)
+    assert machine.current_look().faceplate and machine.look_colours()["lcd_text"] == start.screen_text
+    assert machine.current_look().shown_label() == "My red"
+    looks.delete(tmp_path, saved)
+    machine.set_custom_looks(looks.load_all(tmp_path))
+    assert machine.current_look().id == machine.MACHINES  # gone: back to Machines
+    machine.set_custom_looks([])
+
+
+def test_tokens_keep_a_light_faceplate_light_and_a_dark_one_dark():
+    from djmidi import looks
+
+    silver = looks.tokens(looks.STARTS[1][1])
+    graphite = looks.tokens(looks.STARTS[0][1])
+    assert looks.lightness(silver["face_top"]) > 0.6 > looks.lightness(graphite["face_top"])
+    assert looks.lightness(silver["face_edge"]) < looks.lightness(silver["face_bottom"])
+
+
+def test_the_look_editor_saves_a_look_that_preferences_offers(tmp_path, monkeypatch):
+    from djmidi.gui.look_editor import LookEditor
+    from djmidi.gui.preferences_dialog import PreferencesDialog
+
+    editor = LookEditor()
+    assert not editor.save_button.isEnabled() and not editor.delete_button.isEnabled()
+    editor.name.setText("Club night")
+    editor.set_colour("screen_text", "#FF00AA")
+    editor.save()
+    look = machine.LOOKS["custom:club-night"]
+    assert look.custom.screen_text == "#ff00aa" and editor.delete_button.isEnabled()
+    dialog = PreferencesDialog(PluginPreferences())
+    labels = [dialog._live_look.itemText(i) for i in range(dialog._live_look.count())]
+    assert "Club night" in labels
+    editor.delete()
+    assert "custom:club-night" not in machine.LOOKS and editor.looks.count() == 1
+    machine.set_custom_looks([])
+
+
+def test_a_virtual_controller_wears_a_skin_kept_with_its_surface():
+    from djmidi.atelier import surface as model
+    from djmidi.gui.surface_designer import SurfaceCanvas
+
+    canvas = SurfaceCanvas()
+    board: list[str] = []
+    canvas.boardColourChanged.connect(board.append)
+    assert canvas.palette_colours() == machine.USUAL_BOARD
+    canvas.set_skin(machine.MACHINES)
+    assert "plate" in canvas.palette_colours() and board[-1] != machine.USUAL_BOARD["board"]
+    again = model.Surface.from_json(canvas.surface.to_json())
+    assert again.skin == machine.MACHINES
+    assert "skin" not in model.Surface("plain").to_json()
+    assert "plate" in machine.skin_palette("custom:gone")  # a deleted look: Machines
+    assert "plate" not in machine.skin_palette(machine.CLASSIC)
+    canvas.grab()  # paints with the skin

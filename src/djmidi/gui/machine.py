@@ -17,7 +17,16 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from PySide6.QtCore import QEvent, QObject, QPointF, QRectF, QSize, Qt, Signal
+from PySide6.QtCore import (
+    QCoreApplication,
+    QEvent,
+    QObject,
+    QPointF,
+    QRectF,
+    QSize,
+    Qt,
+    Signal,
+)
 from PySide6.QtGui import (
     QColor,
     QFont,
@@ -42,6 +51,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from djmidi import looks
 from djmidi.gui.theme import colors as theme_colors
 from djmidi.gui.theme import current_mode
 from djmidi.gui.theme import signals as theme_signals
@@ -58,9 +68,14 @@ class Look:
     the light / dark theme (missing ones come from the theme)."""
 
     id: str
-    label: str  # marked for translation, context "Machine"
+    label: str  # marked for translation, context "Machine"; a custom look's is the DJ's own name
     faceplate: bool
     colours: dict[str, dict[str, str]] = field(default_factory=dict)
+    custom: looks.CustomLook | None = None  # the DJ's own look (its label is not translated)
+    guest: bool = False  # another DJ's look, shown while they share a controller (Mix Together); not kept
+
+    def shown_label(self) -> str:
+        return self.custom.name if self.custom is not None else QCoreApplication.translate("Machine", self.label)
 
 
 LOOKS: dict[str, Look] = {
@@ -108,12 +123,69 @@ def set_look(look_id: str) -> None:
         signals.lookChanged.emit(look_id)
 
 
-def look_colours() -> dict[str, str]:
-    """The theme's tokens with the look's over them (for the theme in use)."""
+def look_colours(look_id: str | None = None) -> dict[str, str]:
+    """The theme's tokens with the look's over them (for the theme in use); `look_id` = another look than the
+    live tools' own (a virtual controller's skin)."""
     tokens = theme_colors()
     tokens.update(LOOKS[MACHINES].colours.get(current_mode(), {}))  # defaults for every token used here
-    tokens.update(current_look().colours.get(current_mode(), {}))
+    look = current_look() if look_id is None else LOOKS.get(look_id, LOOKS[MACHINES])
+    tokens.update(look.colours.get(current_mode(), {}))
     return tokens
+
+
+def _custom_entry(custom: looks.CustomLook) -> Look:
+    colours = looks.tokens(custom)
+    return Look(custom.id, custom.name, True, {"dark": colours, "light": colours}, custom)  # the same in both themes
+
+
+def set_custom_looks(customs: list[looks.CustomLook]) -> None:
+    """Make the DJ's own looks (`looks.load_all`) choosable next to the built-in ones. A look in use that is gone
+    falls back to Machines; one in use that changed is redrawn."""
+    global _current
+    for look_id in [key for key, look in LOOKS.items() if look.custom is not None and not look.guest]:
+        del LOOKS[look_id]
+    for custom in customs:
+        LOOKS[custom.id] = _custom_entry(custom)
+    if _current not in LOOKS:
+        _current = MACHINES
+    signals.lookChanged.emit(_current)
+
+
+def custom_looks() -> list[looks.CustomLook]:
+    return [look.custom for look in LOOKS.values() if look.custom is not None and not look.guest]
+
+
+def faceplate_looks() -> list[Look]:
+    """Looks a virtual controller can wear: every one with a faceplate (another DJ's shown one left out)."""
+    return [look for look in LOOKS.values() if look.faceplate and not look.guest]
+
+
+GUEST = "shared:"
+
+
+def guest_look(custom: looks.CustomLook) -> str:
+    """Another DJ's look, for the controller they share: drawable by its id (`GUEST` + its colours) this session,
+    never listed with the DJ's own nor saved (`keep_look` does that)."""
+    look_id = GUEST + "".join(custom.colour(key)[1:] for key in looks.COLOURS)
+    colours = looks.tokens(custom)
+    LOOKS[look_id] = Look(look_id, custom.name, True, {"dark": colours, "light": colours}, custom, guest=True)
+    return look_id
+
+
+def keep_look(custom: looks.CustomLook) -> looks.CustomLook:
+    """Save another DJ's look among the DJ's own (a new file, even with the same name) and offer it."""
+    from djmidi import user_paths
+
+    saved = looks.save(user_paths.subfolder(looks.FOLDER), looks.CustomLook(custom.name, *(custom.colour(k) for k in looks.COLOURS)))
+    load_custom_looks()
+    return saved
+
+
+def load_custom_looks() -> None:
+    """The workspace's `Looks` folder (real app and tests alike: each test has its own workspace)."""
+    from djmidi import user_paths
+
+    set_custom_looks(looks.load_all(user_paths.subfolder(looks.FOLDER)))
 
 
 class _Follower(QObject):
@@ -133,6 +205,31 @@ def _follow_look(widget: QWidget, restyle) -> None:
     """Call `restyle` now and whenever the look or the theme changes (while `widget` lives)."""
     restyle()
     _Follower(widget, restyle)
+
+
+follow_look = _follow_look
+
+# A virtual controller's usual board (no skin): the Designer's colours as they always were.
+USUAL_BOARD = {
+    "board": "#161a20", "panel": "#1d2128", "edge": "#3a414c", "control": "#2a2f38", "control_bottom": "#2a2f38",
+    "control_edge": "#3a414c", "ink": "#e9edf2", "muted_ink": "#8b95a3", "header": "#aab3bf", "cell": "#3a414c",
+}
+
+
+def skin_palette(skin: str) -> dict[str, str]:
+    """The colours a virtual controller is drawn with: `skin` = a look with a faceplate (a deleted one: Machines),
+    "" or a look without faceplate = the usual board. A skinned board has `plate` set: its matrices are faceplates."""
+    look = LOOKS.get(skin) if skin else None
+    if not skin or (look is not None and not look.faceplate):
+        return dict(USUAL_BOARD)
+    c = look_colours(skin)
+    return {
+        "board": looks.mix(c["face_bottom"], "#000000", 0.65), "panel": c["face_top"], "edge": c["face_edge"],
+        "control": c["key_top"], "control_bottom": c["key_bottom"], "control_edge": c["key_edge"],
+        "ink": c["key_text"], "muted_ink": looks.mix(c["key_text"], c["key_top"], 0.3), "header": c["engrave"],
+        "cell": looks.mix(c["face_bottom"], c["engrave"], 0.4), "plate": "1", **{key: c[key] for key in (
+            "face_top", "face_bottom", "face_edge", "face_light", "engrave", "screw", "screw_slot")},
+    }
 
 
 _CONTROLS = (QAbstractButton, QAbstractSpinBox, QComboBox, QLineEdit, QAbstractScrollArea, QLabel)

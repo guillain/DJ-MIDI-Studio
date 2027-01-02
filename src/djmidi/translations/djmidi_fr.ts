@@ -4381,6 +4381,14 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>Horloge MIDI</translation>
     </message>
     <message>
+        <source>My looks</source>
+        <translation>Mes allures</translation>
+    </message>
+    <message>
+        <source>Your own look for the live tools and the virtual controllers.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Start from&lt;/b&gt; a ready-made look, give it a &lt;b&gt;Name&lt;/b&gt;, then click a colour to change it: the small machine below shows the result at once.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Save this look&lt;/b&gt; keeps it in your workspace&apos;s Looks folder. It then shows in &lt;b&gt;Preferences → Look → Live tools&lt;/b&gt; and in the Designer&apos;s &lt;b&gt;Skin&lt;/b&gt; list.&lt;/li&gt;&lt;li&gt;Pick one of yours in &lt;b&gt;Look&lt;/b&gt; to change it, or &lt;b&gt;Delete this look&lt;/b&gt;: what wore it goes back to Machines.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Votre propre allure pour les outils du live et les contrôleurs virtuels.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Partir de&lt;/b&gt; une allure toute prête, donnez-lui un &lt;b&gt;Nom&lt;/b&gt;, puis cliquez sur une couleur pour la changer : la petite machine en dessous montre le résultat aussitôt.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Enregistrer cette allure&lt;/b&gt; la garde dans le dossier Looks de votre espace de travail. Elle apparaît alors dans &lt;b&gt;Préférences → Apparence → Outils du live&lt;/b&gt; et dans la liste &lt;b&gt;Habillage&lt;/b&gt; du Designer.&lt;/li&gt;&lt;li&gt;Choisissez une des vôtres dans &lt;b&gt;Allure&lt;/b&gt; pour la changer, ou &lt;b&gt;Supprimer cette allure&lt;/b&gt; : ce qui la portait revient à Machines.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
         <source>Metronome</source>
         <translation>Métronome</translation>
     </message>
@@ -6453,6 +6461,144 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     <message>
         <source>Live send: off</source>
         <translation>Envoi live : inactif</translation>
+    </message>
+</context>
+<context>
+    <name>LookEditor</name>
+    <message>
+        <source>My look</source>
+        <translation>Mon allure</translation>
+    </message>
+    <message>
+        <source>PLAY</source>
+        <translation>LECTURE</translation>
+    </message>
+    <message>
+        <source>REC</source>
+        <translation>ENR</translation>
+    </message>
+    <message>
+        <source>MUTE</source>
+        <translation>MUET</translation>
+    </message>
+    <message>
+        <source>My looks</source>
+        <translation>Mes allures</translation>
+    </message>
+    <message>
+        <source>Pick six colours and your live tools and virtual controllers wear them. Start from a ready-made look, then change what you like.</source>
+        <translation>Choisissez six couleurs : vos outils du live et vos contrôleurs virtuels les portent. Partez d&apos;une allure toute prête, puis changez ce qui vous plaît.</translation>
+    </message>
+    <message>
+        <source>A new look, or one of yours to change</source>
+        <translation>Une nouvelle allure, ou une des vôtres à changer</translation>
+    </message>
+    <message>
+        <source>The colours a new look starts with</source>
+        <translation>Les couleurs de départ d&apos;une nouvelle allure</translation>
+    </message>
+    <message>
+        <source>Its name, e.g. My red sampler</source>
+        <translation>Son nom, par ex. Mon sampleur rouge</translation>
+    </message>
+    <message>
+        <source>Look:</source>
+        <translation>Allure :</translation>
+    </message>
+    <message>
+        <source>Start from:</source>
+        <translation>Partir de :</translation>
+    </message>
+    <message>
+        <source>Name:</source>
+        <translation>Nom :</translation>
+    </message>
+    <message>
+        <source>Choose this colour</source>
+        <translation>Choisir cette couleur</translation>
+    </message>
+    <message>
+        <source>Save this look</source>
+        <translation>Enregistrer cette allure</translation>
+    </message>
+    <message>
+        <source>Keeps it in your Looks folder and offers it in Preferences and the Designer</source>
+        <translation>La garde dans votre dossier Looks et la propose dans les Préférences et le Designer</translation>
+    </message>
+    <message>
+        <source>Delete this look</source>
+        <translation>Supprimer cette allure</translation>
+    </message>
+    <message>
+        <source>Removes this look; what wore it goes back to Machines</source>
+        <translation>Supprime cette allure ; ce qui la portait revient à Machines</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fermer</translation>
+    </message>
+    <message>
+        <source>New look</source>
+        <translation>Nouvelle allure</translation>
+    </message>
+    <message>
+        <source>Choose a colour</source>
+        <translation>Choisir une couleur</translation>
+    </message>
+    <message>
+        <source>Saved: {name} is in Preferences → Look and the Designer&apos;s Skin list.</source>
+        <translation>Enregistrée : {name} est dans Préférences → Apparence et dans la liste Habillage du Designer.</translation>
+    </message>
+    <message>
+        <source>Deleted: {name}.</source>
+        <translation>Supprimée : {name}.</translation>
+    </message>
+</context>
+<context>
+    <name>Looks</name>
+    <message>
+        <source>Faceplate</source>
+        <translation>Façade</translation>
+    </message>
+    <message>
+        <source>Engraving</source>
+        <translation>Gravure</translation>
+    </message>
+    <message>
+        <source>Screen</source>
+        <translation>Écran</translation>
+    </message>
+    <message>
+        <source>Screen text</source>
+        <translation>Texte de l&apos;écran</translation>
+    </message>
+    <message>
+        <source>Keys</source>
+        <translation>Touches</translation>
+    </message>
+    <message>
+        <source>Key text</source>
+        <translation>Texte des touches</translation>
+    </message>
+    <message>
+        <source>Graphite, green screen</source>
+        <translation>Graphite, écran vert</translation>
+    </message>
+    <message>
+        <source>Silver, blue screen</source>
+        <translation>Argent, écran bleu</translation>
+    </message>
+    <message>
+        <source>Cream, amber screen</source>
+        <translation>Crème, écran ambre</translation>
+    </message>
+    <message>
+        <source>Night blue, white screen</source>
+        <translation>Bleu nuit, écran blanc</translation>
+    </message>
+    <message>
+        <source>Red, orange screen</source>
+        <translation>Rouge, écran orange</translation>
     </message>
 </context>
 <context>
@@ -12024,6 +12170,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
         <translation>L&apos;allure du sampleur, du looper et du tableau de bord Live : comme des machines, ou comme le reste de l&apos;app</translation>
     </message>
     <message>
+        <source>My looks…</source>
+        <translation>Mes allures…</translation>
+    </message>
+    <message>
+        <source>Make your own look: six colours for the live tools and virtual controllers</source>
+        <translation>Créez votre allure : six couleurs pour les outils du live et les contrôleurs virtuels</translation>
+    </message>
+    <message>
         <source>Live tools:</source>
         <translation>Outils du live :</translation>
     </message>
@@ -15919,6 +16073,22 @@ Activer le suivi ?</translation>
         <translation>Dessinez un contrôleur à partager : Contrôleur → Designer</translation>
     </message>
     <message>
+        <source>Keep this look</source>
+        <translation>Garder cette allure</translation>
+    </message>
+    <message>
+        <source>Adds the look this controller wears to your own looks (Preferences → My looks…)</source>
+        <translation>Ajoute l&apos;allure que porte ce contrôleur à vos propres allures (Préférences → Mes allures…)</translation>
+    </message>
+    <message>
+        <source>Keep the look {name}</source>
+        <translation>Garder l&apos;allure {name}</translation>
+    </message>
+    <message>
+        <source>{name} is now one of your looks: Preferences → Look and the Designer&apos;s Skin list.</source>
+        <translation>{name} fait maintenant partie de vos allures : Préférences → Apparence et la liste Habillage du Designer.</translation>
+    </message>
+    <message>
         <source>{name} is picked: connect with the other DJs, then click Share with the others.</source>
         <translation>{name} est choisi : connectez-vous avec les autres DJ, puis cliquez sur Partager avec les autres.</translation>
     </message>
@@ -17378,6 +17548,14 @@ Activer le suivi ?</translation>
         <translation>Une matrice déplacée se colle aux bords des autres</translation>
     </message>
     <message>
+        <source>How this controller is drawn: the usual board, or a look with faceplates and keys (make yours in Preferences → My looks…)</source>
+        <translation>Comment ce contrôleur est dessiné : le plateau habituel, ou une allure avec façades et touches (créez la vôtre dans Préférences → Mes allures…)</translation>
+    </message>
+    <message>
+        <source>Skin:</source>
+        <translation>Habillage :</translation>
+    </message>
+    <message>
         <source>Undo</source>
         <translation>Annuler</translation>
     </message>
@@ -17708,6 +17886,10 @@ Activer le suivi ?</translation>
     <message>
         <source>Draw your controller: add matrices of any size and place them, drag pads, buttons, knobs, faders, jog wheels and more onto them, then click a control to choose what it does on each deck and layer. Every change is saved.</source>
         <translation>Dessinez votre contrôleur : ajoutez des matrices de la taille voulue et placez-les, glissez-y pads, boutons, potards, faders, jogs et plus encore, puis cliquez sur un contrôle pour choisir ce qu&apos;il fait sur chaque platine et chaque couche. Chaque modification est enregistrée.</translation>
+    </message>
+    <message>
+        <source>Usual board</source>
+        <translation>Plateau habituel</translation>
     </message>
     <message>
         <source>Designer: {name}</source>

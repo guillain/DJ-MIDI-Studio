@@ -495,6 +495,8 @@ class Surface:
     # the catalog controller it draws ("" = drawn by hand and not learned yet): its
     # recorded LEDs are what a colour lights on the real pad
     controller: str = ""
+    # How it is drawn (a look id of gui/machine: "machines", "custom:<file>"); "" = the app's usual board
+    skin: str = ""
     # Pad sounds per scene (2026-12-21): scene -> control name -> its sound there (None: silent in that scene).
     # The controls' `sound` hold the set of `sound_scene` ("" = every scene, the default set); a scene without
     # its own set plays the default one.
@@ -867,6 +869,7 @@ class Surface:
             "panels": [p.to_json() for p in self.panels],
             "controls": [c.to_json() for c in self.controls],
             **({"controller": self.controller} if self.controller else {}),
+            **({"skin": self.skin} if self.skin else {}),
             **({"sound_sets": {
                 name: {control: (sound.to_dict() if sound else None) for control, sound in sounds.items()}
                 for name, sounds in sorted(self.sound_sets.items())
@@ -893,6 +896,7 @@ class Surface:
                 sound_sets[scene] = {str(name): PadSound.from_dict(sound) for name, sound in sounds.items()}
         return cls(
             name=str(data.get("name", "")), panels=panels, controls=controls, controller=str(data.get("controller", "")),
+            skin=str(data.get("skin", "") or ""),
             sound_sets=sound_sets,
         )
 

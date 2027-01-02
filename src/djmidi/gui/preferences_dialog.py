@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import dataclasses
 
-from PySide6.QtCore import QCoreApplication, Qt, Signal
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QCheckBox,
@@ -282,16 +282,17 @@ class PreferencesDialog(QDialog):
         look_layout = QFormLayout(look_box)
         look_layout.addRow(self.tr("Theme:"), theme)
         look_layout.addRow(self.tr("Language:"), language)
-        from djmidi.gui import machine
 
         self._live_look = QComboBox()
-        for look in machine.LOOKS.values():
-            self._live_look.addItem(QCoreApplication.translate("Machine", look.label), look.id)
-        self._live_look.setCurrentIndex(max(self._live_look.findData(preferences.live_look), 0))
+        self._fill_live_looks(preferences.live_look)
         self._live_look.setToolTip(
             self.tr("How the sampler, the looper and the Live Dashboard look: like machines, or like the rest of the app")
         )
+        self.my_looks_button = QPushButton(self.tr("My looks…"))
+        self.my_looks_button.setToolTip(self.tr("Make your own look: six colours for the live tools and virtual controllers"))
+        self.my_looks_button.clicked.connect(self.open_my_looks)
         look_layout.addRow(self.tr("Live tools:"), self._live_look)
+        look_layout.addRow("", self.my_looks_button)
         self.expert_mode = QCheckBox(self.tr("Expert mode: show every tool"))
         self.expert_mode.setChecked(preferences.expert_mode)
         self.expert_mode.setToolTip(
@@ -738,6 +739,25 @@ class PreferencesDialog(QDialog):
         )
         if path:
             self._setup_file.setText(path)
+
+    def _fill_live_looks(self, look_id: str) -> None:
+        from djmidi.gui import machine
+
+        self._live_look.clear()
+        for look in machine.LOOKS.values():
+            self._live_look.addItem(look.shown_label(), look.id)
+        self._live_look.setCurrentIndex(max(self._live_look.findData(look_id), 0))
+
+    def open_my_looks(self) -> None:
+        """My looks…: a saved look is picked here at once (applied with the rest on OK)."""
+        from djmidi.gui.look_editor import LookEditor
+
+        current = self._live_look.currentData()
+        editor = LookEditor(self, current or "")
+        editor.saved.connect(self._fill_live_looks)
+        editor.deleted.connect(lambda: self._fill_live_looks(self._live_look.currentData() or ""))
+        self.look_editor = editor
+        editor.open()
 
     def _save(self) -> None:
         self._preferences.theme = self._theme.currentData()
