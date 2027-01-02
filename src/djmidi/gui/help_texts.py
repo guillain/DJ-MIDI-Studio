@@ -794,6 +794,55 @@ MY_LOOKS: HelpEntry = (
 )
 
 
+LIVE_DASHBOARD: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "Live Dashboard"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "Your whole rig while you play. The line on top says if everything follows the master, and if not, what "
+        "to fix first.<ul>"
+        "<li><b>Master</b>: what the clock follows (Ableton Link, a sound, your taps), its tempo and where it is "
+        "in the bar. <b>Force this tempo everywhere</b> sends the BPM beside it once to Link and the machines.</li>"
+        "<li><b>Machines the app drives</b>: one line per Clock route. ◀ ▶ move a machine one tick, ◀◀ ▶▶ one "
+        "beat, ↻ 1 starts it again on the next bar; 🎧 listens to its sound and says how far off it is. "
+        "<b>↻ All back on the 1</b> starts them all together.</li>"
+        "<li><b>Controllers</b>: each controller you touched, with its last message and the deck each side is on.</li>"
+        "<li><b>Attach to the app</b> puts the dashboard inside the app's window; <b>Own window</b> takes it out, to "
+        "keep it beside Serato.</li></ul>",
+    ),
+    "midi-routing-and-clock.md",
+)
+
+
+TEST_CENTER: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "Test Center"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "Every check of your gear, your DJ software and your live set in one place.<ul>"
+        "<li><b>Clean test</b>: <b>Pause what acts by itself</b> before a test, so a macro, a sync on plug-in or a "
+        "pad sound firing on its own doesn't blur the result. Nothing is changed in your files.</li>"
+        "<li><b>Next for your rig</b>: what your plugged-in gear still needs, each with its button; "
+        "<b>Check again</b> looks again at what is plugged in.</li>"
+        "<li>Below, a card per test, grouped by what it checks: start with the first one.</li></ul>",
+    ),
+    "hardware-session.md",
+)
+
+
+SYNC_CONSOLE: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "Sync Console"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "Everything that keeps time, against the beat your Clock routes follow, refreshed four times a second: "
+        "the reference, each clock sent or heard (tempo, offset, how even it is), the click.<ul>"
+        "<li>A machine that only receives the clock sends nothing back: plug its sound into an audio input, pick "
+        "it in <b>Machine's sound</b>, then <b>Listen to this machine</b> to see how many milliseconds it is ahead "
+        "or behind.</li>"
+        "<li>Aligned: within 0.1 BPM and 5 ms. The console only reads: it sends nothing.</li></ul>",
+    ),
+    "midi-routing-and-clock.md",
+)
+
+
 LOOK_LIBRARY: HelpEntry = (
     QT_TRANSLATE_NOOP("HelpTexts", "Library of looks"),
     QT_TRANSLATE_NOOP(
