@@ -154,7 +154,8 @@ The **Live Dashboard** button at the top right of the window, or **Tests → Liv
 while you play. It opens in a window of its own, to keep beside Serato. **Attach to the app**
 (top right of the dashboard) puts it inside the app's window as a panel on the right, which you can
 drag wider or to another side; **Own window** takes it out again. The app remembers your choice for
-the next time.
+the next time. Its panels look like machines, the master's tempo on a backlit screen with four beat
+lights (see [Live tools that look like machines](workspace.md#live-tools-that-look-like-machines)).
 
 
 - one line on top says if everything follows the master, and if not, what to

@@ -97,7 +97,7 @@ from djmidi.file_locations import has_bindings, software_mapping_dirs
 from djmidi.first_run import FirstRunChoices
 from djmidi.gui import jog as jog_mod  # noqa: F401
 from djmidi.gui import layout as layout_mod
-from djmidi.gui import simple_mode
+from djmidi.gui import machine, simple_mode
 from djmidi.gui.accessibility import name_icon_buttons
 from djmidi.gui.atelier_view import AtelierView
 from djmidi.gui.controller_emulator import ControllerEmulatorView
@@ -277,6 +277,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         application = QApplication.instance()
         if application is not None:
             apply_theme(application, self.preferences.theme)
+            machine.set_look(self.preferences.live_look)
             # Follow the OS light/dark switch live while in "system" mode.
             application.styleHints().colorSchemeChanged.connect(self._on_os_color_scheme_changed)
         self.setWindowTitle("DJ MIDI Studio")
@@ -2629,6 +2630,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             application = QApplication.instance()
             if application is not None:
                 apply_theme(application, self.preferences.theme)
+            machine.set_look(self.preferences.live_look)
             self._apply_plugin_preferences()
             self.sampler_output.set_device(self.preferences.sampler_output, self.preferences.sampler_first_channel)
             self.apply_deck_follow()

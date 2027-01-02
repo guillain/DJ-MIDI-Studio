@@ -12,6 +12,7 @@
 - [Back up and restore](#back-up-and-restore)
 - [Window controls](#window-controls)
 - [Performance Mode](#performance-mode)
+- [Live tools that look like machines](#live-tools-that-look-like-machines)
 - [Preferences](#preferences)
 - [Helpful Notes and Help](#helpful-notes-and-help)
 - [New version notice](#new-version-notice)
@@ -145,6 +146,27 @@ live MIDI, use [Stage Mode](stage-mode.md) instead.
 `Tools → Show all controllers` temporarily shows every registered controller,
 including the ones you disabled in Preferences.
 
+## Live tools that look like machines
+
+The tools you play with live look like the gear on your desk, so you tell them
+apart at a glance: the **Sampler** and the looper (**Loop what plays**) in the
+Designer, and the **Live Dashboard**. Each one is a machine: a metal faceplate
+with screws, its name engraved on top with a power light (lit while it plays or
+while the clock runs), a backlit screen and rubber keys.
+
+- The **Sampler**'s screen shows its tempo, whether it plays or records, the
+  pattern and the step the light is on.
+- The looper's screen shows where it is (empty, waiting for the 1, recording,
+  playing, adding a layer), its length and layers, and a bar going round with
+  the loop.
+- The **Live Dashboard**'s **Master** shows the master's name and tempo in big
+  digits, with four beat lights (the 1 in red).
+
+The faceplate is graphite in the dark theme and brushed aluminium in the light
+one. Prefer the app's usual frames? **Preferences → General → Look → Live
+tools** offers **Machines: like hardware** (the default) and **Classic: the
+app's usual frames**; the change shows at once.
+
 ## Preferences
 
 The **⚙** button at the top right of the menu bar opens Preferences (the
@@ -153,7 +175,7 @@ The **⚙** button at the top right of the menu bar opens Preferences (the
 
 | Tab | Settings |
 | --- | --- |
-| General | **Look**: theme (`Follow system`, `Light` — the default, `Dark`) and [language](interface-language.md) (applied at the next launch). **When the app starts**: reopen your last mapping and Controller Setup draft, sync controllers, start the Live Monitor when a mapping loads, check for a new version, integration detection. **Controller sync**: on plug-in, on scene change. **Your files**: the folder (`Open folder`, `Back up...`, `Restore...`). **Show advanced settings** reveals **Advanced**: `Enable MIDI routing policies`, `Trust external plugins`, log level and file, `Controller Setup default file` |
+| General | **Look**: theme (`Follow system`, `Light` — the default, `Dark`), [language](interface-language.md) (applied at the next launch) and **Live tools** (machines or classic, see [above](#live-tools-that-look-like-machines)). **When the app starts**: reopen your last mapping and Controller Setup draft, sync controllers, start the Live Monitor when a mapping loads, check for a new version, integration detection. **Controller sync**: on plug-in, on scene change. **Your files**: the folder (`Open folder`, `Back up...`, `Restore...`). **Show advanced settings** reveals **Advanced**: `Enable MIDI routing policies`, `Trust external plugins`, log level and file, `Controller Setup default file` |
 | Plugins | Enable or disable each controller and software plugin; `Enable all controllers` / `Disable all controllers` |
 | Controller sync | Your [sync sets](controller-sync.md#manage-sync-sets) |
 | Expert (expert mode only) | The app's inner timings and thresholds, in five groups (clock and tempo, controllers and machines, DJ software, tests and checks, recorded sets): for example the pause that starts a new run of taps, the silence that ends a machine's start, when the scene is sent again after Serato starts, the Serato MIDI Learn countdown, the silence that counts as a gap in a recorded set. Each one has its default beside it and **↺** to put it back; **Reset all** puts them all back. Those marked **\*** count from the next launch. |

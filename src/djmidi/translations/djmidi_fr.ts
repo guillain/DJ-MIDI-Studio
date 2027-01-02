@@ -6456,6 +6456,17 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     </message>
 </context>
 <context>
+    <name>Machine</name>
+    <message>
+        <source>Machines: like hardware</source>
+        <translation>Machines : comme du matériel</translation>
+    </message>
+    <message>
+        <source>Classic: the app&apos;s usual frames</source>
+        <translation>Classique : les cadres habituels de l&apos;app</translation>
+    </message>
+</context>
+<context>
     <name>MacroEdit</name>
     <message>
         <source>{type} · ch {channel} · {data1} = {data2}</source>
@@ -11999,6 +12010,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Language:</source>
         <translation>Langue :</translation>
+    </message>
+    <message>
+        <source>How the sampler, the looper and the Live Dashboard look: like machines, or like the rest of the app</source>
+        <translation>L&apos;allure du sampleur, du looper et du tableau de bord Live : comme des machines, ou comme le reste de l&apos;app</translation>
+    </message>
+    <message>
+        <source>Live tools:</source>
+        <translation>Outils du live :</translation>
     </message>
     <message>
         <source>Expert mode: show every tool</source>
@@ -17891,6 +17910,34 @@ Activer le suivi ?</translation>
         <translation>Un bouton de votre contrôleur qui enregistre, ajoute une couche, la termine et relance la boucle ; sa lumière montre où en est le looper</translation>
     </message>
     <message>
+        <source>CLOCK</source>
+        <translation>HORLOGE</translation>
+    </message>
+    <message>
+        <source>▶ PLAYING</source>
+        <translation>▶ LECTURE</translation>
+    </message>
+    <message>
+        <source>■ STOPPED</source>
+        <translation>■ ARRÊT</translation>
+    </message>
+    <message>
+        <source>● REC</source>
+        <translation>● ENR</translation>
+    </message>
+    <message>
+        <source>ROLL</source>
+        <translation>ROLL</translation>
+    </message>
+    <message>
+        <source>PATTERN {n}</source>
+        <translation>MOTIF {n}</translation>
+    </message>
+    <message>
+        <source>STEP {n}/{of}</source>
+        <translation>PAS {n}/{of}</translation>
+    </message>
+    <message>
         <source>Made at {made} BPM, it follows {now} BPM: {percent} % speed, same pitch.</source>
         <translation>Enregistrée à {made} BPM, elle suit {now} BPM : vitesse {percent} %, même hauteur.</translation>
     </message>
@@ -18229,6 +18276,34 @@ Activer le suivi ?</translation>
     <message>
         <source>It stays in time with the clock.</source>
         <translation>Elle reste calée sur l’horloge.</translation>
+    </message>
+    <message>
+        <source>EMPTY</source>
+        <translation>VIDE</translation>
+    </message>
+    <message>
+        <source>WAITING FOR THE 1</source>
+        <translation>ATTEND LE 1</translation>
+    </message>
+    <message>
+        <source>REC {percent}%</source>
+        <translation>ENR {percent} %</translation>
+    </message>
+    <message>
+        <source>● LAYER</source>
+        <translation>● COUCHE</translation>
+    </message>
+    <message>
+        <source>{bars} BAR(S)</source>
+        <translation>{bars} MESURE(S)</translation>
+    </message>
+    <message>
+        <source>{seconds} S</source>
+        <translation>{seconds} S</translation>
+    </message>
+    <message>
+        <source>{layers} LAYER(S)</source>
+        <translation>{layers} COUCHE(S)</translation>
     </message>
     <message>
         <source>Lit as usual</source>

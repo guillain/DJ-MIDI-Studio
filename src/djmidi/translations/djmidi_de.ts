@@ -6456,6 +6456,17 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     </message>
 </context>
 <context>
+    <name>Machine</name>
+    <message>
+        <source>Machines: like hardware</source>
+        <translation>Maschinen: wie Hardware</translation>
+    </message>
+    <message>
+        <source>Classic: the app&apos;s usual frames</source>
+        <translation>Klassisch: die üblichen Rahmen der App</translation>
+    </message>
+</context>
+<context>
     <name>MacroEdit</name>
     <message>
         <source>{type} · ch {channel} · {data1} = {data2}</source>
@@ -11999,6 +12010,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Language:</source>
         <translation>Sprache:</translation>
+    </message>
+    <message>
+        <source>How the sampler, the looper and the Live Dashboard look: like machines, or like the rest of the app</source>
+        <translation>Wie Sampler, Looper und Live-Dashboard aussehen: wie Maschinen oder wie der Rest der App</translation>
+    </message>
+    <message>
+        <source>Live tools:</source>
+        <translation>Live-Werkzeuge:</translation>
     </message>
     <message>
         <source>Expert mode: show every tool</source>
@@ -17891,6 +17910,34 @@ Folgen einschalten?</translation>
         <translation>Eine Taste Ihres Controllers, die aufnimmt, eine Ebene hinzufügt, sie beendet und den Loop wieder abspielt; ihr Licht zeigt, wo der Looper steht</translation>
     </message>
     <message>
+        <source>CLOCK</source>
+        <translation>CLOCK</translation>
+    </message>
+    <message>
+        <source>▶ PLAYING</source>
+        <translation>▶ SPIELT</translation>
+    </message>
+    <message>
+        <source>■ STOPPED</source>
+        <translation>■ GESTOPPT</translation>
+    </message>
+    <message>
+        <source>● REC</source>
+        <translation>● AUFN</translation>
+    </message>
+    <message>
+        <source>ROLL</source>
+        <translation>ROLL</translation>
+    </message>
+    <message>
+        <source>PATTERN {n}</source>
+        <translation>MUSTER {n}</translation>
+    </message>
+    <message>
+        <source>STEP {n}/{of}</source>
+        <translation>SCHRITT {n}/{of}</translation>
+    </message>
+    <message>
         <source>Made at {made} BPM, it follows {now} BPM: {percent} % speed, same pitch.</source>
         <translation>Bei {made} BPM aufgenommen, folgt er {now} BPM: {percent} % Tempo, gleiche Tonhöhe.</translation>
     </message>
@@ -18229,6 +18276,34 @@ Folgen einschalten?</translation>
     <message>
         <source>It stays in time with the clock.</source>
         <translation>Er bleibt im Takt der Clock.</translation>
+    </message>
+    <message>
+        <source>EMPTY</source>
+        <translation>LEER</translation>
+    </message>
+    <message>
+        <source>WAITING FOR THE 1</source>
+        <translation>WARTET AUF DIE 1</translation>
+    </message>
+    <message>
+        <source>REC {percent}%</source>
+        <translation>AUFN {percent} %</translation>
+    </message>
+    <message>
+        <source>● LAYER</source>
+        <translation>● EBENE</translation>
+    </message>
+    <message>
+        <source>{bars} BAR(S)</source>
+        <translation>{bars} TAKT(E)</translation>
+    </message>
+    <message>
+        <source>{seconds} S</source>
+        <translation>{seconds} S</translation>
+    </message>
+    <message>
+        <source>{layers} LAYER(S)</source>
+        <translation>{layers} EBENE(N)</translation>
     </message>
     <message>
         <source>Lit as usual</source>
