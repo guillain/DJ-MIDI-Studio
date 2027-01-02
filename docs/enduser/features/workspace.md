@@ -168,6 +168,11 @@ while the clock runs), a backlit screen and rubber keys.
   glowing screens, big enough to read mid-mix.
 - In **Mix Together**, each DJ's channel and the master section of the mixer
   are faceplates, with rubber **Cue**, **Mute** and **Flat** keys.
+- The **MIDI Clock** panel starts with a clock machine: the master's tempo in
+  big digits, whether the clock runs (and the bar), waits for the 1 or is
+  stopped, and a light per beat (the 1 in red).
+- The **Live Monitor** shows the newest MIDI message on its screen, with how
+  many came in and from which port; its power light is on while it listens.
 
 The faceplate is graphite in the dark theme and brushed aluminium in the light
 one. Prefer the app's usual frames? **Preferences → General → Look → Live
