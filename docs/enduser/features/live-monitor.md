@@ -356,6 +356,8 @@ faders move, jogs turn, at the moment you played them, with the track that was
 playing. Pick a speed (1× to 16×) and drag the timeline to jump anywhere.
 Nothing is sent to your controllers or to your DJ software.
 
+![Replay on screen: a set played again on the DDJ-XP2](../../images/layout/set-replay.png)
+
 ## Save a set as a dataset
 
 **Save as a dataset** in the analysis window gathers everything about the set

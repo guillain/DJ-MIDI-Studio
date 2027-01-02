@@ -15,6 +15,8 @@
 
 ## What it does
 
+![My controllers: a card per controller with its next step](../../images/layout/my-controllers.png)
+
 **Controller → My controllers** is the first tab of the Controller group. It starts
 from your controller, not from a tool: the ones plugged in come first, then any
 controller you already did something for, then the ones you add with **Add it
