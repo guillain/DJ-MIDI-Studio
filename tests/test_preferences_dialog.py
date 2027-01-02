@@ -251,3 +251,17 @@ def test_inputs_said_to_play_on_purpose_can_be_taken_back():
     dialog._instrument_remove.click()
     dialog._save()
     assert preferences.instrument_ports == ["MIDI4x4 Midi In 2"]
+
+
+def test_a_small_preferences_window_scrolls_its_tabs_rather_than_squeezing_their_rows():
+    from PySide6.QtWidgets import QApplication, QCheckBox
+
+    dialog = PreferencesDialog(PluginPreferences())
+    dialog.show()
+    dialog.resize(640, 420)
+    for index in range(dialog.tabs.count()):
+        dialog.tabs.setCurrentIndex(index)
+        QApplication.processEvents()
+        for check in dialog.tabs.widget(index).findChildren(QCheckBox):
+            if check.isVisibleTo(dialog.tabs.widget(index)):
+                assert check.height() >= check.minimumSizeHint().height(), check.text()

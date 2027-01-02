@@ -930,6 +930,39 @@ RING_FINDER: HelpEntry = (
 )
 
 
+SAMPLER: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "Sampler"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "A pad grid played as a sampler: each row a sound, each pad a step.<ul>"
+        "<li>Click the pads to switch steps on, then <b>Play</b>: a light runs along the pads in time and every "
+        "step switched on plays its sound.</li>"
+        "<li><b>● Rec</b> records the pads you press while it plays. Hold <b>Accent</b> and press a pad: its step "
+        "plays louder than the others. Hold <b>Roll</b> to repeat a few steps, the time going on underneath.</li>"
+        "<li><b>Song</b> chains your patterns one pass each; <b>Play the song</b> plays them in order, "
+        "<b>Song with</b> gives that switch to a button of your controller.</li>"
+        "<li><b>Swing of a sound</b> gives one sound its own swing.</li>"
+        "<li><b>Clear the steps</b> switches every step off.</li></ul>",
+    ),
+    "surface-designer.md",
+)
+
+
+LOOPER: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "Loop what plays"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "Records the sound your pads and samplers play, for a few bars, then plays it again and again.<ul>"
+        "<li><b>Record a loop</b>: on the next bar when a sampler runs or the clock has a master, otherwise at "
+        "once; it then plays by itself.</li>"
+        "<li><b>Add a layer</b> records what you play over one turn; <b>Undo the last layer</b> takes it away.</li>"
+        "<li><b>Play the loop</b> starts and stops it; <b>Save as a sample</b> keeps it in Music › Samples, "
+        "ready for a pad; <b>Clear the loop</b> forgets it.</li></ul>",
+    ),
+    "surface-designer.md",
+)
+
+
 LOOK_LIBRARY: HelpEntry = (
     QT_TRANSLATE_NOOP("HelpTexts", "Library of looks"),
     QT_TRANSLATE_NOOP(
