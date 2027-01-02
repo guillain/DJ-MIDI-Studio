@@ -386,8 +386,13 @@ class PreferencesDialog(QDialog):
         sound_layout = QFormLayout(sound_box)
         sound_layout.addRow(self.tr("Play on:"), self._sampler_output)
         sound_layout.addRow(self.tr("Outputs:"), self._sampler_pair)
-        sound_layout.addRow(self._sampler_test)
-        sound_layout.addRow(self._sampler_delay)
+        sound_buttons = QWidget()  # side by side at their own width, not two full-width bars
+        sound_buttons_row = QHBoxLayout(sound_buttons)
+        sound_buttons_row.setContentsMargins(0, 0, 0, 0)
+        sound_buttons_row.addWidget(self._sampler_test)
+        sound_buttons_row.addWidget(self._sampler_delay)
+        sound_buttons_row.addStretch(1)
+        sound_layout.addRow("", sound_buttons)
         sound_layout.addRow(self._sampler_test_result)
         self._sampler_output.setToolTip(
             self.tr("Where the sounds you put on controller pads play: headphones, a mixer channel, speakers")
@@ -540,7 +545,8 @@ class PreferencesDialog(QDialog):
         self._fit_to_tabs()
 
     def _fit_to_tabs(self) -> None:
-        """As big as its fullest tab needs, so no tab scrolls (capped to the screen: a small one still scrolls)."""
+        """As big as its fullest tab needs, so no tab scrolls (capped to the screen: a small one still scrolls).
+        The Expert timings' table keeps its own scroll: all its rows would be taller than a laptop's screen."""
         from djmidi.gui.window_size import fit_to_screen
 
         pages = [self.tabs.widget(index) for index in range(self.tabs.count())]
