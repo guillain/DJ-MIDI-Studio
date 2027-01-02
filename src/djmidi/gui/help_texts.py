@@ -843,6 +843,63 @@ SYNC_CONSOLE: HelpEntry = (
 )
 
 
+GENERATE_SET: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "Build a set from the library"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "A set built from your whole collection, instead of ordering the draft by hand.<ul>"
+        "<li>Pick a <b>Target duration</b> (or <b>No limit</b>) and a direction, then <b>Generate</b>: the chain "
+        "and its running time show below.</li>"
+        "<li><b>Filters</b>: tick <b>Styles</b> (none = every style), words that must be there in <b>Contains</b> "
+        "or that leave a track out in <b>Leave out</b>, and a BPM range; <b>Half or double time counts too</b> "
+        "keeps a dub at 72 in a set from 140 to 150.</li>"
+        "<li><b>Use this set</b> replaces the draft with it. Your files are never changed.</li></ul>",
+    ),
+    "music-library.md",
+)
+
+
+ROUTE_TRANSFORM: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "Edit route transform"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "What a MIDI route changes in the messages it passes on.<ul>"
+        "<li>For every message: invert the value, send it on another channel, or move its note or CC number by an "
+        "offset.</li>"
+        "<li>For one control: <b>Add remap</b>, then <b>Learn</b> and press the control on your controller; "
+        "give it the message it should become. <b>Remove</b> takes a row away.</li></ul>",
+    ),
+    "midi-routing-and-clock.md",
+)
+
+
+SYNC_SET_EDITOR: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "Sync set"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "The messages this sync set sends to the controller, in this order.<ul>"
+        "<li>Double-click a value to change it (channel 1 to 16, data 0 to 127).</li>"
+        "<li><b>Move up</b> / <b>Move down</b> change the order, <b>Delete</b> takes a message away.</li>"
+        "<li><b>Send selected</b> sends one message to the controller now, to see what it does.</li></ul>",
+    ),
+    "controller-sync.md",
+)
+
+
+COLOUR_CHART: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "Colour chart"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "Names many colours of a controller at once.<ul>"
+        "<li>Every light of the chart lights together, each on another value: type the colour each one shows, as "
+        "you see it. Leave a box empty when it is off or you are not sure.</li>"
+        "<li><b>Next page</b> goes on up to value 127; <b>Light this page</b> sends the page again.</li>"
+        "<li><b>On value</b> and <b>Off value</b>: some controllers light on 0 and go dark on 127.</li></ul>",
+    ),
+    "profile-check.md",
+)
+
+
 LOOK_LIBRARY: HelpEntry = (
     QT_TRANSLATE_NOOP("HelpTexts", "Library of looks"),
     QT_TRANSLATE_NOOP(

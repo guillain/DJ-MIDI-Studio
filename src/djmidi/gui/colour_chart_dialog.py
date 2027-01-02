@@ -131,7 +131,11 @@ class ColourChartDialog(QDialog):
         self.buttons.accepted.connect(self.save)
         self.buttons.rejected.connect(self.reject)
 
+        from djmidi.gui import help_texts
+        from djmidi.gui.help_button import help_row
+
         layout = QVBoxLayout(self)
+        layout.addLayout(help_row(self, *help_texts.COLOUR_CHART))
         layout.addWidget(intro)
         layout.addLayout(controller_row)
         layout.addLayout(port_row)

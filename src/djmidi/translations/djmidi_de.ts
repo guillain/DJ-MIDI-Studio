@@ -4421,6 +4421,38 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>Alles, was den Takt hält, gegenüber dem Schlag, dem Ihre Clock-Routen folgen, viermal pro Sekunde aktualisiert: die Referenz, jede gesendete oder gehörte Clock (Tempo, Versatz, Gleichmäßigkeit), der Klick.&lt;ul&gt;&lt;li&gt;Eine Maschine, die nur die Clock empfängt, sendet nichts zurück: Stecken Sie ihren Sound in einen Audioeingang, wählen Sie ihn unter &lt;b&gt;Sound der Maschine&lt;/b&gt;, dann &lt;b&gt;Diese Maschine abhören&lt;/b&gt;, um zu sehen, wie viele Millisekunden sie vor- oder nachläuft.&lt;/li&gt;&lt;li&gt;Ausgerichtet: innerhalb von 0,1 BPM und 5 ms. Die Konsole liest nur: Sie sendet nichts.&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
+        <source>Build a set from the library</source>
+        <translation>Set aus der Bibliothek erstellen</translation>
+    </message>
+    <message>
+        <source>A set built from your whole collection, instead of ordering the draft by hand.&lt;ul&gt;&lt;li&gt;Pick a &lt;b&gt;Target duration&lt;/b&gt; (or &lt;b&gt;No limit&lt;/b&gt;) and a direction, then &lt;b&gt;Generate&lt;/b&gt;: the chain and its running time show below.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Filters&lt;/b&gt;: tick &lt;b&gt;Styles&lt;/b&gt; (none = every style), words that must be there in &lt;b&gt;Contains&lt;/b&gt; or that leave a track out in &lt;b&gt;Leave out&lt;/b&gt;, and a BPM range; &lt;b&gt;Half or double time counts too&lt;/b&gt; keeps a dub at 72 in a set from 140 to 150.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Use this set&lt;/b&gt; replaces the draft with it. Your files are never changed.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Ein Set aus Ihrer ganzen Sammlung, statt den Entwurf von Hand zu ordnen.&lt;ul&gt;&lt;li&gt;Wählen Sie eine &lt;b&gt;Zieldauer&lt;/b&gt; (oder &lt;b&gt;Keine Grenze&lt;/b&gt;) und eine Richtung, dann &lt;b&gt;Generieren&lt;/b&gt;: Die Abfolge und ihre Dauer erscheinen darunter.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Filter&lt;/b&gt;: &lt;b&gt;Stile&lt;/b&gt; ankreuzen (keiner = alle), Wörter, die vorkommen müssen, unter &lt;b&gt;Enthält&lt;/b&gt;, oder die einen Titel ausschließen, unter &lt;b&gt;Weglassen&lt;/b&gt;, und einen BPM-Bereich; &lt;b&gt;Halbes oder doppeltes Tempo zählt auch&lt;/b&gt; behält einen Dub mit 72 in einem Set von 140 bis 150.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Dieses Set verwenden&lt;/b&gt; ersetzt den Entwurf damit. Ihre Dateien werden nie verändert.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Edit route transform</source>
+        <translation>Routen-Transformation bearbeiten</translation>
+    </message>
+    <message>
+        <source>What a MIDI route changes in the messages it passes on.&lt;ul&gt;&lt;li&gt;For every message: invert the value, send it on another channel, or move its note or CC number by an offset.&lt;/li&gt;&lt;li&gt;For one control: &lt;b&gt;Add remap&lt;/b&gt;, then &lt;b&gt;Learn&lt;/b&gt; and press the control on your controller; give it the message it should become. &lt;b&gt;Remove&lt;/b&gt; takes a row away.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Was eine MIDI-Route an den Nachrichten ändert, die sie weitergibt.&lt;ul&gt;&lt;li&gt;Für jede Nachricht: den Wert umkehren, sie auf einem anderen Kanal senden oder ihre Noten- oder CC-Nummer verschieben.&lt;/li&gt;&lt;li&gt;Für ein Bedienelement: &lt;b&gt;Umbelegung hinzufügen&lt;/b&gt;, dann &lt;b&gt;Lernen&lt;/b&gt; und das Element auf Ihrem Controller drücken; geben Sie ihm die Nachricht, zu der es werden soll. &lt;b&gt;Entfernen&lt;/b&gt; nimmt eine Zeile weg.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Sync set</source>
+        <translation>Sync-Set</translation>
+    </message>
+    <message>
+        <source>The messages this sync set sends to the controller, in this order.&lt;ul&gt;&lt;li&gt;Double-click a value to change it (channel 1 to 16, data 0 to 127).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Move up&lt;/b&gt; / &lt;b&gt;Move down&lt;/b&gt; change the order, &lt;b&gt;Delete&lt;/b&gt; takes a message away.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Send selected&lt;/b&gt; sends one message to the controller now, to see what it does.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Die Nachrichten, die dieses Sync-Set an den Controller sendet, in dieser Reihenfolge.&lt;ul&gt;&lt;li&gt;Doppelklicken Sie auf einen Wert, um ihn zu ändern (Kanal 1 bis 16, Daten 0 bis 127).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Nach oben&lt;/b&gt; / &lt;b&gt;Nach unten&lt;/b&gt; ändern die Reihenfolge, &lt;b&gt;Löschen&lt;/b&gt; nimmt eine Nachricht weg.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Ausgewählte senden&lt;/b&gt; sendet eine Nachricht sofort an den Controller, um zu sehen, was sie tut.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Colour chart</source>
+        <translation>Farbtafel</translation>
+    </message>
+    <message>
+        <source>Names many colours of a controller at once.&lt;ul&gt;&lt;li&gt;Every light of the chart lights together, each on another value: type the colour each one shows, as you see it. Leave a box empty when it is off or you are not sure.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Next page&lt;/b&gt; goes on up to value 127; &lt;b&gt;Light this page&lt;/b&gt; sends the page again.&lt;/li&gt;&lt;li&gt;&lt;b&gt;On value&lt;/b&gt; and &lt;b&gt;Off value&lt;/b&gt;: some controllers light on 0 and go dark on 127.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Benennt viele Farben eines Controllers auf einmal.&lt;ul&gt;&lt;li&gt;Jedes Licht der Tafel leuchtet gleichzeitig, jedes auf einem anderen Wert: Tippen Sie die Farbe, die jedes zeigt, so wie Sie sie sehen. Lassen Sie ein Feld leer, wenn es aus ist oder Sie unsicher sind.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Nächste Seite&lt;/b&gt; geht bis Wert 127 weiter; &lt;b&gt;Diese Seite erneut senden&lt;/b&gt; sendet die Seite noch einmal.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Wert für an&lt;/b&gt; und &lt;b&gt;Wert für aus&lt;/b&gt;: Manche Controller leuchten bei 0 und gehen bei 127 aus.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
         <source>Library of looks</source>
         <translation>Bibliothek der Looks</translation>
     </message>

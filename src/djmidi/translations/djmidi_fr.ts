@@ -4421,6 +4421,38 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>Tout ce qui tient le temps, face au temps que suivent vos routes d&apos;horloge, rafraîchi quatre fois par seconde : la référence, chaque horloge envoyée ou entendue (tempo, décalage, régularité), le clic.&lt;ul&gt;&lt;li&gt;Une machine qui ne fait que recevoir l&apos;horloge ne renvoie rien : branchez son son sur une entrée audio, choisissez-la dans &lt;b&gt;Son de la machine&lt;/b&gt;, puis &lt;b&gt;Écouter cette machine&lt;/b&gt; pour voir de combien de millisecondes elle est en avance ou en retard.&lt;/li&gt;&lt;li&gt;Aligné : à moins de 0,1 BPM et 5 ms. La console ne fait que lire : elle n&apos;envoie rien.&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
+        <source>Build a set from the library</source>
+        <translation>Générer un set depuis la bibliothèque</translation>
+    </message>
+    <message>
+        <source>A set built from your whole collection, instead of ordering the draft by hand.&lt;ul&gt;&lt;li&gt;Pick a &lt;b&gt;Target duration&lt;/b&gt; (or &lt;b&gt;No limit&lt;/b&gt;) and a direction, then &lt;b&gt;Generate&lt;/b&gt;: the chain and its running time show below.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Filters&lt;/b&gt;: tick &lt;b&gt;Styles&lt;/b&gt; (none = every style), words that must be there in &lt;b&gt;Contains&lt;/b&gt; or that leave a track out in &lt;b&gt;Leave out&lt;/b&gt;, and a BPM range; &lt;b&gt;Half or double time counts too&lt;/b&gt; keeps a dub at 72 in a set from 140 to 150.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Use this set&lt;/b&gt; replaces the draft with it. Your files are never changed.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Un set construit depuis toute votre collection, au lieu d&apos;ordonner le brouillon à la main.&lt;ul&gt;&lt;li&gt;Choisissez une &lt;b&gt;Durée cible&lt;/b&gt; (ou &lt;b&gt;Sans limite&lt;/b&gt;) et une direction, puis &lt;b&gt;Générer&lt;/b&gt; : l&apos;enchaînement et sa durée s&apos;affichent en dessous.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Filtres&lt;/b&gt; : cochez des &lt;b&gt;Styles&lt;/b&gt; (aucun = tous), les mots qui doivent y être dans &lt;b&gt;Contient&lt;/b&gt; ou qui écartent un morceau dans &lt;b&gt;Écarter&lt;/b&gt;, et une plage de BPM ; &lt;b&gt;La moitié ou le double compte aussi&lt;/b&gt; garde un dub à 72 dans un set de 140 à 150.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Utiliser ce set&lt;/b&gt; remplace le brouillon par celui-ci. Vos fichiers ne sont jamais modifiés.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Edit route transform</source>
+        <translation>Modifier la transformation de la route</translation>
+    </message>
+    <message>
+        <source>What a MIDI route changes in the messages it passes on.&lt;ul&gt;&lt;li&gt;For every message: invert the value, send it on another channel, or move its note or CC number by an offset.&lt;/li&gt;&lt;li&gt;For one control: &lt;b&gt;Add remap&lt;/b&gt;, then &lt;b&gt;Learn&lt;/b&gt; and press the control on your controller; give it the message it should become. &lt;b&gt;Remove&lt;/b&gt; takes a row away.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Ce qu&apos;une route MIDI change dans les messages qu&apos;elle fait passer.&lt;ul&gt;&lt;li&gt;Pour chaque message : inverser la valeur, l&apos;envoyer sur un autre canal, ou décaler son numéro de note ou de CC.&lt;/li&gt;&lt;li&gt;Pour une commande : &lt;b&gt;Ajouter un remappage&lt;/b&gt;, puis &lt;b&gt;Apprendre&lt;/b&gt; et pressez la commande sur votre contrôleur ; donnez-lui le message qu&apos;elle doit devenir. &lt;b&gt;Retirer&lt;/b&gt; enlève une ligne.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Sync set</source>
+        <translation>Jeu de synchro</translation>
+    </message>
+    <message>
+        <source>The messages this sync set sends to the controller, in this order.&lt;ul&gt;&lt;li&gt;Double-click a value to change it (channel 1 to 16, data 0 to 127).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Move up&lt;/b&gt; / &lt;b&gt;Move down&lt;/b&gt; change the order, &lt;b&gt;Delete&lt;/b&gt; takes a message away.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Send selected&lt;/b&gt; sends one message to the controller now, to see what it does.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Les messages que ce jeu de synchro envoie au contrôleur, dans cet ordre.&lt;ul&gt;&lt;li&gt;Double-cliquez sur une valeur pour la changer (canal 1 à 16, données 0 à 127).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Monter&lt;/b&gt; / &lt;b&gt;Descendre&lt;/b&gt; changent l&apos;ordre, &lt;b&gt;Supprimer&lt;/b&gt; retire un message.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Envoyer la sélection&lt;/b&gt; envoie un message au contrôleur tout de suite, pour voir ce qu&apos;il fait.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Colour chart</source>
+        <translation>Nuancier</translation>
+    </message>
+    <message>
+        <source>Names many colours of a controller at once.&lt;ul&gt;&lt;li&gt;Every light of the chart lights together, each on another value: type the colour each one shows, as you see it. Leave a box empty when it is off or you are not sure.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Next page&lt;/b&gt; goes on up to value 127; &lt;b&gt;Light this page&lt;/b&gt; sends the page again.&lt;/li&gt;&lt;li&gt;&lt;b&gt;On value&lt;/b&gt; and &lt;b&gt;Off value&lt;/b&gt;: some controllers light on 0 and go dark on 127.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Nomme d&apos;un coup beaucoup de couleurs d&apos;un contrôleur.&lt;ul&gt;&lt;li&gt;Chaque lumière du nuancier s&apos;allume en même temps, chacune sur une autre valeur : tapez la couleur que chacune montre, telle que vous la voyez. Laissez une case vide si elle est éteinte ou si vous n&apos;êtes pas sûr.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Page suivante&lt;/b&gt; continue jusqu&apos;à la valeur 127 ; &lt;b&gt;Rallumer cette page&lt;/b&gt; renvoie la page.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Valeur allumée&lt;/b&gt; et &lt;b&gt;Valeur éteinte&lt;/b&gt; : certains contrôleurs s&apos;allument sur 0 et s&apos;éteignent sur 127.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
         <source>Library of looks</source>
         <translation>Bibliothèque d&apos;allures</translation>
     </message>
