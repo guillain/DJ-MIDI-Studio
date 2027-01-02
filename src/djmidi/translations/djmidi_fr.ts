@@ -9677,6 +9677,14 @@ Lignes sélectionnées dans Configuration du contrôleur : {selected}</translati
         <translation>{count} remappage(s)</translation>
     </message>
     <message>
+        <source>Patchbay</source>
+        <translation>Patchbay</translation>
+    </message>
+    <message>
+        <source>NO ROUTE YET: ADD ONE BELOW</source>
+        <translation>PAS ENCORE DE ROUTE : AJOUTEZ-EN UNE CI-DESSOUS</translation>
+    </message>
+    <message>
         <source>Enabled</source>
         <translation>Activée</translation>
     </message>

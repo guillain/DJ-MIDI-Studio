@@ -47,6 +47,11 @@ by your routes are opened when you click `Start routing`, and
 
 Routes that would loop back on themselves are refused.
 
+In the machines look, a patchbay above the list shows every route as a cable
+from its source jack to its destination jack (dashed when the route is off),
+with a light by each output while routing plays; click a cable to pick its
+route.
+
 ![MIDI Routing](../../images/layout/midi-routing.png)
 
 ## Remap single controls
