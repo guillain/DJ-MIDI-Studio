@@ -9677,6 +9677,14 @@ Ausgewählte Zeilen in der Controller-Einrichtung: {selected}</translation>
         <translation>{count} Umbelegung(en)</translation>
     </message>
     <message>
+        <source>Patchbay</source>
+        <translation>Patchbay</translation>
+    </message>
+    <message>
+        <source>NO ROUTE YET: ADD ONE BELOW</source>
+        <translation>NOCH KEINE ROUTE: FÜGEN SIE UNTEN EINE HINZU</translation>
+    </message>
+    <message>
         <source>Enabled</source>
         <translation>Aktiviert</translation>
     </message>
