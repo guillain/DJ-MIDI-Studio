@@ -712,7 +712,12 @@ SURFACE_DESIGNER: HelpEntry = (
         "<li><b>Shape the sound…</b> (under a pad's sound): equaliser, filter, pitch, backwards, echo and reverb for that "
         "pad; hold <b>Listen</b> to hear it, <b>Flat</b> puts it back. Your file is never changed.</li>"
         "<li>The functions are the Serato functions found in real mapping files. A colour lights the real pad (and every open emulator of it) when the surface is a controller whose colours "
-        "you named in the Studio: pick it by name, or click <b>Find its colours…</b> first.</li></ul>"
+        "you named in the Studio: pick it by name, or click <b>Find its colours…</b> first.</li>"
+        "<li><b>Look</b> (next to the zoom) dresses the controller like a machine; <b>Library…</b> shows every "
+        "look as a picture.</li>"
+        "<li>The <b>Sampler</b> plays a pattern of steps per sound; <b>Song</b> chains the patterns (<b>Play the "
+        "song</b>), <b>Swing of a sound</b> gives one sound its own swing. <b>Loop what plays</b> records and "
+        "loops what comes out.</li></ul>"
         "Every change is saved in the Controllers folder of your workspace.",
     ),
     "surface-designer.md",
@@ -777,11 +782,44 @@ MY_LOOKS: HelpEntry = (
         "<li><b>Start from</b> a ready-made look, give it a <b>Name</b>, then click a colour to change it: "
         "the small machine below shows the result at once.</li>"
         "<li><b>Save this look</b> keeps it in your workspace's Looks folder. It then shows in "
-        "<b>Preferences → Look → Live tools</b> and in the Designer's <b>Skin</b> list.</li>"
+        "<b>Preferences → Look → Live tools</b> and in the Designer's <b>Look</b> list.</li>"
         "<li>Pick one of yours in <b>Look</b> to change it, or <b>Delete this look</b>: what wore it goes back "
         "to Machines.</li>"
         "<li><b>Export this look…</b> makes a file to give to another DJ; <b>Import a look…</b> adds one "
-        "somebody gave you.</li></ul>",
+        "somebody gave you.</li>"
+        "<li><b>Propose for the library…</b> opens a pre-filled issue on the project's page: say what finish "
+        "inspired it, then submit it. Nothing leaves the app until you do.</li></ul>",
+    ),
+    "looks.md",
+)
+
+
+LOOK_LIBRARY: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "Library of looks"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "Every look as a small machine: the library, inspired by the finishes of DJ gear, then yours.<ul>"
+        "<li>Click one to use it: the one in use is framed.</li>"
+        "<li>From Preferences, tick <b>Also dress my drawn controllers (Designer)</b> first and every "
+        "controller you drew wears it too.</li>"
+        "<li>Make your own with <b>My looks…</b> in Preferences.</li></ul>",
+    ),
+    "looks.md",
+)
+
+
+PREFERENCES: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "Preferences"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "Everything the app does on its own, one tab per subject.<ul>"
+        "<li><b>General</b>: the language, expert mode, what happens when the app starts, your files.</li>"
+        "<li><b>Look</b>: the theme, how the live tools look (<b>Library…</b>, <b>My looks…</b>), and which "
+        "tools and pages show as hardware.</li>"
+        "<li><b>Sound</b>: where the pads' sounds play.</li>"
+        "<li><b>Plugins</b>: the controllers and DJ software the app shows.</li>"
+        "<li><b>Controller sync</b>: when to sync your controllers, and their sync sets.</li></ul>"
+        "Nothing changes until you click <b>Save</b>.",
     ),
     "workspace.md",
 )

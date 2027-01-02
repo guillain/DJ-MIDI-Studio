@@ -455,3 +455,15 @@ def test_the_library_in_preferences_can_dress_every_drawn_controller_too():
     assert {s.skin for s in model.load_all(designer.directory())} == {look.id}
     assert designer.surface.name == "Lc1" and designer.canvas.surface.skin == look.id
     assert designer.dress_all(look.id) == 0  # already dressed: nothing saved again
+
+
+def test_tools_looks_dresses_the_live_tools_at_once_and_is_kept():
+    from djmidi.gui import main_window as main_window_module
+
+    window = main_window_module.MainWindow()
+    assert window._looks_action.text() and not window._looks_action.isVisible()  # simple mode: expert only
+    look = machine.library_looks()[2]
+    gallery = window.open_looks()
+    assert gallery.dress_controllers.isVisibleTo(gallery)
+    gallery.cards[look.id].click()
+    assert machine.current_look().id == look.id and window.preferences.live_look == look.id

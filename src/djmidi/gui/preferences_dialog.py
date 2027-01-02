@@ -519,6 +519,10 @@ class PreferencesDialog(QDialog):
         # need constant rebalancing.
         tabs = QTabWidget()
         self.tabs = tabs
+        from djmidi.gui import help_texts
+        from djmidi.gui.help_button import help_button
+
+        self._help_button = help_button(self, *help_texts.PREFERENCES)  # beside Save / Cancel
         # Each tab keeps its English title as data: MainWindow opens one by
         # that key, which must not depend on the interface language.
         for page, key, title in (
@@ -541,7 +545,10 @@ class PreferencesDialog(QDialog):
 
         layout = QVBoxLayout(self)
         layout.addWidget(tabs)
-        layout.addWidget(buttons)
+        bottom = QHBoxLayout()
+        bottom.addWidget(self._help_button)
+        bottom.addWidget(buttons, 1)
+        layout.addLayout(bottom)
         self._fit_to_tabs()
 
     def _fit_to_tabs(self) -> None:

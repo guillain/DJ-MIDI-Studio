@@ -284,7 +284,7 @@ class LookEditor(QDialog):
         machine.load_custom_looks()
         self._fill_looks(saved.id)
         self._on_look()
-        self.status.setText(self.tr("Saved: {name} is in Preferences → Look and the Designer's Skin list.").format(name=name))
+        self.status.setText(self.tr("Saved: {name} is in Preferences → Look and the Designer's Look list.").format(name=name))
         self.saved.emit(saved.id)
 
     def export_look(self, path: Path | None = None) -> Path | None:
@@ -420,7 +420,10 @@ class LookGallery(QDialog):
         scroll.setWidgetResizable(True)
         scroll.setWidget(cards)
         layout = QVBoxLayout(self)
-        layout.addWidget(intro)
+        top = QHBoxLayout()
+        top.addWidget(intro, 1)
+        top.addWidget(help_button(self, *help_texts.LOOK_LIBRARY), 0, Qt.AlignmentFlag.AlignTop)
+        layout.addLayout(top)
         layout.addWidget(self.dress_controllers)
         layout.addWidget(scroll, 1)
         fit_to_screen(self, 760, 620)
