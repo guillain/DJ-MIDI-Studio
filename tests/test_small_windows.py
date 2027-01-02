@@ -665,8 +665,15 @@ def _look_editor():
     return LookEditor()
 
 
+def _look_gallery():
+    from djmidi.gui.look_editor import LookGallery
+
+    return LookGallery(usual="Usual board")
+
+
 WINDOWS = {
     "my looks": _look_editor,
+    "library of looks": _look_gallery,
     "set insights": _set_insights,
     "track index": _track_index,
     "sample picker": _sample_picker,

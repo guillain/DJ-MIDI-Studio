@@ -6615,6 +6615,21 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     </message>
 </context>
 <context>
+    <name>LookGallery</name>
+    <message>
+        <source>Library of looks</source>
+        <translation>Bibliothek der Looks</translation>
+    </message>
+    <message>
+        <source>Looks inspired by the finishes of DJ gear, and yours: click one to use it.</source>
+        <translation>Looks, inspiriert von den Oberflächen von DJ-Geräten, und Ihre eigenen: Klicken Sie auf einen, um ihn zu verwenden.</translation>
+    </message>
+    <message>
+        <source>Use {name}</source>
+        <translation>{name} verwenden</translation>
+    </message>
+</context>
+<context>
     <name>Looks</name>
     <message>
         <source>Faceplate</source>
@@ -12370,6 +12385,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
         <translation>Erstellen Sie Ihren eigenen Look: sechs Farben für die Live-Werkzeuge und virtuellen Controller</translation>
     </message>
     <message>
+        <source>Library…</source>
+        <translation>Bibliothek…</translation>
+    </message>
+    <message>
+        <source>See every look as a picture, inspired by DJ gear, and pick one</source>
+        <translation>Jeden Look als Bild sehen, von DJ-Geräten inspiriert, und einen wählen</translation>
+    </message>
+    <message>
         <source>Live tools:</source>
         <translation>Live-Werkzeuge:</translation>
     </message>
@@ -17754,6 +17777,14 @@ Folgen einschalten?</translation>
     <message>
         <source>Skin:</source>
         <translation>Skin:</translation>
+    </message>
+    <message>
+        <source>Library…</source>
+        <translation>Bibliothek…</translation>
+    </message>
+    <message>
+        <source>See every skin as a picture, inspired by DJ gear, and pick one</source>
+        <translation>Jeden Skin als Bild sehen, von DJ-Geräten inspiriert, und einen wählen</translation>
     </message>
     <message>
         <source>Undo</source>

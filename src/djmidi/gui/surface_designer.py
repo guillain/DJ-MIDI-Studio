@@ -1345,6 +1345,10 @@ class SurfaceDesigner(QWidget):
         hardware.follow_look(self.skin_combo, self._show_skins)  # a look made or deleted: the list follows
         zoom_row.addWidget(QLabel(self.tr("Skin:")))
         zoom_row.addWidget(self.skin_combo)
+        self.skin_library_button = QPushButton(self.tr("Library…"))
+        self.skin_library_button.setToolTip(self.tr("See every skin as a picture, inspired by DJ gear, and pick one"))
+        self.skin_library_button.clicked.connect(lambda: self.open_skin_library())
+        zoom_row.addWidget(self.skin_library_button)
         # Plain words, not bare arrows (golden rule); the icon comes from the text.
         self.undo_button = QPushButton(self.tr("Undo"))
         self.undo_button.setToolTip(self.tr("Undo the last change (Ctrl+Z)"))
@@ -1807,6 +1811,20 @@ class SurfaceDesigner(QWidget):
         self._restyle()
         theme_signals.themeChanged.connect(self._restyle)
         self.reload()
+
+    def open_skin_library(self):
+        """The library of looks as pictures: a click dresses this controller."""
+        from djmidi.gui.look_editor import LookGallery
+
+        gallery = LookGallery(self, self.canvas.surface.skin, usual=self.tr("Usual board"))
+        gallery.picked.connect(self.use_skin)
+        gallery.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        gallery.open()
+        return gallery
+
+    def use_skin(self, skin: str) -> None:
+        self.canvas.set_skin(skin)
+        self._show_skins()
 
     def _show_skins(self) -> None:
         """The Skin list: the usual board, then every look with a faceplate; the surface's own picked."""
