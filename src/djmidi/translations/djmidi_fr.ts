@@ -8739,6 +8739,14 @@ Brut : {raw}</translation>
         <translation>Joue les lignes de votre session de Configuration contrôleur vers une sortie, une fois ou en boucle : un moyen rapide de tester des LED ou un mapping sans toucher au contrôleur.</translation>
     </message>
     <message>
+        <source>LOOP {hz} HZ</source>
+        <translation>BOUCLE {hz} HZ</translation>
+    </message>
+    <message>
+        <source>STOPPED · {hz} HZ</source>
+        <translation>ARRÊT · {hz} HZ</translation>
+    </message>
+    <message>
         <source>(unnamed setup session)</source>
         <translation>(session de configuration sans nom)</translation>
     </message>

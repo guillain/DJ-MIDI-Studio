@@ -36,6 +36,7 @@ from PySide6.QtWidgets import (
 )
 
 from djmidi import user_paths
+from djmidi.gui import machine
 from djmidi.gui.action_groups import FlowLayout
 from djmidi.gui.led_meter import LedMeter
 from djmidi.gui.remote_mix_console import MASTER_UNITY, ConsoleMixin
@@ -371,6 +372,7 @@ class RemoteAudioPanel(ConsoleMixin, SharedMixerMixin, QFrame):
             name = self.names[side] = QLabel(self.tr("Me") if side == controls.ME else self.tr("Them"))
             column = self.slot_frames[side] = QFrame()
             column.setObjectName("mixStrip")
+            machine.dress(column)  # a mixer channel's faceplate in the machines look
             box = QVBoxLayout(column)
             name.setObjectName("mixStripName")
             name.setAlignment(Qt.AlignmentFlag.AlignHCenter)
@@ -403,6 +405,7 @@ class RemoteAudioPanel(ConsoleMixin, SharedMixerMixin, QFrame):
             flat = QPushButton(self.tr("Flat"))
             flat.setToolTip(self.tr("Back to noon: EQ flat, filter off"))
             flat.clicked.connect(lambda _checked=False, s=side: self.flatten(s))
+            machine.hardware_key(flat)
             self.flat_buttons[side] = flat
             box.addWidget(flat)
             level = QHBoxLayout()
@@ -418,6 +421,8 @@ class RemoteAudioPanel(ConsoleMixin, SharedMixerMixin, QFrame):
             mute.setCheckable(True)
             mute.setToolTip(self.tr("The host can cut this DJ out of the set, for everyone"))
             mute.toggled.connect(lambda on, s=side: self._on_local_move(f"{s}_mute", int(on)))
+            machine.hardware_key(cue)
+            machine.hardware_key(mute)
             cue_row = QHBoxLayout()
             cue_row.addWidget(cue)
             cue_row.addWidget(mute)

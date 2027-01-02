@@ -150,7 +150,8 @@ including the ones you disabled in Preferences.
 
 The tools you play with live look like the gear on your desk, so you tell them
 apart at a glance: the **Sampler** and the looper (**Loop what plays**) in the
-Designer, and the **Live Dashboard**. Each one is a machine: a metal faceplate
+Designer, the **Live Dashboard**, the **Metronome**, **Stage Mode** and the
+mixer of **Mix Together**. Each one is a machine: a metal faceplate
 with screws, its name engraved on top with a power light (lit while it plays or
 while the clock runs), a backlit screen and rubber keys.
 
@@ -161,6 +162,12 @@ while the clock runs), a backlit screen and rubber keys.
   the loop.
 - The **Live Dashboard**'s **Master** shows the master's name and tempo in big
   digits, with four beat lights (the 1 in red).
+- The **Metronome**'s **Transport** shows whether it loops and at what rate,
+  with a light that blinks on each tick.
+- **Stage Mode** shows the track you play and the newest MIDI message on two
+  glowing screens, big enough to read mid-mix.
+- In **Mix Together**, each DJ's channel and the master section of the mixer
+  are faceplates, with rubber **Cue**, **Mute** and **Flat** keys.
 
 The faceplate is graphite in the dark theme and brushed aluminium in the light
 one. Prefer the app's usual frames? **Preferences → General → Look → Live

@@ -97,3 +97,46 @@ def test_the_sampler_machine_s_screen_says_what_it_does(monkeypatch):
     designer._show_looper()
     assert designer.loop_screen_state.text() == "EMPTY"
     window.close()
+
+
+def test_the_metronome_transport_is_a_machine_with_a_screen():
+    from djmidi.gui.metronome_view import MetronomeView
+
+    view = MetronomeView()
+    assert view.screen_rate.text() == "STOPPED · 2.0 HZ" and not view.transport_machine.power()
+    view._loop_timer.start(1000)
+    view._show_screen()
+    assert view.screen_rate.text() == "LOOP 2.0 HZ" and view.transport_machine.power()
+    view._stop_loop()
+    assert not view.transport_machine.power() and not view.tick_led.is_on()
+
+
+def test_stage_mode_shows_the_track_and_the_newest_midi_on_screens():
+    from djmidi.gui.stage_window import StageWindow
+    from djmidi.library.set_prep import SetTrack
+
+    window = StageWindow(lambda: None, set_provider=lambda: ([SetTrack("/a.mp3", "Intro", "DJ A", 124.0, "8A", 5)], ()))
+    assert window.set_screen.isVisibleTo(window.set_machine) and window.set_machine.power()
+    assert window._set_current.parent() is not window.set_panel  # on the screen
+    empty = StageWindow(lambda: None, set_provider=lambda: ((), ()))
+    assert not empty.set_screen.isVisibleTo(empty.set_machine) and not empty.set_machine.power()
+    window.close()
+    empty.close()
+
+
+def test_a_dressed_mixer_strip_loses_its_own_frame_only_in_the_machines_look():
+    from PySide6.QtWidgets import QFrame
+
+    strip = QFrame()
+    strip.setObjectName("mixStrip")
+    machine.dress(strip)
+    assert "transparent" in strip.styleSheet()
+    machine.set_look(machine.CLASSIC)
+    assert strip.styleSheet() == ""
+
+
+def test_classic_only_parts_hide_on_a_faceplate():
+    title = machine.classic_only(QLabel("Live MIDI"))
+    assert title.isHidden()
+    machine.set_look(machine.CLASSIC)
+    assert not title.isHidden()

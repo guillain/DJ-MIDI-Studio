@@ -775,7 +775,7 @@ def test_tool_window_sources_are_scanned():
 
 
 def test_tool_windows_show_french(french):
-    from PySide6.QtWidgets import QGroupBox, QPushButton
+    from PySide6.QtWidgets import QPushButton
 
     from djmidi.gui.controller_emulator import ControllerEmulatorView
     from djmidi.gui.live_monitor import LiveMonitorView
@@ -801,7 +801,9 @@ def test_tool_windows_show_french(french):
         routing.set_routing_enabled(False)
         assert routing._routing_button.toolTip() == "Activez d'abord le routage MIDI dans les Préférences"
 
-        assert "Source de la session" in [box.title() for box in metronome.findChildren(QGroupBox)]
+        from djmidi.gui.machine import MachineFrame
+
+        assert "Source de la session" in [box.title() for box in metronome.findChildren(MachineFrame)]
         assert "Arrêter la boucle" in [button.text() for button in metronome.findChildren(QPushButton)]
         assert metronome._status.text() == "Prêt."
         assert metronome._session_summary.text().startswith("Session de configuration actuelle")

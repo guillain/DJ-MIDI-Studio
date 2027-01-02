@@ -17,7 +17,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 
-from PySide6.QtCore import QObject, QPointF, QRectF, QSize, Qt, Signal
+from PySide6.QtCore import QEvent, QObject, QPointF, QRectF, QSize, Qt, Signal
 from PySide6.QtGui import (
     QColor,
     QFont,
@@ -143,7 +143,8 @@ class MachineFrame(QFrame):
     LED (`set_power`) and the maker's name on the right. Lay its content out in `body`.
 
     In the classic look it is what the app showed before: `classic="section"` = a small uppercase title over
-    the content (`action_groups.action_section`), `classic="group"` = a titled frame (a group box)."""
+    the content (`action_groups.action_section`), `classic="group"` = a titled frame (a group box),
+    `classic="plain"` = nothing around the content (a window that titles it itself)."""
 
     NAMEPLATE = 26
 
@@ -199,6 +200,8 @@ class MachineFrame(QFrame):
             layout.setContentsMargins(14, self.NAMEPLATE + 8, 14, 12)
         elif section:
             layout.setContentsMargins(0, 6, 0, 2)
+        elif self._classic == "plain":
+            layout.setContentsMargins(0, 0, 0, 0)
         else:
             layout.setContentsMargins(8, 26, 8, 8)
         self.update()
@@ -213,32 +216,18 @@ class MachineFrame(QFrame):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         rect = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
         if not current_look().faceplate:
-            if self._classic == "section":
-                return  # its title is a label, as in action_section
+            if self._classic in ("section", "plain"):
+                return  # its title is a label (action_section), or it had none
             painter.setPen(QPen(QColor(c["panel_border"]), 1))
             painter.setBrush(QColor(c["panel_bg"]))
             painter.drawRoundedRect(rect.adjusted(0, 8, 0, 0), 8, 8)
             self._name(painter, c["title"], QRectF(12, 0, rect.width() - 24, 18), led=False)
             return
-        plate = QLinearGradient(0, 0, 0, rect.height())
-        plate.setColorAt(0, QColor(c["face_top"]))
-        plate.setColorAt(1, QColor(c["face_bottom"]))
-        painter.setPen(QPen(QColor(c["face_edge"]), 1.5))
-        painter.setBrush(plate)
-        painter.drawRoundedRect(rect, 10, 10)
-        brush = QColor(c["face_light"])  # brushed metal: faint lines across the plate
-        brush.setAlpha(14)
-        painter.setPen(QPen(brush, 1))
-        for y in range(4, int(rect.height()) - 4, 3):
-            painter.drawLine(QPointF(8, y), QPointF(rect.width() - 8, y))
-        painter.setPen(QPen(QColor(c["face_light"]), 1))  # the top edge catches the light
-        painter.drawLine(QPointF(10, 1.5), QPointF(rect.width() - 10, 1.5))
+        paint_plate(painter, rect, c, True)
         rule = QColor(c["face_edge"])
         rule.setAlpha(120)
         painter.setPen(QPen(rule, 1))
         painter.drawLine(QPointF(24, self.NAMEPLATE + 2), QPointF(rect.width() - 24, self.NAMEPLATE + 2))
-        for x, y, angle in ((9, 9, 30), (rect.width() - 9, 9, 110), (9, rect.height() - 9, 75), (rect.width() - 9, rect.height() - 9, 160)):
-            _screw(painter, QPointF(x, y), c, angle)
         self._name(painter, c["engrave"], QRectF(22, 4, rect.width() - 44, self.NAMEPLATE - 4), led=True)
 
     def _name(self, painter: QPainter, colour: str, area: QRectF, led: bool) -> None:
@@ -258,15 +247,41 @@ class MachineFrame(QFrame):
             painter.drawText(QRectF(left, area.top() + 1, area.width(), area.height()), Qt.AlignmentFlag.AlignVCenter, self._title)
         painter.setPen(QColor(colour))
         painter.drawText(QRectF(left, area.top(), area.width(), area.height()), Qt.AlignmentFlag.AlignVCenter, self._title)
+        title_width = painter.fontMetrics().horizontalAdvance(self._title.upper())
         if led:
             maker = QFont(font)
             maker.setBold(False)
             maker.setPointSizeF(max(7.0, font.pointSizeF() * 0.8))
             painter.setFont(maker)
+            if left + title_width + 24 + painter.fontMetrics().horizontalAdvance(MAKER) > area.right():
+                return  # a narrow plate: its own name only
             faint = QColor(colour)
             faint.setAlpha(150)
             painter.setPen(faint)
             painter.drawText(area, Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignRight, MAKER)
+
+
+def paint_plate(painter: QPainter, rect: QRectF, c: dict[str, str], screws: bool) -> None:
+    """A brushed metal plate in `rect` with its edge catching the light, and a screw in each corner."""
+    plate = QLinearGradient(0, rect.top(), 0, rect.bottom())
+    plate.setColorAt(0, QColor(c["face_top"]))
+    plate.setColorAt(1, QColor(c["face_bottom"]))
+    painter.setPen(QPen(QColor(c["face_edge"]), 1.5))
+    painter.setBrush(plate)
+    painter.drawRoundedRect(rect, 10, 10)
+    brush = QColor(c["face_light"])  # brushed metal: faint lines across the plate
+    brush.setAlpha(14)
+    painter.setPen(QPen(brush, 1))
+    for y in range(int(rect.top()) + 4, int(rect.bottom()) - 4, 3):
+        painter.drawLine(QPointF(rect.left() + 8, y), QPointF(rect.right() - 8, y))
+    painter.setPen(QPen(QColor(c["face_light"]), 1))  # the top edge catches the light
+    painter.drawLine(QPointF(rect.left() + 10, rect.top() + 1), QPointF(rect.right() - 10, rect.top() + 1))
+    if screws:
+        for x, y, angle in (
+            (rect.left() + 8.5, rect.top() + 8.5, 30), (rect.right() - 8.5, rect.top() + 8.5, 110),
+            (rect.left() + 8.5, rect.bottom() - 8.5, 75), (rect.right() - 8.5, rect.bottom() - 8.5, 160),
+        ):
+            _screw(painter, QPointF(x, y), c, angle)
 
 
 def _screw(painter: QPainter, centre: QPointF, c: dict[str, str], angle: float) -> None:
@@ -391,7 +406,11 @@ class LcdScreen(QFrame):
                 font.setPointSizeF(size)
                 font.setBold(size >= 16)
                 label.setFont(font)
-                label.setStyleSheet(f"color: {c['lcd_text']}; background: transparent;")
+                # in the stylesheet too: a window's own stylesheet (Stage Mode) sets label sizes over setFont
+                label.setStyleSheet(
+                    f"color: {c['lcd_text']}; background: transparent; border: none; font-family: '{fixed.family()}'; "
+                    f"font-size: {size}pt; font-weight: {700 if size >= 16 else 400};"
+                )
                 glow = QGraphicsDropShadowEffect(label)
                 glow.setColor(QColor(c["lcd_text"]))
                 glow.setBlurRadius(10 if size >= 16 else 6)
@@ -401,6 +420,50 @@ class LcdScreen(QFrame):
                 label.setFont(own)
                 label.setStyleSheet("")
                 label.setGraphicsEffect(None)  # type: ignore[arg-type]
+
+
+class _Dress(QObject):
+    """Paints a faceplate behind a frame built elsewhere (`dress`), before the frame draws itself."""
+
+    def __init__(self, frame: QFrame, screws: bool) -> None:
+        super().__init__(frame)
+        self._frame = frame
+        self._screws = screws
+
+    def eventFilter(self, watched, event) -> bool:
+        if watched is self._frame and event.type() == QEvent.Type.Paint and current_look().faceplate:
+            painter = QPainter(self._frame)
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            paint_plate(painter, QRectF(self._frame.rect()).adjusted(0.5, 0.5, -0.5, -0.5), look_colours(), self._screws)
+            painter.end()
+        return False
+
+
+def dress(frame: QFrame, screws: bool = True) -> QFrame:
+    """Give a frame made elsewhere (a mixer strip) a machine's faceplate in the machines look: the plate is
+    painted behind its content, its own background and border are put aside; the classic look leaves it as it
+    was. Its title, if any, stays the frame's own label."""
+    name = frame.objectName() or "machineDressed"
+    frame.setObjectName(name)
+
+    def restyle() -> None:
+        frame.setStyleSheet(
+            f"QFrame#{name} {{ background: transparent; border: none; }}"
+            f"QFrame#{name} QLabel, QFrame#{name} QCheckBox {{ background: transparent; }}"
+            if current_look().faceplate
+            else ""
+        )
+        frame.update()
+
+    frame.installEventFilter(_Dress(frame, screws))
+    _follow_look(frame, restyle)
+    return frame
+
+
+def classic_only(widget: QWidget) -> QWidget:
+    """A part the machine shows otherwise (a title its nameplate carries): hidden in a faceplate look."""
+    _follow_look(widget, lambda: widget.setVisible(not current_look().faceplate))
+    return widget
 
 
 def machine_only(widget: QWidget) -> QWidget:

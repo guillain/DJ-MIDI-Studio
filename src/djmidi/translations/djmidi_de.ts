@@ -8739,6 +8739,14 @@ Roh: {raw}</translation>
         <translation>Spielt die Zeilen Ihrer Controller-Einrichtungs-Sitzung an einen Ausgang, einmal oder in Schleife: ein schneller Weg, LEDs oder ein Mapping zu testen, ohne den Controller anzufassen.</translation>
     </message>
     <message>
+        <source>LOOP {hz} HZ</source>
+        <translation>SCHLEIFE {hz} HZ</translation>
+    </message>
+    <message>
+        <source>STOPPED · {hz} HZ</source>
+        <translation>GESTOPPT · {hz} HZ</translation>
+    </message>
+    <message>
         <source>(unnamed setup session)</source>
         <translation>(unbenannte Einrichtungssitzung)</translation>
     </message>
