@@ -22,6 +22,10 @@ run without physical MIDI hardware.
 ### Application views
 
 - [Dashboard](dashboard.png)
+- [My controllers](my-controllers.png)
+- [Startup check](startup-check.png)
+- [Replay a set on screen](set-replay.png)
+- [Set insights](set-insights.png)
 - [By Channel](by-channel.png)
 - [By Deck](by-deck.png)
 - [By Controller](by-controller.png)

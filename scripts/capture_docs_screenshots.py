@@ -94,6 +94,7 @@ def _filter_offscreen_platform_noise(msg_type: QtMsgType, context, message: str)
 
 
 ROOT = Path(__file__).resolve().parents[1]
+GENERIC_PORTS = ("IAC Driver Bus 1", "IAC Driver Bus 2")
 OUTPUT = ROOT / "docs" / "images" / "layout"
 CONTROLLERS_OUTPUT = ROOT / "docs" / "images" / "controllers"
 FIXTURE = ROOT / "data" / "xdj_xz-ddj_xp2-4decks.xml"
@@ -187,6 +188,10 @@ def main() -> int:
         # capturing machine's own MIDI ports leak into the images.
         patch("djmidi.midi_io.list_output_ports", return_value=[]),
         patch("djmidi.gui.preferences_dialog.list_output_ports", return_value=[]),
+        # Every other port list (Metronome, Studio, Live Dashboard...) goes through mido: the capturing machine's
+        # own ports and devices never show, only macOS's generic IAC buses.
+        patch("mido.get_input_names", return_value=list(GENERIC_PORTS)),
+        patch("mido.get_output_names", return_value=list(GENERIC_PORTS)),
     ):
         window = MainWindow()
         window.resize(1600, 1000)
@@ -339,6 +344,10 @@ def main() -> int:
         _capture_macro_editor(app, window)
         _capture_route_remap(app, window)
         _capture_atelier(app, window)
+        _capture_my_controllers(app, window)
+        _capture_startup_check(app)
+        _capture_set_replay(app)
+        _capture_set_insights(app)
         _capture_interface_language(app)
         # Last: it records sync sets and switches the active scene, which
         # the menu bar of every later window capture would show.
@@ -1382,6 +1391,78 @@ def _capture_atelier(app: QApplication, window: MainWindow) -> None:
     router.remove_route(router.routes[-1])
     window.midi_routing_view._refresh_routes_table()
     window.midi_routing_view.routesChanged.emit()
+
+
+def _capture_my_controllers(app: QApplication, window: MainWindow) -> None:
+    """Controller → My controllers: a card per controller, its next step and its Sampler button."""
+    window.left_tabs.setCurrentIndex(window._tab_indexes["hub"])
+    app.processEvents()
+    _save(window, "my-controllers.png")
+    window.left_tabs.setCurrentIndex(window._tab_indexes["intro"])
+
+
+def _capture_startup_check(app: QApplication) -> None:
+    """The startup check on a made-up setup: a known controller and a bus the app doesn't know yet."""
+    from djmidi import startup_check
+    from djmidi.gui.startup_check_dialog import StartupCheckDialog
+
+    dialog = StartupCheckDialog(startup_check.check_startup(["DDJ-XP2", "IAC Driver Bus 1"], []))
+    dialog.resize(900, 640)
+    dialog.show()
+    app.processEvents()
+    _save(dialog, "startup-check.png")
+    dialog.close()
+
+
+def _capture_set_replay(app: QApplication) -> None:
+    """Set analysis → Replay on screen, halfway through a made-up set on the DDJ-XP2 and the XDJ-XZ."""
+    from djmidi.catalog import get_definition
+    from djmidi.gui.set_replay_dialog import SetReplayDialog
+    from djmidi.set_analysis import NOTE, SetEvent, TrackPlay
+
+    events = []
+    for name, port in (("DDJ-XP2", "DDJ-XP2"), ("XDJ-XZ", "XDJ-XZ (1)")):
+        notes = [e for e in get_definition(name).static_entries if e.note_or_cc == "NOTE"][:24]
+        events += [SetEvent(30.0 * n + 1, port, NOTE, int(e.channels[0]), int(e.data1), 127) for n, e in enumerate(notes)]
+    tracks = [TrackPlay(t=1.0 + 240 * n, title=title, artist=artist) for n, (_f, title, artist, *_r) in enumerate(DEMO_TRACKS)]
+    dialog = SetReplayDialog(events, tracks=tracks, title="live-set")
+    dialog.resize(1100, 760)
+    dialog.show()
+    dialog.replay.seek(300)
+    dialog.replay.playing = True
+    dialog.play(dialog.replay.advance(40))
+    dialog.pause()
+    dialog._refresh_labels()
+    app.processEvents()
+    _save(dialog, "set-replay.png")
+    dialog.close()
+
+
+def _capture_set_insights(app: QApplication) -> None:
+    """Set insights on a made-up two-hour set: the timeline by deck, the styles, the tracks."""
+    import json
+
+    from djmidi import set_catalogue, user_paths
+    from djmidi import set_insights as insights
+    from djmidi.gui.set_insights_dialog import SetInsightsDialog
+
+    logs = user_paths.subfolder(user_paths.LOGS)
+    logs.mkdir(parents=True, exist_ok=True)
+    recording = logs / "live-20261220-220000.jsonl"
+    recording.write_text("{}", encoding="utf-8")
+    manifest = {"started": 0.0, "stopped": 7200.0, "inputs": ["XDJ-XZ", "DDJ-XP2"]}
+    (logs / "live-20261220-220000.manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    plays, facts = [], {}
+    for n, (folder, title, artist, bpm, key, _genre) in enumerate(DEMO_TRACKS * 2):
+        path = f"/music/{folder}/{title}.mp3"
+        plays.append(insights.Play(n * 420.0, None, title, artist, path=path, deck=1 + n % 2, duration=480))
+        facts[path] = insights.TrackFacts(bpm=float(bpm), key=key, genre=folder.split("/")[-1])
+    dialog = SetInsightsDialog(set_catalogue.entry_for(recording), plays, [], facts.get)
+    dialog.resize(1100, 760)
+    dialog.show()
+    app.processEvents()
+    _save(dialog, "set-insights.png")
+    dialog.close()
 
 
 if __name__ == "__main__":

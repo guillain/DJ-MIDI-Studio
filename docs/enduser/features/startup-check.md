@@ -15,6 +15,8 @@
 
 ## What it does
 
+![The startup check: what a plugged controller still needs](../../images/layout/startup-check.png)
+
 One card per device you have plugged in. Each line says what's missing in
 plain words, with a coloured dot and a button:
 
