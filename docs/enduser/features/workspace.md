@@ -214,7 +214,10 @@ one of yours in **Look** to change it, or **Delete this look**: what wore it
 goes back to Machines. A custom look keeps its colours in the light and the
 dark theme. **Export this look…** saves it as a file (in **Exports** by
 default) to give to another DJ; **Import a look…** adds a look somebody gave
-you.
+you. **Propose for the library…** opens a pre-filled issue on the project's
+page with the look's colours: say in plain words what finish inspired it (no
+brand or model names), then submit it. Nothing leaves the app until you do;
+looks the project takes join the library for every DJ.
 
 ## Preferences
 
