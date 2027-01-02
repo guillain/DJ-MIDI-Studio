@@ -8,7 +8,15 @@ from __future__ import annotations
 from pathlib import Path
 
 from PySide6.QtCore import QCoreApplication, QRectF, Qt, Signal
-from PySide6.QtGui import QColor, QFont, QFontDatabase, QLinearGradient, QPainter, QPen
+from PySide6.QtGui import (
+    QColor,
+    QFont,
+    QFontDatabase,
+    QFontMetricsF,
+    QLinearGradient,
+    QPainter,
+    QPen,
+)
 from PySide6.QtWidgets import (
     QCheckBox,
     QColorDialog,
@@ -88,11 +96,18 @@ class LookPreview(QWidget):
         painter.setFont(self.font())
         painter.drawText(screen.adjusted(12, 0, -12, -4), Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignBottom, "● 1 2 3 4")
         width = (rect.width() - 44 - 16) / 3
-        for index, text in enumerate((
+        labels = (
             QCoreApplication.translate("LookEditor", "PLAY"),
             QCoreApplication.translate("LookEditor", "REC"),
             QCoreApplication.translate("LookEditor", "MUTE"),
-        )):
+        )
+        key_font = QFont(self.font())  # every word whole on its key: smaller on a small preview
+        while key_font.pointSizeF() > 6 and max(
+            QFontMetricsF(key_font).horizontalAdvance(text) for text in labels
+        ) > width - 8:
+            key_font.setPointSizeF(key_font.pointSizeF() - 0.5)
+        painter.setFont(key_font)
+        for index, text in enumerate(labels):
             key = QRectF(22 + index * (width + 8), 98, width, 28)
             side = QLinearGradient(0, key.top(), 0, key.bottom())
             side.setColorAt(0, QColor(c["key_top"]))
