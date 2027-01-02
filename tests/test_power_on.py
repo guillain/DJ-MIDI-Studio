@@ -94,9 +94,17 @@ def test_a_kill_closes_the_window_as_a_click_would(monkeypatch):
     window.closeEvent = lambda event: (order.append("close"), event.accept())
     wake = gui_app.install_quit_on_signals(window, before_close=lambda: order.append("filters off"))
     assert set(handlers) == {signal.SIGTERM, signal.SIGINT} and wake.isActive()
+    exits = []
+    monkeypatch.setattr(gui_app.os, "_exit", exits.append)
+    monkeypatch.setattr(gui_app.logging, "shutdown", lambda: None)
     handlers[signal.SIGTERM](signal.SIGTERM, None)
     assert not window.isVisible()
     assert order == ["filters off", "close"]  # app-wide filters off before any widget is torn down (2026-12-29 crash)
+    assert exits == [0]  # 2027-01-02: out at once, Qt's teardown after a kill crashed
+    window.show()
+    window.closeEvent = lambda event: event.ignore()
+    handlers[signal.SIGTERM](signal.SIGTERM, None)
+    assert window.isVisible() and exits == [0]  # a refused close keeps the app running
     wake.stop()
 
 
