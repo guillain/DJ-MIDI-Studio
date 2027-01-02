@@ -391,6 +391,17 @@ USUAL_BOARD = {
 }
 
 
+def _readable_fade(ink: str, key: str, key_bottom: str) -> str:
+    """`ink` faded towards its key (a control with no function yet), never below 4.5:1 on any part of the key."""
+    from djmidi.gui.accessibility import contrast_ratio
+
+    for amount in (0.3, 0.25, 0.2, 0.15, 0.1, 0.05):
+        faded = looks.mix(ink, key, amount)
+        if min(contrast_ratio(faded, key), contrast_ratio(faded, key_bottom)) >= 4.5:
+            return faded
+    return ink
+
+
 def skin_palette(skin: str) -> dict[str, str]:
     """The colours a virtual controller is drawn with: `skin` = a look with a faceplate (a deleted one: Machines),
     "" or a look without faceplate = the usual board. A skinned board has `plate` set: its matrices are faceplates."""
@@ -401,7 +412,7 @@ def skin_palette(skin: str) -> dict[str, str]:
     return {
         "board": looks.mix(c["face_bottom"], "#000000", 0.65), "panel": c["face_top"], "edge": c["face_edge"],
         "control": c["key_top"], "control_bottom": c["key_bottom"], "control_edge": c["key_edge"],
-        "ink": c["key_text"], "muted_ink": looks.mix(c["key_text"], c["key_top"], 0.3), "header": c["engrave"],
+        "ink": c["key_text"], "muted_ink": _readable_fade(c["key_text"], c["key_top"], c["key_bottom"]), "header": c["engrave"],
         "cell": looks.mix(c["face_bottom"], c["engrave"], 0.4), "plate": "1", **{key: c[key] for key in (
             "face_top", "face_bottom", "face_edge", "face_light", "engrave", "screw", "screw_slot")},
     }
