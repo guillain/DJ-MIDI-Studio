@@ -190,7 +190,9 @@ lights, a white club mixer, a silver rotary mixer with amber screens, a grey
 drum machine with orange keys, vintage cream, and more. In the right-click
 menu they sit under **Library: inspired by DJ gear**; **My looks…** can start
 from any of them too. **Library…** next to the list shows every look as a
-small machine: click one to use it.
+small machine: click one to use it. Tick **Also dress my drawn controllers
+(Designer)** first and every controller you drew wears it too: one look
+everywhere.
 
 Each component can be shown as hardware on its own, the whole window on its
 faceplate (fields and lists on screens, buttons as keys, tick boxes as
