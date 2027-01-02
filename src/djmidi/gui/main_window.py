@@ -2636,6 +2636,8 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
                 apply_theme(application, self.preferences.theme)
             machine.set_look(self.preferences.live_look)
             machine.set_hardware_choices(self.preferences.hardware_views)
+            if getattr(dialog, "dress_controllers_with", None):
+                self.surface_designer.dress_all(dialog.dress_controllers_with)
             self._apply_plugin_preferences()
             self.sampler_output.set_device(self.preferences.sampler_output, self.preferences.sampler_first_channel)
             self.apply_deck_follow()

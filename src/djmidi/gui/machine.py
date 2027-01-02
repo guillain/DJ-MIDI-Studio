@@ -481,10 +481,11 @@ class MachineFrame(QFrame):
         # on the metal every part is the machine's: labels engraved, fields and lists on screens, buttons keys
         self.body.setStyleSheet(panel_stylesheet("QWidget#machineBody") if plate else "")
         if plate:
-            for child in self.body.findChildren(QWidget):  # rows of buttons, boxes of fields: see-through too
-                if not isinstance(child, _CONTROLS) and child.objectName() in ("", "machineRow"):
-                    child.setObjectName("machineRow")  # its own rule: a renamed widget keeps its old style
-                    child.setStyleSheet("QWidget#machineRow { background: transparent; }")
+            if not self._component:  # a whole component: its body's stylesheet does it, and undoes it
+                for child in self.body.findChildren(QWidget):  # rows of buttons, boxes of fields: see-through too
+                    if not isinstance(child, _CONTROLS) and child.objectName() in ("", "machineRow"):
+                        child.setObjectName("machineRow")  # its own rule: a renamed widget keeps its old style
+                        child.setStyleSheet("QWidget#machineRow { background: transparent; }")
             layout.setContentsMargins(14, self.NAMEPLATE + 8, 14, 12)
         elif section:
             layout.setContentsMargins(0, 6, 0, 2)
@@ -564,6 +565,11 @@ def panel_stylesheet(scope: str) -> str:
     )
     return (
         f"{scope} {{ background: transparent; }}"
+        # every container on the plate shows the metal (the app paints each widget's background); the parts
+        # that have a face of their own get it back below
+        f"{scope} QWidget {{ background: transparent; }}"
+        f"{scope} QScrollArea {{ border: none; }}"
+        f"{scope} QTabWidget::pane {{ background: transparent; border: 1px solid {c['face_edge']}; border-radius: 6px; }}"
         f"{scope} QLabel {{ background: transparent; color: {c['engrave']}; }}"
         f"{scope} QCheckBox, {scope} QRadioButton {{ background: transparent; color: {c['engrave']}; spacing: 7px; }}"
         f"{scope} QCheckBox::indicator, {scope} QRadioButton::indicator {{ width: 11px; height: 11px; "
@@ -795,6 +801,7 @@ def enclose(widget: QWidget, title: str, component: str | Callable[[], str]) -> 
     """A whole component (`widget`) laid on a machine's faceplate named `title`; nothing around it in the
     classic look or while the DJ shows it as usual (`as_hardware`)."""
     frame = MachineFrame(title, classic="plain", component=component)
+    frame.setToolTip("")  # a whole page: no tip over every empty spot (its machines keep theirs)
     box = QVBoxLayout(frame.body)
     box.setContentsMargins(0, 0, 0, 0)
     box.addWidget(widget)

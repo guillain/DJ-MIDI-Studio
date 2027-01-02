@@ -391,3 +391,67 @@ def test_the_library_picks_the_live_tools_look_in_preferences():
     assert "" not in gallery.cards  # no usual board for the live tools: Classic stays in the list
     gallery.cards[look.id].click()
     assert dialog._live_look.currentData() == look.id
+
+
+def test_a_whole_page_on_its_plate_shows_the_metal_and_gets_its_own_look_back_when_switched_off():
+    from PySide6.QtWidgets import QGroupBox, QScrollArea, QVBoxLayout, QWidget
+
+    page = QWidget()
+    inner = QWidget()
+    QVBoxLayout(inner).addWidget(QGroupBox("Files"))
+    scroll = QScrollArea()
+    scroll.setWidget(inner)
+    QVBoxLayout(page).addWidget(scroll)
+    frame = machine.enclose(page, "Tracks", machine.TRACKS)
+    frame.show()
+    machine.set_as_hardware(machine.TRACKS, True)
+    sheet = frame.body.styleSheet()
+    assert "QWidget#machineBody QWidget { background: transparent; }" in sheet  # every container: the metal
+    assert "QWidget#machineBody QScrollArea { border: none; }" in sheet
+    machine.set_as_hardware(machine.TRACKS, False)
+    assert frame.body.styleSheet() == ""  # back as the rest of the app
+    assert all(w.objectName() != "machineRow" and not w.styleSheet() for w in (page, inner, scroll))  # nothing left
+
+
+def test_a_look_is_proposed_for_the_library_through_a_pre_filled_issue():
+    from urllib.parse import parse_qs, urlparse
+
+    from djmidi.gui.look_editor import LookEditor
+
+    editor = LookEditor()
+    assert not editor.propose_button.isEnabled()
+    editor.name.setText("Club night")
+    editor.set_colour("screen_text", "#ff00aa")
+    editor.save()
+    opened = []
+    url = editor.propose_look(opened.append)
+    assert opened == [url] and url.startswith("https://github.com/guillain/DJ-MIDI-Studio/issues/new?")
+    query = parse_qs(urlparse(url).query)
+    assert query["title"] == ["Look for the library: Club night"] and query["labels"] == ["look"]
+    body = query["body"][0]
+    assert "`#ff00aa`" in body and '"format": "djmidi-look/1"' in body and "no brand or model names" in body
+    assert "Club night" in editor.status.text()
+
+
+def test_the_library_in_preferences_can_dress_every_drawn_controller_too():
+    from djmidi.atelier import surface as model
+    from djmidi.gui import main_window as main_window_module
+    from djmidi.gui.preferences_dialog import PreferencesDialog
+    from djmidi.plugins.preferences import PluginPreferences
+
+    window = main_window_module.MainWindow()
+    designer = window.surface_designer
+    for name in ("Lc1", "Pads"):
+        model.save(model.Surface(name), designer.directory())
+    designer.reload(select="Lc1")
+    look = machine.library_looks()[1]
+    dialog = PreferencesDialog(PluginPreferences())
+    gallery = dialog.open_look_library()
+    assert gallery.dress_controllers.isVisibleTo(gallery) and not gallery.dress_controllers.isChecked()
+    gallery.dress_controllers.setChecked(True)
+    gallery.cards[look.id].click()
+    assert dialog.dress_controllers_with == look.id
+    assert designer.dress_all(dialog.dress_controllers_with) == 2
+    assert {s.skin for s in model.load_all(designer.directory())} == {look.id}
+    assert designer.surface.name == "Lc1" and designer.canvas.surface.skin == look.id
+    assert designer.dress_all(look.id) == 0  # already dressed: nothing saved again

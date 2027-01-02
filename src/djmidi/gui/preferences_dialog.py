@@ -772,11 +772,19 @@ class PreferencesDialog(QDialog):
         from djmidi.gui import machine
         from djmidi.gui.look_editor import LookGallery
 
-        gallery = LookGallery(self, self._live_look.currentData() or "", usual="")
-        gallery.picked.connect(lambda look_id: self._fill_live_looks(look_id or machine.MACHINES))
+        gallery = LookGallery(self, self._live_look.currentData() or "", usual="", offer_controllers=True)
+
+        def picked(look_id: str) -> None:
+            self._fill_live_looks(look_id or machine.MACHINES)
+            # kept for OK: the drawn controllers wear it too (MainWindow dresses them)
+            self.dress_controllers_with = look_id if gallery.dress_controllers.isChecked() else None
+
+        gallery.picked.connect(picked)
         gallery.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
         gallery.open()
         return gallery
+
+    dress_controllers_with: str | None = None  # a look for every drawn controller too, asked in the library
 
     def _fill_live_looks(self, look_id: str) -> None:
         from djmidi.gui import machine

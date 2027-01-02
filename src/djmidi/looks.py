@@ -11,6 +11,7 @@ import json
 import re
 from dataclasses import dataclass, replace
 from pathlib import Path
+from urllib.parse import quote
 
 from djmidi.i18n import QT_TRANSLATE_NOOP
 
@@ -208,3 +209,35 @@ def delete(folder: Path, look: CustomLook) -> None:
     if look.file:
         (folder / f"{look.file}.json").unlink(missing_ok=True)
 
+
+
+PROJECT_REPO = "guillain/DJ-MIDI-Studio"
+LIBRARY_LABEL = "look"
+
+
+def library_issue_url(look: CustomLook, repo: str = PROJECT_REPO) -> str:
+    """A pre-filled GitHub issue proposing `look` for the library (the DJ's browser opens it; nothing is sent by
+    the app). In English, for the project: the colours and the look file, and what finish inspired it, in
+    plain words (never a maker's name or a model's)."""
+    lines = [
+        f"A look proposed for the library of DJ MIDI Studio: **{look.name}**.",
+        "",
+        "| Part | Colour |",
+        "|---|---|",
+        *(f"| {key.replace('_', ' ')} | `{look.colour(key)}` |" for key in COLOURS),
+        "",
+        "**What inspired it** (the finish of a kind of DJ gear, in plain words, no brand or model names):",
+        "",
+        "",
+        "<details><summary>The look file</summary>",
+        "",
+        "```json",
+        json.dumps(look.to_json(), indent=2),
+        "```",
+        "",
+        "</details>",
+    ]
+    return (
+        f"https://github.com/{repo}/issues/new?labels={quote(LIBRARY_LABEL)}"
+        f"&title={quote('Look for the library: ' + look.name)}&body={quote(chr(10).join(lines))}"
+    )

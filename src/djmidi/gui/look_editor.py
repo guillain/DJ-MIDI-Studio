@@ -10,6 +10,7 @@ from pathlib import Path
 from PySide6.QtCore import QCoreApplication, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QFont, QFontDatabase, QLinearGradient, QPainter, QPen
 from PySide6.QtWidgets import (
+    QCheckBox,
     QColorDialog,
     QComboBox,
     QDialog,
@@ -158,12 +159,19 @@ class LookEditor(QDialog):
         self.import_button = QPushButton(self.tr("Import a look…"))
         self.import_button.setToolTip(self.tr("Adds a look another DJ gave you (a .json file)"))
         self.import_button.clicked.connect(lambda: self.import_look())
+        self.propose_button = QPushButton(self.tr("Propose for the library…"))
+        self.propose_button.setToolTip(
+            self.tr("Opens a pre-filled issue on the project's page with this look: nothing is sent until you submit it")
+        )
+        self.propose_button.clicked.connect(lambda: self.propose_look())
         close = QPushButton(self.tr("Close"))
         close.clicked.connect(self.accept)
         self.status = QLabel()
         self.status.setWordWrap(True)
         buttons = FlowLayout()
-        for button in (self.save_button, self.delete_button, self.export_button, self.import_button, close):
+        for button in (
+            self.save_button, self.delete_button, self.export_button, self.import_button, self.propose_button, close
+        ):
             buttons.addWidget(button)
 
         content = QWidget()
@@ -211,6 +219,7 @@ class LookEditor(QDialog):
         self.start.setEnabled(custom is None)
         self.delete_button.setEnabled(custom is not None)
         self.export_button.setEnabled(custom is not None)
+        self.propose_button.setEnabled(custom is not None)
         if custom is None:
             self.draft = self.start.currentData()
             self.name.setText("")
@@ -282,6 +291,25 @@ class LookEditor(QDialog):
         self.status.setText(self.tr("Exported to {path}: give this file to another DJ.").format(path=path))
         return path
 
+    def propose_look(self, open_url=None) -> str:
+        """The look picked proposed for the library: a pre-filled issue in the browser (the DJ submits it)."""
+        custom = self.looks.currentData()
+        if custom is None:
+            return ""
+        url = looks.library_issue_url(custom)
+        if open_url is None:
+            from PySide6.QtCore import QUrl
+            from PySide6.QtGui import QDesktopServices
+
+            open_url = lambda link: QDesktopServices.openUrl(QUrl(link))
+        open_url(url)
+        self.status.setText(
+            self.tr("Your browser opens the proposal for {name}: say what inspired it, then submit it.").format(
+                name=custom.name
+            )
+        )
+        return url
+
     def import_look(self, path: Path | None = None) -> looks.CustomLook | None:
         """Import a look from a file another DJ gave (the file dialog when no `path` is given)."""
         if path is None:
@@ -324,9 +352,15 @@ class LookGallery(QDialog):
 
     picked = Signal(str)
 
-    def __init__(self, parent: QWidget | None = None, current: str = "", usual: str = "") -> None:
+    def __init__(
+        self, parent: QWidget | None = None, current: str = "", usual: str = "", offer_controllers: bool = False
+    ) -> None:
         super().__init__(parent)
         self.setWindowTitle(self.tr("Library of looks"))
+        # the live tools' look, offered to the controllers drawn in the Designer too: one look everywhere
+        self.dress_controllers = QCheckBox(self.tr("Also dress my drawn controllers (Designer)"))
+        self.dress_controllers.setToolTip(self.tr("Every controller drawn in the Designer wears the look you click"))
+        self.dress_controllers.setVisible(offer_controllers)
         intro = QLabel(self.tr("Looks inspired by the finishes of DJ gear, and yours: click one to use it."))
         intro.setWordWrap(True)
         cards = QWidget()
@@ -348,7 +382,7 @@ class LookGallery(QDialog):
             box = QVBoxLayout(card)
             box.setContentsMargins(6, 6, 6, 6)
             preview = LookPreview()
-            preview.setFixedSize(236, 146)
+            preview.setFixedSize(212, 134)
             preview.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
             preview.set_look(custom if custom is not None else _USUAL)
             preview.name = "DJ MIDI Studio"  # its own name goes under it, whole
@@ -358,15 +392,21 @@ class LookGallery(QDialog):
             name.setAlignment(Qt.AlignmentFlag.AlignCenter)
             name.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
             box.addWidget(name)
-            card.setFixedSize(252, 206)
+            card.setFixedSize(228, 194)
+            card.setObjectName("lookCard")
             card.clicked.connect(lambda _checked=False, look_id=look_id: self._pick(look_id))
             flow.addWidget(card)
             self.cards[look_id] = card
+        accent = machine.look_colours()["accent"]
+        cards.setStyleSheet(  # the look in use: framed in the accent colour
+            f"QPushButton#lookCard:checked {{ border: 3px solid {accent}; border-radius: 10px; }}"
+        )
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setWidget(cards)
         layout = QVBoxLayout(self)
         layout.addWidget(intro)
+        layout.addWidget(self.dress_controllers)
         layout.addWidget(scroll, 1)
         fit_to_screen(self, 760, 620)
         keep_wrapped_text_visible(self)

@@ -190,7 +190,9 @@ lights, a white club mixer, a silver rotary mixer with amber screens, a grey
 drum machine with orange keys, vintage cream, and more. In the right-click
 menu they sit under **Library: inspired by DJ gear**; **My looks…** can start
 from any of them too. **Library…** next to the list shows every look as a
-small machine: click one to use it.
+small machine: click one to use it. Tick **Also dress my drawn controllers
+(Designer)** first and every controller you drew wears it too: one look
+everywhere.
 
 Each component can be shown as hardware on its own, the whole window on its
 faceplate (fields and lists on screens, buttons as keys, tick boxes as
@@ -214,7 +216,10 @@ one of yours in **Look** to change it, or **Delete this look**: what wore it
 goes back to Machines. A custom look keeps its colours in the light and the
 dark theme. **Export this look…** saves it as a file (in **Exports** by
 default) to give to another DJ; **Import a look…** adds a look somebody gave
-you.
+you. **Propose for the library…** opens a pre-filled issue on the project's
+page with the look's colours: say in plain words what finish inspired it (no
+brand or model names), then submit it. Nothing leaves the app until you do;
+looks the project takes join the library for every DJ.
 
 ## Preferences
 

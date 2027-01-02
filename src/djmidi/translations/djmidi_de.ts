@@ -6566,6 +6566,14 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Fügt einen Look hinzu, den Ihnen ein anderer DJ gegeben hat (eine .json-Datei)</translation>
     </message>
     <message>
+        <source>Propose for the library…</source>
+        <translation>Für die Bibliothek vorschlagen…</translation>
+    </message>
+    <message>
+        <source>Opens a pre-filled issue on the project&apos;s page with this look: nothing is sent until you submit it</source>
+        <translation>Öffnet ein vorausgefülltes Issue mit diesem Look auf der Projektseite: Nichts wird gesendet, bevor Sie es absenden</translation>
+    </message>
+    <message>
         <source>Close</source>
         <translation>Schließen</translation>
     </message>
@@ -6598,6 +6606,10 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Exportiert nach {path}: Geben Sie diese Datei einem anderen DJ.</translation>
     </message>
     <message>
+        <source>Your browser opens the proposal for {name}: say what inspired it, then submit it.</source>
+        <translation>Ihr Browser öffnet den Vorschlag für {name}: Sagen Sie, was ihn inspiriert hat, und senden Sie ihn ab.</translation>
+    </message>
+    <message>
         <source>Import a look</source>
         <translation>Einen Look importieren</translation>
     </message>
@@ -6619,6 +6631,14 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
     <message>
         <source>Library of looks</source>
         <translation>Bibliothek der Looks</translation>
+    </message>
+    <message>
+        <source>Also dress my drawn controllers (Designer)</source>
+        <translation>Auch meine gezeichneten Controller einkleiden (Designer)</translation>
+    </message>
+    <message>
+        <source>Every controller drawn in the Designer wears the look you click</source>
+        <translation>Jeder im Designer gezeichnete Controller trägt den Look, den Sie anklicken</translation>
     </message>
     <message>
         <source>Looks inspired by the finishes of DJ gear, and yours: click one to use it.</source>
