@@ -186,6 +186,11 @@ class StepSamplerRunner(QObject):
         player = self._players.get((surface, panel_id))
         return player.queued if player is not None else None
 
+    def song_link(self, surface: str, panel_id: str) -> int:
+        """Where its song is (0 = the first pass) while it plays one."""
+        player = self._players.get((surface, panel_id))
+        return player.link if player is not None else 0
+
     def step_of(self, surface: str, panel_id: str) -> int | None:
         """The step the light is on (on the beat; its sounds went a little ahead)."""
         return self._light_steps.get((surface, panel_id))

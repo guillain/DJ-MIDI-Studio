@@ -1174,6 +1174,10 @@ Seitdem erneut geänderte Dateien bleiben unberührt. Das Zurücknehmen wird hie
         <translation>Ein: Ein Klick hier lässt diese Taste an Ihrem Controller leuchten und drückt sie dann in Ihrer DJ-Software (der unter Live-Senden gewählte Port)</translation>
     </message>
     <message>
+        <source>Controller Emulator</source>
+        <translation>Controller-Emulator</translation>
+    </message>
+    <message>
         <source>{pad}: no such pad on this controller.</source>
         <translation>{pad}: Dieses Pad gibt es auf diesem Controller nicht.</translation>
     </message>
@@ -6667,6 +6671,46 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <source>Classic: the app&apos;s usual frames</source>
         <translation>Klassisch: die üblichen Rahmen der App</translation>
     </message>
+    <message>
+        <source>Live Dashboard</source>
+        <translation>Live-Dashboard</translation>
+    </message>
+    <message>
+        <source>Live Monitor</source>
+        <translation>Live Monitor</translation>
+    </message>
+    <message>
+        <source>MIDI Routing</source>
+        <translation>MIDI-Routing</translation>
+    </message>
+    <message>
+        <source>MIDI Clock</source>
+        <translation>MIDI-Clock</translation>
+    </message>
+    <message>
+        <source>Metronome</source>
+        <translation>Metronom</translation>
+    </message>
+    <message>
+        <source>Studio</source>
+        <translation>Studio</translation>
+    </message>
+    <message>
+        <source>Designer</source>
+        <translation>Designer</translation>
+    </message>
+    <message>
+        <source>Show {name} as hardware</source>
+        <translation>{name} als Hardware zeigen</translation>
+    </message>
+    <message>
+        <source>My looks…</source>
+        <translation>Meine Looks…</translation>
+    </message>
+    <message>
+        <source>Right-click to change how the live tools look</source>
+        <translation>Rechtsklick, um das Aussehen der Live-Werkzeuge zu ändern</translation>
+    </message>
 </context>
 <context>
     <name>MacroEdit</name>
@@ -8937,6 +8981,10 @@ Roh: {raw}</translation>
         <translation>Schleifenfrequenz (Hz)</translation>
     </message>
     <message>
+        <source>Metronome</source>
+        <translation>Metronom</translation>
+    </message>
+    <message>
         <source>Plays the rows of your Controller Setup session to an output, once or in a loop: a quick way to test LEDs or a mapping without touching the controller.</source>
         <translation>Spielt die Zeilen Ihrer Controller-Einrichtungs-Sitzung an einen Ausgang, einmal oder in Schleife: ein schneller Weg, LEDs oder ein Mapping zu testen, ohne den Controller anzufassen.</translation>
     </message>
@@ -9575,6 +9623,10 @@ Ausgewählte Zeilen in der Controller-Einrichtung: {selected}</translation>
     <message>
         <source>Send the clock while stopped</source>
         <translation>Clock auch im Stopp senden</translation>
+    </message>
+    <message>
+        <source>MIDI Routing</source>
+        <translation>MIDI-Routing</translation>
     </message>
     <message>
         <source>Clock</source>
@@ -12272,6 +12324,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Live tools:</source>
         <translation>Live-Werkzeuge:</translation>
+    </message>
+    <message>
+        <source>Shown as a machine in the look above; unticked, as the rest of the app</source>
+        <translation>Als Maschine im obigen Look angezeigt; nicht angehakt wie der Rest der App</translation>
+    </message>
+    <message>
+        <source>As hardware:</source>
+        <translation>Als Hardware:</translation>
     </message>
     <message>
         <source>Expert mode: show every tool</source>
@@ -18108,6 +18168,42 @@ Folgen einschalten?</translation>
         <translation>Muster</translation>
     </message>
     <message>
+        <source>+ {n}</source>
+        <translation>+ {n}</translation>
+    </message>
+    <message>
+        <source>Add a pass of pattern {n} at the end of the song</source>
+        <translation>Fügt am Ende des Songs einen Durchlauf von Muster {n} hinzu</translation>
+    </message>
+    <message>
+        <source>Remove the last</source>
+        <translation>Letzten entfernen</translation>
+    </message>
+    <message>
+        <source>Takes the last pass out of the song</source>
+        <translation>Nimmt den letzten Durchlauf aus dem Song</translation>
+    </message>
+    <message>
+        <source>Play the song</source>
+        <translation>Song abspielen</translation>
+    </message>
+    <message>
+        <source>On: the patterns follow the song by themselves, one pass each; off: the pattern you pick plays on</source>
+        <translation>An: Die Muster folgen dem Song von selbst, je ein Durchlauf; aus: Das gewählte Muster spielt weiter</translation>
+    </message>
+    <message>
+        <source>Song</source>
+        <translation>Song</translation>
+    </message>
+    <message>
+        <source>A button of your controller that plays the song or stops following it; lit while the song plays</source>
+        <translation>Eine Taste Ihres Controllers, die den Song abspielt oder ihm nicht mehr folgt; leuchtet, solange der Song spielt</translation>
+    </message>
+    <message>
+        <source>Song with</source>
+        <translation>Song mit</translation>
+    </message>
+    <message>
         <source>Sounds</source>
         <translation>Sounds</translation>
     </message>
@@ -18134,6 +18230,22 @@ Folgen einschalten?</translation>
     <message>
         <source>Swing</source>
         <translation>Swing</translation>
+    </message>
+    <message>
+        <source>The sound whose swing you set</source>
+        <translation>Der Sound, dessen Swing Sie einstellen</translation>
+    </message>
+    <message>
+        <source>Like the sampler</source>
+        <translation>Wie der Sampler</translation>
+    </message>
+    <message>
+        <source>This sound&apos;s own swing; the other sounds keep the sampler&apos;s</source>
+        <translation>Der eigene Swing dieses Sounds; die anderen Sounds behalten den des Samplers</translation>
+    </message>
+    <message>
+        <source>Swing of a sound</source>
+        <translation>Swing eines Sounds</translation>
     </message>
     <message>
         <source>A button of your controller that moves to the next pattern with steps, from the next pass</source>
@@ -18214,6 +18326,10 @@ Folgen einschalten?</translation>
     <message>
         <source>PATTERN {n}</source>
         <translation>MUSTER {n}</translation>
+    </message>
+    <message>
+        <source>SONG {n}/{of}</source>
+        <translation>SONG {n}/{of}</translation>
     </message>
     <message>
         <source>STEP {n}/{of}</source>
@@ -18610,6 +18726,14 @@ Folgen einschalten?</translation>
     <message>
         <source>A new pattern {n}, starting as a copy of pattern {playing}: change a few steps for a variation</source>
         <translation>Ein neues Muster {n}, zuerst eine Kopie von Muster {playing}: ändern Sie ein paar Schritte für eine Variation</translation>
+    </message>
+    <message>
+        <source>Pattern {n} has no step yet: switch some on first</source>
+        <translation>Muster {n} hat noch keine Schritte: Schalten Sie zuerst welche ein</translation>
+    </message>
+    <message>
+        <source>Empty: add passes with + 1 … + 4</source>
+        <translation>Leer: Fügen Sie Durchläufe mit + 1 … + 4 hinzu</translation>
     </message>
     <message>
         <source>{sound} (muted)</source>

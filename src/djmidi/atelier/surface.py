@@ -168,6 +168,7 @@ LOOP_BARS = (1, 2, 4, 8)  # the audio loop's lengths offered (djmidi.audio_loope
 SWINGS = (50, 55, 60, 66, 75)  # where every second step starts in its pair, in %: 50 = straight, 66 = triplets
 PATTERNS = 4  # a sampler's step patterns, switched live
 ROLLS = (2, 4, 8)  # how long a roll repeats, in quarter beats: half a beat, a beat, two beats
+SONG_LENGTH = 16  # the most passes a song chains
 
 
 @dataclass
@@ -183,7 +184,9 @@ class StepGrid:
     louder (all in `on`), the others' in `pattern_accents`; `muted` = the lanes silenced live (their steps
     kept, for every pattern); `mute_with` = the id of a matrix of buttons of the surface whose Nth button mutes
     or brings back the Nth lane; `roll_with` = the control of the surface that, held, repeats `roll`
-    quarter beats of steps from the one playing (a loop roll) until it is let go."""
+    quarter beats of steps from the one playing (a loop roll) until it is let go; `song` = patterns played one
+    pass each in that order, then from the start again (A A B C…), while `song_on`; `lane_swing` = a sound's
+    own swing (lane -> one of SWINGS), the others follow `swing`."""
 
     on: set[tuple[int, int]] = field(default_factory=set)
     per_beat: int = 0
@@ -201,6 +204,10 @@ class StepGrid:
     mute_with: str = ""
     roll_with: str = ""
     roll: int = 4
+    song: list[int] = field(default_factory=list)
+    song_on: bool = False
+    lane_swing: dict[int, int] = field(default_factory=dict)
+    song_with: str = ""  # a button outside the matrix that switches the song on and off (lit while it plays)
 
     def to_json(self) -> dict[str, object]:
         data: dict[str, object] = {"on": sorted([column, row] for column, row in self.on)}
@@ -240,6 +247,14 @@ class StepGrid:
             data["roll_with"] = self.roll_with
         if self.roll != 4:
             data["roll"] = self.roll
+        if self.song:
+            data["song"] = list(self.song)
+        if self.song_on and self.song:
+            data["song_on"] = True
+        if self.song_with:
+            data["song_with"] = self.song_with
+        if self.lane_swing:
+            data["lane_swing"] = {str(lane): value for lane, value in sorted(self.lane_swing.items())}
         return data
 
     @classmethod
@@ -279,6 +294,14 @@ class StepGrid:
         mute_with = data.get("mute_with", "")
         roll_with = data.get("roll_with", "")
         roll = data.get("roll", 4)
+        raw_song = data.get("song") if isinstance(data.get("song"), list) else []
+        song = [i for i in raw_song if isinstance(i, int) and not isinstance(i, bool) and 0 <= i < PATTERNS][:SONG_LENGTH]
+        raw_lane_swing = data.get("lane_swing") if isinstance(data.get("lane_swing"), dict) else {}
+        lane_swing = {
+            int(key): value
+            for key, value in raw_lane_swing.items()
+            if isinstance(key, str) and key.isdigit() and value in SWINGS and not isinstance(value, bool)
+        }
         return cls(
             on,
             per_beat if per_beat in STEPS_PER_BEAT else 0,
@@ -296,6 +319,10 @@ class StepGrid:
             mute_with if isinstance(mute_with, str) else "",
             roll_with if isinstance(roll_with, str) else "",
             roll if roll in ROLLS and not isinstance(roll, bool) else 4,
+            song,
+            data.get("song_on") is True and bool(song),
+            lane_swing,
+            str(data.get("song_with") or ""),
         )
 
 

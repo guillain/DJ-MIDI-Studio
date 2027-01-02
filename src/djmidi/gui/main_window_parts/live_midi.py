@@ -130,6 +130,9 @@ class LiveMidiMixin:
             if press.next_pattern:  # its next pattern: from the next pass while it plays
                 self.surface_designer.next_pattern(press.surface, press.panel)
                 continue
+            if press.song:  # the song on or off, from the next pass
+                self.surface_designer.toggle_song(press.surface, press.panel)
+                continue
             if press.mute_lane is not None:  # a lane silenced or brought back, at once
                 self.surface_designer.mute_lane(press.surface, press.panel, press.mute_lane)
                 continue

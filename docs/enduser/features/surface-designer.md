@@ -369,7 +369,10 @@ pad**) until you pick a colour for all. A
 
 **Swing** makes every second step a little late, for the groove of a
 shuffle: from a touch (55 %) to heavy (75 %), 66 % being the triplet feel;
-hits played live with **● Rec** go on the swung steps too.
+hits played live with **● Rec** go on the swung steps too. **Swing of a
+sound** gives one sound its own swing (pick the sound, then its swing): the
+hi-hat shuffles while the kick stays straight. **Like the sampler** gives it
+back the sampler's.
 
 The sounds of the steps leave a little ahead of the beat (as long as the
 app's sound output takes to play them, about 30 ms), so they land on it; the
@@ -422,6 +425,15 @@ stays in time; stopped, it plays at once.
 From your controller: pick a button in **Next pattern with**. Each press moves
 to the next pattern that has steps (never to an empty one, which would play a
 silent pass), from the next pass.
+
+**Song** chains the patterns: **+ 1** … **+ 4** add a pass of that pattern at
+the end (up to 16, shown as 1 → 1 → 2 → 3), **Remove the last** takes one
+out. With **Play the song** on, the sampler plays one pass of each, in that
+order, then starts the song again; the screen shows **SONG 2/4** and the
+song's line puts the pass playing in brackets (1 → [1] → 2). Off, the
+pattern you pick plays on, as before. From your controller: pick a button in
+**Song with**; each press switches the song on or off, and the button stays lit
+while the song plays.
 
 ### Make a loop live
 

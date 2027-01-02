@@ -181,7 +181,16 @@ while the clock runs), a backlit screen and rubber keys.
 The faceplate is graphite in the dark theme and brushed aluminium in the light
 one. Prefer the app's usual frames? **Preferences → General → Look → Live
 tools** offers **Machines: like hardware** (the default) and **Classic: the
-app's usual frames**; the change shows at once.
+app's usual frames**; the change shows at once. A right-click on any machine
+offers the same list (and **My looks…**): the look you pick there is kept too.
+
+Each component can be shown as hardware on its own, the whole window on its
+faceplate (fields and lists on screens, buttons as keys, tick boxes as
+lights): the Live Dashboard, the Live Monitor, MIDI Routing, the MIDI Clock,
+the Metronome (all on by default), the Studio, the Designer and each
+Controller Emulator (off by default). Tick them under **As hardware** in the
+same place, or right-click on the component: **Show … as hardware** switches
+it right there. An emulator keeps its choice for its controller.
 
 **My looks…** (under that list) makes your own look. **Start from** a
 ready-made one (graphite, silver, cream, night blue or red), give it a

@@ -405,9 +405,13 @@ class MidiRoutingView(QWidget):
         self._clock_panel.setSizePolicy(
             QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding
         )
-        clock_layout = QVBoxLayout(self._clock_panel)
+        panel_layout = QVBoxLayout(self._clock_panel)
+        panel_layout.addWidget(self._build_clock_machine())  # the whole panel on the machine's faceplate
+        clock_layout = QVBoxLayout(self.clock_machine.body)
+        clock_layout.setContentsMargins(0, 0, 0, 0)
         clock_layout.addLayout(help_row(self._clock_panel, *help_texts.MIDI_CLOCK))
-        clock_layout.addWidget(self._build_clock_machine())
+        clock_layout.addWidget(self.clock_screen)
+        machine.follow_look(self._clock_panel, self._dress_clock_panel)
         self._clock_intro = QLabel(
             self.tr("Build a Clock route, then start routing to send transport and 24 PPQN ticks.")
         )
@@ -475,12 +479,14 @@ class MidiRoutingView(QWidget):
         scroll.setStyleSheet("QScrollArea { background: transparent; }")
         scroll.viewport().setStyleSheet("background: transparent;")
         scroll.setWidget(content)
+        scroll.viewport().setAutoFillBackground(False)
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
-        outer.addWidget(scroll)
+        # the whole routing window on a faceplate while the DJ shows it as hardware
+        self.routing_machine = machine.enclose(scroll, self.tr("MIDI Routing"), machine.ROUTING)
+        outer.addWidget(self.routing_machine)
 
-        self._apply_dj_style()
-        theme_signals.themeChanged.connect(self._apply_dj_style)
+        machine.follow_look(self, self._apply_dj_style)  # the theme, the look, and once put on its faceplate
         theme_signals.themeChanged.connect(self._refresh_clock_status)
         self.refresh_ports()
         self._refresh_beat_controls()
@@ -506,19 +512,31 @@ class MidiRoutingView(QWidget):
         self._routing_button.setObjectName("primaryAction")
         self._clock_routing_button.setObjectName("clockAction")
         self._clock_status.setObjectName("clockStatus")
-        self.setStyleSheet(midi_tools_stylesheet())
-        self._clock_panel.setStyleSheet(self.styleSheet())
+        sheet = midi_tools_stylesheet()
+        # on its faceplate (shown as hardware) the machine's parts win over the booth style: written after it
+        plated = machine.plated_at(self.routing_machine) if hasattr(self, "routing_machine") else False
+        self.setStyleSheet(sheet + (machine.panel_stylesheet("QWidget#midiToolsSurface QWidget#machineBody") if plated else ""))
+        clock_plated = machine.plated_at(self.clock_machine)
+        self._clock_panel.setStyleSheet(
+            sheet
+            + (
+                machine.panel_stylesheet("QWidget#midiToolsSurface QWidget#machineBody")
+                + "QGroupBox#midiToolsSurface { border: none; margin-top: 0; padding-top: 0; }"
+                "QGroupBox#midiToolsSurface::title { color: transparent; }"
+                if clock_plated
+                else ""
+            )
+        )
         # A per-widget inline stylesheet (set once, for the muted "hint"
         # shade) overrides the #midiToolsSurface QLabel cascade above for
         # this one label, so it needs its own explicit refresh here too.
-        self._clock_intro.setStyleSheet(f"color: {theme_colors()['hint_text']}; padding-bottom: 4px;")
+        hint = machine.look_colours()['engrave'] if machine.plated_at(self.clock_machine) else theme_colors()['hint_text']
+        self._clock_intro.setStyleSheet(f"color: {hint}; padding-bottom: 4px;")
 
     def _build_clock_machine(self) -> QWidget:
         """The clock as a machine (machines look only): the master's tempo in big digits, where it is, a light
         per beat, a power light while it runs. Classic shows the panel exactly as before."""
-        self.clock_machine = machine.MachineFrame(self.tr("Clock"), classic="plain")
-        box = QVBoxLayout(self.clock_machine.body)
-        box.setContentsMargins(0, 0, 0, 0)
+        self.clock_machine = machine.MachineFrame(self.tr("Clock"), classic="plain", component=machine.CLOCK)
         self.clock_screen = machine.LcdScreen()
         self.clock_screen_tempo = self.clock_screen.add_line(24)
         self.clock_screen_state = self.clock_screen.add_line(10)
@@ -530,17 +548,24 @@ class MidiRoutingView(QWidget):
             row.addWidget(led)
         row.addStretch(1)
         self.clock_screen.add_widget(leds)
-        box.addWidget(self.clock_screen)
+        machine.machine_only(self.clock_screen)
         self._clock_screen_timer = QTimer(self)
         self._clock_screen_timer.setInterval(100)
         self._clock_screen_timer.timeout.connect(self.show_clock_screen)
         self._clock_screen_timer.start()
         self.show_clock_screen()
-        return machine.machine_only(self.clock_machine)
+        return self.clock_machine
+
+    def _dress_clock_panel(self) -> None:
+        """On a faceplate the machine is the panel: no frame around it (the dock names it already)."""
+        plate = machine.plated_at(self.clock_machine)
+        self._clock_panel.layout().setContentsMargins(*((0, 0, 0, 0) if plate else (9, 9, 9, 9)))
+        if hasattr(self, "routing_machine"):  # built: the panel's style follows
+            self._apply_dj_style()
 
     def show_clock_screen(self, now: float | None = None) -> None:
         """What the clock machine's screen shows now (only when it can be seen)."""
-        if not machine.current_look().faceplate or (now is None and not self.clock_machine.isVisible()):
+        if not machine.plated_at(self.clock_machine) or (now is None and not self.clock_screen.isVisible()):
             return
         master = self.master(now)
         followers = self._link_followers

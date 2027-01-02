@@ -76,6 +76,17 @@ def _never_read_the_real_dj_recordings(monkeypatch, tmp_path):
 
 
 @pytest.fixture(autouse=True)
+def _components_shown_as_hardware_by_default():
+    """Each test starts with every component shown as hardware or not as by default (the look in use stays
+    as the test leaves it: tests that switch it put it back)."""
+    from djmidi.gui import machine
+
+    machine._hardware.clear()
+    yield
+    machine._hardware.clear()
+
+
+@pytest.fixture(autouse=True)
 def _simple_mode_back_to_default():
     """Every test starts in simple mode with nothing registered (a test
     that turns Expert mode on must not leak it)."""

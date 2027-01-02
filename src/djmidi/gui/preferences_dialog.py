@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import dataclasses
 
-from PySide6.QtCore import Qt, Signal
+from PySide6.QtCore import QCoreApplication, Qt, Signal
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QCheckBox,
@@ -292,6 +292,21 @@ class PreferencesDialog(QDialog):
         self.my_looks_button.setToolTip(self.tr("Make your own look: six colours for the live tools and virtual controllers"))
         self.my_looks_button.clicked.connect(self.open_my_looks)
         look_layout.addRow(self.tr("Live tools:"), self._live_look)
+        # each component shown as hardware or as usual, on its own (an emulator: right-click on it)
+        from djmidi.gui import machine
+        from djmidi.gui.action_groups import FlowLayout
+
+        self.hardware_checks: dict[str, QCheckBox] = {}
+        hardware = QWidget()
+        hardware_flow = FlowLayout(hardware)
+        hardware_flow.setContentsMargins(0, 0, 0, 0)
+        for component in machine.COMPONENTS:
+            check = QCheckBox(QCoreApplication.translate("Machine", machine.COMPONENT_LABELS[component]))
+            check.setChecked(preferences.hardware_views.get(component, component in machine.HARDWARE_BY_DEFAULT))
+            check.setToolTip(self.tr("Shown as a machine in the look above; unticked, as the rest of the app"))
+            hardware_flow.addWidget(check)
+            self.hardware_checks[component] = check
+        look_layout.addRow(self.tr("As hardware:"), hardware)
         look_layout.addRow("", self.my_looks_button)
         self.expert_mode = QCheckBox(self.tr("Expert mode: show every tool"))
         self.expert_mode.setChecked(preferences.expert_mode)
@@ -762,6 +777,8 @@ class PreferencesDialog(QDialog):
     def _save(self) -> None:
         self._preferences.theme = self._theme.currentData()
         self._preferences.live_look = self._live_look.currentData()
+        for component, check in self.hardware_checks.items():
+            self._preferences.hardware_views[component] = check.isChecked()
         self._preferences.language = self._language.currentData()
         self._preferences.detection_policy = self._detection.currentData()
         self._preferences.routing_enabled = self._routing.isChecked()

@@ -132,7 +132,7 @@ from PySide6.QtWidgets import (
 from djmidi import catalog, pad_colours
 from djmidi.atelier.features import Feature, feature_for_message
 from djmidi.controller_sync import ControllerSyncSet, resolve_output_port
-from djmidi.gui import help_texts, layout_view
+from djmidi.gui import help_texts, layout_view, machine
 from djmidi.gui import layout as layout_mod
 from djmidi.gui import pad_mode as pad_mode_mod
 from djmidi.gui.action_groups import chip
@@ -793,7 +793,17 @@ class ControllerEmulatorView(QWidget):
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(6, 6, 6, 6)
-        layout.addWidget(scroll)
+        # each emulator on a faceplate of its own while the DJ shows it as hardware (kept by its controller)
+        self.emulator_machine = machine.enclose(
+            scroll, self.current_controller() or self.tr("Controller Emulator"),
+            lambda: machine.EMULATOR + self.current_controller(),
+        )
+        self._combo.currentTextChanged.connect(self._follow_machine_name)
+        layout.addWidget(self.emulator_machine)
+
+    def _follow_machine_name(self, name: str) -> None:
+        self.emulator_machine.setTitle(name or self.tr("Controller Emulator"))
+        machine.refresh()  # its switch is its controller's
 
     def current_controller(self) -> str:
         """The controller currently selected in this instance -- used by
