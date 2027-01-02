@@ -207,3 +207,45 @@ def test_a_virtual_controller_wears_a_skin_kept_with_its_surface():
     assert "plate" in machine.skin_palette("custom:gone")  # a deleted look: Machines
     assert "plate" not in machine.skin_palette(machine.CLASSIC)
     canvas.grab()  # paints with the skin
+
+
+def test_the_clock_panel_has_a_machine_screen_only_in_the_machines_look():
+    from djmidi.gui.midi_routing_view import MidiRoutingView
+
+    view = MidiRoutingView()
+    view.show_clock_screen(now=0.0)
+    assert view.clock_screen_state.text() == "NO CLOCK ROUTE YET" and view.clock_screen_tempo.text() == "— BPM"
+    assert not view.clock_machine.power() and not any(led.is_on() for led in view.clock_leds)
+    assert not view.clock_machine.isHidden()
+    machine.set_look(machine.CLASSIC)
+    assert view.clock_machine.isHidden()
+
+
+def test_the_live_monitor_shows_the_newest_message_on_its_screen():
+    from djmidi.gui.live_monitor import LiveMonitorView
+    from djmidi.midi_io import MidiEvent
+
+    view = LiveMonitorView()
+    assert view.monitor_screen_event.text() == "WAITING FOR MIDI" and not view.monitor_machine.power()
+    view._append_event(MidiEvent(port="DDJ-XP2", channel=1, event_type="Note On", data1="11", data2="127", direction="in", timestamp=0.0))
+    assert view.monitor_screen_event.text() == "← NOTE ON · CH 1 · 11 · 127"
+    assert view.monitor_screen_detail.text().startswith("Total 1 · DDJ-XP2")
+    view._set_start_label(True)
+    assert view.monitor_machine.power()
+
+
+def test_a_look_is_exported_and_imported_by_another_dj(tmp_path):
+    from djmidi.gui.look_editor import LookEditor
+
+    editor = LookEditor()
+    assert not editor.export_button.isEnabled()
+    editor.name.setText("Club night")
+    editor.save()
+    path = editor.export_look(tmp_path / "club.json")
+    assert path is not None and "Club night" in path.read_text()
+    editor.delete()
+    added = editor.import_look(path)
+    assert added is not None and added.name == "Club night" and editor.looks.currentData() == added
+    (tmp_path / "junk.json").write_text("[]")
+    assert editor.import_look(tmp_path / "junk.json") is None and editor.status.text() == "This file is not a look."
+    machine.set_custom_looks([])

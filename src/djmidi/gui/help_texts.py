@@ -779,7 +779,9 @@ MY_LOOKS: HelpEntry = (
         "<li><b>Save this look</b> keeps it in your workspace's Looks folder. It then shows in "
         "<b>Preferences → Look → Live tools</b> and in the Designer's <b>Skin</b> list.</li>"
         "<li>Pick one of yours in <b>Look</b> to change it, or <b>Delete this look</b>: what wore it goes back "
-        "to Machines.</li></ul>",
+        "to Machines.</li>"
+        "<li><b>Export this look…</b> makes a file to give to another DJ; <b>Import a look…</b> adds one "
+        "somebody gave you.</li></ul>",
     ),
     "workspace.md",
 )

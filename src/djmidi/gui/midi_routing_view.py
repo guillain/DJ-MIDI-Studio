@@ -15,6 +15,7 @@ from PySide6.QtWidgets import (
     QFrame,
     QGridLayout,
     QGroupBox,
+    QHBoxLayout,
     QHeaderView,
     QLabel,
     QMessageBox,
@@ -37,7 +38,7 @@ from djmidi.ableton_link import (
     open_app_session,
 )
 from djmidi.click_track import CLICK, PULSE, ClickTrack
-from djmidi.gui import help_texts, simple_mode
+from djmidi.gui import help_texts, machine, simple_mode
 from djmidi.gui.action_groups import FlowLayout, check_row
 from djmidi.gui.help_button import help_row
 from djmidi.gui.midi_route_transform_dialog import MidiRouteTransformDialog
@@ -276,6 +277,7 @@ class MidiRoutingView(QWidget):
             )
         )
         self.clock_start_button.clicked.connect(self._toggle_clock_start)
+        machine.hardware_key(self.clock_start_button)
         self.clock_start_button.setEnabled(False)
         clock_controls = QGridLayout()
         clock_controls.addWidget(_wrapped_label(self.tr("Clock source")), 0, 0)
@@ -403,6 +405,7 @@ class MidiRoutingView(QWidget):
         )
         clock_layout = QVBoxLayout(self._clock_panel)
         clock_layout.addLayout(help_row(self._clock_panel, *help_texts.MIDI_CLOCK))
+        clock_layout.addWidget(self._build_clock_machine())
         self._clock_intro = QLabel(
             self.tr("Build a Clock route, then start routing to send transport and 24 PPQN ticks.")
         )
@@ -507,6 +510,56 @@ class MidiRoutingView(QWidget):
         # shade) overrides the #midiToolsSurface QLabel cascade above for
         # this one label, so it needs its own explicit refresh here too.
         self._clock_intro.setStyleSheet(f"color: {theme_colors()['hint_text']}; padding-bottom: 4px;")
+
+    def _build_clock_machine(self) -> QWidget:
+        """The clock as a machine (machines look only): the master's tempo in big digits, where it is, a light
+        per beat, a power light while it runs. Classic shows the panel exactly as before."""
+        self.clock_machine = machine.MachineFrame(self.tr("Clock"), classic="plain")
+        box = QVBoxLayout(self.clock_machine.body)
+        box.setContentsMargins(0, 0, 0, 0)
+        self.clock_screen = machine.LcdScreen()
+        self.clock_screen_tempo = self.clock_screen.add_line(24)
+        self.clock_screen_state = self.clock_screen.add_line(10)
+        leds = QWidget()
+        row = QHBoxLayout(leds)
+        row.setContentsMargins(0, 0, 0, 0)
+        self.clock_leds = [machine.Led("#ff5a5a" if n == 1 else "#35e07a", size=11) for n in range(1, 5)]
+        for led in self.clock_leds:
+            row.addWidget(led)
+        row.addStretch(1)
+        self.clock_screen.add_widget(leds)
+        box.addWidget(self.clock_screen)
+        self._clock_screen_timer = QTimer(self)
+        self._clock_screen_timer.setInterval(100)
+        self._clock_screen_timer.timeout.connect(self.show_clock_screen)
+        self._clock_screen_timer.start()
+        self.show_clock_screen()
+        return machine.machine_only(self.clock_machine)
+
+    def show_clock_screen(self, now: float | None = None) -> None:
+        """What the clock machine's screen shows now (only when it can be seen)."""
+        if not machine.current_look().faceplate or (now is None and not self.clock_machine.isVisible()):
+            return
+        master = self.master(now)
+        followers = self._link_followers
+        started = any(f.started_here for f in followers)
+        waiting = any(f.waiting_for_bar for f in followers)
+        self.clock_screen_tempo.setText(
+            self.tr("{tempo:.1f} BPM").format(tempo=master.tempo) if master is not None else self.tr("— BPM")
+        )
+        if not followers:
+            state = self.tr("NO CLOCK ROUTE YET")
+        elif started and master is not None:
+            state = self.tr("RUNNING · BAR {bar}").format(bar=master.bar)
+        elif waiting:
+            state = self.tr("WAITING FOR THE 1")
+        else:
+            state = self.tr("STOPPED")
+        self.clock_screen_state.setText(state)
+        beat = master.beat_in_bar if master is not None else 0
+        for number, led in enumerate(self.clock_leds, start=1):
+            led.set_on(beat == number)
+        self.clock_machine.set_power(started)
 
     def take_clock_panel(self) -> QWidget:
         """Detach and return the Clock controls for the independent Clock dock."""

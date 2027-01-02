@@ -43,7 +43,7 @@ from PySide6.QtWidgets import (
 from djmidi import catalog, live_dataset, midi_io, system_usb_log, user_paths
 from djmidi.deck_follow import FOLLOW_PORT_NAME
 from djmidi.deck_layers import DeckLayers
-from djmidi.gui import help_texts, simple_mode
+from djmidi.gui import help_texts, machine, simple_mode
 from djmidi.gui.action_groups import CheckBoxLabel
 from djmidi.gui.compact import button_flow, compact_box, fit_list_to_rows
 from djmidi.gui.empty_state import EmptyState
@@ -275,6 +275,7 @@ class LiveMonitorView(QWidget):
         status_row.addWidget(self._status_label, 1)
         status_row.addWidget(help_button(self, *help_texts.LIVE_MONITOR), 0, Qt.AlignmentFlag.AlignTop)
         controls_layout.addLayout(status_row)
+        controls_layout.addWidget(self._build_monitor_machine())
         controls_layout.addLayout(virtual_row)
         # Golden rule: the CoreMIDI explanation is reference, not a step --
         # it moves to the tooltip of the option it explains.
@@ -462,8 +463,39 @@ class LiveMonitorView(QWidget):
         )
         self._timer.start()
 
+    def _build_monitor_machine(self) -> QWidget:
+        """The monitor as a machine (machines look only): the newest message on its screen, how many came in,
+        a power light while it listens. Classic shows the panel exactly as before."""
+        self.monitor_machine = machine.MachineFrame(self.tr("Monitor"), classic="plain")
+        box = QVBoxLayout(self.monitor_machine.body)
+        box.setContentsMargins(0, 0, 0, 0)
+        self.monitor_screen = machine.LcdScreen()
+        self.monitor_screen_event = self.monitor_screen.add_line(14)
+        self.monitor_screen_detail = self.monitor_screen.add_line(10)
+        self.monitor_screen_event.setText(self.tr("WAITING FOR MIDI"))
+        self._screen_count = 0
+        box.addWidget(self.monitor_screen)  # its Start keeps the accent colour: the next step stays obvious
+        return machine.machine_only(self.monitor_machine)
+
+    def _show_on_screen(self, event: MidiEvent, detail: str) -> None:
+        """The newest message shown on the monitor machine's screen, in plain words first."""
+        self._screen_count += 1
+        arrow = "→" if event.direction == "out" else "←"
+        self.monitor_screen_event.setText(
+            self.tr("{arrow} {kind} · CH {channel} · {number} · {value}").format(
+                arrow=arrow, kind=event.event_type.upper(), channel=event.channel, number=event.data1, value=event.data2
+            )
+        )
+        self.monitor_screen_detail.setText(
+            self.tr("Total {count} · {port} · {detail}").format(
+                count=self._screen_count, port=event.port or self.tr("(unknown)"), detail=detail
+            )
+        )
+
     def _set_start_label(self, running: bool) -> None:
         """Start is the next step (accent colour) while stopped; Stop is a plain button."""
+        if hasattr(self, "monitor_machine"):
+            self.monitor_machine.set_power(running)
         self._start_button.setText(self.tr("Stop monitoring") if running else self.tr("Start monitoring"))
         self._start_button.setProperty("primary", not running)
         # the empty log never offers to start what already runs
@@ -693,6 +725,8 @@ class LiveMonitorView(QWidget):
         self._remember_port(event.port)
         if not self._shown(event):
             self._log.setRowHidden(row, True)
+        elif machine.current_look().faceplate:
+            self._show_on_screen(event, detail)
         if not self._in_batch:
             self._log.scrollToBottom()
 
