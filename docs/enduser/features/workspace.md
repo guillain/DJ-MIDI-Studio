@@ -173,6 +173,10 @@ while the clock runs), a backlit screen and rubber keys.
   stopped, and a light per beat (the 1 in red).
 - The **Live Monitor** shows the newest MIDI message on its screen, with how
   many came in and from which port; its power light is on while it listens.
+- **MIDI Routing** is a patchbay: the ports a route reads on the left, the
+  ports it plays to on the right, a coloured cable per route (dashed when the
+  route is off) and a light by each output while routing plays. Click a cable
+  to pick its route in the list below.
 
 The faceplate is graphite in the dark theme and brushed aluminium in the light
 one. Prefer the app's usual frames? **Preferences → General → Look → Live
