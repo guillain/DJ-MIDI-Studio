@@ -125,7 +125,11 @@ class MidiRouteTransformDialog(QDialog):
         buttons.accepted.connect(self._on_accept)
         buttons.rejected.connect(self.reject)
 
+        from djmidi.gui import help_texts
+        from djmidi.gui.help_button import help_row
+
         layout = QVBoxLayout(self)
+        layout.addLayout(help_row(self, *help_texts.ROUTE_TRANSFORM))
         layout.addLayout(form)
         layout.addWidget(remap_title)
         layout.addWidget(self.remap_table, 1)

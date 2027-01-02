@@ -4349,6 +4349,10 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>Set-Analyse</translation>
     </message>
     <message>
+        <source>Stems</source>
+        <translation>Stems</translation>
+    </message>
+    <message>
         <source>Samples</source>
         <translation>Samples</translation>
     </message>
@@ -4395,6 +4399,78 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
     <message>
         <source>Your own look for the live tools and the virtual controllers.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Start from&lt;/b&gt; a ready-made look, give it a &lt;b&gt;Name&lt;/b&gt;, then click a colour to change it: the small machine below shows the result at once.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Save this look&lt;/b&gt; keeps it in your workspace&apos;s Looks folder. It then shows in &lt;b&gt;Preferences → Look → Live tools&lt;/b&gt; and in the Designer&apos;s &lt;b&gt;Look&lt;/b&gt; list.&lt;/li&gt;&lt;li&gt;Pick one of yours in &lt;b&gt;Look&lt;/b&gt; to change it, or &lt;b&gt;Delete this look&lt;/b&gt;: what wore it goes back to Machines.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Export this look…&lt;/b&gt; makes a file to give to another DJ; &lt;b&gt;Import a look…&lt;/b&gt; adds one somebody gave you.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Propose for the library…&lt;/b&gt; opens a pre-filled issue on the project&apos;s page: say what finish inspired it, then submit it. Nothing leaves the app until you do.&lt;/li&gt;&lt;/ul&gt;</source>
         <translation>Ihr eigener Look für die Live-Werkzeuge und die virtuellen Controller.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ausgehend von&lt;/b&gt; einem fertigen Look tragen Sie einen &lt;b&gt;Name&lt;/b&gt; ein und klicken dann auf eine Farbe, um sie zu ändern: Die kleine Maschine darunter zeigt das Ergebnis sofort.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Diesen Look speichern&lt;/b&gt; legt ihn im Ordner Looks Ihres Arbeitsbereichs ab. Er erscheint dann unter &lt;b&gt;Einstellungen → Aussehen → Live-Werkzeuge&lt;/b&gt; und in der Liste &lt;b&gt;Look&lt;/b&gt; des Designers.&lt;/li&gt;&lt;li&gt;Wählen Sie unter &lt;b&gt;Look&lt;/b&gt; einen Ihrer Looks, um ihn zu ändern, oder &lt;b&gt;Diesen Look löschen&lt;/b&gt;: Was ihn trug, kehrt zu Maschinen zurück.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Diesen Look exportieren…&lt;/b&gt; erstellt eine Datei für einen anderen DJ; &lt;b&gt;Einen Look importieren…&lt;/b&gt; fügt einen hinzu, den Sie bekommen haben.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Für die Bibliothek vorschlagen…&lt;/b&gt; öffnet ein vorausgefülltes Issue auf der Projektseite: Sagen Sie, welches Finish ihn inspiriert hat, und senden Sie es ab. Nichts verlässt die App, bevor Sie das tun.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Live Dashboard</source>
+        <translation>Live-Dashboard</translation>
+    </message>
+    <message>
+        <source>Your whole rig while you play. The line on top says if everything follows the master, and if not, what to fix first.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Master&lt;/b&gt;: what the clock follows (Ableton Link, a sound, your taps), its tempo and where it is in the bar. &lt;b&gt;Force this tempo everywhere&lt;/b&gt; sends the BPM beside it once to Link and the machines.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Machines the app drives&lt;/b&gt;: one line per Clock route. ◀ ▶ move a machine one tick, ◀◀ ▶▶ one beat, ↻ 1 starts it again on the next bar; 🎧 listens to its sound and says how far off it is. &lt;b&gt;↻ All back on the 1&lt;/b&gt; starts them all together.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Controllers&lt;/b&gt;: each controller you touched, with its last message and the deck each side is on.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Attach to the app&lt;/b&gt; puts the dashboard inside the app&apos;s window; &lt;b&gt;Own window&lt;/b&gt; takes it out, to keep it beside Serato.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Ihr ganzes Setup, während Sie spielen. Die oberste Zeile sagt, ob alles dem Master folgt, und wenn nicht, was zuerst zu tun ist.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Master&lt;/b&gt;: wem die Clock folgt (Ableton Link, ein Sound, Ihre Taps), sein Tempo und wo er im Takt steht. &lt;b&gt;Dieses Tempo überall erzwingen&lt;/b&gt; sendet das BPM daneben einmal an Link und die Maschinen.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Von der App gesteuerte Maschinen&lt;/b&gt;: eine Zeile pro Clock-Route. ◀ ▶ verschieben eine Maschine um einen Tick, ◀◀ ▶▶ um einen Schlag, ↻ 1 startet sie im nächsten Takt neu; 🎧 hört ihren Sound ab und sagt, wie weit sie daneben liegt. &lt;b&gt;↻ Alle zurück auf die 1&lt;/b&gt; startet alle zusammen.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Controller&lt;/b&gt;: jeder Controller, den Sie berührt haben, mit seiner letzten Nachricht und dem Deck jeder Seite.&lt;/li&gt;&lt;li&gt;&lt;b&gt;An die App andocken&lt;/b&gt; legt das Dashboard ins App-Fenster; &lt;b&gt;Eigenes Fenster&lt;/b&gt; nimmt es heraus, um es neben Serato zu behalten.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Test Center</source>
+        <translation>Test-Center</translation>
+    </message>
+    <message>
+        <source>Every check of your gear, your DJ software and your live set in one place.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Clean test&lt;/b&gt;: &lt;b&gt;Pause what acts by itself&lt;/b&gt; before a test, so a macro, a sync on plug-in or a pad sound firing on its own doesn&apos;t blur the result. Nothing is changed in your files.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Next for your rig&lt;/b&gt;: what your plugged-in gear still needs, each with its button; &lt;b&gt;Check again&lt;/b&gt; looks again at what is plugged in.&lt;/li&gt;&lt;li&gt;Below, a card per test, grouped by what it checks: start with the first one.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Alle Prüfungen Ihrer Geräte, Ihrer DJ-Software und Ihres Live-Sets an einem Ort.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Sauberer Test&lt;/b&gt;: &lt;b&gt;Pausieren, was von selbst handelt&lt;/b&gt; vor einem Test, damit ein Makro, ein Sync beim Einstecken oder ein Pad-Sound, der von selbst auslöst, das Ergebnis nicht verfälscht. An Ihren Dateien ändert sich nichts.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Als Nächstes für Ihr Setup&lt;/b&gt;: was Ihren eingesteckten Geräten noch fehlt, jeweils mit seinem Button; &lt;b&gt;Erneut prüfen&lt;/b&gt; schaut erneut, was eingesteckt ist.&lt;/li&gt;&lt;li&gt;Darunter eine Karte pro Test, gruppiert nach dem, was sie prüft: Beginnen Sie mit der ersten.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Sync Console</source>
+        <translation>Sync-Konsole</translation>
+    </message>
+    <message>
+        <source>Everything that keeps time, against the beat your Clock routes follow, refreshed four times a second: the reference, each clock sent or heard (tempo, offset, how even it is), the click.&lt;ul&gt;&lt;li&gt;A machine that only receives the clock sends nothing back: plug its sound into an audio input, pick it in &lt;b&gt;Machine&apos;s sound&lt;/b&gt;, then &lt;b&gt;Listen to this machine&lt;/b&gt; to see how many milliseconds it is ahead or behind.&lt;/li&gt;&lt;li&gt;Aligned: within 0.1 BPM and 5 ms. The console only reads: it sends nothing.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Alles, was den Takt hält, gegenüber dem Schlag, dem Ihre Clock-Routen folgen, viermal pro Sekunde aktualisiert: die Referenz, jede gesendete oder gehörte Clock (Tempo, Versatz, Gleichmäßigkeit), der Klick.&lt;ul&gt;&lt;li&gt;Eine Maschine, die nur die Clock empfängt, sendet nichts zurück: Stecken Sie ihren Sound in einen Audioeingang, wählen Sie ihn unter &lt;b&gt;Sound der Maschine&lt;/b&gt;, dann &lt;b&gt;Diese Maschine abhören&lt;/b&gt;, um zu sehen, wie viele Millisekunden sie vor- oder nachläuft.&lt;/li&gt;&lt;li&gt;Ausgerichtet: innerhalb von 0,1 BPM und 5 ms. Die Konsole liest nur: Sie sendet nichts.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Build a set from the library</source>
+        <translation>Set aus der Bibliothek erstellen</translation>
+    </message>
+    <message>
+        <source>A set built from your whole collection, instead of ordering the draft by hand.&lt;ul&gt;&lt;li&gt;Pick a &lt;b&gt;Target duration&lt;/b&gt; (or &lt;b&gt;No limit&lt;/b&gt;) and a direction, then &lt;b&gt;Generate&lt;/b&gt;: the chain and its running time show below.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Filters&lt;/b&gt;: tick &lt;b&gt;Styles&lt;/b&gt; (none = every style), words that must be there in &lt;b&gt;Contains&lt;/b&gt; or that leave a track out in &lt;b&gt;Leave out&lt;/b&gt;, and a BPM range; &lt;b&gt;Half or double time counts too&lt;/b&gt; keeps a dub at 72 in a set from 140 to 150.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Use this set&lt;/b&gt; replaces the draft with it. Your files are never changed.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Ein Set aus Ihrer ganzen Sammlung, statt den Entwurf von Hand zu ordnen.&lt;ul&gt;&lt;li&gt;Wählen Sie eine &lt;b&gt;Zieldauer&lt;/b&gt; (oder &lt;b&gt;Keine Grenze&lt;/b&gt;) und eine Richtung, dann &lt;b&gt;Generieren&lt;/b&gt;: Die Abfolge und ihre Dauer erscheinen darunter.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Filter&lt;/b&gt;: &lt;b&gt;Stile&lt;/b&gt; ankreuzen (keiner = alle), Wörter, die vorkommen müssen, unter &lt;b&gt;Enthält&lt;/b&gt;, oder die einen Titel ausschließen, unter &lt;b&gt;Weglassen&lt;/b&gt;, und einen BPM-Bereich; &lt;b&gt;Halbes oder doppeltes Tempo zählt auch&lt;/b&gt; behält einen Dub mit 72 in einem Set von 140 bis 150.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Dieses Set verwenden&lt;/b&gt; ersetzt den Entwurf damit. Ihre Dateien werden nie verändert.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Edit route transform</source>
+        <translation>Routen-Transformation bearbeiten</translation>
+    </message>
+    <message>
+        <source>What a MIDI route changes in the messages it passes on.&lt;ul&gt;&lt;li&gt;For every message: invert the value, send it on another channel, or move its note or CC number by an offset.&lt;/li&gt;&lt;li&gt;For one control: &lt;b&gt;Add remap&lt;/b&gt;, then &lt;b&gt;Learn&lt;/b&gt; and press the control on your controller; give it the message it should become. &lt;b&gt;Remove&lt;/b&gt; takes a row away.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Was eine MIDI-Route an den Nachrichten ändert, die sie weitergibt.&lt;ul&gt;&lt;li&gt;Für jede Nachricht: den Wert umkehren, sie auf einem anderen Kanal senden oder ihre Noten- oder CC-Nummer verschieben.&lt;/li&gt;&lt;li&gt;Für ein Bedienelement: &lt;b&gt;Umbelegung hinzufügen&lt;/b&gt;, dann &lt;b&gt;Lernen&lt;/b&gt; und das Element auf Ihrem Controller drücken; geben Sie ihm die Nachricht, zu der es werden soll. &lt;b&gt;Entfernen&lt;/b&gt; nimmt eine Zeile weg.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Sync set</source>
+        <translation>Sync-Set</translation>
+    </message>
+    <message>
+        <source>The messages this sync set sends to the controller, in this order.&lt;ul&gt;&lt;li&gt;Double-click a value to change it (channel 1 to 16, data 0 to 127).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Move up&lt;/b&gt; / &lt;b&gt;Move down&lt;/b&gt; change the order, &lt;b&gt;Delete&lt;/b&gt; takes a message away.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Send selected&lt;/b&gt; sends one message to the controller now, to see what it does.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Die Nachrichten, die dieses Sync-Set an den Controller sendet, in dieser Reihenfolge.&lt;ul&gt;&lt;li&gt;Doppelklicken Sie auf einen Wert, um ihn zu ändern (Kanal 1 bis 16, Daten 0 bis 127).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Nach oben&lt;/b&gt; / &lt;b&gt;Nach unten&lt;/b&gt; ändern die Reihenfolge, &lt;b&gt;Löschen&lt;/b&gt; nimmt eine Nachricht weg.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Ausgewählte senden&lt;/b&gt; sendet eine Nachricht sofort an den Controller, um zu sehen, was sie tut.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Colour chart</source>
+        <translation>Farbtafel</translation>
+    </message>
+    <message>
+        <source>Names many colours of a controller at once.&lt;ul&gt;&lt;li&gt;Every light of the chart lights together, each on another value: type the colour each one shows, as you see it. Leave a box empty when it is off or you are not sure.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Next page&lt;/b&gt; goes on up to value 127; &lt;b&gt;Light this page&lt;/b&gt; sends the page again.&lt;/li&gt;&lt;li&gt;&lt;b&gt;On value&lt;/b&gt; and &lt;b&gt;Off value&lt;/b&gt;: some controllers light on 0 and go dark on 127.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Benennt viele Farben eines Controllers auf einmal.&lt;ul&gt;&lt;li&gt;Jedes Licht der Tafel leuchtet gleichzeitig, jedes auf einem anderen Wert: Tippen Sie die Farbe, die jedes zeigt, so wie Sie sie sehen. Lassen Sie ein Feld leer, wenn es aus ist oder Sie unsicher sind.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Nächste Seite&lt;/b&gt; geht bis Wert 127 weiter; &lt;b&gt;Diese Seite erneut senden&lt;/b&gt; sendet die Seite noch einmal.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Wert für an&lt;/b&gt; und &lt;b&gt;Wert für aus&lt;/b&gt;: Manche Controller leuchten bei 0 und gehen bei 127 aus.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Probe a light</source>
+        <translation>Ein Licht untersuchen</translation>
+    </message>
+    <message>
+        <source>Finds how one light of your controller answers.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Try every value&lt;/b&gt; sends 1, 2, 3… up to 127: stop on a colour, type its name and &lt;b&gt;Name this value&lt;/b&gt;. Until colours are named, the app only knows on and off.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Try every channel&lt;/b&gt;, for a light that stayed dark: the same note on channels 1 to 16.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Try every note&lt;/b&gt;, for a light that answers another note than its button.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Send this value&lt;/b&gt; / &lt;b&gt;Send off&lt;/b&gt; try one value by hand.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Findet heraus, wie ein Licht Ihres Controllers antwortet.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Jeden Wert probieren&lt;/b&gt; sendet 1, 2, 3… bis 127: Halten Sie bei einer Farbe an, tippen Sie ihren Namen und &lt;b&gt;Diesen Wert benennen&lt;/b&gt;. Solange keine Farben benannt sind, kennt die App nur an und aus.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Jeden Kanal probieren&lt;/b&gt;, für ein Licht, das dunkel blieb: dieselbe Note auf den Kanälen 1 bis 16.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Jede Note probieren&lt;/b&gt;, für ein Licht, das auf eine andere Note als seine Taste antwortet.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Diesen Wert senden&lt;/b&gt; / &lt;b&gt;„Aus“ senden&lt;/b&gt; probieren einen Wert von Hand.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Rings of LEDs</source>
+        <translation>LED-Ringe</translation>
+    </message>
+    <message>
+        <source>Finds the rings of LEDs around knobs.&lt;ul&gt;&lt;li&gt;Turn a knob that has a ring: the app hears its channel and Control Change.&lt;/li&gt;&lt;li&gt;&lt;b&gt;▶ Go round&lt;/b&gt;: one LED should go round the ring. Set &lt;b&gt;LEDs around&lt;/b&gt; to the last LED it reached and &lt;b&gt;Knobs in a row&lt;/b&gt; to how many knobs like it stand side by side.&lt;/li&gt;&lt;li&gt;&lt;b&gt;All off&lt;/b&gt; sends the &lt;b&gt;Off value&lt;/b&gt; to every ring of the row: if they stay lit, try another value.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Findet die LED-Ringe um Regler.&lt;ul&gt;&lt;li&gt;Drehen Sie einen Regler mit Ring: Die App hört seinen Kanal und Control Change.&lt;/li&gt;&lt;li&gt;&lt;b&gt;▶ Einmal herum&lt;/b&gt;: Eine LED sollte um den Ring laufen. Stellen Sie &lt;b&gt;LEDs im Ring&lt;/b&gt; auf die letzte erreichte LED und &lt;b&gt;Regler in einer Reihe&lt;/b&gt; auf die Zahl gleicher Regler nebeneinander.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Alle aus&lt;/b&gt; sendet den &lt;b&gt;Wert für aus&lt;/b&gt; an jeden Ring der Reihe: Bleiben sie an, probieren Sie einen anderen Wert.&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
         <source>Sampler</source>
@@ -4499,6 +4575,10 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
     <message>
         <source>What a live set recorded with &lt;b&gt;Record live set&lt;/b&gt; says about how you play. Read-only.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Tracks&lt;/b&gt;: the tracks played, with the presses made during each (taken afterwards from the DJ software&apos;s history when the set has no tracklist).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Buttons&lt;/b&gt;: every press per physical control, most used first.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Jogs, knobs and faders&lt;/b&gt;: the continuous controls that moved, by message count.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Sequences&lt;/b&gt;: two different buttons pressed within 1.5 s, and how often: candidates for a macro.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Activity&lt;/b&gt;: presses per 10 minutes.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Machines&lt;/b&gt;: every MIDI input in the order it appeared: when it was plugged in, when it had started, its first message, its SysEx, and when it was unplugged. &lt;b&gt;USB&lt;/b&gt;: when macOS saw its USB device (macOS: the recording keeps the system&apos;s USB log; that tab lists every device arriving or leaving). A ⚠ line above the tabs says when a machine went away during the set, with the reason macOS gave (cable, hub…).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Clocks&lt;/b&gt;: each MIDI Clock heard and its tempo; a ⚠ line names a machine that is not at the tempo of the others (nor at its double or half).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Replay on screen&lt;/b&gt;: the set played again on your controllers&apos; pictures, every press, knob and jog at its moment, with the track that was playing. Pick a speed, drag the timeline to jump anywhere. Nothing is sent to your controllers or to your DJ software.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Save as a dataset&lt;/b&gt;: copies the recording, your sync scenes and this analysis, written out, into one folder of Datasets in your workspace. The recording itself is left as it is.&lt;/li&gt;&lt;/ul&gt;A control no profile knows keeps its raw note or CC number and channel.</source>
         <translation>Was ein mit &lt;b&gt;Live-Set aufnehmen&lt;/b&gt; aufgenommenes Set über Ihre Spielweise verrät. Nur lesend.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Titel&lt;/b&gt;: die gespielten Titel, mit den Tastendrücken während jedes Titels (nachträglich aus dem Verlauf der DJ-Software, wenn das Set keine Titelliste hat).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Tasten&lt;/b&gt;: jeder Druck pro physischem Bedienelement, die meistgenutzten zuerst.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Jogs, Regler und Fader&lt;/b&gt;: die bewegten kontinuierlichen Bedienelemente, nach Anzahl der Nachrichten.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Abfolgen&lt;/b&gt;: zwei verschiedene Tasten innerhalb von 1,5 s gedrückt, und wie oft: Kandidaten für ein Makro.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Aktivität&lt;/b&gt;: Tastendrücke pro 10 Minuten.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Geräte&lt;/b&gt;: jeder MIDI-Eingang in der Reihenfolge seines Erscheinens: wann er angeschlossen wurde, wann er gestartet war, seine erste Nachricht, seine SysEx und wann er getrennt wurde. &lt;b&gt;USB&lt;/b&gt;: wann macOS sein USB-Gerät gesehen hat (Mac: die Aufnahme behält das USB-Protokoll des Systems; dieser Tab listet jedes ankommende oder gehende Gerät). Eine ⚠-Zeile über den Tabs sagt, wann ein Gerät während des Sets verschwunden ist, mit dem Grund, den macOS angab (Kabel, Hub…).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Clocks&lt;/b&gt;: jede gehörte MIDI-Clock und ihr Tempo; eine ⚠-Zeile nennt ein Gerät, das nicht im Tempo der anderen läuft (auch nicht im doppelten oder halben).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Am Bildschirm abspielen&lt;/b&gt;: das Set erneut auf den Bildern Ihrer Controller, jeder Druck, Regler und Jog in seinem Moment, mit dem Titel, der lief. Wählen Sie ein Tempo, ziehen Sie die Zeitleiste, um überallhin zu springen. Nichts wird an Ihre Controller oder Ihre DJ-Software gesendet.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Als Datensatz speichern&lt;/b&gt;: kopiert die Aufnahme, Ihre Sync-Szenen und diese Analyse, ausgeschrieben, in einen Ordner von Datasets in Ihrem Arbeitsbereich. Die Aufnahme selbst bleibt unverändert.&lt;/li&gt;&lt;/ul&gt;Ein Bedienelement, das kein Profil kennt, behält seine Noten- oder CC-Nummer und seinen Kanal.</translation>
+    </message>
+    <message>
+        <source>Split a track into four parts, on this computer: &lt;b&gt;Vocals&lt;/b&gt;, &lt;b&gt;Drums&lt;/b&gt;, &lt;b&gt;Bass&lt;/b&gt; and &lt;b&gt;Melody&lt;/b&gt; (synths, keys, guitars and the rest). Your tracks are only read; the parts go to the Stems folder of your workspace, one folder per track.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Split into stems…&lt;/b&gt;: select tracks in the list, then click it. Each track takes a while; the progress is shown, and a track already split is not split again. The first time, the separation model is downloaded once (about 80 MB).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Copy to a drive…&lt;/b&gt;: the parts go to a USB stick with a playlist, as &lt;b&gt;Copy to a drive&lt;/b&gt; does for a playlist.&lt;/li&gt;&lt;li&gt;On a standalone player: load each part on its own deck, start them together, and bring a part in or out with its channel fader.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Show in Finder&lt;/b&gt;: opens the folder of the parts.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Stems Player&lt;/b&gt; (&lt;b&gt;Tools&lt;/b&gt; menu, or &lt;b&gt;Play in the Stems player&lt;/b&gt;): the four parts play here, on the pad sounds&apos; output (Preferences → Sound). Click a part, press 1 to 4, or a controller button learned with &lt;b&gt;Learn&lt;/b&gt;, to mute it or bring it back; Space plays or pauses.&lt;/li&gt;&lt;/ul&gt;Splitting is done by Demucs, an open-source model; the parts are never perfect (a bit of hi-hat in the vocals, a bass line in the melody).</source>
+        <translation>Teilen Sie einen Titel auf diesem Computer in vier Teile auf: &lt;b&gt;Gesang&lt;/b&gt;, &lt;b&gt;Schlagzeug&lt;/b&gt;, &lt;b&gt;Bass&lt;/b&gt; und &lt;b&gt;Melodie&lt;/b&gt; (Synths, Keys, Gitarren und der Rest). Ihre Titel werden nur gelesen; die Teile kommen in den Ordner Stems Ihres Arbeitsbereichs, ein Ordner pro Titel.&lt;ul&gt;&lt;li&gt;&lt;b&gt;In Stems aufteilen…&lt;/b&gt;: Wählen Sie Titel in der Liste aus und klicken Sie darauf. Jeder Titel dauert eine Weile; der Fortschritt wird angezeigt, und ein bereits aufgeteilter Titel wird nicht erneut aufgeteilt. Beim ersten Mal wird das Trennmodell einmalig heruntergeladen (etwa 80 MB).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Auf ein Laufwerk kopieren…&lt;/b&gt;: Die Teile kommen mit einer Playlist auf einen USB-Stick, wie es &lt;b&gt;Auf ein Laufwerk kopieren&lt;/b&gt; für eine Playlist tut.&lt;/li&gt;&lt;li&gt;An einem Standalone-Player: Laden Sie jeden Teil auf ein eigenes Deck, starten Sie sie gemeinsam und blenden Sie einen Teil mit seinem Kanalfader ein oder aus.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Im Finder zeigen&lt;/b&gt;: öffnet den Ordner mit den Teilen.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Stems-Player&lt;/b&gt; (Menü &lt;b&gt;Werkzeuge&lt;/b&gt; oder &lt;b&gt;Im Stems-Player abspielen&lt;/b&gt;): Die vier Teile spielen hier, über die Ausgabe der Pad-Sounds (Einstellungen → Sound). Klicken Sie auf einen Teil, drücken Sie 1 bis 4 oder eine mit &lt;b&gt;Lernen&lt;/b&gt; gelernte Controller-Taste, um ihn stummzuschalten oder zurückzuholen; die Leertaste startet oder pausiert.&lt;/li&gt;&lt;/ul&gt;Das Aufteilen übernimmt Demucs, ein Open-Source-Modell; die Teile sind nie perfekt (etwas Hi-Hat im Gesang, eine Basslinie in der Melodie).</translation>
     </message>
     <message>
         <source>Short sounds for your pads (kicks, loops, vocal shots, effects), kept apart from your tracks.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Add folder…&lt;/b&gt;: pick a folder of samples, then it is scanned. No file is touched; each sub-folder is a pack.&lt;/li&gt;&lt;li&gt;The app guesses each sample&apos;s type (kick, snare, vocal, effect…) and shape (one-shot or loop) from its name and folders, and reads a tempo or key written in the name (&quot;140 bpm&quot;, &quot;Cm&quot;). Correct it in &lt;b&gt;Selected sample&lt;/b&gt;: your correction is kept when you scan again.&lt;/li&gt;&lt;li&gt;Find a sample with the search box and the filters: type, shape, pack, tag, favourites, and &lt;b&gt;Goes with key…&lt;/b&gt; for what mixes with the key you play in.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Plays as&lt;/b&gt; chooses how a pad plays it: once (punch), in a loop, or only while the pad is held; &lt;b&gt;Volume&lt;/b&gt; sets its level. &lt;b&gt;Play&lt;/b&gt; lets you listen on the output you chose for the pads.&lt;/li&gt;&lt;li&gt;Drag the two ends of the waveform, or type &lt;b&gt;Starts at&lt;/b&gt; and &lt;b&gt;Ends at&lt;/b&gt;, to play only part of the sample (the file is never cut). &lt;b&gt;Loop length&lt;/b&gt; cuts a loop to a whole number of beats at its tempo.&lt;/li&gt;&lt;li&gt;Drag a sample onto a pad in the Designer: it brings the way you set it to play, trim included.&lt;/li&gt;&lt;/ul&gt;</source>
@@ -7654,6 +7734,14 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Wie die Live-Werkzeuge und Ihre gezeichneten Controller aussehen: jeder Look als Bild, klicken Sie auf einen</translation>
     </message>
     <message>
+        <source>Stems Player…</source>
+        <translation>Stems-Player…</translation>
+    </message>
+    <message>
+        <source>Plays a split track&apos;s vocals, drums, bass and melody here, one button to mute each</source>
+        <translation>Spielt Gesang, Schlagzeug, Bass und Melodie eines aufgeteilten Titels hier ab, eine Taste zum Stummschalten pro Teil</translation>
+    </message>
+    <message>
         <source>Sync controllers: send each connected controller its recorded set (its lights and start-up messages). It goes to the controller, not to the DJ software</source>
         <translation>Controller synchronisieren: sendet jedem angeschlossenen Controller sein aufgezeichnetes Set (seine Lichter und Startnachrichten). Es geht an den Controller, nicht an die DJ-Software</translation>
     </message>
@@ -10576,6 +10664,14 @@ Ausgewählte Zeilen in der Controller-Einrichtung: {selected}</translation>
         <translation>Wählen Sie, welche Tags aus den Feldern oben in jeden ausgewählten Track kopiert werden, als ein rückgängig zu machender Schritt. Serato-/Traktor-Daten bleiben erhalten.</translation>
     </message>
     <message>
+        <source>Split into stems…</source>
+        <translation>In Stems aufteilen…</translation>
+    </message>
+    <message>
+        <source>Splits the selected tracks into vocals, drums, bass and melody, on this computer, for a deck each on a standalone player or for the Stems player. Your tracks are only read.</source>
+        <translation>Teilt die ausgewählten Titel auf diesem Computer in Gesang, Schlagzeug, Bass und Melodie auf, für je ein Deck an einem Standalone-Player oder für den Stems-Player. Ihre Titel werden nur gelesen.</translation>
+    </message>
+    <message>
         <source>Apply analysis suggestions…</source>
         <translation>Analysevorschläge übernehmen…</translation>
     </message>
@@ -11322,6 +11418,10 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Could not write tags</source>
         <translation>Tags konnten nicht geschrieben werden</translation>
+    </message>
+    <message>
+        <source>The drive to copy the stems to</source>
+        <translation>Das Laufwerk, auf das die Stems kopiert werden</translation>
     </message>
     <message>
         <source>Selected tracks already have these tags.</source>
@@ -17303,6 +17403,203 @@ Folgen einschalten?</translation>
     <message>
         <source>Dismiss: don&apos;t show this again</source>
         <translation>Ausblenden: nicht mehr zeigen</translation>
+    </message>
+</context>
+<context>
+    <name>Stems</name>
+    <message>
+        <source>Vocals</source>
+        <translation>Gesang</translation>
+    </message>
+    <message>
+        <source>Drums</source>
+        <translation>Schlagzeug</translation>
+    </message>
+    <message>
+        <source>Bass</source>
+        <translation>Bass</translation>
+    </message>
+    <message>
+        <source>Melody</source>
+        <translation>Melodie</translation>
+    </message>
+</context>
+<context>
+    <name>StemsDialog</name>
+    <message>
+        <source>Split into stems</source>
+        <translation>In Stems aufteilen</translation>
+    </message>
+    <message>
+        <source>Each track is split on this computer into four files: vocals, drums, bass and melody (synths, keys and the rest). Your tracks are only read.</source>
+        <translation>Jeder Titel wird auf diesem Computer in vier Dateien aufgeteilt: Gesang, Schlagzeug, Bass und Melodie (Synths, Keys und der Rest). Ihre Titel werden nur gelesen.</translation>
+    </message>
+    <message>
+        <source>Splitting needs the stems engine (Demucs), which this copy of the app doesn&apos;t have yet.</source>
+        <translation>Das Aufteilen braucht die Stems-Engine (Demucs), die diese Kopie der App noch nicht hat.</translation>
+    </message>
+    <message>
+        <source>The first split downloads the separation model once (about {size} MB).</source>
+        <translation>Beim ersten Aufteilen wird das Trennmodell einmalig heruntergeladen (etwa {size} MB).</translation>
+    </message>
+    <message>
+        <source>Track</source>
+        <translation>Titel</translation>
+    </message>
+    <message>
+        <source>Stems</source>
+        <translation>Stems</translation>
+    </message>
+    <message>
+        <source>Ready</source>
+        <translation>Fertig</translation>
+    </message>
+    <message>
+        <source>To split</source>
+        <translation>Aufzuteilen</translation>
+    </message>
+    <message>
+        <source>On a standalone player: copy the parts to your USB stick, load each part on its own deck, start them together, and bring a part in or out with its channel fader.</source>
+        <translation>An einem Standalone-Player: Kopieren Sie die Teile auf Ihren USB-Stick, laden Sie jeden Teil auf ein eigenes Deck, starten Sie sie gemeinsam und blenden Sie einen Teil mit seinem Kanalfader ein oder aus.</translation>
+    </message>
+    <message>
+        <source>Play in the Stems player</source>
+        <translation>Im Stems-Player abspielen</translation>
+    </message>
+    <message>
+        <source>Plays the selected track&apos;s parts here, with one mute per part.</source>
+        <translation>Spielt die Teile des ausgewählten Titels hier ab, mit einer Stummschaltung pro Teil.</translation>
+    </message>
+    <message>
+        <source>Copy to a drive…</source>
+        <translation>Auf ein Laufwerk kopieren…</translation>
+    </message>
+    <message>
+        <source>Copies the selected track&apos;s parts to a USB stick, with a playlist.</source>
+        <translation>Kopiert die Teile des ausgewählten Titels mit einer Playlist auf einen USB-Stick.</translation>
+    </message>
+    <message>
+        <source>Show in Finder</source>
+        <translation>Im Finder zeigen</translation>
+    </message>
+    <message>
+        <source>Opens the folder of the selected track&apos;s parts.</source>
+        <translation>Öffnet den Ordner mit den Teilen des ausgewählten Titels.</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Schließen</translation>
+    </message>
+    <message>
+        <source>Stopping after this track…</source>
+        <translation>Stopp nach diesem Titel…</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Stopp</translation>
+    </message>
+    <message>
+        <source>Split {count} track(s)</source>
+        <translation>{count} Titel aufteilen</translation>
+    </message>
+    <message>
+        <source>All split</source>
+        <translation>Alles aufgeteilt</translation>
+    </message>
+    <message>
+        <source>Splitting… {percent}%</source>
+        <translation>Aufteilen… {percent} %</translation>
+    </message>
+    <message>
+        <source>Failed: {reason}</source>
+        <translation>Fehlgeschlagen: {reason}</translation>
+    </message>
+    <message>
+        <source>Stems - {track}</source>
+        <translation>Stems - {track}</translation>
+    </message>
+</context>
+<context>
+    <name>StemsPlayerDialog</name>
+    <message>
+        <source>Stems player</source>
+        <translation>Stems-Player</translation>
+    </message>
+    <message>
+        <source>The split tracks of your Stems folder, newest first.</source>
+        <translation>Die aufgeteilten Titel Ihres Stems-Ordners, die neuesten zuerst.</translation>
+    </message>
+    <message>
+        <source>Track:</source>
+        <translation>Titel:</translation>
+    </message>
+    <message>
+        <source>Mutes this part, or brings it back (key {key}).</source>
+        <translation>Schaltet diesen Teil stumm oder holt ihn zurück (Taste {key}).</translation>
+    </message>
+    <message>
+        <source>Press it, then a button of your controller: that button toggles this part.</source>
+        <translation>Drücken Sie darauf, dann auf eine Taste Ihres Controllers: Diese Taste schaltet den Teil um.</translation>
+    </message>
+    <message>
+        <source>Play</source>
+        <translation>Abspielen</translation>
+    </message>
+    <message>
+        <source>Plays or pauses the four parts together (Space).</source>
+        <translation>Spielt die vier Teile gemeinsam ab oder pausiert sie (Leertaste).</translation>
+    </message>
+    <message>
+        <source>Back to start</source>
+        <translation>Zurück zum Anfang</translation>
+    </message>
+    <message>
+        <source>Goes back to the beginning of the track.</source>
+        <translation>Springt zum Anfang des Titels.</translation>
+    </message>
+    <message>
+        <source>Drag to move in the track.</source>
+        <translation>Ziehen Sie, um sich im Titel zu bewegen.</translation>
+    </message>
+    <message>
+        <source>No split track yet: use Split into stems… in Music → Tracks.</source>
+        <translation>Noch kein aufgeteilter Titel: Nutzen Sie In Stems aufteilen… in Music → Tracks.</translation>
+    </message>
+    <message>
+        <source>Loading the parts…</source>
+        <translation>Die Teile werden geladen…</translation>
+    </message>
+    <message>
+        <source>These parts can&apos;t be read: {reason}</source>
+        <translation>Diese Teile können nicht gelesen werden: {reason}</translation>
+    </message>
+    <message>
+        <source>Click a part, press 1 to 4 or a learned controller button to mute it or bring it back.</source>
+        <translation>Klicken Sie auf einen Teil, drücken Sie 1 bis 4 oder eine gelernte Controller-Taste, um ihn stummzuschalten oder zurückzuholen.</translation>
+    </message>
+    <message>
+        <source>Press a controller button…</source>
+        <translation>Drücken Sie eine Controller-Taste…</translation>
+    </message>
+    <message>
+        <source>Learned: {trigger}</source>
+        <translation>Gelernt: {trigger}</translation>
+    </message>
+    <message>
+        <source>Learn</source>
+        <translation>Lernen</translation>
+    </message>
+    <message>
+        <source>The sound output can&apos;t open: {reason}</source>
+        <translation>Die Tonausgabe lässt sich nicht öffnen: {reason}</translation>
+    </message>
+    <message>
+        <source>Pause</source>
+        <translation>Pause</translation>
+    </message>
+    <message>
+        <source>This computer has no sound output for the app.</source>
+        <translation>Dieser Computer hat keine Tonausgabe für die App.</translation>
     </message>
 </context>
 <context>

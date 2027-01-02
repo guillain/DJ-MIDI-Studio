@@ -165,8 +165,14 @@ class GenerateSetDialog(QDialog):
         self.buttons.accepted.connect(self.accept)
         self.buttons.rejected.connect(self.reject)
 
+        from djmidi.gui import help_texts
+        from djmidi.gui.help_button import help_button
+
         layout = QVBoxLayout(self)
-        layout.addWidget(intro)
+        intro_row = QHBoxLayout()  # the ? beside the intro: no row of its own (the dialog stays short)
+        intro_row.addWidget(intro, 1)
+        intro_row.addWidget(help_button(self, *help_texts.GENERATE_SET), 0, Qt.AlignmentFlag.AlignTop)
+        layout.addLayout(intro_row)
         layout.addLayout(options)
         layout.addWidget(filters_box)
         layout.addWidget(self.generate_button)

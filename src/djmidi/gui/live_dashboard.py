@@ -224,6 +224,10 @@ class LiveDashboard(QDialog):
         self.attach_button.clicked.connect(lambda _checked=False: self._toggle_attached and self._toggle_attached())
         self.attach_button.setVisible(toggle_attached is not None)
         top.addWidget(self.attach_button, 0, Qt.AlignmentFlag.AlignTop)
+        from djmidi.gui import help_texts
+        from djmidi.gui.help_button import help_button
+
+        top.addWidget(help_button(self, *help_texts.LIVE_DASHBOARD), 0, Qt.AlignmentFlag.AlignTop)
         column.addLayout(top)
         self.show_attached(False)
         column.addWidget(self.use_set_tempo_button, 0, Qt.AlignmentFlag.AlignLeft)

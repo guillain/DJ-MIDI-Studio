@@ -13,7 +13,7 @@ import math
 import time
 from collections.abc import Callable
 
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
@@ -94,7 +94,13 @@ class SyncConsoleDialog(QDialog):
         row.addWidget(self.sound_combo, 1)
         row.addWidget(self.listen_button)
         layout = QVBoxLayout(self)
-        layout.addWidget(intro)
+        from djmidi.gui import help_texts
+        from djmidi.gui.help_button import help_button
+
+        intro_row = QHBoxLayout()
+        intro_row.addWidget(intro, 1)
+        intro_row.addWidget(help_button(self, *help_texts.SYNC_CONSOLE), 0, Qt.AlignmentFlag.AlignTop)
+        layout.addLayout(intro_row)
         layout.addWidget(self.table, 1)
         layout.addLayout(row)
         self._poll_timer = QTimer(self, interval=POLL_MS, timeout=self.poll)
