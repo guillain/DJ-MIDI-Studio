@@ -1174,6 +1174,10 @@ Les fichiers modifiés depuis ne sont pas touchés. L&apos;annulation est elle-m
         <translation>Activé : un clic ici allume ce bouton sur votre contrôleur, puis l&apos;appuie dans votre logiciel DJ (le port choisi sous Envoi live)</translation>
     </message>
     <message>
+        <source>Controller Emulator</source>
+        <translation>Émulateur de contrôleur</translation>
+    </message>
+    <message>
         <source>{pad}: no such pad on this controller.</source>
         <translation>{pad} : ce pad n&apos;existe pas sur ce contrôleur.</translation>
     </message>
@@ -6668,6 +6672,38 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Classique : les cadres habituels de l&apos;app</translation>
     </message>
     <message>
+        <source>Live Dashboard</source>
+        <translation>Tableau de bord Live</translation>
+    </message>
+    <message>
+        <source>Live Monitor</source>
+        <translation>Live Monitor</translation>
+    </message>
+    <message>
+        <source>MIDI Routing</source>
+        <translation>Routage MIDI</translation>
+    </message>
+    <message>
+        <source>MIDI Clock</source>
+        <translation>Horloge MIDI</translation>
+    </message>
+    <message>
+        <source>Metronome</source>
+        <translation>Métronome</translation>
+    </message>
+    <message>
+        <source>Studio</source>
+        <translation>Studio</translation>
+    </message>
+    <message>
+        <source>Designer</source>
+        <translation>Designer</translation>
+    </message>
+    <message>
+        <source>Show {name} as hardware</source>
+        <translation>Afficher {name} comme un matériel</translation>
+    </message>
+    <message>
         <source>My looks…</source>
         <translation>Mes allures…</translation>
     </message>
@@ -8945,6 +8981,10 @@ Brut : {raw}</translation>
         <translation>Fréquence de la boucle (Hz)</translation>
     </message>
     <message>
+        <source>Metronome</source>
+        <translation>Métronome</translation>
+    </message>
+    <message>
         <source>Plays the rows of your Controller Setup session to an output, once or in a loop: a quick way to test LEDs or a mapping without touching the controller.</source>
         <translation>Joue les lignes de votre session de Configuration contrôleur vers une sortie, une fois ou en boucle : un moyen rapide de tester des LED ou un mapping sans toucher au contrôleur.</translation>
     </message>
@@ -9583,6 +9623,10 @@ Lignes sélectionnées dans Configuration du contrôleur : {selected}</translati
     <message>
         <source>Send the clock while stopped</source>
         <translation>Envoyer l&apos;horloge même à l&apos;arrêt</translation>
+    </message>
+    <message>
+        <source>MIDI Routing</source>
+        <translation>Routage MIDI</translation>
     </message>
     <message>
         <source>Clock</source>
@@ -12280,6 +12324,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Live tools:</source>
         <translation>Outils du live :</translation>
+    </message>
+    <message>
+        <source>Shown as a machine in the look above; unticked, as the rest of the app</source>
+        <translation>Affiché comme une machine dans l&apos;allure ci-dessus ; décoché, comme le reste de l&apos;app</translation>
+    </message>
+    <message>
+        <source>As hardware:</source>
+        <translation>Comme un matériel :</translation>
     </message>
     <message>
         <source>Expert mode: show every tool</source>

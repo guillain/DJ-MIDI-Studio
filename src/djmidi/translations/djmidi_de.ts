@@ -1174,6 +1174,10 @@ Seitdem erneut geänderte Dateien bleiben unberührt. Das Zurücknehmen wird hie
         <translation>Ein: Ein Klick hier lässt diese Taste an Ihrem Controller leuchten und drückt sie dann in Ihrer DJ-Software (der unter Live-Senden gewählte Port)</translation>
     </message>
     <message>
+        <source>Controller Emulator</source>
+        <translation>Controller-Emulator</translation>
+    </message>
+    <message>
         <source>{pad}: no such pad on this controller.</source>
         <translation>{pad}: Dieses Pad gibt es auf diesem Controller nicht.</translation>
     </message>
@@ -6668,6 +6672,38 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Klassisch: die üblichen Rahmen der App</translation>
     </message>
     <message>
+        <source>Live Dashboard</source>
+        <translation>Live-Dashboard</translation>
+    </message>
+    <message>
+        <source>Live Monitor</source>
+        <translation>Live Monitor</translation>
+    </message>
+    <message>
+        <source>MIDI Routing</source>
+        <translation>MIDI-Routing</translation>
+    </message>
+    <message>
+        <source>MIDI Clock</source>
+        <translation>MIDI-Clock</translation>
+    </message>
+    <message>
+        <source>Metronome</source>
+        <translation>Metronom</translation>
+    </message>
+    <message>
+        <source>Studio</source>
+        <translation>Studio</translation>
+    </message>
+    <message>
+        <source>Designer</source>
+        <translation>Designer</translation>
+    </message>
+    <message>
+        <source>Show {name} as hardware</source>
+        <translation>{name} als Hardware zeigen</translation>
+    </message>
+    <message>
         <source>My looks…</source>
         <translation>Meine Looks…</translation>
     </message>
@@ -8945,6 +8981,10 @@ Roh: {raw}</translation>
         <translation>Schleifenfrequenz (Hz)</translation>
     </message>
     <message>
+        <source>Metronome</source>
+        <translation>Metronom</translation>
+    </message>
+    <message>
         <source>Plays the rows of your Controller Setup session to an output, once or in a loop: a quick way to test LEDs or a mapping without touching the controller.</source>
         <translation>Spielt die Zeilen Ihrer Controller-Einrichtungs-Sitzung an einen Ausgang, einmal oder in Schleife: ein schneller Weg, LEDs oder ein Mapping zu testen, ohne den Controller anzufassen.</translation>
     </message>
@@ -9583,6 +9623,10 @@ Ausgewählte Zeilen in der Controller-Einrichtung: {selected}</translation>
     <message>
         <source>Send the clock while stopped</source>
         <translation>Clock auch im Stopp senden</translation>
+    </message>
+    <message>
+        <source>MIDI Routing</source>
+        <translation>MIDI-Routing</translation>
     </message>
     <message>
         <source>Clock</source>
@@ -12280,6 +12324,14 @@ Playlists und zwischengespeicherte Tags folgen den neuen Pfaden, und die veralte
     <message>
         <source>Live tools:</source>
         <translation>Live-Werkzeuge:</translation>
+    </message>
+    <message>
+        <source>Shown as a machine in the look above; unticked, as the rest of the app</source>
+        <translation>Als Maschine im obigen Look angezeigt; nicht angehakt wie der Rest der App</translation>
+    </message>
+    <message>
+        <source>As hardware:</source>
+        <translation>Als Hardware:</translation>
     </message>
     <message>
         <source>Expert mode: show every tool</source>

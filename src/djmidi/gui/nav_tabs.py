@@ -24,7 +24,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
-from djmidi.gui import theme
+from djmidi.gui import machine, theme
 from djmidi.gui.window_size import keep_tab_titles_whole
 
 CRUMB_SEPARATOR = " \u203a "
@@ -36,6 +36,11 @@ class _Page:
     widget: QWidget
     title: str
     path: tuple[QTabWidget, ...]  # the tab widgets from the top down to the page
+    tab: QWidget | None = None  # what its tab holds: the page on its faceplate (machine.enclose)
+
+    @property
+    def held(self) -> QWidget:
+        return self.tab if self.tab is not None else self.widget
 
 
 class NavTabs(QWidget):
@@ -112,9 +117,13 @@ class NavTabs(QWidget):
         (parent or self.top).addTab(group, title)
         return group
 
-    def add_page(self, key: str, widget: QWidget, title: str, parent: QTabWidget | None = None) -> int:
+    def add_page(
+        self, key: str, widget: QWidget, title: str, parent: QTabWidget | None = None, component: str = ""
+    ) -> int:
         holder = parent or self.top
-        holder.addTab(widget, title)
+        # a component (the Studio, the Designer) on a faceplate while the DJ shows it as hardware
+        tab = machine.enclose(widget, title, component) if component else None
+        holder.addTab(tab or widget, title)
         path = []
         tabs: QWidget | None = holder
         while isinstance(tabs, QTabWidget):
@@ -122,7 +131,7 @@ class NavTabs(QWidget):
             tabs = tabs.parentWidget()
             while tabs is not None and not isinstance(tabs, QTabWidget) and tabs is not self:
                 tabs = tabs.parentWidget()
-        self._pages.append(_Page(key, widget, title, tuple(path)))
+        self._pages.append(_Page(key, widget, title, tuple(path), tab))
         return len(self._pages) - 1
 
     def set_page_visible(self, key: str, visible: bool) -> None:
@@ -130,7 +139,7 @@ class NavTabs(QWidget):
         all hidden hides too. Selecting a hidden page shows it again."""
         page = self._pages[self.page_index(key)]
         holder = page.path[-1]
-        holder.setTabVisible(holder.indexOf(page.widget), visible)
+        holder.setTabVisible(holder.indexOf(page.held), visible)
         for depth in range(len(page.path) - 1, 0, -1):
             group, parent = page.path[depth], page.path[depth - 1]
             any_shown = any(group.isTabVisible(i) for i in range(group.count()))
@@ -144,7 +153,7 @@ class NavTabs(QWidget):
         """What the page is for, in plain words, on its tab."""
         page = self._pages[self.page_index(key)]
         holder = page.path[-1]
-        holder.setTabToolTip(holder.indexOf(page.widget), text)
+        holder.setTabToolTip(holder.indexOf(page.held), text)
 
     def breadcrumb(self, index: int | None = None) -> tuple[list[str], str]:
         """The titles from the top tab down to a page (the current one by default) and the page's
@@ -153,10 +162,10 @@ class NavTabs(QWidget):
         if not 0 <= index < len(self._pages):
             return [], ""
         page = self._pages[index]
-        chain: list[QWidget] = [*page.path, page.widget]
+        chain: list[QWidget] = [*page.path, page.held]
         titles = [parent.tabText(parent.indexOf(child)) for parent, child in pairwise(chain)]
         holder = page.path[-1]
-        return titles, holder.tabToolTip(holder.indexOf(page.widget))
+        return titles, holder.tabToolTip(holder.indexOf(page.held))
 
     def _update_crumb(self) -> None:
         titles, purpose = self.breadcrumb()
@@ -181,7 +190,7 @@ class NavTabs(QWidget):
 
     def is_page_visible(self, key: str) -> bool:
         page = self._pages[self.page_index(key)]
-        child: QWidget = page.widget
+        child: QWidget = page.held
         for tabs in reversed(page.path):
             if not tabs.isTabVisible(tabs.indexOf(child)):
                 return False
@@ -212,7 +221,7 @@ class NavTabs(QWidget):
         widget: QWidget = self.top.currentWidget()
         while isinstance(widget, QTabWidget):
             widget = widget.currentWidget()
-        return next((index for index, page in enumerate(self._pages) if page.widget is widget), -1)
+        return next((index for index, page in enumerate(self._pages) if page.held is widget), -1)
 
     def setCurrentIndex(self, index: int) -> None:
         if not 0 <= index < len(self._pages):
@@ -220,7 +229,7 @@ class NavTabs(QWidget):
         page = self._pages[index]
         if not self.is_page_visible(page.key):
             self.set_page_visible(page.key, True)  # asked for by a button: show it
-        child: QWidget = page.widget
+        child: QWidget = page.held
         for tabs in reversed(page.path):
             tabs.blockSignals(True)
             tabs.setCurrentWidget(child)
@@ -236,7 +245,7 @@ class NavTabs(QWidget):
             first = self._last < 0
             self._last = index
             if not first and index >= 0:
-                self._fade_in(self._pages[index].widget)
+                self._fade_in(self._pages[index].held)
             self.currentChanged.emit(index)
 
 

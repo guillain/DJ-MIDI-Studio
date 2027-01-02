@@ -145,7 +145,12 @@ class MetronomeView(QWidget):
         scroll.setWidgetResizable(True)
         scroll.setFrameShape(QFrame.Shape.NoFrame)
         scroll.setWidget(content)
-        layout = QVBoxLayout(self)
+        # the whole metronome on a faceplate while the DJ shows it as hardware
+        self.metronome_machine = machine.MachineFrame(self.tr("Metronome"), classic="plain", component=machine.METRONOME)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.addWidget(self.metronome_machine)
+        layout = QVBoxLayout(self.metronome_machine.body)
         layout.setContentsMargins(0, 0, 0, 0)
         # Golden rule: say what this window does before its controls.
         self.purpose_label = QLabel(

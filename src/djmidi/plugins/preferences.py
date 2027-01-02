@@ -53,6 +53,7 @@ class PluginPreferences:
     expert_mode: bool = False
     # How the live tools (sampler, looper, Live Dashboard) are drawn: gui/machine.LOOKS ids.
     live_look: str = "machines"
+    hardware_views: dict[str, bool] = field(default_factory=dict)  # component -> shown as hardware (the DJ's choices)
     auto_start_live_monitor: bool = True
     # Record every live set from launch ("record all", a dataset of each set).
     record_live_sets: bool = False
@@ -148,6 +149,7 @@ class PluginPreferences:
                 "language": self.language,
                 "expert_mode": self.expert_mode,
                 "live_look": self.live_look,
+                "hardware_views": dict(self.hardware_views),
                 "auto_start_live_monitor": self.auto_start_live_monitor,
                 "record_live_sets": self.record_live_sets,
                 "record_software_output_2": self.record_software_output,
@@ -223,6 +225,11 @@ class PluginPreferences:
             expert_mode=bool(raw.get("expert_mode", False)),
             # Lenient: a look a newer version added falls back to the machines.
             live_look=str(raw.get("live_look", "machines")) if isinstance(raw.get("live_look", "machines"), str) else "machines",
+            hardware_views={
+                str(key): value
+                for key, value in (raw.get("hardware_views") if isinstance(raw.get("hardware_views"), dict) else {}).items()
+                if isinstance(value, bool)
+            },
             auto_start_live_monitor=bool(raw.get("auto_start_live_monitor", True)),
             record_live_sets=bool(raw.get("record_live_sets", False)),
             record_software_output=bool(raw.get("record_software_output_2", False)),  # the old key (on) is not read

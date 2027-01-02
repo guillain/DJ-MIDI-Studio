@@ -15,6 +15,7 @@ redraws when the look or the theme changes (`signals.lookChanged`, `theme.signal
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass, field
 
 from PySide6.QtCore import (
@@ -106,6 +107,7 @@ LOOKS: dict[str, Look] = {
 class _LookSignals(QObject):
     lookChanged = Signal(str)
     lookPicked = Signal(str)  # the DJ picked a look from a machine's menu: MainWindow keeps it in Preferences
+    componentPicked = Signal(str, bool)  # a component shown as hardware or not, from its menu: kept too
 
 
 signals = _LookSignals()
@@ -114,6 +116,58 @@ _current = MACHINES
 
 def current_look() -> Look:
     return LOOKS.get(_current, LOOKS[MACHINES])
+
+
+# The app's components, each shown as hardware or not on its own (an emulator: "emulator:<controller>").
+MONITOR, ROUTING, CLOCK, METRONOME, DASHBOARD, STUDIO, DESIGNER = (
+    "monitor", "routing", "clock", "metronome", "dashboard", "studio", "designer"
+)
+EMULATOR = "emulator:"
+COMPONENTS = (DASHBOARD, MONITOR, ROUTING, CLOCK, METRONOME, STUDIO, DESIGNER)
+COMPONENT_LABELS = {
+    DASHBOARD: QT_TRANSLATE_NOOP("Machine", "Live Dashboard"),
+    MONITOR: QT_TRANSLATE_NOOP("Machine", "Live Monitor"),
+    ROUTING: QT_TRANSLATE_NOOP("Machine", "MIDI Routing"),
+    CLOCK: QT_TRANSLATE_NOOP("Machine", "MIDI Clock"),
+    METRONOME: QT_TRANSLATE_NOOP("Machine", "Metronome"),
+    STUDIO: QT_TRANSLATE_NOOP("Machine", "Studio"),
+    DESIGNER: QT_TRANSLATE_NOOP("Machine", "Designer"),
+}
+HARDWARE_BY_DEFAULT = frozenset({DASHBOARD, MONITOR, ROUTING, CLOCK, METRONOME})  # the live tools
+_hardware: dict[str, bool] = {}
+
+
+def as_hardware(component: str) -> bool:
+    """Whether a component is shown as hardware (in a machines look); the DJ's choice, else its default."""
+    return _hardware.get(component, component in HARDWARE_BY_DEFAULT)
+
+
+def hardware_choices() -> dict[str, bool]:
+    return dict(_hardware)
+
+
+def set_hardware_choices(choices: dict[str, bool]) -> None:
+    """The DJ's choices (Preferences), every component redrawn."""
+    _hardware.clear()
+    _hardware.update({key: bool(on) for key, on in choices.items() if isinstance(key, str)})
+    signals.lookChanged.emit(_current)
+
+
+def refresh() -> None:
+    """Every machine looks again (a component's name changed: an emulator's controller)."""
+    signals.lookChanged.emit(_current)
+
+
+def set_as_hardware(component: str, on: bool) -> None:
+    if as_hardware(component) != on:
+        _hardware[component] = on
+        signals.lookChanged.emit(_current)
+
+
+def pick_as_hardware(component: str, on: bool) -> None:
+    """Switched from the component's right-click menu: applied at once, kept by MainWindow."""
+    set_as_hardware(component, on)
+    signals.componentPicked.emit(component, on)
 
 
 def set_look(look_id: str) -> None:
@@ -135,9 +189,17 @@ def look_colours(look_id: str | None = None) -> dict[str, str]:
     return tokens
 
 
-def look_menu(parent: QWidget) -> QMenu:
-    """Every look to pick (the one in use ticked) and My looks…; a pick applies at once and is kept."""
+def look_menu(parent: QWidget, component: str = "", name: str = "") -> QMenu:
+    """Every look to pick (the one in use ticked) and My looks…; a pick applies at once and is kept. On a
+    component (`name` shown): its own Show as hardware switch first."""
     menu = QMenu(parent)
+    if component:
+        own = menu.addAction(QCoreApplication.translate("Machine", "Show {name} as hardware").format(name=name))
+        own.setCheckable(True)
+        own.setChecked(as_hardware(component))
+        own.setEnabled(current_look().faceplate)
+        own.toggled.connect(lambda on: pick_as_hardware(component, on))
+        menu.addSeparator()
     for look in LOOKS.values():
         if look.guest:
             continue
@@ -229,9 +291,15 @@ class _Follower(QObject):
         self._restyle = restyle
         signals.lookChanged.connect(self.changed)
         theme_signals.themeChanged.connect(self.changed)
+        widget.installEventFilter(self)  # put in a component (or shown in one): its switch may differ
 
     def changed(self, _value: str = "") -> None:
         self._restyle()
+
+    def eventFilter(self, watched, event) -> bool:
+        if event.type() in (QEvent.Type.ParentChange, QEvent.Type.Show):
+            self._restyle()
+        return False
 
 
 def _follow_look(widget: QWidget, restyle) -> None:
@@ -241,6 +309,24 @@ def _follow_look(widget: QWidget, restyle) -> None:
 
 
 follow_look = _follow_look
+
+
+def _component_frame(widget: QWidget) -> MachineFrame | None:
+    """The whole component `widget` sits in (the nearest machine with a component of its own)."""
+    parent = widget.parentWidget()
+    while parent is not None:
+        if isinstance(parent, MachineFrame) and parent._component:
+            return parent
+        parent = parent.parentWidget()
+    return None
+
+
+def plated_at(widget: QWidget) -> bool:
+    """Whether `widget` shows as hardware: a machines look, and the component it sits in shown as hardware."""
+    if isinstance(widget, MachineFrame):
+        return widget.plated()
+    frame = _component_frame(widget)
+    return frame.plated() if frame is not None else current_look().faceplate
 
 # A virtual controller's usual board (no skin): the Designer's colours as they always were.
 USUAL_BOARD = {
@@ -278,8 +364,11 @@ class MachineFrame(QFrame):
 
     NAMEPLATE = 26
 
-    def __init__(self, title: str, parent: QWidget | None = None, classic: str = "group") -> None:
+    def __init__(
+        self, title: str, parent: QWidget | None = None, classic: str = "group", component: str | Callable[[], str] = ""
+    ) -> None:
         super().__init__(parent)
+        self._component = component  # a whole component: on a faceplate only while it is shown as hardware
         self._title = title
         self._power = False
         self._classic = classic
@@ -309,23 +398,32 @@ class MachineFrame(QFrame):
             self._power = on
             self.update()
 
+    def component(self) -> str:
+        return self._component() if callable(self._component) else self._component
+
     def contextMenuEvent(self, event) -> None:  # a right-click on any machine: change the look right there
-        look_menu(self).exec(event.globalPos())
+        owner = self if self._component else _component_frame(self)
+        component, name = (owner.component(), owner._title) if owner is not None else ("", "")
+        look_menu(self, component, name).exec(event.globalPos())
 
     def power(self) -> bool:
         return self._power
 
+    def plated(self) -> bool:
+        """On a faceplate now: a machines look, and for a whole component its Show as hardware switch."""
+        component = self.component()
+        if component:
+            return current_look().faceplate and as_hardware(component)
+        owner = _component_frame(self)
+        return owner.plated() if owner is not None else current_look().faceplate
+
     def _restyle(self) -> None:
-        plate = current_look().faceplate
+        plate = self.plated()
         section = not plate and self._classic == "section"
         self._label.setVisible(section)
         layout = self.layout()
-        # on the metal, labels and boxes show the plate (the app's stylesheet gives some a background)
-        self.body.setStyleSheet(
-            "QWidget#machineBody, QWidget#machineBody QLabel, QWidget#machineBody QCheckBox { background: transparent; }"
-            if plate
-            else ""
-        )
+        # on the metal every part is the machine's: labels engraved, fields and lists on screens, buttons keys
+        self.body.setStyleSheet(panel_stylesheet("QWidget#machineBody") if plate else "")
         if plate:
             for child in self.body.findChildren(QWidget):  # rows of buttons, boxes of fields: see-through too
                 if not isinstance(child, _CONTROLS) and child.objectName() in ("", "machineRow"):
@@ -349,7 +447,7 @@ class MachineFrame(QFrame):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         rect = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
-        if not current_look().faceplate:
+        if not self.plated():
             if self._classic in ("section", "plain"):
                 return  # its title is a label (action_section), or it had none
             painter.setPen(QPen(QColor(c["panel_border"]), 1))
@@ -393,6 +491,49 @@ class MachineFrame(QFrame):
             faint.setAlpha(150)
             painter.setPen(faint)
             painter.drawText(area, Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignRight, MAKER)
+
+
+def panel_stylesheet(scope: str) -> str:
+    """What the parts laid on a faceplate look like (`scope` = the plate's content): labels and tick boxes
+    engraved on the metal (a tick box = a light), fields, lists and tables as screens, buttons as rubber keys."""
+    c = look_colours()
+    field = (
+        f"background: {c['lcd_bg']}; color: {c['lcd_text']}; border: 1px solid {c['face_edge']}; "
+        f"border-radius: 4px; selection-background-color: {c['lcd_dim']}; selection-color: {c['lcd_text']};"
+    )
+    key = (
+        f"background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {c['key_top']}, stop:1 {c['key_bottom']}); "
+        f"color: {c['key_text']}; border: 1px solid {c['key_edge']}; border-bottom: 3px solid {c['key_edge']}; "
+        "border-radius: 5px; padding: 4px 10px 3px 10px; font-weight: 600;"
+    )
+    return (
+        f"{scope} {{ background: transparent; }}"
+        f"{scope} QLabel {{ background: transparent; color: {c['engrave']}; }}"
+        f"{scope} QCheckBox, {scope} QRadioButton {{ background: transparent; color: {c['engrave']}; spacing: 7px; }}"
+        f"{scope} QCheckBox::indicator, {scope} QRadioButton::indicator {{ width: 11px; height: 11px; "
+        f"border-radius: 6px; border: 1px solid {c['face_edge']}; background: {c['lcd_bg']}; }}"
+        f"{scope} QCheckBox::indicator:checked, {scope} QRadioButton::indicator:checked {{ "
+        f"background: qradialgradient(cx:0.5, cy:0.5, radius:0.6, fx:0.4, fy:0.35, stop:0 #ffffff, "
+        f"stop:0.45 {c['lcd_text']}, stop:1 {c['lcd_dim']}); }}"
+        f"{scope} QComboBox, {scope} QAbstractSpinBox, {scope} QLineEdit {{ {field} padding: 3px 6px; }}"
+        f"{scope} QComboBox:disabled, {scope} QAbstractSpinBox:disabled, {scope} QLineEdit:disabled {{ "
+        f"color: {c['lcd_dim']}; }}"
+        f"{scope} QComboBox QAbstractItemView {{ {field} }}"
+        f"{scope} QAbstractItemView, {scope} QTextEdit, {scope} QPlainTextEdit {{ {field} "
+        f"gridline-color: {c['lcd_dim']}; alternate-background-color: {c['lcd_bg2']}; }}"
+        f"{scope} QHeaderView::section {{ background: {c['lcd_bg2']}; color: {c['lcd_text']}; border: none; "
+        f"border-right: 1px solid {c['lcd_dim']}; padding: 3px 6px; font-weight: 600; }}"
+        f"{scope} QTableCornerButton::section {{ background: {c['lcd_bg2']}; border: none; }}"
+        f"{scope} QPushButton {{ {key} }}"
+        f"{scope} QPushButton:pressed {{ border-bottom-width: 1px; margin-top: 2px; }}"
+        f"{scope} QPushButton:checked, {scope} QPushButton#primaryAction, {scope} QPushButton#clockAction {{ "
+        f"border: 2px solid {c['accent']}; border-bottom: 3px solid {c['accent']}; color: {c['accent_soft']}; }}"
+        f"{scope} QPushButton:disabled {{ color: {c['disabled_text']}; }}"
+        f"{scope} QPushButton[compact=\"true\"] {{ padding: 0px; border-bottom-width: 2px; }}"
+        f"{scope} QGroupBox {{ background: transparent; color: {c['engrave']}; border: 1px solid {c['face_edge']}; "
+        "border-radius: 6px; margin-top: 14px; padding-top: 6px; font-weight: 600; }"
+        f"{scope} QGroupBox::title {{ subcontrol-origin: margin; left: 10px; padding: 0 4px; background: transparent; color: {c['engrave']}; }}"
+    )
 
 
 def paint_plate(painter: QPainter, rect: QRectF, c: dict[str, str], screws: bool) -> None:
@@ -517,7 +658,7 @@ class LcdScreen(QFrame):
 
     def _restyle(self) -> None:
         c = look_colours()
-        plate = current_look().faceplate
+        plate = plated_at(self)
         if plate:
             self._column.setContentsMargins(12, 8, 12, 8)
             self.setStyleSheet(
@@ -565,7 +706,7 @@ class _Dress(QObject):
         self._screws = screws
 
     def eventFilter(self, watched, event) -> bool:
-        if watched is self._frame and event.type() == QEvent.Type.Paint and current_look().faceplate:
+        if watched is self._frame and event.type() == QEvent.Type.Paint and plated_at(self._frame):
             painter = QPainter(self._frame)
             painter.setRenderHint(QPainter.RenderHint.Antialiasing)
             paint_plate(painter, QRectF(self._frame.rect()).adjusted(0.5, 0.5, -0.5, -0.5), look_colours(), self._screws)
@@ -584,7 +725,7 @@ def dress(frame: QFrame, screws: bool = True) -> QFrame:
         frame.setStyleSheet(
             f"QFrame#{name} {{ background: transparent; border: none; }}"
             f"QFrame#{name} QLabel, QFrame#{name} QCheckBox {{ background: transparent; }}"
-            if current_look().faceplate
+            if plated_at(frame)
             else ""
         )
         frame.update()
@@ -594,15 +735,25 @@ def dress(frame: QFrame, screws: bool = True) -> QFrame:
     return frame
 
 
+def enclose(widget: QWidget, title: str, component: str | Callable[[], str]) -> MachineFrame:
+    """A whole component (`widget`) laid on a machine's faceplate named `title`; nothing around it in the
+    classic look or while the DJ shows it as usual (`as_hardware`)."""
+    frame = MachineFrame(title, classic="plain", component=component)
+    box = QVBoxLayout(frame.body)
+    box.setContentsMargins(0, 0, 0, 0)
+    box.addWidget(widget)
+    return frame
+
+
 def classic_only(widget: QWidget) -> QWidget:
     """A part the machine shows otherwise (a title its nameplate carries): hidden in a faceplate look."""
-    _follow_look(widget, lambda: widget.setVisible(not current_look().faceplate))
+    _follow_look(widget, lambda: widget.setVisible(not plated_at(widget)))
     return widget
 
 
 def machine_only(widget: QWidget) -> QWidget:
     """A part only a machine has (its screen): shown in a faceplate look, hidden in the classic one."""
-    _follow_look(widget, lambda: widget.setVisible(current_look().faceplate))
+    _follow_look(widget, lambda: widget.setVisible(plated_at(widget)))
     return widget
 
 
@@ -612,7 +763,7 @@ def hardware_key(button: QPushButton) -> QPushButton:
 
     def restyle() -> None:
         c = look_colours()
-        if not current_look().faceplate:
+        if not plated_at(button):
             button.setStyleSheet("")
             return
         button.setStyleSheet(
@@ -651,7 +802,7 @@ class LcdBar(QWidget):
 
     def paintEvent(self, event) -> None:
         c = look_colours()
-        plate = current_look().faceplate
+        plate = plated_at(self)
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         rect = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)

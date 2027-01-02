@@ -279,7 +279,9 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             apply_theme(application, self.preferences.theme)
             machine.load_custom_looks()  # the DJ's own looks, before the one in use is picked
             machine.set_look(self.preferences.live_look)
+            machine.set_hardware_choices(self.preferences.hardware_views)
             machine.signals.lookPicked.connect(self._on_look_picked)
+            machine.signals.componentPicked.connect(self._on_component_picked)
             # Follow the OS light/dark switch live while in "system" mode.
             application.styleHints().colorSchemeChanged.connect(self._on_os_color_scheme_changed)
         self.setWindowTitle("DJ MIDI Studio")
@@ -554,7 +556,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             "images", self.controller_image_view, self.tr("Images"), controller_tabs
         )
         self._tab_indexes["atelier"] = self.left_tabs.add_page(
-            "atelier", self.atelier_view, self.tr("Studio"), controller_tabs
+            "atelier", self.atelier_view, self.tr("Studio"), controller_tabs, component=machine.STUDIO
         )
         # The Designer (WYSIWYG): draw a controller surface, a function per control.
         self.surface_designer = SurfaceDesigner()
@@ -604,7 +606,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self.surface_designer.coloursRequested.connect(lambda name: self.open_colour_chart(name or None))
         self.surface_designer.playTogetherRequested.connect(self._on_play_surface_together)
         self._tab_indexes["designer"] = self.left_tabs.add_page(
-            "designer", self.surface_designer, self.tr("Designer"), controller_tabs
+            "designer", self.surface_designer, self.tr("Designer"), controller_tabs, component=machine.DESIGNER
         )
         by_tabs = self.left_tabs.add_group(self.tr("Mapping"), controller_tabs)
         self._tab_indexes["channel"] = self.left_tabs.add_page("channel", channel_pair, self.tr("By Channel"), by_tabs)
@@ -2633,6 +2635,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             if application is not None:
                 apply_theme(application, self.preferences.theme)
             machine.set_look(self.preferences.live_look)
+            machine.set_hardware_choices(self.preferences.hardware_views)
             self._apply_plugin_preferences()
             self.sampler_output.set_device(self.preferences.sampler_output, self.preferences.sampler_first_channel)
             self.apply_deck_follow()
@@ -4045,6 +4048,11 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
     def _on_look_picked(self, look_id: str) -> None:
         """A look picked from a machine's right-click menu: kept like one chosen in Preferences."""
         self.preferences.live_look = look_id
+        self._save_preferences()
+
+    def _on_component_picked(self, component: str, on: bool) -> None:
+        """A component shown as hardware or not from its right-click menu: kept like a Preferences choice."""
+        self.preferences.hardware_views[component] = on
         self._save_preferences()
 
     def _save_preferences(self) -> None:

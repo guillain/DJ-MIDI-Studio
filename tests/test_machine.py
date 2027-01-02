@@ -216,9 +216,9 @@ def test_the_clock_panel_has_a_machine_screen_only_in_the_machines_look():
     view.show_clock_screen(now=0.0)
     assert view.clock_screen_state.text() == "NO CLOCK ROUTE YET" and view.clock_screen_tempo.text() == "— BPM"
     assert not view.clock_machine.power() and not any(led.is_on() for led in view.clock_leds)
-    assert not view.clock_machine.isHidden()
+    assert not view.clock_screen.isHidden()
     machine.set_look(machine.CLASSIC)
-    assert view.clock_machine.isHidden()
+    assert view.clock_screen.isHidden() and not view.clock_machine.plated()
 
 
 def test_the_live_monitor_shows_the_newest_message_on_its_screen():
@@ -302,3 +302,44 @@ def test_a_look_picked_on_a_machine_is_saved_in_preferences(tmp_path):
     assert window.preferences.live_look == machine.CLASSIC
     assert PluginPreferences.load(window.preferences_path).live_look == machine.CLASSIC
     window.close()
+
+
+def test_each_component_is_shown_as_hardware_on_its_own_and_its_menu_switches_it():
+    from PySide6.QtWidgets import QLabel
+
+    inner = QLabel("x")
+    studio = machine.enclose(inner, "Studio", machine.STUDIO)
+    clock = machine.MachineFrame("Clock", classic="plain", component=machine.CLOCK)
+    module = machine.MachineFrame("Module")
+    machine.enclose(module, "Designer", machine.DESIGNER)
+    assert clock.plated() and not studio.plated()  # the live tools by default, the others as usual
+    assert not machine.plated_at(inner) and not module.plated()  # a machine inside follows its component
+    picked = []
+    machine.signals.componentPicked.connect(lambda key, on: picked.append((key, on)))
+    menu = machine.look_menu(studio, machine.STUDIO, "Studio")
+    switch = menu.actions()[0]
+    assert switch.isCheckable() and not switch.isChecked() and "Studio" in switch.text()
+    switch.trigger()
+    assert studio.plated() and machine.plated_at(inner) and picked == [(machine.STUDIO, True)]
+    assert clock.plated() and not module.plated()  # the others keep theirs
+    machine.set_hardware_choices({machine.CLOCK: False, machine.DESIGNER: True})
+    assert not clock.plated() and module.plated() and not studio.plated()
+    emulator = machine.enclose(QLabel(), "XP2", lambda: machine.EMULATOR + "DDJ-XP2")
+    assert not emulator.plated()
+    machine.set_as_hardware(machine.EMULATOR + "DDJ-XP2", True)
+    assert emulator.plated()
+    machine.set_look(machine.CLASSIC)
+    try:
+        assert not emulator.plated() and not module.plated()  # the classic look: none
+    finally:
+        machine.set_look(machine.MACHINES)
+
+
+def test_the_hardware_choices_are_kept_in_preferences(tmp_path):
+    from djmidi.plugins.preferences import PluginPreferences
+
+    preferences = PluginPreferences()
+    preferences.hardware_views = {"studio": True, "emulator:DDJ-XP2": False}
+    path = tmp_path / "preferences.json"
+    preferences.save(path)
+    assert PluginPreferences.load(path).hardware_views == {"studio": True, "emulator:DDJ-XP2": False}

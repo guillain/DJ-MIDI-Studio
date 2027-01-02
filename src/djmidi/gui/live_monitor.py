@@ -275,7 +275,7 @@ class LiveMonitorView(QWidget):
         status_row.addWidget(self._status_label, 1)
         status_row.addWidget(help_button(self, *help_texts.LIVE_MONITOR), 0, Qt.AlignmentFlag.AlignTop)
         controls_layout.addLayout(status_row)
-        controls_layout.addWidget(self._build_monitor_machine())
+        self._build_monitor_machine()
         controls_layout.addLayout(virtual_row)
         # Golden rule: the CoreMIDI explanation is reference, not a step --
         # it moves to the tooltip of the option it explains.
@@ -347,6 +347,9 @@ class LiveMonitorView(QWidget):
         top_scroll = AutoSizeScrollArea()
         top_scroll.setWidgetResizable(True)
         top_scroll.setFrameShape(QFrame.Shape.NoFrame)
+        top_scroll.setStyleSheet("QScrollArea { background: transparent; }")
+        top_scroll.viewport().setAutoFillBackground(False)
+        top_scroll.viewport().setStyleSheet("background: transparent;")
         top_scroll.setWidget(top_row_container)
 
         # The DJ drags the line between the controls and the log to give either the room
@@ -357,9 +360,14 @@ class LiveMonitorView(QWidget):
         self.splitter.addWidget(self._log)
         self.splitter.setStretchFactor(0, 0)
         self.splitter.setStretchFactor(1, 1)
+        # the whole monitor on the machine's faceplate: its screen on top, the sources, controls and log under it
+        body = QVBoxLayout(self.monitor_machine.body)
+        body.setContentsMargins(0, 0, 0, 0)
+        body.addWidget(self.monitor_screen)
+        body.addWidget(self.splitter, 1)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(4, 4, 4, 4)
-        layout.addWidget(self.splitter)
+        layout.addWidget(self.monitor_machine)
         self._top_fitted = False
 
         # Simple mode (golden rule): the log names what was pressed; the raw
@@ -466,16 +474,14 @@ class LiveMonitorView(QWidget):
     def _build_monitor_machine(self) -> QWidget:
         """The monitor as a machine (machines look only): the newest message on its screen, how many came in,
         a power light while it listens. Classic shows the panel exactly as before."""
-        self.monitor_machine = machine.MachineFrame(self.tr("Monitor"), classic="plain")
-        box = QVBoxLayout(self.monitor_machine.body)
-        box.setContentsMargins(0, 0, 0, 0)
+        self.monitor_machine = machine.MachineFrame(self.tr("Monitor"), classic="plain", component=machine.MONITOR)
         self.monitor_screen = machine.LcdScreen()
         self.monitor_screen_event = self.monitor_screen.add_line(14)
         self.monitor_screen_detail = self.monitor_screen.add_line(10)
         self.monitor_screen_event.setText(self.tr("WAITING FOR MIDI"))
         self._screen_count = 0
-        box.addWidget(self.monitor_screen)  # its Start keeps the accent colour: the next step stays obvious
-        return machine.machine_only(self.monitor_machine)
+        machine.machine_only(self.monitor_screen)  # its Start keeps the accent colour: the next step stays obvious
+        return self.monitor_machine
 
     def _show_on_screen(self, event: MidiEvent, detail: str) -> None:
         """The newest message shown on the monitor machine's screen, in plain words first."""
@@ -725,7 +731,7 @@ class LiveMonitorView(QWidget):
         self._remember_port(event.port)
         if not self._shown(event):
             self._log.setRowHidden(row, True)
-        elif machine.current_look().faceplate:
+        elif machine.plated_at(self.monitor_machine):
             self._show_on_screen(event, detail)
         if not self._in_batch:
             self._log.scrollToBottom()

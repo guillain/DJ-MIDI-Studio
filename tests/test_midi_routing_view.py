@@ -445,7 +445,11 @@ def test_clock_intro_hint_label_restyles_live_on_a_theme_switch():
     """A per-widget inline stylesheet (the muted 'hint' shade) overrides the
     #midiToolsSurface QLabel cascade for this one label, so it needs its own
     explicit refresh -- not just whatever _apply_dj_style's cascade does."""
+    from djmidi.gui import machine
+
     view = MidiRoutingView()
+    assert machine.look_colours()["engrave"] in view._clock_intro.styleSheet()  # engraved on its faceplate
+    machine.set_as_hardware(machine.CLOCK, False)  # shown as usual: the app's hint shade
     try:
         theme.apply_theme(QApplication.instance(), "light")
         assert theme.colors("light")["hint_text"] in view._clock_intro.styleSheet()
