@@ -384,6 +384,19 @@ board an accented step has a bigger dot. Press the pad again with **Accent**
 down to take the accent off (the step stays on). Each pattern keeps its own
 accents.
 
+### Mute a sound live
+
+**Sounds** under **Patterns** shows a chip per sound of the sampler, with its
+name. Click one to mute that sound: it stops playing at once, its chip reads
+**(muted)** and its steps stay on the board, faded and dashed (on your
+controller, its pads go dark). Click it again to bring it back, steps and all.
+Great for a drop: take the kick away for a few bars, then slam it back.
+
+From your controller: pick a matrix of buttons in **Mute sounds with** (on the
+CMD LC-1, the eight number buttons). Its first button mutes or brings back the
+first sound, the second the second one, and so on; each button stays lit while
+its sound plays.
+
 ### Patterns: variations live
 
 A sampler keeps four patterns of steps. **Patterns** under **Sampler** shows
