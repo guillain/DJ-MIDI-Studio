@@ -4466,7 +4466,7 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
     </message>
     <message>
         <source>Finds the rings of LEDs around knobs.&lt;ul&gt;&lt;li&gt;Turn a knob that has a ring: the app hears its channel and Control Change.&lt;/li&gt;&lt;li&gt;&lt;b&gt;▶ Go round&lt;/b&gt;: one LED should go round the ring. Set &lt;b&gt;LEDs around&lt;/b&gt; to the last LED it reached and &lt;b&gt;Knobs in a row&lt;/b&gt; to how many knobs like it stand side by side.&lt;/li&gt;&lt;li&gt;&lt;b&gt;All off&lt;/b&gt; sends the &lt;b&gt;Off value&lt;/b&gt; to every ring of the row: if they stay lit, try another value.&lt;/li&gt;&lt;/ul&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>Trouve les anneaux de LED autour des potards.&lt;ul&gt;&lt;li&gt;Tournez un potard qui a un anneau : l&apos;app entend son canal et son Control Change.&lt;/li&gt;&lt;li&gt;&lt;b&gt;▶ Faire le tour&lt;/b&gt; : une LED doit faire le tour de l&apos;anneau. Réglez &lt;b&gt;LED autour&lt;/b&gt; sur la dernière LED atteinte et &lt;b&gt;Potards alignés&lt;/b&gt; sur le nombre de potards pareils côte à côte.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Tout éteindre&lt;/b&gt; envoie la &lt;b&gt;Valeur éteinte&lt;/b&gt; à chaque anneau de la rangée : s&apos;ils restent allumés, essayez une autre valeur.&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
         <source>Sampler</source>

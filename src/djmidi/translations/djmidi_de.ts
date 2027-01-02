@@ -4466,7 +4466,7 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
     </message>
     <message>
         <source>Finds the rings of LEDs around knobs.&lt;ul&gt;&lt;li&gt;Turn a knob that has a ring: the app hears its channel and Control Change.&lt;/li&gt;&lt;li&gt;&lt;b&gt;▶ Go round&lt;/b&gt;: one LED should go round the ring. Set &lt;b&gt;LEDs around&lt;/b&gt; to the last LED it reached and &lt;b&gt;Knobs in a row&lt;/b&gt; to how many knobs like it stand side by side.&lt;/li&gt;&lt;li&gt;&lt;b&gt;All off&lt;/b&gt; sends the &lt;b&gt;Off value&lt;/b&gt; to every ring of the row: if they stay lit, try another value.&lt;/li&gt;&lt;/ul&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>Findet die LED-Ringe um Regler.&lt;ul&gt;&lt;li&gt;Drehen Sie einen Regler mit Ring: Die App hört seinen Kanal und Control Change.&lt;/li&gt;&lt;li&gt;&lt;b&gt;▶ Einmal herum&lt;/b&gt;: Eine LED sollte um den Ring laufen. Stellen Sie &lt;b&gt;LEDs im Ring&lt;/b&gt; auf die letzte erreichte LED und &lt;b&gt;Regler in einer Reihe&lt;/b&gt; auf die Zahl gleicher Regler nebeneinander.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Alle aus&lt;/b&gt; sendet den &lt;b&gt;Wert für aus&lt;/b&gt; an jeden Ring der Reihe: Bleiben sie an, probieren Sie einen anderen Wert.&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
         <source>Sampler</source>
