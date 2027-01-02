@@ -1343,10 +1343,10 @@ class SurfaceDesigner(QWidget):
         self.skin_combo.activated.connect(lambda _index: self.canvas.set_skin(self.skin_combo.currentData() or ""))
         self.canvas.boardColourChanged.connect(lambda _colour: self._show_skins())
         hardware.follow_look(self.skin_combo, self._show_skins)  # a look made or deleted: the list follows
-        zoom_row.addWidget(QLabel(self.tr("Skin:")))
+        zoom_row.addWidget(QLabel(self.tr("Look:")))
         zoom_row.addWidget(self.skin_combo)
         self.skin_library_button = QPushButton(self.tr("Library…"))
-        self.skin_library_button.setToolTip(self.tr("See every skin as a picture, inspired by DJ gear, and pick one"))
+        self.skin_library_button.setToolTip(self.tr("See every look as a picture, inspired by DJ gear, and pick one"))
         self.skin_library_button.clicked.connect(lambda: self.open_skin_library())
         zoom_row.addWidget(self.skin_library_button)
         # Plain words, not bare arrows (golden rule); the icon comes from the text.

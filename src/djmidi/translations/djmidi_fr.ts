@@ -4389,6 +4389,26 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>Mes allures</translation>
     </message>
     <message>
+        <source>Your own look for the live tools and the virtual controllers.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Start from&lt;/b&gt; a ready-made look, give it a &lt;b&gt;Name&lt;/b&gt;, then click a colour to change it: the small machine below shows the result at once.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Save this look&lt;/b&gt; keeps it in your workspace&apos;s Looks folder. It then shows in &lt;b&gt;Preferences → Look → Live tools&lt;/b&gt; and in the Designer&apos;s &lt;b&gt;Look&lt;/b&gt; list.&lt;/li&gt;&lt;li&gt;Pick one of yours in &lt;b&gt;Look&lt;/b&gt; to change it, or &lt;b&gt;Delete this look&lt;/b&gt;: what wore it goes back to Machines.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Export this look…&lt;/b&gt; makes a file to give to another DJ; &lt;b&gt;Import a look…&lt;/b&gt; adds one somebody gave you.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Propose for the library…&lt;/b&gt; opens a pre-filled issue on the project&apos;s page: say what finish inspired it, then submit it. Nothing leaves the app until you do.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Votre propre allure pour les outils du live et les contrôleurs virtuels.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Partir de&lt;/b&gt; une allure toute prête, donnez-lui un &lt;b&gt;Nom&lt;/b&gt;, puis cliquez sur une couleur pour la changer : la petite machine en dessous montre le résultat aussitôt.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Enregistrer cette allure&lt;/b&gt; la garde dans le dossier Looks de votre espace de travail. Elle apparaît alors dans &lt;b&gt;Préférences → Apparence → Outils du live&lt;/b&gt; et dans la liste &lt;b&gt;Allure&lt;/b&gt; du Designer.&lt;/li&gt;&lt;li&gt;Choisissez une des vôtres dans &lt;b&gt;Allure&lt;/b&gt; pour la changer, ou &lt;b&gt;Supprimer cette allure&lt;/b&gt; : ce qui la portait revient à Machines.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Exporter cette allure…&lt;/b&gt; crée un fichier à donner à un autre DJ ; &lt;b&gt;Importer une allure…&lt;/b&gt; ajoute celle qu&apos;on vous a donnée.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Proposer à la bibliothèque…&lt;/b&gt; ouvre un ticket pré-rempli sur la page du projet : dites quelle finition l&apos;a inspirée, puis validez-le. Rien ne quitte l&apos;app tant que vous ne l&apos;avez pas fait.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Library of looks</source>
+        <translation>Bibliothèque d&apos;allures</translation>
+    </message>
+    <message>
+        <source>Every look as a small machine: the library, inspired by the finishes of DJ gear, then yours.&lt;ul&gt;&lt;li&gt;Click one to use it: the one in use is framed.&lt;/li&gt;&lt;li&gt;From Preferences, tick &lt;b&gt;Also dress my drawn controllers (Designer)&lt;/b&gt; first and every controller you drew wears it too.&lt;/li&gt;&lt;li&gt;Make your own with &lt;b&gt;My looks…&lt;/b&gt; in Preferences.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Chaque allure en petite machine : la bibliothèque, inspirée des finitions du matériel DJ, puis les vôtres.&lt;ul&gt;&lt;li&gt;Cliquez sur l&apos;une pour l&apos;utiliser : celle en service est encadrée.&lt;/li&gt;&lt;li&gt;Depuis les Préférences, cochez d&apos;abord &lt;b&gt;Habiller aussi mes contrôleurs dessinés (Designer)&lt;/b&gt; et chaque contrôleur dessiné la prend aussi.&lt;/li&gt;&lt;li&gt;Faites la vôtre avec &lt;b&gt;Mes allures…&lt;/b&gt; dans les Préférences.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Preferences</source>
+        <translation>Préférences</translation>
+    </message>
+    <message>
+        <source>Everything the app does on its own, one tab per subject.&lt;ul&gt;&lt;li&gt;&lt;b&gt;General&lt;/b&gt;: the language, expert mode, what happens when the app starts, your files.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Look&lt;/b&gt;: the theme, how the live tools look (&lt;b&gt;Library…&lt;/b&gt;, &lt;b&gt;My looks…&lt;/b&gt;), and which tools and pages show as hardware.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Sound&lt;/b&gt;: where the pads&apos; sounds play.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Plugins&lt;/b&gt;: the controllers and DJ software the app shows.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Controller sync&lt;/b&gt;: when to sync your controllers, and their sync sets.&lt;/li&gt;&lt;/ul&gt;Nothing changes until you click &lt;b&gt;Save&lt;/b&gt;.</source>
+        <translation>Tout ce que l&apos;app fait d&apos;elle-même, un onglet par sujet.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Général&lt;/b&gt; : la langue, le mode expert, ce qui se passe au lancement de l&apos;app, vos fichiers.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Apparence&lt;/b&gt; : le thème, l&apos;allure des outils du live (&lt;b&gt;Bibliothèque…&lt;/b&gt;, &lt;b&gt;Mes allures…&lt;/b&gt;), et quels outils et pages s&apos;affichent comme un matériel.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Son&lt;/b&gt; : où jouent les sons des pads.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Plugins&lt;/b&gt; : les contrôleurs et logiciels DJ que l&apos;app affiche.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Synchro des contrôleurs&lt;/b&gt; : quand synchroniser vos contrôleurs, et leurs jeux de synchro.&lt;/li&gt;&lt;/ul&gt;Rien ne change tant que vous ne cliquez pas sur &lt;b&gt;Enregistrer&lt;/b&gt;.</translation>
+    </message>
+    <message>
         <source>Metronome</source>
         <translation>Métronome</translation>
     </message>
@@ -4487,10 +4507,6 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
     <message>
         <source>Forwards or generates MIDI Clock (Start/Stop/Continue + 24 ticks per beat).&lt;br&gt;&lt;br&gt;Serato doesn&apos;t send MIDI Clock but shares its tempo over Ableton Link: tick &lt;b&gt;Enable Clock mirror policy&lt;/b&gt;, choose &lt;i&gt;Ableton Link (DJ MIDI Studio)&lt;/i&gt; as the source and your hardware&apos;s MIDI output as the destination, &lt;b&gt;Add Clock route&lt;/b&gt;, then &lt;b&gt;Start routing&lt;/b&gt;. Serato never sends Start over Link: press &lt;b&gt;Start the clock on the next bar&lt;/b&gt; and your gear starts on Serato&apos;s next downbeat, no Ableton Live needed. The status line shows &lt;i&gt;CLOCK ACTIVE&lt;/i&gt; while ticks flow.</source>
         <translation>Transmet ou génère une MIDI Clock (Start/Stop/Continue + 24 tops par temps).&lt;br&gt;&lt;br&gt;Serato n&apos;envoie pas de MIDI Clock mais partage son tempo via Ableton Link : cochez &lt;b&gt;Activer le relais de l&apos;horloge&lt;/b&gt;, choisissez &lt;i&gt;Ableton Link (DJ MIDI Studio)&lt;/i&gt; comme source et la sortie MIDI de votre matériel comme destination, &lt;b&gt;Ajouter une route d&apos;horloge&lt;/b&gt;, puis &lt;b&gt;Démarrer le routage&lt;/b&gt;. Serato n&apos;envoie jamais de Start via Link : cliquez sur &lt;b&gt;Démarrer l&apos;horloge à la prochaine mesure&lt;/b&gt; et votre matériel démarre sur le prochain premier temps de Serato, sans Ableton Live. La ligne d&apos;état affiche &lt;i&gt;HORLOGE ACTIVE&lt;/i&gt; tant que les tops circulent.</translation>
-    </message>
-    <message>
-        <source>Your own look for the live tools and the virtual controllers.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Start from&lt;/b&gt; a ready-made look, give it a &lt;b&gt;Name&lt;/b&gt;, then click a colour to change it: the small machine below shows the result at once.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Save this look&lt;/b&gt; keeps it in your workspace&apos;s Looks folder. It then shows in &lt;b&gt;Preferences → Look → Live tools&lt;/b&gt; and in the Designer&apos;s &lt;b&gt;Skin&lt;/b&gt; list.&lt;/li&gt;&lt;li&gt;Pick one of yours in &lt;b&gt;Look&lt;/b&gt; to change it, or &lt;b&gt;Delete this look&lt;/b&gt;: what wore it goes back to Machines.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Export this look…&lt;/b&gt; makes a file to give to another DJ; &lt;b&gt;Import a look…&lt;/b&gt; adds one somebody gave you.&lt;/li&gt;&lt;/ul&gt;</source>
-        <translation>Votre propre allure pour les outils du live et les contrôleurs virtuels.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Partir de&lt;/b&gt; une allure toute prête, donnez-lui un &lt;b&gt;Nom&lt;/b&gt;, puis cliquez sur une couleur pour la changer : la petite machine en dessous montre le résultat aussitôt.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Enregistrer cette allure&lt;/b&gt; la garde dans le dossier Looks de votre espace de travail. Elle apparaît alors dans &lt;b&gt;Préférences → Apparence → Outils du live&lt;/b&gt; et dans la liste &lt;b&gt;Habillage&lt;/b&gt; du Designer.&lt;/li&gt;&lt;li&gt;Choisissez une des vôtres dans &lt;b&gt;Allure&lt;/b&gt; pour la changer, ou &lt;b&gt;Supprimer cette allure&lt;/b&gt; : ce qui la portait revient à Machines.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Exporter cette allure…&lt;/b&gt; crée un fichier à donner à un autre DJ ; &lt;b&gt;Importer une allure…&lt;/b&gt; ajoute celle qu&apos;on vous a donnée.&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
         <source>Plays the rows captured in &lt;b&gt;Controller → Setup&lt;/b&gt; to an output port: the selected rows or all of them once, or on a loop at the chosen frequency and value. Handy to blink LEDs, test a mapping, or keep a device awake.</source>
@@ -6586,8 +6602,8 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Choisir une couleur</translation>
     </message>
     <message>
-        <source>Saved: {name} is in Preferences → Look and the Designer&apos;s Skin list.</source>
-        <translation>Enregistrée : {name} est dans Préférences → Apparence et dans la liste Habillage du Designer.</translation>
+        <source>Saved: {name} is in Preferences → Look and the Designer&apos;s Look list.</source>
+        <translation>Enregistrée : {name} est dans Préférences → Apparence et dans la liste Allure du Designer.</translation>
     </message>
     <message>
         <source>Export this look</source>
@@ -16376,8 +16392,8 @@ Activer le suivi ?</translation>
         <translation>Garder l&apos;allure {name}</translation>
     </message>
     <message>
-        <source>{name} is now one of your looks: Preferences → Look and the Designer&apos;s Skin list.</source>
-        <translation>{name} fait maintenant partie de vos allures : Préférences → Apparence et la liste Habillage du Designer.</translation>
+        <source>{name} is now one of your looks: Preferences → Look and the Designer&apos;s Look list.</source>
+        <translation>{name} fait maintenant partie de vos allures : Préférences → Apparence et la liste Allure du Designer.</translation>
     </message>
     <message>
         <source>{name} is picked: connect with the other DJs, then click Share with the others.</source>
@@ -17843,16 +17859,8 @@ Activer le suivi ?</translation>
         <translation>Comment ce contrôleur est dessiné : le plateau habituel, ou une allure avec façades et touches (créez la vôtre dans Préférences → Mes allures…)</translation>
     </message>
     <message>
-        <source>Skin:</source>
-        <translation>Habillage :</translation>
-    </message>
-    <message>
         <source>Library…</source>
         <translation>Bibliothèque…</translation>
-    </message>
-    <message>
-        <source>See every skin as a picture, inspired by DJ gear, and pick one</source>
-        <translation>Voir chaque habillage en image, inspiré du matériel DJ, et en choisir un</translation>
     </message>
     <message>
         <source>Undo</source>
@@ -18493,6 +18501,14 @@ Activer le suivi ?</translation>
     <message>
         <source>{left} left out: the matrix is full.</source>
         <translation>{left} laissé(s) de côté : la matrice est pleine.</translation>
+    </message>
+    <message>
+        <source>Look:</source>
+        <translation>Allure :</translation>
+    </message>
+    <message>
+        <source>See every look as a picture, inspired by DJ gear, and pick one</source>
+        <translation>Voir chaque allure en image, inspirée du matériel DJ, et en choisir une</translation>
     </message>
     <message>
         <source>Hold to</source>

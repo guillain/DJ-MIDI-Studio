@@ -4389,6 +4389,26 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>Meine Looks</translation>
     </message>
     <message>
+        <source>Your own look for the live tools and the virtual controllers.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Start from&lt;/b&gt; a ready-made look, give it a &lt;b&gt;Name&lt;/b&gt;, then click a colour to change it: the small machine below shows the result at once.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Save this look&lt;/b&gt; keeps it in your workspace&apos;s Looks folder. It then shows in &lt;b&gt;Preferences → Look → Live tools&lt;/b&gt; and in the Designer&apos;s &lt;b&gt;Look&lt;/b&gt; list.&lt;/li&gt;&lt;li&gt;Pick one of yours in &lt;b&gt;Look&lt;/b&gt; to change it, or &lt;b&gt;Delete this look&lt;/b&gt;: what wore it goes back to Machines.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Export this look…&lt;/b&gt; makes a file to give to another DJ; &lt;b&gt;Import a look…&lt;/b&gt; adds one somebody gave you.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Propose for the library…&lt;/b&gt; opens a pre-filled issue on the project&apos;s page: say what finish inspired it, then submit it. Nothing leaves the app until you do.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Ihr eigener Look für die Live-Werkzeuge und die virtuellen Controller.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ausgehend von&lt;/b&gt; einem fertigen Look tragen Sie einen &lt;b&gt;Name&lt;/b&gt; ein und klicken dann auf eine Farbe, um sie zu ändern: Die kleine Maschine darunter zeigt das Ergebnis sofort.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Diesen Look speichern&lt;/b&gt; legt ihn im Ordner Looks Ihres Arbeitsbereichs ab. Er erscheint dann unter &lt;b&gt;Einstellungen → Aussehen → Live-Werkzeuge&lt;/b&gt; und in der Liste &lt;b&gt;Look&lt;/b&gt; des Designers.&lt;/li&gt;&lt;li&gt;Wählen Sie unter &lt;b&gt;Look&lt;/b&gt; einen Ihrer Looks, um ihn zu ändern, oder &lt;b&gt;Diesen Look löschen&lt;/b&gt;: Was ihn trug, kehrt zu Maschinen zurück.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Diesen Look exportieren…&lt;/b&gt; erstellt eine Datei für einen anderen DJ; &lt;b&gt;Einen Look importieren…&lt;/b&gt; fügt einen hinzu, den Sie bekommen haben.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Für die Bibliothek vorschlagen…&lt;/b&gt; öffnet ein vorausgefülltes Issue auf der Projektseite: Sagen Sie, welches Finish ihn inspiriert hat, und senden Sie es ab. Nichts verlässt die App, bevor Sie das tun.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Library of looks</source>
+        <translation>Bibliothek der Looks</translation>
+    </message>
+    <message>
+        <source>Every look as a small machine: the library, inspired by the finishes of DJ gear, then yours.&lt;ul&gt;&lt;li&gt;Click one to use it: the one in use is framed.&lt;/li&gt;&lt;li&gt;From Preferences, tick &lt;b&gt;Also dress my drawn controllers (Designer)&lt;/b&gt; first and every controller you drew wears it too.&lt;/li&gt;&lt;li&gt;Make your own with &lt;b&gt;My looks…&lt;/b&gt; in Preferences.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Jeder Look als kleine Maschine: die Bibliothek, inspiriert von den Oberflächen von DJ-Geräten, dann Ihre eigenen.&lt;ul&gt;&lt;li&gt;Klicken Sie auf einen, um ihn zu verwenden: Der aktive ist eingerahmt.&lt;/li&gt;&lt;li&gt;In den Einstellungen zuerst &lt;b&gt;Auch meine gezeichneten Controller einkleiden (Designer)&lt;/b&gt; ankreuzen, dann trägt ihn auch jeder gezeichnete Controller.&lt;/li&gt;&lt;li&gt;Eigene Looks machen Sie mit &lt;b&gt;Meine Looks…&lt;/b&gt; in den Einstellungen.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Preferences</source>
+        <translation>Einstellungen</translation>
+    </message>
+    <message>
+        <source>Everything the app does on its own, one tab per subject.&lt;ul&gt;&lt;li&gt;&lt;b&gt;General&lt;/b&gt;: the language, expert mode, what happens when the app starts, your files.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Look&lt;/b&gt;: the theme, how the live tools look (&lt;b&gt;Library…&lt;/b&gt;, &lt;b&gt;My looks…&lt;/b&gt;), and which tools and pages show as hardware.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Sound&lt;/b&gt;: where the pads&apos; sounds play.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Plugins&lt;/b&gt;: the controllers and DJ software the app shows.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Controller sync&lt;/b&gt;: when to sync your controllers, and their sync sets.&lt;/li&gt;&lt;/ul&gt;Nothing changes until you click &lt;b&gt;Save&lt;/b&gt;.</source>
+        <translation>Alles, was die App selbst tut, ein Tab pro Thema.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Allgemein&lt;/b&gt;: die Sprache, der Expertenmodus, was beim Start der App passiert, Ihre Dateien.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Aussehen&lt;/b&gt;: das Design, wie die Live-Werkzeuge aussehen (&lt;b&gt;Bibliothek…&lt;/b&gt;, &lt;b&gt;Meine Looks…&lt;/b&gt;), und welche Werkzeuge und Seiten als Hardware erscheinen.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Sound&lt;/b&gt;: wo die Sounds der Pads spielen.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Plugins&lt;/b&gt;: die Controller und DJ-Software, die die App zeigt.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Controller-Sync&lt;/b&gt;: wann Ihre Controller synchronisiert werden, und ihre Sync-Sets.&lt;/li&gt;&lt;/ul&gt;Nichts ändert sich, bevor Sie auf &lt;b&gt;Speichern&lt;/b&gt; klicken.</translation>
+    </message>
+    <message>
         <source>Metronome</source>
         <translation>Metronom</translation>
     </message>
@@ -4487,10 +4507,6 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
     <message>
         <source>Forwards or generates MIDI Clock (Start/Stop/Continue + 24 ticks per beat).&lt;br&gt;&lt;br&gt;Serato doesn&apos;t send MIDI Clock but shares its tempo over Ableton Link: tick &lt;b&gt;Enable Clock mirror policy&lt;/b&gt;, choose &lt;i&gt;Ableton Link (DJ MIDI Studio)&lt;/i&gt; as the source and your hardware&apos;s MIDI output as the destination, &lt;b&gt;Add Clock route&lt;/b&gt;, then &lt;b&gt;Start routing&lt;/b&gt;. Serato never sends Start over Link: press &lt;b&gt;Start the clock on the next bar&lt;/b&gt; and your gear starts on Serato&apos;s next downbeat, no Ableton Live needed. The status line shows &lt;i&gt;CLOCK ACTIVE&lt;/i&gt; while ticks flow.</source>
         <translation>Leitet MIDI-Clock weiter oder erzeugt sie (Start/Stopp/Weiter + 24 Ticks pro Schlag).&lt;br&gt;&lt;br&gt;Serato sendet keine MIDI-Clock, teilt sein Tempo aber über Ableton Link: Haken Sie &lt;b&gt;Clock-Spiegel-Richtlinie aktivieren&lt;/b&gt; an, wählen Sie &lt;i&gt;Ableton Link (DJ MIDI Studio)&lt;/i&gt; als Quelle und den MIDI-Ausgang Ihrer Hardware als Ziel, &lt;b&gt;Clock-Route hinzufügen&lt;/b&gt;, dann &lt;b&gt;Routing starten&lt;/b&gt;. Serato sendet über Link nie ein Start: Drücken Sie &lt;b&gt;Clock im nächsten Takt starten&lt;/b&gt;, und Ihre Hardware startet auf Seratos nächster Eins, ganz ohne Ableton Live. Die Statuszeile zeigt &lt;i&gt;CLOCK ACTIVE&lt;/i&gt;, solange Ticks fließen.</translation>
-    </message>
-    <message>
-        <source>Your own look for the live tools and the virtual controllers.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Start from&lt;/b&gt; a ready-made look, give it a &lt;b&gt;Name&lt;/b&gt;, then click a colour to change it: the small machine below shows the result at once.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Save this look&lt;/b&gt; keeps it in your workspace&apos;s Looks folder. It then shows in &lt;b&gt;Preferences → Look → Live tools&lt;/b&gt; and in the Designer&apos;s &lt;b&gt;Skin&lt;/b&gt; list.&lt;/li&gt;&lt;li&gt;Pick one of yours in &lt;b&gt;Look&lt;/b&gt; to change it, or &lt;b&gt;Delete this look&lt;/b&gt;: what wore it goes back to Machines.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Export this look…&lt;/b&gt; makes a file to give to another DJ; &lt;b&gt;Import a look…&lt;/b&gt; adds one somebody gave you.&lt;/li&gt;&lt;/ul&gt;</source>
-        <translation>Ihr eigener Look für die Live-Werkzeuge und die virtuellen Controller.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ausgehend von&lt;/b&gt; einem fertigen Look tragen Sie einen &lt;b&gt;Name&lt;/b&gt; ein und klicken dann auf eine Farbe, um sie zu ändern: Die kleine Maschine darunter zeigt das Ergebnis sofort.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Diesen Look speichern&lt;/b&gt; legt ihn im Ordner Looks Ihres Arbeitsbereichs ab. Er erscheint dann unter &lt;b&gt;Einstellungen → Aussehen → Live-Werkzeuge&lt;/b&gt; und in der Liste &lt;b&gt;Skin&lt;/b&gt; des Designers.&lt;/li&gt;&lt;li&gt;Wählen Sie unter &lt;b&gt;Look&lt;/b&gt; einen Ihrer Looks, um ihn zu ändern, oder &lt;b&gt;Diesen Look löschen&lt;/b&gt;: Was ihn trug, kehrt zu Maschinen zurück.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Diesen Look exportieren…&lt;/b&gt; erstellt eine Datei für einen anderen DJ; &lt;b&gt;Einen Look importieren…&lt;/b&gt; fügt einen hinzu, den Sie bekommen haben.&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
         <source>Plays the rows captured in &lt;b&gt;Controller → Setup&lt;/b&gt; to an output port: the selected rows or all of them once, or on a loop at the chosen frequency and value. Handy to blink LEDs, test a mapping, or keep a device awake.</source>
@@ -6586,8 +6602,8 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Eine Farbe wählen</translation>
     </message>
     <message>
-        <source>Saved: {name} is in Preferences → Look and the Designer&apos;s Skin list.</source>
-        <translation>Gespeichert: {name} steht unter Einstellungen → Aussehen und in der Skin-Liste des Designers.</translation>
+        <source>Saved: {name} is in Preferences → Look and the Designer&apos;s Look list.</source>
+        <translation>Gespeichert: {name} steht unter Einstellungen → Aussehen und in der Look-Liste des Designers.</translation>
     </message>
     <message>
         <source>Export this look</source>
@@ -16376,8 +16392,8 @@ Folgen einschalten?</translation>
         <translation>Den Look {name} behalten</translation>
     </message>
     <message>
-        <source>{name} is now one of your looks: Preferences → Look and the Designer&apos;s Skin list.</source>
-        <translation>{name} gehört jetzt zu Ihren Looks: Einstellungen → Aussehen und die Skin-Liste des Designers.</translation>
+        <source>{name} is now one of your looks: Preferences → Look and the Designer&apos;s Look list.</source>
+        <translation>{name} gehört jetzt zu Ihren Looks: Einstellungen → Aussehen und die Look-Liste des Designers.</translation>
     </message>
     <message>
         <source>{name} is picked: connect with the other DJs, then click Share with the others.</source>
@@ -17843,16 +17859,8 @@ Folgen einschalten?</translation>
         <translation>Wie dieser Controller gezeichnet wird: die übliche Fläche oder ein Look mit Frontplatten und Tasten (Ihren eigenen erstellen Sie unter Einstellungen → Meine Looks…)</translation>
     </message>
     <message>
-        <source>Skin:</source>
-        <translation>Skin:</translation>
-    </message>
-    <message>
         <source>Library…</source>
         <translation>Bibliothek…</translation>
-    </message>
-    <message>
-        <source>See every skin as a picture, inspired by DJ gear, and pick one</source>
-        <translation>Jeden Skin als Bild sehen, von DJ-Geräten inspiriert, und einen wählen</translation>
     </message>
     <message>
         <source>Undo</source>
@@ -18493,6 +18501,14 @@ Folgen einschalten?</translation>
     <message>
         <source>{left} left out: the matrix is full.</source>
         <translation>{left} ausgelassen: Die Matrix ist voll.</translation>
+    </message>
+    <message>
+        <source>Look:</source>
+        <translation>Look:</translation>
+    </message>
+    <message>
+        <source>See every look as a picture, inspired by DJ gear, and pick one</source>
+        <translation>Jeden Look als Bild sehen, inspiriert von DJ-Geräten, und einen wählen</translation>
     </message>
     <message>
         <source>Hold to</source>

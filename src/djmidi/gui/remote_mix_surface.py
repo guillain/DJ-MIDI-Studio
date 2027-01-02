@@ -253,7 +253,7 @@ class SharedSurfacePanel(QFrame):
         saved = machine.keep_look(look)
         self.keep_look_button.hide()
         self.status_label.setText(
-            self.tr("{name} is now one of your looks: Preferences → Look and the Designer's Skin list.").format(name=saved.name)
+            self.tr("{name} is now one of your looks: Preferences → Look and the Designer's Look list.").format(name=saved.name)
         )
         return saved
 
