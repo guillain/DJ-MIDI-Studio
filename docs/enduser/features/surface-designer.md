@@ -522,7 +522,11 @@ pinch on a trackpad), **Fit** shows the whole board, **1:1** the actual size.
 MIDI inputs open, and each control you touch on your controller lights up on
 the board. **Leave full screen** or Esc brings it back into the page. The
 settings of the selected control stay in a narrow column on the right, so
-the board gets the room.
+the board gets the room. Need more room for the settings? Drag the line
+between the board and the column (⋮) to the left: the column widens and the
+buttons above the board go on two lines. The app keeps that width for the next
+time. The column never gets narrower than readable; when its settings are
+taller than the window, it scrolls on its own.
 
 ## Dress it like a machine
 

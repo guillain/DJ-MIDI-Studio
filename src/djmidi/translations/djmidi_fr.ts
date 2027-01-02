@@ -18512,6 +18512,10 @@ Activer le suivi ?</translation>
         <translation>Choisissez plusieurs samples de votre bibliothèque : un par pad, le long des rangées, chacun comme vous l&apos;y avez réglé</translation>
     </message>
     <message>
+        <source>Drag to give the board or the settings more room</source>
+        <translation>Glissez pour donner plus de place au plateau ou aux réglages</translation>
+    </message>
+    <message>
         <source>Draw your controller: add matrices of any size and place them, drag pads, buttons, knobs, faders, jog wheels and more onto them, then click a control to choose what it does on each deck and layer. Every change is saved.</source>
         <translation>Dessinez votre contrôleur : ajoutez des matrices de la taille voulue et placez-les, glissez-y pads, boutons, potards, faders, jogs et plus encore, puis cliquez sur un contrôle pour choisir ce qu&apos;il fait sur chaque platine et chaque couche. Chaque modification est enregistrée.</translation>
     </message>

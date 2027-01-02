@@ -65,6 +65,7 @@ from PySide6.QtWidgets import (
     QSizePolicy,
     QSlider,
     QSpinBox,
+    QSplitter,
     QToolButton,
     QVBoxLayout,
     QWidget,
@@ -112,7 +113,8 @@ from djmidi.tempo_source import IDLE_TEMPO, MAX_SET_BPM, MIN_SET_BPM
 KIND_MIME = "application/x-djmidi-surface-kind"
 MOVE_MIME = "application/x-djmidi-surface-move"
 CELL = 72
-ICON = 40  # palette pictures
+ICON = 40  # a control's picture (drawn and dragged)
+PALETTE_ICON = 24  # its picture in the palette
 FLASH_MS = 700  # how long a touched control lights up
 LIVE_SETS_SHOWN = 8  # recorded sets offered by From my live set
 LEARNED_MS = 1500  # how long learned message fields stand out
@@ -122,7 +124,8 @@ STEP = (CELL + GAP) // model.CELL_UNITS  # px per board unit: a matrix moves by 
 MARGIN = 12
 HEADER = STEP * (model.EDGE_UNITS + model.TITLE_UNITS) - GAP  # a matrix's title bar: drag it to move the matrix
 ZOOM_MIN, ZOOM_MAX, ZOOM_STEP = 0.4, 3.0, 1.25  # the board's zoom
-SIDE_WIDTH = 640  # the settings at most: two columns, the control | its light and sound
+SIDE_WIDTH = 640  # the settings at first: two columns, the control | its light and sound (the DJ drags it)
+SIDE_MINIMUM = 260  # narrower, the settings column scrolls on its own
 MATRIX_SIZES = ((4, 2), (4, 4), (8, 2), (2, 2), (1, 4), (8, 1))  # offered by Add a matrix
 _STATUS_COLOURS = {"ok": "#1f8a5b", "todo": "#b7791f", "blocking": "#c53030"}
 
@@ -354,9 +357,9 @@ class PaletteButton(QToolButton):
         super().__init__(parent)
         self.kind = kind
         self.setText(label)
-        self.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
-        self.setIconSize(QSize(ICON, ICON))
-        self.setMinimumWidth(80)
+        # the name beside a small picture: one short row, the board keeps the height (maintainer, 2027-01-02)
+        self.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        self.setIconSize(QSize(PALETTE_ICON, PALETTE_ICON))
         self.setCursor(Qt.CursorShape.OpenHandCursor)
         self._press: QPoint | None = None
 
@@ -1143,7 +1146,8 @@ class SurfaceDesigner(QWidget):
 
         # top bar: which surface, layer, deck
         self.surface_combo = QComboBox()
-        self.surface_combo.setMinimumContentsLength(14)
+        self.surface_combo.setMinimumContentsLength(20)  # a controller's whole name (Behringer CMD LC-1)
+        self.surface_combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
         self.surface_combo.activated.connect(lambda index: self._open(index))
         # Golden rule: one box for the surface, not its name twice. Pick a
         # surface in the list, or type over its name to rename it.
@@ -1325,11 +1329,16 @@ class SurfaceDesigner(QWidget):
         )
         self.full_screen_button.toggled.connect(self.set_full_screen)
         self.canvas.zoomChanged.connect(lambda zoom: self.zoom_label.setText(f"{round(zoom * 100)} %"))
+        # a row that wraps: a narrow board (the DJ widened the settings) keeps every button, on two lines
         self.zoom_bar = QWidget()
-        zoom_row = QHBoxLayout(self.zoom_bar)
+        zoom_row = FlowLayout(self.zoom_bar)
         zoom_row.setContentsMargins(0, 0, 0, 0)
+        zoom_group = QWidget()  # the zoom keys stay together
+        zoom_keys = QHBoxLayout(zoom_group)
+        zoom_keys.setContentsMargins(0, 0, 0, 0)
         for widget in (self.zoom_out_button, self.zoom_label, self.zoom_in_button, self.fit_button, self.actual_button):
-            zoom_row.addWidget(widget)
+            zoom_keys.addWidget(widget)
+        zoom_row.addWidget(zoom_group)
         self.magnet_checkbox = QCheckBox(self.tr("Magnet"))
         self.magnet_checkbox.setChecked(True)
         self.magnet_checkbox.setToolTip(self.tr("A matrix you drag sticks to the edges of the others"))
@@ -1343,8 +1352,12 @@ class SurfaceDesigner(QWidget):
         self.skin_combo.activated.connect(lambda _index: self.canvas.set_skin(self.skin_combo.currentData() or ""))
         self.canvas.boardColourChanged.connect(lambda _colour: self._show_skins())
         hardware.follow_look(self.skin_combo, self._show_skins)  # a look made or deleted: the list follows
-        zoom_row.addWidget(QLabel(self.tr("Look:")))
-        zoom_row.addWidget(self.skin_combo)
+        look_group = QWidget()  # the label with its list
+        look_keys = QHBoxLayout(look_group)
+        look_keys.setContentsMargins(0, 0, 0, 0)
+        look_keys.addWidget(QLabel(self.tr("Look:")))
+        look_keys.addWidget(self.skin_combo)
+        zoom_row.addWidget(look_group)
         self.skin_library_button = QPushButton(self.tr("Library…"))
         self.skin_library_button.setToolTip(self.tr("See every look as a picture, inspired by DJ gear, and pick one"))
         self.skin_library_button.clicked.connect(lambda: self.open_skin_library())
@@ -1358,7 +1371,6 @@ class SurfaceDesigner(QWidget):
         self.redo_button.clicked.connect(lambda: self.redo())
         zoom_row.addWidget(self.undo_button)
         zoom_row.addWidget(self.redo_button)
-        zoom_row.addStretch(1)
         zoom_row.addWidget(self.full_screen_button)
         self._full_screen_window: FullScreenBoard | None = None
         self.status_label = QLabel()
@@ -1765,23 +1777,43 @@ class SurfaceDesigner(QWidget):
         self.panel_box.setVisible(False)
         self.canvas.panelSelected.connect(self._show_panel)
 
+        # the board | the settings, the line between them dragged by the DJ (maintainer, 2027-01-02: the board took
+        # the room and the settings were hard to reach); the split is remembered
         body = QHBoxLayout()
-        middle = QVBoxLayout()
+        self.board_column = QWidget()
+        middle = QVBoxLayout(self.board_column)
+        middle.setContentsMargins(0, 0, 0, 0)
         middle.addWidget(self.zoom_bar)
         middle.addWidget(canvas_scroll, 1)
         middle.addWidget(self.status_label)
         middle.addWidget(self.touch_checkbox)
         middle.addWidget(self.touch_label)
         self._middle = middle
-        body.addLayout(middle, 1)
         self.side = QWidget()
-        self.side.setMaximumWidth(SIDE_WIDTH)  # the board gets the room
+        self.side.setMinimumWidth(SIDE_MINIMUM)
         side = QVBoxLayout(self.side)
         side.setContentsMargins(0, 0, 0, 0)
         side.addWidget(self.settings_box)
         side.addWidget(self.panel_box)
         side.addStretch(1)
-        body.addWidget(self.side)
+        side_scroll = QScrollArea()  # a narrow settings column scrolls on its own, the board stays in view
+        side_scroll.setWidgetResizable(True)
+        side_scroll.setFrameShape(QFrame.Shape.NoFrame)
+        side_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        side_scroll.setWidget(self.side)
+        side_scroll.setMinimumWidth(SIDE_MINIMUM)  # the splitter never squeezes the settings below readable
+        self.split = QSplitter(Qt.Orientation.Horizontal)
+        self.split.setChildrenCollapsible(False)
+        self.split.setHandleWidth(8)
+        self.split.addWidget(self.board_column)
+        self.split.addWidget(side_scroll)
+        self.split.setStretchFactor(0, 1)
+        self.split.setStretchFactor(1, 0)
+        self.split.handle(1).setToolTip(self.tr("Drag to give the board or the settings more room"))
+        self.split.handle(1).setCursor(Qt.CursorShape.SplitHCursor)
+        self._restore_split()
+        self.split.splitterMoved.connect(lambda _pos, _index: self._save_split())
+        body.addWidget(self.split, 1)
 
         # A short window (a laptop with its Dock, ~600 px) scrolls the page instead of squeezing the board
         # under its hints (small-window audit, 2026-12-24).
@@ -1857,6 +1889,31 @@ class SurfaceDesigner(QWidget):
     # zoom and full screen
     def fit_board(self) -> float:
         return self.canvas.fit_zoom(self.canvas_scroll.viewport().size() - QSize(4, 4))
+
+    _SPLIT_KEY = "designer/split"
+
+    def _restore_split(self) -> None:
+        """The settings column as wide as the DJ left it (else SIDE_WIDTH)."""
+        from djmidi.gui.style_blend_dialog import app_settings
+
+        settings = app_settings()
+        width = SIDE_WIDTH
+        if settings is not None:
+            try:
+                width = max(SIDE_MINIMUM, int(settings.value(self._SPLIT_KEY, SIDE_WIDTH)))
+            except (TypeError, ValueError):
+                width = SIDE_WIDTH
+        self.split.setSizes([10_000, width])  # the board takes the rest
+
+    def _save_split(self) -> None:
+        from djmidi.gui.style_blend_dialog import app_settings
+
+        settings = app_settings()
+        if settings is not None:
+            settings.setValue(self._SPLIT_KEY, self.split.sizes()[1])
+
+    def settings_width(self) -> int:
+        return self.split.sizes()[1]
 
     @property
     def full_screen(self) -> bool:

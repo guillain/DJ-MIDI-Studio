@@ -18512,6 +18512,10 @@ Folgen einschalten?</translation>
         <translation>Wählen Sie mehrere Samples aus Ihrer Bibliothek: eines pro Pad, zeilenweise, jedes wie dort eingestellt</translation>
     </message>
     <message>
+        <source>Drag to give the board or the settings more room</source>
+        <translation>Ziehen, um der Fläche oder den Einstellungen mehr Platz zu geben</translation>
+    </message>
+    <message>
         <source>Draw your controller: add matrices of any size and place them, drag pads, buttons, knobs, faders, jog wheels and more onto them, then click a control to choose what it does on each deck and layer. Every change is saved.</source>
         <translation>Zeichnen Sie Ihren Controller: Fügen Sie Matrizen beliebiger Größe hinzu und platzieren Sie sie, ziehen Sie Pads, Tasten, Drehregler, Fader, Jogwheels und mehr darauf und klicken Sie dann auf ein Element, um seine Funktion pro Deck und Ebene zu wählen. Jede Änderung wird gespeichert.</translation>
     </message>

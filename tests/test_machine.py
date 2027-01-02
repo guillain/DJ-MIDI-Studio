@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import pytest
-from PySide6.QtWidgets import QLabel, QPushButton
+from PySide6.QtWidgets import QApplication, QLabel, QPushButton
 
 from djmidi.gui import machine
 from djmidi.plugins.preferences import PluginPreferences
@@ -478,3 +478,24 @@ def test_a_control_with_no_function_stays_readable_on_every_library_look():
         for key in (palette["control"], palette["control_bottom"]):
             # faded only as far as it stays readable (a look whose own ink is darker than that keeps it)
             assert contrast_ratio(faded, key) >= min(4.5, contrast_ratio(plain, key)), look.id
+
+
+def test_the_designer_board_and_its_settings_share_a_line_the_dj_drags():
+    from djmidi.gui import main_window as main_window_module
+    from djmidi.gui.surface_designer import SIDE_MINIMUM
+
+    window = main_window_module.MainWindow()
+    window.resize(1300, 850)
+    window.show()
+    designer = window.surface_designer
+    window.left_tabs.setCurrentIndex(window._tab_indexes["designer"])
+    QApplication.processEvents()
+    split = designer.split
+    assert not split.childrenCollapsible() and split.handle(1).toolTip()
+    total = sum(split.sizes())
+    split.setSizes([total * 4 // 10, total * 6 // 10])  # the settings wider than the board
+    QApplication.processEvents()
+    assert designer.settings_width() > total // 2
+    split.setSizes([total - 100, 100])  # never narrower than readable
+    QApplication.processEvents()
+    assert designer.settings_width() >= SIDE_MINIMUM
