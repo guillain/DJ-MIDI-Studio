@@ -167,6 +167,7 @@ STEPS_PER_BEAT = (1, 2, 3, 4)  # a step lasts a beat, a half, a third (triplets)
 LOOP_BARS = (1, 2, 4, 8)  # the audio loop's lengths offered (djmidi.audio_looper)
 SWINGS = (50, 55, 60, 66, 75)  # where every second step starts in its pair, in %: 50 = straight, 66 = triplets
 PATTERNS = 4  # a sampler's step patterns, switched live
+ROLLS = (2, 4, 8)  # how long a roll repeats, in quarter beats: half a beat, a beat, two beats
 
 
 @dataclass
@@ -181,7 +182,8 @@ class StepGrid:
     control of the surface that moves to the next pattern; `accents` = the playing pattern's steps played
     louder (all in `on`), the others' in `pattern_accents`; `muted` = the lanes silenced live (their steps
     kept, for every pattern); `mute_with` = the id of a matrix of buttons of the surface whose Nth button mutes
-    or brings back the Nth lane."""
+    or brings back the Nth lane; `roll_with` = the control of the surface that, held, repeats `roll`
+    quarter beats of steps from the one playing (a loop roll) until it is let go."""
 
     on: set[tuple[int, int]] = field(default_factory=set)
     per_beat: int = 0
@@ -197,6 +199,8 @@ class StepGrid:
     pattern_accents: dict[int, set[tuple[int, int]]] = field(default_factory=dict)
     muted: set[int] = field(default_factory=set)
     mute_with: str = ""
+    roll_with: str = ""
+    roll: int = 4
 
     def to_json(self) -> dict[str, object]:
         data: dict[str, object] = {"on": sorted([column, row] for column, row in self.on)}
@@ -232,6 +236,10 @@ class StepGrid:
             data["muted"] = sorted(self.muted)
         if self.mute_with:
             data["mute_with"] = self.mute_with
+        if self.roll_with:
+            data["roll_with"] = self.roll_with
+        if self.roll != 4:
+            data["roll"] = self.roll
         return data
 
     @classmethod
@@ -269,6 +277,8 @@ class StepGrid:
         swing = data.get("swing", 50)
         raw_muted = data.get("muted") if isinstance(data.get("muted"), list) else []
         mute_with = data.get("mute_with", "")
+        roll_with = data.get("roll_with", "")
+        roll = data.get("roll", 4)
         return cls(
             on,
             per_beat if per_beat in STEPS_PER_BEAT else 0,
@@ -284,6 +294,8 @@ class StepGrid:
             pattern_accents,
             {lane for lane in raw_muted if isinstance(lane, int) and not isinstance(lane, bool) and lane >= 0},
             mute_with if isinstance(mute_with, str) else "",
+            roll_with if isinstance(roll_with, str) else "",
+            roll if roll in ROLLS and not isinstance(roll, bool) else 4,
         )
 
 

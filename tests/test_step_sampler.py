@@ -679,3 +679,66 @@ def test_the_designer_s_sound_chips_mute_and_bring_back_each_sound():
     designer.sampler_mute_with.activated.emit(0)
     assert panel.sampler.mute_with == ""
     designer.close()
+
+
+def test_a_roll_repeats_the_last_steps_and_lets_go_back_in_time():
+    surface, panel = _grid(columns=8, rows=1, direction="")  # one sound, 8 steps, 2 a beat
+    panel.sampler.on = {(0, 0), (1, 0), (3, 0)}
+    player = step_sampler.StepPlayer(surface, panel)
+    player.advance(0.0)
+    player.advance(0.5)  # step 1
+    player.start_roll()  # a beat = 2 steps from step 1
+    assert player.rolling == (1, 2)
+    heard = []
+    for beat in (1.0, 1.5, 2.0, 2.5):  # the time's steps 2..5
+        hits = player.advance(beat)
+        heard.append((player.shown(player.step), len(hits)))
+    assert heard == [(2, 0), (1, 1), (2, 0), (1, 1)]  # 2 1 2 1 instead of 2 3 4 5 (step 1 is on)
+    assert [h.sound.path for h in player.hits(player.shown(3))] == ["sound0.wav"]  # time step 3 plays step 1
+    player.end_roll()
+    assert player.shown(player.step) == 5 and player.advance(3.0) == []  # back where the time is: step 6
+    panel.sampler.roll = 8
+    player.start_roll()
+    assert player.rolling == (6, 4)
+    back = model.StepGrid.from_json({"on": [], "roll": 8, "roll_with": "Shift"})
+    assert (back.roll, back.roll_with) == (8, "Shift")
+    assert model.StepGrid.from_json({"on": [], "roll": 5}).roll == 4
+
+
+def test_a_roll_button_answers_its_press_and_its_release():
+    surface, panel = _grid()
+    buttons = surface.add_panel(1, 1, "Roll")
+    button = surface.add("button", 0, 0, panel=buttons.id)
+    panel.sampler.roll_with = button.name
+    presses = step_sampler.StepPressMap([surface]).match("Note On", *button.message()[1:])
+    assert [(p.roll, p.cell) for p in presses] == [(True, None)]
+
+
+def test_the_designer_s_roll_chip_rolls_while_held(monkeypatch):
+    from djmidi.gui import main_window as main_window_module
+
+    window = main_window_module.MainWindow()
+    designer = window.surface_designer
+    surface = model.Surface("Lc1")
+    surface.panels[0].columns, surface.panels[0].rows = 4, 1
+    for column in range(4):
+        surface.add("pad", column, 0)
+    surface.panels[0].sampler = model.StepGrid()
+    model.save(surface, designer.directory())
+    designer.reload(select=surface.name)
+    panel = designer.surface.panels[0]
+    designer.canvas.select_panel(panel)
+    assert not designer.sampler_roll.isEnabled()  # nothing to roll while it is stopped
+    monkeypatch.setattr(window.sampler_output, "wake", lambda: None)
+    designer.sampler_play.click()
+    assert designer.sampler_roll.isEnabled()
+    designer.sampler_roll.pressed.emit()
+    assert window.step_sampler.rolling(surface.name, panel.id)
+    assert designer.sampler_roll.text() == "Rolling…"
+    designer.sampler_roll.released.emit()
+    assert not window.step_sampler.rolling(surface.name, panel.id) and designer.sampler_roll.text() == "Roll"
+    designer.sampler_roll_length.setCurrentIndex(2)
+    designer.sampler_roll_length.activated.emit(2)
+    assert designer.surface.panels[0].sampler.roll == 8
+    window.step_sampler.stop_all()
+    window.close()

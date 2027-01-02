@@ -17795,6 +17795,10 @@ Activer le suivi ?</translation>
         <translation>Tant qu’il est enfoncé, un pad pressé accentue son pas (plus fort) ; appuyez à nouveau pour enlever l’accent</translation>
     </message>
     <message>
+        <source>Roll</source>
+        <translation>Roll</translation>
+    </message>
+    <message>
         <source>Sampler</source>
         <translation>Sampleur</translation>
     </message>
@@ -17845,6 +17849,26 @@ Activer le suivi ?</translation>
     <message>
         <source>Mute sounds with</source>
         <translation>Couper les sons avec</translation>
+    </message>
+    <message>
+        <source>How much a roll repeats while you hold Roll</source>
+        <translation>Ce que répète un roll tant que vous gardez Roll appuyé</translation>
+    </message>
+    <message>
+        <source>Roll length</source>
+        <translation>Longueur du roll</translation>
+    </message>
+    <message>
+        <source>Roll with</source>
+        <translation>Roll avec</translation>
+    </message>
+    <message>
+        <source>1 beat</source>
+        <translation>1 temps</translation>
+    </message>
+    <message>
+        <source>2 beats</source>
+        <translation>2 temps</translation>
     </message>
     <message>
         <source>Keep its pitch</source>
@@ -18011,6 +18035,10 @@ Activer le suivi ?</translation>
         <translation>Pendant la lecture, les pads que vous jouez sonnent tout de suite et vont sur le pas le plus proche : chaque tour s&apos;ajoute à la boucle</translation>
     </message>
     <message>
+        <source>Hold it while the sampler plays: the steps from where it is repeat (a loop roll); let go and it is back in time</source>
+        <translation>Gardez-le appuyé pendant que le sampleur joue : les pas à partir d&apos;où il en est se répètent (un loop roll) ; relâchez et il retombe en place</translation>
+    </message>
+    <message>
         <source>Clear the steps</source>
         <translation>Effacer les pas</translation>
     </message>
@@ -18041,6 +18069,10 @@ Activer le suivi ?</translation>
     <message>
         <source>Start / stop with</source>
         <translation>Lancer / arrêter avec</translation>
+    </message>
+    <message>
+        <source>A button of your controller: held, the steps from where the sampler is repeat; let go, it is back in time</source>
+        <translation>Un bouton de votre contrôleur : appuyé, les pas à partir d&apos;où en est le sampleur se répètent ; relâché, il retombe en place</translation>
     </message>
     <message>
         <source>Automatic: one run of the sampler</source>
@@ -18241,6 +18273,10 @@ Activer le suivi ?</translation>
     <message>
         <source>{where}: {sound} is muted; click to bring it back</source>
         <translation>{where} : {sound} est coupé ; cliquez pour le remettre</translation>
+    </message>
+    <message>
+        <source>Rolling…</source>
+        <translation>Roll en cours…</translation>
     </message>
     <message>
         <source>Remove this matrix and its {count} controls?</source>

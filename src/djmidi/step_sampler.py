@@ -149,6 +149,7 @@ class StepPlayer:
         self.switched: int | None = None  # set when `advance` just switched to the queued pattern
         self._lanes = lanes(surface, panel)
         self._early: set[tuple[int, int]] = set()  # (lane, step) already heard: hit live just before that step
+        self.rolling: tuple[int, int] | None = None  # a roll held: (its first step, its length in steps)
 
     def rebind(self, surface: model.Surface, panel: model.Panel) -> None:
         """The surface was edited (steps switched, sounds changed): go on from the same step with it."""
@@ -156,6 +157,25 @@ class StepPlayer:
         self._lanes = lanes(surface, panel)
         if self.step is not None and self.step >= step_count(panel):
             self.step = None
+
+    def start_roll(self) -> None:
+        """A roll held: from the step playing now, its `roll` quarter beats of steps repeat until `end_roll`;
+        the time keeps going underneath, so letting go lands where the sampler would be (like a DJ's loop roll)."""
+        grid = self.panel.sampler
+        quarters = grid.roll if grid is not None else 4
+        length = max(1, min(step_count(self.panel), round(quarters * per_beat(self.panel) / 4)))
+        self.rolling = (self.step or 0, length)
+
+    def end_roll(self) -> None:
+        self.rolling = None
+
+    def shown(self, step: int) -> int:
+        """The step heard and lit for the time's `step`: itself, or its place in the roll held."""
+        if self.rolling is None:
+            return step
+        first, length = self.rolling
+        steps = step_count(self.panel)
+        return (first + ((step - first) % steps) % length) % steps
 
     def advance(self, beat: float) -> list[Hit] | None:
         """None while the light stays on its step, else the hits of the step it reached (a jump plays only
@@ -167,6 +187,8 @@ class StepPlayer:
             switch_pattern(self.panel.sampler, self.queued)  # a new pass: the pattern asked for plays from its first step
             self.switched, self.queued = self.queued, None
         self.step = step
+        if self.rolling is not None:  # the roll's steps again, live hits left out (they belong to the time)
+            return self.hits(self.shown(step))
         early = {lane for lane, at in self._early if at == step}
         self._early = {(lane, at) for lane, at in self._early if at != step}
         return [hit for hit in self.hits(step) if hit.lane not in early]
@@ -444,7 +466,7 @@ def sampler_panels(surfaces: Iterable[model.Surface]) -> list[tuple[model.Surfac
 class StepPress:
     """A live press on a sampler: a step to switch (`cell`), its start/stop button (`cell` None), or its
     looper's button (`loop`), its next-pattern button (`next_pattern`), a button of its Mute with matrix
-    (`mute_lane`)."""
+    (`mute_lane`), its roll button (`roll`, which also answers its release)."""
 
     surface: str
     panel: str
@@ -453,6 +475,7 @@ class StepPress:
     loop: bool = False
     next_pattern: bool = False
     mute_lane: int | None = None  # a button of its Mute with matrix: mutes or brings back this lane
+    roll: bool = False  # its roll button: held = a roll, let go = back in time
 
 
 class StepPressMap:
@@ -472,6 +495,10 @@ class StepPressMap:
                 if button is not None and button.panel != panel.id:
                     press = StepPress(surface.name, panel.id, surface.controller, None, loop, following)
                     self._found.setdefault(button.message(), []).append(press)
+            roll = None if not grid.roll_with else next((c for c in surface.controls if c.name == grid.roll_with), None)
+            if roll is not None and roll.panel != panel.id:
+                press = StepPress(surface.name, panel.id, surface.controller, None, roll=True)
+                self._found.setdefault(roll.message(), []).append(press)
             for lane, button in enumerate(mute_buttons(surface, panel)):
                 press = StepPress(surface.name, panel.id, surface.controller, None, mute_lane=lane)
                 self._found.setdefault(button.message(), []).append(press)

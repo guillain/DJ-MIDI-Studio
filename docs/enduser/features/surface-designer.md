@@ -397,6 +397,18 @@ CMD LC-1, the eight number buttons). Its first button mutes or brings back the
 first sound, the second the second one, and so on; each button stays lit while
 its sound plays.
 
+### Roll: repeat a few steps live
+
+While the sampler plays, hold **Roll** (next to **Accent**): from the step
+playing, **Roll length** of steps (half a beat, a beat or two) repeat over
+and over, a stutter like your DJ software's loop roll, with the light on the
+pads showing it. The time keeps going underneath: let go and the sampler lands
+exactly where it would have been, still on the beat. The button reads
+**Rolling…** while you hold it.
+
+From your controller: pick a button in **Roll with**; hold it to roll, let go
+to come back.
+
 ### Patterns: variations live
 
 A sampler keeps four patterns of steps. **Patterns** under **Sampler** shows
