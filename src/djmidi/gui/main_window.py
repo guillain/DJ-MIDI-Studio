@@ -5,6 +5,7 @@ import functools
 import logging
 import re
 import sys
+import threading
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -2803,6 +2804,23 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
 
         return is_running(SERATO)
 
+    def _serato_answer(self) -> bool | None:
+        """Whether Serato runs, read off the GUI thread: listing the processes starts a `ps`, which took 86 s on
+        2027-01-02 on a loaded Mac and froze the window meanwhile. A quick answer (50 ms) is used at once; a
+        slow one is kept for the next check (None until then)."""
+        box = getattr(self, "_serato_box", {})
+        if "on" in box:  # the slow answer of the last check
+            return box.pop("on")
+        thread = getattr(self, "_serato_thread", None)
+        if thread is None or not thread.is_alive():
+            box: dict[str, bool] = {}
+            thread = threading.Thread(target=lambda: box.update(on=self._serato_running()), name="serato-check",
+                                      daemon=True)
+            self._serato_thread, self._serato_box = thread, box
+            thread.start()
+        thread.join(0.05)
+        return self._serato_box.pop("on", None)
+
     def _resend_after_software_start(self, ports: list[str]) -> list[SyncResult]:
         """Serato sets up the controllers it supports itself when it starts, over what the scene had set: the
         scene goes again a little after Serato opened (twice, see software_start)."""
@@ -2810,7 +2828,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             return []
         now = time.monotonic()
         watch = self._software_start_watch
-        running = self._serato_running() if watch.check_due(now) else None
+        running = self._serato_answer() if watch.check_due(now) else None
         if not watch.feed(running, now):
             return []
         sync_sets = self._aim_sync_sets(self.preferences.active_sync_sets(), ports)
