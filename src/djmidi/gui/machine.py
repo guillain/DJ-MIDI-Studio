@@ -46,6 +46,7 @@ from PySide6.QtWidgets import (
     QGraphicsDropShadowEffect,
     QLabel,
     QLineEdit,
+    QMenu,
     QPushButton,
     QVBoxLayout,
     QWidget,
@@ -104,6 +105,7 @@ LOOKS: dict[str, Look] = {
 
 class _LookSignals(QObject):
     lookChanged = Signal(str)
+    lookPicked = Signal(str)  # the DJ picked a look from a machine's menu: MainWindow keeps it in Preferences
 
 
 signals = _LookSignals()
@@ -131,6 +133,37 @@ def look_colours(look_id: str | None = None) -> dict[str, str]:
     look = current_look() if look_id is None else LOOKS.get(look_id, LOOKS[MACHINES])
     tokens.update(look.colours.get(current_mode(), {}))
     return tokens
+
+
+def look_menu(parent: QWidget) -> QMenu:
+    """Every look to pick (the one in use ticked) and My looks…; a pick applies at once and is kept."""
+    menu = QMenu(parent)
+    for look in LOOKS.values():
+        if look.guest:
+            continue
+        action = menu.addAction(look.shown_label())
+        action.setCheckable(True)
+        action.setChecked(look.id == current_look().id)
+        action.triggered.connect(lambda _checked=False, look_id=look.id: pick_look(look_id))
+    menu.addSeparator()
+    editor = menu.addAction(QCoreApplication.translate("Machine", "My looks…"))
+    editor.triggered.connect(lambda: open_look_editor(parent))
+    return menu
+
+
+def pick_look(look_id: str) -> None:
+    """The DJ picked `look_id` from a machine: applied everywhere, and kept (`lookPicked`)."""
+    set_look(look_id)
+    signals.lookPicked.emit(current_look().id)
+
+
+def open_look_editor(parent: QWidget | None) -> None:
+    from djmidi.gui.look_editor import LookEditor
+
+    editor = LookEditor(parent.window() if parent is not None else None, current_look().id)
+    editor.saved.connect(pick_look)  # a look made from a machine's menu: worn at once
+    editor.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose, True)
+    editor.open()
 
 
 def _custom_entry(custom: looks.CustomLook) -> Look:
@@ -251,6 +284,7 @@ class MachineFrame(QFrame):
         self._power = False
         self._classic = classic
         self.setObjectName("machineFrame")
+        self.setToolTip(QCoreApplication.translate("Machine", "Right-click to change how the live tools look"))
         outer = QVBoxLayout(self)
         outer.setSpacing(4)
         self._label = QLabel(title.upper())
@@ -274,6 +308,9 @@ class MachineFrame(QFrame):
         if on != self._power:
             self._power = on
             self.update()
+
+    def contextMenuEvent(self, event) -> None:  # a right-click on any machine: change the look right there
+        look_menu(self).exec(event.globalPos())
 
     def power(self) -> bool:
         return self._power

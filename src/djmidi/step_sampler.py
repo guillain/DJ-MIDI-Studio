@@ -94,6 +94,13 @@ def swing(panel: model.Panel) -> int:
     return grid.swing if grid is not None and grid.swing in model.SWINGS else 50
 
 
+def lane_swing(panel: model.Panel, lane: int) -> int:
+    """A sound's own swing (the hi-hat shuffles, the kick stays straight), else the sampler's."""
+    grid = panel.sampler
+    own = grid.lane_swing.get(lane) if grid is not None else None
+    return own if own in model.SWINGS else swing(panel)
+
+
 def bars(panel: model.Panel) -> float:
     """How many bars one run along the steps lasts."""
     return step_count(panel) / per_beat(panel) / BEATS_PER_BAR
@@ -150,6 +157,8 @@ class StepPlayer:
         self._lanes = lanes(surface, panel)
         self._early: set[tuple[int, int]] = set()  # (lane, step) already heard: hit live just before that step
         self.rolling: tuple[int, int] | None = None  # a roll held: (its first step, its length in steps)
+        self.link = 0  # where the song is (an index in the sampler's `song`) while it plays a song
+        self._lane_steps: dict[int, int] = {}  # a swing of its own -> the step its sounds are on
 
     def rebind(self, surface: model.Surface, panel: model.Panel) -> None:
         """The surface was edited (steps switched, sounds changed): go on from the same step with it."""
@@ -177,39 +186,75 @@ class StepPlayer:
         steps = step_count(self.panel)
         return (first + ((step - first) % steps) % length) % steps
 
-    def advance(self, beat: float) -> list[Hit] | None:
-        """None while the light stays on its step, else the hits of the step it reached (a jump plays only
-        the step it lands on: never a burst of late steps)."""
-        step = step_at(beat, step_count(self.panel), per_beat(self.panel), swing(self.panel))
-        if step == self.step:
-            return None
-        if self.queued is not None and self.step is not None and step < self.step and self.panel.sampler is not None:
-            switch_pattern(self.panel.sampler, self.queued)  # a new pass: the pattern asked for plays from its first step
-            self.switched, self.queued = self.queued, None
-        self.step = step
-        if self.rolling is not None:  # the roll's steps again, live hits left out (they belong to the time)
-            return self.hits(self.shown(step))
+    def _go(self, index: int) -> None:
+        grid = self.panel.sampler
+        if grid is not None and switch_pattern(grid, index):
+            self.switched = index
+
+    def _new_pass(self, starting: bool) -> None:
+        """The light is back on the first step (or starts): the pattern asked for, else the song's next one."""
+        grid = self.panel.sampler
+        if grid is None:
+            return
+        if self.queued is not None and not starting:
+            self._go(self.queued)  # a new pass: the pattern asked for plays from its first step
+            self.queued = None
+        elif grid.song_on and grid.song:
+            self.link = 0 if starting else (self.link + 1) % len(grid.song)
+            self._go(grid.song[self.link])
+
+    def _fresh(self, hits: list[Hit], step: int) -> list[Hit]:
+        """`hits` of `step` but the ones already heard live just before it."""
         early = {lane for lane, at in self._early if at == step}
-        self._early = {(lane, at) for lane, at in self._early if at != step}
-        return [hit for hit in self.hits(step) if hit.lane not in early]
+        if early:
+            self._early = {(lane, at) for lane, at in self._early if not (at == step and lane in early)}
+        return [hit for hit in hits if hit.lane not in early]
+
+    def advance(self, beat: float) -> list[Hit] | None:
+        """None while nothing reaches a new step, else the hits of the steps reached (a jump plays only the step
+        it lands on: never a burst of late steps). Sounds with a swing of their own reach theirs on their time."""
+        steps, steps_per_beat, main_swing = step_count(self.panel), per_beat(self.panel), swing(self.panel)
+        step = step_at(beat, steps, steps_per_beat, main_swing)
+        found: list[Hit] | None = None
+        if step != self.step:
+            if self.step is None or step < self.step:
+                self._new_pass(self.step is None)
+            self.step = step
+            if self.rolling is not None:  # the roll's steps again, live hits left out (they belong to the time)
+                return self.hits(self.shown(step))
+            found = self._fresh(self.hits(step, lambda lane: lane_swing(self.panel, lane) == main_swing), step)
+        if self.rolling is not None:
+            return found
+        for own in sorted({lane_swing(self.panel, lane.index) for lane in self._lanes} - {main_swing}):
+            lane_step = step_at(beat, steps, steps_per_beat, own)
+            if self._lane_steps.get(own) == lane_step:
+                continue
+            self._lane_steps[own] = lane_step
+            played = self.hits(lane_step, lambda lane, own=own: lane_swing(self.panel, lane) == own)
+            found = (found or []) + self._fresh(played, lane_step)
+        return found
 
     def record(self, beat: float, column: int, row: int) -> tuple[tuple[int, int], Hit | None]:
         """A hit played live on a pad of a lane while it runs: the cell of the step nearest the beat (to switch
         on) and the lane's sound to play now. A step not reached yet is marked heard, so it doesn't sound twice."""
         lane = lane_and_step(self.panel, column, row)[0]
-        step = nearest_step(beat, step_count(self.panel), per_beat(self.panel), swing(self.panel))
-        if step != self.step:
+        own = lane_swing(self.panel, lane)
+        step = nearest_step(beat, step_count(self.panel), per_beat(self.panel), own)
+        if step != (self.step if own == swing(self.panel) else self._lane_steps.get(own)):
             self._early.add((lane, step))
         sound = self._lanes[lane].sound if 0 <= lane < len(self._lanes) and not muted(self.panel, lane) else None
         hit = Hit(self._lanes[lane].key, as_hit(sound), lane) if sound is not None else None
         return cell(self.panel, lane, step), hit
 
-    def hits(self, step: int) -> list[Hit]:
+    def hits(self, step: int, only=None) -> list[Hit]:
+        """The sounds of `step` (`only`: the lanes it keeps, by index)."""
         grid = self.panel.sampler
         if grid is None:
             return []
         found = []
         for lane in self._lanes:
+            if only is not None and not only(lane.index):
+                continue
             here = cell(self.panel, lane.index, step)
             if lane.sound is not None and here in grid.on and lane.index not in grid.muted:
                 found.append(Hit(lane.key, accented(as_hit(lane.sound), grid, here), lane.index))

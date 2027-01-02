@@ -279,6 +279,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
             apply_theme(application, self.preferences.theme)
             machine.load_custom_looks()  # the DJ's own looks, before the one in use is picked
             machine.set_look(self.preferences.live_look)
+            machine.signals.lookPicked.connect(self._on_look_picked)
             # Follow the OS light/dark switch live while in "system" mode.
             application.styleHints().colorSchemeChanged.connect(self._on_os_color_scheme_changed)
         self.setWindowTitle("DJ MIDI Studio")
@@ -4040,6 +4041,11 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self.metronome_view.shutdown()
         self.controller_setup_view.shutdown()
         super().closeEvent(event)
+
+    def _on_look_picked(self, look_id: str) -> None:
+        """A look picked from a machine's right-click menu: kept like one chosen in Preferences."""
+        self.preferences.live_look = look_id
+        self._save_preferences()
 
     def _save_preferences(self) -> None:
         """preferences.json, plus the Sync folder mirroring the sync sets --

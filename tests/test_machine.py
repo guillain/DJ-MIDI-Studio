@@ -276,3 +276,29 @@ def test_the_routes_show_as_cables_on_a_patchbay_and_a_click_picks_one():
     view.patchbay.grab()
     machine.set_look(machine.CLASSIC)
     assert view.patchbay_machine.isHidden()
+
+
+def test_a_right_click_on_a_machine_offers_every_look_and_keeps_the_pick():
+    frame = machine.MachineFrame("Sampler")
+    menu = machine.look_menu(frame)
+    labels = [action.text() for action in menu.actions() if not action.isSeparator()]
+    assert labels[:2] == ["Machines: like hardware", "Classic: the app's usual frames"] and labels[-1] == "My looks…"
+    assert menu.actions()[0].isChecked()
+    picked: list[str] = []
+    machine.signals.lookPicked.connect(picked.append)
+    try:
+        menu.actions()[1].trigger()
+    finally:
+        machine.signals.lookPicked.disconnect(picked.append)
+    assert machine.current_look().id == machine.CLASSIC and picked == [machine.CLASSIC]
+
+
+def test_a_look_picked_on_a_machine_is_saved_in_preferences(tmp_path):
+    from djmidi.gui.main_window import MainWindow
+    from djmidi.plugins.preferences import PluginPreferences
+
+    window = MainWindow()
+    machine.pick_look(machine.CLASSIC)
+    assert window.preferences.live_look == machine.CLASSIC
+    assert PluginPreferences.load(window.preferences_path).live_look == machine.CLASSIC
+    window.close()

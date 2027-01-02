@@ -6667,6 +6667,14 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <source>Classic: the app&apos;s usual frames</source>
         <translation>Klassisch: die üblichen Rahmen der App</translation>
     </message>
+    <message>
+        <source>My looks…</source>
+        <translation>Meine Looks…</translation>
+    </message>
+    <message>
+        <source>Right-click to change how the live tools look</source>
+        <translation>Rechtsklick, um das Aussehen der Live-Werkzeuge zu ändern</translation>
+    </message>
 </context>
 <context>
     <name>MacroEdit</name>
@@ -18108,6 +18116,34 @@ Folgen einschalten?</translation>
         <translation>Muster</translation>
     </message>
     <message>
+        <source>+ {n}</source>
+        <translation>+ {n}</translation>
+    </message>
+    <message>
+        <source>Add a pass of pattern {n} at the end of the song</source>
+        <translation>Fügt am Ende des Songs einen Durchlauf von Muster {n} hinzu</translation>
+    </message>
+    <message>
+        <source>Remove the last</source>
+        <translation>Letzten entfernen</translation>
+    </message>
+    <message>
+        <source>Takes the last pass out of the song</source>
+        <translation>Nimmt den letzten Durchlauf aus dem Song</translation>
+    </message>
+    <message>
+        <source>Play the song</source>
+        <translation>Song abspielen</translation>
+    </message>
+    <message>
+        <source>On: the patterns follow the song by themselves, one pass each; off: the pattern you pick plays on</source>
+        <translation>An: Die Muster folgen dem Song von selbst, je ein Durchlauf; aus: Das gewählte Muster spielt weiter</translation>
+    </message>
+    <message>
+        <source>Song</source>
+        <translation>Song</translation>
+    </message>
+    <message>
         <source>Sounds</source>
         <translation>Sounds</translation>
     </message>
@@ -18134,6 +18170,22 @@ Folgen einschalten?</translation>
     <message>
         <source>Swing</source>
         <translation>Swing</translation>
+    </message>
+    <message>
+        <source>The sound whose swing you set</source>
+        <translation>Der Sound, dessen Swing Sie einstellen</translation>
+    </message>
+    <message>
+        <source>Like the sampler</source>
+        <translation>Wie der Sampler</translation>
+    </message>
+    <message>
+        <source>This sound&apos;s own swing; the other sounds keep the sampler&apos;s</source>
+        <translation>Der eigene Swing dieses Sounds; die anderen Sounds behalten den des Samplers</translation>
+    </message>
+    <message>
+        <source>Swing of a sound</source>
+        <translation>Swing eines Sounds</translation>
     </message>
     <message>
         <source>A button of your controller that moves to the next pattern with steps, from the next pass</source>
@@ -18214,6 +18266,10 @@ Folgen einschalten?</translation>
     <message>
         <source>PATTERN {n}</source>
         <translation>MUSTER {n}</translation>
+    </message>
+    <message>
+        <source>SONG {n}/{of}</source>
+        <translation>SONG {n}/{of}</translation>
     </message>
     <message>
         <source>STEP {n}/{of}</source>
@@ -18610,6 +18666,14 @@ Folgen einschalten?</translation>
     <message>
         <source>A new pattern {n}, starting as a copy of pattern {playing}: change a few steps for a variation</source>
         <translation>Ein neues Muster {n}, zuerst eine Kopie von Muster {playing}: ändern Sie ein paar Schritte für eine Variation</translation>
+    </message>
+    <message>
+        <source>Pattern {n} has no step yet: switch some on first</source>
+        <translation>Muster {n} hat noch keine Schritte: Schalten Sie zuerst welche ein</translation>
+    </message>
+    <message>
+        <source>Empty: add passes with + 1 … + 4</source>
+        <translation>Leer: Fügen Sie Durchläufe mit + 1 … + 4 hinzu</translation>
     </message>
     <message>
         <source>{sound} (muted)</source>

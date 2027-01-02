@@ -742,3 +742,77 @@ def test_the_designer_s_roll_chip_rolls_while_held(monkeypatch):
     assert designer.surface.panels[0].sampler.roll == 8
     window.step_sampler.stop_all()
     window.close()
+
+
+def test_a_song_plays_its_patterns_one_pass_each_then_starts_again():
+    surface, panel = _grid()  # 8 steps of eighths: a pass = 4 beats
+    grid = panel.sampler
+    grid.on = {(0, 0)}
+    grid.patterns[1] = {(1, 0)}
+    grid.song, grid.song_on = [0, 0, 1], True
+    back = model.StepGrid.from_json(grid.to_json())
+    assert (back.song, back.song_on) == ([0, 0, 1], True)
+    assert model.StepGrid.from_json({"on": [], "song": [0, 7, True, 2], "song_on": True}).song == [0, 2]
+    assert not model.StepGrid.from_json({"on": [], "song_on": True}).song_on  # no song: nothing to play
+    player = step_sampler.StepPlayer(surface, panel)
+    heard = []
+    for bar in range(5):
+        if bar:
+            player.advance(bar * 4.0 - 0.5)  # the last step of the pass before
+        hits = player.advance(bar * 4.0)
+        heard.append((grid.pattern, [h.sound.path for h in hits], player.link))
+    assert heard == [
+        (0, ["sound0.wav"], 0), (0, ["sound0.wav"], 1), (1, ["sound1.wav"], 2), (0, ["sound0.wav"], 0), (0, ["sound0.wav"], 1)
+    ]
+    grid.song_on = False
+    player.advance(23.5)
+    player.advance(24.0)
+    assert grid.pattern == 0  # off: the pattern stays
+
+
+def test_a_sound_with_its_own_swing_comes_late_while_the_others_stay_straight():
+    surface, panel = _grid()  # eighths: step 1 is at beat 0.5 straight
+    grid = panel.sampler
+    grid.on = {(0, 1), (1, 1)}
+    grid.lane_swing = {1: 75}  # the second sound heavy, the sampler straight
+    back = model.StepGrid.from_json(grid.to_json())
+    assert back.lane_swing == {1: 75}
+    assert model.StepGrid.from_json({"on": [], "lane_swing": {"1": 61, "x": 75}}).lane_swing == {}
+    assert step_sampler.lane_swing(panel, 1) == 75 and step_sampler.lane_swing(panel, 0) == 50
+    player = step_sampler.StepPlayer(surface, panel)
+    assert player.advance(0.0) == []
+    assert [h.sound.path for h in player.advance(0.5)] == ["sound0.wav"]  # straight: on time
+    assert player.advance(0.6) is None
+    assert [h.sound.path for h in player.advance(0.75)] == ["sound1.wav"]  # 75 %: a quarter beat later
+    assert player.advance(0.8) is None  # each once
+
+
+def test_the_designer_builds_a_song_and_sets_a_sound_s_swing(monkeypatch):
+    from djmidi.gui import main_window as main_window_module
+
+    window = main_window_module.MainWindow()
+    designer = window.surface_designer
+    surface, panel = _grid()
+    panel.sampler.on = {(0, 0)}
+    panel.sampler.patterns[1] = {(1, 0)}
+    model.save(surface, designer.directory())
+    designer.reload(select=surface.name)
+    panel = designer.surface.panels[0]
+    designer.canvas.select_panel(panel)
+    assert designer.song_add_buttons[1].isEnabled() and not designer.song_add_buttons[2].isEnabled()  # pattern 3 empty
+    assert not designer.song_play.isEnabled()
+    for index in (0, 0, 1):
+        designer.add_to_song(index)
+    assert panel.sampler.song == [0, 0, 1] and designer.song_label.text() == "1 → 1 → 2"
+    designer.song_play.setChecked(True)
+    assert panel.sampler.song_on
+    designer.remove_from_song()
+    assert panel.sampler.song == [0, 0]
+    assert designer.swing_sound.count() == 4
+    designer.swing_sound.setCurrentIndex(2)
+    designer.swing_of_sound.setCurrentIndex(designer.swing_of_sound.findData(66))
+    designer.set_lane_swing()
+    assert panel.sampler.lane_swing == {2: 66}
+    designer.swing_of_sound.setCurrentIndex(0)  # like the sampler again
+    designer.set_lane_swing()
+    assert panel.sampler.lane_swing == {}

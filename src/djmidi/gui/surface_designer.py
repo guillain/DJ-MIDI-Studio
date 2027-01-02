@@ -3252,6 +3252,38 @@ class SurfaceDesigner(QWidget):
             self.pattern_buttons.append(button)
         pattern_row.addStretch(1)
         rows.addRow(self.tr("Patterns"), self.sampler_patterns)
+        # its song: patterns one pass each, in the order built here (A A B C…), then from the start again
+        self.sampler_song = QWidget()
+        song_box = QVBoxLayout(self.sampler_song)
+        song_box.setContentsMargins(0, 0, 0, 0)
+        self.song_label = QLabel()
+        self.song_label.setWordWrap(True)
+        song_box.addWidget(self.song_label)
+        song_buttons = QWidget()
+        song_flow = FlowLayout(song_buttons)
+        song_flow.setContentsMargins(0, 0, 0, 0)
+        song_box.addWidget(song_buttons)
+        song_buttons.installEventFilter(self._wrapped_hints)
+        self.song_add_buttons: list[QPushButton] = []
+        for index in range(model.PATTERNS):
+            button = chip(QPushButton(self.tr("+ {n}").format(n=index + 1)))
+            button.setToolTip(self.tr("Add a pass of pattern {n} at the end of the song").format(n=index + 1))
+            button.clicked.connect(lambda _checked=False, i=index: self.add_to_song(i))
+            song_flow.addWidget(button)
+            self.song_add_buttons.append(button)
+        self.song_remove = chip(QPushButton(self.tr("Remove the last")))
+        self.song_remove.setToolTip(self.tr("Takes the last pass out of the song"))
+        self.song_remove.clicked.connect(lambda: self.remove_from_song())
+        song_flow.addWidget(self.song_remove)
+        self.song_play = chip(QPushButton(self.tr("Play the song")))
+        self.song_play.setCheckable(True)
+        self.song_play.setToolTip(
+            self.tr("On: the patterns follow the song by themselves, one pass each; off: the pattern you pick plays on")
+        )
+        self.song_play.toggled.connect(self.set_song_on)
+        song_flow.addWidget(self.song_play)
+        self.sampler_song.installEventFilter(self._wrapped_hints)
+        rows.addRow(self.tr("Song"), self.sampler_song)
         # its sounds, one chip per lane: click to silence it live, click again to bring it back
         self.sampler_sounds = QWidget()
         self._sound_flow = FlowLayout(self.sampler_sounds)
@@ -3286,6 +3318,22 @@ class SurfaceDesigner(QWidget):
         self.sampler_swing.setToolTip(self.tr("Every second step comes a little late: the groove of a shuffle"))
         self.sampler_swing.currentIndexChanged.connect(lambda _i: self._set_sampler_options())
         rows.addRow(self.tr("Swing"), self.sampler_swing)
+        # a sound's own swing: the hi-hat shuffles, the kick stays straight
+        self.sampler_sound_swing = QWidget()
+        sound_swing_row = QHBoxLayout(self.sampler_sound_swing)
+        sound_swing_row.setContentsMargins(0, 0, 0, 0)
+        self.swing_sound = QComboBox()
+        self.swing_sound.setToolTip(self.tr("The sound whose swing you set"))
+        self.swing_sound.currentIndexChanged.connect(lambda _i: self._show_lane_swing())
+        self.swing_of_sound = QComboBox()
+        self.swing_of_sound.addItem(self.tr("Like the sampler"), None)
+        for value, text in self._SWINGS:
+            self.swing_of_sound.addItem(self.tr(text), value)
+        self.swing_of_sound.setToolTip(self.tr("This sound's own swing; the other sounds keep the sampler's"))
+        self.swing_of_sound.activated.connect(lambda _i: self.set_lane_swing())
+        sound_swing_row.addWidget(self.swing_sound, 1)
+        sound_swing_row.addWidget(self.swing_of_sound, 1)
+        rows.addRow(self.tr("Swing of a sound"), self.sampler_sound_swing)
         self.sampler_tempo = QDoubleSpinBox()
         self.sampler_tempo.setRange(MIN_SET_BPM, MAX_SET_BPM)
         self.sampler_tempo.setDecimals(1)
@@ -3328,7 +3376,8 @@ class SurfaceDesigner(QWidget):
         looper = self._build_looper_rows(rows)
         self._sampler_fields = [
             buttons, self.sampler_step_colour, self.sampler_light_colour, self.sampler_direction, self.sampler_length, self.sampler_swing, self.sampler_tempo, self.sampler_start_with, self.sampler_hint,
-            self.sampler_patterns, self.sampler_sounds, self.sampler_next_with, self.sampler_mute_with,
+            self.sampler_patterns, self.sampler_song, self.sampler_sound_swing, self.sampler_sounds,
+            self.sampler_next_with, self.sampler_mute_with,
             self.sampler_roll_length, self.sampler_roll_with,
             *looper,
         ]
@@ -3493,7 +3542,9 @@ class SurfaceDesigner(QWidget):
                 self.sampler_next_with.addItem(self.sampler_start_with.itemText(index), self.sampler_start_with.itemData(index))
             self.sampler_next_with.setCurrentIndex(max(0, self.sampler_next_with.findData(grid.next_with)))
             self._show_patterns(panel)
+            self._show_song(panel)
             self._show_sounds(panel)
+            self._show_swing_sounds(panel)
             self._sampler_form.setRowVisible(self.sampler_sounds, any(b.isVisibleTo(self.sampler_sounds) for b in self.sound_buttons))
             for section in (self._sampler_section, self._loop_section):  # rows shown again: their wrapped buttons
                 _fit_wrapped(section)
@@ -3577,6 +3628,9 @@ class SurfaceDesigner(QWidget):
         if self.step_sampler.rolling(name, panel.id):
             parts.append(self.tr("ROLL"))
         parts.append(self.tr("PATTERN {n}").format(n=grid.pattern + 1))
+        if grid.song_on and grid.song:
+            link = self.step_sampler.song_link(name, panel.id) if running else 0
+            parts.append(self.tr("SONG {n}/{of}").format(n=link + 1, of=len(grid.song)))
         step = self.step_sampler.step_of(name, panel.id)
         if running and step is not None:
             parts.append(self.tr("STEP {n}/{of}").format(n=step + 1, of=step_sampler.step_count(panel)))
@@ -3865,6 +3919,90 @@ class SurfaceDesigner(QWidget):
                         n=index + 1, playing=grid.pattern + 1
                     )
                 )
+
+    # the song (patterns chained) and each sound's own swing
+    def _song_grid(self) -> model.StepGrid | None:
+        panel = self.canvas.selected_panel
+        return panel.sampler if panel is not None else None
+
+    def add_to_song(self, index: int) -> None:
+        grid = self._song_grid()
+        if grid is None or len(grid.song) >= model.SONG_LENGTH:
+            return
+        if not step_sampler.pattern_steps(grid, index):
+            self.song_label.setText(self.tr("Pattern {n} has no step yet: switch some on first").format(n=index + 1))
+            return
+        grid.song.append(index)
+        self._on_changed()
+        self._show_song(self.canvas.selected_panel)
+
+    def remove_from_song(self) -> None:
+        grid = self._song_grid()
+        if grid is None or not grid.song:
+            return
+        grid.song.pop()
+        grid.song_on = grid.song_on and bool(grid.song)
+        self._on_changed()
+        self._show_song(self.canvas.selected_panel)
+
+    def set_song_on(self, on: bool) -> None:
+        grid = self._song_grid()
+        if self._loading or grid is None or grid.song_on == (on and bool(grid.song)):
+            return
+        grid.song_on = on and bool(grid.song)
+        self._on_changed()
+        self._show_song(self.canvas.selected_panel)
+
+    def _show_song(self, panel: model.Panel | None) -> None:
+        grid = panel.sampler if panel is not None else None
+        if grid is None:
+            return
+        self.song_label.setText(
+            " → ".join(str(index + 1) for index in grid.song) if grid.song else self.tr("Empty: add passes with + 1 … + 4")
+        )
+        full = len(grid.song) >= model.SONG_LENGTH
+        for index, button in enumerate(self.song_add_buttons):
+            button.setEnabled(not full and bool(step_sampler.pattern_steps(grid, index)))
+        self.song_remove.setEnabled(bool(grid.song))
+        self.song_play.blockSignals(True)
+        self.song_play.setChecked(grid.song_on)
+        self.song_play.blockSignals(False)
+        self.song_play.setEnabled(bool(grid.song))
+        self.song_play.style().unpolish(self.song_play)  # its checked look changes its font: measured again
+        self.song_play.style().polish(self.song_play)
+        self.song_play.updateGeometry()
+        _fit_wrapped(self.sampler_song)
+
+    def _show_swing_sounds(self, panel: model.Panel) -> None:
+        keep = self.swing_sound.currentData()
+        self.swing_sound.blockSignals(True)
+        self.swing_sound.clear()
+        for lane in step_sampler.lanes(self.surface, panel):
+            if lane.sound is not None:
+                self.swing_sound.addItem(f"{lane.index + 1} · {Path(lane.sound.path).stem}", lane.index)
+        self.swing_sound.setCurrentIndex(max(0, self.swing_sound.findData(keep)))
+        self.swing_sound.blockSignals(False)
+        self._sampler_form.setRowVisible(self.sampler_sound_swing, self.swing_sound.count() > 1)
+        self._show_lane_swing()
+
+    def _show_lane_swing(self) -> None:
+        grid = self._song_grid()
+        lane = self.swing_sound.currentData()
+        own = grid.lane_swing.get(lane) if grid is not None and lane is not None else None
+        self.swing_of_sound.setCurrentIndex(max(0, self.swing_of_sound.findData(own)))
+
+    def set_lane_swing(self) -> None:
+        grid = self._song_grid()
+        lane = self.swing_sound.currentData()
+        if grid is None or lane is None:
+            return
+        value = self.swing_of_sound.currentData()
+        if value is None or value == grid.swing:
+            grid.lane_swing.pop(lane, None)  # the sampler's own: nothing to keep
+        else:
+            grid.lane_swing[lane] = int(value)
+        self._on_changed()
+        self._show_lane_swing()
 
     def _show_sounds(self, panel: model.Panel) -> None:
         """A chip per lane with its sound's name: down = it plays, up = muted (its steps kept)."""
