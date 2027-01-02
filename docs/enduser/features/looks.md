@@ -48,6 +48,8 @@ while the clock runs), a backlit screen and rubber keys.
 
 ## Pick a look
 
+![Preferences → Look: the theme, the look of the live tools, the pages as hardware](../../images/layout/preferences-look.png)
+
 The faceplate is graphite in the dark theme and brushed aluminium in the light
 one. Prefer the app's usual frames? **Preferences → Look → Live
 tools** offers **Machines: like hardware** (the default) and **Classic: the

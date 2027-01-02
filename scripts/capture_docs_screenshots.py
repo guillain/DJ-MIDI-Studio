@@ -1175,11 +1175,17 @@ def _capture_preferences_sync(app: QApplication) -> None:
             ControllerSyncSet(controller=controller, output_port=port, messages=messages, scene=scene)
         )
     dialog = PreferencesDialog(preferences)
-    dialog.findChild(QTabWidget).setCurrentIndex(2)
-    dialog.resize(640, 420)
+    tabs = dialog.findChild(QTabWidget)
+    titles = [tabs.tabText(index) for index in range(tabs.count())]
+    tabs.setCurrentIndex(titles.index("Controller sync"))  # by name: the tabs were reordered once (Look added)
+    dialog.resize(760, 640)
     dialog.show()
     app.processEvents()
     _save(dialog, "preferences-controller-sync.png")
+    tabs.setCurrentIndex(titles.index("Look"))
+    dialog.resize(640, 520)
+    app.processEvents()
+    _save(dialog, "preferences-look.png")
     dialog.close()
 
 
