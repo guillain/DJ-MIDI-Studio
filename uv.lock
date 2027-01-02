@@ -454,7 +454,7 @@ wheels = [
 
 [[package]]
 name = "djmidi"
-version = "0.50.268"
+version = "0.50.269"
 source = { editable = "." }
 dependencies = [
     { name = "aalink" },
