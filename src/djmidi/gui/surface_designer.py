@@ -12,6 +12,7 @@ import shutil
 import tempfile
 import xml.etree.ElementTree as ET
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 
 from PySide6.QtCore import (
@@ -336,9 +337,9 @@ class _WholeFlow(QObject):
         return False
 
 
-def _fit_wrapped(label: QLabel) -> None:
-    """A wrapped hint in a form gets the height its text needs at its width now (a form row keeps the height
-    of the text it held before: the last line was cut)."""
+def _fit_wrapped(label: QWidget) -> None:
+    """A wrapped hint (or a flow of chips) in a form gets the height it needs at its width now (a form row
+    keeps the height of what it held before: the last line was cut)."""
     if label.width() > 0:
         label.setMinimumHeight(label.heightForWidth(label.width()))
 
@@ -792,7 +793,10 @@ class SurfaceCanvas(QWidget):
                 rect = self.cell_rect(column, row, panel.id)
                 control = self.surface.at(column, row, panel.id)
                 colour = QColor(control.colour) if control is not None and control.colour else QColor("#3ddc84")
-                painter.setPen(QPen(colour, 3))
+                muted = step_sampler.lane_and_step(panel, column, row)[0] in grid.muted
+                if muted:
+                    colour.setAlpha(110)  # a muted lane: its steps kept, faded and dashed
+                painter.setPen(QPen(colour, 3, Qt.PenStyle.DashLine if muted else Qt.PenStyle.SolidLine))
                 painter.setBrush(Qt.BrushStyle.NoBrush)
                 painter.drawRoundedRect(rect.adjusted(3, 3, -3, -3), 7, 7)
                 painter.setPen(Qt.PenStyle.NoPen)
@@ -3167,6 +3171,13 @@ class SurfaceDesigner(QWidget):
             self.pattern_buttons.append(button)
         pattern_row.addStretch(1)
         rows.addRow(self.tr("Patterns"), self.sampler_patterns)
+        # its sounds, one chip per lane: click to silence it live, click again to bring it back
+        self.sampler_sounds = QWidget()
+        self._sound_flow = FlowLayout(self.sampler_sounds)
+        self._sound_flow.setContentsMargins(0, 0, 0, 0)
+        self.sound_buttons: list[QPushButton] = []
+        self.sampler_sounds.installEventFilter(self._wrapped_hints)
+        rows.addRow(self.tr("Sounds"), self.sampler_sounds)
         # its lights on the real controller: the recorded chart's colours, for the whole grid at once
         self.sampler_step_colour = QComboBox()
         self.sampler_step_colour.setToolTip(self.tr("The colour of a step switched on, on every pad of this matrix"))
@@ -3214,10 +3225,17 @@ class SurfaceDesigner(QWidget):
         )
         self.sampler_next_with.activated.connect(lambda _i: self._set_sampler_options())
         rows.addRow(self.tr("Next pattern with"), self.sampler_next_with)
+        self.sampler_mute_with = QComboBox()
+        self.sampler_mute_with.setToolTip(
+            self.tr("A matrix of buttons of your controller: its first button mutes or brings back the first sound, "
+                    "the second the second sound…; each stays lit while its sound plays")
+        )
+        self.sampler_mute_with.activated.connect(lambda _i: self._set_sampler_options())
+        rows.addRow(self.tr("Mute sounds with"), self.sampler_mute_with)
         looper = self._build_looper_rows(rows)
         self._sampler_fields = [
             buttons, self.sampler_step_colour, self.sampler_light_colour, self.sampler_direction, self.sampler_length, self.sampler_swing, self.sampler_tempo, self.sampler_start_with, self.sampler_hint,
-            self.sampler_patterns, self.sampler_next_with,
+            self.sampler_patterns, self.sampler_sounds, self.sampler_next_with, self.sampler_mute_with,
             *looper,
         ]
         self._show_sampler_rows(False)
@@ -3360,6 +3378,12 @@ class SurfaceDesigner(QWidget):
                 self.sampler_next_with.addItem(self.sampler_start_with.itemText(index), self.sampler_start_with.itemData(index))
             self.sampler_next_with.setCurrentIndex(max(0, self.sampler_next_with.findData(grid.next_with)))
             self._show_patterns(panel)
+            self._show_sounds(panel)
+            self.sampler_mute_with.clear()
+            self.sampler_mute_with.addItem(self.tr("Only from here"), "")
+            for other in step_sampler.mute_panels(self.surface, panel):
+                self.sampler_mute_with.addItem(other.name or other.id, other.id)
+            self.sampler_mute_with.setCurrentIndex(max(0, self.sampler_mute_with.findData(grid.mute_with)))
             self.loop_with.clear()
             for index in range(self.sampler_start_with.count()):
                 self.loop_with.addItem(self.sampler_start_with.itemText(index), self.sampler_start_with.itemData(index))
@@ -3603,6 +3627,7 @@ class SurfaceDesigner(QWidget):
         grid.swing = int(self.sampler_swing.currentData() or 50)
         grid.start_stop = self.sampler_start_with.currentData() or ""
         grid.next_with = self.sampler_next_with.currentData() or ""
+        grid.mute_with = self.sampler_mute_with.currentData() or ""
         grid.loop_bars = int(self.loop_length.currentData() or 0)
         grid.loop_with = self.loop_with.currentData() or ""
         self._on_changed()
@@ -3665,6 +3690,61 @@ class SurfaceDesigner(QWidget):
                         n=index + 1, playing=grid.pattern + 1
                     )
                 )
+
+    def _show_sounds(self, panel: model.Panel) -> None:
+        """A chip per lane with its sound's name: down = it plays, up = muted (its steps kept)."""
+        grid = panel.sampler
+        if grid is None:
+            return
+        found = step_sampler.lanes(self.surface, panel)
+        while len(self.sound_buttons) > len(found):
+            button = self.sound_buttons.pop()
+            self._sound_flow.removeWidget(button)
+            button.deleteLater()
+        while len(self.sound_buttons) < len(found):
+            button = chip(QPushButton())
+            button.setCheckable(True)
+            button.clicked.connect(partial(self._chip_mute, len(self.sound_buttons)))
+            self._sound_flow.addWidget(button)
+            self.sound_buttons.append(button)
+        across = step_sampler.direction(panel) == model.ACROSS
+        for lane, button in zip(found, self.sound_buttons, strict=True):
+            number = lane.index + 1
+            name = Path(lane.sound.path).stem if lane.sound is not None else ""
+            short = name if len(name) <= 14 else name[:13] + "…"
+            playing = lane.index not in grid.muted
+            label = f"{number} · {short}" if short else str(number)
+            button.setChecked(playing)
+            button.setText(label if playing else self.tr("{sound} (muted)").format(sound=label))
+            button.style().unpolish(button)  # its checked look changes its font: measured again
+            button.style().polish(button)
+            button.updateGeometry()
+            button.setVisible(lane.sound is not None)  # a lane without a sound has nothing to mute
+            where = (self.tr("Row {n}") if across else self.tr("Column {n}")).format(n=number)
+            if playing:
+                button.setToolTip(self.tr("{where}: {sound} plays; click to mute it (its steps are kept)").format(where=where, sound=name))
+            else:
+                button.setToolTip(self.tr("{where}: {sound} is muted; click to bring it back").format(where=where, sound=name))
+        _fit_wrapped(self.sampler_sounds)
+
+    def _chip_mute(self, lane: int, _checked: bool = False) -> None:
+        panel = self.canvas.selected_panel
+        if panel is not None:
+            self.mute_lane(self.surface.name, panel.id, lane)
+
+    def mute_lane(self, surface_name: str, panel_id: str, lane: int) -> None:
+        """A sound chip clicked, or a button of its Mute with matrix pressed: that lane silenced or back, at once."""
+        surface = self.surface_named(surface_name)
+        if surface is None or not any(p.id == panel_id and p.sampler is not None for p in surface.panels):
+            return
+        panel = surface.panel(panel_id)
+        if not 0 <= lane < step_sampler.lane_count(panel):
+            return
+        step_sampler.toggle_mute(panel, lane)
+        self._save_surface(surface)
+        if surface is self.surface and self.canvas.selected_panel is not None and self.canvas.selected_panel.id == panel_id:
+            self._show_sampler(self.canvas.selected_panel)
+        self.canvas.update()
 
     def choose_pattern(self, index: int) -> None:
         """A pattern button: an empty one starts as a copy of the one playing; while it plays, the pattern

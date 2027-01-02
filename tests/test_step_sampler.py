@@ -596,3 +596,86 @@ def test_the_accent_button_makes_a_controller_press_accent_its_step():
     designer.sampler_clear.click()
     assert not panel.sampler.on and not panel.sampler.accents
     designer.close()
+
+
+def _with_mute_buttons(surface, panel, count):
+    """A row of `count` buttons in their own matrix, beside the sampler."""
+    buttons = surface.add_panel(count, 1, "Mutes")
+    for column in range(count):
+        surface.add("button", column, 0, panel=buttons.id)
+    panel.sampler.mute_with = buttons.id
+    return buttons, [surface.at(column, 0, buttons.id) for column in range(count)]
+
+
+def test_a_muted_sound_stays_silent_its_steps_kept_and_saved():
+    surface, panel = _grid()
+    panel.sampler.on = {(0, 0), (1, 0), (1, 3)}
+    player = step_sampler.StepPlayer(surface, panel)
+    assert step_sampler.toggle_mute(panel, 1)
+    assert [h.sound.path for h in player.hits(0)] == ["sound0.wav"]  # column 2's sound muted
+    assert player.hits(3) == [] and (1, 3) in panel.sampler.on  # its steps kept
+    assert player.lane_hit(1, 5) is None and player.record(0.0, 1, 2)[1] is None  # its pads silent too
+    assert not step_sampler.toggle_mute(panel, 9) and panel.sampler.muted == {1}  # no such lane
+    back = model.StepGrid.from_json(panel.sampler.to_json())
+    assert back.muted == {1}
+    assert not step_sampler.toggle_mute(panel, 1)
+    assert [h.sound.path for h in player.hits(3)] == ["sound1.wav"]  # back
+    assert "muted" not in panel.sampler.to_json()
+    assert model.StepGrid.from_json({"on": [], "muted": [1, "x", True, -2]}).muted == {1}
+
+
+def test_a_muted_lane_goes_dark_and_the_mute_buttons_show_which_sounds_play():
+    surface, panel = _grid(columns=2, rows=4)
+    panel.sampler.on = {(0, 0), (1, 0)}
+    _buttons, mutes = _with_mute_buttons(surface, panel, 3)
+    assert step_sampler.mute_buttons(surface, panel) == mutes[:2]  # one button per sound (2 columns)
+
+    def feature_of(control):
+        return _led(control.name, on=0, off=127)
+
+    def lights():
+        return {c.feature.id: c.value for c in step_sampler.step_lights(surface, panel, None, feature_of)}
+
+    assert [lights()[m.name] for m in mutes[:2]] == [0, 0] and mutes[2].name not in lights()
+    step_sampler.toggle_mute(panel, 1)
+    shown = lights()
+    assert shown[surface.at(1, 0).name] == 127 and shown[surface.at(0, 0).name] == 0  # its step out, kept
+    assert [shown[m.name] for m in mutes[:2]] == [0, 127]
+
+
+def test_a_mute_button_pressed_on_the_controller_mutes_its_sound():
+    surface, panel = _grid()
+    _buttons, mutes = _with_mute_buttons(surface, panel, 4)
+    presses = step_sampler.StepPressMap([surface]).match("Note On", *mutes[2].message()[1:])
+    assert [(p.cell, p.mute_lane) for p in presses] == [(None, 2)]
+
+
+def test_the_designer_s_sound_chips_mute_and_bring_back_each_sound():
+    from djmidi.gui.surface_designer import SurfaceDesigner
+
+    designer = SurfaceDesigner()
+    designer.new_surface()
+    surface = designer.surface
+    panel = surface.panels[0]
+    panel.columns, panel.rows = 4, 2
+    for row in range(2):
+        for column in range(4):
+            surface.add("pad", column, row)
+    surface.at(0, 0).sound = PadSound("Kick 909.wav", sampler.ONE_SHOT)
+    surface.at(0, 1).sound = PadSound("A very long snare name.wav", sampler.ONE_SHOT)
+    panel.sampler = model.StepGrid()
+    buttons, _mutes = _with_mute_buttons(surface, panel, 2)
+    designer.canvas.select_panel(panel)
+    assert [b.text() for b in designer.sound_buttons] == ["1 · Kick 909", "2 · A very long s…"]
+    assert all(b.isChecked() for b in designer.sound_buttons)
+    designer.sound_buttons[0].click()
+    assert panel.sampler.muted == {0} and not designer.sound_buttons[0].isChecked()
+    assert designer.sound_buttons[0].text() == "1 · Kick 909 (muted)"
+    assert "click to bring it back" in designer.sound_buttons[0].toolTip()
+    designer.mute_lane(surface.name, panel.id, 0)  # as its controller button does
+    assert not panel.sampler.muted and designer.sound_buttons[0].isChecked()
+    assert designer.sampler_mute_with.currentData() == buttons.id
+    designer.sampler_mute_with.setCurrentIndex(0)
+    designer.sampler_mute_with.activated.emit(0)
+    assert panel.sampler.mute_with == ""
+    designer.close()

@@ -17803,6 +17803,10 @@ Activer le suivi ?</translation>
         <translation>Motifs</translation>
     </message>
     <message>
+        <source>Sounds</source>
+        <translation>Sons</translation>
+    </message>
+    <message>
         <source>The colour of a step switched on, on every pad of this matrix</source>
         <translation>La couleur d’un pas allumé, sur tous les pads de cette matrice</translation>
     </message>
@@ -17833,6 +17837,14 @@ Activer le suivi ?</translation>
     <message>
         <source>Next pattern with</source>
         <translation>Motif suivant avec</translation>
+    </message>
+    <message>
+        <source>A matrix of buttons of your controller: its first button mutes or brings back the first sound, the second the second sound…; each stays lit while its sound plays</source>
+        <translation>Une matrice de boutons de votre contrôleur : son premier bouton coupe ou remet le premier son, le deuxième le deuxième son… ; chacun reste allumé tant que son son joue</translation>
+    </message>
+    <message>
+        <source>Mute sounds with</source>
+        <translation>Couper les sons avec</translation>
     </message>
     <message>
         <source>Keep its pitch</source>
@@ -18209,6 +18221,26 @@ Activer le suivi ?</translation>
     <message>
         <source>A new pattern {n}, starting as a copy of pattern {playing}: change a few steps for a variation</source>
         <translation>Un nouveau motif {n}, copie du motif {playing} pour commencer : changez quelques pas pour une variation</translation>
+    </message>
+    <message>
+        <source>{sound} (muted)</source>
+        <translation>{sound} (coupé)</translation>
+    </message>
+    <message>
+        <source>Row {n}</source>
+        <translation>Rangée {n}</translation>
+    </message>
+    <message>
+        <source>Column {n}</source>
+        <translation>Colonne {n}</translation>
+    </message>
+    <message>
+        <source>{where}: {sound} plays; click to mute it (its steps are kept)</source>
+        <translation>{where} : {sound} joue ; cliquez pour le couper (ses pas sont gardés)</translation>
+    </message>
+    <message>
+        <source>{where}: {sound} is muted; click to bring it back</source>
+        <translation>{where} : {sound} est coupé ; cliquez pour le remettre</translation>
     </message>
     <message>
         <source>Remove this matrix and its {count} controls?</source>
