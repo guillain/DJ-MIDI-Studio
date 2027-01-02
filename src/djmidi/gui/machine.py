@@ -572,6 +572,10 @@ def panel_stylesheet(scope: str) -> str:
         f"{scope} QTabWidget::pane {{ background: transparent; border: 1px solid {c['face_edge']}; border-radius: 6px; }}"
         f"{scope} QLabel {{ background: transparent; color: {c['engrave']}; }}"
         f"{scope} QCheckBox, {scope} QRadioButton {{ background: transparent; color: {c['engrave']}; spacing: 7px; }}"
+        # tool buttons (the Designer's palette of controls): engraved names, the metal through them
+        f"{scope} QToolButton {{ background: transparent; color: {c['engrave']}; border: 1px solid {c['face_edge']}; "
+        f"border-radius: 6px; }}"
+        f"{scope} QToolButton:hover {{ border-color: {c['accent']}; }}"
         f"{scope} QCheckBox::indicator, {scope} QRadioButton::indicator {{ width: 11px; height: 11px; "
         f"border-radius: 6px; border: 1px solid {c['face_edge']}; background: {c['lcd_bg']}; }}"
         f"{scope} QCheckBox::indicator:checked, {scope} QRadioButton::indicator:checked {{ "
