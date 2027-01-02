@@ -70,6 +70,7 @@ Your collection, ready to mix — without ever changing your DJ software's data.
 | --- | --- | --- |
 | 🎵 | [Music Library](music-library.md) | Scan your tracks, fix tags in bulk, Camelot keys, genre categories, harmonic playlists and style mixes, export to Serato, Traktor, rekordbox or a USB drive |
 | 🥁 | [Sample Library](sample-library.md) | Short sounds for your pads, apart from your tracks: type, loop or one-shot, tags and key, listen, drag onto a pad |
+| 🎚️ | [Stems](stems.md) | A track split into vocals, drums, bass and melody on your Mac, for four decks of a standalone player |
 | 🗂️ | [My sets](set-catalogue.md) | Every live set you recorded: title, tags, notes, and its analysis |
 | 📈 | [Set insights](set-insights.md) | What your sets say: styles, timeline and gaps, two sets side by side, every track you played |
 
@@ -122,6 +123,7 @@ Find anything fast, in your language, and get help when something goes wrong.
 | [atelier.md](atelier.md) | Scene designer on the photo, LED choices, save / send / reload, what is kept |
 | [surface-designer.md](surface-designer.md) | Drag and drop surface, functions per deck and layer, MIDI conflicts, where it is kept |
 | [sample-library.md](sample-library.md) | Samples folders, type and shape guessed from names, filters, play settings, listen, drag onto a pad |
+| [stems.md](stems.md) | Split into stems (Demucs, on the computer), the Stems folder, copy to a USB stick, four decks |
 | [layer-map.md](layer-map.md) | Controls × layers table, free and partly free combinations, filters |
 | [midi-routing-and-clock.md](midi-routing-and-clock.md) | Routes, transforms, MIDI Clock from Link, Metronome |
 | [midi-macros.md](midi-macros.md) | Creating, playing and storing MIDI macros, delays, shortcuts |
