@@ -141,7 +141,7 @@ Find anything fast, in your language, and get help when something goes wrong.
 
 | | Feature | What it does |
 | --- | --- | --- |
-| 🪟 | [Workspace and preferences](features/workspace.md) | Tabs and tool windows, simple and expert mode, backups, light/dark theme |
+| 🪟 | [Workspace and preferences](features/workspace.md) | Tabs and tool windows, simple and expert mode, backups, light/dark theme, live tools that look like machines |
 | ⌨️ | [Command palette](features/command-palette.md) | Cmd+K, a few letters, Enter: every menu action, tab, mapping function and library track |
 | 🌐 | [Interface language](features/interface-language.md) | English, French or German, or follow the system language |
 | 🐞 | [Report a Problem](features/report-a-problem.md) | Versions, plugins and recent log in an editable preview, opened as a pre-filled GitHub issue |
