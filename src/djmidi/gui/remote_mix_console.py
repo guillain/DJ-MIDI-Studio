@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
+from djmidi.gui import machine
 from djmidi.gui.led_meter import LedMeter
 from djmidi.remote_mix import controls, eq, fx, table
 
@@ -84,6 +85,7 @@ class ConsoleMixin:
         row.addStretch(1)
         frame = QFrame()
         frame.setObjectName("mixStrip")  # the console's look
+        machine.dress(frame)
         frame.setLayout(row)
         return frame
 

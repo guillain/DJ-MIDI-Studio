@@ -114,15 +114,24 @@ class LiveMidiMixin:
         found = presses.match(event.event_type, channel, number, controller or controller_for_port(event.port))
         if not found:
             return False
-        if pad_sounds.gesture(event.event_type, value) != pad_sounds.PRESS:
+        gesture = pad_sounds.gesture(event.event_type, value)
+        for press in found:
+            if press.roll and gesture in (pad_sounds.PRESS, pad_sounds.RELEASE):  # held = a roll, let go = back
+                self.surface_designer.roll(press.surface, press.panel, gesture == pad_sounds.PRESS)
+        if gesture != pad_sounds.PRESS:
             return True  # its release does nothing
         for press in found:
+            if press.roll:
+                continue
             if press.loop:  # the looper's button: record, layer, end the layer, play
                 surface = self.surface_designer.surface_named(press.surface)
                 self.step_sampler.loop_press(self.step_sampler.loop_bars(surface, press.panel))
                 continue
             if press.next_pattern:  # its next pattern: from the next pass while it plays
                 self.surface_designer.next_pattern(press.surface, press.panel)
+                continue
+            if press.mute_lane is not None:  # a lane silenced or brought back, at once
+                self.surface_designer.mute_lane(press.surface, press.panel, press.mute_lane)
                 continue
             if press.cell is None:
                 surface = self.surface_designer.surface_named(press.surface)

@@ -51,6 +51,8 @@ class PluginPreferences:
     # Expert mode: every tool shown (mapping trees, Studio, MIDI tools, every
     # menu command). Off = the simple app testers asked for (2026-11-20).
     expert_mode: bool = False
+    # How the live tools (sampler, looper, Live Dashboard) are drawn: gui/machine.LOOKS ids.
+    live_look: str = "machines"
     auto_start_live_monitor: bool = True
     # Record every live set from launch ("record all", a dataset of each set).
     record_live_sets: bool = False
@@ -145,6 +147,7 @@ class PluginPreferences:
                 "theme": self.theme,
                 "language": self.language,
                 "expert_mode": self.expert_mode,
+                "live_look": self.live_look,
                 "auto_start_live_monitor": self.auto_start_live_monitor,
                 "record_live_sets": self.record_live_sets,
                 "record_software_output_2": self.record_software_output,
@@ -218,6 +221,8 @@ class PluginPreferences:
             theme=theme,
             language=language,
             expert_mode=bool(raw.get("expert_mode", False)),
+            # Lenient: a look a newer version added falls back to the machines.
+            live_look=str(raw.get("live_look", "machines")) if isinstance(raw.get("live_look", "machines"), str) else "machines",
             auto_start_live_monitor=bool(raw.get("auto_start_live_monitor", True)),
             record_live_sets=bool(raw.get("record_live_sets", False)),
             record_software_output=bool(raw.get("record_software_output_2", False)),  # the old key (on) is not read

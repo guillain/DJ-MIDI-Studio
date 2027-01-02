@@ -6456,6 +6456,17 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     </message>
 </context>
 <context>
+    <name>Machine</name>
+    <message>
+        <source>Machines: like hardware</source>
+        <translation>Machines : comme du matériel</translation>
+    </message>
+    <message>
+        <source>Classic: the app&apos;s usual frames</source>
+        <translation>Classique : les cadres habituels de l&apos;app</translation>
+    </message>
+</context>
+<context>
     <name>MacroEdit</name>
     <message>
         <source>{type} · ch {channel} · {data1} = {data2}</source>
@@ -8726,6 +8737,14 @@ Brut : {raw}</translation>
     <message>
         <source>Plays the rows of your Controller Setup session to an output, once or in a loop: a quick way to test LEDs or a mapping without touching the controller.</source>
         <translation>Joue les lignes de votre session de Configuration contrôleur vers une sortie, une fois ou en boucle : un moyen rapide de tester des LED ou un mapping sans toucher au contrôleur.</translation>
+    </message>
+    <message>
+        <source>LOOP {hz} HZ</source>
+        <translation>BOUCLE {hz} HZ</translation>
+    </message>
+    <message>
+        <source>STOPPED · {hz} HZ</source>
+        <translation>ARRÊT · {hz} HZ</translation>
     </message>
     <message>
         <source>(unnamed setup session)</source>
@@ -11999,6 +12018,14 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Language:</source>
         <translation>Langue :</translation>
+    </message>
+    <message>
+        <source>How the sampler, the looper and the Live Dashboard look: like machines, or like the rest of the app</source>
+        <translation>L&apos;allure du sampleur, du looper et du tableau de bord Live : comme des machines, ou comme le reste de l&apos;app</translation>
+    </message>
+    <message>
+        <source>Live tools:</source>
+        <translation>Outils du live :</translation>
     </message>
     <message>
         <source>Expert mode: show every tool</source>
@@ -17795,12 +17822,20 @@ Activer le suivi ?</translation>
         <translation>Tant qu’il est enfoncé, un pad pressé accentue son pas (plus fort) ; appuyez à nouveau pour enlever l’accent</translation>
     </message>
     <message>
+        <source>Roll</source>
+        <translation>Roll</translation>
+    </message>
+    <message>
         <source>Sampler</source>
         <translation>Sampleur</translation>
     </message>
     <message>
         <source>Patterns</source>
         <translation>Motifs</translation>
+    </message>
+    <message>
+        <source>Sounds</source>
+        <translation>Sons</translation>
     </message>
     <message>
         <source>The colour of a step switched on, on every pad of this matrix</source>
@@ -17835,6 +17870,34 @@ Activer le suivi ?</translation>
         <translation>Motif suivant avec</translation>
     </message>
     <message>
+        <source>A matrix of buttons of your controller: its first button mutes or brings back the first sound, the second the second sound…; each stays lit while its sound plays</source>
+        <translation>Une matrice de boutons de votre contrôleur : son premier bouton coupe ou remet le premier son, le deuxième le deuxième son… ; chacun reste allumé tant que son son joue</translation>
+    </message>
+    <message>
+        <source>Mute sounds with</source>
+        <translation>Couper les sons avec</translation>
+    </message>
+    <message>
+        <source>How much a roll repeats while you hold Roll</source>
+        <translation>Ce que répète un roll tant que vous gardez Roll appuyé</translation>
+    </message>
+    <message>
+        <source>Roll length</source>
+        <translation>Longueur du roll</translation>
+    </message>
+    <message>
+        <source>Roll with</source>
+        <translation>Roll avec</translation>
+    </message>
+    <message>
+        <source>1 beat</source>
+        <translation>1 temps</translation>
+    </message>
+    <message>
+        <source>2 beats</source>
+        <translation>2 temps</translation>
+    </message>
+    <message>
         <source>Keep its pitch</source>
         <translation>Garder sa hauteur</translation>
     </message>
@@ -17853,6 +17916,34 @@ Activer le suivi ?</translation>
     <message>
         <source>A button of your controller that records, adds a layer, ends it, and plays the loop again; its light shows where the looper is</source>
         <translation>Un bouton de votre contrôleur qui enregistre, ajoute une couche, la termine et relance la boucle ; sa lumière montre où en est le looper</translation>
+    </message>
+    <message>
+        <source>CLOCK</source>
+        <translation>HORLOGE</translation>
+    </message>
+    <message>
+        <source>▶ PLAYING</source>
+        <translation>▶ LECTURE</translation>
+    </message>
+    <message>
+        <source>■ STOPPED</source>
+        <translation>■ ARRÊT</translation>
+    </message>
+    <message>
+        <source>● REC</source>
+        <translation>● ENR</translation>
+    </message>
+    <message>
+        <source>ROLL</source>
+        <translation>ROLL</translation>
+    </message>
+    <message>
+        <source>PATTERN {n}</source>
+        <translation>MOTIF {n}</translation>
+    </message>
+    <message>
+        <source>STEP {n}/{of}</source>
+        <translation>PAS {n}/{of}</translation>
     </message>
     <message>
         <source>Made at {made} BPM, it follows {now} BPM: {percent} % speed, same pitch.</source>
@@ -17999,6 +18090,10 @@ Activer le suivi ?</translation>
         <translation>Pendant la lecture, les pads que vous jouez sonnent tout de suite et vont sur le pas le plus proche : chaque tour s&apos;ajoute à la boucle</translation>
     </message>
     <message>
+        <source>Hold it while the sampler plays: the steps from where it is repeat (a loop roll); let go and it is back in time</source>
+        <translation>Gardez-le appuyé pendant que le sampleur joue : les pas à partir d&apos;où il en est se répètent (un loop roll) ; relâchez et il retombe en place</translation>
+    </message>
+    <message>
         <source>Clear the steps</source>
         <translation>Effacer les pas</translation>
     </message>
@@ -18029,6 +18124,10 @@ Activer le suivi ?</translation>
     <message>
         <source>Start / stop with</source>
         <translation>Lancer / arrêter avec</translation>
+    </message>
+    <message>
+        <source>A button of your controller: held, the steps from where the sampler is repeat; let go, it is back in time</source>
+        <translation>Un bouton de votre contrôleur : appuyé, les pas à partir d&apos;où en est le sampleur se répètent ; relâché, il retombe en place</translation>
     </message>
     <message>
         <source>Automatic: one run of the sampler</source>
@@ -18187,6 +18286,34 @@ Activer le suivi ?</translation>
         <translation>Elle reste calée sur l’horloge.</translation>
     </message>
     <message>
+        <source>EMPTY</source>
+        <translation>VIDE</translation>
+    </message>
+    <message>
+        <source>WAITING FOR THE 1</source>
+        <translation>ATTEND LE 1</translation>
+    </message>
+    <message>
+        <source>REC {percent}%</source>
+        <translation>ENR {percent} %</translation>
+    </message>
+    <message>
+        <source>● LAYER</source>
+        <translation>● COUCHE</translation>
+    </message>
+    <message>
+        <source>{bars} BAR(S)</source>
+        <translation>{bars} MESURE(S)</translation>
+    </message>
+    <message>
+        <source>{seconds} S</source>
+        <translation>{seconds} S</translation>
+    </message>
+    <message>
+        <source>{layers} LAYER(S)</source>
+        <translation>{layers} COUCHE(S)</translation>
+    </message>
+    <message>
         <source>Lit as usual</source>
         <translation>Allumé comme d’habitude</translation>
     </message>
@@ -18209,6 +18336,30 @@ Activer le suivi ?</translation>
     <message>
         <source>A new pattern {n}, starting as a copy of pattern {playing}: change a few steps for a variation</source>
         <translation>Un nouveau motif {n}, copie du motif {playing} pour commencer : changez quelques pas pour une variation</translation>
+    </message>
+    <message>
+        <source>{sound} (muted)</source>
+        <translation>{sound} (coupé)</translation>
+    </message>
+    <message>
+        <source>Row {n}</source>
+        <translation>Rangée {n}</translation>
+    </message>
+    <message>
+        <source>Column {n}</source>
+        <translation>Colonne {n}</translation>
+    </message>
+    <message>
+        <source>{where}: {sound} plays; click to mute it (its steps are kept)</source>
+        <translation>{where} : {sound} joue ; cliquez pour le couper (ses pas sont gardés)</translation>
+    </message>
+    <message>
+        <source>{where}: {sound} is muted; click to bring it back</source>
+        <translation>{where} : {sound} est coupé ; cliquez pour le remettre</translation>
+    </message>
+    <message>
+        <source>Rolling…</source>
+        <translation>Roll en cours…</translation>
     </message>
     <message>
         <source>Remove this matrix and its {count} controls?</source>

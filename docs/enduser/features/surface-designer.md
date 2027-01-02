@@ -384,6 +384,31 @@ board an accented step has a bigger dot. Press the pad again with **Accent**
 down to take the accent off (the step stays on). Each pattern keeps its own
 accents.
 
+### Mute a sound live
+
+**Sounds** under **Patterns** shows a chip per sound of the sampler, with its
+name. Click one to mute that sound: it stops playing at once, its chip reads
+**(muted)** and its steps stay on the board, faded and dashed (on your
+controller, its pads go dark). Click it again to bring it back, steps and all.
+Great for a drop: take the kick away for a few bars, then slam it back.
+
+From your controller: pick a matrix of buttons in **Mute sounds with** (on the
+CMD LC-1, the eight number buttons). Its first button mutes or brings back the
+first sound, the second the second one, and so on; each button stays lit while
+its sound plays.
+
+### Roll: repeat a few steps live
+
+While the sampler plays, hold **Roll** (next to **Accent**): from the step
+playing, **Roll length** of steps (half a beat, a beat or two) repeat over
+and over, a stutter like your DJ software's loop roll, with the light on the
+pads showing it. The time keeps going underneath: let go and the sampler lands
+exactly where it would have been, still on the beat. The button reads
+**Rolling…** while you hold it.
+
+From your controller: pick a button in **Roll with**; hold it to roll, let go
+to come back.
+
 ### Patterns: variations live
 
 A sampler keeps four patterns of steps. **Patterns** under **Sampler** shows

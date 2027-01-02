@@ -149,6 +149,7 @@ class StepPlayer:
         self.switched: int | None = None  # set when `advance` just switched to the queued pattern
         self._lanes = lanes(surface, panel)
         self._early: set[tuple[int, int]] = set()  # (lane, step) already heard: hit live just before that step
+        self.rolling: tuple[int, int] | None = None  # a roll held: (its first step, its length in steps)
 
     def rebind(self, surface: model.Surface, panel: model.Panel) -> None:
         """The surface was edited (steps switched, sounds changed): go on from the same step with it."""
@@ -156,6 +157,25 @@ class StepPlayer:
         self._lanes = lanes(surface, panel)
         if self.step is not None and self.step >= step_count(panel):
             self.step = None
+
+    def start_roll(self) -> None:
+        """A roll held: from the step playing now, its `roll` quarter beats of steps repeat until `end_roll`;
+        the time keeps going underneath, so letting go lands where the sampler would be (like a DJ's loop roll)."""
+        grid = self.panel.sampler
+        quarters = grid.roll if grid is not None else 4
+        length = max(1, min(step_count(self.panel), round(quarters * per_beat(self.panel) / 4)))
+        self.rolling = (self.step or 0, length)
+
+    def end_roll(self) -> None:
+        self.rolling = None
+
+    def shown(self, step: int) -> int:
+        """The step heard and lit for the time's `step`: itself, or its place in the roll held."""
+        if self.rolling is None:
+            return step
+        first, length = self.rolling
+        steps = step_count(self.panel)
+        return (first + ((step - first) % steps) % length) % steps
 
     def advance(self, beat: float) -> list[Hit] | None:
         """None while the light stays on its step, else the hits of the step it reached (a jump plays only
@@ -167,6 +187,8 @@ class StepPlayer:
             switch_pattern(self.panel.sampler, self.queued)  # a new pass: the pattern asked for plays from its first step
             self.switched, self.queued = self.queued, None
         self.step = step
+        if self.rolling is not None:  # the roll's steps again, live hits left out (they belong to the time)
+            return self.hits(self.shown(step))
         early = {lane for lane, at in self._early if at == step}
         self._early = {(lane, at) for lane, at in self._early if at != step}
         return [hit for hit in self.hits(step) if hit.lane not in early]
@@ -178,7 +200,7 @@ class StepPlayer:
         step = nearest_step(beat, step_count(self.panel), per_beat(self.panel), swing(self.panel))
         if step != self.step:
             self._early.add((lane, step))
-        sound = self._lanes[lane].sound if 0 <= lane < len(self._lanes) else None
+        sound = self._lanes[lane].sound if 0 <= lane < len(self._lanes) and not muted(self.panel, lane) else None
         hit = Hit(self._lanes[lane].key, as_hit(sound), lane) if sound is not None else None
         return cell(self.panel, lane, step), hit
 
@@ -189,15 +211,49 @@ class StepPlayer:
         found = []
         for lane in self._lanes:
             here = cell(self.panel, lane.index, step)
-            if lane.sound is not None and here in grid.on:
+            if lane.sound is not None and here in grid.on and lane.index not in grid.muted:
                 found.append(Hit(lane.key, accented(as_hit(lane.sound), grid, here), lane.index))
         return found
 
     def lane_hit(self, column: int, row: int) -> Hit | None:
         """The sound of the lane holding this cell, to hear what a step switched on will play."""
         lane = lane_and_step(self.panel, column, row)[0]
-        sound = self._lanes[lane].sound if 0 <= lane < len(self._lanes) else None
+        sound = self._lanes[lane].sound if 0 <= lane < len(self._lanes) and not muted(self.panel, lane) else None
         return Hit(self._lanes[lane].key, as_hit(sound), lane) if sound is not None else None
+
+
+def muted(panel: model.Panel, lane: int) -> bool:
+    return panel.sampler is not None and lane in panel.sampler.muted
+
+
+def toggle_mute(panel: model.Panel, lane: int) -> bool:
+    """Silence a lane of the sampler, or bring it back (its steps are kept). True when it is muted now."""
+    grid = panel.sampler
+    if grid is None or not 0 <= lane < lane_count(panel):
+        return False
+    grid.muted ^= {lane}
+    return lane in grid.muted
+
+
+def mute_buttons(surface: model.Surface, panel: model.Panel) -> list[model.SurfaceControl]:
+    """The buttons of its **Mute with** matrix that send a note, in reading order: the Nth mutes the Nth lane
+    (one button per lane at most)."""
+    grid = panel.sampler
+    if grid is None or not grid.mute_with or grid.mute_with == panel.id:
+        return []
+    buttons = sorted(
+        (c for c in surface.controls_of(grid.mute_with) if c.event_type == model.NOTE), key=lambda c: (c.row, c.column)
+    )
+    return buttons[: lane_count(panel)]
+
+
+def mute_panels(surface: model.Surface, panel: model.Panel) -> list[model.Panel]:
+    """The other matrices of the surface with buttons sending notes: each can mute the sampler's lanes."""
+    return [
+        other
+        for other in surface.panels
+        if other.id != panel.id and any(c.event_type == model.NOTE for c in surface.controls_of(other.id))
+    ]
 
 
 def pattern_steps(grid: model.StepGrid, index: int) -> set[tuple[int, int]]:
@@ -296,7 +352,10 @@ def step_lights(
         led = feature.led
         on = (control.column, control.row) in grid.on
         rest_value = control.light if control.light is not None else led.on_value
-        here = step is not None and lane_and_step(panel, control.column, control.row)[1] == step
+        lane, at = lane_and_step(panel, control.column, control.row)
+        here = step is not None and at == step
+        if on and lane in grid.muted:  # a silenced lane goes dark, its steps kept; the running light still passes
+            on = False
         if here:
             value = control.pressed_light if control.pressed_light is not None else led.on_value
             colour = control.pressed_colour
@@ -307,6 +366,13 @@ def step_lights(
         else:
             value, colour = led.off_value, ""
         found.append(LightChange(feature, value, colour))
+    for lane, button in enumerate(mute_buttons(surface, panel)):  # lit while its lane plays, out when muted
+        feature = feature_of(button)
+        if feature is None or feature.led is None:
+            continue
+        playing = lane not in grid.muted
+        value = (button.light if button.light is not None else feature.led.on_value) if playing else feature.led.off_value
+        found.append(LightChange(feature, value, button.colour if playing else ""))
     return found
 
 
@@ -399,7 +465,8 @@ def sampler_panels(surfaces: Iterable[model.Surface]) -> list[tuple[model.Surfac
 @dataclass(frozen=True)
 class StepPress:
     """A live press on a sampler: a step to switch (`cell`), its start/stop button (`cell` None), or its
-    looper's button (`loop`), its next-pattern button (`next_pattern`)."""
+    looper's button (`loop`), its next-pattern button (`next_pattern`), a button of its Mute with matrix
+    (`mute_lane`), its roll button (`roll`, which also answers its release)."""
 
     surface: str
     panel: str
@@ -407,6 +474,8 @@ class StepPress:
     cell: tuple[int, int] | None
     loop: bool = False
     next_pattern: bool = False
+    mute_lane: int | None = None  # a button of its Mute with matrix: mutes or brings back this lane
+    roll: bool = False  # its roll button: held = a roll, let go = back in time
 
 
 class StepPressMap:
@@ -426,6 +495,13 @@ class StepPressMap:
                 if button is not None and button.panel != panel.id:
                     press = StepPress(surface.name, panel.id, surface.controller, None, loop, following)
                     self._found.setdefault(button.message(), []).append(press)
+            roll = None if not grid.roll_with else next((c for c in surface.controls if c.name == grid.roll_with), None)
+            if roll is not None and roll.panel != panel.id:
+                press = StepPress(surface.name, panel.id, surface.controller, None, roll=True)
+                self._found.setdefault(roll.message(), []).append(press)
+            for lane, button in enumerate(mute_buttons(surface, panel)):
+                press = StepPress(surface.name, panel.id, surface.controller, None, mute_lane=lane)
+                self._found.setdefault(button.message(), []).append(press)
 
     def __bool__(self) -> bool:
         return bool(self._found)
