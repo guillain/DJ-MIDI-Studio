@@ -10,6 +10,7 @@
 - [What it does](#what-it-does)
 - [Split tracks](#split-tracks)
 - [Play the parts on a standalone player](#play-the-parts-on-a-standalone-player)
+- [Stems Player: play the parts from the Mac](#stems-player-play-the-parts-from-the-mac)
 - [What to expect](#what-to-expect)
 - [Safety: what is never touched](#safety-what-is-never-touched)
 - [Related](#related)
@@ -53,6 +54,20 @@ The stems engine (Demucs and PyTorch) is an optional part: from the source on an
 2. On the player, load each part on its own deck (four parts, four decks).
 3. Start them together, then bring a part in or out with its channel fader: pull the Vocals fader down
    for an instrumental, keep only Drums and Bass for a breakdown.
+
+## Stems Player: play the parts from the Mac
+
+**Tools → Stems Player…** (or **Play in the Stems player** in the Split into stems window) plays a split
+track's four parts from the Mac, while your other decks play on the player.
+
+- The parts go to the pad sounds' output (**Preferences → Sound**): the Mac's own output, a sound card, or
+  the DJ mixer channel chosen there.
+- Click **Vocals**, **Drums**, **Bass** or **Melody** to mute the part or bring it back (it fades in 10 ms,
+  no click). The keys **1** to **4** do the same; **Space** plays or pauses.
+- **Learn** under a part, then press a button of your controller: that button now toggles the part, for
+  every track (the app remembers it). The controller's presses reach the player through the Live Monitor,
+  which the player starts.
+- **Track** picks another split track; the timeline moves in the track.
 
 ## What to expect
 
