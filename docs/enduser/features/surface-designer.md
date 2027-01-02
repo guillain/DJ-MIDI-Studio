@@ -430,7 +430,9 @@ silent pass), from the next pass.
 the end (up to 16, shown as 1 → 1 → 2 → 3), **Remove the last** takes one
 out. With **Play the song** on, the sampler plays one pass of each, in that
 order, then starts the song again; the screen shows **SONG 2/4**. Off, the
-pattern you pick plays on, as before.
+pattern you pick plays on, as before. From your controller: pick a button in
+**Song with**; each press switches the song on or off, and the button stays lit
+while the song plays.
 
 ### Make a loop live
 
