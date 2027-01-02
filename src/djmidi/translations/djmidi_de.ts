@@ -6099,6 +6099,18 @@ Eine rekordbox-CSV (rekordbox liefert eine pro unterstütztem Gerät) benennt ih
         <translation>Überwachung kann nicht gestartet werden</translation>
     </message>
     <message>
+        <source>WAITING FOR MIDI</source>
+        <translation>WARTET AUF MIDI</translation>
+    </message>
+    <message>
+        <source>{arrow} {kind} · CH {channel} · {number} · {value}</source>
+        <translation>{arrow} {kind} · KANAL {channel} · {number} · {value}</translation>
+    </message>
+    <message>
+        <source>Total {count} · {port} · {detail}</source>
+        <translation>Gesamt {count} · {port} · {detail}</translation>
+    </message>
+    <message>
         <source>Stop monitoring</source>
         <translation>Überwachung stoppen</translation>
     </message>
@@ -9519,6 +9531,34 @@ Ausgewählte Zeilen in der Controller-Einrichtung: {selected}</translation>
     <message>
         <source>Send the clock while stopped</source>
         <translation>Clock auch im Stopp senden</translation>
+    </message>
+    <message>
+        <source>Clock</source>
+        <translation>Clock</translation>
+    </message>
+    <message>
+        <source>{tempo:.1f} BPM</source>
+        <translation>{tempo:.1f} BPM</translation>
+    </message>
+    <message>
+        <source>— BPM</source>
+        <translation>— BPM</translation>
+    </message>
+    <message>
+        <source>NO CLOCK ROUTE YET</source>
+        <translation>NOCH KEINE CLOCK-ROUTE</translation>
+    </message>
+    <message>
+        <source>RUNNING · BAR {bar}</source>
+        <translation>LÄUFT · TAKT {bar}</translation>
+    </message>
+    <message>
+        <source>WAITING FOR THE 1</source>
+        <translation>WARTET AUF DIE 1</translation>
+    </message>
+    <message>
+        <source>STOPPED</source>
+        <translation>GESTOPPT</translation>
     </message>
     <message>
         <source>Stop the clock</source>

@@ -6099,6 +6099,18 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Impossible de démarrer la surveillance</translation>
     </message>
     <message>
+        <source>WAITING FOR MIDI</source>
+        <translation>EN ATTENTE DE MIDI</translation>
+    </message>
+    <message>
+        <source>{arrow} {kind} · CH {channel} · {number} · {value}</source>
+        <translation>{arrow} {kind} · CANAL {channel} · {number} · {value}</translation>
+    </message>
+    <message>
+        <source>Total {count} · {port} · {detail}</source>
+        <translation>Total {count} · {port} · {detail}</translation>
+    </message>
+    <message>
         <source>Stop monitoring</source>
         <translation>Arrêter la surveillance</translation>
     </message>
@@ -9519,6 +9531,34 @@ Lignes sélectionnées dans Configuration du contrôleur : {selected}</translati
     <message>
         <source>Send the clock while stopped</source>
         <translation>Envoyer l&apos;horloge même à l&apos;arrêt</translation>
+    </message>
+    <message>
+        <source>Clock</source>
+        <translation>Horloge</translation>
+    </message>
+    <message>
+        <source>{tempo:.1f} BPM</source>
+        <translation>{tempo:.1f} BPM</translation>
+    </message>
+    <message>
+        <source>— BPM</source>
+        <translation>— BPM</translation>
+    </message>
+    <message>
+        <source>NO CLOCK ROUTE YET</source>
+        <translation>PAS ENCORE DE ROUTE HORLOGE</translation>
+    </message>
+    <message>
+        <source>RUNNING · BAR {bar}</source>
+        <translation>EN MARCHE · MESURE {bar}</translation>
+    </message>
+    <message>
+        <source>WAITING FOR THE 1</source>
+        <translation>ATTENTE DU 1</translation>
+    </message>
+    <message>
+        <source>STOPPED</source>
+        <translation>ARRÊTÉE</translation>
     </message>
     <message>
         <source>Stop the clock</source>

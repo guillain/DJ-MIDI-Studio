@@ -207,3 +207,28 @@ def test_a_virtual_controller_wears_a_skin_kept_with_its_surface():
     assert "plate" in machine.skin_palette("custom:gone")  # a deleted look: Machines
     assert "plate" not in machine.skin_palette(machine.CLASSIC)
     canvas.grab()  # paints with the skin
+
+
+def test_the_clock_panel_has_a_machine_screen_only_in_the_machines_look():
+    from djmidi.gui.midi_routing_view import MidiRoutingView
+
+    view = MidiRoutingView()
+    view.show_clock_screen(now=0.0)
+    assert view.clock_screen_state.text() == "NO CLOCK ROUTE YET" and view.clock_screen_tempo.text() == "— BPM"
+    assert not view.clock_machine.power() and not any(led.is_on() for led in view.clock_leds)
+    assert not view.clock_machine.isHidden()
+    machine.set_look(machine.CLASSIC)
+    assert view.clock_machine.isHidden()
+
+
+def test_the_live_monitor_shows_the_newest_message_on_its_screen():
+    from djmidi.gui.live_monitor import LiveMonitorView
+    from djmidi.midi_io import MidiEvent
+
+    view = LiveMonitorView()
+    assert view.monitor_screen_event.text() == "WAITING FOR MIDI" and not view.monitor_machine.power()
+    view._append_event(MidiEvent(port="DDJ-XP2", channel=1, event_type="Note On", data1="11", data2="127", direction="in", timestamp=0.0))
+    assert view.monitor_screen_event.text() == "← NOTE ON · CH 1 · 11 · 127"
+    assert view.monitor_screen_detail.text().startswith("Total 1 · DDJ-XP2")
+    view._set_start_label(True)
+    assert view.monitor_machine.power()
