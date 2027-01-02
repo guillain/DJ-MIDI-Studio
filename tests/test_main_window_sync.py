@@ -860,3 +860,25 @@ def test_the_scene_goes_again_once_serato_has_started(tmp_path, monkeypatch):
     assert [result.ok for result in window._poll_plugged_controllers()] == [True]  # once more, after its setup
     clock["t"] += 60
     assert window._poll_plugged_controllers() == [] and len(sent) == 2
+
+
+def test_a_slow_process_list_never_freezes_the_window(tmp_path, monkeypatch):
+    """2027-01-02: `ps` took 86 s on a loaded Mac and the window froze meanwhile."""
+    import threading
+    import time as real_time
+
+    window = _window(tmp_path)
+    release = threading.Event()
+
+    def slow() -> bool:
+        release.wait(5)
+        return True
+
+    monkeypatch.setattr(window, "_serato_running", slow)
+    started = real_time.monotonic()
+    assert window._serato_answer() is None  # not known yet: the window goes on
+    assert real_time.monotonic() - started < 1
+    assert window._serato_answer() is None  # still listing: no second `ps`
+    release.set()
+    window._serato_thread.join(2)
+    assert window._serato_answer() is True  # kept for the next check
