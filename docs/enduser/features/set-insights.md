@@ -36,6 +36,8 @@ from the folder the file is in.
 
 ## Overview: styles, what to check, the audio file
 
+![Set insights: the overview of a two-hour set](../../images/layout/set-insights.png)
+
 - **Styles**: the share of the set's playing time for each style. A style is
   the category your library's taxonomy gives the file's genre tag or its
   folder when they match exactly (or by an alias); otherwise the genre tag as
