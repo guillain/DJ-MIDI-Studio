@@ -83,7 +83,7 @@ def folder_for(source: str | os.PathLike[str], root: Path | None = None) -> Path
     """``Stems/<track name> <8 hex>``: the same track always gets the same folder; two tracks of one
     name in different folders don't share it."""
     path = Path(source)
-    digest = hashlib.sha1(str(path.resolve()).encode()).hexdigest()[:8]
+    digest = hashlib.sha1(str(path.resolve()).encode(), usedforsecurity=False).hexdigest()[:8]
     return (root or stems_dir()) / f"{_track_name(path)} {digest}"
 
 
