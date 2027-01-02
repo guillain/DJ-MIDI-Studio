@@ -52,7 +52,9 @@ The faceplate is graphite in the dark theme and brushed aluminium in the light
 one. Prefer the app's usual frames? **Preferences → Look → Live
 tools** offers **Machines: like hardware** (the default) and **Classic: the
 app's usual frames**; the change shows at once. A right-click on any machine
-offers the same list (and **My looks…**): the look you pick there is kept too.
+offers the same list (and **My looks…**): the look you pick there is kept too. In expert mode, **Tools → Looks…** opens the
+library as pictures from the menu (or the command palette): a click dresses the
+live tools at once.
 
 ## The library
 
