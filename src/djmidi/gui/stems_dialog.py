@@ -108,6 +108,7 @@ class StemsDialog(QDialog):
             if done is not None:
                 self.results[source] = done
             self.table.setItem(row, 1, QTableWidgetItem(self.tr("Ready") if done else self.tr("To split")))
+        self.table.setMinimumHeight(120)  # a few rows stay visible in a small window
         self.table.itemSelectionChanged.connect(self._update_buttons)
         layout.addWidget(self.table, 1)
 
