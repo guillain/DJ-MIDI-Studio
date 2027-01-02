@@ -21,7 +21,8 @@ EXPORTS = "Exports"
 SNAPSHOTS = "Snapshots"
 DATASETS = "Datasets"
 SOUNDS = "Sounds"
-SUBFOLDERS = (CONTROLLERS, SYNC, MACROS, DRAFTS, LOGS, EXPORTS, SNAPSHOTS, DATASETS, SOUNDS)
+STEMS = "Stems"
+SUBFOLDERS = (CONTROLLERS, SYNC, MACROS, DRAFTS, LOGS, EXPORTS, SNAPSHOTS, DATASETS, SOUNDS, STEMS)
 _README = """DJ MIDI Studio -- your files
 
 Controllers  controller profiles you installed from Controller Setup (JSON)
@@ -34,6 +35,7 @@ Snapshots    named versions of your mappings, one folder per mapping
 Datasets     live sets saved as datasets: the recording, the sync scenes
              and the written analysis, one folder per set
 Sounds       sounds for your pads; Starter holds the ready-made ones
+Stems        tracks split into vocals, drums, bass and melody, one folder per track
 
 Your Serato / Traktor mappings are not here: they stay where your DJ
 software keeps them, and DJ MIDI Studio remembers where they are.
