@@ -88,7 +88,8 @@ Find anything fast, in your language, and get help when something goes wrong.
 
 | | Feature | What it does |
 | --- | --- | --- |
-| 🪟 | [Workspace and preferences](workspace.md) | Tabs and tool windows, simple and expert mode, backups, light/dark theme, live tools that look like machines |
+| 🪟 | [Workspace and preferences](workspace.md) | Tabs and tool windows, simple and expert mode, backups, light/dark theme, every setting in Preferences |
+| 🎨 | [Looks: the app as hardware](looks.md) | Live tools and any window drawn like DJ gear: a library of looks, your own, shared with other DJs |
 | ⌨️ | [Command palette](command-palette.md) | Cmd+K, a few letters, Enter: every menu action, tab, mapping function and library track |
 | 🌐 | [Interface language](interface-language.md) | English, French or German, or follow the system language |
 | 🐞 | [Report a Problem](report-a-problem.md) | Versions, plugins and recent log in an editable preview, opened as a pre-filled GitHub issue |
@@ -130,6 +131,7 @@ Find anything fast, in your language, and get help when something goes wrong.
 | [startup-check.md](startup-check.md) | What the startup check looks at, its buttons, when it opens |
 | [remote-mix.md](remote-mix.md) | Mixing together from two places: phase 0 checklist, connection test, lights |
 | [workspace.md](workspace.md) | Tabs and docks, window controls, Performance Mode, Preferences |
+| [looks.md](looks.md) | Machines look, library of looks, every window as hardware, My looks |
 | [stage-mode.md](stage-mode.md) | Full-screen emulator and compact monitor, Esc to exit |
 | [interface-language.md](interface-language.md) | Choosing English, French, German or the system language, what is translated |
 | [report-a-problem.md](report-a-problem.md) | What a problem report contains and never contains, sending it |

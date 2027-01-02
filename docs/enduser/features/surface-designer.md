@@ -526,13 +526,13 @@ the board gets the room.
 
 ## Dress it like a machine
 
-**Skin** (next to the zoom) dresses the controller you drew. **Usual board** keeps
+**Look** (next to the zoom) dresses the controller you drew. **Usual board** keeps
 it as it always was. **Machines: like hardware** gives each matrix a metal
 faceplate with screws and each control a key lit from above. Your own looks
-(see [Live tools that look like machines](workspace.md#live-tools-that-look-like-machines))
+(see [Live tools that look like machines](looks.md#live-tools-that-look-like-machines))
 and the library of looks inspired by DJ gear (club black, battle black, white
 club mixer, rotary silver…) are in the same list; **Library…** next to it
-shows them all as pictures, a click dresses the controller. A matrix's colour tints its faceplate. The skin is kept
+shows them all as pictures, a click dresses the controller. A matrix's colour tints its faceplate. The look is kept
 with the controller, in full screen and in Mix Together too: when you share it
 there, your own look travels with it, so the other DJs see your colours (and
 can keep the look).
