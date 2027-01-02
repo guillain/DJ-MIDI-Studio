@@ -4401,6 +4401,78 @@ Ein manueller Schritt bleibt: &apos;{slug}&apos; zum Import-Block in catalog/__i
         <translation>Ihr eigener Look für die Live-Werkzeuge und die virtuellen Controller.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Ausgehend von&lt;/b&gt; einem fertigen Look tragen Sie einen &lt;b&gt;Name&lt;/b&gt; ein und klicken dann auf eine Farbe, um sie zu ändern: Die kleine Maschine darunter zeigt das Ergebnis sofort.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Diesen Look speichern&lt;/b&gt; legt ihn im Ordner Looks Ihres Arbeitsbereichs ab. Er erscheint dann unter &lt;b&gt;Einstellungen → Aussehen → Live-Werkzeuge&lt;/b&gt; und in der Liste &lt;b&gt;Look&lt;/b&gt; des Designers.&lt;/li&gt;&lt;li&gt;Wählen Sie unter &lt;b&gt;Look&lt;/b&gt; einen Ihrer Looks, um ihn zu ändern, oder &lt;b&gt;Diesen Look löschen&lt;/b&gt;: Was ihn trug, kehrt zu Maschinen zurück.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Diesen Look exportieren…&lt;/b&gt; erstellt eine Datei für einen anderen DJ; &lt;b&gt;Einen Look importieren…&lt;/b&gt; fügt einen hinzu, den Sie bekommen haben.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Für die Bibliothek vorschlagen…&lt;/b&gt; öffnet ein vorausgefülltes Issue auf der Projektseite: Sagen Sie, welches Finish ihn inspiriert hat, und senden Sie es ab. Nichts verlässt die App, bevor Sie das tun.&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
+        <source>Live Dashboard</source>
+        <translation>Live-Dashboard</translation>
+    </message>
+    <message>
+        <source>Your whole rig while you play. The line on top says if everything follows the master, and if not, what to fix first.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Master&lt;/b&gt;: what the clock follows (Ableton Link, a sound, your taps), its tempo and where it is in the bar. &lt;b&gt;Force this tempo everywhere&lt;/b&gt; sends the BPM beside it once to Link and the machines.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Machines the app drives&lt;/b&gt;: one line per Clock route. ◀ ▶ move a machine one tick, ◀◀ ▶▶ one beat, ↻ 1 starts it again on the next bar; 🎧 listens to its sound and says how far off it is. &lt;b&gt;↻ All back on the 1&lt;/b&gt; starts them all together.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Controllers&lt;/b&gt;: each controller you touched, with its last message and the deck each side is on.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Attach to the app&lt;/b&gt; puts the dashboard inside the app&apos;s window; &lt;b&gt;Own window&lt;/b&gt; takes it out, to keep it beside Serato.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Ihr ganzes Setup, während Sie spielen. Die oberste Zeile sagt, ob alles dem Master folgt, und wenn nicht, was zuerst zu tun ist.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Master&lt;/b&gt;: wem die Clock folgt (Ableton Link, ein Sound, Ihre Taps), sein Tempo und wo er im Takt steht. &lt;b&gt;Dieses Tempo überall erzwingen&lt;/b&gt; sendet das BPM daneben einmal an Link und die Maschinen.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Von der App gesteuerte Maschinen&lt;/b&gt;: eine Zeile pro Clock-Route. ◀ ▶ verschieben eine Maschine um einen Tick, ◀◀ ▶▶ um einen Schlag, ↻ 1 startet sie im nächsten Takt neu; 🎧 hört ihren Sound ab und sagt, wie weit sie daneben liegt. &lt;b&gt;↻ Alle zurück auf die 1&lt;/b&gt; startet alle zusammen.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Controller&lt;/b&gt;: jeder Controller, den Sie berührt haben, mit seiner letzten Nachricht und dem Deck jeder Seite.&lt;/li&gt;&lt;li&gt;&lt;b&gt;An die App andocken&lt;/b&gt; legt das Dashboard ins App-Fenster; &lt;b&gt;Eigenes Fenster&lt;/b&gt; nimmt es heraus, um es neben Serato zu behalten.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Test Center</source>
+        <translation>Test-Center</translation>
+    </message>
+    <message>
+        <source>Every check of your gear, your DJ software and your live set in one place.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Clean test&lt;/b&gt;: &lt;b&gt;Pause what acts by itself&lt;/b&gt; before a test, so a macro, a sync on plug-in or a pad sound firing on its own doesn&apos;t blur the result. Nothing is changed in your files.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Next for your rig&lt;/b&gt;: what your plugged-in gear still needs, each with its button; &lt;b&gt;Check again&lt;/b&gt; looks again at what is plugged in.&lt;/li&gt;&lt;li&gt;Below, a card per test, grouped by what it checks: start with the first one.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Alle Prüfungen Ihrer Geräte, Ihrer DJ-Software und Ihres Live-Sets an einem Ort.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Sauberer Test&lt;/b&gt;: &lt;b&gt;Pausieren, was von selbst handelt&lt;/b&gt; vor einem Test, damit ein Makro, ein Sync beim Einstecken oder ein Pad-Sound, der von selbst auslöst, das Ergebnis nicht verfälscht. An Ihren Dateien ändert sich nichts.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Als Nächstes für Ihr Setup&lt;/b&gt;: was Ihren eingesteckten Geräten noch fehlt, jeweils mit seinem Button; &lt;b&gt;Erneut prüfen&lt;/b&gt; schaut erneut, was eingesteckt ist.&lt;/li&gt;&lt;li&gt;Darunter eine Karte pro Test, gruppiert nach dem, was sie prüft: Beginnen Sie mit der ersten.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Sync Console</source>
+        <translation>Sync-Konsole</translation>
+    </message>
+    <message>
+        <source>Everything that keeps time, against the beat your Clock routes follow, refreshed four times a second: the reference, each clock sent or heard (tempo, offset, how even it is), the click.&lt;ul&gt;&lt;li&gt;A machine that only receives the clock sends nothing back: plug its sound into an audio input, pick it in &lt;b&gt;Machine&apos;s sound&lt;/b&gt;, then &lt;b&gt;Listen to this machine&lt;/b&gt; to see how many milliseconds it is ahead or behind.&lt;/li&gt;&lt;li&gt;Aligned: within 0.1 BPM and 5 ms. The console only reads: it sends nothing.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Alles, was den Takt hält, gegenüber dem Schlag, dem Ihre Clock-Routen folgen, viermal pro Sekunde aktualisiert: die Referenz, jede gesendete oder gehörte Clock (Tempo, Versatz, Gleichmäßigkeit), der Klick.&lt;ul&gt;&lt;li&gt;Eine Maschine, die nur die Clock empfängt, sendet nichts zurück: Stecken Sie ihren Sound in einen Audioeingang, wählen Sie ihn unter &lt;b&gt;Sound der Maschine&lt;/b&gt;, dann &lt;b&gt;Diese Maschine abhören&lt;/b&gt;, um zu sehen, wie viele Millisekunden sie vor- oder nachläuft.&lt;/li&gt;&lt;li&gt;Ausgerichtet: innerhalb von 0,1 BPM und 5 ms. Die Konsole liest nur: Sie sendet nichts.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Build a set from the library</source>
+        <translation>Set aus der Bibliothek erstellen</translation>
+    </message>
+    <message>
+        <source>A set built from your whole collection, instead of ordering the draft by hand.&lt;ul&gt;&lt;li&gt;Pick a &lt;b&gt;Target duration&lt;/b&gt; (or &lt;b&gt;No limit&lt;/b&gt;) and a direction, then &lt;b&gt;Generate&lt;/b&gt;: the chain and its running time show below.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Filters&lt;/b&gt;: tick &lt;b&gt;Styles&lt;/b&gt; (none = every style), words that must be there in &lt;b&gt;Contains&lt;/b&gt; or that leave a track out in &lt;b&gt;Leave out&lt;/b&gt;, and a BPM range; &lt;b&gt;Half or double time counts too&lt;/b&gt; keeps a dub at 72 in a set from 140 to 150.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Use this set&lt;/b&gt; replaces the draft with it. Your files are never changed.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Ein Set aus Ihrer ganzen Sammlung, statt den Entwurf von Hand zu ordnen.&lt;ul&gt;&lt;li&gt;Wählen Sie eine &lt;b&gt;Zieldauer&lt;/b&gt; (oder &lt;b&gt;Keine Grenze&lt;/b&gt;) und eine Richtung, dann &lt;b&gt;Generieren&lt;/b&gt;: Die Abfolge und ihre Dauer erscheinen darunter.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Filter&lt;/b&gt;: &lt;b&gt;Stile&lt;/b&gt; ankreuzen (keiner = alle), Wörter, die vorkommen müssen, unter &lt;b&gt;Enthält&lt;/b&gt;, oder die einen Titel ausschließen, unter &lt;b&gt;Weglassen&lt;/b&gt;, und einen BPM-Bereich; &lt;b&gt;Halbes oder doppeltes Tempo zählt auch&lt;/b&gt; behält einen Dub mit 72 in einem Set von 140 bis 150.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Dieses Set verwenden&lt;/b&gt; ersetzt den Entwurf damit. Ihre Dateien werden nie verändert.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Edit route transform</source>
+        <translation>Routen-Transformation bearbeiten</translation>
+    </message>
+    <message>
+        <source>What a MIDI route changes in the messages it passes on.&lt;ul&gt;&lt;li&gt;For every message: invert the value, send it on another channel, or move its note or CC number by an offset.&lt;/li&gt;&lt;li&gt;For one control: &lt;b&gt;Add remap&lt;/b&gt;, then &lt;b&gt;Learn&lt;/b&gt; and press the control on your controller; give it the message it should become. &lt;b&gt;Remove&lt;/b&gt; takes a row away.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Was eine MIDI-Route an den Nachrichten ändert, die sie weitergibt.&lt;ul&gt;&lt;li&gt;Für jede Nachricht: den Wert umkehren, sie auf einem anderen Kanal senden oder ihre Noten- oder CC-Nummer verschieben.&lt;/li&gt;&lt;li&gt;Für ein Bedienelement: &lt;b&gt;Umbelegung hinzufügen&lt;/b&gt;, dann &lt;b&gt;Lernen&lt;/b&gt; und das Element auf Ihrem Controller drücken; geben Sie ihm die Nachricht, zu der es werden soll. &lt;b&gt;Entfernen&lt;/b&gt; nimmt eine Zeile weg.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Sync set</source>
+        <translation>Sync-Set</translation>
+    </message>
+    <message>
+        <source>The messages this sync set sends to the controller, in this order.&lt;ul&gt;&lt;li&gt;Double-click a value to change it (channel 1 to 16, data 0 to 127).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Move up&lt;/b&gt; / &lt;b&gt;Move down&lt;/b&gt; change the order, &lt;b&gt;Delete&lt;/b&gt; takes a message away.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Send selected&lt;/b&gt; sends one message to the controller now, to see what it does.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Die Nachrichten, die dieses Sync-Set an den Controller sendet, in dieser Reihenfolge.&lt;ul&gt;&lt;li&gt;Doppelklicken Sie auf einen Wert, um ihn zu ändern (Kanal 1 bis 16, Daten 0 bis 127).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Nach oben&lt;/b&gt; / &lt;b&gt;Nach unten&lt;/b&gt; ändern die Reihenfolge, &lt;b&gt;Löschen&lt;/b&gt; nimmt eine Nachricht weg.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Ausgewählte senden&lt;/b&gt; sendet eine Nachricht sofort an den Controller, um zu sehen, was sie tut.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Colour chart</source>
+        <translation>Farbtafel</translation>
+    </message>
+    <message>
+        <source>Names many colours of a controller at once.&lt;ul&gt;&lt;li&gt;Every light of the chart lights together, each on another value: type the colour each one shows, as you see it. Leave a box empty when it is off or you are not sure.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Next page&lt;/b&gt; goes on up to value 127; &lt;b&gt;Light this page&lt;/b&gt; sends the page again.&lt;/li&gt;&lt;li&gt;&lt;b&gt;On value&lt;/b&gt; and &lt;b&gt;Off value&lt;/b&gt;: some controllers light on 0 and go dark on 127.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Benennt viele Farben eines Controllers auf einmal.&lt;ul&gt;&lt;li&gt;Jedes Licht der Tafel leuchtet gleichzeitig, jedes auf einem anderen Wert: Tippen Sie die Farbe, die jedes zeigt, so wie Sie sie sehen. Lassen Sie ein Feld leer, wenn es aus ist oder Sie unsicher sind.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Nächste Seite&lt;/b&gt; geht bis Wert 127 weiter; &lt;b&gt;Diese Seite erneut senden&lt;/b&gt; sendet die Seite noch einmal.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Wert für an&lt;/b&gt; und &lt;b&gt;Wert für aus&lt;/b&gt;: Manche Controller leuchten bei 0 und gehen bei 127 aus.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Probe a light</source>
+        <translation>Ein Licht untersuchen</translation>
+    </message>
+    <message>
+        <source>Finds how one light of your controller answers.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Try every value&lt;/b&gt; sends 1, 2, 3… up to 127: stop on a colour, type its name and &lt;b&gt;Name this value&lt;/b&gt;. Until colours are named, the app only knows on and off.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Try every channel&lt;/b&gt;, for a light that stayed dark: the same note on channels 1 to 16.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Try every note&lt;/b&gt;, for a light that answers another note than its button.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Send this value&lt;/b&gt; / &lt;b&gt;Send off&lt;/b&gt; try one value by hand.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Findet heraus, wie ein Licht Ihres Controllers antwortet.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Jeden Wert probieren&lt;/b&gt; sendet 1, 2, 3… bis 127: Halten Sie bei einer Farbe an, tippen Sie ihren Namen und &lt;b&gt;Diesen Wert benennen&lt;/b&gt;. Solange keine Farben benannt sind, kennt die App nur an und aus.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Jeden Kanal probieren&lt;/b&gt;, für ein Licht, das dunkel blieb: dieselbe Note auf den Kanälen 1 bis 16.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Jede Note probieren&lt;/b&gt;, für ein Licht, das auf eine andere Note als seine Taste antwortet.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Diesen Wert senden&lt;/b&gt; / &lt;b&gt;„Aus“ senden&lt;/b&gt; probieren einen Wert von Hand.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Rings of LEDs</source>
+        <translation>LED-Ringe</translation>
+    </message>
+    <message>
+        <source>Finds the rings of LEDs around knobs.&lt;ul&gt;&lt;li&gt;Turn a knob that has a ring: the app hears its channel and Control Change.&lt;/li&gt;&lt;li&gt;&lt;b&gt;▶ Go round&lt;/b&gt;: one LED should go round the ring. Set &lt;b&gt;LEDs around&lt;/b&gt; to the last LED it reached and &lt;b&gt;Knobs in a row&lt;/b&gt; to how many knobs like it stand side by side.&lt;/li&gt;&lt;li&gt;&lt;b&gt;All off&lt;/b&gt; sends the &lt;b&gt;Off value&lt;/b&gt; to every ring of the row: if they stay lit, try another value.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Findet die LED-Ringe um Regler.&lt;ul&gt;&lt;li&gt;Drehen Sie einen Regler mit Ring: Die App hört seinen Kanal und Control Change.&lt;/li&gt;&lt;li&gt;&lt;b&gt;▶ Einmal herum&lt;/b&gt;: Eine LED sollte um den Ring laufen. Stellen Sie &lt;b&gt;LEDs im Ring&lt;/b&gt; auf die letzte erreichte LED und &lt;b&gt;Regler in einer Reihe&lt;/b&gt; auf die Zahl gleicher Regler nebeneinander.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Alle aus&lt;/b&gt; sendet den &lt;b&gt;Wert für aus&lt;/b&gt; an jeden Ring der Reihe: Bleiben sie an, probieren Sie einen anderen Wert.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
         <source>Sampler</source>
         <translation>Sampler</translation>
     </message>

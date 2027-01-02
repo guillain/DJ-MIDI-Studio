@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtWidgets import (
     QComboBox,
     QDialog,
@@ -104,8 +104,14 @@ class RingFinderDialog(QDialog):
         self.buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Save | QDialogButtonBox.StandardButton.Cancel)
         self.buttons.accepted.connect(self.accept)
         self.buttons.rejected.connect(self.reject)
+        from djmidi.gui import help_texts
+        from djmidi.gui.help_button import help_button
+
         layout = QVBoxLayout(self)
-        layout.addWidget(intro)
+        intro_row = QHBoxLayout()
+        intro_row.addWidget(intro, 1)
+        intro_row.addWidget(help_button(self, *help_texts.RING_FINDER), 0, Qt.AlignmentFlag.AlignTop)
+        layout.addLayout(intro_row)
         layout.addWidget(self.prompt)
         layout.addLayout(form)
         layout.addLayout(row)

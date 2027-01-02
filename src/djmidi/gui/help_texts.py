@@ -818,6 +818,142 @@ MY_LOOKS: HelpEntry = (
 )
 
 
+LIVE_DASHBOARD: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "Live Dashboard"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "Your whole rig while you play. The line on top says if everything follows the master, and if not, what "
+        "to fix first.<ul>"
+        "<li><b>Master</b>: what the clock follows (Ableton Link, a sound, your taps), its tempo and where it is "
+        "in the bar. <b>Force this tempo everywhere</b> sends the BPM beside it once to Link and the machines.</li>"
+        "<li><b>Machines the app drives</b>: one line per Clock route. ◀ ▶ move a machine one tick, ◀◀ ▶▶ one "
+        "beat, ↻ 1 starts it again on the next bar; 🎧 listens to its sound and says how far off it is. "
+        "<b>↻ All back on the 1</b> starts them all together.</li>"
+        "<li><b>Controllers</b>: each controller you touched, with its last message and the deck each side is on.</li>"
+        "<li><b>Attach to the app</b> puts the dashboard inside the app's window; <b>Own window</b> takes it out, to "
+        "keep it beside Serato.</li></ul>",
+    ),
+    "midi-routing-and-clock.md",
+)
+
+
+TEST_CENTER: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "Test Center"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "Every check of your gear, your DJ software and your live set in one place.<ul>"
+        "<li><b>Clean test</b>: <b>Pause what acts by itself</b> before a test, so a macro, a sync on plug-in or a "
+        "pad sound firing on its own doesn't blur the result. Nothing is changed in your files.</li>"
+        "<li><b>Next for your rig</b>: what your plugged-in gear still needs, each with its button; "
+        "<b>Check again</b> looks again at what is plugged in.</li>"
+        "<li>Below, a card per test, grouped by what it checks: start with the first one.</li></ul>",
+    ),
+    "hardware-session.md",
+)
+
+
+SYNC_CONSOLE: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "Sync Console"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "Everything that keeps time, against the beat your Clock routes follow, refreshed four times a second: "
+        "the reference, each clock sent or heard (tempo, offset, how even it is), the click.<ul>"
+        "<li>A machine that only receives the clock sends nothing back: plug its sound into an audio input, pick "
+        "it in <b>Machine's sound</b>, then <b>Listen to this machine</b> to see how many milliseconds it is ahead "
+        "or behind.</li>"
+        "<li>Aligned: within 0.1 BPM and 5 ms. The console only reads: it sends nothing.</li></ul>",
+    ),
+    "midi-routing-and-clock.md",
+)
+
+
+GENERATE_SET: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "Build a set from the library"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "A set built from your whole collection, instead of ordering the draft by hand.<ul>"
+        "<li>Pick a <b>Target duration</b> (or <b>No limit</b>) and a direction, then <b>Generate</b>: the chain "
+        "and its running time show below.</li>"
+        "<li><b>Filters</b>: tick <b>Styles</b> (none = every style), words that must be there in <b>Contains</b> "
+        "or that leave a track out in <b>Leave out</b>, and a BPM range; <b>Half or double time counts too</b> "
+        "keeps a dub at 72 in a set from 140 to 150.</li>"
+        "<li><b>Use this set</b> replaces the draft with it. Your files are never changed.</li></ul>",
+    ),
+    "music-library.md",
+)
+
+
+ROUTE_TRANSFORM: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "Edit route transform"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "What a MIDI route changes in the messages it passes on.<ul>"
+        "<li>For every message: invert the value, send it on another channel, or move its note or CC number by an "
+        "offset.</li>"
+        "<li>For one control: <b>Add remap</b>, then <b>Learn</b> and press the control on your controller; "
+        "give it the message it should become. <b>Remove</b> takes a row away.</li></ul>",
+    ),
+    "midi-routing-and-clock.md",
+)
+
+
+SYNC_SET_EDITOR: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "Sync set"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "The messages this sync set sends to the controller, in this order.<ul>"
+        "<li>Double-click a value to change it (channel 1 to 16, data 0 to 127).</li>"
+        "<li><b>Move up</b> / <b>Move down</b> change the order, <b>Delete</b> takes a message away.</li>"
+        "<li><b>Send selected</b> sends one message to the controller now, to see what it does.</li></ul>",
+    ),
+    "controller-sync.md",
+)
+
+
+COLOUR_CHART: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "Colour chart"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "Names many colours of a controller at once.<ul>"
+        "<li>Every light of the chart lights together, each on another value: type the colour each one shows, as "
+        "you see it. Leave a box empty when it is off or you are not sure.</li>"
+        "<li><b>Next page</b> goes on up to value 127; <b>Light this page</b> sends the page again.</li>"
+        "<li><b>On value</b> and <b>Off value</b>: some controllers light on 0 and go dark on 127.</li></ul>",
+    ),
+    "profile-check.md",
+)
+
+
+LED_PROBE: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "Probe a light"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "Finds how one light of your controller answers.<ul>"
+        "<li><b>Try every value</b> sends 1, 2, 3… up to 127: stop on a colour, type its name and "
+        "<b>Name this value</b>. Until colours are named, the app only knows on and off.</li>"
+        "<li><b>Try every channel</b>, for a light that stayed dark: the same note on channels 1 to 16.</li>"
+        "<li><b>Try every note</b>, for a light that answers another note than its button.</li>"
+        "<li><b>Send this value</b> / <b>Send off</b> try one value by hand.</li></ul>",
+    ),
+    "profile-check.md",
+)
+
+
+RING_FINDER: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "Rings of LEDs"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "Finds the rings of LEDs around knobs.<ul>"
+        "<li>Turn a knob that has a ring: the app hears its channel and Control Change.</li>"
+        "<li><b>▶ Go round</b>: one LED should go round the ring. Set <b>LEDs around</b> to the last LED it "
+        "reached and <b>Knobs in a row</b> to how many knobs like it stand side by side.</li>"
+        "<li><b>All off</b> sends the <b>Off value</b> to every ring of the row: if they stay lit, try another "
+        "value.</li></ul>",
+    ),
+    "profile-check.md",
+)
+
+
 SAMPLER: HelpEntry = (
     QT_TRANSLATE_NOOP("HelpTexts", "Sampler"),
     QT_TRANSLATE_NOOP(

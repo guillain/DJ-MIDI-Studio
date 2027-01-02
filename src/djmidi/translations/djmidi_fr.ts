@@ -4401,6 +4401,78 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>Votre propre allure pour les outils du live et les contrôleurs virtuels.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Partir de&lt;/b&gt; une allure toute prête, donnez-lui un &lt;b&gt;Nom&lt;/b&gt;, puis cliquez sur une couleur pour la changer : la petite machine en dessous montre le résultat aussitôt.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Enregistrer cette allure&lt;/b&gt; la garde dans le dossier Looks de votre espace de travail. Elle apparaît alors dans &lt;b&gt;Préférences → Apparence → Outils du live&lt;/b&gt; et dans la liste &lt;b&gt;Allure&lt;/b&gt; du Designer.&lt;/li&gt;&lt;li&gt;Choisissez une des vôtres dans &lt;b&gt;Allure&lt;/b&gt; pour la changer, ou &lt;b&gt;Supprimer cette allure&lt;/b&gt; : ce qui la portait revient à Machines.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Exporter cette allure…&lt;/b&gt; crée un fichier à donner à un autre DJ ; &lt;b&gt;Importer une allure…&lt;/b&gt; ajoute celle qu&apos;on vous a donnée.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Proposer à la bibliothèque…&lt;/b&gt; ouvre un ticket pré-rempli sur la page du projet : dites quelle finition l&apos;a inspirée, puis validez-le. Rien ne quitte l&apos;app tant que vous ne l&apos;avez pas fait.&lt;/li&gt;&lt;/ul&gt;</translation>
     </message>
     <message>
+        <source>Live Dashboard</source>
+        <translation>Tableau de bord Live</translation>
+    </message>
+    <message>
+        <source>Your whole rig while you play. The line on top says if everything follows the master, and if not, what to fix first.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Master&lt;/b&gt;: what the clock follows (Ableton Link, a sound, your taps), its tempo and where it is in the bar. &lt;b&gt;Force this tempo everywhere&lt;/b&gt; sends the BPM beside it once to Link and the machines.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Machines the app drives&lt;/b&gt;: one line per Clock route. ◀ ▶ move a machine one tick, ◀◀ ▶▶ one beat, ↻ 1 starts it again on the next bar; 🎧 listens to its sound and says how far off it is. &lt;b&gt;↻ All back on the 1&lt;/b&gt; starts them all together.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Controllers&lt;/b&gt;: each controller you touched, with its last message and the deck each side is on.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Attach to the app&lt;/b&gt; puts the dashboard inside the app&apos;s window; &lt;b&gt;Own window&lt;/b&gt; takes it out, to keep it beside Serato.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Toute votre installation pendant que vous jouez. La ligne du haut dit si tout suit le maître, et sinon, quoi régler d&apos;abord.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Maître&lt;/b&gt; : ce que suit l&apos;horloge (Ableton Link, un son, vos taps), son tempo et où il en est dans la mesure. &lt;b&gt;Imposer ce tempo partout&lt;/b&gt; envoie une fois le BPM à côté à Link et aux machines.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Machines pilotées par l&apos;app&lt;/b&gt; : une ligne par route d&apos;horloge. ◀ ▶ décalent une machine d&apos;un tick, ◀◀ ▶▶ d&apos;un temps, ↻ 1 la relance à la mesure suivante ; 🎧 écoute son son et dit de combien elle est décalée. &lt;b&gt;↻ Tous sur le 1&lt;/b&gt; les relance toutes ensemble.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Contrôleurs&lt;/b&gt; : chaque contrôleur touché, avec son dernier message et la platine de chaque côté.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Attacher à l&apos;app&lt;/b&gt; met le tableau de bord dans la fenêtre de l&apos;app ; &lt;b&gt;Fenêtre à part&lt;/b&gt; l&apos;en sort, pour le garder à côté de Serato.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Test Center</source>
+        <translation>Centre de tests</translation>
+    </message>
+    <message>
+        <source>Every check of your gear, your DJ software and your live set in one place.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Clean test&lt;/b&gt;: &lt;b&gt;Pause what acts by itself&lt;/b&gt; before a test, so a macro, a sync on plug-in or a pad sound firing on its own doesn&apos;t blur the result. Nothing is changed in your files.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Next for your rig&lt;/b&gt;: what your plugged-in gear still needs, each with its button; &lt;b&gt;Check again&lt;/b&gt; looks again at what is plugged in.&lt;/li&gt;&lt;li&gt;Below, a card per test, grouped by what it checks: start with the first one.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Toutes les vérifications de votre matériel, de votre logiciel DJ et de votre live, au même endroit.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Test propre&lt;/b&gt; : &lt;b&gt;Mettre en pause ce qui agit tout seul&lt;/b&gt; avant un test, pour qu&apos;une macro, une synchro au branchement ou un son de pad qui se déclenche seul ne brouille pas le résultat. Rien n&apos;est changé dans vos fichiers.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Prochaine étape pour votre installation&lt;/b&gt; : ce qu&apos;il manque encore à votre matériel branché, chaque point avec son bouton ; &lt;b&gt;Vérifier à nouveau&lt;/b&gt; regarde de nouveau ce qui est branché.&lt;/li&gt;&lt;li&gt;En dessous, une carte par test, groupées par ce qu&apos;elles vérifient : commencez par la première.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Sync Console</source>
+        <translation>Console de synchro</translation>
+    </message>
+    <message>
+        <source>Everything that keeps time, against the beat your Clock routes follow, refreshed four times a second: the reference, each clock sent or heard (tempo, offset, how even it is), the click.&lt;ul&gt;&lt;li&gt;A machine that only receives the clock sends nothing back: plug its sound into an audio input, pick it in &lt;b&gt;Machine&apos;s sound&lt;/b&gt;, then &lt;b&gt;Listen to this machine&lt;/b&gt; to see how many milliseconds it is ahead or behind.&lt;/li&gt;&lt;li&gt;Aligned: within 0.1 BPM and 5 ms. The console only reads: it sends nothing.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Tout ce qui tient le temps, face au temps que suivent vos routes d&apos;horloge, rafraîchi quatre fois par seconde : la référence, chaque horloge envoyée ou entendue (tempo, décalage, régularité), le clic.&lt;ul&gt;&lt;li&gt;Une machine qui ne fait que recevoir l&apos;horloge ne renvoie rien : branchez son son sur une entrée audio, choisissez-la dans &lt;b&gt;Son de la machine&lt;/b&gt;, puis &lt;b&gt;Écouter cette machine&lt;/b&gt; pour voir de combien de millisecondes elle est en avance ou en retard.&lt;/li&gt;&lt;li&gt;Aligné : à moins de 0,1 BPM et 5 ms. La console ne fait que lire : elle n&apos;envoie rien.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Build a set from the library</source>
+        <translation>Générer un set depuis la bibliothèque</translation>
+    </message>
+    <message>
+        <source>A set built from your whole collection, instead of ordering the draft by hand.&lt;ul&gt;&lt;li&gt;Pick a &lt;b&gt;Target duration&lt;/b&gt; (or &lt;b&gt;No limit&lt;/b&gt;) and a direction, then &lt;b&gt;Generate&lt;/b&gt;: the chain and its running time show below.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Filters&lt;/b&gt;: tick &lt;b&gt;Styles&lt;/b&gt; (none = every style), words that must be there in &lt;b&gt;Contains&lt;/b&gt; or that leave a track out in &lt;b&gt;Leave out&lt;/b&gt;, and a BPM range; &lt;b&gt;Half or double time counts too&lt;/b&gt; keeps a dub at 72 in a set from 140 to 150.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Use this set&lt;/b&gt; replaces the draft with it. Your files are never changed.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Un set construit depuis toute votre collection, au lieu d&apos;ordonner le brouillon à la main.&lt;ul&gt;&lt;li&gt;Choisissez une &lt;b&gt;Durée cible&lt;/b&gt; (ou &lt;b&gt;Sans limite&lt;/b&gt;) et une direction, puis &lt;b&gt;Générer&lt;/b&gt; : l&apos;enchaînement et sa durée s&apos;affichent en dessous.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Filtres&lt;/b&gt; : cochez des &lt;b&gt;Styles&lt;/b&gt; (aucun = tous), les mots qui doivent y être dans &lt;b&gt;Contient&lt;/b&gt; ou qui écartent un morceau dans &lt;b&gt;Écarter&lt;/b&gt;, et une plage de BPM ; &lt;b&gt;La moitié ou le double compte aussi&lt;/b&gt; garde un dub à 72 dans un set de 140 à 150.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Utiliser ce set&lt;/b&gt; remplace le brouillon par celui-ci. Vos fichiers ne sont jamais modifiés.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Edit route transform</source>
+        <translation>Modifier la transformation de la route</translation>
+    </message>
+    <message>
+        <source>What a MIDI route changes in the messages it passes on.&lt;ul&gt;&lt;li&gt;For every message: invert the value, send it on another channel, or move its note or CC number by an offset.&lt;/li&gt;&lt;li&gt;For one control: &lt;b&gt;Add remap&lt;/b&gt;, then &lt;b&gt;Learn&lt;/b&gt; and press the control on your controller; give it the message it should become. &lt;b&gt;Remove&lt;/b&gt; takes a row away.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Ce qu&apos;une route MIDI change dans les messages qu&apos;elle fait passer.&lt;ul&gt;&lt;li&gt;Pour chaque message : inverser la valeur, l&apos;envoyer sur un autre canal, ou décaler son numéro de note ou de CC.&lt;/li&gt;&lt;li&gt;Pour une commande : &lt;b&gt;Ajouter un remappage&lt;/b&gt;, puis &lt;b&gt;Apprendre&lt;/b&gt; et pressez la commande sur votre contrôleur ; donnez-lui le message qu&apos;elle doit devenir. &lt;b&gt;Retirer&lt;/b&gt; enlève une ligne.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Sync set</source>
+        <translation>Jeu de synchro</translation>
+    </message>
+    <message>
+        <source>The messages this sync set sends to the controller, in this order.&lt;ul&gt;&lt;li&gt;Double-click a value to change it (channel 1 to 16, data 0 to 127).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Move up&lt;/b&gt; / &lt;b&gt;Move down&lt;/b&gt; change the order, &lt;b&gt;Delete&lt;/b&gt; takes a message away.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Send selected&lt;/b&gt; sends one message to the controller now, to see what it does.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Les messages que ce jeu de synchro envoie au contrôleur, dans cet ordre.&lt;ul&gt;&lt;li&gt;Double-cliquez sur une valeur pour la changer (canal 1 à 16, données 0 à 127).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Monter&lt;/b&gt; / &lt;b&gt;Descendre&lt;/b&gt; changent l&apos;ordre, &lt;b&gt;Supprimer&lt;/b&gt; retire un message.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Envoyer la sélection&lt;/b&gt; envoie un message au contrôleur tout de suite, pour voir ce qu&apos;il fait.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Colour chart</source>
+        <translation>Nuancier</translation>
+    </message>
+    <message>
+        <source>Names many colours of a controller at once.&lt;ul&gt;&lt;li&gt;Every light of the chart lights together, each on another value: type the colour each one shows, as you see it. Leave a box empty when it is off or you are not sure.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Next page&lt;/b&gt; goes on up to value 127; &lt;b&gt;Light this page&lt;/b&gt; sends the page again.&lt;/li&gt;&lt;li&gt;&lt;b&gt;On value&lt;/b&gt; and &lt;b&gt;Off value&lt;/b&gt;: some controllers light on 0 and go dark on 127.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Nomme d&apos;un coup beaucoup de couleurs d&apos;un contrôleur.&lt;ul&gt;&lt;li&gt;Chaque lumière du nuancier s&apos;allume en même temps, chacune sur une autre valeur : tapez la couleur que chacune montre, telle que vous la voyez. Laissez une case vide si elle est éteinte ou si vous n&apos;êtes pas sûr.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Page suivante&lt;/b&gt; continue jusqu&apos;à la valeur 127 ; &lt;b&gt;Rallumer cette page&lt;/b&gt; renvoie la page.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Valeur allumée&lt;/b&gt; et &lt;b&gt;Valeur éteinte&lt;/b&gt; : certains contrôleurs s&apos;allument sur 0 et s&apos;éteignent sur 127.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Probe a light</source>
+        <translation>Sonder une lumière</translation>
+    </message>
+    <message>
+        <source>Finds how one light of your controller answers.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Try every value&lt;/b&gt; sends 1, 2, 3… up to 127: stop on a colour, type its name and &lt;b&gt;Name this value&lt;/b&gt;. Until colours are named, the app only knows on and off.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Try every channel&lt;/b&gt;, for a light that stayed dark: the same note on channels 1 to 16.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Try every note&lt;/b&gt;, for a light that answers another note than its button.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Send this value&lt;/b&gt; / &lt;b&gt;Send off&lt;/b&gt; try one value by hand.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Trouve comment répond une lumière de votre contrôleur.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Essayer chaque valeur&lt;/b&gt; envoie 1, 2, 3… jusqu&apos;à 127 : arrêtez sur une couleur, tapez son nom et &lt;b&gt;Nommer cette valeur&lt;/b&gt;. Tant que les couleurs ne sont pas nommées, l&apos;app ne connaît qu&apos;allumé et éteint.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Essayer chaque canal&lt;/b&gt;, pour une lumière restée éteinte : la même note sur les canaux 1 à 16.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Essayer chaque note&lt;/b&gt;, pour une lumière qui répond à une autre note que son bouton.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Envoyer cette valeur&lt;/b&gt; / &lt;b&gt;Envoyer « éteinte »&lt;/b&gt; essaient une valeur à la main.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
+        <source>Rings of LEDs</source>
+        <translation>Anneaux de LED</translation>
+    </message>
+    <message>
+        <source>Finds the rings of LEDs around knobs.&lt;ul&gt;&lt;li&gt;Turn a knob that has a ring: the app hears its channel and Control Change.&lt;/li&gt;&lt;li&gt;&lt;b&gt;▶ Go round&lt;/b&gt;: one LED should go round the ring. Set &lt;b&gt;LEDs around&lt;/b&gt; to the last LED it reached and &lt;b&gt;Knobs in a row&lt;/b&gt; to how many knobs like it stand side by side.&lt;/li&gt;&lt;li&gt;&lt;b&gt;All off&lt;/b&gt; sends the &lt;b&gt;Off value&lt;/b&gt; to every ring of the row: if they stay lit, try another value.&lt;/li&gt;&lt;/ul&gt;</source>
+        <translation>Trouve les anneaux de LED autour des potards.&lt;ul&gt;&lt;li&gt;Tournez un potard qui a un anneau : l&apos;app entend son canal et son Control Change.&lt;/li&gt;&lt;li&gt;&lt;b&gt;▶ Faire le tour&lt;/b&gt; : une LED doit faire le tour de l&apos;anneau. Réglez &lt;b&gt;LED autour&lt;/b&gt; sur la dernière LED atteinte et &lt;b&gt;Potards alignés&lt;/b&gt; sur le nombre de potards pareils côte à côte.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Tout éteindre&lt;/b&gt; envoie la &lt;b&gt;Valeur éteinte&lt;/b&gt; à chaque anneau de la rangée : s&apos;ils restent allumés, essayez une autre valeur.&lt;/li&gt;&lt;/ul&gt;</translation>
+    </message>
+    <message>
         <source>Sampler</source>
         <translation>Sampleur</translation>
     </message>
