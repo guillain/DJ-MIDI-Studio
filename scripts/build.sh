@@ -107,6 +107,16 @@ else
   [[ "$STRICT" -eq 1 ]] && exit 1
 fi
 
+# Split into stems (the optional 'stems' extra: Demucs on PyTorch, Apple Silicon Macs) ships when it is
+# installed (`uv sync --extra stems`, as the Apple Silicon CI build does). Demucs reads its model list from
+# data files (remote/*.yaml); PyTorch comes through PyInstaller's own hook.
+if uv run python -c "import demucs.api" >/dev/null 2>&1; then
+  ANALYSIS_ARGS+=(--collect-all demucs --collect-all sphn --copy-metadata torch --copy-metadata huggingface_hub)
+  echo "==> Split into stems (Demucs, PyTorch) will be bundled"
+else
+  echo "NOTE: demucs is not installed: the executable will not split tracks into stems (uv sync --extra stems)" >&2
+fi
+
 if [[ "$BUILD_PY_PACKAGE" -eq 1 ]]; then
   echo "==> Building Python package (wheel + sdist)"
   uv build

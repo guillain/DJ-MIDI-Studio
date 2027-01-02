@@ -102,7 +102,11 @@ class SyncSetEditorDialog(QDialog):
         buttons.accepted.connect(self.accept)
         buttons.rejected.connect(self.reject)
 
+        from djmidi.gui import help_texts
+        from djmidi.gui.help_button import help_row
+
         layout = QVBoxLayout(self)
+        layout.addLayout(help_row(self, *help_texts.SYNC_SET_EDITOR))
         layout.addWidget(hint)
         layout.addWidget(self.table, 1)
         layout.addLayout(row_buttons)

@@ -502,6 +502,7 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         # Music Library (issue #133/#132): a separate domain from mappings --
         # the DJ's own collection. Opens its index lazily on first show.
         self.music_library_view = MusicLibraryView()
+        self.music_library_view.stemsPlayerRequested.connect(self.open_stems_player)
         # Preview volume / auto-advance persist only in the real app (#210).
         self.music_library_view.audio_preview.set_settings(self._layout_settings())
 
@@ -1306,6 +1307,13 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         tools_menu.addAction(self._looks_action)
         self._expert_items.append(self._looks_action)  # Simple mode: right-click on a machine, Preferences
         tools_menu.addSeparator()
+        self._stems_player_action = QAction(self.tr("Stems Player…"), self)
+        self._stems_player_action.setToolTip(
+            self.tr("Plays a split track's vocals, drums, bass and melody here, one button to mute each")
+        )
+        self._stems_player_action.triggered.connect(lambda _checked=False: self.open_stems_player())
+        tools_menu.addAction(self._stems_player_action)
+        self._expert_items.append(self._stems_player_action)  # Simple mode: from Split into stems
         self._remote_mix_action = QAction(self.tr("Mix Together…"), self)
         self._remote_mix_action.setToolTip(
             self.tr("Mix with a DJ in another place: test the line, then share one tempo through Ableton Link")
@@ -4054,6 +4062,30 @@ class MainWindow(DockWindowsMixin, MappingViewsMixin, LiveMidiMixin, MappingFile
         self.metronome_view.shutdown()
         self.controller_setup_view.shutdown()
         super().closeEvent(event)
+
+    def open_stems_player(self, source: str = ""):
+        """The Stems player on ``source`` (else the newest split track), on the pad sounds' output; the
+        controller's learned buttons reach it through the Live Monitor. Returns the window (tests)."""
+        from djmidi.gui.stems_player_dialog import StemsPlayerDialog
+        from djmidi.library import stems
+
+        existing = getattr(self, "_stems_player", None)
+        if existing is not None:
+            existing.close()
+        player = StemsPlayerDialog(
+            stems.all_sets(),
+            self,
+            current=source,
+            device=self.preferences.sampler_output,
+            first_channel=self.preferences.sampler_first_channel,
+        )
+        player.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        self.live_monitor_view.eventReceived.connect(player.handle_event)
+        player.destroyed.connect(lambda *_args: setattr(self, "_stems_player", None))
+        self._stems_player = player
+        self.live_monitor_view.ensure_monitoring_started()
+        player.show()
+        return player
 
     def open_looks(self):
         """The library of looks: a click dresses the live tools at once (kept), and the drawn controllers if

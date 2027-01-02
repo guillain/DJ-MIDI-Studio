@@ -892,5 +892,6 @@ written into Serato, Traktor, or any audio file.
 ## Related
 
 - [Sample Library](sample-library.md): the `Samples` page of the same tab, for pad sounds
+- [Stems](stems.md): **Split into stems…** on the selected tracks, for four decks of a standalone player
 - [Supported files](../user-guide.md#supported-files)
 - [Mapping editor](mapping-editor.md)

@@ -50,6 +50,11 @@ def build_argument_parser() -> argparse.ArgumentParser:
         help=argparse.SUPPRESS,  # CI: exit 0 when rekordbox master.db reading works in this build, else 3
     )
     parser.add_argument(
+        "--self-check-stems",
+        action="store_true",
+        help=argparse.SUPPRESS,  # CI: exit 0 when splitting into stems (PyTorch, Demucs) works in this build, else 3
+    )
+    parser.add_argument(
         "--self-check-opus",
         action="store_true",
         help=argparse.SUPPRESS,  # CI: exit 0 when Mix Together's Opus and EQ work in this build, else 3
@@ -134,6 +139,15 @@ def run(argv: list[str] | None = None) -> int:
             logger.info("rekordbox self-check passed")
             return 0
         logger.error("rekordbox self-check failed: %s", problem)
+        return 3
+    if arguments.self_check_stems:
+        from djmidi.library.stems import self_check as stems_self_check
+
+        problem = stems_self_check()
+        if problem is None:
+            logger.info("Stems self-check passed")
+            return 0
+        logger.error("Stems self-check failed: %s", problem)
         return 3
     if arguments.self_check_analysis:
         from djmidi.library.analysis import self_check

@@ -85,7 +85,13 @@ class TestCenter(QDialog):
         self.next_layout = QVBoxLayout(self.next_box)
         page = QWidget()
         column = QVBoxLayout(page)
-        column.addWidget(intro)
+        from djmidi.gui import help_texts
+        from djmidi.gui.help_button import help_button
+
+        intro_row = QHBoxLayout()
+        intro_row.addWidget(intro, 1)
+        intro_row.addWidget(help_button(self, *help_texts.TEST_CENTER), 0, Qt.AlignmentFlag.AlignTop)
+        column.addLayout(intro_row)
         column.addWidget(self.clean_box)
         column.addWidget(self.next_box)
         self.cards: dict[str, QPushButton] = {}
