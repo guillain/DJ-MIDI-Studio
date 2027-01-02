@@ -451,7 +451,7 @@ def test_the_board_zooms_and_goes_full_screen_for_a_live(tmp_path):
     designer.set_full_screen(False)
     assert not designer.full_screen and not designer.full_screen_button.isChecked()
     assert designer.canvas_scroll.window() is designer.window()
-    assert designer.side.maximumWidth() <= SIDE_WIDTH  # the board keeps the rest
+    assert designer.settings_width() <= SIDE_WIDTH  # the board keeps the rest (until the DJ drags the line)
 
 
 def test_matrices_sit_close_stick_together_and_make_room():
