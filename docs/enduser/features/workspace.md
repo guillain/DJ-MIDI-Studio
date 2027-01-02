@@ -189,7 +189,8 @@ finishes seen on DJ gear: club black with blue screens, battle black with red
 lights, a white club mixer, a silver rotary mixer with amber screens, a grey
 drum machine with orange keys, vintage cream, and more. In the right-click
 menu they sit under **Library: inspired by DJ gear**; **My looks…** can start
-from any of them too.
+from any of them too. **Library…** next to the list shows every look as a
+small machine: click one to use it.
 
 Each component can be shown as hardware on its own, the whole window on its
 faceplate (fields and lists on screens, buttons as keys, tick boxes as
