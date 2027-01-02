@@ -189,7 +189,9 @@ of your workspace. It then shows in **Live tools** and in the Designer's
 ([Dress it like a machine](surface-designer.md#dress-it-like-a-machine)). Pick
 one of yours in **Look** to change it, or **Delete this look**: what wore it
 goes back to Machines. A custom look keeps its colours in the light and the
-dark theme.
+dark theme. **Export this look…** saves it as a file (in **Exports** by
+default) to give to another DJ; **Import a look…** adds a look somebody gave
+you.
 
 ## Preferences
 
