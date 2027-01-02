@@ -120,6 +120,7 @@ from djmidi.gui.set_preparation import (
     encode_paths,
 )
 from djmidi.gui.smart_export_dialog import SmartExportDialog
+from djmidi.gui.stems_dialog import StemsDialog
 from djmidi.gui.translation import translator
 from djmidi.gui.trash_confirm_dialog import confirm_trash
 from djmidi.gui.waveform_loader import WaveformLoader
@@ -1603,6 +1604,14 @@ class MusicLibraryView(QWidget):
             )
         )
         self.write_selection_button.clicked.connect(self._on_write_selection_clicked)
+        self.stems_button = QPushButton(self.tr("Split into stems…"))
+        self.stems_button.setToolTip(
+            self.tr(
+                "Splits the selected tracks into vocals, drums, bass and melody, on this computer, for a deck "
+                "each on a standalone player or for the Stems player. Your tracks are only read."
+            )
+        )
+        self.stems_button.clicked.connect(self._on_stems_clicked)
         self.apply_analysis_button = QPushButton(self.tr("Apply analysis suggestions…"))
         self.apply_analysis_button.setToolTip(
             self.tr(
@@ -1652,7 +1661,8 @@ class MusicLibraryView(QWidget):
             ),
             (
                 self.tr("Selected tracks"),
-                [(self.write_selection_button, "edit"), (self.apply_analysis_button, "auto")],
+                [(self.write_selection_button, "edit"), (self.apply_analysis_button, "auto"),
+                 (self.stems_button, "auto")],
             ),
             (
                 self.tr("Files"),
@@ -3255,6 +3265,7 @@ class MusicLibraryView(QWidget):
     def _update_selection_actions(self, *_args: object) -> None:
         writable = self._writable_selection()
         self.write_selection_button.setEnabled(bool(writable))
+        self.stems_button.setEnabled(bool(writable))
         self.rename_files_button.setEnabled(bool(writable))
         self.organize_files_button.setEnabled(any(row.category for row in writable))
         self.apply_analysis_button.setEnabled(any(row.has_analysis_suggestion for row in writable))
@@ -3303,6 +3314,25 @@ class MusicLibraryView(QWidget):
             QMessageBox.warning(self, self.tr("Could not write tags"), f"{row.path}\n\n{exc}")
             return False
         return True
+
+    def _on_stems_clicked(self) -> None:
+        sources = [row.path for row in self._writable_selection()]
+        if sources:
+            self.open_stems(sources)
+
+    def open_stems(self, sources: list[str]) -> StemsDialog:
+        """Split into stems for ``sources``; the window stays open while it splits."""
+        dialog = StemsDialog(sources, self)
+        dialog.setAttribute(Qt.WidgetAttribute.WA_DeleteOnClose)
+        dialog.copy_requested.connect(lambda name, paths: self._copy_stems_to_drive(name, paths))
+        dialog.show()
+        return dialog
+
+    def _copy_stems_to_drive(self, name: str, paths: list[str]) -> None:
+        start = "/Volumes" if Path("/Volumes").is_dir() else str(Path.home())
+        drive = QFileDialog.getExistingDirectory(self, self.tr("The drive to copy the stems to"), start)
+        if drive:
+            self.export_paths_to_drive(paths, drive, name)
 
     def _on_write_selection_clicked(self) -> None:
         rows = self._writable_selection()
@@ -4132,9 +4162,13 @@ class MusicLibraryView(QWidget):
     def export_playlist_to_drive(self, playlist_id: int, drive: str, name: str) -> int:
         """Copies a playlist's music to ``drive`` (issue #454) after a preview,
         then writes a Traktor playlist of the copies. Returns files copied."""
+        return self.export_paths_to_drive(self.db.playlist_paths(playlist_id), drive, name)
+
+    def export_paths_to_drive(self, paths: list[str], drive: str, name: str) -> int:
+        """Copies ``paths`` to ``drive`` as the playlist ``name`` (a playlist, a track's stems)."""
         parent = self.window()
         title = self.tr("Copy to a drive")
-        drive_plan = drive_export.plan(drive, name, self.db.playlist_paths(playlist_id))
+        drive_plan = drive_export.plan(drive, name, paths)
         rows = [
             ((Path(item.source).name, self.tr("already on the drive") if item.present else self.tr("to copy")),
              (item.source, str(item.target)))

@@ -4349,6 +4349,14 @@ Il reste une étape manuelle : ajoutez &apos;{slug}&apos; au bloc d&apos;imports
         <translation>Analyse du set</translation>
     </message>
     <message>
+        <source>Stems</source>
+        <translation>Stems</translation>
+    </message>
+    <message>
+        <source>Split a track into four parts, on this computer: &lt;b&gt;Vocals&lt;/b&gt;, &lt;b&gt;Drums&lt;/b&gt;, &lt;b&gt;Bass&lt;/b&gt; and &lt;b&gt;Melody&lt;/b&gt; (synths, keys, guitars and the rest). Your tracks are only read; the parts go to the Stems folder of your workspace, one folder per track.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Split into stems…&lt;/b&gt;: select tracks in the list, then click it. Each track takes a while; the progress is shown, and a track already split is not split again. The first time, the separation model is downloaded once (about 80 MB).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Copy to a drive…&lt;/b&gt;: the parts go to a USB stick with a playlist, as &lt;b&gt;Copy to a drive&lt;/b&gt; does for a playlist.&lt;/li&gt;&lt;li&gt;On a standalone player: load each part on its own deck, start them together, and bring a part in or out with its channel fader.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Show in Finder&lt;/b&gt;: opens the folder of the parts.&lt;/li&gt;&lt;/ul&gt;Splitting is done by Demucs, an open-source model; the parts are never perfect (a bit of hi-hat in the vocals, a bass line in the melody).</source>
+        <translation>Séparez un morceau en quatre parties, sur cet ordinateur : &lt;b&gt;Voix&lt;/b&gt;, &lt;b&gt;Batterie&lt;/b&gt;, &lt;b&gt;Basse&lt;/b&gt; et &lt;b&gt;Mélodie&lt;/b&gt; (synthés, claviers, guitares et le reste). Vos morceaux sont seulement lus ; les parties vont dans le dossier Stems de votre espace de travail, un dossier par morceau.&lt;ul&gt;&lt;li&gt;&lt;b&gt;Séparer en stems…&lt;/b&gt; : sélectionnez des morceaux dans la liste, puis cliquez dessus. Chaque morceau prend un moment ; la progression est affichée, et un morceau déjà séparé ne l&apos;est pas deux fois. La première fois, le modèle de séparation est téléchargé une seule fois (environ 80 Mo).&lt;/li&gt;&lt;li&gt;&lt;b&gt;Copier sur un disque…&lt;/b&gt; : les parties vont sur une clé USB avec une playlist, comme le fait &lt;b&gt;Copier sur un disque&lt;/b&gt; pour une playlist.&lt;/li&gt;&lt;li&gt;Sur un lecteur autonome : chargez chaque partie sur son propre deck, lancez-les ensemble, et faites entrer ou sortir une partie avec son fader de voie.&lt;/li&gt;&lt;li&gt;&lt;b&gt;Afficher dans le Finder&lt;/b&gt; : ouvre le dossier des parties.&lt;/li&gt;&lt;/ul&gt;La séparation est faite par Demucs, un modèle open source ; les parties ne sont jamais parfaites (un peu de charleston dans la voix, une ligne de basse dans la mélodie).</translation>
+    </message>
+    <message>
         <source>Samples</source>
         <translation>Samples</translation>
     </message>
@@ -10560,6 +10568,14 @@ Lignes sélectionnées dans Configuration du contrôleur : {selected}</translati
         <translation>Choisissez le(s) tag(s) à copier des champs ci-dessus sur chaque morceau sélectionné, en une seule étape annulable. Les données Serato/Traktor sont conservées.</translation>
     </message>
     <message>
+        <source>Split into stems…</source>
+        <translation>Séparer en stems…</translation>
+    </message>
+    <message>
+        <source>Splits the selected tracks into vocals, drums, bass and melody, on this computer, for a deck each on a standalone player or for the Stems player. Your tracks are only read.</source>
+        <translation>Sépare les morceaux sélectionnés en voix, batterie, basse et mélodie, sur cet ordinateur, pour un deck chacun sur un lecteur autonome ou pour le lecteur de stems. Vos morceaux sont seulement lus.</translation>
+    </message>
+    <message>
         <source>Apply analysis suggestions…</source>
         <translation>Appliquer les suggestions d&apos;analyse…</translation>
     </message>
@@ -11306,6 +11322,10 @@ Les playlists et les tags en cache suivent les nouveaux chemins et les anciennes
     <message>
         <source>Could not write tags</source>
         <translation>Impossible d&apos;écrire les tags</translation>
+    </message>
+    <message>
+        <source>The drive to copy the stems to</source>
+        <translation>Le disque où copier les stems</translation>
     </message>
     <message>
         <source>Selected tracks already have these tags.</source>
@@ -17287,6 +17307,120 @@ Activer le suivi ?</translation>
     <message>
         <source>Dismiss: don&apos;t show this again</source>
         <translation>Masquer : ne plus afficher ce point</translation>
+    </message>
+</context>
+<context>
+    <name>Stems</name>
+    <message>
+        <source>Vocals</source>
+        <translation>Voix</translation>
+    </message>
+    <message>
+        <source>Drums</source>
+        <translation>Batterie</translation>
+    </message>
+    <message>
+        <source>Bass</source>
+        <translation>Basse</translation>
+    </message>
+    <message>
+        <source>Melody</source>
+        <translation>Mélodie</translation>
+    </message>
+</context>
+<context>
+    <name>StemsDialog</name>
+    <message>
+        <source>Split into stems</source>
+        <translation>Séparer en stems</translation>
+    </message>
+    <message>
+        <source>Each track is split on this computer into four files: vocals, drums, bass and melody (synths, keys and the rest). Your tracks are only read.</source>
+        <translation>Chaque morceau est séparé sur cet ordinateur en quatre fichiers : voix, batterie, basse et mélodie (synthés, claviers et le reste). Vos morceaux sont seulement lus.</translation>
+    </message>
+    <message>
+        <source>Splitting needs the stems engine (Demucs), which this copy of the app doesn&apos;t have yet.</source>
+        <translation>La séparation demande le moteur de stems (Demucs), que cette copie de l&apos;app n&apos;a pas encore.</translation>
+    </message>
+    <message>
+        <source>The first split downloads the separation model once (about {size} MB).</source>
+        <translation>La première séparation télécharge une seule fois le modèle de séparation (environ {size} Mo).</translation>
+    </message>
+    <message>
+        <source>Track</source>
+        <translation>Morceau</translation>
+    </message>
+    <message>
+        <source>Stems</source>
+        <translation>Stems</translation>
+    </message>
+    <message>
+        <source>Ready</source>
+        <translation>Prêt</translation>
+    </message>
+    <message>
+        <source>To split</source>
+        <translation>À séparer</translation>
+    </message>
+    <message>
+        <source>On a standalone player: copy the parts to your USB stick, load each part on its own deck, start them together, and bring a part in or out with its channel fader.</source>
+        <translation>Sur un lecteur autonome : copiez les parties sur votre clé USB, chargez chaque partie sur son propre deck, lancez-les ensemble, et faites entrer ou sortir une partie avec son fader de voie.</translation>
+    </message>
+    <message>
+        <source>Play in the Stems player</source>
+        <translation>Jouer dans le lecteur de stems</translation>
+    </message>
+    <message>
+        <source>Plays the selected track&apos;s parts here, with one mute per part.</source>
+        <translation>Joue ici les parties du morceau sélectionné, avec un mute par partie.</translation>
+    </message>
+    <message>
+        <source>Copy to a drive…</source>
+        <translation>Copier sur un disque…</translation>
+    </message>
+    <message>
+        <source>Copies the selected track&apos;s parts to a USB stick, with a playlist.</source>
+        <translation>Copie les parties du morceau sélectionné sur une clé USB, avec une playlist.</translation>
+    </message>
+    <message>
+        <source>Show in Finder</source>
+        <translation>Afficher dans le Finder</translation>
+    </message>
+    <message>
+        <source>Opens the folder of the selected track&apos;s parts.</source>
+        <translation>Ouvre le dossier des parties du morceau sélectionné.</translation>
+    </message>
+    <message>
+        <source>Close</source>
+        <translation>Fermer</translation>
+    </message>
+    <message>
+        <source>Stopping after this track…</source>
+        <translation>Arrêt après ce morceau…</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Arrêter</translation>
+    </message>
+    <message>
+        <source>Split {count} track(s)</source>
+        <translation>Séparer {count} morceau(x)</translation>
+    </message>
+    <message>
+        <source>All split</source>
+        <translation>Tout est séparé</translation>
+    </message>
+    <message>
+        <source>Splitting… {percent}%</source>
+        <translation>Séparation… {percent} %</translation>
+    </message>
+    <message>
+        <source>Failed: {reason}</source>
+        <translation>Échec : {reason}</translation>
+    </message>
+    <message>
+        <source>Stems - {track}</source>
+        <translation>Stems - {track}</translation>
     </message>
 </context>
 <context>

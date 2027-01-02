@@ -151,6 +151,16 @@ def _set_replay():
     return SetReplayDialog([SetEvent(60.0 * n, "DDJ-XP2", "note", 1 + n % 2, 88, 127) for n in range(40)])
 
 
+def _stems():
+    from djmidi.gui.stems_dialog import StemsDialog
+
+    return StemsDialog(
+        [f"/Music/Artist {n} - A rather long track title (Extended Dub Mix).mp3" for n in range(6)],
+        engine_installed=True,
+        model_ready=False,
+    )
+
+
 def _power_on():
     from djmidi.gui.power_on_dialog import PowerOnDialog
 
@@ -682,6 +692,7 @@ WINDOWS = {
     "startup check": _startup_check,
     "set analysis": _set_analysis,
     "set replay": _set_replay,
+    "split into stems": _stems,
     "machines power-on": _power_on,
     "first-run wizard": _wizard,
     "layer map": _layer_map,

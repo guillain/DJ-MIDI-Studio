@@ -604,6 +604,27 @@ SET_ANALYSIS: HelpEntry = (
     "live-monitor.md",
 )
 
+STEMS: HelpEntry = (
+    QT_TRANSLATE_NOOP("HelpTexts", "Stems"),
+    QT_TRANSLATE_NOOP(
+        "HelpTexts",
+        "Split a track into four parts, on this computer: <b>Vocals</b>, <b>Drums</b>, <b>Bass</b> and "
+        "<b>Melody</b> (synths, keys, guitars and the rest). Your tracks are only read; the parts go to the "
+        "Stems folder of your workspace, one folder per track.<ul>"
+        "<li><b>Split into stems…</b>: select tracks in the list, then click it. Each track takes a while; the "
+        "progress is shown, and a track already split is not split again. The first time, the separation model is downloaded once (about 80 MB).</li>"
+        "<li><b>Copy to a drive…</b>: the parts go to a USB stick with a playlist, as <b>Copy to a drive</b> does "
+        "for a playlist.</li>"
+        "<li>On a standalone player: load each part on its own deck, start them together, and bring a part in or "
+        "out with its channel fader.</li>"
+        "<li><b>Show in Finder</b>: opens the folder of the parts.</li></ul>"
+        "Splitting is done by Demucs, an open-source model; the parts are never perfect (a bit of hi-hat in the "
+        "vocals, a bass line in the melody).",
+    ),
+    "stems.md",
+)
+
+
 SAMPLE_LIBRARY: HelpEntry = (
     QT_TRANSLATE_NOOP("HelpTexts", "Samples"),
     QT_TRANSLATE_NOOP(

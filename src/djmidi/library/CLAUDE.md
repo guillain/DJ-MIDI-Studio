@@ -39,3 +39,7 @@ surgical and logged. Qt-free modules; the tab is a thin view over `library/works
 - Performance at ~85k tracks matters: the table model sorts itself, the proxy only filters, no-op filter changes
   are skipped (`tests/test_library_perf_budget.py` counts operations, not seconds). Long work runs in `QTimer`
   slices or a worker thread; the SQLite connection stays on the GUI thread.
+- `stems.py` (Split into stems: Demucs `htdemucs`, optional `stems` extra, Apple Silicon only because PyTorch has no
+  Intel Mac wheels for 3.14 — `[tool.uv] override-dependencies` drops demucs' Intel pins; four WAVs + `stems.json` in
+  workspace `Stems/<track> <hash>/`, written via a `.part` folder; `existing` re-splits a changed track) →
+  `gui/stems_dialog.py` (worker thread, queue polled; Copy to a drive reuses `export_paths_to_drive`).
