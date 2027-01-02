@@ -195,8 +195,10 @@ small machine: click one to use it.
 Each component can be shown as hardware on its own, the whole window on its
 faceplate (fields and lists on screens, buttons as keys, tick boxes as
 lights): the Live Dashboard, the Live Monitor, MIDI Routing, the MIDI Clock,
-the Metronome (all on by default), the Studio, the Designer and each
-Controller Emulator (off by default). Tick them under **As hardware** in the
+the Metronome (all on by default), each Controller Emulator and every page of
+the app: the Dashboard, My controllers, Setup, Images, the Studio, the
+Designer, the three Mapping views, Tracks, Samples and Mix Together (off by
+default). Tick them under **As hardware** and **Pages as hardware** in the
 same place, or right-click on the component: **Show … as hardware** switches
 it right there. An emulator keeps its choice for its controller.
 
