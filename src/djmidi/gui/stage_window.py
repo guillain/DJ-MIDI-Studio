@@ -38,7 +38,7 @@ from PySide6.QtWidgets import (
 )
 
 from djmidi import catalog
-from djmidi.gui import help_texts
+from djmidi.gui import help_texts, machine
 from djmidi.gui.controller_emulator import ControllerEmulatorView
 from djmidi.gui.help_button import help_button
 from djmidi.gui.theme import current_mode as current_theme_mode
@@ -233,11 +233,17 @@ class StageWindow(QWidget):
         set_buttons.addWidget(self._set_previous_button)
         set_buttons.addWidget(self._set_next_button)
         self.set_panel = QWidget()
-        set_layout = QVBoxLayout(self.set_panel)
-        set_layout.setContentsMargins(0, 0, 0, 12)
-        for widget in (
-            self._set_title, self._set_current, self._set_details, self._set_note, self._set_next, self._set_transition
-        ):
+        panel_layout = QVBoxLayout(self.set_panel)
+        panel_layout.setContentsMargins(0, 0, 0, 12)
+        # the set as a machine: the track playing on its screen (machines look), as before otherwise
+        self.set_machine = machine.MachineFrame(self.tr("Set"), classic="plain")
+        panel_layout.addWidget(self.set_machine)
+        set_layout = QVBoxLayout(self.set_machine.body)
+        set_layout.setContentsMargins(0, 0, 0, 0)
+        self.set_screen = machine.LcdScreen(bare=True)
+        set_layout.addWidget(self._set_title)
+        set_layout.addWidget(self.set_screen)
+        for widget in (self._set_details, self._set_note, self._set_next, self._set_transition):
             set_layout.addWidget(widget)
         set_layout.addLayout(set_buttons)
         set_layout.addWidget(self._set_suggestions)
@@ -270,9 +276,15 @@ class StageWindow(QWidget):
         self._set_scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self._set_scroll.setMinimumHeight(_SET_MIN_HEIGHT)
         monitor_layout.addWidget(self._set_scroll)
-        monitor_layout.addWidget(monitor_title)
-        monitor_layout.addWidget(self._latest_label)
-        monitor_layout.addWidget(self._log_list, 1)
+        # the live MIDI as a machine: the newest message on its screen, the log under it
+        self.midi_machine = machine.MachineFrame(self.tr("Live MIDI"), classic="plain")
+        midi_layout = QVBoxLayout(self.midi_machine.body)
+        midi_layout.setContentsMargins(0, 0, 0, 0)
+        midi_layout.addWidget(machine.classic_only(monitor_title))
+        self.midi_screen = machine.LcdScreen(bare=True)
+        midi_layout.addWidget(self.midi_screen)
+        midi_layout.addWidget(self._log_list, 1)
+        monitor_layout.addWidget(self.midi_machine, 1)
 
         self.emulator_view.setMinimumSize(*_EMULATOR_MIN_SIZE)
         body = QHBoxLayout()
@@ -304,6 +316,8 @@ class StageWindow(QWidget):
             shortcut.activated.connect(lambda step=step: self.move_in_set(step))
             self._set_shortcuts.append(shortcut)
         self._set_scroll.setVisible(set_provider is not None)
+        self.set_screen.adopt(self._set_current, 22)  # after the window's stylesheet: on the screen it glows
+        self.midi_screen.adopt(self._latest_label, 22)
         self.refresh_set()
         keep_wrapped_text_visible(self)
 
@@ -322,6 +336,8 @@ class StageWindow(QWidget):
         if view is None:
             self._set_title.setText(self.tr("Set"))
             self._set_current.setText("")
+            self.set_screen.setVisible(False)  # no track: no empty screen
+            self.set_machine.set_power(False)
             self._set_details.setText(self.tr("No set prepared: build one in Music Library → Set."))
             for label in (self._set_next, self._set_transition, self._set_suggestions, self._set_note):
                 label.setText("")
@@ -330,6 +346,8 @@ class StageWindow(QWidget):
             return
         self._set_title.setText(view.position)
         self._set_current.setText(view.current)
+        self.set_screen.setVisible(True)
+        self.set_machine.set_power(True)
         self._set_details.setText(view.current_details)
         self._set_note.setText(view.current_note)
         self._set_note.setVisible(bool(view.current_note))
@@ -380,6 +398,7 @@ class StageWindow(QWidget):
         line = format_stage_line(event, hits, _stage_translate)
         self._log.add(line)
         self._latest_label.setText(line)
+        self.midi_machine.set_power(True)  # MIDI comes in
         self._log_list.clear()
         self._log_list.addItems(self._log.lines())
 

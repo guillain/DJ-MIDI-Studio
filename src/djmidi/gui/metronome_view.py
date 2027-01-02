@@ -15,7 +15,6 @@ from PySide6.QtWidgets import (
     QAbstractItemView,
     QFormLayout,
     QFrame,
-    QGroupBox,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -28,7 +27,7 @@ from PySide6.QtWidgets import (
 )
 
 from djmidi.catalog._registry import ControlInfo
-from djmidi.gui import help_texts
+from djmidi.gui import help_texts, machine
 from djmidi.gui.compact import button_flow, compact_box, fit_list_to_rows
 from djmidi.gui.help_button import help_button
 from djmidi.gui.port_list_utils import refresh_selectable_port_list
@@ -57,9 +56,10 @@ class MetronomeView(QWidget):
         self._session_summary.setWordWrap(True)
         refresh_summary_button = QPushButton(self.tr("Refresh session summary"))
         refresh_summary_button.clicked.connect(self.refresh_session_summary)
+        machine.hardware_key(refresh_summary_button)
 
-        source_box = QGroupBox(self.tr("Session source"))
-        source_layout = QVBoxLayout(source_box)
+        source_box = machine.MachineFrame(self.tr("Session source"))
+        source_layout = QVBoxLayout(source_box.body)
         compact_box(source_layout)
         source_layout.addWidget(self._session_summary)
         source_layout.addWidget(button_flow([refresh_summary_button]))
@@ -68,9 +68,10 @@ class MetronomeView(QWidget):
         self._output_port_list.setSelectionMode(QAbstractItemView.SelectionMode.SingleSelection)
         refresh_output_button = QPushButton(self.tr("Refresh output ports"))
         refresh_output_button.clicked.connect(self._refresh_output_ports)
+        machine.hardware_key(refresh_output_button)
 
-        output_box = QGroupBox(self.tr("Output"))
-        output_layout = QVBoxLayout(output_box)
+        output_box = machine.MachineFrame(self.tr("Output"))
+        output_layout = QVBoxLayout(output_box.body)
         compact_box(output_layout)
         output_layout.addWidget(self._output_port_list)
         output_layout.addWidget(button_flow([refresh_output_button]))
@@ -91,8 +92,9 @@ class MetronomeView(QWidget):
         stop_button = QPushButton(self.tr("Stop loop"))
         stop_button.clicked.connect(self._stop_loop)
 
-        transport_box = QGroupBox(self.tr("Transport"))
-        transport_layout = QVBoxLayout(transport_box)
+        transport_box = machine.MachineFrame(self.tr("Transport"))
+        self.transport_machine = transport_box
+        transport_layout = QVBoxLayout(transport_box.body)
         compact_box(transport_layout)
         # label and field on one line each, the help button on the first one
         fields = QFormLayout()
@@ -103,9 +105,18 @@ class MetronomeView(QWidget):
         fields.addRow(self.tr("Value / velocity (0-127)"), value_row)
         fields.addRow(self.tr("Loop frequency (Hz)"), self._hz_edit)
         transport_layout.addLayout(fields)
+        # the transport's screen: its rate in big digits, a light on each tick, what it just did
+        self.screen = machine.LcdScreen(bare=True)
+        self.screen_rate = machine.machine_only(QLabel())
+        self.screen.adopt(self.screen_rate, 20)
+        self.tick_led = machine.Led("#35e07a")
+        self.screen.add_widget(machine.machine_only(self.tick_led))
+        self.screen.adopt(self._status, 10)
+        transport_layout.addWidget(self.screen)
+        for button in (play_selected_button, play_all_button, start_selected_button, start_all_button, stop_button):
+            machine.hardware_key(button)
         transport_layout.addWidget(button_flow([play_selected_button, play_all_button]))
         transport_layout.addWidget(button_flow([start_selected_button, start_all_button, stop_button]))
-        transport_layout.addWidget(self._status)
         transport_layout.addStretch(1)
 
         # Side by side when they fit, one under the other in a narrow dock.
@@ -152,6 +163,16 @@ class MetronomeView(QWidget):
 
         self._refresh_output_ports()
         self.refresh_session_summary()
+        self._show_screen()
+
+    def _show_screen(self) -> None:
+        """The transport's screen and power light: looping or not, at what rate."""
+        running = self._loop_timer.isActive()
+        self.transport_machine.set_power(running)
+        rate = self._hz_edit.text().strip() or "—"
+        self.screen_rate.setText(self.tr("LOOP {hz} HZ").format(hz=rate) if running else self.tr("STOPPED · {hz} HZ").format(hz=rate))
+        if not running:
+            self.tick_led.set_on(False)
 
     def refresh_session_summary(self) -> None:
         session_name = self._session_name_provider().strip() or self.tr("(unnamed setup session)")
@@ -243,18 +264,22 @@ class MetronomeView(QWidget):
         )
         self._status.setText(started.format(hz=f"{hz:.2f}"))
         self.refresh_session_summary()
+        self._show_screen()
 
     def _stop_loop(self) -> None:
         self._loop_timer.stop()
         self._status.setText(self.tr("Loop stopped."))
+        self._show_screen()
 
     def _on_loop_tick(self) -> None:
         try:
             sent, skipped = self._play_scope_once(self._loop_scope)
         except Exception as exc:  # noqa: BLE001 - show user-facing error
             self._loop_timer.stop()
+            self._show_screen()
             QMessageBox.critical(self, self.tr("Loop stopped"), str(exc))
             return
+        self.tick_led.set_on(not self.tick_led.is_on())  # blinks with the ticks
         tick = (
             self.tr("Loop tick (selected): {sent} MIDI message(s), {skipped} skipped.")
             if self._loop_scope == "selected"
