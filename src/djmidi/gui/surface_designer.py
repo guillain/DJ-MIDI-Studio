@@ -329,10 +329,11 @@ _KEEP = "\x00keep"  # a sampler colour list's "As drawn on each pad": nothing ch
 
 class _WholeFlow(QObject):
     """A form row holding a flow of buttons gets the height its wrapped rows need (a form gives its size
-    hint, one row short when the buttons wrap)."""
+    hint, one row short when the buttons wrap): when it is resized and when its content changes (a button's
+    text grew)."""
 
     def eventFilter(self, watched, event) -> bool:
-        if event.type() == QEvent.Type.Resize and watched.hasHeightForWidth():
+        if event.type() in (QEvent.Type.Resize, QEvent.Type.LayoutRequest) and watched.hasHeightForWidth():
             watched.setMinimumHeight(watched.heightForWidth(watched.width()))
         return False
 
@@ -3145,18 +3146,26 @@ class SurfaceDesigner(QWidget):
             self.tr("While it is down, a pad you press accents its step (louder); press again to take the accent off")
         )
         self.sampler_accent.toggled.connect(lambda _on: self._show_sampler(self.canvas.selected_panel))
+        self.sampler_roll = chip(QPushButton(self.tr("Roll")))
+        self.sampler_roll.setToolTip(
+            self.tr("Hold it while the sampler plays: the steps from where it is repeat (a loop roll); let go and it is back in time")
+        )
+        self.sampler_roll.pressed.connect(lambda: self._roll_here(True))
+        self.sampler_roll.released.connect(lambda: self._roll_here(False))
         self.sampler_clear = chip(QPushButton(self.tr("Clear the steps")), "delete")
         self.sampler_clear.setToolTip(self.tr("Switches every step of this matrix off"))
         self.sampler_clear.clicked.connect(self.clear_steps)
         buttons = action_section(
-            self.tr("Sampler"), [(self.sampler_play, "play"), (self.sampler_rec, None), (self.sampler_accent, None), (self.sampler_clear, "delete")]
+            self.tr("Sampler"), [(self.sampler_play, "play"), (self.sampler_rec, None), (self.sampler_accent, None), (self.sampler_roll, None), (self.sampler_clear, "delete")]
         )
         rows.addRow(buttons)
+        self._sampler_section = buttons
         self.sampler_hint = QLabel()  # what it holds and the next step, right under its buttons
         self.sampler_hint.setWordWrap(True)
         self.sampler_hint.setProperty("hint", True)
         self._wrapped_hints = _WholeFlow(self)
         self.sampler_hint.installEventFilter(self._wrapped_hints)
+        buttons.installEventFilter(self._wrapped_hints)
         rows.addRow(self.sampler_hint)
         # its patterns: several sets of steps, switched live (from the next pass while it plays)
         self.sampler_patterns = QWidget()
@@ -3232,14 +3241,33 @@ class SurfaceDesigner(QWidget):
         )
         self.sampler_mute_with.activated.connect(lambda _i: self._set_sampler_options())
         rows.addRow(self.tr("Mute sounds with"), self.sampler_mute_with)
+        self.sampler_roll_length = QComboBox()
+        for quarters, text in self._ROLL_LENGTHS:
+            self.sampler_roll_length.addItem(self.tr(text), quarters)
+        self.sampler_roll_length.setToolTip(self.tr("How much a roll repeats while you hold Roll"))
+        self.sampler_roll_length.activated.connect(lambda _i: self._set_sampler_options())
+        rows.addRow(self.tr("Roll length"), self.sampler_roll_length)
+        self.sampler_roll_with = QComboBox()
+        self.sampler_roll_with.setToolTip(
+            self.tr("A button of your controller: held, the steps from where the sampler is repeat; let go, it is back in time")
+        )
+        self.sampler_roll_with.activated.connect(lambda _i: self._set_sampler_options())
+        rows.addRow(self.tr("Roll with"), self.sampler_roll_with)
         looper = self._build_looper_rows(rows)
         self._sampler_fields = [
             buttons, self.sampler_step_colour, self.sampler_light_colour, self.sampler_direction, self.sampler_length, self.sampler_swing, self.sampler_tempo, self.sampler_start_with, self.sampler_hint,
             self.sampler_patterns, self.sampler_sounds, self.sampler_next_with, self.sampler_mute_with,
+            self.sampler_roll_length, self.sampler_roll_with,
             *looper,
         ]
         self._show_sampler_rows(False)
         self._sampler_tempo_timer = QTimer(self, interval=250, timeout=self._show_sampler_tempo)
+
+    _ROLL_LENGTHS = (
+        (2, QT_TRANSLATE_NOOP("SurfaceDesigner", "Half a beat")),
+        (4, QT_TRANSLATE_NOOP("SurfaceDesigner", "1 beat")),
+        (8, QT_TRANSLATE_NOOP("SurfaceDesigner", "2 beats")),
+    )
 
     _LOOP_LENGTHS = (
         (0, QT_TRANSLATE_NOOP("SurfaceDesigner", "Automatic: one run of the sampler")),
@@ -3280,6 +3308,7 @@ class SurfaceDesigner(QWidget):
         )
         self._whole_flow = _WholeFlow(self)
         section.installEventFilter(self._whole_flow)
+        self._loop_section = section
         rows.addRow(section)
         self.loop_length = QComboBox()
         for value, text in self._LOOP_LENGTHS:
@@ -3379,11 +3408,19 @@ class SurfaceDesigner(QWidget):
             self.sampler_next_with.setCurrentIndex(max(0, self.sampler_next_with.findData(grid.next_with)))
             self._show_patterns(panel)
             self._show_sounds(panel)
+            self._sampler_form.setRowVisible(self.sampler_sounds, any(b.isVisibleTo(self.sampler_sounds) for b in self.sound_buttons))
+            for section in (self._sampler_section, self._loop_section):  # rows shown again: their wrapped buttons
+                _fit_wrapped(section)
             self.sampler_mute_with.clear()
             self.sampler_mute_with.addItem(self.tr("Only from here"), "")
             for other in step_sampler.mute_panels(self.surface, panel):
                 self.sampler_mute_with.addItem(other.name or other.id, other.id)
             self.sampler_mute_with.setCurrentIndex(max(0, self.sampler_mute_with.findData(grid.mute_with)))
+            self.sampler_roll_with.clear()
+            for index in range(self.sampler_start_with.count()):
+                self.sampler_roll_with.addItem(self.sampler_start_with.itemText(index), self.sampler_start_with.itemData(index))
+            self.sampler_roll_with.setCurrentIndex(max(0, self.sampler_roll_with.findData(grid.roll_with)))
+            self.sampler_roll_length.setCurrentIndex(max(0, self.sampler_roll_length.findData(grid.roll)))
             self.loop_with.clear()
             for index in range(self.sampler_start_with.count()):
                 self.loop_with.addItem(self.sampler_start_with.itemText(index), self.sampler_start_with.itemData(index))
@@ -3395,6 +3432,7 @@ class SurfaceDesigner(QWidget):
             self.sampler_play.setEnabled(bool(self.surface.name) and self.step_sampler is not None)
             recording = self.step_sampler is not None and self.step_sampler.recording(self.surface.name, panel.id)
             self.sampler_rec.setChecked(recording)
+            self.sampler_roll.setEnabled(running)
             self.sampler_rec.setEnabled(self.sampler_play.isEnabled())
             lanes = step_sampler.lanes(self.surface, panel)
             silent = sum(1 for lane in lanes if lane.sound is None)
@@ -3552,6 +3590,7 @@ class SurfaceDesigner(QWidget):
             text += " " + self._loop_saved
         self.loop_status.setText(text)
         _fit_wrapped(self.loop_status)
+        _fit_wrapped(self._loop_section)  # its buttons' texts changed: their rows may wrap differently
 
     def _set_sampler_tempo(self, tempo: float) -> None:
         if self.step_sampler is not None and self.sampler_tempo.isEnabled():
@@ -3628,6 +3667,8 @@ class SurfaceDesigner(QWidget):
         grid.start_stop = self.sampler_start_with.currentData() or ""
         grid.next_with = self.sampler_next_with.currentData() or ""
         grid.mute_with = self.sampler_mute_with.currentData() or ""
+        grid.roll_with = self.sampler_roll_with.currentData() or ""
+        grid.roll = int(self.sampler_roll_length.currentData() or 4)
         grid.loop_bars = int(self.loop_length.currentData() or 0)
         grid.loop_with = self.loop_with.currentData() or ""
         self._on_changed()
@@ -3726,6 +3767,19 @@ class SurfaceDesigner(QWidget):
             else:
                 button.setToolTip(self.tr("{where}: {sound} is muted; click to bring it back").format(where=where, sound=name))
         _fit_wrapped(self.sampler_sounds)
+
+    def _roll_here(self, on: bool) -> None:
+        panel = self.canvas.selected_panel
+        if panel is not None:
+            self.roll(self.surface.name, panel.id, on)
+
+    def roll(self, surface_name: str, panel_id: str, on: bool) -> None:
+        """Roll held (on the screen or its controller button) or let go: the runner repeats the last steps."""
+        if self.step_sampler is None:
+            return
+        self.step_sampler.set_roll(surface_name, panel_id, on)
+        if surface_name == self.surface.name and self.canvas.selected_panel is not None and self.canvas.selected_panel.id == panel_id:
+            self.sampler_roll.setText(self.tr("Rolling…") if on else self.tr("Roll"))
 
     def _chip_mute(self, lane: int, _checked: bool = False) -> None:
         panel = self.canvas.selected_panel

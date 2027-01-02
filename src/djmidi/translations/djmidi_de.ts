@@ -17795,6 +17795,10 @@ Folgen einschalten?</translation>
         <translation>Solange sie gedrückt ist, betont ein gedrücktes Pad seinen Schritt (lauter); erneut drücken nimmt den Akzent weg</translation>
     </message>
     <message>
+        <source>Roll</source>
+        <translation>Roll</translation>
+    </message>
+    <message>
         <source>Sampler</source>
         <translation>Sampler</translation>
     </message>
@@ -17845,6 +17849,26 @@ Folgen einschalten?</translation>
     <message>
         <source>Mute sounds with</source>
         <translation>Sounds stumm schalten mit</translation>
+    </message>
+    <message>
+        <source>How much a roll repeats while you hold Roll</source>
+        <translation>Wie viel ein Roll wiederholt, solange Sie Roll gedrückt halten</translation>
+    </message>
+    <message>
+        <source>Roll length</source>
+        <translation>Roll-Länge</translation>
+    </message>
+    <message>
+        <source>Roll with</source>
+        <translation>Roll mit</translation>
+    </message>
+    <message>
+        <source>1 beat</source>
+        <translation>1 Schlag</translation>
+    </message>
+    <message>
+        <source>2 beats</source>
+        <translation>2 Schläge</translation>
     </message>
     <message>
         <source>Keep its pitch</source>
@@ -18011,6 +18035,10 @@ Folgen einschalten?</translation>
         <translation>Während der Wiedergabe klingen die gespielten Pads sofort und landen auf dem nächsten Schritt: jeder Durchlauf ergänzt die Schleife</translation>
     </message>
     <message>
+        <source>Hold it while the sampler plays: the steps from where it is repeat (a loop roll); let go and it is back in time</source>
+        <translation>Halten Sie sie gedrückt, während der Sampler spielt: die Schritte ab der aktuellen Stelle wiederholen sich (ein Loop Roll); loslassen, und er ist wieder im Takt</translation>
+    </message>
+    <message>
         <source>Clear the steps</source>
         <translation>Schritte löschen</translation>
     </message>
@@ -18041,6 +18069,10 @@ Folgen einschalten?</translation>
     <message>
         <source>Start / stop with</source>
         <translation>Starten / stoppen mit</translation>
+    </message>
+    <message>
+        <source>A button of your controller: held, the steps from where the sampler is repeat; let go, it is back in time</source>
+        <translation>Eine Taste Ihres Controllers: gedrückt wiederholen sich die Schritte ab der Stelle des Samplers; losgelassen ist er wieder im Takt</translation>
     </message>
     <message>
         <source>Automatic: one run of the sampler</source>
@@ -18241,6 +18273,10 @@ Folgen einschalten?</translation>
     <message>
         <source>{where}: {sound} is muted; click to bring it back</source>
         <translation>{where}: {sound} ist stumm; Klicken holt ihn zurück</translation>
+    </message>
+    <message>
+        <source>Rolling…</source>
+        <translation>Roll läuft…</translation>
     </message>
     <message>
         <source>Remove this matrix and its {count} controls?</source>

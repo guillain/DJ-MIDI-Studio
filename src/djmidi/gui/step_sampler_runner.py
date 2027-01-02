@@ -166,6 +166,22 @@ class StepSamplerRunner(QObject):
         self.runningChanged.emit()
         return True
 
+    def set_roll(self, surface: str, panel_id: str, on: bool) -> bool:
+        """A roll held (on) or let go; False when that sampler isn't running (nothing to roll)."""
+        player = self._players.get((surface, panel_id))
+        if player is None:
+            return False
+        if on:
+            player.start_roll()
+        else:
+            player.end_roll()
+        self.runningChanged.emit()
+        return True
+
+    def rolling(self, surface: str, panel_id: str) -> bool:
+        player = self._players.get((surface, panel_id))
+        return player is not None and player.rolling is not None
+
     def queued_pattern(self, surface: str, panel_id: str) -> int | None:
         player = self._players.get((surface, panel_id))
         return player.queued if player is not None else None
@@ -251,9 +267,9 @@ class StepSamplerRunner(QObject):
                 switched, player.switched = player.switched, None
                 self.patternSwitched.emit(key[0], key[1], switched)
             panel = player.panel
-            step = step_sampler.step_at(
+            step = player.shown(step_sampler.step_at(
                 beat, step_sampler.step_count(panel), step_sampler.per_beat(panel), step_sampler.swing(panel)
-            )
+            ))
             if self._light_steps.get(key) != step:  # the light: on the beat, as it is seen at once
                 self._light_steps[key] = step
                 self._light(player.surface, panel, step)
