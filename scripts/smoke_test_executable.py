@@ -90,6 +90,11 @@ def main(argv: list[str] | None = None) -> int:
         help="also run the app's BPM/key analysis self-check and fail if the build lacks it",
     )
     parser.add_argument(
+        "--require-stems",
+        action="store_true",
+        help="also run the app's stems self-check (PyTorch, Demucs) and fail if the build lacks it",
+    )
+    parser.add_argument(
         "--require-opus",
         action="store_true",
         help="also check that Mix Together's Opus compression (PyAV) works in the build",
@@ -129,6 +134,10 @@ def main(argv: list[str] | None = None) -> int:
             return status
     if args.require_analysis:
         status = _self_check(executable, root, environment, "--self-check-analysis", "Analysis")
+        if status != 0:
+            return status
+    if args.require_stems:
+        status = _self_check(executable, root, environment, "--self-check-stems", "Stems")
         if status != 0:
             return status
 

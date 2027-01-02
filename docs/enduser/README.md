@@ -123,6 +123,7 @@ Your collection, ready to mix — without ever changing your DJ software's data.
 | --- | --- | --- |
 | 🎵 | [Music Library](features/music-library.md) | Scan your tracks, fix tags in bulk, Camelot keys, genre categories, harmonic playlists and style mixes, export to Serato, Traktor, rekordbox or a USB drive |
 | 🥁 | [Sample Library](features/sample-library.md) | Short sounds for your pads, apart from your tracks: type, loop or one-shot, tags and key, listen, drag onto a pad |
+| 🎚️ | [Stems](features/stems.md) | A track split into vocals, drums, bass and melody on your Mac, for four decks of a standalone player |
 | 🗂️ | [My sets](features/set-catalogue.md) | Every live set you recorded: title, tags, notes, and its analysis |
 | 📈 | [Set insights](features/set-insights.md) | What your sets say: styles, timeline and gaps, two sets side by side, every track you played |
 
