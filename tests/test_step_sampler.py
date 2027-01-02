@@ -838,3 +838,23 @@ def test_a_song_button_on_the_controller_plays_the_song_and_stays_lit_while_it_d
 
     assert lit() == 127
     assert step_sampler.toggle_song(grid) and not grid.song_on and lit() == 0
+
+
+def test_the_designer_shows_which_pass_of_the_song_plays():
+    from djmidi.gui import main_window as main_window_module
+
+    window = main_window_module.MainWindow()
+    designer = window.surface_designer
+    surface, panel = _grid()
+    panel.sampler.on = {(0, 0)}
+    panel.sampler.patterns[1] = {(1, 0)}
+    panel.sampler.song, panel.sampler.song_on = [0, 0, 1], True
+    model.save(surface, designer.directory())
+    designer.reload(select=surface.name)
+    panel = designer.surface.panels[0]
+    designer.canvas.select_panel(panel)
+    assert designer.song_label.text() == "1 → 1 → 2"  # stopped: no pass marked
+    designer.step_sampler.running = lambda *_a: True
+    designer.step_sampler.song_link = lambda *_a: 1
+    designer._show_song_line(panel)
+    assert designer.song_label.text() == "1 → [1] → 2"

@@ -3641,6 +3641,7 @@ class SurfaceDesigner(QWidget):
         if grid.song_on and grid.song:
             link = self.step_sampler.song_link(name, panel.id) if running else 0
             parts.append(self.tr("SONG {n}/{of}").format(n=link + 1, of=len(grid.song)))
+        self._show_song_line(panel)
         step = self.step_sampler.step_of(name, panel.id)
         if running and step is not None:
             parts.append(self.tr("STEP {n}/{of}").format(n=step + 1, of=step_sampler.step_count(panel)))
@@ -3968,9 +3969,7 @@ class SurfaceDesigner(QWidget):
         grid = panel.sampler if panel is not None else None
         if grid is None:
             return
-        self.song_label.setText(
-            " → ".join(str(index + 1) for index in grid.song) if grid.song else self.tr("Empty: add passes with + 1 … + 4")
-        )
+        self._show_song_line(panel)
         full = len(grid.song) >= model.SONG_LENGTH
         for index, button in enumerate(self.song_add_buttons):
             button.setEnabled(not full and bool(step_sampler.pattern_steps(grid, index)))
@@ -3983,6 +3982,22 @@ class SurfaceDesigner(QWidget):
         self.song_play.style().polish(self.song_play)
         self.song_play.updateGeometry()
         _fit_wrapped(self.sampler_song)
+
+    def _show_song_line(self, panel: model.Panel) -> None:
+        """1 → 1 → 2 → 3, the pass playing in brackets while the song plays."""
+        grid = panel.sampler
+        if grid is None:
+            return
+        if not grid.song:
+            self.song_label.setText(self.tr("Empty: add passes with + 1 … + 4"))
+            return
+        playing = (
+            grid.song_on and self.step_sampler is not None and self.step_sampler.running(self.surface.name, panel.id)
+        )
+        link = self.step_sampler.song_link(self.surface.name, panel.id) if playing else None
+        text = " → ".join(f"[{index + 1}]" if at == link else str(index + 1) for at, index in enumerate(grid.song))
+        if self.song_label.text() != text:
+            self.song_label.setText(text)
 
     def _show_swing_sounds(self, panel: model.Panel) -> None:
         keep = self.swing_sound.currentData()
