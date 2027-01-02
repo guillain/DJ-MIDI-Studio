@@ -6566,6 +6566,14 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
         <translation>Ajoute une allure qu&apos;un autre DJ vous a donnée (un fichier .json)</translation>
     </message>
     <message>
+        <source>Propose for the library…</source>
+        <translation>Proposer à la bibliothèque…</translation>
+    </message>
+    <message>
+        <source>Opens a pre-filled issue on the project&apos;s page with this look: nothing is sent until you submit it</source>
+        <translation>Ouvre un ticket pré-rempli sur la page du projet avec cette allure : rien n&apos;est envoyé tant que vous ne le validez pas</translation>
+    </message>
+    <message>
         <source>Close</source>
         <translation>Fermer</translation>
     </message>
@@ -6596,6 +6604,10 @@ Un CSV rekordbox (rekordbox en fournit un par appareil pris en charge) nomme ses
     <message>
         <source>Exported to {path}: give this file to another DJ.</source>
         <translation>Exportée dans {path} : donnez ce fichier à un autre DJ.</translation>
+    </message>
+    <message>
+        <source>Your browser opens the proposal for {name}: say what inspired it, then submit it.</source>
+        <translation>Votre navigateur ouvre la proposition de {name} : dites ce qui l&apos;a inspirée, puis validez-la.</translation>
     </message>
     <message>
         <source>Import a look</source>

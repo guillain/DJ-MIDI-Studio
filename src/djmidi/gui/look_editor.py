@@ -158,12 +158,19 @@ class LookEditor(QDialog):
         self.import_button = QPushButton(self.tr("Import a look…"))
         self.import_button.setToolTip(self.tr("Adds a look another DJ gave you (a .json file)"))
         self.import_button.clicked.connect(lambda: self.import_look())
+        self.propose_button = QPushButton(self.tr("Propose for the library…"))
+        self.propose_button.setToolTip(
+            self.tr("Opens a pre-filled issue on the project's page with this look: nothing is sent until you submit it")
+        )
+        self.propose_button.clicked.connect(lambda: self.propose_look())
         close = QPushButton(self.tr("Close"))
         close.clicked.connect(self.accept)
         self.status = QLabel()
         self.status.setWordWrap(True)
         buttons = FlowLayout()
-        for button in (self.save_button, self.delete_button, self.export_button, self.import_button, close):
+        for button in (
+            self.save_button, self.delete_button, self.export_button, self.import_button, self.propose_button, close
+        ):
             buttons.addWidget(button)
 
         content = QWidget()
@@ -211,6 +218,7 @@ class LookEditor(QDialog):
         self.start.setEnabled(custom is None)
         self.delete_button.setEnabled(custom is not None)
         self.export_button.setEnabled(custom is not None)
+        self.propose_button.setEnabled(custom is not None)
         if custom is None:
             self.draft = self.start.currentData()
             self.name.setText("")
@@ -281,6 +289,25 @@ class LookEditor(QDialog):
             return None
         self.status.setText(self.tr("Exported to {path}: give this file to another DJ.").format(path=path))
         return path
+
+    def propose_look(self, open_url=None) -> str:
+        """The look picked proposed for the library: a pre-filled issue in the browser (the DJ submits it)."""
+        custom = self.looks.currentData()
+        if custom is None:
+            return ""
+        url = looks.library_issue_url(custom)
+        if open_url is None:
+            from PySide6.QtCore import QUrl
+            from PySide6.QtGui import QDesktopServices
+
+            open_url = lambda link: QDesktopServices.openUrl(QUrl(link))
+        open_url(url)
+        self.status.setText(
+            self.tr("Your browser opens the proposal for {name}: say what inspired it, then submit it.").format(
+                name=custom.name
+            )
+        )
+        return url
 
     def import_look(self, path: Path | None = None) -> looks.CustomLook | None:
         """Import a look from a file another DJ gave (the file dialog when no `path` is given)."""

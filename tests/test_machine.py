@@ -411,3 +411,23 @@ def test_a_whole_page_on_its_plate_shows_the_metal_and_gets_its_own_look_back_wh
     machine.set_as_hardware(machine.TRACKS, False)
     assert frame.body.styleSheet() == ""  # back as the rest of the app
     assert all(w.objectName() != "machineRow" and not w.styleSheet() for w in (page, inner, scroll))  # nothing left
+
+
+def test_a_look_is_proposed_for_the_library_through_a_pre_filled_issue():
+    from urllib.parse import parse_qs, urlparse
+
+    from djmidi.gui.look_editor import LookEditor
+
+    editor = LookEditor()
+    assert not editor.propose_button.isEnabled()
+    editor.name.setText("Club night")
+    editor.set_colour("screen_text", "#ff00aa")
+    editor.save()
+    opened = []
+    url = editor.propose_look(opened.append)
+    assert opened == [url] and url.startswith("https://github.com/guillain/DJ-MIDI-Studio/issues/new?")
+    query = parse_qs(urlparse(url).query)
+    assert query["title"] == ["Look for the library: Club night"] and query["labels"] == ["look"]
+    body = query["body"][0]
+    assert "`#ff00aa`" in body and '"format": "djmidi-look/1"' in body and "no brand or model names" in body
+    assert "Club night" in editor.status.text()
